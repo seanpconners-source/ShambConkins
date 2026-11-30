@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.99.72
+
+- **Photo Hunt:** 168 new picture pairs join the existing 20 in the random rotation. Each new pair has five hand-edited differences.
+
 ## v0.99.71
 
 - **The Showcase like the show:** the first showcase is presented first, then Bob asks the top winner on the wheel, by name, to bid on it or pass it.
