@@ -56,6 +56,15 @@ def judge(a, b, r):
   else: v = 'ok'
   return dict(px=px, str=round(s), d=round(diam), v=v)
 
+def flip_ok(j):
+  """Flips change shape, not colour: only strong ones read as a difference to a person."""
+  return j['str'] >= 65 and j['px'] >= 1100
+
+def bright_ok(a, m):
+  """Recolouring a dim object (dark or stage-lit scenes) reads as a painted blob: only recolour things that are lit."""
+  mm = m > .5
+  return mm.any() and float(np.asarray(a)[mm].max(1).mean()) >= 80
+
 def detail(a):
   """Mean detail lost by a 2x down/up resize: low = soft or upscaled picture."""
   g = cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
@@ -301,8 +310,8 @@ def auto_fill(a, avoid, need, rng, kinds_have, vetoed):
         x0, y0, x1, y1 = c['box']; pt = a[y0:y1, x0:x1]
         if c['ringstd'] > 26 or np.abs(pt - pt[:, ::-1]).mean() < 18 or not c['distinct']: continue
       b, kind2 = apply_op(a, c, kind, rng, strict=True)
-      r = region_of(a, b, c['box'], kind)
-      if judge(a, b, r)['v'] in ('ok', 'faint', 'huge') and not vetoed(r) and texture_ok(a, b):
+      r = region_of(a, b, c['box'], kind); jj = judge(a, b, r)
+      if jj['v'] in ('ok', 'faint', 'huge') and not vetoed(r) and texture_ok(a, b) and (kind != 'flip' or flip_ok(jj)):
         a = b; got.append(dict(r, new=2)); kinds.append(kind); used.append((c['cx'], c['cy'], c['r'])); break
   auto_fill.out = a
   return got
@@ -369,6 +378,7 @@ def manual(a, op, rng):
       s = np.zeros((h, w), bool); s[y0:y1, x0:x1] = sg == lab
       s &= m
       if s.sum() > .12 * m.sum(): m = s
+      elif op['kind'] == 'color' and not op.get('disc'): return a, 'color'  # a recoloured disc looks painted on: refuse
   ys, xs = np.nonzero(m)
   box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
   c = dict(m=m.astype(np.float32), box=box)
@@ -421,17 +431,23 @@ def fix_pair(i, ov, log):
   # picked candidates (numbers from the picking sheet), then hand-placed edits, then automatic ones to reach n
   if o.get('pick'):
     pl = pick_list(a2, avoid0)
+    # picks are a wish list in order: stop once the pair has n; kind 'any' tries colour, remove, flip in turn
     for pk in o['pick']:
-      n_, kind = pk[0], pk[1]; kw = pk[2] if len(pk) > 2 else {}
-      c = pl[n_]; before = nb.copy(); nb, kind = apply_op(nb, c, kind, rng, **kw)
-      if kind in ('add', 'move'):
-        x0, y0, x1, y1 = c['box']; ox, oy = int(kw.get('dx', 0) * W), int(kw.get('dy', 0) * H)
-        if kind == 'move': regions.append(region_of(before, nb, c['box'], 'move'))
-        regions.append(region_of(before, nb, (x0 + ox, y0 + oy, x1 + ox, y1 + oy), kind))
-      else:
+      if len(regions) >= o.get('n', 5): break
+      n_, kind0 = pk[0], pk[1]; kw = pk[2] if len(pk) > 2 else {}
+      if n_ >= len(pl): continue
+      c = pl[n_]
+      if any(math.hypot(c['cx'] - g['x'], (c['cy'] - g['y']) * H / W) < .08 for g in regions): continue
+      for kind in (('color', 'remove', 'flip') if kind0 == 'any' else (kind0,)):
+        before = nb.copy(); nb, kind = apply_op(nb, c, kind, rng, **kw)
+        if kind in ('add', 'move'):
+          x0, y0, x1, y1 = c['box']; ox, oy = int(kw.get('dx', 0) * W), int(kw.get('dy', 0) * H)
+          if kind == 'move': regions.append(region_of(before, nb, c['box'], 'move'))
+          regions.append(region_of(before, nb, (x0 + ox, y0 + oy, x1 + ox, y1 + oy), kind)); break
         r = region_of(before, nb, c['box'], kind)
-        if judge(before, nb, r)['v'] in ('ok', 'faint', 'huge') and not vetoed(r) and texture_ok(before, nb): regions.append(r)
-        else: nb = before
+        jj = judge(before, nb, r)
+        if jj['v'] in ('ok', 'faint', 'huge') and not vetoed(r) and texture_ok(before, nb) and (kind != 'flip' or flip_ok(jj)): regions.append(r); break
+        nb = before
     for r in regions[len(keep):]: r['new'] = 1
   for op in o.get('add', []):
     before = nb.copy(); nb, kind = manual(nb, op, rng)
@@ -455,7 +471,7 @@ def fix_pair(i, ov, log):
   # final check against the saved (compressed) files
   A, B = load(pa), load(pb)
   regions = [r for r in regions if judge(A, B, r)['v'] != 'invisible']
-  minimum = o.get('min', 4)
+  minimum = o.get('min', 5)
   if len(regions) < minimum and not o.get('force'):
     # not enough clean differences: the pair leaves the game until it gets better edits or a new source photo;
     # the untouched delivered pair waits in assets/originals/photohunt/held/ (same bytes as before = no repo growth)
@@ -512,6 +528,11 @@ def picksheet(ids, out):
       for n, c in enumerate(pl):
         x0, y0, x1, y1 = c['box']; tx, ty = (x0 + x1) / 2 - 8, (y0 + y1) / 2 - 9
         dA.rectangle([tx - 2, ty - 1, tx + 20, ty + 17], fill=(0, 0, 0)); dA.text((tx, ty), str(n), fill=(255, 255, 255), font=F)
+      # differences already in the live pair (old kept + earlier picks) in magenta: don't pick on top of them
+      dA = ImageDraw.Draw(A); live = f'{D}/{i}.json'
+      if os.path.exists(live):
+        for g in json.load(open(live))['regions']:
+          dA.ellipse([(g['x'] - g['rx']) * W, (g['y'] - g['ry']) * H, (g['x'] + g['rx']) * W, (g['y'] + g['ry']) * H], outline=(255, 0, 255), width=4)
       im.paste(A, (k * (W + 8), 0)); d.text((k * (W + 8) + 4, H + 3), f'{i}  kept {len(keep)}', fill='black', font=F)
     p = f'{out}/pick-{s0 // 2:03d}.jpg'; im.save(p, quality=84); files.append(p)
   return files

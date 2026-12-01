@@ -27,5 +27,5 @@ Raw uploads are kept in assets/originals/photohunt/ (AI-tool watermarks were pai
 Hand-edited pairs (precise edits, screenshot cleanup) come from tools/photohunt_handmade/make.py instead; same output format.
 
 Quality pass (Dec 2026): tools/photohunt_fix/phfix.py audits every pair, drops differences nobody can see, adds new ones
-on real objects, reframes letterboxed photos and holds back pairs with fewer than 4 clean differences
+on real objects, reframes letterboxed photos and holds back pairs with fewer than 5 clean differences
 (assets/originals/photohunt/held/). Results and the list of pictures that need new sources: docs/PHOTOHUNT-AUDIT.md.

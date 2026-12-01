@@ -28,17 +28,21 @@ What the 188 pairs in the game were like, what was fixed, and what still needs p
   smudges, colour blobs on floors/grass) were rejected. Answer circles are fitted to what really changed.
 - **Letterboxed pictures reframed**: black bars cut off, then the biggest 37:32 window around the people/differences
   cut out and scaled to fill the frame (15 of them are now in the game, the rest are held).
-- **Quality bar**: a pair stays in the game only with **at least 4** clean differences (68 have 5, 34 have 4).
+- **Quality bar**: a pair stays in the game only with **exactly 5** clean differences (raised from 4 on Dec 1).
+- **Second pass (Dec 1)**: the 34 pairs that had 4 got a hand-picked 5th; 28 held pairs got hand-picked edits to reach 5.
+  Every new edit was looked at in before/after close-ups. Rejected on sight: colour blobs that look painted on (dark or
+  stage-lit scenes, bushes, fur, a colour patch in a black-and-white photo), flips nobody would notice, smeared removals.
+  Pairs that couldn't reach 5 good edits went to the held list instead of shipping a weak one.
 
 ## What we have now
 
-- **102 pairs in the game** (68 with 5 differences, 34 with 4). Each player still gets ~50 before any repeat.
-- **86 pairs held back** in `assets/originals/photohunt/held/` (the untouched delivered pairs, so nothing is lost and
-  the repo didn't grow). They come back automatically once `phfix.py fix <id>` gets 4+ clean differences for them.
+- **107 pairs in the game, every one with 5 differences.** Each player still gets ~53 before any repeat.
+- **75 pairs held back** + 6 retired, in `assets/originals/photohunt/held/` (the untouched delivered pairs).
+  A held pair comes back automatically once `phfix.py fix <id>` gets 5 clean differences for it.
 
 ## Need new source pictures
 
-Too dark, too blurry or nothing in them to change (taken out for good unless replaced):
+Retired (too dark, blurry or nothing in them to change):
 
 - `ph4-051` Blue Windows
 - `ph4-093` Profile in Blue
@@ -47,97 +51,95 @@ Too dark, too blurry or nothing in them to change (taken out for good unless rep
 - `ph5-003` Red Stage Guitarist
 - `ph5-016` Singer in a Patterned Jumpsuit
 
-Soft or upscaled pictures still in the game (playable, but a sharper/higher-res copy of the same shot would look much more professional):
+Soft or upscaled pictures still in the game (playable, but a sharper copy of the same shot would look better):
 
-`christmas-tree-dog`, `npc-stage`, `ph4-008`, `ph4-032`, `ph4-039`, `ph4-040`, `ph4-041`, `ph4-045`, `ph4-050`, `ph4-052`, `ph4-054`, `ph4-062`, `ph4-066`, `ph4-070`, `ph4-072`, `ph4-076`, `ph4-079`, `ph4-080`, `ph4-087`, `ph4-088`, `ph4-094`, `ph4-096`, `ph4-105`, `ph4-106`, `ph4-107`, `ph4-108`, `ph4-110`, `ph4-112`, `ph4-118`, `ph5-019`, `ph5-022`, `ph5-023`
+`npc-stage`, `ph4-008`, `ph4-039`, `ph4-040`, `ph4-041`, `ph4-050`, `ph4-052`, `ph4-054`, `ph4-062`, `ph4-066`, `ph4-070`, `ph4-072`, `ph4-076`, `ph4-079`, `ph4-080`, `ph4-087`, `ph4-094`, `ph4-096`, `ph4-105`, `ph4-106`, `ph4-108`, `ph4-110`, `ph4-112`, `ph4-118`, `ph5-019`, `ph5-022`, `ph5-023`
 
+## Held pairs
 
-Held pairs that are also soft/low-res (best replaced with a better source, not re-edited): 27 of the held list below.
+Number = clean differences they have now (5 needed). Most are dark movie stills, blurry or have few separate objects,
+so more edits would look painted on. Best fix: a sharp new source picture (see the GPT kit), then Claude makes the 5
+differences.
 
-## Held pairs (not enough clean differences yet)
+Close (3-4 clean, a sharper copy or 1-2 good spots would do it):
 
-Number = clean differences they have now. Busy, dark or blurry scenes are the usual reason. Best fix: a sharper source,
-or hand-placed edits in `overrides.json` (`add` / `pick`), then `python3 -I tools/photohunt_fix/phfix.py fix <id>`.
+- `christmas-tree-dog` Christmas Tree Dog: 4 (soft)
+- `fairground-puppy` Fairground puppy: 4
+- `golfer-on-the-green` Golfer on the Green: 4
+- `ph4-001` Newsstand: 4
+- `ph4-002` Military Outpost: 4
+- `ph4-004` City Street from Above: 4
+- `ph4-005` Red Hallway: 3 (soft)
+- `ph4-032` Ghost at the Door: 4 (soft)
+- `ph4-034` Red Stage: 3 (soft)
+- `ph4-035` Orange Sunset: 3 (soft)
+- `ph4-045` Rocky Cliff: 4 (soft)
+- `ph4-055` Poolside Camera: 3
+- `ph4-056` Stage Spotlight: 3 (soft)
+- `ph4-068` Green Stairwell: 3 (soft)
+- `ph4-073` Red Doorway: 3 (soft)
+- `ph4-074` Blue Body Paint: 3 (soft)
+- `ph4-081` By the Car: 4
+- `ph4-083` Desert Portrait: 3 (soft)
+- `ph4-086` Winter Street: 4
+- `ph4-088` Night Portrait: 4 (soft)
+- `ph4-091` City Balcony: 3 (soft)
+- `ph4-097` Woodland Tunnel: 4
+- `ph4-098` Antler Portrait: 3 (soft)
+- `ph4-107` Group in a Hall: 4 (soft)
+- `ph5-004` Concert with the Red Amplifiers: 4
+- `ph5-007` Backlit Guitarist: 3
+- `ph5-014` Duo at the Illuminated Cross: 3
+- `ph5-017` Performance Behind the Drum Kit: 3 (soft)
+- `ph5-020` Guitarist against Blue Lights: 3 (soft)
+- `ph5-021` Singer in a Pale Suit: 4
+- `ph5-025` Singer at the Stadium: 4
+- `red-rocker-turtle` The Red Rocker’s turtle: 3
+- `stacked-sandwich` Stacked Sandwich: 4
+- `team-photo` Team Photo: 3
 
-- `bride-in-the-kitchen` Bride in the Kitchen: 3
-- `candy-city` Candy City: 3
+Far (0-2 clean: needs a new picture):
+
 - `dog-at-the-counter` Dog at the Counter: 2 (soft)
-- `dog-spa-day` Dog Spa Day: 3
-- `golfer-on-the-green` Golfer on the Green: 3
 - `groomsmen-by-the-water` Groomsmen by the Water: 2
 - `group-on-a-ride` Group on a Ride: 2
-- `island-portrait` Island Portrait: 3
-- `izakaya-night` Izakaya night: 3
 - `lion-mane-dog` Lion Mane Dog: 2 (soft)
 - `moped-ride` Moped Ride: 1
 - `museum-costume` Museum Costume: 2
 - `oil-change-dog` Oil change dog: 1
-- `ph4-001` Newsstand: 3
-- `ph4-002` Military Outpost: 3
 - `ph4-003` Dance Floor: 2
-- `ph4-004` City Street from Above: 3
-- `ph4-005` Red Hallway: 3 (soft)
 - `ph4-011` Baseball Game: 2 (soft)
 - `ph4-012` Snowbound Road: 2 (soft)
-- `ph4-013` Miniature Workshop: 3
 - `ph4-017` Concrete Channel: 2
 - `ph4-019` Desert Road: 2
 - `ph4-020` Station Platform: 2
 - `ph4-021` Neighborhood Street: 2
-- `ph4-027` City Sidewalk: 3
 - `ph4-031` Red Washroom: 2 (soft)
-- `ph4-034` Red Stage: 3 (soft)
-- `ph4-035` Orange Sunset: 3 (soft)
 - `ph4-042` Glass Walkway: 1 (soft)
 - `ph4-044` Snowy Alley: 2
-- `ph4-046` Workshop Portrait: 3
 - `ph4-047` Lightning Storm: 1 (soft)
-- `ph4-048` Rooftop Confrontation: 3
-- `ph4-049` Blue Muscle Car: 3
-- `ph4-055` Poolside Camera: 3
-- `ph4-056` Stage Spotlight: 3 (soft)
 - `ph4-059` Rail Tracks: 1 (soft)
 - `ph4-060` Night Skyline: 2
 - `ph4-064` Sandlot at Night: 2
-- `ph4-067` Group in the Desert: 3
-- `ph4-068` Green Stairwell: 3 (soft)
 - `ph4-071` Diner Booth: 2
-- `ph4-073` Red Doorway: 3 (soft)
-- `ph4-074` Blue Body Paint: 3 (soft)
 - `ph4-075` Office Portrait: 0 (soft)
-- `ph4-081` By the Car: 3
-- `ph4-083` Desert Portrait: 3 (soft)
 - `ph4-084` Two Detectives: 2
 - `ph4-085` Black-and-White Interior: 0
-- `ph4-086` Winter Street: 3
 - `ph4-090` Warehouse Interior: 2 (soft)
-- `ph4-091` City Balcony: 3 (soft)
-- `ph4-092` Red Curtain Room: 3
-- `ph4-097` Woodland Tunnel: 3
-- `ph4-098` Antler Portrait: 3 (soft)
+- `ph4-095` Forest at Night: ?
 - `ph4-099` Tucker’s Dance Floor: 2
-- `ph4-102` Armored Explorer: 3
 - `ph4-103` Classic Horror Close-up: 1
 - `ph4-104` Two Men Indoors: 2
 - `ph4-114` Spaceship Crew: 2
 - `ph4-115` Friends by the Fence: 2
 - `ph5-002` Up Close at the Club: 1
-- `ph5-004` Concert with the Red Amplifiers: 3
 - `ph5-005` Four at the Stone Arch: 2
-- `ph5-007` Backlit Guitarist: 3
 - `ph5-011` Singer at the Front Row: 2
 - `ph5-012` Skeleton Costume and Bass: 1
 - `ph5-013` Geometric Light Show: 2
-- `ph5-014` Duo at the Illuminated Cross: 3
-- `ph5-017` Performance Behind the Drum Kit: 3 (soft)
 - `ph5-018` Singers at a Shared Microphone: 1
-- `ph5-020` Guitarist against Blue Lights: 3 (soft)
-- `ph5-025` Singer at the Stadium: 3
 - `pink-cardigan` Pink Cardigan: 2
-- `red-rocker-turtle` The Red Rocker’s turtle: 3
 - `sean-road-trip` Sean's road trip: 0
-- `stacked-sandwich` Stacked Sandwich: 3
-- `sunset-group` Sunset Group: 3
 - `wedding-guests` Wedding Guests: 2
 
 ## Tips for new pictures (for GPT or anyone making them)
