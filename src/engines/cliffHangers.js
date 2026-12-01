@@ -72,10 +72,11 @@ async function cliffHangers(s){
  const net=isOnline(s)?s.online:null,me=net?net.me:0,cpu=!net&&isCpu(s),board=s.origin==='board',names=s.players.map(p=>p.name||'Player');
  const snd=ST.createShowSound({clips:['cliff-hangers','cliff-hangers-crash-2','big-winner','losing-horn','ding','bell'],voice:'cliff'}),sfx=snd.sfx;holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
  const mine=i=>net?i===me:!(cpu&&i===1),cpuTurn=()=>cpu&&cur===1;
- const R0=seededRandom(`${s.seed}:cliff:grand`),grand=SP.GRAND_PRIZES[Math.floor(R0()*SP.GRAND_PRIZES.length)];
+ const R0=seededRandom(`${s.seed}:cliff:grand`),grandPool=SP.GRAND_PRIZES.filter(p=>p[2]>=2500&&p[2]<=12000),grand=grandPool[Math.floor(R0()*grandPool.length)];
  const smalls=SP.PRIZES.filter(p=>p[2]<=MAX_SMALL);
  const P=names.map((n,i)=>{const R=seededRandom(`${s.seed}:cliff:${i}`),pool=smalls.slice();for(let k=pool.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]];}
   return {prizes:pool.slice(0,3).map(([id,name,price,em])=>({id,name,price,em,guess:null})),steps:0,fell:false,done:false,score:0,mood:'normal'};});
+ snd.prepare([`He made it! You win ${grand[1]}!`,...P.flatMap(p=>p.prizes.flatMap((q,k)=>[`First prize: ${q.name}. What do you think it costs?`,`Next: ${q.name}.`,`Last one: ${q.name}. He's on step 0.`]))]);
  for(const p of P)for(const q of p.prizes)SP.prizePhoto(q.id);SP.prizePhoto(grand[0]);
  let W=s.W,H=s.H,t=0,mode='intro',introT=0,curtain=0,cur=0,pk=-1,entry='',banner=null,hostSay=null,hurry=false;
  // the climber: shown position (steps, may be fractional), pose, fall animation
@@ -125,8 +126,7 @@ async function cliffHangers(s){
  function drawStands(g){const fs=L.fs,S=SS.STAND_GEOM,b=L.stands,sw=b.w/3,k=Math.min(sw/S.w,b.h/S.h);
   P[cur].prizes.forEach((q,i)=>{const cx=b.x+sw*(i+.5),w=S.w*k,h=S.h*k,x0=cx-w/2,y0=b.y+b.h-h,on=i===pk;g.save();g.globalAlpha=pk>=0&&i>pk?.55:1;g.translate(x0,y0);g.scale(k,k);drawStand(g,on);
    // the prize on top
-   const ph=SP.prizePhoto(q.id),[tx,ty]=S.top;if(ph){const bw=320,bh=220,kk=Math.min(bw/ph.width,bh/ph.height),pw=ph.width*kk,phh=ph.height*kk;g.fillStyle='#fff';g.beginPath();g.roundRect(tx-pw/2-8,ty-phh-8,pw+16,phh+16,14);g.fill();g.drawImage(ph,tx-pw/2,ty-phh,pw,phh);}
-   else{g.font='190px serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(q.em,tx,ty-10);}
+   const ph=SP.prizePhoto(q.id),[tx,ty]=S.top;ST.drawPrizeOn(g,ph,tx,ty,360,280,{emoji:q.em});
    // the price window: the guess in white while guessing, then the real price in red LEDs
    const [a,bb,c2,d]=S.price,val=q.guess==null?(on&&mode==='guess'?entry:''):(q.shown?String(q.price):String(q.guess));g.font='900 92px "SC Bangers",Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';
    g.fillStyle=q.shown?'#ff3a2a':'#fff';g.shadowColor=q.shown?'#ff3a2a':'#fff';g.shadowBlur=18;if(val||on)g.fillText('$'+val+(on&&q.guess==null&&Math.floor(t*2)%2?'_':''),(a+c2)/2,(bb+d)/2+4);g.restore();
@@ -194,10 +194,11 @@ async function cliffHangers(s){
  if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=0;
  banner={big:'CLIFF HANGERS!',small:`Playing for ${grand[1]} · ${money(grand[2])}`,t:2.8,col:'#7fd8ff'};await wait(2800);
  say('For every dollar you\'re off, our mountain climber takes one step. Twenty-five steps are safe... one more and he goes right over the cliff!',3600);introT=Math.max(introT,2.3);await wait(3400);snd.title(false);
- for(let i=0;i<2;i++){if(!s.alive)return;if(i===1&&!net&&!cpu&&!board){if(!await s.pass(1,`${names[1]}, come on down! Your turn at CLIFF HANGERS.`,'Play'))return;}
+ for(const i of (s.episode&&s.episode.only!=null?[s.episode.only]:[0,1])){if(!s.alive)return;if(i===1&&!net&&!cpu&&!board&&!s.episode){if(!await s.pass(1,`${names[1]}, come on down! Your turn at CLIFF HANGERS.`,'Play'))return;}
   banner={big:names[i].toUpperCase(),small:'IT\'S YOUR TURN AT CLIFF HANGERS!',t:1.6,col:'#fff'};sfx.applause(1.6,.5);await wait(1600);await play(i);}
  if(!s.alive)return;mode='over';
  const a=P[0].score,b=P[1].score,w=a===b?-1:a>b?0:1;
+ if(s.episode){const q=P[s.episode.only];s.episode.out={won:q.score,line:q.fell?'Fell off the cliff':grand[1]};s.finish([a,b],'');return;}
  if(w>=0){banner={big:`${names[w].toUpperCase()} WINS!`,small:P[w].fell?'':`${grand[1]} + ${money(100*(SAFE-P[w].steps))}`,t:3,col:'#ffe23a'};sfx.winner();s.react?.(w,'win');}else banner={big:a?'BOTH MADE IT!':'BOTH FELL OFF!',small:'A tie',t:3,col:'#fff'};
  await wait(3000);
  s.finish([a,b],`CLIFF HANGERS · ${names[0]} ${P[0].fell?'fell':P[0].steps+' steps'} – ${names[1]} ${P[1].fell?'fell':P[1].steps+' steps'}`);}

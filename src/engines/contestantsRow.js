@@ -21,7 +21,8 @@ const {guestDeck}=require("src/engines/gameshow/guests.js");
 const TV=require("src/data/tpirVoice.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 const SHIRTS=['#e63946','#3a86ff','#ffbe0b','#8338ec','#06d6a0','#fb5607','#ff006e','#4cc9f0','#80b918','#f15bb5'];
-const ITEMS=[...SP.MID_PRIZES,...SP.GRAND_PRIZES];
+// One Bid items like the show's: TVs, furniture, appliances, gear, instruments, now and then a trip (showCatalog BID) + the dearer MID items
+const ITEMS=[...SP.BID_PRIZES,...SP.MID_PRIZES.filter(p=>p[2]>=300)];
 function nice(v,R){v=Math.max(1,v);const r=R();if(v<100)return Math.round(v);if(r<.35)return Math.round(v/50)*50||50;if(r<.6)return Math.max(1,Math.round(v/100)*100-1);if(r<.8)return Math.round(v/10)*10;return Math.round(v);}
 // a studio guest's / the CPU's bid: a guess near the price (better with skill), the last bidder plays the show's tricks ($1 over
 // the top bid, or $1 when it thinks everybody else is over); never a bid that's taken or (rebid) not under the limit
@@ -44,7 +45,9 @@ async function contestantsRow(s){
  const {x,net,me,cpu,board,names,snd,sfx}=K;const R=seededRandom(`${s.seed}:crow`);
  const aud=AUD.createAudience({seed:s.seed,exclude:s.players.map(p=>p.character)});
  // the guests: characters from the game under their own names, one deck per game (nobody comes down twice)
- const dealGuest=guestDeck(s.seed,s.players.map(p=>p.character),'crow:guests');
+ // THE EPISODE (tpir/episode.js): one row per pricing game; the seats, bodies and guest deck stay from row to row (ep.row)
+ const ep=s.episode||null,row=ep?(ep.row=ep.row||{}):null;
+ const dealGuest=row?.deal||guestDeck(s.seed,[...s.players.map(p=>p.character),...(ep?.exclude||[])],'crow:guests');if(row)row.deal=dealGuest;
  // the seats left to right: the two players in the middle, a guest at each end
  // bodies: any of the 12 show bodies (cr-body-1..4 contestants, cr-fan-1..8 audience members), dealt from a shuffled deck so nobody
  // on the row matches; now and then (CAMEO_K) a body from one of our other games instead
@@ -53,8 +56,10 @@ async function contestantsRow(s){
   const body=deck.shift();let cameo=null;if(R()<CAMEO_K){cameos=cameos||aud.cameoList();if(cameos.length)cameo=cameos[Math.floor(R()*cameos.length)];}return {body,cameo};};
  let seats_=null;const newGuest=()=>{const g=dealGuest()||{name:'Guest',short:'Guest',col:'#e86a92',id:null};return {name:g.short,full:g.name,col:g.col,face:g.id,guest:true,...nextBody()};};
  const short=n=>String(n).replace(/\s*\(CPU\)\s*$/i,'');
- const seats=[newGuest(),{p:0,name:short(names[0]),col:'#e63946',...nextBody()},{p:1,name:short(names[1]),col:'#3a86ff',...nextBody()},newGuest()].map(o=>({...o,bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0}));seats_=seats;
- const N=board?2:4,items=[];{const bag=ITEMS.slice();for(let i=0;i<N;i++)items.push(bag.splice(Math.floor(R()*bag.length),1)[0]);}
+ const seats=row?.seats||[newGuest(),{p:0,name:short(names[0]),col:'#e63946',...nextBody()},ep?.alone?newGuest():{p:1,name:short(names[1]),col:'#3a86ff',...nextBody()},newGuest()].map(o=>({...o,bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0}));seats_=seats;
+ if(row){row.seats=seats;seats.forEach(o=>{o.bid=null;o.over=false;o.lit=0;o.pose='stand';o.score=0;o.in=o.here?1:0;});}
+ const N=ep?1:board?2:4,items=[];{const bag=ITEMS.slice();for(let i=0;i<N;i++)items.push(bag.splice(Math.floor(R()*bag.length),1)[0]);}
+ snd.prepare(items.map(it=>`It's ${TV.art(it[1])}!`));if(ep?.want)snd.want(ep.want);
  items.forEach(it=>SP.prizePhoto(it[0]));
  let scene='row',call=null,item=null,itemT=0,priceShown=false,limit=0,cur=-1,typed='',warn=null,warnT=0,hype=0,keys=[],quick=[],tries=0,actual=null;
  const human=ci=>{const st=seats[ci];return st.p!=null&&(net?st.p===me:!(cpu&&st.p===1));};
@@ -116,9 +121,9 @@ async function contestantsRow(s){
  function drawPrize(g,P,t){if(!item)return;const a=ease(itemT*1.6),pk=SS.PLATFORM_GEOM,plat=SS.picture('clock-platform'),pw=Math.min(P.w*.46,P.h*1.25),ph=pw*pk.h/pk.w,cx=P.x+P.w/2,by=P.y+P.h-4;
   ST.floorShadow(g,cx,by-ph*.06,pw*.95,.4*a);g.save();g.globalAlpha=a;g.translate(cx,by-ph+(1-a)*P.h*.3);const k=pw/pk.w;
   if(plat)g.drawImage(plat,-pw/2,0,pw,ph);else{g.fillStyle='#c8c8d8';g.beginPath();g.ellipse(0,ph*.68,pw*.48,ph*.16,0,0,TAU);g.fill();g.fillStyle='#8a8aa0';g.fillRect(-pw*.48,ph*.68,pw*.96,ph*.18);}
-  const ty=pk.top[1]*k,ph2=SP.prizePhoto(item[0]),bh=Math.min(P.h*.62,pw*.75);
-  if(ph2){const kk=Math.min(pw*.8/ph2.width,bh/ph2.height),w=ph2.width*kk,h=ph2.height*kk;g.fillStyle='#fff';g.beginPath();g.roundRect(-w/2-8,ty-h-16,w+16,h+16,12);g.fill();g.drawImage(ph2,-w/2,ty-h-8,w,h);}
-  else{g.font=`${bh*.7}px sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(item[3],0,ty+bh*.08);}
+  const ty=pk.top[1]*k,ph2=SP.prizePhoto(item[0]),bh=Math.min(P.h*.82,pw*1.05);
+  // the prize itself stands on the turntable (owner, Nov 26: no white box, just the item)
+  ST.drawPrizeOn(g,ph2,0,ty+bh*.02,pw*.98,bh,{emoji:item[3]});
   g.restore();
   txt(g,item[1],cx,P.y+P.h*.12+K.fs*.6,K.fs*1.15,'#fff',{max:P.w*.9});
   if(priceShown){const w=Math.min(P.w*.6,K.fs*16),h=K.fs*3.2,y0=P.y+P.h*.12+K.fs*1.6;g.fillStyle='rgba(20,6,46,.9)';g.beginPath();g.roundRect(cx-w/2,y0,w,h,10);g.fill();g.strokeStyle='#ffd75a';g.lineWidth=3;g.stroke();
@@ -137,10 +142,10 @@ async function contestantsRow(s){
    if(warn&&warnT>0)txt(g,warn,P.x+P.w/2,P.y+P.h-fs*.8,fs*.85,'#ff6a5a',{max:P.w*.92});return;}
   // the bids board
   txt(g,limit?`REBID: UNDER ${money(limit)}`:'THE BIDS',P.x+P.w/2,P.y+fs*1.2,fs*1.1,'#ffd75a',{font:'"SC Bangers",Impact,sans-serif',w:400});
-  const lh=Math.min(fs*2.2,(P.h-fs*3)/6);seats.forEach((o,i)=>{const y=P.y+fs*2.6+i*lh+lh/2;txt(g,o.name.slice(0,10),P.x+fs*.8,y,fs*.9,cur===i?'#ffe23a':'#fff',{align:'left',max:P.w*.5});
+  const lh=Math.min(fs*2.2,(P.h-fs*3)/6);seats.forEach((o,i)=>{if(!o.here)return;const y=P.y+fs*2.6+i*lh+lh/2;txt(g,o.name.slice(0,10),P.x+fs*.8,y,fs*.9,cur===i?'#ffe23a':'#fff',{align:'left',max:P.w*.5});
    txt(g,o.bid==null?'—':money(o.bid),P.x+P.w-fs*.8,y,fs*1.05,o.over?'#ff6a5a':'#ffb03a',{align:'right'});});
   if(seats.some(o=>o.p!=null)){const y=P.y+fs*2.6+4.4*lh;g.fillStyle='rgba(255,255,255,.15)';g.fillRect(P.x+fs*.6,y-lh*.5,P.w-fs*1.2,1);
-   seats.filter(o=>o.p!=null).forEach((o,j)=>txt(g,`${o.name.slice(0,9)}: ${money(o.score)}`,P.x+P.w/2,y+lh*.25+j*lh*.62,fs*.8,'#7dff5a',{max:P.w*.92}));}}
+   seats.filter(o=>o.p!=null&&o.here).forEach((o,j)=>txt(g,`${o.name.slice(0,9)}: ${money(o.score)}`,P.x+P.w/2,y+lh*.25+j*lh*.62,fs*.8,'#7dff5a',{max:P.w*.92}));}}
  function press(l){if(!resolveBid)return;snd.hush();if(l==='⌫'){typed=typed.slice(0,-1);return;}if(l==='BID'){const v=Number(typed);const err=bad(v);if(err){warn=err;warnT=2.2;snd.sfx.wrong?.();return;}const r=resolveBid;resolveBid=null;r(v);return;}
   if(typed.length<5&&!(typed===''&&l==='0'))typed+=l;}
  function bad(v){if(!v||v<1)return'Type a bid first';if(limit&&v>=limit)return`It has to be under ${money(limit)}`;if(seats.some((o,i)=>i!==cur&&o.bid===v))return'That bid is taken!';return null;}
@@ -154,11 +159,12 @@ async function contestantsRow(s){
    g.save();const sr=hh*.75,sx=xx,sy=yy-hh*.55,vg=g.createRadialGradient(sx,sy,sr*.55,sx,sy,sr*1.6);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=vg;g.fillRect(0,0,L.W,L.H);
    g.globalCompositeOperation='lighter';g.globalAlpha=.22+.08*Math.sin(t*5);const sg=g.createRadialGradient(sx,sy,sr*.1,sx,sy,sr);sg.addColorStop(0,'#fff8c0');sg.addColorStop(1,'rgba(255,248,192,0)');g.fillStyle=sg;g.fillRect(0,0,L.W,L.H);g.restore();
    person(g,c.o,xx,yy,hh,at.pose,st,1);
-   // the name in lights + COME ON DOWN!
-   const ny=L.top+L.H*.08,big=Math.min(L.W*.16,L.H*.13),pop=ease(st*2.5);g.save();g.translate(L.W/2,ny+big*.5);g.scale(pop,pop);
-   txt(g,(c.o.full||c.o.name).toUpperCase()+'!',0,0,big*Math.min(1,7/Math.max(4,(c.o.full||c.o.name).length)),'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.92});g.restore();
-   const cod=SS.picture('cr-comeondown'),cw=Math.min(L.W*.8,L.H*1.2);if(st>.5){const a=ease((st-.5)*3);g.save();g.globalAlpha=a;if(cod){const ch=cw*cod.height/cod.width;g.drawImage(cod,L.W/2-cw/2,ny+big*1.15,cw,ch);}
-    else txt(g,'COME ON DOWN!',L.W/2,ny+big*1.55,big*.62,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.9});g.restore();}
+   // COME ON DOWN! and then the name under it, at the top (owner, Nov 26: "COME ON DOWN, CATWOMAN", not over the face): small enough
+   // to stay in the top band; where it still crosses the runner's face it fades back
+   const nm=(c.o.full||c.o.name).toUpperCase()+'!',big=Math.min(L.W*.11,L.H*.085),cod=SS.picture('cr-comeondown'),cw=Math.min(L.W*.62,L.H*.62),ch=cod?cw*cod.height/cod.width:big*1.1,y0=L.top+4,
+    ny=y0+ch+big*.62,fy=yy-hh*.8,clash=fy-hh*.18<ny+big*.6?.35:1,pop=ease(st*2.5);
+   if(st>.2){const a=ease((st-.2)*3)*clash;g.save();g.globalAlpha=a;if(cod)g.drawImage(cod,L.W/2-cw/2,y0,cw,ch);else txt(g,'COME ON DOWN!',L.W/2,y0+ch/2,big*.9,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.9});g.restore();}
+   g.save();g.globalAlpha=clash;g.translate(L.W/2,ny);g.scale(pop,pop);txt(g,nm,0,0,big*Math.min(1,9/Math.max(5,nm.length)),'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.92});g.restore();
    K.overlay(g,null,{noCast:true});return;}
   // the row: prize up top, the four podiums with the contestants behind them, the panel
   drawPrize(g,L.prize,t);
@@ -171,17 +177,17 @@ async function contestantsRow(s){
  // ---- the flow
  let cueUntil=0;
  async function callDown(i){const o=seats[i];o.in=0;o.here=false;scene='crowd';call={o,t:0};hype=1;K.mode='play';
-  if(performance.now()>cueUntil){sfx.comeOn();cueUntil=performance.now()+(snd.loaded('come-on-down')?17000:0);}snd.voice('say-come-on-down',{at:.2,alt:o.p!=null&&TV.NAMED.includes(o.name)?'v-down-'+o.name.toLowerCase():null});sfx.cheer(3.2,.22);sfx.applause(3.4,.9);await K.wait(3300);
+  if(performance.now()>cueUntil){sfx.comeOn();cueUntil=performance.now()+(snd.loaded('come-on-down')?17000:0);}{const id=o.p!=null?s.players[o.p]?.character:o.face;if(id){snd.want(['v-dn-'+id]);for(let w=0;w<40&&!snd.loaded('v-dn-'+id+'-1')&&s.alive;w++)await K.sleep(60);}if(!(id&&snd.voice('v-dn-'+id,{at:.05})))snd.voice('say-come-on-down',{at:.2,alt:o.p!=null&&TV.NAMED.includes(o.name)?'v-down-'+o.name.toLowerCase():null});}sfx.cheer(3.2,.22);sfx.applause(3.4,.9);await K.wait(3300);
   scene='row';call=null;o.in=0;o.here=true;o.pose='jump';o.poseT=1.4;sfx.applause(1.6,.6);await K.wait(900);}
- async function getBid(i,tr){const o=seats[i];cur=i;typed='';warn=null;
+ async function getBid(i,tr){const o=seats[i];cur=i;typed='';warn=null;K.cast.present(3,'present');
   if(o.p==null||(!human(i)&&!remote(i))){K.say(`${o.name}?`,1400);await K.sleep(900+R()*900);
-   const sk=o.p!=null?K.skill():.35+((i*7+tr*3)%5)*.08,rr=seededRandom(`${s.seed}:crow:bid:${itemIdx}:${tr}:${i}`);return cpuBid(item[2],seats.map(q=>q.bid),limit,sk,rr,seats.filter(q=>q.bid==null).length===1);}
+   const sk=o.p!=null?K.skill():.22+((i*7+tr*3)%5)*.07,rr=seededRandom(`${s.seed}:crow:bid:${itemIdx}:${tr}:${i}`);return cpuBid(item[2],seats.map(q=>q.bid),limit,sk,rr,seats.filter(q=>q.bid==null).length===1);}
   if(remote(i)){K.say(`${o.name}, what's your bid?`,2400);K.mode='input';const m=await K.recv();K.mode='play';return m&&m.b?m.b:1;}
   K.say(`${o.name}, what's your bid?`,2400);K.mode='input';const v=await new Promise(r=>{resolveBid=r;});K.mode='play';if(net)net.send({b:v});return v;}
  let itemIdx=0;
  async function playItem(n,startSeat){item=items[n];itemIdx=n;itemT=0;priceShown=false;limit=0;tries=0;seats.forEach(o=>{o.bid=null;o.over=false;});
   K.say(n===0?'Here\'s the first item up for bids!':'Here\'s the next item up for bids!',2200);K.cast.present(4,'present');sfx.applause(1.4,.5);await K.wait(1800);
-  K.say(`It's ${/^(a|an|the) /i.test(item[1])?item[1]:'a '+item[1]}!`,2200);await K.wait(2000);
+  K.say(`It's ${TV.art(item[1])}!`,2200);await K.wait(2000);
   for(;;){const order=[0,1,2,3].map(k=>(startSeat+k)%4);for(const i of order){if(!s.alive)return null;const v=await getBid(i,tries);seats[i].bid=v;sfx.click?.();K.say(`${seats[i].name}: ${money(v)}`,1200);if(seats[i].p==null||!human(i))await K.wait(500);}
    cur=-1;K.say('The actual retail price is...',1800);snd.voice('say-actual-retail-price');await K.sleep(1500);priceShown=true;actual=item[2];
    const ok=seats.map((o,i)=>[o.bid,i]).filter(([b])=>b<=actual).sort((a,b)=>b[0]-a[0]);seats.forEach(o=>{o.over=o.bid>actual;});
@@ -196,13 +202,21 @@ async function contestantsRow(s){
   bid(v){typed=String(v);press('BID');},get waiting(){return !!resolveBid;},set hurry(v){K.hurry=v;},
   // online test bot: bids for this phone's player when asked, hurries the rest
   bot:net?()=>{if(resolveBid){s.debug.autoBid();return 'bid';}K.hurry=true;return '';}:null,
-  autoBid(){if(!resolveBid||!item)return;let v=Math.max(1,Math.round(item[2]*(.7+Math.random()*.5)));if(limit)v=Math.min(v,limit-1);while(bad(v)&&v>1)v--;if(bad(v))v=limit?1:item[2];typed=String(v);press('BID');}};
+  autoBid(){if(!resolveBid||!item)return;let v=Math.max(1,Math.round(item[2]*(globalThis.__tpirSharp?.985+Math.random()*.014:.7+Math.random()*.5)));if(limit)v=Math.min(v,limit-1);while(bad(v)&&v>1)v--;if(bad(v))v=limit?1:item[2];typed=String(v);press('BID');}};
  if(!s.fromMenu&&!await s.pass(0,'Contestants\' Row: four contestants, one bid each. Closest to the actual retail price without going over wins!','Come on down!'))return;
  await SS.ready(['cr-audience','cr-audience-tall','cr-audience-fold','stage-row','stage-row-tall','stage-row-fold','stage-wheel','stage-wheel-tall','stage-wheel-fold','cr-podium','cr-body-1','cr-body-2','cr-body-3','cr-body-4',...[1,2,3,4,5,6,7,8].map(n=>'cr-fan-'+n),'cr-comeondown','clock-platform','curtain'],5000);if(!s.alive)return;
  if(!s.fromMenu)snd.title(true);K.mode='intro';K.introT=0;K.show('CONTESTANTS\' ROW!','Four bidders, one bid each',2.4,'#ffe23a');snd.voice('say-lets-play',{at:.6,alt:'v-lets-row'});await K.wait(2600);snd.title(false);
  // the first four, called down one at a time
  await aud.ready(K.W,K.H,3000);if(!s.alive)return;
- for(const i of [0,1,2,3]){if(!s.alive)return;await callDown(i);}
+ snd.want([...seats.map(o=>'v-dn-'+(o.p!=null?s.players[o.p]?.character:o.face)),...(dealGuest.peek?dealGuest.peek(4).map(g=>'v-dn-'+g.id):[])]);seats.forEach(o=>snd.wantName(o.name));if(dealGuest.peek)dealGuest.peek(4).forEach(g=>snd.wantName(g.short));
+ for(const i of [0,1,2,3]){if(!s.alive)return;if(!seats[i].here)await callDown(i);}
+ if(ep){if(ep.first){await ep.first(K,seats);if(!s.alive)return;}
+  const wi=await playItem(0,ep.start||0);if(wi==null||!s.alive)return;const o=seats[wi];
+  K.say(`${o.name}, come on up here!`,1800);await K.wait(1700);if(!s.alive)return;
+  ep.out={seat:wi,p:o.p,body:o.body,guest:o.guest?{name:o.full||o.name,short:o.name,id:o.face,col:o.col}:null,won:o.score,prize:item};
+  // the winner leaves the row like the show (players too, owner Nov 26): the podium gets the next guest, called down at the next row
+  {const old=o.body;seats[wi]={...newGuest(),bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0};deck.push(old);}
+  ep.start=(wi+1)%4;item=null;s.finish(seats.filter(q=>q.p!=null).map(q=>q.score),'');return;}
  let start=0;for(let n=0;n<N;n++){if(!s.alive)return;const wi=await playItem(n,start);if(wi==null)return;start=(start+1)%4;
   // a guest winner goes up on stage; the next guest is called down to that podium and bids first
   if(seats[wi].guest&&n<N-1){const o=seats[wi];K.say(`${o.name}, come on up here!`,1800);await K.wait(1600);{const old=seats[wi].body;seats[wi]={...newGuest(),bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0};deck.push(old);}await callDown(wi);start=wi;}

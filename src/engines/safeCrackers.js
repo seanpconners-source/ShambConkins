@@ -35,9 +35,10 @@ function drawTile(g,digit='',lit=false){const pic=SS.picture('safe-tile');if(pic
 async function safeCrackers(s){
  const K=createKit(s,{kind:'safe',clips:['safe-crackers','big-winner','losing-horn','buzzer','bell','ding','safe-creak','safe-slam'],song:'safe-crackers'}),{net,names,snd,sfx}=K;
  const smalls=SP.MID_PRIZES.filter(p=>uniq(p[2]));
- const P=names.map((n,i)=>{const R=seededRandom(`${s.seed}:safe:${i}`),sm=smalls[Math.floor(R()*smalls.length)],bg=SP.GRAND_PRIZES[Math.floor(R()*SP.GRAND_PRIZES.length)],code=String(sm[2]);
+ const P=names.map((n,i)=>{const R=seededRandom(`${s.seed}:safe:${i}`),sm=smalls[Math.floor(R()*smalls.length)],bigPool=(s.episode?.car!=null?s.episode.car&&i===s.episode.only:R()<.4)?SP.CARS.filter(c=>c[2]<35000).map(c=>[c[0],'a new '+c[1],c[2],c[3]]):SP.GRAND_PRIZES,bg=bigPool[Math.floor(R()*bigPool.length)],code=String(sm[2]);
   let dg=shuffle(code.split(''),R);if(dg.join('')===code)dg=[dg[1],dg[2],dg[0]];
   return {small:{id:sm[0],name:sm[1],price:sm[2],em:sm[3]},big:{id:bg[0],name:bg[1],price:bg[2],em:bg[3]},code,digits:dg,slots:[null,null,null],tried:null,open:false,done:false,score:0,mood:'normal'};});
+ snd.prepare(P.map(p=>`In the safe: ${p.small.name} and ${p.big.name}! The combination is the price of the ${p.small.name}.`));
  for(const p of P){SP.prizePhoto(p.small.id);SP.prizePhoto(p.big.id);}
  let doorOpen=true,spin=0,dialRoll=-1,L={};
  function layout(){K.base();const {W,H,top,fs,wide}=K,tagH=fs*3;
@@ -80,10 +81,12 @@ async function safeCrackers(s){
   else if(ev.key==='Backspace'){const at=[2,1,0].find(a=>p.slots[a]!=null);if(at!=null)take(at);}else if(ev.key==='Enter'&&p.slots.every(v=>v!=null))tryIt();});
  K.frame(dt=>{if(dialRoll>=0)spin+=dt*6;draw();});
  async function play(i){const p=P[i];K.cur=i;if(!doorOpen)snd.clip('safe-creak',{max:2,fout:.5});doorOpen=true;dialRoll=-1;
+  if(/^a new /.test(p.big.name)){K.show('A NEW CAR!',p.big.name.replace(/^a new /,'').toUpperCase(),2.6,'#ffe23a');snd.voice('say-new-car');sfx.cheer?.(2.4,.16);await K.wait(2600);if(!s.alive)return;}
   K.say(`In the safe: ${p.small.name} and ${p.big.name}! The combination is the price of the ${p.small.name}.`,3600);await K.wait(3600);if(!s.alive)return;
-  // the show's own door: tpir-safe-slam = the door swinging, a beat, then the slam (at 1.9 s); start it 1.2 s in so the slam lands as
+  // the show's own door: tpir-safe-slam = the slam right at the start (Nov 26: the soundboard's spoken '...dot com' watermark cut off the front of
+  // every 101soundboards clip; the old start at 1.2 s played its tail = the robot 'com..' the owner heard); the slam lands as
   // the door shuts on screen; drawn thud if the recording isn't in
-  if(snd.clip('safe-slam',{off:1.2})){await K.sleep(650);doorOpen=false;vibrate(30);await K.sleep(500);}else{doorOpen=false;sfx.clunk?.();vibrate(30);await K.sleep(450);}
+  if(snd.clip('safe-slam')){await K.sleep(120);doorOpen=false;vibrate(30);await K.sleep(500);}else{doorOpen=false;sfx.clunk?.();vibrate(30);await K.sleep(450);}
   // the digits are on the tiles: the host says only what's in his bubble (owner, Nov 25: lines must match the screen)
   K.say('Here are your three digits. Use each one once. You get one try!',3000);await K.wait(1200);
   K.mode='input';snd.music(true);
@@ -104,7 +107,7 @@ async function safeCrackers(s){
  await K.run({title:'SAFE CRACKERS',sub:'Crack the combination, win what\'s inside',col:'#c8d4e0',pass:K.net?'SAFE CRACKERS online: arrange three digits into the price of the smaller prize. One try opens the safe.':'SAFE CRACKERS: two prizes go in the safe. Put the three digits in the order of the smaller prize\'s price; one try, and the safe opens.',
   intro:[['Two prizes are going into our safe…',2400],['The combination is the price of the smaller one. Three different digits, one try!',3200]],
   ready:['stage-safe','stage-safe-tall','stage-safe-fold','safe','safe-open','safe-tile','safe-logo'],play,
-  result:()=>({scores:P.map(p=>p.score),lines:P.map(p=>p.open?`Opened it · ${K.money(p.score)}`:'Locked out'),summary:`SAFE CRACKERS · ${names[0]} ${P[0].open?'opened it':'locked out'} – ${names[1]} ${P[1].open?'opened it':'locked out'}`})});}
+  result:()=>({cars:P.map(p=>p.open&&/^a new /.test(p.big.name)?[p.big.id,p.big.name,p.big.price,p.big.em]:null),scores:P.map(p=>p.score),lines:P.map(p=>p.open?`Opened it · ${K.money(p.score)}`:'Locked out'),summary:`SAFE CRACKERS · ${names[0]} ${P[0].open?'opened it':'locked out'} – ${names[1]} ${P[1].open?'opened it':'locked out'}`})});}
 function ST(){return require("src/engines/gameshow/stage.js");}
 function drawRef(g,W,H,slot){if(slot==='safe')drawSafe(g,false,.3);else if(slot==='safe-open')drawSafe(g,true);else if(slot==='safe-tile')drawTile(g,'');}
 Object.assign(exports,{safeCrackers,drawSafe,drawTile,drawRef});

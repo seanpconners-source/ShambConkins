@@ -20,7 +20,7 @@ function bulbs(g,b,r,n,t,lit){const per=2*(b.w+b.h);for(let i=0;i<n;i++){let d=i
 function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  const [c,x]=s.canvas(900,560,{fill:true});const fb=fullBleed(s,{bg});
  const net=isOnline(s)?s.online:null,me=net?net.me:0,cpu=!net&&isCpu(s),board=s.origin==='board',names=s.players.map(p=>p.name||'Player');
- const snd=ST.createShowSound({clips,voice:kind,...(song?{song}:{})}),sfx=snd.sfx;holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
+ const snd=ST.createShowSound({clips,voice:kind,...(song?{song}:{})}),sfx=snd.sfx;names.forEach(n=>snd.wantName(n));holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
  const K={c,x,fb,net,me,cpu,board,names,snd,sfx,kind,t:0,cur:0,mode:'intro',curtain:0,introT:0,banner:null,hostSay:null,hurry:false,
   W:s.W,H:s.H,fs:14,top:40,wide:false,fold:false,hits:[],onTap:null,onDown:null,onMove:null,onUp:null,skill:()=>cpuSkill(s),money,txt,TAU};
  K.cast=ST.createCast();K.spots=null;K.floorY=null;
@@ -39,7 +39,10 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  K.recv=async()=>{const m=await net.next();return m&&s.alive?m:null;};
  // sizes for this frame; a game calls it first in its draw
  K.base=()=>{K.W=s.W;K.H=s.H;K.top=(fb.top||40)+6;K.fs=clamp(Math.min(K.W,K.H)*.04,12,20);K.wide=K.W>K.H*1.15;K.fold=!K.wide&&K.W>K.H*.78;return K;};
- K.begin=()=>{K.base();const g=x;g.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);K.hits=[];ST.drawStage(g,K.W,K.H,kind,K.t,{floorY:K.floorY});return g;};
+ K.begin=()=>{K.base();const g=x;g.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);K.hits=[];ST.drawStage(g,K.W,K.H,kind,K.t,{floorY:K.floorY});
+  // the host and the model stand on the stage BEHIND the game's props (owner, Nov 27: the model covered the safe's digits / the race
+  // board on wide screens); only their speech bubble is drawn on top. A game that places them itself (K.spots) keeps them in front.
+  K._castDrawn=false;if(!K.spots&&!K.hideCast&&K.mode!=='intro'){K.cast.draw(g,K.W,K.H,K.t,K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10}),!!K.hostSay);K._castDrawn=true;}return g;};
  // the stage floor line on screen (K.floorY = where the game wants it: the picture is moved/zoomed to put its floor there)
  K.floor=()=>ST.floorAt(K.W,K.H,kind,K.floorY);
  // a lit game-show button; tapping it calls fn (only while it is drawn)
@@ -48,13 +51,13 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
   g.strokeStyle='#ffd75a';g.lineWidth=Math.max(2,K.fs*.16);g.stroke();txt(g,label,b.x+b.w/2,b.y+b.h/2+1,fs,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:b.w*.88});g.restore();
   if(!dim&&fn)K.hits.push({...b,fn});};
  // contestant tags along a box: face, name and a status line per player
- K.tags=(g,T,line,moods=[])=>{const fs=K.fs,th=T.h;names.forEach((n,i)=>{const w=Math.min(T.w/2-6,fs*11),x0=i?T.x+T.w-w:T.x,y0=T.y;
+ K.tags=(g,T,line,moods=[])=>{const fs=K.fs,th=T.h;names.forEach((n,i)=>{if(s.episode&&s.episode.only!=null&&i!==s.episode.only)return;const w=Math.min(T.w/2-6,fs*11),x0=i?T.x+T.w-w:T.x,y0=T.y;
   g.fillStyle=i===K.cur?'rgba(255,226,58,.92)':'rgba(20,6,46,.78)';g.beginPath();g.roundRect(x0,y0,w,th,10);g.fill();
   s.sprite(g,i,x0+fs*1.5,y0+th/2,th*.75,{exact:true,still:true,mood:moods[i]||'normal'});g.fillStyle=i===K.cur?'#14062e':'#fff';g.font=`900 ${fs*.9}px "SC Nunito",sans-serif`;g.textAlign='left';g.textBaseline='middle';
   g.fillText(n.slice(0,12).toUpperCase(),x0+fs*3,y0+th*.31);g.font=`900 ${fs*1.05}px "SC Bangers",Impact,sans-serif`;g.fillText(String(line(i)||'—').slice(0,18),x0+fs*3,y0+th*.69);});};
  // host bubble, curtain, banner (drawn last)
- K.overlay=(g,B,{noCast=false}={})=>{const sp=K.spots||K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10});if(!noCast)K.cast.draw(g,K.W,K.H,K.t,sp,!!K.hostSay);
-  if(K.hostSay&&!noCast){if(K.cast.hv>.5){const b=K.cast.bubbleAt(K.W,K.H,sp,K.fs);ST.bubble(g,b.x,b.y,K.hostSay.text,b.w,K.fs*.85,b.tx,b.ty);}else if(B)ST.bubble(g,B.x,B.y,K.hostSay.text,B.w,K.fs*.85,B.x,B.y+K.fs*2.5);}if(K.mode==='intro')ST.drawCurtain(g,K.W,K.H,K.curtain,K.t);
+ K.overlay=(g,B,{noCast=false}={})=>{const sp=K.spots||K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10});if(!noCast&&!K._castDrawn)K.cast.draw(g,K.W,K.H,K.t,sp,!!K.hostSay);
+  if(K.hostSay&&!noCast&&!K.noBubble){if(K.cast.hv>.5){const b=K.cast.bubbleAt(K.W,K.H,sp,K.fs);ST.bubble(g,b.x,b.y,K.hostSay.text,b.w,K.fs*.85,b.tx,b.ty);}else if(B)ST.bubble(g,B.x,B.y,K.hostSay.text,B.w,K.fs*.85,B.x,B.y+K.fs*2.5);}if(K.mode==='intro')ST.drawCurtain(g,K.W,K.H,K.curtain,K.t);
   if(K.banner)ST.moneyBanner(g,K.W,K.H,K.banner.big,K.banner.small,Math.min(1,K.banner.t*3),K.banner.col);};
  K.inBox=(pt,b)=>pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h;
  s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);for(let i=K.hits.length-1;i>=0;i--){const b=K.hits[i];if(K.inBox(pt,b)){if(K.mode==='input')snd.hush();b.fn();vibrate(8);return;}}
@@ -65,7 +68,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  K.frame=fn=>s.frame(dt=>{dt=Math.min(dt,.05);K.t+=dt;if(K.mode==='intro'){K.introT+=dt;K.curtain=clamp((K.introT-.4)/1.4,0,1);}
   if(K.hostSay){K.hostSay.t-=dt;if(K.hostSay.t<=0)K.hostSay=null;}const playing=K.mode!=='intro'&&K.mode!=='over';if(playing!==K.murOn){K.murOn=playing;snd.murmur(playing);}
   // the audience yells advice while a contestant decides (drop-in crowd-shout takes)
-  if(K.mode==='input'){K.yellT=(K.yellT??2)-dt;if(K.yellT<=0){K.yellT=2.4+Math.random()*3.2;snd.voice('crowd-shout',{vol:.55+Math.random()*.3,pan:Math.random()*1.4-.7});}}
+  if(K.mode==='input'){K.yellT=(K.yellT??2)-dt;if(K.yellT<=0){K.yellT=2.4+Math.random()*3.2;const ks=K.yell||['crowd-shout'];snd.voice(ks[Math.floor(Math.random()*ks.length)],{vol:.6+Math.random()*.3,pan:Math.random()*1.4-.7});}}
   K.cast.step(dt,{host:!!K.hostSay||(K.mode==='intro'&&K.introT>2)||K.mode==='over',model:K.mode==='intro'&&K.introT>2.4});if(K.banner){K.banner.t-=dt;if(K.banner.t<=0)K.banner=null;}fn(dt);});
  // the show: start card, curtain + title + the host's rules, then each contestant, then the winner
  K.run=async({title,sub,col='#ffe23a',pass,intro=[],ready=[],play,result})=>{
@@ -75,9 +78,12 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
   K.show(title+'!',sub,2.6,col);snd.voice('say-lets-play',{at:.6,alt:'v-lets-'+kind});await K.wait(2600);
   for(const [line,ms] of intro){if(!s.alive)return;K.say(line,ms);K.introT=Math.max(K.introT,2.3);await K.wait(ms-200);}
   snd.title(false);K.mode='play';
-  for(let i=0;i<2;i++){if(!s.alive)return;K.cur=i;if(i===1&&!net&&!cpu&&!board){if(!await s.pass(1,`${names[1]}, come on down! Your turn at ${title}.`,'Play'))return;}
-   K.show(names[i].toUpperCase(),`IT'S YOUR TURN AT ${title}!`,1.6,'#fff');K.cast.present(3.4,'wave');sfx.applause(1.6,.5);await K.wait(1600);if(!s.alive)return;await play(i);}
+  const ep=s.episode,seatsNow=ep&&ep.only!=null?[ep.only]:[0,1];
+  for(const i of seatsNow){if(!s.alive)return;K.cur=i;if(i===1&&!net&&!cpu&&!board&&!ep){if(!await s.pass(1,`${names[1]}, come on down! Your turn at ${title}.`,'Play'))return;}
+   K.show(names[i].toUpperCase(),`IT'S YOUR TURN AT ${title}!`,1.6,'#fff');K.say(`${names[i]}, it's your turn!`,1600);K.cast.present(3.4,'wave');sfx.applause(1.6,.5);await K.wait(1600);if(!s.alive)return;await play(i);}
   if(!s.alive)return;K.mode='over';const {scores,summary,lines=[]}=result(),[a,b]=scores,w=a===b?-1:a>b?0:1;
+  // in THE EPISODE (tpir/episode.js) one contestant played: their result was shown, the episode carries on
+  if(ep){ep.out={won:scores[ep.only]||0,line:lines[ep.only]||'',car:(result().cars||[])[ep.only]||null};await K.wait(900);s.finish([a,b],summary);return;}
   if(w>=0){K.show(`${names[w].toUpperCase()} WINS!`,lines[w]||money(scores[w]),3,'#ffe23a');sfx.winner();s.react?.(w,'win');}else K.show(a?'IT\'S A TIE!':'NOBODY WON','Both '+money(a),3,'#fff');
   await K.wait(3000);s.finish([a,b],summary);};
  return K;}
