@@ -41,7 +41,7 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Item pictures** | this file → "Item pictures" | `docs/art-for-gpt/ITEMS-TODO.md` (every item still without art) | same list |
 | **Character portraits** | this file → "Character portraits" | `docs/art-for-gpt/PORTRAITS-TODO.md` | same list |
 | **Pinball table art** (playfield, backglass, apron, logo, flippers...) | `docs/pinball-art/<table>/README.md` + `IMAGE-SPECS.txt` | the PNGs in that folder | |
-| **Photo Hunt pairs** (spot-the-difference photos) | `tools/photohunt.py` README (`assets/photohunt/README.txt`) | | `assets/photohunt/` |
+| **Photo Hunt pairs** (spot-the-difference photos) | **`PHOTOHUNT-PHOTOS.md`** (plain photos only, Claude makes the differences; list of ids needing new pictures) + `assets/photohunt/README.txt` | | `assets/photohunt/` |
 
 ## Rules for every picture
 - **Original art.** Tributes are fine (a ham with pineapple eyes for "Rum Ham"), but never copy, trace or rip another
