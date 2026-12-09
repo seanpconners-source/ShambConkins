@@ -123,7 +123,7 @@ async function cliffHangers(s){
   // the host and the model stand where they cover nothing that matters (gameshow/stage.js cast.room): never the price stands or the
   // keypad, as little of the mountain as they can
   {const lr=(o,w,h)=>({x:o.x-w/2,y:o.y-h/2,w,h}),ex=L.mx+G.edge[0]*L.mk,s20=L.mx+G.step25[0]*L.mk*.8,path=[0,1,2,3,4].map(i=>{const a=G.step0,b=G.step25,x0=L.mx+(a[0]+(b[0]-a[0])*i/5)*L.mk,x1=L.mx+(a[0]+(b[0]-a[0])*(i+1)/5)*L.mk,y1=L.my+(a[1]+(b[1]-a[1])*i/5)*L.mk;return {x:x0,y:y1-L.mh*.32,w:x1-x0,h:L.mh*.36,soft:true};}),ob=[...path,{x:L.mx,y:L.my,w:L.mw,h:L.mh,soft:true},{x:s20,y:L.my,w:ex-s20+L.mw*.04,h:L.mh},L.stands,lr(L.logo,L.logo.w,L.logo.w*.36),...(mode==='guess'?[L.pad]:[])];
-   const sp=cast.room(W,H,cast.spots(W,H,{foot:L.tags.y-6}),ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5&&!sp.host.hide){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else{const B=L.bub;ST.bubble(g,B.x,B.y,hostSay.text,B.w,fs*.85,B.x,B.y+fs*2.5);}}}
+   const base=cast.spots(W,H,{foot:L.tags.y-6});if(mode!=='intro')base.contestant={x:base.host.x+base.host.h*.36,y:base.host.y,h:base.host.h*.92,side:-1};const sp=cast.room(W,H,base,ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;{const C3=sp.contestant;if(C3&&!C3.hide&&cast.hv>.3){const ep=s.episode;ST.floorShadow(g,C3.x,C3.y,C3.h*.34,.32);require("src/engines/tpir/people.js").contestant(g,s,{p:cur},C3.x,C3.y,C3.h,{body:ep&&ep.body!=null?ep.body:cur,pose:banner&&banner.col==='#7dff5a'?'jump':banner&&banner.col==='#ff6a5a'?'sad':'stand',mood:banner&&banner.col==='#7dff5a'?'win':'normal',t});}}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5&&!sp.host.hide){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else{const B=L.bub;ST.bubble(g,B.x,B.y,hostSay.text,B.w,fs*.85,B.x,B.y+fs*2.5);}}}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);}
  function drawStands(g){const fs=L.fs,S=SS.STAND_GEOM,b=L.stands,sw=b.w/3,k=Math.min(sw/S.w,b.h/S.h);
@@ -178,7 +178,7 @@ async function cliffHangers(s){
   if(mode==='intro'){introT+=dt;curtain=clamp((introT-.4)/1.4,0,1);}
   if(hostSay){hostSay.t-=dt;if(hostSay.t<=0)hostSay=null;}
   // the host and the models (stage.js createCast): he walks on to talk, she presents at each turn, both cheer at a win
-  cast.step(dt,{host:!!hostSay||(mode==='intro'&&introT>2)||mode==='over',model:mode==='intro'&&introT>2.4});
+  cast.step(dt,{host:mode!=='intro'||introT>2,model:mode!=='intro'||introT>2.4});
   {const pl=mode!=='intro'&&mode!=='over';if(pl!==cast.mur){cast.mur=pl;snd.murmur?.(pl);}}
   if(mode==='guess'){cast.yellT=(cast.yellT??2)-dt;if(cast.yellT<=0){cast.yellT=2.4+Math.random()*3.2;snd.voice?.('crowd-shout',{vol:.55+Math.random()*.3,pan:Math.random()*1.4-.7});}}
   if(banner&&!banner.cast){banner.cast=1;if(banner.col==='#ff6a5a')snd.voice?.('crowd-aww');if(banner.col==='#7dff5a'||banner.col==='#ffe23a'){cast.cheer(Math.min(3,banner.t+.4));snd.voice?.('crowd-cheer',{vol:.8});}else if(/YOUR TURN/.test(banner.small||''))cast.present(3.4,'wave');}
@@ -194,7 +194,7 @@ async function cliffHangers(s){
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'CLIFF HANGERS online: take turns guessing three small prices. Every dollar off is one step up the mountain; past 25 he falls.':cpu?`CLIFF HANGERS vs ${names[1]}: guess three small prices. Every dollar off = one step; past 25 the climber falls off the cliff.`:'CLIFF HANGERS: guess three small prices. Every dollar off = one step up the mountain; past 25 he falls off the cliff.','Come on down!'))return;
  await SS.ready(['stage-cliff','stage-cliff-tall','stage-cliff-fold','curtain','cliff-mountain','cliff-climber','cliff-stand','cliff-logo'],5000);
- if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=0;
+ if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=s.episode?2.3:0;
  banner={big:'CLIFF HANGERS!',small:`Playing for ${grand[1]} · ${money(grand[2])}`,t:2.8,col:'#7fd8ff'};await wait(2800);
  say('For every dollar you\'re off, our mountain climber takes one step. Twenty-five steps are safe... one more and he goes right over the cliff!',3600);introT=Math.max(introT,2.3);await wait(3400);snd.title(false);
  for(const i of (s.episode&&s.episode.only!=null?[s.episode.only]:[0,1])){if(!s.alive)return;if(i===1&&!net&&!cpu&&!board&&!s.episode){if(!await s.pass(1,`${names[1]}, come on down! Your turn at CLIFF HANGERS.`,'Play'))return;}

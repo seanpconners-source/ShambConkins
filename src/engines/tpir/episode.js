@@ -61,6 +61,12 @@ async function episode(s,{alone=false}={}){
  // a part of the show as a segment: the scene stops drawing while it runs
  async function seg(run,o){scene=null;snd.hush();snd.music(false);const r=await runSegment(s,run,o);if(!s.alive||!r)return null;stage();return r;}
  const studio=(kind)=>(g,W,H,t)=>{ST.drawStage(g,W,H,kind,t);};
+ // a few words from the host between two parts, so the episode runs on like one show (owner, Dec 9); lines = tpirVoice ep-bridge-*
+ const BRIDGE={row:["Let's fill that empty spot on Contestants' Row!","And now, let's call down another contestant!","Let's get somebody else down here to play!","We have another spot open on Contestants' Row!"],
+  won:["Congratulations! Wasn't that exciting?","What a winner! Let's hear it for our contestant!"],lost:["Oh, so close! But you still have a chance at the Big Wheel.","Don't go far: you'll be back to spin the wheel!"],
+  wheel:["It's time for the Showcase Showdown! Let's spin the Big Wheel!","Our contestants are going to spin the wheel for a place in the Showcase!"],showcase:["And now, it's time for our Showcase!","Here are our two big winners. Let's play the Showcase!"]};
+ async function bridge(kind,{bg='row',cheer=false}={}){const ls=BRIDGE[kind];setScene({name:'bridge',host:true,model:kind!=='lost',draw:studio(bg)});if(cheer){cast.cheer(2.4);sfx.applause?.(2.2,.7);}
+  await wait(500);if(!s.alive)return;say(ls[Math.floor(R()*ls.length)],2600);await wait(2600);}
  // ---- 1. the open: the curtain, the logo, the announcer over the theme
  stage();await SS.ready(['curtain','keyart:price-bid-off-logo','stage-row','stage-row-tall','stage-row-fold','stage-wheel','host','model','model-2',...ADS.map(a=>a[0]),'credits-bg','host-bye','family-1','family-2','family-3','family-4','stage-showcase','stage-showcase-tall','stage-showcase-fold','cr-body-1','cr-body-2','cr-body-3','cr-body-4'],5000);if(!s.alive)return;
  snd.want(['v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
@@ -95,6 +101,7 @@ async function episode(s,{alone=false}={}){
  const offCamera=g=>{const r=R();g.won+=r<.5?0:r<.85?400+Math.floor(R()*12)*50:2000+Math.floor(R()*20)*250;};
  let gi=0,carLeft=L0.car,rows=0,broke=false;
  while(rows<MAXROWS&&humans.some((h,i)=>st[i]==='row')){if(!s.alive)return;
+  if(rows>0){await bridge('row');if(!s.alive)return;}
   // a row of Contestants' Row: one item, the winner comes up (the players who already played aren't on it any more)
   const onRow=humans.map((h,i)=>st[i]==='row'?h:null),rowPlayers=alone?[humans[0],humans[0]]:humans;
   const rowEp={...ep0,alone,first:rows===0?ep0.first:null,gone:humans.map((h,i)=>st[i]!=='row')};
@@ -105,10 +112,11 @@ async function episode(s,{alone=false}={}){
    const id=queue[gi++],gm=gameOf(id),me=humans[i],a=auto(i);
    const players=a?[humans[0],me]:i===1?[humans[1],humans[0]]:alone?[humans[0],{name:'Guest',character:facePool()[0]}]:humans;
    const solo=a?{...(s.solo||{}),kind:'cpu',skill:cpuSeat(i)?(s.solo?.skill??.6):.42}:s.solo;
-   const gep={only:a?1:0,car:id==='safe-crackers'?carLeft:null};if(id==='safe-crackers')carLeft=false;
+   const gep={only:a?1:0,body:bodyOf[i],car:id==='safe-crackers'?carLeft:null};if(id==='safe-crackers')carLeft=false;
    const g2=await seg(gm.run,{players,solo,episode:gep,seed:`${s.seed}:ep:game${gi}`});if(!g2)return;
    const t0=gm.title.replace(/^THE /,'');if(gep.out)add(w,gep.out.won,t0[0]+t0.slice(1).toLowerCase());
-   if(gep.out?.car&&gep.out.won>0){await newCar(w,gep.out.car);if(!s.alive)return;}}
+   if(gep.out?.car&&gep.out.won>0){await newCar(w,gep.out.car);if(!s.alive)return;}
+   else{await bridge(gep.out&&gep.out.won>0?'won':'lost',{cheer:!!(gep.out&&gep.out.won>0)});if(!s.alive)return;}}
   else if(o.guest){const g={name:o.guest.short||'Guest',id:o.guest.id,won:o.won||0};offCamera(g);guests.push(g);add({name:g.name,id:g.id},g.won,o.prize?o.prize[1]:'');}
   // the commercial break halfway through the show
   if(!broke&&rows===3&&humans.some((h,i)=>st[i]==='row')){broke=true;await commercial();if(!s.alive)return;}}
@@ -118,6 +126,7 @@ async function episode(s,{alone=false}={}){
  // ---- THE BIG WHEEL: one per player who played, with two of the guests who won a bid (the lowest winnings spin first)
  const guestPool=guests.slice(),nextGuest=()=>{if(guestPool.length)return guestPool.shift();const d=ep0.row.deal&&ep0.row.deal();const g=d?{name:d.short,id:d.id,won:0}:{name:'Guest',id:facePool()[guests.length+2],won:0};offCamera(g);return g;};
  const finalists=[];
+ if(humans.some((h,i)=>st[i]==='played')){await bridge('wheel',{bg:'wheel'});if(!s.alive)return;}
  for(let i=0;i<humans.length;i++){if(st[i]!=='played'||!s.alive)continue;
   const ga=nextGuest(),gb=nextGuest(),C=[{p:i},{name:ga.name,id:ga.id},{name:gb.name,id:gb.id}];[ga,gb].forEach(g=>{const e=entry({name:g.name,id:g.id});if(!e.total&&g.won)add({name:g.name,id:g.id},g.won,'Pricing game');});
   const tot=C.map(w=>entry(w).total),order=[0,1,2].sort((a,b)=>tot[a]-tot[b]);
@@ -136,6 +145,7 @@ async function episode(s,{alone=false}={}){
  // ---- THE SHOWCASE
  const [A,B]=fin;const scWho=[A,B].map((w,i)=>{const e=entry(w),isP=w.p!=null;return {name:e.name,p:isP?w.p:null,id:isP?null:w.id,body:isP?bodyOf[w.p]:i*2+1,won:e.total,human:isP&&(!auto(w.p)||!!globalThis.__tpirScHuman),skill:isP?(s.solo?.skill??.6):.42};});
  const scEp={sc:{who:scWho,top:scWho[0].won>=scWho[1].won?0:1}};
+ await bridge('showcase',{bg:'showcase',cheer:true});if(!s.alive)return;
  const sr=await seg(require("src/engines/tpir/showcase.js").showcase,{players:alone?[humans[0],humans[0]]:humans,solo:s.solo,episode:scEp,seed:`${s.seed}:ep:showcase`});if(!sr)return;
  const so=scEp.out||{won:[0,0],winner:-1};[A,B].forEach((w,i)=>{if(so.won[i])add(w,so.won[i],'Showcase');});
  const wIdx=so.winner>=0?so.winner%2:-1,champ=wIdx>=0?[A,B][wIdx]:null;

@@ -207,7 +207,7 @@ function createCast(){const C={hv:0,mv:0,mt:0,joy:0,hostPose:'talk',modelPose:'p
  C.room=(W,H,base,obst,dt=0,step=12)=>{const out={focus:base.focus},taken=[...obst],
   cover=(bx,by,bw,bh)=>{let hard=0,soft=0;for(const o of taken){const ix=Math.min(bx+bw,o.x+o.w)-Math.max(bx,o.x),iy=Math.min(by+bh,o.y+o.h)-Math.max(by,o.y);if(ix>0&&iy>0){if(o.soft)soft+=ix*iy;else hard+=ix*iy;}}
    const a=bw*bh;return {hard:hard/a,soft:soft/a};};
-  for(const who of ['host','model']){const P=base[who];if(!P){out[who]=P;continue;}let best=null;const dir=P.x<W/2?1:-1;
+  for(const who of ['host','contestant','model']){const P=base[who];if(!P){out[who]=P;continue;}let best=null;const dir=P.x<W/2?1:-1;
    for(const k of [1,.88,.76,.64])for(let x=P.x;dir>0?x<W-P.h*k*.17:x>P.h*k*.17;x+=dir*step){const h=P.h*k,w=h*.34,c=cover(x-w/2,P.y-h,w,h);if(c.hard>.03)continue;
     const score=c.soft+(1-k)*.9+Math.abs(x-P.x)/W*.25;if(!best||score<best.score)best={x,h,score};}
    // no clear place in front: they stand further back on the stage (feet on its floor line, drawn BEHIND the props) where the least

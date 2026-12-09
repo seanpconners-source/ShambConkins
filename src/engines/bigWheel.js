@@ -39,6 +39,7 @@ async function bigWheel(s){
  const gst=s.episode?.guest||guestDeck(s.seed,s.players.map(p=>p.character),'bigwheel:guest')()||{name:'Guest',short:'Guest',col:'#e86a92',id:null};
  const C=[{name:names[0],p:0},{name:names[1],p:1},{name:gst.short,full:gst.name,guest:true,color:gst.col,face:gst.id}].map(o=>({...o,spins:[],total:0,over:false,bonus:0,mood:'normal'}));
  C.forEach(o=>snd.wantName(o.name));
+ let walkT=null,winnerSeat=-1;const walkX={};
  const order=[0,1,2];for(let k=2;k>0;k--){const j=Math.floor(R()*(k+1));[order[k],order[j]]=[order[j],order[k]];}
  // in THE EPISODE the order comes from the show (lowest winnings spin first, like the real one)
  if(s.episode?.order)order.splice(0,3,...s.episode.order);
@@ -92,12 +93,19 @@ async function bigWheel(s){
  const txtC=(g,s2,x0,y0,size,col)=>{g.save();g.font=`900 ${size}px "SC Nunito",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=size*.3;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(s2,x0,y0);g.fillStyle=col;g.fillText(s2,x0,y0);g.restore();};
  function draw(){layout();x.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);const g=x,fs=L.fs;ST.drawStage(g,W,H,'wheel',t);
   const hostH=L.wide?H*.84:Math.min(H*.4,W*.8),hx=L.wide?W-W*.09:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
-  const wc=L.wx+L.ww/2;if(L.wide){ST.drawModel(g,L.wx-L.ww*.32,H*.97,hostH*.92,modelPose,t,0,ST.facing(L.wx-L.ww*.32,wc));ST.drawModel(g,L.wx+L.ww*1.3,H*.97,hostH*.9,modelPose,t+1,1,ST.facing(L.wx+L.ww*1.3,wc));}
+  const wc=L.wx+L.ww/2;if(L.wide){const mx=L.wx+L.ww*1.58;ST.drawModel(g,mx,H*.97,hostH*.9,modelPose,t+1,1,ST.facing(mx,wc));}
   // tall screens: the host stands behind the wheel (owner, Nov 27: he covered the wheel on the phone)
   if(!L.wide)ST.drawHost(g,hx,hy,hostH,hostPose,t,ST.facing(hx,wc));
   g.save();if(shake){g.translate(Math.sin(t*90)*shake*4,0);}drawWheel(g);g.restore();
   ST.drawLogo(g,'wheel-logo','THE BIG WHEEL',W/2,Math.max(L.top+fs*.6,L.wy-fs*.4),Math.min(W*.46,fs*15),t,{cols:['#ffe23a','#ff8a1e']});
   if(L.wide)ST.drawHost(g,hx,hy,hostH,hostPose,t,ST.facing(hx,wc));
+  // THE CONTESTANTS ON STAGE (owner, Dec 9: several on stage, each walking up for their turn): wide screens: the two waiting stand left
+  // of the wheel, the one spinning walks up beside it (right of the wheel) and back when done; cheering when they win, sad when over
+  if(L.wide){const ch=hostH*.9,dtw=Math.min(.1,t-(walkT??t));walkT=t;const others=order.filter(ci=>ci!==cur),P2=require("src/engines/tpir/people.js");
+   const spots=ci=>ci===cur?L.wx+L.ww*1.13:L.wx-L.ww*(.3+.44*Math.max(0,others.indexOf(ci)));
+   order.slice().sort((a,b)=>(a===cur)-(b===cur)).forEach(ci=>{const c2=C[ci],tx=spots(ci);if(walkX[ci]==null)walkX[ci]=tx;const dx=tx-walkX[ci];walkX[ci]+=Math.sign(dx)*Math.min(Math.abs(dx),Math.max(Math.abs(dx)*dtw*3,W*.25*dtw));
+    const moving=Math.abs(tx-walkX[ci])>2,won=winnerSeat===ci,pose=moving?'run'+(1+Math.floor(t*8)%4):won?'jump':c2.over?'sad':ci===cur?'cheer':'stand';
+    ST.floorShadow(g,walkX[ci],H*.97,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},walkX[ci],H*.97,ch,{body:ci+1,pose,mood:won?'win':c2.over?'sad':'normal',t});});}
   podiums(g);
   if(mode==='pull'&&human(cur)&&!drag)txtC(g,'GRAB THE WHEEL AND PULL IT DOWN HARD!',W/2,L.wy+L.wh+fs*(L.wide?-1:1),fs*.82,'#fff');
   if(drag){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(drag.x,drag.y0);g.lineTo(drag.x,drag.y);g.stroke();}
@@ -169,7 +177,7 @@ async function bigWheel(s){
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'THE BIG WHEEL online: three contestants, closest to $1.00 without going over wins.':cpu?`THE BIG WHEEL vs ${names[1]} and a studio contestant: pull the wheel down hard, closest to $1.00 without going over wins.`:'THE BIG WHEEL: two players and a studio contestant. Pull the wheel down hard; closest to $1.00 without going over wins.','Come on down!'))return;
  await SS.ready(['stage-wheel','stage-wheel-tall','curtain','wheel-frame','wheel-logo','host','model','model-2','nametag'],5000);
- if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});mode='intro';introT=0;
+ if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});mode='intro';introT=s.episode?2.3:0;
  banner={big:'SHOWCASE SHOWDOWN!',small:C.map(o=>o.name.toUpperCase()).join(' · '),t:2.6,col:'#ffe23a'};await wait(2600);
  say('Time to spin the big wheel! Closest to a dollar without going over wins.',2600,'point');introT=Math.max(introT,2.3);await wait(2600);snd.title(false);
  for(const ci of order){if(!s.alive)return;await turn(ci);if(!s.alive)return;
@@ -182,7 +190,7 @@ async function bigWheel(s){
   for(const ci of top){cur=ci;const v=await oneSpin(ci,true);if(v==null)return;got.push(v);banner={big:label(v),small:C[ci].name.toUpperCase(),t:1.4,col:'#fff'};sfx.ding();await wait(1400);}
   const mx=Math.max(...got);top=top.filter((ci,k)=>got[k]===mx);}
  const w=top[0];mode='over';cur=w;snd.music(false);C[w].mood='win';
- banner={big:`${C[w].name.toUpperCase()} WINS!`,small:'On to the Showcase!',t:3,col:'#ffe23a'};if(!snd.clip('showcase-win',{max:9,fout:1.4})){if(w<2)sfx.winner();else sfx.jackpot();}else sfx.applause(3,.7);modelPose='clap';say(`${C[w].name}, you're going to the Showcase!`,3000,'cheer');if(w<2)s.react?.(w,'win');
+ winnerSeat=w;banner={big:`${C[w].name.toUpperCase()} WINS!`,small:'On to the Showcase!',t:3,col:'#ffe23a'};if(!snd.clip('showcase-win',{max:9,fout:1.4})){if(w<2)sfx.winner();else sfx.jackpot();}else sfx.applause(3,.7);modelPose='clap';say(`${C[w].name}, you're going to the Showcase!`,3000,'cheer');if(w<2)s.react?.(w,'win');
  await wait(3200);
  const score=i=>(C[i].over?0:C[i].total)+(i===w?200:0)+Math.round(C[i].bonus/100);
  if(s.episode)s.episode.out={winner:w,bonus:C.map(o=>o.bonus||0),totals:C.map(o=>o.over?-1:o.total)};

@@ -99,7 +99,7 @@ async function clockGame(s){
    g.fillText(names[i].slice(0,12).toUpperCase(),x0+fs*3,y0+th*.31);g.font=`900 ${fs*1.1}px "SC Bangers",Impact,sans-serif`;g.fillText(q2.done||q2.won?money(q2.done?q2.score:q2.won):'—',x0+fs*3,y0+th*.69);});
   // the host stands where he covers nothing that matters (gameshow/stage.js cast.room): never the clock, prize, display or keypad
   {const C2=L.clock,ob=[{x:C2.x-C2.d/2,y:C2.y-C2.d/2,w:C2.d,h:C2.d},L.prize,L.disp,{x:L.logo.x-L.logo.w/2,y:L.logo.y-L.logo.w*.18,w:L.logo.w,h:L.logo.w*.36,soft:true},...(mode==='guess'?[L.pad]:[])];
-   const sp=cast.room(W,H,cast.spots(W,H,{foot:L.tags.y-6}),ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;
+   const base=cast.spots(W,H,{foot:L.tags.y-6});if(mode!=='intro')base.contestant={x:base.host.x+base.host.h*.36,y:base.host.y,h:base.host.h*.92,side:-1};const sp=cast.room(W,H,base,ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;{const C3=sp.contestant;if(C3&&!C3.hide&&cast.hv>.3){const ep=s.episode;ST.floorShadow(g,C3.x,C3.y,C3.h*.34,.32);require("src/engines/tpir/people.js").contestant(g,s,{p:cur},C3.x,C3.y,C3.h,{body:ep&&ep.body!=null?ep.body:cur,pose:banner&&banner.col==='#7dff5a'?'jump':banner&&banner.col==='#ff6a5a'?'sad':'stand',mood:banner&&banner.col==='#7dff5a'?'win':'normal',t});}}
    // the model stands beside the prize and shows it off while it's being priced (owner, Nov 26)
    if(mode==='guess'){const B2=L.prize,mh=Math.min(B2.h*1.7,H*.5);sp.model={x:L.wide?B2.x+mh*.12:Math.min(W-mh*.2,B2.x+B2.w+mh*.08),y:B2.y+B2.h+mh*.02,h:mh,side:L.wide?-1:1,look:B2.x+B2.w/2};cast.present(.4,'present');}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else ST.bubble(g,W/2,L.wide?H*.18:L.clock.y-L.clock.d*.2,hostSay.text,Math.min(W*.86,fs*17),fs*.85,W/2,L.wide?H*.18+fs*2.5:L.clock.y);}}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
@@ -149,7 +149,7 @@ async function clockGame(s){
   if(mode==='intro'){introT+=dt;curtain=clamp((introT-.4)/1.4,0,1);}
   if(hostSay){hostSay.t-=dt;if(hostSay.t<=0)hostSay=null;}
   // the host and the models (stage.js createCast): he walks on to talk, she presents at each turn, both cheer at a win
-  cast.step(dt,{host:!!hostSay||(mode==='intro'&&introT>2)||mode==='over',model:mode==='intro'&&introT>2.4});
+  cast.step(dt,{host:mode!=='intro'||introT>2,model:mode!=='intro'||introT>2.4});
   {const pl=mode!=='intro'&&mode!=='over';if(pl!==cast.mur){cast.mur=pl;snd.murmur?.(pl);}}
   if(mode==='guess'){cast.yellT=(cast.yellT??2)-dt;if(cast.yellT<=0){cast.yellT=2.4+Math.random()*3.2;snd.voice?.(['crowd-higher','crowd-lower','crowd-shout'][Math.floor(Math.random()*3)],{vol:.6+Math.random()*.3,pan:Math.random()*1.4-.7});}}
   if(banner&&!banner.cast){banner.cast=1;if(banner.col==='#ff6a5a')snd.voice?.('crowd-aww');if(banner.col==='#7dff5a'||banner.col==='#ffe23a'){cast.cheer(Math.min(3,banner.t+.4));snd.voice?.('crowd-cheer',{vol:.8});}else if(/YOUR TURN/.test(banner.small||''))cast.present(3.4,'wave');}
@@ -165,7 +165,7 @@ async function clockGame(s){
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'THE CLOCK GAME online: take turns. 30 seconds to price two prizes; the host says HIGHER or LOWER.':cpu?`THE CLOCK GAME vs ${names[1]}: 30 seconds to price two prizes exactly. HIGHER or LOWER after every guess.`:'THE CLOCK GAME: 30 seconds to price two prizes exactly. The host says HIGHER or LOWER after every guess.','Come on down!'))return;
  await SS.ready(['stage-clock','stage-clock-tall','stage-clock-fold','curtain','clock-face','clock-hand','clock-display','clock-platform','clock-logo'],5000);
- if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=0;
+ if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=s.episode?2.3:0;
  banner={big:'THE CLOCK GAME!',small:'Two prizes · thirty seconds',t:2.6,col:'#ffd23f'};await wait(2600);
  say('Thirty seconds to price both prizes. Call out a price, I\'ll tell you higher or lower. Win them both and there\'s a thousand dollars more!',3600);introT=Math.max(introT,2.3);await wait(3400);snd.title(false);
  for(const i of (s.episode&&s.episode.only!=null?[s.episode.only]:[0,1])){if(!s.alive)return;if(i===1&&!net&&!cpu&&!board&&!s.episode){if(!await s.pass(1,`${names[1]}, come on down! Your turn at THE CLOCK GAME.`,'Play'))return;}
