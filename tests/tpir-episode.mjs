@@ -31,8 +31,8 @@ const seen=new Set(),shots=new Set(),t0=Date.now();let last='';
 while(Date.now()-t0<900000){const st=await page.evaluate(()=>{const S=window.ShambConkins.store,ss=S.session;if(!ss)return {over:true};const D=ss.debug||{};
   let what=D.episode?'ep:'+D.scene:D.C?'wheel':D.seats?'row':D.cases?'showcase':D.P?'game':'?';
   const slow=/^ep:(family|tally|credits|signoff)$/.test(what);
-  // the Showcase's moments get their own screenshot before the bot answers (prize on the turntable, the choice card, the bid keypad)
-  const sub=D.cases?(D.waiting?'sc-bid'+D.bidder:D.choosing?'sc-choose':D.door>.97&&D.prize?'sc-door':null):null;
+  // Contestants' Row's camera shots and the Showcase's moments get their own screenshot before the bot answers (prize on the turntable, the choice card, the bid keypad)
+  const sub=D.cases?(D.waiting?'sc-bid'+D.bidder:D.choosing?'sc-choose':D.door>.97&&D.prize?'sc-door':null):D.seats&&D.shot?'cr-'+D.shot+(D.item?'-item':''):null;
   if(sub&&!(globalThis.__shot||(globalThis.__shot=new Set())).has(sub)){globalThis.__shot.add(sub);return {what,sub,over:false};}
   try{if(D.waiting&&D.autoBid)D.autoBid();if(D.cases&&D.choose)D.choose('pass');if(D.C&&D.mode==='pull')D.spin(10+Math.random()*12);if(D.C&&D.mode==='choose')D.choose('stay');if(!slow)D.hurry=true;}catch(e){}
   return {what,over:false};});

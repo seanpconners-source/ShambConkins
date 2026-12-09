@@ -80,13 +80,15 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  // ---- 1. the open: the curtain, the logo, the announcer over the theme
  stage();await SS.ready(['curtain','keyart:price-bid-off-logo','stage-row','stage-row-tall','stage-row-fold','stage-wheel','host','model','model-2',...ADS.map(a=>a[0]),'credits-bg','host-bye','family-1','family-2','family-3','family-4','stage-showcase','stage-showcase-tall','stage-showcase-fold','cr-body-1','cr-body-2','cr-body-3','cr-body-4'],5000);if(!s.alive)return;
  snd.want(['v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
- setScene({name:'open',cast:false,draw(g,W,H,t){ST.drawStage(g,W,H,'row',t);const logo=SS.picture('keyart:price-bid-off-logo'),k=ease((t-1.4)/1.1),pulse=1+.02*Math.sin(t*3);
+ setScene({name:'open',cast:false,draw(g,W,H,t){ST.drawStage(g,W,H,'row',t);ST.drawCurtain(g,W,H,0,t);const logo=SS.picture('keyart:price-bid-off-logo'),k=ease((t-1.4)/1.1),pulse=1+.02*Math.sin(t*3);
   if(logo&&k>0){const w=Math.min(W*.86,H*1.3)*pulse,h=w*logo.height/logo.width;g.save();g.globalAlpha=k;g.translate(W/2,H*.42);g.scale(.6+.4*k,.6+.4*k);g.drawImage(logo,-w/2,-h/2,w,h);g.restore();}
-  else if(k>0)txt(g,'THE PRICE IS RIGHT!',W/2,H*.42,Math.min(W,H)*.12,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});
-  ST.drawCurtain(g,W,H,clamp((t-.6)/1.6,0,1),t);}});
+  else if(k>0)txt(g,'THE PRICE IS RIGHT!',W/2,H*.42,Math.min(W,H)*.12,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});}});
  snd.title(true);sfx.applause?.(3.4,.9);await wait(700);if(!s.alive)return;ann('Here it comes! From Hollywood! The Price Is Right!',3600);await wait(3800);if(!s.alive)return;
  // ---- the host's entrance, after the first four are called down (Contestants' Row calls this once they're at their podiums)
- ep0.first=async(K)=>{K.show('THE FIRST FOUR!','',2,'#ffe23a');snd.title(false);if(!K.snd.speak('You\'re the first four contestants on The Price Is Right!'))sfx.cheer?.(2,.2);await K.wait(2600);if(!s.alive)return;
+ // (owner, Dec 9: the curtain opens on the stage with the host, he says hello and banters with the announcer, then the first four
+ // are called down; Contestants' Row runs first() on the stage shot before the call-downs and firstFour() on the podiums after them)
+ ep0.firstFour=async(K)=>{K.show('THE FIRST FOUR!','',2.4,'#ffe23a');if(!K.snd.speak('You\'re the first four contestants on The Price Is Right!'))sfx.cheer?.(2,.2);await K.wait(2600);};
+ ep0.first=async(K)=>{snd.title(false);
   K.show('BOB BARKER!','The star of our show',2.8,'#fff');K.snd.speak('And now, here\'s the star of our show... Bob Barker!');K.cast.cheer(4);K.sfx.applause(4,1);await K.wait(3000);if(!s.alive)return;
   const w=['Thank you, thank you! Hello everybody, and welcome to The Price Is Right!','Thank you very much! Hi everybody! Welcome to The Price Is Right!','Thank you! Oh, what a nice welcome. Welcome to The Price Is Right!'][Math.floor(R()*3)];
   K.say(w,3600);await K.wait(3400);if(!s.alive)return;
