@@ -19,6 +19,62 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner's notes, Dec 9 2026 ("ASK" = waiting for the owner's answer)
+**The Price Is Right episode**
+- **R69** `[bug]` Family heads at the end float above their bodies. Place them like the contestants' heads (those look good).
+- **R70** `[bug]` Bob and the models: floating, coming and going all the time, sometimes behind props. Owner saw the models on his
+  mom's iPad but NOT on his phone: find out why (art not loaded / a size rule / Safari vs Chrome). Make the cast flow like the show.
+- **R71** `[todo]` Episode flow: the curtain shouldn't run all the time (only where the show uses it); the episode should run on
+  like one show, not a string of separate games. More banter between the parts.
+- **R72** `[todo]` Contestants stand ON THE STAGE with Bob while they play: one contestant per pricing game; at the Big Wheel
+  several on stage, each walking up for their turn.
+- **R73** `[todo]` Contestants' Row like the show: the studio crowd behind the podiums, Bob on stage with the prize and the models.
+  Keep the COME ON DOWN call-down exactly as it is (owner: "so good as it is").
+- **R74** `[todo]` Ending: everything you won is on display on stage behind you and your family.
+- **R75** `[todo]` More commercials (more ads, more pictures, more voiced spots).
+- **R76** `[bug]` Bob says something like "a new carry?" instead of "A new car!": remake that line.
+- **R77** `[todo]` Prices checked again, above all the cars (real Nov 2026 MSRP of the exact trim).
+- **R78** `[todo]` Trips: the write-up names the real airline, hotel and what's included (airfare, nights, tours) so players can
+  price them better. Plus more trip pictures, like the show: a few sights in the city, the airline, the hotel.
+- **R79** `[bug]` Contestants' Row: when every bid is over, the game tells you the actual price. On the show it doesn't
+  (Bob says everyone overbid and they bid again). Hide it.
+
+**Arcade, menus and the start of the game**
+- **R80** `[idea]` WHOLE MENU REVAMP (owner: "let's go nuts"). Arcade and board game on the SAME screen, the ShambConkins board game
+  as the main item (with pictures). Shelves in this order: Home = recent games (as far back as needed) → Featured = up to 20 games
+  the owner picks, in his order → Favorites → View all. Categories reworked; icons need a major rework. Groups like: Atari games
+  (one tile, the Atari-looking games inside), Mobile games (Flappy, Crappy Crush, Angry Heads, Nokia Snake), Paddy's bar games,
+  big multi-level games each their own tile. Featured list editable WITHOUT a release: a file the owner changes on GitHub
+  (the game reads it from the website at start, falls back to the built-in list). ASK: details below.
+- **R81** `[todo]` One Arcade entry per game: no separate tiles per mode (e.g. Space Invaders versus / co-op / solo). One launcher
+  → a menu by number of players → the modes. ASK: all games or a list.
+- **R82** `[todo]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
+  instead of dropping back to the Arcade.
+- **R83** `[idea]` Starter characters instead of Sean and Amber: at the very start pick one of 3 starters, enter your name, maybe take
+  a photo to put yourself in the game. ASK: which 3, and what happens to existing saves.
+- **R84** `[bug]` "Redo base pics": problems on Apple devices + a blur at the top of the screen. ASK: which pictures.
+
+**Games**
+- **R85** `[todo]` Space Invaders: no time limit (like the arcade); the timer only when it's dealt by the board game.
+- **R86** `[todo]` Pac-Man (pac-maze-duel) like real Pac-Man: real timing, levels (speed-ups, fruit, intermissions), ghost behaviour
+  and sounds (own sounds, the arcade's style). Multiplayer stays a race like now, but on the real level progression.
+- **R87** `[bug]` Paddy's Pool: (a) the aim line says a thin cut hits the ball and then it misses: make the guide match the physics
+  exactly; (b) the break is too weak to spread the rack: boost only the break (first shot), leave normal shots as they are (owner
+  likes how it plays); (c) the cue stick sometimes follows the ball oddly after the shot; (d) chalk does nothing (cosmetic: it only
+  colours the cue tip). ASK: give chalk a real effect?; (e) scratching while shooting at the 8 without potting it = foul, ball in
+  hand, NOT a loss. That is the real (WPA/BCA) rule and what we use; many bars play "scratch on the 8 = lose". ASK: switch?
+- **R88** `[idea]` New game: Catherine Zeta-Jones under the lasers (Entrapment). ASK: a new game, or rework Bond's Laser Vault into it?
+- **R89** `[idea]` New game: an Insaniquarium-style aquarium game (feed fish, collect coins, fight aliens). Our own art.
+- **R90** `[idea]` New game: "bottle mix" game. ASK: the water/colour sort puzzle (pour liquids so each bottle is one colour), or a
+  bartending/cocktail mixing game?
+- **R91** `[idea]` Workaholics. ASK: characters, a game, a warp zone, or all of them?
+- **R92** `[todo]` Finish Photo Hunt: the 24 held GPT sources (assets/originals/photohunt/sources) need 5 hand-checked differences
+  each; ~8 per session. Hard ones (dark stage shots, close faces) → ask GPT for busier photos.
+
+**Characters**
+- **R93** `[todo]` Ernest P. Worrell (Ernest Goes to Camp etc.) + a "female Ernest". ASK: who is female Ernest?
+- **R94** `[todo]` Thurman Merman (ASK: from what?) and Willie T. Soke (Bad Santa).
+
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
