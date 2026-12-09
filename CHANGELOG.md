@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.99.75
+
+- **The Price Is Right, 11 new pricing games:** Hi-Lo, Three Strikes, Hole in One (or Two), Squeeze Play, Switch?, Bonkers, Lucky Seven, Shell Game, Grocery Game, Ten Chances and Pathfinder. Each has its own board, props, logo and studio, and Bob reads every game's lines. They're in the Price Is Right menu and get dealt into episodes.
+- **Grocery games use real groceries:** Jif, Cheerios, Tide Pods, Spam, Oreos, Folgers, Doritos and 24 more, each with its own photo.
+- **Seven more commercials:** Wolf Cola, Duff, Krusty-O's, Colon Blow, Sex Panther, Mom's Robot Oil and Little Chocolate Donuts, all voiced. All 15 commercials now have their own pictures.
+- **Sharper prizes:** 13 prizes have new cut-out pictures, including Big Mouth Billy Bass, Monopoly, Slip 'N Slide and the Shake Weight.
+
 ## v0.99.74
 
 - **The Price Is Right, more like the real show:**
