@@ -1,3 +1,13 @@
+KIT-2 PRICING GAMES (Dec 9, branch, UNRELEASED; owner: "start building those 11 games" + more commercials): src/engines/tpir/kit2Play.js =
+shared layout (board picture left when wide / under the logo when tall, prize card, button, tags; tall keeps room for the cast; prizeH 'fill'),
+onBoard/scr (draw in the picture's own px), item/label/lit/prizeCard/groceries/guess. Games (each its own file + id, partyPack row via
+scratch reg.py pattern: partyPack, solo cpu + NET_NATIVE, pwa 'show:', tpirShow PRICING_GAMES, episode GAMES, STAGE_BORROW kind->'clock'):
+hiLo.js hi-lo, threeStrikes.js three-strikes (one-strike-chip rules), holeInOne.js hole-in-one (shelf then a drawn green, fixed-step roll,
+turned sideways when wide), squeezePlay.js, switchGame.js switch-game, bonkers.js (30 s clock on the contestant's phone), luckySeven.js,
+shellGame.js, groceryGame.js ($20-$22), tenChances.js, pathfinder.js (makeFloor: unique next step). Every game: s.debug.auto (tests/tpir.mjs
+calls it), CPU path, online messages, car games report cars[] (episode newCar). Bob's fixed lines voiced (<kind>-l*, hilo-*, strikes-*,
+hole-*). 7 more ads (Wolf Cola, Duff, Krusty-O's, Colon Blow, Sex Panther, Mom's Robot Oil, Little Chocolate Donuts; voiced; ad-* slots in
+showSprites; 12 ads still need GPT pictures). Checked: tests/tpir.mjs all 11 at 844x390 + 390x780, tpir-episode 844x390 2p-win + 390x780 vs.
 v0.99.74 (Dec 9, owner: TPIR fixes first, then push): TPIR R69-R79 + Apple fixes (R84). CAST: stage.js C.room(W,H,base,obst) places host,
 contestant, model along the floor at scales 1-.64, rejecting spots over >3% of hard obstacles (K.prop(r,soft)/K.propC; K.hits = hard), else
 behind:true (drawn behind props); facing ST.facing(x,fx)=fx>x (photo sheets point LEFT); every game lists its props; contestant on stage via

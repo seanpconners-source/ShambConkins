@@ -108,6 +108,9 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
   `[verify]` Plinko, The Big Wheel, Cliff Hangers, The Clock Game (Nov 24; Clock Game prize photos still to add), Range Game, Safe Crackers,
   Race Game, Punch-a-Bunch (Nov 25, v0.99.63; art kit sent), Contestants' Row + Showcase + the whole episode (Nov 26-27).
+  `[verify]` Hi-Lo, Three Strikes, Hole in One (or Two), Squeeze Play, Switch?, Bonkers, Lucky Seven, Shell Game, Grocery Game, Ten Chances,
+  Pathfinder (Dec 9, branch; drawn stand-ins until GPT's kit-2 art comes back; all in the menu and the episode lineup). Next ideas: more
+  games (Cover Up, Golden Road, Money Game, Any Number, Dice Game...), grocery photos (22 of 32 groceries have no photo yet).
   Next (owner, Dec 9: after the TPIR fixes R69-R79): Hi-Lo,
   Hole in One (or Two) (owner: reuse the Sitabout mini golf engine for the putt: minigolf/physics.js + render.js),
   Three Strikes, then Shell Game, Squeeze Play, Lucky Seven,

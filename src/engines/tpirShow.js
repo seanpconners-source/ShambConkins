@@ -29,6 +29,10 @@ const PRICING_GAMES=[
  {id:'switch-game',title:'SWITCH?',logo:'switch-logo',sub:'Keep the prices, or switch them?',col:'#2ae0d0',run:s=>require("src/engines/switchGame.js").switchGame(s)},
  {id:'bonkers',title:'BONKERS',logo:'bonkers-logo',sub:'Higher or lower on every digit, as fast as you can',col:'#ff8a1a',run:s=>require("src/engines/bonkers.js").bonkers(s)},
  {id:'lucky-seven',title:'LUCKY SEVEN',logo:'lucky-logo',sub:'Seven dollars to call the car\'s price',col:'#3fdf6a',run:s=>require("src/engines/luckySeven.js").luckySeven(s)},
+ {id:'shell-game',title:'SHELL GAME',logo:'shell-logo',sub:'Win chips, find the ball under the shells',col:'#ffd23f',run:s=>require("src/engines/shellGame.js").shellGame(s)},
+ {id:'grocery-game',title:'GROCERY GAME',logo:'grocery-logo',sub:'Ring up between $20 and $22',col:'#5adf5a',run:s=>require("src/engines/groceryGame.js").groceryGame(s)},
+ {id:'ten-chances',title:'TEN CHANCES',logo:'ten-logo',sub:'Three prices, ten chances, the car last',col:'#ff5aa0',run:s=>require("src/engines/tenChances.js").tenChances(s)},
+ {id:'pathfinder',title:'PATHFINDER',logo:'path-logo',sub:'Walk the car\'s price across the floor',col:'#4a8aff',run:s=>require("src/engines/pathfinder.js").pathfinder(s)},
  {id:'plinko-show',title:'PLINKO',logo:'plinko-logo',sub:'Price small prizes for chips, drop them for up to $50,000',col:'#1b4fd0',run:s=>require("src/engines/plinkoShow.js").plinko(s)},
  {id:'big-wheel',title:'THE BIG WHEEL',logo:'wheel-logo',sub:'Spin! Closest to $1.00 without going over',col:'#c8102e',run:s=>require("src/engines/bigWheel.js").bigWheel(s)}];
 const BG='keyart:price-bid-off',LOGO='keyart:price-bid-off-logo';
