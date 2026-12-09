@@ -295,9 +295,9 @@ async function broforce(s){
  // full-bleed: the mission gets the whole screen; Pause/Exit float in the top-right corner
  const shell=s.body.closest('.game-shell'),layer=shell?.parentElement;
  if(shell){shell.classList.add('bf-shell');layer?.classList.add('bf-layer');const css=document.createElement('style');
-  css.textContent=`#game-layer.bf-layer{padding:0;height:100dvh;max-height:none}
+  css.textContent=`#game-layer.bf-layer{padding:0;height:var(--app-h);max-height:none}
    .game-shell.bf-shell{position:relative;max-width:none;width:100%;height:100%;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);overflow:hidden;background:#0c0a08}
-   .bf-shell>.game-header{position:absolute;right:max(6px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));z-index:12;border:0;background:transparent;padding:0;min-height:0}
+   .bf-shell>.game-header{position:absolute;right:max(6px,var(--sa-r));top:max(4px,var(--sa-t));z-index:12;border:0;background:transparent;padding:0;min-height:0}
    .bf-shell>.game-header>:not(.game-actions){display:none}
    .bf-shell .game-actions{gap:4px;display:flex}
    .bf-shell .game-actions button{min-height:40px;min-width:40px;padding:4px 9px;font-size:12px;background:#0c0a08cc;color:#fff;border-color:#ffffff40}
@@ -307,7 +307,7 @@ async function broforce(s){
    .bf-shell .game-canvas{display:block;border:0;border-radius:0;max-width:none;max-height:none}
    .bf-shell #game-status,.bf-shell #game-hint,.bf-shell #game-controls{display:none}
    .bf-shell .pass-overlay{z-index:30}
-   .bf-worlds{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:clamp(6px,1.6vh,14px);padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 12%,#5a1a0a,#120a06 70%) center/cover no-repeat;color:#fff}
+   .bf-worlds{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;gap:clamp(6px,1.6vh,14px);padding:max(10px,var(--sa-t)) max(12px,var(--sa-r)) max(12px,env(safe-area-inset-bottom)) max(12px,var(--sa-l));background:radial-gradient(circle at 50% 12%,#5a1a0a,#120a06 70%) center/cover no-repeat;color:#fff}
    .bf-worlds-head{text-align:center}
    .bf-logo{display:block;width:min(84%,560px);max-height:18vh;margin:0 auto;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)}
    .bf-worlds-head h2{margin:0;font:400 clamp(34px,9vmin,72px)/1 "SC Bangers",Impact,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 3px 0 #8a0a0a,0 0 18px #ff6a1a88}

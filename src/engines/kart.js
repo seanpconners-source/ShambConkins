@@ -43,13 +43,13 @@ const HUD_TOP=34;
 function fullBleed(s){
  const shell=s.body.closest('.game-shell'),layer=shell?.parentElement;if(!shell)return;
  shell.classList.add('kt-shell');layer?.classList.add('kt-layer');const css=document.createElement('style');
- css.textContent=`#game-layer.kt-layer{padding:0;height:100dvh;max-height:none}
+ css.textContent=`#game-layer.kt-layer{padding:0;height:var(--app-h);max-height:none}
   .game-shell.kt-shell{position:relative;max-width:none;width:100%;height:100%;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);overflow:hidden;background:#07041a}
-  .kt-shell>.game-header{position:absolute;top:max(3px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:13;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
+  .kt-shell>.game-header{position:absolute;top:max(3px,var(--sa-t));left:50%;transform:translateX(-50%);z-index:13;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
   .kt-shell>.game-header>:not(.game-actions){display:none}
   .kt-shell .game-actions{display:flex;gap:4px}
   .kt-shell .game-actions button{min-height:28px;min-width:0;padding:2px 9px;font-size:11px;line-height:1;border-radius:999px;background:#0c0828cc;color:#fff;border:1px solid #ffffff38;box-shadow:none}
-  .kt-shell>#game-scorebar{position:absolute;top:max(3px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;width:min(560px,calc(100% - 12px));display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:none;min-height:0}
+  .kt-shell>#game-scorebar{position:absolute;top:max(3px,var(--sa-t));left:50%;transform:translateX(-50%);z-index:12;width:min(560px,calc(100% - 12px));display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:none;min-height:0}
   .kt-shell>#game-scorebar .game-mode{visibility:hidden;flex:0 0 132px;min-width:0}
   .kt-shell>#game-scorebar .game-scoreplayer{display:flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border-radius:999px;background:#0c0828aa;border:1px solid #ffffff26;color:#fff;font-size:11px;max-width:40%;min-height:0;box-shadow:none}
   .kt-shell>#game-scorebar .game-scoreplayer:nth-child(3){flex-direction:row-reverse;padding:2px 2px 2px 8px}

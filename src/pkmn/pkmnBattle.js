@@ -703,7 +703,7 @@ async function transition(kind='doubleCircle'){
 async function boardTransition(kind){
  mir('wipe',kind);
  const layer=document.createElement('canvas');layer.className='gb-encounter';
- const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight),tile=Math.max(16,Math.round(Math.min(vw,vh)/18)),cols=Math.ceil(vw/tile),rows=Math.ceil(vh/tile);
+ const {w:vw0,h:vh0}=require("src/viewport.js").appSize(),vw=Math.max(1,vw0),vh=Math.max(1,vh0),tile=Math.max(16,Math.round(Math.min(vw,vh)/18)),cols=Math.ceil(vw/tile),rows=Math.ceil(vh/tile);
  layer.width=cols*tile;layer.height=rows*tile;document.body.append(layer);const c=layer.getContext('2d');
  const step=1000/60,wait=n=>new Promise(res=>{const end=performance.now()+n*step/speed;let done=false;const fin=()=>{if(!done){done=true;res();}};const tick=()=>{if(done)return;if(performance.now()>=end)fin();else requestAnimationFrame(tick);};requestAnimationFrame(tick);setTimeout(fin,n*step/speed+40);});
  for(let i=0;i<3;i++)for(const [white,a] of FLASH){c.clearRect(0,0,layer.width,layer.height);if(a){c.globalAlpha=a;c.fillStyle=white?'#fff':'#000';c.fillRect(0,0,layer.width,layer.height);c.globalAlpha=1;}await wait(2);}

@@ -187,7 +187,7 @@ function loadImage(s,url){return new Promise(resolve=>{const img=new Image();let
 function fullBleed(s){
  const shell=s.body.closest('.game-shell'),layer=shell?.parentElement;if(!shell)return;
  shell.classList.add('ph-shell');layer?.classList.add('ph-layer');const css=document.createElement('style');
- css.textContent=`#game-layer.ph-layer{padding:0;height:100dvh;max-height:none}
+ css.textContent=`#game-layer.ph-layer{padding:0;height:var(--app-h);max-height:none}
   .game-shell.ph-shell{position:relative;max-width:none;width:100%;height:100%;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);overflow:hidden;background:#050507}
   .ph-shell>.game-header,.ph-shell>#game-scorebar{display:none}
   .ph-shell>.game-body{padding:0;display:flex;gap:0;overflow:hidden;min-height:0}
@@ -195,7 +195,7 @@ function fullBleed(s){
   .ph-shell .game-canvas{display:block;border:0;border-radius:0;max-width:none;max-height:none;touch-action:none}
   .ph-shell #game-status,.ph-shell #game-hint,.ph-shell #game-controls{display:none}
   .ph-shell .pass-overlay{z-index:30}
-  .ph-fs{position:absolute;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:5;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#3d4a66;opacity:.5;font:700 17px/30px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+  .ph-fs{position:absolute;right:max(6px,var(--sa-r));bottom:max(6px,env(safe-area-inset-bottom));z-index:5;width:30px;height:30px;padding:0;margin:0;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#3d4a66;opacity:.5;font:700 17px/30px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
   .ph-fs:hover,.ph-fs:focus-visible{opacity:1}`;
  shell.appendChild(css);
  // small full-screen toggle in the corner (same idea as the Game Boy bezel button)

@@ -338,16 +338,16 @@ body .catalog-shell:not(.col-shell) .arcade-card.boss-match:not(.locked){box-sha
 /* ---- Game header icons (all games) + full-bleed game mode (session.bleed()) ---- */
 body .game-actions .ga-ico{display:none;font-style:normal}
 body .game-actions .fs-mini{min-width:38px;padding:4px 8px;font-size:15px;line-height:1}
-body #game-layer.bleed-layer{padding:0;height:var(--viewport-height,100dvh);max-height:none;background:#000}
+body #game-layer.bleed-layer{padding:0;height:var(--viewport-height,var(--app-h));max-height:none;background:#000}
 body .game-shell.bleed-shell{position:relative;max-width:none;width:100%;height:100%;max-height:100%;border:0;border-radius:0;box-shadow:none;display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden;background:#000;padding:0}
-body .bleed-shell>.game-header{position:absolute;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:12;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
+body .bleed-shell>.game-header{position:absolute;right:max(6px,var(--sa-r));top:max(6px,var(--sa-t));z-index:12;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
 body .bleed-shell>.game-header>:not(.game-actions){display:none}
 body .bleed-shell .game-actions{gap:5px;display:flex}
 body .bleed-shell .game-actions button{min-height:34px;min-width:34px;width:34px;height:34px;padding:0;font-size:13px;line-height:1;border-radius:50%;background:#000a;color:#fff;border:1px solid #ffffff38;box-shadow:0 2px 8px #0006;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;opacity:.82}
 body .bleed-shell .game-actions button:hover,body .bleed-shell .game-actions button:focus-visible{opacity:1}
 body .bleed-shell .game-actions .ga-txt{display:none}
 body .bleed-shell .game-actions .ga-ico{display:inline}
-body .bleed-shell>#game-scorebar{position:absolute;left:max(6px,env(safe-area-inset-left));right:calc(max(6px,env(safe-area-inset-right)) + 124px);top:max(6px,env(safe-area-inset-top));z-index:11;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:none;min-height:0}
+body .bleed-shell>#game-scorebar{position:absolute;left:max(6px,var(--sa-l));right:calc(max(6px,var(--sa-r)) + 124px);top:max(6px,var(--sa-t));z-index:11;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;pointer-events:none;min-height:0}
 body .bleed-shell>#game-scorebar .game-mode{display:none}
 body .bleed-shell>#game-scorebar .game-scoreplayer{display:flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:#000b;border:1px solid #ffffff2a;box-shadow:0 2px 8px #0007;color:#fff;min-width:0;max-width:48%;flex:0 1 auto}
 body .bleed-shell>#game-scorebar .game-scoreplayer:last-child{padding:2px 2px 2px 9px}
@@ -356,7 +356,7 @@ body .bleed-shell>#game-scorebar .game-scoreplayer>span{font-size:11px;font-weig
 body .bleed-shell>#game-scorebar .game-scoreplayer>b{animation:none;color:#fff!important;font-family:inherit;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
 body .bleed-shell>#game-scorebar .game-scoreplayer.active{background:#000c;box-shadow:0 0 0 2px var(--t-acc2,#ffcf4a),0 2px 8px #0007}
 body .bleed-shell.bleed-own-hud>#game-scorebar{display:none}
-body .bleed-shell.bleed-pad>.game-body{padding-top:calc(max(6px,env(safe-area-inset-top)) + 40px);background:linear-gradient(180deg,var(--t-bg1,#1a1424),var(--t-bg0,#0c0a12))}
+body .bleed-shell.bleed-pad>.game-body{padding-top:calc(max(6px,var(--sa-t)) + 40px);background:linear-gradient(180deg,var(--t-bg1,#1a1424),var(--t-bg0,#0c0a12))}
 body .bleed-shell>.game-body{position:relative;padding:0;display:block;overflow:hidden;min-height:0;height:100%;background:radial-gradient(ellipse 90% 60% at 50% 40%,var(--t-s1,#2a1f3a),var(--t-bg0,#0c0a12));border:0}
 body .bleed-shell .canvas-frame{border:0;border-radius:0;width:100%;height:100%;min-height:0;padding:0;margin:0;background:transparent;box-shadow:none;display:flex;align-items:center;justify-content:center}
 body .bleed-shell .game-body:not(.drag-arena-body) .game-canvas{width:auto;height:auto;box-shadow:0 10px 40px #000a;border-radius:6px}
@@ -433,7 +433,7 @@ body.frank-melt main{animation:frank-melt 2.6s ease-in forwards;transform-origin
 @keyframes frank-melt{0%{filter:none;transform:none}35%{filter:hue-rotate(35deg) saturate(1.7)}100%{filter:hue-rotate(160deg) saturate(2.6) blur(5px) brightness(.25);transform:scaleY(1.4) skewX(7deg) translateY(14%)}}
 body.reduced-motion.frank-melt main{animation:none}
 /* Endings (src/endings.js, ROADMAP E10-E13): fake = cheap NES congratulations on beige; true = dawn, lore, credits roll */
-.ending{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;padding:max(20px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));transition:opacity .45s}
+.ending{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:hidden;padding:max(20px,var(--sa-t,0px)) max(18px,var(--sa-r,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(18px,var(--sa-l,0px));transition:opacity .45s}
 .ending.out{opacity:0}
 .ending.fake{background:#e9dfc4;color:#2a2418}
 .ending.true{background:linear-gradient(180deg,#14061e 0%,#5a1030 35%,#d7612a 70%,#ffd27a 100%);background-size:100% 220%;animation:en-dawn 22s ease-in-out forwards;color:#fff6e4}
@@ -460,7 +460,7 @@ body.reduced-motion.frank-melt main{animation:none}
 @keyframes en-roll{from{transform:translateY(0)}to{transform:translateY(-100%)}}
 .en-credits.fake{height:auto;mask-image:none;font-family:"Courier New",monospace}.en-credits.fake p{font:700 15px/1.6 "Courier New",monospace}
 .en-chair{font-size:72px;filter:grayscale(.4)}
-.en-skip{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));background:#0006;color:#fff;border:1px solid #fff6;border-radius:999px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer}
+.en-skip{position:absolute;right:max(14px,var(--sa-r,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));background:#0006;color:#fff;border:1px solid #fff6;border-radius:999px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer}
 .ending.fake .en-skip{background:#2a241822;color:#2a2418;border-color:#2a241866}
 .en-confirm{position:absolute;inset:auto 16px max(64px,calc(env(safe-area-inset-bottom,0px) + 64px));margin:auto;max-width:420px;background:#120b1c;color:#f3e6c4;border-radius:16px;padding:16px;box-shadow:0 10px 30px #000a;display:grid;gap:12px;text-align:center}
 .en-confirm p{margin:0}.en-confirm div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -515,8 +515,8 @@ body .title-screen .ts-foot{font:700 10px var(--c-text);color:#8392bb}
 body .title-screen .ts-dock-icon{color:#dbe5ff}
 
 /* ---------- Arcade: console home (src/arcadeConsole.js) ---------- */
-.arcade-console{--arc-h:220;position:relative;isolation:isolate;height:100dvh;min-height:520px;overflow:hidden;display:flex;flex-direction:column;gap:8px;
- padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+.arcade-console{--arc-h:220;position:relative;isolation:isolate;height:var(--app-h);min-height:520px;overflow:hidden;display:flex;flex-direction:column;gap:8px;
+ padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(14px,var(--sa-l,0px));
  background:#060a17;color:#eef3ff;font-family:var(--c-text);box-sizing:border-box}
 .arcade-console *{box-sizing:border-box}
 .arc-wash{position:absolute;inset:0;z-index:-4;background:radial-gradient(115% 62% at 78% 24%,hsl(var(--arc-h) 72% 34%) 0%,hsl(var(--arc-h) 60% 16%) 42%,#070c1d 76%);transition:filter .4s}
@@ -537,7 +537,7 @@ body .title-screen .ts-dock-icon{color:#dbe5ff}
 .arcade-console .arc-icon.on{background:#fff;color:#0a1022}
 .arc-search input{width:100%;border-radius:999px;border:1px solid #ffffff2a;background:#0a1022d9;color:#fff;font:600 15px var(--c-text);padding:10px 16px}
 .arc-search[hidden]{display:none}
-.arc-pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(14px,env(safe-area-inset-left,0px)));padding:2px max(14px,env(safe-area-inset-left,0px));flex-shrink:0}
+.arc-pills{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(14px,var(--sa-l,0px)));padding:2px max(14px,var(--sa-l,0px));flex-shrink:0}
 .arc-pills::-webkit-scrollbar{display:none}
 .arcade-console .arc-pill{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;font:800 12.5px/1 var(--c-text);background:#ffffff17;color:#dbe5ffcc;white-space:nowrap;box-shadow:none}
 .arcade-console .arc-pill.on{background:#fff;color:#0a1022}
@@ -562,7 +562,7 @@ body .title-screen .ts-dock-icon{color:#dbe5ff}
 .arc-row-label{font:800 10.5px/1 var(--c-text);letter-spacing:.14em;text-transform:uppercase;color:#aebbe0}
 .arcade-console .arc-viewall{border:0;background:#ffffff14;color:#eef3ff;border-radius:999px;padding:6px 12px;font:800 11.5px/1 var(--c-text);letter-spacing:.02em;box-shadow:none;transition:background .2s,transform .15s}
 .arcade-console .arc-viewall:active{transform:scale(.94)}.arcade-console .arc-viewall:hover{background:#ffffff26}
-.arc-row{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;flex-shrink:0;margin:0 calc(-1*max(14px,env(safe-area-inset-left,0px)));padding:12px max(14px,env(safe-area-inset-left,0px)) 10px}
+.arc-row{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;flex-shrink:0;margin:0 calc(-1*max(14px,var(--sa-l,0px)));padding:12px max(14px,var(--sa-l,0px)) 10px}
 .arc-row::-webkit-scrollbar{display:none}
 .arcade-console .arc-tile{position:relative;flex:0 0 78px;height:78px;border:0;padding:0;border-radius:18px;overflow:hidden;scroll-snap-align:center;background:radial-gradient(95% 90% at 50% 25%,hsl(var(--arc-h) 62% 38%),hsl(var(--arc-h) 55% 14%));box-shadow:inset 0 0 0 1px #ffffff1c,0 6px 14px #0008;transition:transform .22s,box-shadow .22s;display:grid;place-items:end center}
 .arcade-console .arc-tile.on{transform:scale(1.13);box-shadow:0 0 0 2.5px #fff,0 0 18px #4d8dff,0 8px 18px #000a;z-index:2}
@@ -576,7 +576,7 @@ body .title-screen .ts-dock-icon{color:#dbe5ff}
 .arcade-console .arc-dev button{border:1px solid #ffffff26;background:transparent;color:#cfdaf5;border-radius:999px;padding:5px 11px;font:800 11px var(--c-text);box-shadow:none;min-height:0}
 /* version page: tiles, never long bars (owner's note on the Fold) */
 .arc-fam{position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(110% 50% at 80% 0%,hsl(var(--arc-h) 60% 22%) 0%,#070c1d 60%);
- padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+ padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(14px,var(--sa-l,0px))}
 .arc-fam[hidden]{display:none}
 @keyframes arc-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes arc-down{to{opacity:0;transform:translateY(28px)}}
@@ -614,13 +614,13 @@ body .title-screen .ts-dock-icon{color:#dbe5ff}
 @media (orientation:landscape) and (max-height:520px){
  .arcade-console{gap:5px;min-height:0}
  .arc-brand{font-size:22px}.arcade-console .arc-icon{width:34px;height:34px;font-size:16px}
- .arc-strip{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:calc(max(14px,env(safe-area-inset-right,0px)) + 84px)}
+ .arc-strip{position:absolute;top:max(10px,var(--sa-t,0px));right:calc(max(14px,var(--sa-r,0px)) + 84px)}
  .arcade-console .arc-pill{padding:6px 11px;font-size:11.5px}
  .arc-hero-art{right:3%;top:16%;width:46%;height:60%}
  .arc-shade{background:linear-gradient(90deg,#060a17 10%,#060a17b3 40%,#0000 62%),linear-gradient(180deg,#0000 60%,#060a17 86%)}
  .arc-info{max-width:52%;gap:4px}.arc-title{font-size:28px}.arc-rules{-webkit-line-clamp:1;font-size:12.5px}.arc-chips{display:none}
  .arcade-console .arc-actions button{min-height:38px;padding:8px 16px;font-size:17px}
- .arc-row{padding:8px max(14px,env(safe-area-inset-left,0px)) 6px}.arcade-console .arc-tile{flex-basis:58px;height:58px;border-radius:14px}
+ .arc-row{padding:8px max(14px,var(--sa-l,0px)) 6px}.arcade-console .arc-tile{flex-basis:58px;height:58px;border-radius:14px}
  .arc-row-label,.arc-dev{display:none}
 }
 @media (prefers-reduced-motion:reduce){.arc-hero-art.arc-in,.arc-fam{animation:none}.arcade-console .arc-tile{transition:none}}
@@ -700,7 +700,7 @@ body[data-theme="home"] #dialog[open]:not(.sheet) .dialog-content{animation:arc-
 
 /* ---------- Arcade round 2 (owner, Nov 3): View all grid, small phones ---------- */
 .arc-grid-page{position:absolute;inset:0;z-index:19;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(120% 45% at 50% 0%,#14224a 0%,#070c1d 62%);
- padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+ padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(14px,var(--sa-l,0px))}
 .arc-grid-page[hidden]{display:none}
 .arc-grid-page.arc-fam-in{animation:arc-up .36s cubic-bezier(.2,.8,.25,1)}.arc-grid-page.arc-fam-out{animation:arc-down .26s ease forwards}
 .arc-block-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
@@ -739,7 +739,7 @@ body[data-theme="home"] #dialog[open]:not(.sheet) .dialog-content{animation:arc-
 .arc-strip .solo-strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.arc-strip .solo-strip::-webkit-scrollbar{display:none}.arc-strip .solo-group{flex-shrink:0}
 
 /* ---------- Character Select + New Game (src/menuScreens.js), console look ---------- */
-body .mx-shell{--mx-pad:max(14px,env(safe-area-inset-left,0px));max-width:none!important;width:100%;min-height:100dvh;margin:0!important;box-sizing:border-box;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))!important;
+body .mx-shell{--mx-pad:max(14px,var(--sa-l,0px));max-width:none!important;width:100%;min-height:var(--app-h);margin:0!important;box-sizing:border-box;padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) 0 max(14px,var(--sa-l,0px))!important;
  background:radial-gradient(110% 50% at 50% -6%,#1d3c8c 0%,#0c1530 52%,#060a17 100%)!important;color:#eef3ff;font-family:var(--c-text);display:flex;flex-direction:column;gap:12px;border:0!important;box-shadow:none!important;border-radius:0!important}
 .mx-shell *{box-sizing:border-box}
 .mx-top{display:flex;align-items:center;gap:10px}
@@ -759,9 +759,9 @@ body .mx-shell .mx-done{min-height:0;border:0;border-radius:999px;padding:9px 16
 .mx-face img{filter:var(--c-neon)}
 .mx-cta{width:100%;min-height:54px;border:0!important;border-radius:999px!important;background:linear-gradient(180deg,#fff,#dfe8ff)!important;color:#0a1022!important;font:400 26px/1 var(--c-display)!important;letter-spacing:.06em;box-shadow:0 0 0 1px #fff,0 10px 26px #4d8dff55,0 4px 0 #8fa6d6!important;transition:transform .15s,box-shadow .25s}
 .mx-cta:active{transform:translateY(2px)}.mx-cta:disabled{opacity:.6;font-size:18px!important}
-.mx-foot{position:sticky;bottom:0;z-index:5;margin:auto calc(-1*max(14px,env(safe-area-inset-left,0px))) 0;padding:12px max(14px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#060a1700,#060a17e6 35%,#060a17)}
+.mx-foot{position:sticky;bottom:0;z-index:5;margin:auto calc(-1*max(14px,var(--sa-l,0px))) 0;padding:12px max(14px,var(--sa-l,0px)) max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#060a1700,#060a17e6 35%,#060a17)}
 /* Character Select: two slots on top, the picked slot's roster below (phones), both rosters side by side (wide) */
-.mx-chars{height:100dvh;overflow:hidden}
+.mx-chars{height:var(--app-h);overflow:hidden}
 .mx-panels{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:10px;row-gap:8px}
 .mx-chars .cs-panel{display:contents}
 .mx-slot{grid-row:1;position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#1c2a50,#111b37);box-shadow:inset 0 0 0 1px #ffffff17,0 8px 20px #0007;cursor:pointer;transition:box-shadow .25s,transform .25s;min-width:0}
@@ -879,12 +879,12 @@ body .mx-shell .mx-slot-top input.mx-name{flex:0 1 auto;width:auto!important;min
 @media (max-height:700px) and (max-width:899px){.mx-slot-art{height:128px}}
 
 /* ---------- Collection (src/collection.js) ---------- */
-body .col-shell{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;gap:10px;max-width:none!important;width:100%;margin:0!important;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;
- padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))!important;background:radial-gradient(110% 50% at 50% -6%,#1d3c8c 0%,#0c1530 52%,#060a17 100%)!important;color:#eef3ff;font-family:var(--c-text)}
+body .col-shell{position:relative;height:var(--app-h);overflow:hidden;display:flex;flex-direction:column;gap:10px;max-width:none!important;width:100%;margin:0!important;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;
+ padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) 0 max(14px,var(--sa-l,0px))!important;background:radial-gradient(110% 50% at 50% -6%,#1d3c8c 0%,#0c1530 52%,#060a17 100%)!important;color:#eef3ff;font-family:var(--c-text)}
 .col-shell *{box-sizing:border-box}
 .col-shell .mx-top{flex-shrink:0}
 .col-count{font:900 12px var(--c-text);background:#ffffff17;border-radius:999px;padding:6px 11px}
-.col-pills{margin:0 calc(-1*max(14px,env(safe-area-inset-left,0px)));padding:2px max(14px,env(safe-area-inset-left,0px));display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.col-pills{margin:0 calc(-1*max(14px,var(--sa-l,0px)));padding:2px max(14px,var(--sa-l,0px));display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
 .col-pills::-webkit-scrollbar{display:none}
 body .col-shell .arc-pill{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;font:800 12.5px/1 var(--c-text);background:#ffffff17;color:#dbe5ffcc;white-space:nowrap;box-shadow:none;min-height:0}
 body .col-shell .arc-pill.on{background:#fff;color:#0a1022}
@@ -905,7 +905,7 @@ body .col-shell .col-tile:active{transform:scale(.96)}
 .col-cards .roster-card{border-radius:18px!important;background:#121c38!important;border:0!important;box-shadow:inset 0 0 0 1px #ffffff17!important;color:#eef3ff!important}
 .col-cards .roster-card h3{font-family:var(--c-display)!important;font-weight:400!important;letter-spacing:.03em}
 .col-detail{position:absolute;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(110% 50% at 80% 0%,#1d3c8c 0%,#070c1d 62%);
- padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+ padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(14px,var(--sa-l,0px))}
 .col-detail[hidden]{display:none}
 .col-detail.arc-fam-in{animation:arc-up .36s cubic-bezier(.2,.8,.25,1)}.col-detail.arc-fam-out{animation:arc-down .24s ease forwards}
 .col-detail .arc-title{font:400 clamp(30px,8.6vw,46px)/.98 var(--c-display);letter-spacing:.03em;margin:0}
@@ -1185,7 +1185,7 @@ body #dialog .fr-panel button.fr-x{min-height:30px!important;width:30px!importan
 @keyframes arc-fade-out{to{opacity:0}}
 
 /* ---- Online chat (src/chat.js): 💬 button, incoming bubbles, the quick-chat sheet. Ids beat the generic themed button rules. */
-#sc-chat.chat-fab{position:fixed;right:max(8px,env(safe-area-inset-right));top:44%;z-index:2147481001;width:46px;height:46px;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid #c99a3dcc;background:#160f20e0;color:#fff;font:400 22px/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 4px 14px #0008;cursor:pointer;touch-action:manipulation}
+#sc-chat.chat-fab{position:fixed;right:max(8px,var(--sa-r));top:44%;z-index:2147481001;width:46px;height:46px;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid #c99a3dcc;background:#160f20e0;color:#fff;font:400 22px/1 system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 4px 14px #0008;cursor:pointer;touch-action:manipulation}
 #sc-chat.chat-fab[hidden]{display:none}
 #sc-chat.chat-fab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 #sc-chat.chat-fab.dragging{transform:scale(1.18);box-shadow:0 10px 26px #000a;opacity:.92}
@@ -1193,7 +1193,7 @@ body #dialog .fr-panel button.fr-x{min-height:30px!important;width:30px!importan
 #sc-chat.chat-fab.has-unread i{display:block}
 #sc-chat.chat-fab.has-unread{animation:chat-pulse 1.2s ease-in-out infinite}
 @keyframes chat-pulse{50%{box-shadow:0 0 0 6px #e0243c55,0 4px 14px #0008}}
-#sc-chat-bubbles.chat-bubbles{position:fixed;inset:auto;top:max(56px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);width:min(92vw,440px);margin:0;padding:0;border:0;background:transparent;overflow:visible;display:flex;flex-direction:column;gap:6px;z-index:2147481002;pointer-events:none}
+#sc-chat-bubbles.chat-bubbles{position:fixed;inset:auto;top:max(56px,calc(var(--sa-t) + 46px));left:50%;transform:translateX(-50%);width:min(92vw,440px);margin:0;padding:0;border:0;background:transparent;overflow:visible;display:flex;flex-direction:column;gap:6px;z-index:2147481002;pointer-events:none}
 #sc-chat-bubbles .chat-bubble{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:18px;background:#160f20f0;border:2px solid #c99a3d;color:#fff;font:800 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 18px #000a;animation:chat-in .28s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;word-break:break-word}
 #sc-chat-bubbles .chat-bubble b{display:block;color:#ffd77a;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 #sc-chat-bubbles .chat-bubble.out{opacity:0;transform:translateY(-10px);transition:.3s}
@@ -1233,8 +1233,8 @@ body #dialog .fr-panel button.fr-x{min-height:30px!important;width:30px!importan
 /* New Game fits the screen, never scrolls (owner, Nov 6: Start/levels/board were below the screen with no scroll).
    <main> = exactly the visible height; .mx-ng = flex column; the player pictures take the height that is left.
    menuScreens.js fitNewGame() adds .mx-tight/.mx-tighter and finally --mx-k (zoom) when even that is too tall. */
-body .mx-shell.mx-newgame{height:var(--viewport-height,100dvh);min-height:0;max-height:var(--viewport-height,100dvh);overflow:hidden;padding:0!important;display:block;gap:0}
-.mx-newgame .mx-ng{--mx-k:1;zoom:var(--mx-k);height:calc(var(--viewport-height,100dvh) / var(--mx-k));overflow:hidden;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px);padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));box-sizing:border-box}
+body .mx-shell.mx-newgame{height:var(--viewport-height,var(--app-h));min-height:0;max-height:var(--viewport-height,var(--app-h));overflow:hidden;padding:0!important;display:block;gap:0}
+.mx-newgame .mx-ng{--mx-k:1;zoom:var(--mx-k);height:calc(var(--viewport-height,var(--app-h)) / var(--mx-k));overflow:hidden;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px);padding:max(10px,var(--sa-t,0px)) max(14px,var(--sa-r,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(14px,var(--sa-l,0px));box-sizing:border-box}
 @media (min-width:760px){body .mx-shell.mx-newgame{padding:0!important}.mx-newgame .mx-ng{padding-left:max(28px,calc(50% - 420px));padding-right:max(28px,calc(50% - 420px))}}
 .mx-newgame .mx-ng>*{flex:none;min-width:0}
 .mx-newgame .mx-sec{gap:clamp(5px,1vh,9px)}
@@ -1373,13 +1373,13 @@ body .arcade-console select.arc-cat-select{background:transparent!important;box-
 /* Chat while typing (owner, Nov 12): the sheet hangs from the top of the screen, box right under the header, so the phone
    keyboard can't cover it even when the installed full-screen app never reports the keyboard's size */
 #sc-chat-dlg.chat-sheet.typing{inset:0 0 auto 0}
-#sc-chat-dlg.typing .chat-card{display:flex;flex-direction:column;border:2px solid #c99a3d88;border-top:0;border-radius:0 0 20px 20px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:12px;overflow:hidden;box-shadow:0 8px 30px #000b}
+#sc-chat-dlg.typing .chat-card{display:flex;flex-direction:column;border:2px solid #c99a3d88;border-top:0;border-radius:0 0 20px 20px;padding-top:calc(10px + var(--sa-t));padding-bottom:12px;overflow:hidden;box-shadow:0 8px 30px #000b}
 #sc-chat-dlg.typing .chat-type{order:1;flex:none}
 #sc-chat-dlg.typing .chat-log{order:2;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;margin-top:8px}
 #sc-chat-dlg.typing .chat-head{order:0;flex:none}
 
 /* A friend's invite while this phone is busy (src/friends.js syncBanner) */
-#sc-invite.invite-banner{position:fixed;inset:auto;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(94vw,460px);margin:0;padding:8px 8px 8px 8px;display:flex;align-items:center;gap:10px;border-radius:18px;background:#160f20f2;border:2px solid #4d8dff;color:#fff;font:800 14px/1.25 system-ui,sans-serif;box-shadow:0 8px 24px #000b;z-index:2147481003;animation:chat-in .28s cubic-bezier(.2,.9,.3,1.2);overflow:visible}
+#sc-invite.invite-banner{position:fixed;inset:auto;top:max(10px,var(--sa-t));left:50%;transform:translateX(-50%);width:min(94vw,460px);margin:0;padding:8px 8px 8px 8px;display:flex;align-items:center;gap:10px;border-radius:18px;background:#160f20f2;border:2px solid #4d8dff;color:#fff;font:800 14px/1.25 system-ui,sans-serif;box-shadow:0 8px 24px #000b;z-index:2147481003;animation:chat-in .28s cubic-bezier(.2,.9,.3,1.2);overflow:visible}
 #sc-invite .ib-face{flex:none;width:42px;height:42px;display:grid;place-items:center}
 #sc-invite .ib-face .portrait{width:42px;height:42px}
 #sc-invite .ib-text{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -1396,3 +1396,14 @@ body .arcade-console select.arc-cat-select{background:transparent!important;box-
 @media (min-width:700px) and (min-height:641px){.arcade-console .arc-tile:has(.arc-tile-name.has-logo){--logo-band:32px}.arc-tile-name.has-logo img{max-height:40px}}
 @media (max-height:640px){.arcade-console .arc-tile:has(.arc-tile-name.has-logo){--logo-band:20px}.arc-tile-name.has-logo img{max-height:26px}}
 @media (max-height:480px){.arcade-console .arc-tile:has(.arc-tile-name.has-logo){--logo-band:16px}.arc-tile-name.has-logo img{max-height:20px}}
+/* Apple status bar (Dec 9, owner: iPhone/iPad show a blur over the top of the game where the status bar is; Android/PC are full
+   screen). iPhone Safari can't hide it, so on Apple devices (html.ios-safe, set by viewport.js) the whole page starts BELOW the
+   status bar / notch: body is pinned inside the safe area and transformed, so every position:fixed layer (game layer, cards, fx)
+   fills the body instead of the screen. The inset variables the layouts used are then 0 (no double padding) and full-screen
+   heights use --app-h (= the measured height under the status bar). Elsewhere --sa-* = the real insets and --app-h = 100dvh. */
+:root{--sa-t:env(safe-area-inset-top,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);--app-h:100dvh}
+html.ios-safe{--sa-t:0px;--sa-l:0px;--sa-r:0px;--app-h:var(--viewport-height,100dvh);background:#000}
+html.ios-safe body{position:fixed;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:0;min-height:0;overflow:hidden;transform:translateZ(0)}
+/* dialogs and popovers live in the top layer (placed on the screen, not in the body), so they keep the real insets */
+html.ios-safe dialog,html.ios-safe [popover]{--sa-t:env(safe-area-inset-top,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
+html.ios-safe dialog:modal{top:env(safe-area-inset-top,0px)}

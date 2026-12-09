@@ -7,9 +7,9 @@
 // Returns {top}: the screen px the floating pills cover at the top-right, so the game's own HUD can stay clear of them.
 const {fullscreenSupported,toggleFullscreen,fullscreenLabel}=require("src/fullscreen.js");
 
-const CSS=`#game-layer.fb-layer{padding:0;height:100dvh;max-height:none}
+const CSS=`#game-layer.fb-layer{padding:0;height:var(--app-h);max-height:none}
  .game-shell.fb-shell{position:relative;max-width:none;width:100%;height:100%;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);overflow:hidden;background:var(--fb-bg,#000)}
- .fb-shell>.game-header{position:absolute;right:max(6px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));z-index:12;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
+ .fb-shell>.game-header{position:absolute;right:max(6px,var(--sa-r));top:max(4px,var(--sa-t));z-index:12;border:0;background:transparent;padding:0;min-height:0;box-shadow:none}
  .fb-shell>.game-header>:not(.game-actions){display:none}
  .fb-shell .game-actions{gap:4px;display:flex}
  .fb-shell .game-actions button{min-height:32px;min-width:0;padding:3px 10px;font-size:12px;line-height:1;border-radius:999px;background:#000a;color:#fff;border:1px solid #ffffff40;box-shadow:none}
@@ -18,7 +18,7 @@ const CSS=`#game-layer.fb-layer{padding:0;height:100dvh;max-height:none}
  .fb-shell .canvas-frame{border:0;border-radius:0;flex:1;min-height:0;width:100%;height:100%;background:var(--fb-bg,#000)}
  .fb-shell .game-canvas{display:block;border:0;border-radius:0;max-width:none;max-height:none;touch-action:none}
  .fb-shell #game-status,.fb-shell #game-controls,.fb-shell:not(.fb-hint) #game-hint{display:none}
- .fb-shell.fb-hint #game-hint{position:absolute;left:max(6px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:12;margin:0;max-width:min(72vw,420px)}
+ .fb-shell.fb-hint #game-hint{position:absolute;left:max(6px,var(--sa-l));top:max(4px,var(--sa-t));z-index:12;margin:0;max-width:min(72vw,420px)}
  .fb-shell.fb-hint #game-hint .control-guide{background:#000a;border:1px solid #ffffff40;border-radius:8px;padding:0;color:#fff;font-size:12px}
  .fb-shell.fb-hint #game-hint summary{padding:7px 10px;min-height:20px;cursor:pointer}
  .fb-shell.fb-hint #game-hint p{margin:0;padding:0 10px 10px;max-height:50vh;overflow:auto}

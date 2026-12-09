@@ -34,7 +34,7 @@ function attachBroforceControls(s,{onChange}={}){
  for(let i=0;i<2;i++){
   const side=node('div','bf18-side bf18-player-'+(i+1),overlay),name=s.players?.[i]?.name||'Player '+(i+1);
   zones.push(side);
-  css(side,{position:'absolute',bottom:'calc(env(safe-area-inset-bottom, 0px) + 7px)',left:i===0?'max(4px,env(safe-area-inset-left,0px))':'50%',right:i===1?'max(4px,env(safe-area-inset-right,0px))':'50%',pointerEvents:'none'});
+  css(side,{position:'absolute',bottom:'calc(env(safe-area-inset-bottom, 0px) + 7px)',left:i===0?'max(4px,var(--sa-l,0px))':'50%',right:i===1?'max(4px,var(--sa-r,0px))':'50%',pointerEvents:'none'});
   side.setAttribute('role','group');side.setAttribute('aria-label',name+' controls');
   const label=node('span','bf18-owner',side);label.textContent=name;
   css(label,{position:'absolute',top:'-20px',left:i===0?'5px':'auto',right:i===1?'5px':'auto',font:'bold 12px system-ui,sans-serif',color:i===0?'#b9e8ff':'#ffd0db',textShadow:'0 1px 3px #061016',whiteSpace:'nowrap',pointerEvents:'none'});
@@ -107,7 +107,7 @@ function attachBroforceControls(s,{onChange}={}){
   if(dimensions&&(Math.abs(w-dimensions[0])>3||Math.abs(h-dimensions[1])>3))clear();dimensions=[w,h];
   const half=w/2,stick=Math.max(55,Math.min(92,half*.42,h*.23)),button=Math.max(44,Math.min(56,half*.23,h*.19)),cluster=button*2+3;
   for(let i=0;i<2;i++){
-   css(zones[i],{height:Math.max(stick,cluster)+'px',width:'calc(50% - max(4px, env(safe-area-inset-'+(i===0?'left':'right')+', 0px)))'});
+   css(zones[i],{height:Math.max(stick,cluster)+'px',width:'calc(50% - max(4px, var(--sa-'+(i===0?'l':'r')+', 0px)))'});
    css(pads[i],{width:stick+'px',height:stick+'px'});
    const group=buttons[i].jump.parentElement;css(group,{width:cluster+'px',height:cluster+'px'});
    for(const b of Object.values(buttons[i]))css(b,{width:button+'px',height:button+'px',fontSize:Math.round(button*.45)+'px'});

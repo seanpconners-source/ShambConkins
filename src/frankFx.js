@@ -21,7 +21,7 @@ function playFrankReveal({short=false}={}){return new Promise(done=>{
  el.innerHTML='<canvas></canvas><p class="fr-line"></p><img class="fr-face" alt="">';document.body.append(el);if(!short)document.body.classList.add('frank-melt');
  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),line=el.querySelector('.fr-line'),face=el.querySelector('.fr-face');
  let src=null;try{src=portraitURL('frank','angry')||portraitURL('frank','normal');}catch{}if(src)face.src=src;
- const dpr=Math.min(2,window.devicePixelRatio||1),size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;};size();
+ const dpr=Math.min(2,window.devicePixelRatio||1),size=()=>{const AS=require("src/viewport.js").appSize();cv.width=AS.w*dpr;cv.height=AS.h*dpr;};size();
  // drips: columns of brown/red/sick-green goo running down from the top, each with its own speed and wobble
  const drips=Array.from({length:Math.ceil(innerWidth/22)},(_,i)=>({x:(i+Math.random()*.6)/Math.ceil(innerWidth/22),w:.022+Math.random()*.05,v:.3+Math.random()*.6,d:Math.random()*.6,col:['#4a1d0d','#6b0f12','#3e4a12','#2a0d1c'][i%4]}));
  if(!short)frankSound();let t0=performance.now(),skip=false,raf=0;const hurry=()=>{if((performance.now()-t0)/1000>2)skip=true;};el.addEventListener('pointerdown',hurry);

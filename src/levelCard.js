@@ -91,7 +91,7 @@ function showSmashCard(){fx('showSmashCard');
   node.innerHTML=`<canvas></canvas><div class="sm-word"><span>SMASH</span><span>'EM UP!!</span></div>`;
   document.body.append(node);
   const canvas=node.querySelector('canvas'),ctx=canvas.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
-  const W=canvas.width=Math.round(innerWidth*dpr),H=canvas.height=Math.round(innerHeight*dpr),u=Math.min(W,H)/100;
+  const AS=require("src/viewport.js").appSize(),W=canvas.width=Math.round(AS.w*dpr),H=canvas.height=Math.round(AS.h*dpr),u=Math.min(W,H)/100;
   const GLASS=['#9fe8c8','#6fbf5a','#c98a3a','#e9f6ff','#b3e1ff','#7a3b18'];
   // Bottles and glasses that each get smashed at their own moment.
   const things=[[.22,.3,0,'bottle'],[.78,.26,.18,'glass'],[.5,.66,.34,'bottle'],[.16,.74,.5,'glass'],[.84,.7,.62,'bottle']].map(([x,y,at,kind],i)=>({x:x*W,y:y*H,at:at*total,kind,color:GLASS[i%GLASS.length],broken:false}));

@@ -20,6 +20,7 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
 
 ## Inbox (unsorted new notes)
 ### Owner's notes, Dec 9 2026 (owner's answers to the questions in, Dec 9)
+ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) → the rest of the pricing games (R68).
 **The Price Is Right episode**
 - **R69** `[bug]` Family heads at the end float above their bodies. Place them like the contestants' heads (those look good).
 - **R70** `[bug]` Bob and the models: floating, coming and going all the time, sometimes behind props. Owner saw the models on his
@@ -60,11 +61,14 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   bodies (board, Warriors, Seanic, Broforce...) to nudge size/place, enter a name (+ quote), saved as a character. Whatever the
   sharing choice, a created character ALWAYS travels with you online: the other phone gets your face for that game ("hey, that
   guy..."). Sharing with everybody: UNDECIDED (opt-in Share button to the lobby, or everyone automatically with owner approval).
-- **R84** `[bug]` Apple devices: (a) the FIRST character pictures (Sean/Amber, stored differently from later art: built-in data in
-  data/art.js) flicker: owner saw the Sean head appear and disappear on a friend's iPhone. Move them to the same format as every
-  other portrait and test in iOS Safari/WebKit; the game must look the same on all devices. (b) iPhone/iPad show a blur at the top
-  where the status bar is (Android/PC are fully full screen): iPhone Safari can't go full screen, so lay the game out BELOW it
-  (env(safe-area-inset-top), viewport-fit=cover) so nothing is covered; try hiding it in the installed app on iPad.
+- **R84** `[verify]` Apple devices (Dec 9, unreleased; checked in Chromium faking an iPhone + safe-area insets, NOT on a real
+  iPhone/iPad yet: ask the owner/friends to look): (a) Sean/Amber's first pictures were built-in data (black-box JPGs, a circle mask
+  on the title tiles, an old Sean-only code path) = the likely flicker: now transparent cut-outs in assets/portraits (sean, sean.win,
+  amber + angry/sad/silly/win; made from the same photos, black keyed out; the car selfie dropped), head facts re-measured, they
+  take the same path as every other portrait. (b) Status bar blur: on Apple devices (viewport.js IOS → html.ios-safe) the whole page
+  is laid out below the status bar / notch (body pinned inside the safe area; theme.css end); --sa-t/l/r replace the old
+  env(safe-area-inset-*) everywhere (0 on Apple, the real inset elsewhere), --app-h replaces 100dvh; dialogs/popovers keep the real
+  insets; appSize() for the Game Boy, level cards, Frank. Android/PC unchanged.
 
 **Games**
 - **R85** `[todo]` Space Invaders: no time limit (like the arcade); the timer only when it's dealt by the board game.
@@ -99,9 +103,10 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
   `[verify]` Plinko, The Big Wheel, Cliff Hangers, The Clock Game (Nov 24; Clock Game prize photos still to add), Range Game, Safe Crackers,
-  Race Game, Punch-a-Bunch (Nov 25, v0.99.63; art kit sent). Next: Hi-Lo,
+  Race Game, Punch-a-Bunch (Nov 25, v0.99.63; art kit sent), Contestants' Row + Showcase + the whole episode (Nov 26-27).
+  Next (owner, Dec 9: after the TPIR fixes R69-R79): Hi-Lo,
   Hole in One (or Two) (owner: reuse the Sitabout mini golf engine for the putt: minigolf/physics.js + render.js),
-  Three Strikes, Contestants' Row (One Bid) + Showcase, then Shell Game, Squeeze Play, Lucky Seven,
+  Three Strikes, then Shell Game, Squeeze Play, Lucky Seven,
   Grocery Game, Pathfinder, Ten Chances, Bonkers, Switch?... Use the real products in src/data/showPrizes.js (add cheap
   groceries for Hi-Lo/Grocery Game). The show's sound cues are in assets/music/tpir-* (range-game, race-game, safe-crackers, ...).
   Once they're all in: a whole episode just like the show (Contestants' Row, pricing games, Showcase Showdown wheel, Showcase).

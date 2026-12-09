@@ -36,7 +36,7 @@ async function doom(s){
  const kind=s.game.doomGame==='doom2'?'doom2':'doom1';
  const [c,x]=s.canvas(960,600,{fill:true});s.body.classList.add('drag-arena-body');const FB=fullBleed(s,{bg:'#000'});
  c.style.imageRendering='pixelated';
- const shell=s.body.closest('.game-shell'),fsBtn=shell?.querySelector('.fb-fs');if(fsBtn){fsBtn.style.top='max(6px,env(safe-area-inset-top))';fsBtn.style.bottom='auto';fsBtn.style.left='auto';fsBtn.style.right='150px';fsBtn.style.transform='none';}
+ const shell=s.body.closest('.game-shell'),fsBtn=shell?.querySelector('.fb-fs');if(fsBtn){fsBtn.style.top='max(6px,var(--sa-t))';fsBtn.style.bottom='auto';fsBtn.style.left='auto';fsBtn.style.right='150px';fsBtn.style.transform='none';}
  s.hint('Left thumb: move. Right side: drag to turn. FIRE and USE buttons (drag on FIRE to turn too). Tap the arms numbers to switch weapon. MAP shows the automap; ☰ is the Doom menu.');
  const loadingText=t=>{x.fillStyle='#000';x.fillRect(0,0,s.W,s.H);x.fillStyle='#b00';x.font='bold 22px monospace';x.textAlign='center';x.fillText(t,s.W/2,s.H/2);};
  loadingText('LOADING…');

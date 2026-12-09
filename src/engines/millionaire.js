@@ -18,7 +18,7 @@ const levelOf=r=>r<5?'easy':r<10?'medium':r<14?'hard':'impossible';
 // Your chance of getting help right, by question level (audience, friend).
 const HELP={easy:.92,medium:.78,hard:.6,impossible:.42};
 
-const CSS=`.wm-ui{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "say tree" "q q";gap:6px 10px;padding:var(--wm-top,44px) max(10px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));color:#fff;font-family:"SC Nunito",system-ui,sans-serif;touch-action:manipulation}
+const CSS=`.wm-ui{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "say tree" "q q";gap:6px 10px;padding:var(--wm-top,44px) max(10px,var(--sa-r)) calc(36px + env(safe-area-inset-bottom)) max(10px,var(--sa-l));color:#fff;font-family:"SC Nunito",system-ui,sans-serif;touch-action:manipulation}
  @media (min-aspect-ratio:1/1){.wm-ui{grid-template-areas:"top tree" "say tree" "q tree"}}
  .wm-top{grid-area:top;display:flex;align-items:center;gap:8px;min-width:0}
  .wm-lifes{display:flex;gap:6px}

@@ -308,7 +308,7 @@ async function paddysPool(s){
  let hallEl=null,hallTab='table',hallSel=null;
  function hallScreen(){return new Promise(resolve=>{S.phase='hall';
   const css=`.pp-hall{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;font-family:"SC Nunito",system-ui,sans-serif;color:#fff}
-  .pp-hall *{box-sizing:border-box}.pp-top{position:absolute;left:10px;top:max(8px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:auto}
+  .pp-hall *{box-sizing:border-box}.pp-top{position:absolute;left:10px;top:max(8px,var(--sa-t));display:flex;gap:8px;align-items:center;pointer-events:auto}
   .pp-cash{background:linear-gradient(#2c7a3a,#1b5426);border:2px solid #7fe08a;border-radius:999px;padding:5px 14px;font:900 17px "SC Bangers",Impact,sans-serif;letter-spacing:.5px;box-shadow:0 3px 10px #0008}
   .pp-prog{font-size:11px;opacity:.85;background:#000a;border-radius:999px;padding:4px 9px}
   .pp-panel{pointer-events:auto;background:linear-gradient(180deg,#120c0bcc,#0b0706f2 30%);backdrop-filter:none;border-top:1px solid #ffffff22;padding:10px 10px max(10px,env(safe-area-inset-bottom));max-height:60%;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain}

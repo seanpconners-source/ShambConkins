@@ -1272,9 +1272,9 @@ function fullBleed(s){
  const shell=s.body.closest('.game-shell'),layer=shell?.parentElement;if(!shell)return;
  shell.classList.add('smb-shell');layer?.classList.add('smb-layer');
  const css=document.createElement('style');
- css.textContent=`#game-layer.smb-layer{padding:0;height:100dvh;max-height:none}
+ css.textContent=`#game-layer.smb-layer{padding:0;height:var(--app-h);max-height:none}
   .game-shell.smb-shell{position:relative;max-width:none;width:100%;height:100%;border:0;border-radius:0;grid-template-rows:minmax(0,1fr);overflow:hidden;background:#000}
-  .smb-shell>.game-header{position:absolute;right:max(6px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));z-index:12;border:0;background:transparent;padding:0;min-height:0}
+  .smb-shell>.game-header{position:absolute;right:max(6px,var(--sa-r));top:max(4px,var(--sa-t));z-index:12;border:0;background:transparent;padding:0;min-height:0}
   .smb-shell>.game-header>:not(.game-actions){display:none}
   .smb-shell .game-actions{gap:4px;display:flex}
   .smb-shell .game-actions button{min-height:34px;min-width:34px;padding:3px 9px;font-size:12px;background:#000a;color:#fff;border-color:#ffffff40}
@@ -1283,7 +1283,7 @@ function fullBleed(s){
   .smb-shell .canvas-frame{border:0;border-radius:0;flex:1;min-height:0;width:100%;height:100%}
   .smb-shell .game-canvas{display:block;border:0;border-radius:0;max-width:none;max-height:none}
   .smb-shell #game-status,.smb-shell #game-controls{display:none}
-  .smb-shell #game-hint{position:absolute;left:max(6px,env(safe-area-inset-left));top:max(4px,env(safe-area-inset-top));z-index:12;margin:0;max-width:min(72vw,420px)}
+  .smb-shell #game-hint{position:absolute;left:max(6px,var(--sa-l));top:max(4px,var(--sa-t));z-index:12;margin:0;max-width:min(72vw,420px)}
   .smb-shell #game-hint .control-guide{background:#000a;border:1px solid #ffffff40;border-radius:8px;padding:0;color:#fff;font-size:12px}
   .smb-shell #game-hint summary{padding:7px 10px;min-height:20px;cursor:pointer}
   .smb-shell #game-hint p{margin:0;padding:0 10px 10px;max-height:50vh;overflow:auto}
