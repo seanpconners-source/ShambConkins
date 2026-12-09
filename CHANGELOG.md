@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.73
+
+- **Photo Hunt quality pass:** every picture pair in the game now has exactly five differences you can actually find. Differences too small or faint to spot were replaced with clear ones on real objects (colour swaps, things removed, things mirrored), each checked by eye.
+- **No more black bars:** widescreen pictures are cropped to fill the screen, so the photos are bigger on phones.
+- **Weaker pairs taken out for now:** pairs that couldn't get five good differences are held back until they get a better photo. 111 pairs are in the rotation, including new, sharper photos for The Ghost in the Dining Room, Poolside Polaroid, the Wild Hair Guitarist and the Singer at the Stadium.
+
 ## v0.99.72
 
 - **Photo Hunt:** 168 new picture pairs join the existing 20 in the random rotation. Each new pair has five hand-edited differences.
