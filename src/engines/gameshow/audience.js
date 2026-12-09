@@ -233,7 +233,7 @@ function createAudience({seed='x',exclude=[],noAisle=false}={}){
   if(G.studio){if(sp){g.beginPath();g.rect(0,row.band[0],G.W,row.band[1]-row.band[0]);g.clip();g.drawImage(sp,0,0,G.W,G.H);}}else drawSeatRow(g,G,row);g.restore();
   for(const p of C.ppl)if(p.row===r&&!(skip&&p.called))drawPerson(g,p,v.ox+p.x*v.c,v.oy+p.y*v.c,p.h*v.c,hype,t,G);}}
  // draw the house: studio, the back rows (cached, ~8 times a second), the front rows live, then the rail + ledge
- function draw(g,W,H,t,{hype=0,skipCalled=false,dpr=1}={}){const C=crowd(W,H),G=C.G,v=view(G,W,H),shape=G.shape,cf=CACHE_FROM[shape];
+ function draw(g,W,H,t,{hype=0,skipCalled=false,dpr=1,minRow=0}={}){const C=crowd(W,H),G=C.G,v=view(G,W,H),shape=G.shape,cf=CACHE_FROM[shape];
   const pic=G.noAisle?stitchedPic('cr-audience'):SS.picture('cr-audience'+(shape==='wide'?'':'-'+shape))||require("src/bgShape.js").pick(W,H,{tall:'cr-audience-tall',wide:'cr-audience',fold:'cr-audience-fold'},SS.picture);
   if(pic&&pic.width/pic.height>.0){g.save();g.translate(v.ox,v.oy);g.scale(v.c*G.W/pic.width,v.c*G.H/pic.height);g.drawImage(pic,0,0);g.restore();}
   else{const key=W+'x'+H+':'+dpr;if(C.bgKey!==key){C.bgKey=key;C.bg=document.createElement('canvas');C.bg.width=Math.ceil(W*dpr);C.bg.height=Math.ceil(H*dpr);const b=C.bg.getContext('2d');b.scale(dpr,dpr);b.translate(v.ox,v.oy);b.scale(v.c,v.c);drawnStudio(b,G,{seats:false});}
@@ -241,7 +241,9 @@ function createAudience({seed='x',exclude=[],noAisle=false}={}){
   const hy=hype>.3?1:0,ck=W+'x'+H+':'+dpr;if(!C.cache||C.cacheKey!==ck||t-C.cacheT>.12||t<C.cacheT||C.cacheHype!==hy){if(!C.cache||C.cacheKey!==ck){C.cache=document.createElement('canvas');C.cache.width=Math.ceil(W*dpr);C.cache.height=Math.ceil(H*dpr);C.cacheKey=ck;}
    const cg=C.cache.getContext('2d');cg.setTransform(1,0,0,1,0,0);cg.clearRect(0,0,C.cache.width,C.cache.height);cg.setTransform(dpr,0,0,dpr,0,0);drawRows(cg,C,v,G.rows.length-1,cf,hype,t,skipCalled);C.cacheT=t;C.cacheHype=hy;}
   g.drawImage(C.cache,0,0,W,H);
-  drawRows(g,C,v,cf-1,0,hype,t,skipCalled);
+  if(cf-1>=minRow)drawRows(g,C,v,cf-1,minRow,hype,t,skipCalled);
+  // minRow: the rows in front of it are left out (people and the front rail), for shots where the house stands behind someone
+  if(minRow>0)return;
   const fpic=G.noAisle?stitchedPic('cr-audience-front'):SS.picture('cr-audience-front'+(shape==='wide'?'':'-'+shape));g.save();g.translate(v.ox,v.oy);g.scale(v.c,v.c);if(fpic)g.drawImage(fpic,0,0,G.W,G.H);else if(!G.studio)drawnFront(g,G);g.restore();}
  // the called contestant at st seconds into the call-down, screen px: gets up and cheers at the seat, steps into the aisle, runs
  // down the stairs toward the camera and past the rail; {x,y,h,pose,front} (front = drawn over the rail)

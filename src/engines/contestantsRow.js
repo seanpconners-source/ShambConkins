@@ -122,7 +122,25 @@ async function contestantsRow(s){
  const ROWHYPE=()=>Math.max(.9,hype);
  // the house at an exact scale c (screen px per picture px), its corner (x0,y0) of the whole house at the screen's top left; the whole
  // house is drawn (its crowd cache is the whole house), so whatever part shows has all its people
- function houseAt(g,t,c,x0,y0){const G=aud2.viewOf(1000,500).G,Wv=G.W*c,Hv=G.H*c;g.save();g.translate(-x0,-y0);aud2.draw(g,Wv,Hv,t,{hype:ROWHYPE(),dpr:Math.min(s.dpr||1,2)});g.restore();return {G,Wv,Hv};}
+ function houseAt(g,t,c,x0,y0,minRow=0){const G=aud2.viewOf(1000,500).G,Wv=G.W*c,Hv=G.H*c;g.save();g.translate(-x0,-y0);aud2.draw(g,Wv,Hv,t,{hype:ROWHYPE(),dpr:Math.min(s.dpr||1,2),minRow});g.restore();return {G,Wv,Hv};}
+ // the house behind people standing at podiums, in the area A: ONE continuous piece of the house at one scale, the row whose people
+ // are about as tall as the contestants (bodyH) standing on their feet line, the rows in front of it left out (they'd tower over
+ // them); above the house's top the studio ceiling and its lights carry on; fx = which part of the house (0 left .. 1 right)
+ function houseBehind(g,t,A,feet,bodyH,fx,dark){const G=houseG(),R=G.rows;let c=Math.max(A.w/G.W,bodyH/R[2].h),r=1;
+  while(r<R.length-2&&R[r].h*c>bodyH*1.05)r++;
+  const Wv=G.W*c,Hv=G.H*c,y0=R[r].y*c-(feet-A.y),top=-y0;g.save();g.beginPath();g.rect(A.x,A.y,A.w,A.h);g.clip();g.translate(A.x,A.y);
+  if(top>0){const cg=g.createLinearGradient(0,0,0,top);cg.addColorStop(0,'#030109');cg.addColorStop(1,'#120720');g.fillStyle=cg;g.fillRect(0,0,A.w,top+2);
+   // the light rig over the house: a truss line and spotlights, their beams down onto the crowd
+   const ty=top*.35;g.fillStyle='rgba(120,110,140,.35)';g.fillRect(0,ty-1.5,A.w,3);g.save();g.globalCompositeOperation='lighter';const n=Math.max(3,Math.round(A.w/150));
+   for(let j=0;j<n;j++){const lx=A.w*(j+.5)/n,ly=ty+4,bot=top+Hv*.35,bm=g.createLinearGradient(0,ly,0,bot);bm.addColorStop(0,'rgba(255,236,190,.14)');bm.addColorStop(1,'rgba(255,236,190,0)');
+    g.fillStyle=bm;g.beginPath();g.moveTo(lx-6,ly);g.lineTo(lx+6,ly);g.lineTo(lx+A.w*.11,bot);g.lineTo(lx-A.w*.11,bot);g.fill();
+    const r0=Math.max(10,Math.min(A.w,top)*.12),gl=g.createRadialGradient(lx,ly,0,lx,ly,r0);gl.addColorStop(0,'rgba(255,246,214,.9)');gl.addColorStop(.3,'rgba(255,236,190,.3)');gl.addColorStop(1,'rgba(255,236,190,0)');g.fillStyle=gl;g.fillRect(lx-r0,ly-r0,r0*2,r0*2);}g.restore();}
+  houseAt(g,t,c,(Wv-A.w)*fx,y0,r);
+  // the house's top edge melts into the ceiling
+  if(top>-4){const e=Math.max(0,top),fg=g.createLinearGradient(0,e-2,0,e+Hv*.12);fg.addColorStop(0,'rgba(18,7,32,1)');fg.addColorStop(1,'rgba(18,7,32,0)');g.fillStyle=fg;g.fillRect(0,e-2,A.w,Hv*.12+2);}
+  // under the feet line: the contestants' riser (the empty seats of the rows left out would show between the podiums)
+  const fy=feet-A.y,fl=g.createLinearGradient(0,fy-bodyH*.05,0,A.h);fl.addColorStop(0,'rgba(10,4,20,0)');fl.addColorStop(.12,'#150a26');fl.addColorStop(1,'#0a0414');g.fillStyle=fl;g.fillRect(0,fy-bodyH*.05,A.w,A.h-fy+bodyH*.05);
+  g.restore();shade(g,A.x+A.w,A.y+A.h,dark);}
  const houseG=()=>aud2.viewOf(1000,500).G;
  function shade(g,W,H,dark){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(6,2,18,${dark+.18})`);gr.addColorStop(1,`rgba(6,2,18,${dark})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
  // ---- podium: the picture (bid printed in its window) or a drawn one; the bid in orange LED figures
@@ -224,8 +242,7 @@ async function contestantsRow(s){
   if(shot==='player'&&shotSeat>=0){const P=playerLay(),i=shotSeat,g=K.begin();
    // behind the bidder: the front rows of another part of the house, a step up and back (heads about level with the bidder's), the
    // rows behind rising to the curtains; which part follows the seat
-   {const G=houseG(),f=G.rows[0],c=Math.max(P.A.w/G.W,P.A.h/(G.H*.9),P.bodyH*.7/f.h),Wv=G.W*c,Hv=G.H*c,y0=clamp(f.y*c-(feetY(P.b,P.bodyH)-P.bodyH*.32),0,Hv-P.A.h);
-    houseAt(g,t,c,[.06,.36,.64,.94][i]*(Wv-P.A.w),y0);shade(g,W,H,.2);}
+   houseBehind(g,t,P.A,feetY(P.b,P.bodyH),P.bodyH,[.06,.36,.64,.94][i],.18);
    g.save();g.beginPath();g.rect(P.A.x,P.A.y,P.A.w,P.A.h);g.clip();const pod=seats.map((o,j)=>j===i?P.b:{x:-9999,y:0,w:1,h:1});
    const lg=g.createRadialGradient(P.b.x+P.b.w/2,P.b.y,P.b.w*.2,P.b.x+P.b.w/2,P.b.y,P.b.w*1.1);lg.addColorStop(0,'rgba(255,240,200,.16)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.fillRect(P.A.x,P.A.y,P.A.w,P.A.h);
    contestants(g,pod,P.bodyH,t,i);g.restore();
@@ -235,15 +252,7 @@ async function contestantsRow(s){
   {const R=rowLay(),g=K.begin();
    // upright phones: the four podiums are small across the width, so the house behind them is the far end of the room (the wide
    // view, smaller), under a dark studio ceiling; wide screens: a higher part of the house zoomed a little, off to one side
-   if(K.wide){const G=houseG(),c=Math.max(W/G.W,H/(G.H*.72)),Wv=G.W*c,Hv=G.H*c;houseAt(g,t,c,(Wv-W)/2,Math.min(36*c,Hv-H));shade(g,W,H,.3);}
-   else{const Wv=W*1.3,Hv=Wv*9/16,y0=R.houseY,cg=g.createLinearGradient(0,0,0,y0+Hv*.2);cg.addColorStop(0,'#05020e');cg.addColorStop(1,'#1c0a30');g.fillStyle=cg;g.fillRect(0,0,W,H);
-    // the studio lights hanging over the house, their beams down onto the crowd
-    g.save();g.globalCompositeOperation='lighter';for(let j=0;j<4;j++){const lx=W*(j+.5)/4,ly=y0*.18+(j%2)*K.fs,bm=g.createLinearGradient(0,ly,0,y0+Hv*.4);bm.addColorStop(0,'rgba(255,236,190,.16)');bm.addColorStop(1,'rgba(255,236,190,0)');
-     g.fillStyle=bm;g.beginPath();g.moveTo(lx-W*.02,ly);g.lineTo(lx+W*.02,ly);g.lineTo(lx+W*.16,y0+Hv*.4);g.lineTo(lx-W*.16,y0+Hv*.4);g.fill();
-     const gl=g.createRadialGradient(lx,ly,0,lx,ly,W*.07);gl.addColorStop(0,'rgba(255,246,214,.9)');gl.addColorStop(.25,'rgba(255,236,190,.35)');gl.addColorStop(1,'rgba(255,236,190,0)');g.fillStyle=gl;g.fillRect(lx-W*.08,ly-W*.08,W*.16,W*.16);}g.restore();
-    {const G=houseG(),c=Wv/G.W;houseAt(g,t,c,(Wv-W)*.2,(G.H*c-Hv)*.7-y0);}
-    const fg=g.createLinearGradient(0,y0-2,0,y0+Hv*.25);fg.addColorStop(0,'rgba(5,2,14,1)');fg.addColorStop(1,'rgba(5,2,14,0)');g.fillStyle=fg;g.fillRect(0,y0-2,W,Hv*.25+2);
-    g.fillStyle='rgba(6,2,18,.28)';g.fillRect(0,0,W,H);}
+   houseBehind(g,t,{x:0,y:0,w:W,h:H},feetY(R.pod[0],R.bodyH),R.bodyH,K.wide?.5:.3,.26);
    if(cur>=0&&seats[cur]?.here){const b=R.pod[cur],lg=g.createRadialGradient(b.x+b.w/2,b.y,b.w*.1,b.x+b.w/2,b.y,b.w*1.1);lg.addColorStop(0,'rgba(255,240,200,.22)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.fillRect(0,0,W,H);}
    contestants(g,R.pod,R.bodyH,t);prizeBox(g,R.box);caption(g,R.cap);
    K.spots=OFF;K.overlay(g,null,{noCast:true});}});
