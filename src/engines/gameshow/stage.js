@@ -190,11 +190,35 @@ function createCast(){const C={hv:0,mv:0,mt:0,joy:0,hostPose:'talk',modelPose:'p
  C.step=(dt,{host=false,model=false}={})=>{C.mt=Math.max(0,C.mt-dt);C.joy=Math.max(0,C.joy-dt);const ht=host||C.joy>0?1:0,mt=model||C.mt>0?1:0;
   C.hv+=(ht-C.hv)*Math.min(1,dt*(ht?5:3.5));C.mv+=(mt-C.mv)*Math.min(1,dt*(mt?4.5:3));};
  C.spots=(W,H,o={})=>{const h=o.h||(W>H*1.15?H*.74:Math.min(H*.42,W*.62)),foot=o.foot??H-4;return {host:{x:h*.2,y:foot,h,side:-1},model:{x:W-h*.19,y:foot,h:h*.96,side:1}};};
- C.draw=(g,W,H,t,sp,talking=false)=>{sp=sp||C.spots(W,H);const ease=v=>1-Math.pow(1-Math.max(0,Math.min(1,v)),3);
-  if(C.mv>.01){const M=sp.model,off=(1-ease(C.mv))*(M.side>0?W-M.x+M.h*.3:-(M.x+M.h*.3));g.save();g.globalAlpha=Math.min(1,C.mv*1.6);
-   floorShadow(g,M.x+off,M.y,M.h*.36,.34*Math.min(1,C.mv*1.6));drawModel(g,M.x+off,M.y,M.h,C.joy>0?'clap':C.modelPose,t,C.variant,M.side<0);g.restore();}
-  if(C.hv>.01){const Hs=sp.host,off=(1-ease(C.hv))*(Hs.side>0?W-Hs.x+Hs.h*.3:-(Hs.x+Hs.h*.3));g.save();g.globalAlpha=Math.min(1,C.hv*1.6);
-   floorShadow(g,Hs.x+off,Hs.y,Hs.h*.38,.36*Math.min(1,C.hv*1.6));drawHost(g,Hs.x+off,Hs.y,Hs.h,C.joy>0?'cheer':talking?(Math.floor(t*.7)%3===2?'point':'talk'):'point',t,Hs.side>0);g.restore();}};
+ C.draw=(g,W,H,t,sp,talking=false,layer=null)=>{sp=sp||C.spots(W,H);const here=P=>!P.hide&&(layer==null||(layer==='back')===!!P.behind);const ease=v=>1-Math.pow(1-Math.max(0,Math.min(1,v)),3);
+  // both turn toward what's being played for (sp.focus = its x; else the middle of the stage): the photo sheets point / present to
+  // the picture's LEFT, so whoever has it to the right is mirrored (owner, Dec 9: Bob pointed off the screen, away from the prizes)
+  const focus=sp.focus??W/2,faceTo=P=>(P.look??focus)>P.x+P.h*.02;
+  if(C.mv>.01&&here(sp.model)){const M=sp.model,off=(1-ease(C.mv))*(M.side>0?W-M.x+M.h*.3:-(M.x+M.h*.3));g.save();g.globalAlpha=Math.min(1,C.mv*1.6);
+   floorShadow(g,M.x+off,M.y,M.h*.36,.34*Math.min(1,C.mv*1.6));drawModel(g,M.x+off,M.y,M.h,C.joy>0?'clap':C.modelPose,t,C.variant,faceTo(M));g.restore();}
+  if(C.hv>.01&&here(sp.host)){const Hs=sp.host,off=(1-ease(C.hv))*(Hs.side>0?W-Hs.x+Hs.h*.3:-(Hs.x+Hs.h*.3));g.save();g.globalAlpha=Math.min(1,C.hv*1.6);
+   floorShadow(g,Hs.x+off,Hs.y,Hs.h*.38,.36*Math.min(1,C.hv*1.6));drawHost(g,Hs.x+off,Hs.y,Hs.h,C.joy>0?'cheer':talking?(Math.floor(t*.7)%3===2?'point':'talk'):'point',t,faceTo(Hs));g.restore();}};
+ // STANDING ROOM (owner, Dec 9: Bob and the models stood behind the props, covered them, or weren't there): from the game's spots,
+ // each one moves along the floor from their side of the stage toward the middle (a little smaller if they must) to the place that
+ // covers NONE of the must-see things (obst without .soft: buttons, digits, price tags, prize photos) and as little as possible of the
+ // scenery (obst with .soft: the safe's body, podiums, logos), like the show: Bob in front of the set, never in front of the numbers.
+ // Nowhere = they step off for now. They walk there (eased), never jump. The host first, then the model keeps clear of him too.
+ // Returns the spots to draw with (+ focus = the middle of the props, for which way they face).
+ C.room=(W,H,base,obst,dt=0,step=12)=>{const out={focus:base.focus},taken=[...obst],
+  cover=(bx,by,bw,bh)=>{let hard=0,soft=0;for(const o of taken){const ix=Math.min(bx+bw,o.x+o.w)-Math.max(bx,o.x),iy=Math.min(by+bh,o.y+o.h)-Math.max(by,o.y);if(ix>0&&iy>0){if(o.soft)soft+=ix*iy;else hard+=ix*iy;}}
+   const a=bw*bh;return {hard:hard/a,soft:soft/a};};
+  for(const who of ['host','model']){const P=base[who];if(!P){out[who]=P;continue;}let best=null;const dir=P.x<W/2?1:-1;
+   for(const k of [1,.88,.76,.64])for(let x=P.x;dir>0?x<W-P.h*k*.17:x>P.h*k*.17;x+=dir*step){const h=P.h*k,w=h*.34,c=cover(x-w/2,P.y-h,w,h);if(c.hard>.03)continue;
+    const score=c.soft+(1-k)*.9+Math.abs(x-P.x)/W*.25;if(!best||score<best.score)best={x,h,score};}
+   // no clear place in front: they stand further back on the stage (feet on its floor line, drawn BEHIND the props) where the least
+   // of them is hidden, rather than leaving the show
+   let behind=false;if(!best){behind=true;const fy=Math.min(P.y,base.floorY??P.y),h=P.h*Math.max(.7,fy/P.y);
+    for(let x=P.x;dir>0?x<W*.6:x>W*.4;x+=dir*step){const c=cover(x-h*.17,fy-h,h*.34,h),score=c.hard+c.soft*.3+Math.abs(x-P.x)/W*.1;if(!best||score<best.score)best={x,h,y:fy,score};}}
+   const tg=best,cur=C['at_'+who],e=cur&&dt>0&&cur.behind===behind?Math.min(1,dt*5):1;
+   const x=cur&&e<1?cur.x+(tg.x-cur.x)*e:tg.x,h=cur&&e<1?cur.h+(tg.h-cur.h)*e:tg.h,y=behind?tg.y:P.y;C['at_'+who]={x,h,behind};
+   out[who]={...P,x,y,h,side:x<W/2?-1:1,behind};if(!behind)taken.push({x:x-h*.17,y:y-h,w:h*.34,h});}
+  if(out.focus==null&&obst.length){out.focus=(Math.min(...obst.map(o=>o.x))+Math.max(...obst.map(o=>o.x+o.w)))/2;}
+  return out;};
  // where his speech bubble goes: over his shoulder toward the middle of the screen, the tail at his mouth
  C.bubbleAt=(W,H,sp,fs)=>{sp=sp||C.spots(W,H);const Hs=sp.host,mx=Hs.x+Hs.side*-Hs.h*.02,my=Hs.y-Hs.h*.9,w=Math.min(W*.62,fs*15);
   const x=Math.max(w/2+6,Math.min(W-w/2-6,Hs.x-Hs.side*(Hs.h*.22+w*.4))),y=Math.max(fs*5,my-fs*.6);return {x,y,w,tx:mx,ty:my};};
@@ -328,4 +352,6 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(own?(TPIR_GAIN[own]??.5)*.6:.16,a.currentTime+1.2);
   if(!clipOut){clipOut=a.createGain();clipOut.connect(a.destination);}src.connect(lp);lp.connect(g);g.connect(clipOut);src.start(a.currentTime,Math.random()*b.duration*.5);mur={src,g};}
  return {sfx,music,title,clip,crowd,voice,speak,seq,prepare,want:wantKeys,wantName,talking,hush,murmur,loaded:n=>!!clipBufs[n],stop:()=>{murmur(false);musicOn=false;themeOn=false;clearInterval(timer);bedStop();for(const src of playing){try{src.stop();}catch{}}playing.clear();}};}
-Object.assign(exports,{drawPrizeOn,pedestal,STAGE_FLOOR,stageFit,floorAt,floorShadow,STAGE_BORROW,createCast,drawStage,drawCurtain,drawHost,drawModel,drawContestant,nameTag,drawLogo,bubble,moneyBanner,createShowSound,cover});
+// should someone standing at x mirror to face fx? (the host/model photo sheets point and present to the picture's LEFT)
+const facing=(x,fx)=>fx>x;
+Object.assign(exports,{facing,drawPrizeOn,pedestal,STAGE_FLOOR,stageFit,floorAt,floorShadow,STAGE_BORROW,createCast,drawStage,drawCurtain,drawHost,drawModel,drawContestant,nameTag,drawLogo,bubble,moneyBanner,createShowSound,cover});

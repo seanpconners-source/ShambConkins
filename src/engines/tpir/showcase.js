@@ -103,7 +103,7 @@ async function showcase(s){
  K.frame(dt=>{K.base();K.floorY=K.wide?K.H*.72:K.H*.6;const g=K.begin(),L=lay(),t=K.t;L0=L;door+=(doorTo-door)*Math.min(1,dt*2.2);if(cur)curT+=dt;warnT-=dt;if(cap){cap.t-=dt;if(cap.t<=0)cap=null;}who.forEach(o=>{o.lit=Math.max(0,o.lit-dt*.4);});
   drawDoors(g,L,t);
   // the host (left) and the model (beside the turntable) on the stage floor
-  const hh=K.wide?L.H*.62:Math.min(L.H*.34,L.W*.5);K.spots={host:{x:Math.max(hh*.2,L.door.x-hh*.12),y:L.floor+hh*.05,h:hh,side:-1},model:K.wide?{x:L.door.x+hh*.3,y:L.floor+hh*.04,h:hh*.96,side:1}:{x:Math.min(L.W-hh*.2,L.door.x+L.door.w+hh*.1),y:L.floor+hh*.04,h:hh*.96,side:1}};
+  const hh=K.wide?L.H*.62:Math.min(L.H*.34,L.W*.5);K.spots={host:{x:Math.max(hh*.2,L.door.x-hh*.12),y:L.floor+hh*.05,h:hh,side:-1},model:K.wide?{x:L.door.x+hh*.3,y:L.floor+hh*.04,h:hh*.96,side:1}:{x:Math.min(L.W-hh*.2,L.door.x+L.door.w+hh*.1),y:L.floor+hh*.04,h:hh*.96,side:1},focus:L.door.x+L.door.w/2};
   // wide: the model presents from the turntable's left (on the right she stood over the podiums)
   who.forEach((o,i)=>drawPodium(g,L.pods[i],o,i,t));
   // the announcer's caption = a lower third: on wide screens left of the podiums, on tall ones just above them (never over the prize)

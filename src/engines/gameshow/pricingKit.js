@@ -40,9 +40,15 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  // sizes for this frame; a game calls it first in its draw
  K.base=()=>{K.W=s.W;K.H=s.H;K.top=(fb.top||40)+6;K.fs=clamp(Math.min(K.W,K.H)*.04,12,20);K.wide=K.W>K.H*1.15;K.fold=!K.wide&&K.W>K.H*.78;return K;};
  K.begin=()=>{K.base();const g=x;g.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);K.hits=[];ST.drawStage(g,K.W,K.H,kind,K.t,{floorY:K.floorY});
-  // the host and the model stand on the stage BEHIND the game's props (owner, Nov 27: the model covered the safe's digits / the race
-  // board on wide screens); only their speech bubble is drawn on top. A game that places them itself (K.spots) keeps them in front.
-  K._castDrawn=false;if(!K.spots&&!K.hideCast&&K.mode!=='intro'){K.cast.draw(g,K.W,K.H,K.t,K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10}),!!K.hostSay);K._castDrawn=true;}return g;};
+  // the host and the model are drawn in front, in the overlay, where the stage is free: the game lists its props in K.props (its
+  // board, prize, logo... {x,y,w,h}) in its layout, and the buttons it drew are in K.hits; cast.room keeps them clear of all of it
+  // (owner, Nov 27: the model covered the safe's digits; Dec 9: they stood behind the props and pointed away from the prizes)
+  // the ones standing further back (no clear place in front last frame) are drawn now, behind the props
+  K.props=[];K._castDrawn=!!K.hideCast||K.mode==='intro';if(!K._castDrawn&&!K.spots&&K._lastSp)K.cast.draw(g,K.W,K.H,K.t,K._lastSp,!!K.hostSay,'back');return g;};
+ let castT=null;
+ K.castSpots=()=>{if(K.spots)return K.spots;const dt=castT==null?0:Math.max(0,Math.min(.2,K.t-castT));castT=K.t;
+  const base=K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10});base.floorY=K.floor();
+  return K._lastSp=K.cast.room(K.W,K.H,base,[...(K.props||[]),...K.hits.map(h=>({x:h.x,y:h.y,w:h.w,h:h.h}))],dt,Math.max(6,K.fs*.6));};
  // the stage floor line on screen (K.floorY = where the game wants it: the picture is moved/zoomed to put its floor there)
  K.floor=()=>ST.floorAt(K.W,K.H,kind,K.floorY);
  // a lit game-show button; tapping it calls fn (only while it is drawn)
@@ -56,9 +62,12 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
   s.sprite(g,i,x0+fs*1.5,y0+th/2,th*.75,{exact:true,still:true,mood:moods[i]||'normal'});g.fillStyle=i===K.cur?'#14062e':'#fff';g.font=`900 ${fs*.9}px "SC Nunito",sans-serif`;g.textAlign='left';g.textBaseline='middle';
   g.fillText(n.slice(0,12).toUpperCase(),x0+fs*3,y0+th*.31);g.font=`900 ${fs*1.05}px "SC Bangers",Impact,sans-serif`;g.fillText(String(line(i)||'—').slice(0,18),x0+fs*3,y0+th*.69);});};
  // host bubble, curtain, banner (drawn last)
- K.overlay=(g,B,{noCast=false}={})=>{const sp=K.spots||K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10});if(!noCast&&!K._castDrawn)K.cast.draw(g,K.W,K.H,K.t,sp,!!K.hostSay);
-  if(K.hostSay&&!noCast&&!K.noBubble){if(K.cast.hv>.5){const b=K.cast.bubbleAt(K.W,K.H,sp,K.fs);ST.bubble(g,b.x,b.y,K.hostSay.text,b.w,K.fs*.85,b.tx,b.ty);}else if(B)ST.bubble(g,B.x,B.y,K.hostSay.text,B.w,K.fs*.85,B.x,B.y+K.fs*2.5);}if(K.mode==='intro')ST.drawCurtain(g,K.W,K.H,K.curtain,K.t);
+ K.overlay=(g,B,{noCast=false}={})=>{const sp=K.castSpots();if(!noCast&&!K._castDrawn)K.cast.draw(g,K.W,K.H,K.t,sp,!!K.hostSay,K.spots?null:'front');
+  if(K.hostSay&&!noCast&&!K.noBubble){if(K.cast.hv>.5&&!sp.host.hide){const b=K.cast.bubbleAt(K.W,K.H,sp,K.fs);ST.bubble(g,b.x,b.y,K.hostSay.text,b.w,K.fs*.85,b.tx,b.ty);}else if(B)ST.bubble(g,B.x,B.y,K.hostSay.text,B.w,K.fs*.85,B.x,B.y+K.fs*2.5);}if(K.mode==='intro')ST.drawCurtain(g,K.W,K.H,K.curtain,K.t);
   if(K.banner)ST.moneyBanner(g,K.W,K.H,K.banner.big,K.banner.small,Math.min(1,K.banner.t*3),K.banner.col);};
+ // a prop the host and models keep clear of; propC = centred on (cx,cy)
+ K.prop=(r,soft=false)=>{if(r&&r.w>0&&r.h>0)K.props.push(soft?{...r,soft:true}:r);};K.propC=(cx,cy,w,h,soft=false)=>K.prop({x:cx-w/2,y:cy-h/2,w,h},soft);
+ // scenery they may stand in front of (as little as they can): the safe's body, podiums, logos
  K.inBox=(pt,b)=>pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h;
  s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);for(let i=K.hits.length-1;i>=0;i--){const b=K.hits[i];if(K.inBox(pt,b)){if(K.mode==='input')snd.hush();b.fn();vibrate(8);return;}}
   if(K.onDown&&K.onDown(pt))return;if(K.onTap&&K.onTap(pt))return;if(K.mode!=='input')K.hurry=true;});

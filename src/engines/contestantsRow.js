@@ -172,7 +172,7 @@ async function contestantsRow(s){
   seats.forEach((o,i)=>podium(g,L.pod[i],o,i,t));
   drawPanel(g,L.panel,t);
   // the host and the model: on the stage floor either side of the turntable, as tall as the contestants (owner, Nov 25)
-  K.spots={host:{x:L.prize.x+L.bodyH*.22,y:L.stageY,h:L.bodyH*1.02,side:-1},model:{x:L.prize.x+L.prize.w-L.bodyH*.2,y:L.stageY,h:L.bodyH,side:1}};
+  K.spots={host:{x:L.prize.x+L.bodyH*.22,y:L.stageY,h:L.bodyH*1.02,side:-1},model:{x:L.prize.x+L.prize.w-L.bodyH*.2,y:L.stageY,h:L.bodyH,side:1},focus:L.prize.x+L.prize.w/2};
   K.overlay(g,null);});
  // ---- the flow
  let cueUntil=0;

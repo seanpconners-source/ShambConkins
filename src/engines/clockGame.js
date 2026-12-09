@@ -97,9 +97,11 @@ async function clockGame(s){
   P.forEach((q2,i)=>{const T=L.tags,th=L.tagH,w=Math.min(T.w/2-6,fs*11),x0=i?T.x+T.w-w:T.x,y0=T.y;g.fillStyle=i===cur?'rgba(255,226,58,.92)':'rgba(20,6,46,.78)';g.beginPath();g.roundRect(x0,y0,w,th,10);g.fill();
    s.sprite(g,i,x0+fs*1.5,y0+th/2,th*.75,{exact:true,still:true,mood:q2.mood});g.fillStyle=i===cur?'#14062e':'#fff';g.font=`900 ${fs*.9}px "SC Nunito",sans-serif`;g.textAlign='left';g.textBaseline='middle';
    g.fillText(names[i].slice(0,12).toUpperCase(),x0+fs*3,y0+th*.31);g.font=`900 ${fs*1.1}px "SC Bangers",Impact,sans-serif`;g.fillText(q2.done||q2.won?money(q2.done?q2.score:q2.won):'—',x0+fs*3,y0+th*.69);});
-  {const sp=cast.spots(W,H,{foot:L.tags.y-6});
+  // the host stands where he covers nothing that matters (gameshow/stage.js cast.room): never the clock, prize, display or keypad
+  {const C2=L.clock,ob=[{x:C2.x-C2.d/2,y:C2.y-C2.d/2,w:C2.d,h:C2.d},L.prize,L.disp,{x:L.logo.x-L.logo.w/2,y:L.logo.y-L.logo.w*.18,w:L.logo.w,h:L.logo.w*.36,soft:true},...(mode==='guess'?[L.pad]:[])];
+   const sp=cast.room(W,H,cast.spots(W,H,{foot:L.tags.y-6}),ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;
    // the model stands beside the prize and shows it off while it's being priced (owner, Nov 26)
-   if(mode==='guess'){const B2=L.prize,mh=Math.min(B2.h*1.7,H*.5);sp.model={x:L.wide?B2.x+mh*.12:Math.min(W-mh*.2,B2.x+B2.w+mh*.08),y:B2.y+B2.h+mh*.02,h:mh,side:L.wide?-1:1};cast.present(.4,'present');}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else ST.bubble(g,W/2,L.wide?H*.18:L.clock.y-L.clock.d*.2,hostSay.text,Math.min(W*.86,fs*17),fs*.85,W/2,L.wide?H*.18+fs*2.5:L.clock.y);}}
+   if(mode==='guess'){const B2=L.prize,mh=Math.min(B2.h*1.7,H*.5);sp.model={x:L.wide?B2.x+mh*.12:Math.min(W-mh*.2,B2.x+B2.w+mh*.08),y:B2.y+B2.h+mh*.02,h:mh,side:L.wide?-1:1,look:B2.x+B2.w/2};cast.present(.4,'present');}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else ST.bubble(g,W/2,L.wide?H*.18:L.clock.y-L.clock.d*.2,hostSay.text,Math.min(W*.86,fs*17),fs*.85,W/2,L.wide?H*.18+fs*2.5:L.clock.y);}}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);}
  function drawPad(g){const fs=L.fs,b=L.pad,gap=fs*.35,kw=Math.min((b.w-gap*2)/3,fs*5.4),kh=Math.min((b.h-gap*3)/4,fs*3.2),x0=b.x+(b.w-(kw*3+gap*2))/2,y0=b.y;keys=[];

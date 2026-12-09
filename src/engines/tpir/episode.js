@@ -166,7 +166,7 @@ async function episode(s,{alone=false}={}){
    const tY=H*.13+Math.min(W*.08,H*.09)+fs,ph=Math.min(H*.36,W*.3,(H*.86-tY)*.62),fy=H*.86,carW=Math.min(W*.86,ph*2.6),tt=SS.picture('turntable');
    if(tt){const tw=carW*1.08,th=tw*tt.height/tt.width;g.drawImage(tt,W/2-tw/2,fy-th*.55,tw,th);}else{g.fillStyle='#d8d8e6';g.beginPath();g.ellipse(W/2,fy,carW*.54,carW*.1,0,0,TAU);g.fill();}
    ST.drawPrizeOn(g,SP.prizePhoto(car[0]),W/2,fy+carW*.02,carW,carW*.62,{emoji:car[3]||'🚗'});
-   ST.drawModel(g,W/2+carW*.55,fy+ph*.06,ph*1.12,t%2<1.2?'present':'wave',t,0,true);
+   ST.drawModel(g,W/2+carW*.55,fy+ph*.06,ph*1.12,t%2<1.2?'present':'wave',t,0,ST.facing(W/2+carW*.55,W/2));
    if(t>3){const run=clamp((t-3)/1.1,0,1),bx=W/2+Math.sin((t-3)*2.2)*carW*.42,px=-ph+(bx+ph)*ease(run);ST.floorShadow(g,px,fy+ph*.05,ph*.4);P.contestant(g,s,who,px,fy+ph*.08,ph*1.05,{body,pose:run<1?'run'+(1+Math.floor(t*10)%4):'jump',mood:'win',t});}
    for(let i=0;i<60&&t>3;i++){const px=(i*97.3+t*40*(1+i%3))%W,py=((i*53.1)+t*(70+i%5*20))%H;g.fillStyle=['#ffe23a','#ff4fa0','#3ac8ff','#7dff5a','#fff'][i%5];g.fillRect(px,py,fs*.35,fs*.2);}
    txt(g,'A NEW CAR!',W/2,H*.13,Math.min(W*.12,H*.13),'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.92});txt(g,String(car[1]).replace(/^a new /i,'').toUpperCase()+' · '+money(car[2]),W/2,H*.13+Math.min(W*.08,H*.09),fs*1.1,'#fff',{max:W*.9});}});

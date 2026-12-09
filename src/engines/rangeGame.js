@@ -43,7 +43,10 @@ async function rangeGame(s){
    L={tags:{x:8,y:H-tagH-8,w:W-16,h:tagH},board:{x:W*.03,y:by,k:bh2/RG.h},prize:{x:W*.03+bw+fs*.4,y:by,w:W-bw-W*.06-fs*.4,h:bh2*.42},
     logo:{x:W/2,y:top+lw*.18,w:lw},button:{x:W*.03+bw+(W-bw-W*.03)/2,y:by+bh2*.72,w:Math.min(W-bw-W*.08,fs*10)},info:{x:W*.03+bw+(W-bw-W*.03)/2,y:by+bh2*.48},bub:{x:W*.62,y:by+bh2*.12,w:Math.min(W*.6,fs*14)}};}
   // the board stands on the stage floor (owner, Nov 25: nothing floating): the studio picture's floor line goes just behind its foot
-  K.floorY=L.board.y+RG.h*L.board.k*.97;}
+  K.floorY=L.board.y+RG.h*L.board.k*.97;
+  // what the host and the model keep clear of
+  const S=SS.BUTTON_GEOM,bh=L.button.w*S.h/S.w;K.prop({x:L.board.x,y:L.board.y,w:RG.w*L.board.k,h:RG.h*L.board.k});K.prop(L.prize);K.propC(L.logo.x,L.logo.y,L.logo.w,L.logo.w*.36,true);
+  K.propC(L.button.x,L.button.y,L.button.w,bh);K.propC(L.info.x,L.info.y,L.button.w*1.6,K.fs*1.6);}
  const by2=(p,v)=>{const [,b,,d]=RG.scale;return L.board.y+(d-(d-b)*(v-p.lo)/SCALE)*L.board.k;};
  function draw(){const g=K.begin();layout();const {fs,t}=K,p=P[K.cur],B=L.board,k=B.k;
   // the prize on its turntable

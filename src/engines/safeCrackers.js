@@ -50,7 +50,9 @@ async function safeCrackers(s){
     tiles:{x:W*.15,y:sy+sh+fs*2.9,w:W*.7,h:tilesH},btn:{x:W*.2,y:sy+sh+fs*3.3+tilesH,w:W*.6,h:fs*2.5},bub:{x:W/2,y:sy+sh*.25,w:Math.min(W*.86,fs*16)}};}
   // the safe stands on the stage floor (owner, Nov 25: "the safe [is] floating above the floor"): the studio picture is laid with its
   // floor line just behind the safe's foot
-  L.foot=L.safe.y+SG.h*L.safe.k*.975;K.floorY=L.foot-SG.h*L.safe.k*.05;}
+  L.foot=L.safe.y+SG.h*L.safe.k*.975;K.floorY=L.foot-SG.h*L.safe.k*.05;
+  // what the host and the model keep clear of
+  K.prop({x:L.safe.x,y:L.safe.y,w:SG.w*L.safe.k,h:SG.h*L.safe.k},true);K.propC(L.logo.x,L.logo.y,L.logo.w,L.logo.w*.36,true);{const k=L.safe.k,d=SG.dial;if(d)K.prop({x:L.safe.x+d[0]*k,y:L.safe.y+d[1]*k,w:(d[2]-d[0])*k,h:(d[3]-d[1])*k});}K.prop(L.prizes);K.prop(L.tiles);}
  function draw(){const g=K.begin();layout();const {fs,t}=K,p=P[K.cur],Sf=L.safe,k=Sf.k;
   ST().floorShadow(g,Sf.x+SG.w*k/2,L.foot,SG.w*k*1.05,.5);g.save();g.translate(Sf.x,Sf.y);g.scale(k,k);drawSafe(g,doorOpen,spin);
   if(doorOpen){const [a,b,c,d]=SG.inside,mid=(b+d)/2;[[p.big,b+20,mid-20],[p.small,mid+20,d-20]].forEach(([q,y0,y1])=>{const ph=SP.prizePhoto(q.id),bw=(c-a)*.8,bh=y1-y0-30;

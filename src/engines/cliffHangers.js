@@ -120,7 +120,10 @@ async function cliffHangers(s){
   P.forEach((q,i)=>{const T=L.tags,th=L.tagH,w=Math.min(T.w/2-6,fs*11),x0=i?T.x+T.w-w:T.x,y0=T.y;g.fillStyle=i===cur?'rgba(255,226,58,.92)':'rgba(20,6,46,.78)';g.beginPath();g.roundRect(x0,y0,w,th,10);g.fill();
    s.sprite(g,i,x0+fs*1.5,y0+th/2,th*.75,{exact:true,still:true,mood:q.mood});g.fillStyle=i===cur?'#14062e':'#fff';g.font=`900 ${fs*.9}px "SC Nunito",sans-serif`;g.textAlign='left';g.textBaseline='middle';
    g.fillText(names[i].slice(0,12).toUpperCase(),x0+fs*3,y0+th*.31);g.font=`900 ${fs*1.1}px "SC Bangers",Impact,sans-serif`;g.fillText(q.done?(q.fell?'FELL OFF!':money(q.score)):q.steps?`${q.steps} STEPS`:'—',x0+fs*3,y0+th*.69);});
-  {const sp=cast.spots(W,H,{foot:L.tags.y-6});cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else{const B=L.bub;ST.bubble(g,B.x,B.y,hostSay.text,B.w,fs*.85,B.x,B.y+fs*2.5);}}}
+  // the host and the model stand where they cover nothing that matters (gameshow/stage.js cast.room): never the price stands or the
+  // keypad, as little of the mountain as they can
+  {const lr=(o,w,h)=>({x:o.x-w/2,y:o.y-h/2,w,h}),ex=L.mx+G.edge[0]*L.mk,s20=L.mx+G.step25[0]*L.mk*.8,path=[0,1,2,3,4].map(i=>{const a=G.step0,b=G.step25,x0=L.mx+(a[0]+(b[0]-a[0])*i/5)*L.mk,x1=L.mx+(a[0]+(b[0]-a[0])*(i+1)/5)*L.mk,y1=L.my+(a[1]+(b[1]-a[1])*i/5)*L.mk;return {x:x0,y:y1-L.mh*.32,w:x1-x0,h:L.mh*.36,soft:true};}),ob=[...path,{x:L.mx,y:L.my,w:L.mw,h:L.mh,soft:true},{x:s20,y:L.my,w:ex-s20+L.mw*.04,h:L.mh},L.stands,lr(L.logo,L.logo.w,L.logo.w*.36),...(mode==='guess'?[L.pad]:[])];
+   const sp=cast.room(W,H,cast.spots(W,H,{foot:L.tags.y-6}),ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5&&!sp.host.hide){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else{const B=L.bub;ST.bubble(g,B.x,B.y,hostSay.text,B.w,fs*.85,B.x,B.y+fs*2.5);}}}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);}
  function drawStands(g){const fs=L.fs,S=SS.STAND_GEOM,b=L.stands,sw=b.w/3,k=Math.min(sw/S.w,b.h/S.h);
