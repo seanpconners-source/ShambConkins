@@ -180,6 +180,8 @@ const SLOTS={
  'cr-body-3':{w:2304,h:512,mod:'src/engines/contestantsRow.js',guides:CR_BODY.frames.flatMap((f,i)=>[{c:[i*256+128,85,40],t:i?'':'FACE'},{c:[i*256+128,500,8],t:''}]),what:'contestant 3: a happy game-show contestant WITHOUT a head (the game adds the face on the circle), a bright tracksuit, 9 poses left to right: STAND, RUN 1-4 (running down the aisle toward us), JUMP (both arms up), CHEER (fists pumping), CLAP, SAD; feet on the dots, transparent'},
  'cr-body-4':{w:2304,h:512,mod:'src/engines/contestantsRow.js',guides:CR_BODY.frames.flatMap((f,i)=>[{c:[i*256+128,85,40],t:i?'':'FACE'},{c:[i*256+128,500,8],t:''}]),what:'contestant 4: a happy game-show contestant WITHOUT a head (the game adds the face on the circle), a sundress / blouse and skirt, 9 poses left to right: STAND, RUN 1-4 (running down the aisle toward us), JUMP (both arms up), CHEER (fists pumping), CLAP, SAD; feet on the dots, transparent'},
  nametag:{w:512,h:256,what:'a contestant price-tag name tag (blank: the game writes the name), transparent'}};
+// the next pricing games' slots (Hi-Lo, Three Strikes, Shell Game ...: src/data/tpirKit2.js)
+Object.assign(SLOTS,require("src/data/tpirKit2.js").SLOTS);
 const imgs=new Map();let ver=0;
 // a name with a ':' is a whole build key (e.g. 'keyart:price-bid-off' = the Arcade background), else a show: slot
 const keyOf=name=>name.includes(':')?name:'show:'+name;

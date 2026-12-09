@@ -139,3 +139,47 @@ bright studio, a packed and screaming audience). Generated look-alikes only: no 
 | `cr-logo` | 1400x500 | CONTESTANTS' ROW in big lit-up game-show letters. Transparent. |
 
 The prize stands on the existing `clock-platform` turntable; the host and models are the existing `host` / `model` sheets.
+
+## KIT 2: the next eleven pricing games (Dec 9 2026)
+
+Hi-Lo, Hole in One (or Two), Three Strikes, Shell Game, Squeeze Play, Lucky Seven, Grocery Game, Pathfinder, Ten Chances, Bonkers
+and Switch?. **Make every prop look as much like the real show's prop as you can** (shapes, colours, bulbs, the way it's built),
+but with OUR lettering (no copied show logos) and original people only. Style: use the photo-real game-show style from
+`TPIR-EPISODE-ART.md` (bright studio lighting, chrome, bulbs, saturated orange/gold/pink/blue, real-looking objects).
+Every template is in `gameshow-templates/` (`<slot>-template.png` with pink guides at the exact size, `<slot>-reference.png` = the
+stand-in the game draws today). **Keep every pink box EMPTY** (no digits, prices, products or names): the game prints/places them.
+Transparent background for every prop and logo. Put them in Drive **The Price Is Right — Kit 2** with an UPLOADS-GPT note as usual.
+
+**Priority:** the props + logos first (the games use them right away). The 33 studio pictures (`stage-<game>` / `-tall` / `-fold`)
+last: until they come, each game borrows one of the studios you already made. Every studio is EMPTY (no board, prop or prize).
+
+| Slot | Size | Prompt (after the style text) |
+|---|---|---|
+| `stage-<game>` / `-tall` / `-fold` (11 games: hilo, hole, strikes, shell, squeeze, lucky, grocery, path, ten, bonkers, switch) | 1920x1080 / 1080x1920 / 1504x1670 | That game's corner of the studio, EMPTY: set walls, bulbs, lights, shiny floor on the pink line; dashed box calm. Grocery Game = a supermarket-themed set, Shell Game = boardwalk/carnival colours, Pathfinder = futuristic grid lights, Hole in One = a bright green golf-course set. |
+| `<game>-logo` (11) | 1400x500 | The game's name in big lit-up game-show letters, like the show's own sign for that game (our lettering): HI-LO, HOLE IN ONE, THREE STRIKES, SHELL GAME, SQUEEZE PLAY, LUCKY SEVEN, GROCERY GAME, PATHFINDER, TEN CHANCES, BONKERS, SWITCH?. Transparent. |
+| `hilo-board` | 1800x1200 | The Hi-Lo board seen straight on: a big blue display with two chrome shelves, a lit HI sign beside the top shelf (3 spots) and a LO sign beside the bottom shelf (6 spots). Under every spot a small dark price window (pink boxes). Shelves empty. |
+| `hole-shelf` | 2200x700 | The Hole in One grocery display: a long green-and-gold shelf with six empty spots in a row, a dark price window under each. |
+| `strikes-board` | 1800x1000 | The Three Strikes board: a black-and-chrome board with a name plate on top, FIVE dark digit windows in a row, and three big unlit red STRIKE lamps (an X in each) underneath. All windows blank. |
+| `strikes-chip` | 300x300 | A round white plastic number chip (like a big checker), blue rim, the middle blank for the game's digit. |
+| `strikes-strike` | 300x300 | The same chip in red with a big white X on it (a strike). |
+| `strikes-bag` | 700x800 | The velvet drawstring bag the chips are pulled from, open at the top (the pink box = its mouth, dark inside). |
+| `shell-table` | 2000x900 | The Shell Game table seen from the front: a long lit table top with four shell spots marked on it (the shells sit on the pink boxes). |
+| `shell-shell` | 600x520 | One big upturned game-show shell (glossy, gold-cream, ridged like a seashell), its rim flat on the pink dot line. |
+| `shell-ball` | 200x200 | The little ball that hides under a shell. |
+| `shell-chip` | 260x260 | A big gold chip with a star (the contestant puts these on the shells). |
+| `squeeze-board` | 2000x900 | The Squeeze Play board: a purple lit board with a name plate on top and five empty tile slots, and two big cartoon hands at the sides that squeeze the board together. |
+| `squeeze-tile` | 300x380 | A gold number tile with a cream face, blank (the game prints the digit). |
+| `lucky-board` | 1800x900 | The Lucky Seven board: a green lit board with a name plate on top and FIVE dark digit windows (the car's price). |
+| `lucky-bill` | 800x340 | A play-money one-dollar bill in OUR OWN design (says PLAY MONEY, a cartoon portrait of nobody real, green ink). Not a copy of real money. |
+| `grocery-counter` | 2000x900 | A supermarket checkout counter seen from the front: black conveyor belt (the groceries stand on the pink box), chrome edge, red trim. |
+| `grocery-register` | 700x800 | An old supermarket cash register with a big lit green total display (pink box, blank) and chunky keys. |
+| `path-floor` | 1800x1400 | The Pathfinder floor: a 5x5 grid of lit square floor panels seen from the front and above (the grid's four corners exactly on the pink dots), blank panels. |
+| `path-board` | 1800x620 | The Pathfinder price board: name plate + five dark digit windows. |
+| `ten-board` | 2000x1300 | The Ten Chances board: three prize panels side by side (small prize, medium prize, the car), each with its price windows (2, 3 and 5) and its digit tiles under them (3, 4 and 5 blank tiles), a CHANCES counter window on top. |
+| `bonkers-board` | 1800x1100 | The Bonkers board: four big dark digit windows in a row, an empty paddle slot above and below each one (pink boxes). |
+| `bonkers-paddle` | 300x220 | A red paddle sign on a short handle with a white arrow pointing UP (the game flips it for "lower"). |
+| `bonkers-button` | 400x400 | The big round button the contestant slams, seen from the front/top, glossy. |
+| `switch-board` | 2000x800 | The Switch? board: two lit price panels (left and right, dark windows) with a round switch disc between them. |
+
+**Grocery photos (Hi-Lo, Hole in One, Grocery Game):** `GROCERY-PHOTOS-TODO.csv` in the kit lists every grocery with no photo:
+same rules as the prize photos (512x512, the real product as sold in 2026, centred, transparent background, `<id>.png`).
