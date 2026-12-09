@@ -19,7 +19,7 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
-### Owner's notes, Dec 9 2026 ("ASK" = waiting for the owner's answer)
+### Owner's notes, Dec 9 2026 (owner's answers to the questions in, Dec 9)
 **The Price Is Right episode**
 - **R69** `[bug]` Family heads at the end float above their bodies. Place them like the contestants' heads (those look good).
 - **R70** `[bug]` Bob and the models: floating, coming and going all the time, sometimes behind props. Owner saw the models on his
@@ -36,23 +36,35 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
 - **R77** `[todo]` Prices checked again, above all the cars (real Nov 2026 MSRP of the exact trim).
 - **R78** `[todo]` Trips: the write-up names the real airline, hotel and what's included (airfare, nights, tours) so players can
   price them better. Plus more trip pictures, like the show: a few sights in the city, the airline, the hotel.
-- **R79** `[bug]` Contestants' Row: when every bid is over, the game tells you the actual price. On the show it doesn't
-  (Bob says everyone overbid and they bid again). Hide it.
+- **R79** `[verify]` Contestants' Row: every round revealed the price ("The actual retail price is...") BEFORE checking whether
+  everyone was over, so the price sat on screen right before the rebid (owner then bid it dead on). Fixed Dec 9: all over = buzzer,
+  no reveal (contestantsRow.js playItem). Unreleased.
 
 **Arcade, menus and the start of the game**
-- **R80** `[idea]` WHOLE MENU REVAMP (owner: "let's go nuts"). Arcade and board game on the SAME screen, the ShambConkins board game
-  as the main item (with pictures). Shelves in this order: Home = recent games (as far back as needed) → Featured = up to 20 games
+- **R80** `[idea]` WHOLE MENU REVAMP (owner: "let's go nuts"). Arcade and board game on the SAME screen. ANSWER: the board game is
+  NOT the headline for now ("people want to play the small games more"); it stays in the menu, moved aside, until R95 rebuilds it. Shelves in this order: Home = recent games (as far back as needed) → Featured = up to 20 games
   the owner picks, in his order → Favorites → View all. Categories reworked; icons need a major rework. Groups like: Atari games
   (one tile, the Atari-looking games inside), Mobile games (Flappy, Crappy Crush, Angry Heads, Nokia Snake), Paddy's bar games,
   big multi-level games each their own tile. Featured list editable WITHOUT a release: a file the owner changes on GitHub
-  (the game reads it from the website at start, falls back to the built-in list). ASK: details below.
-- **R81** `[todo]` One Arcade entry per game: no separate tiles per mode (e.g. Space Invaders versus / co-op / solo). One launcher
-  → a menu by number of players → the modes. ASK: all games or a list.
+  (the game reads it from the website at start, falls back to the built-in list). ANSWER: yes; give the owner exact step-by-step
+  instructions (from his phone) to change it.
+- **R81** `[todo]` One Arcade entry per game, EVERYWHERE (universal): no separate tiles per mode/version (Space Invaders versus /
+  co-op / timed...). One tile → the game's own in-game menu with the modes as fits (like Paddy's Pool, Sean of a Gun, Simon), so the
+  Arcade doesn't look like it has more games than it does.
 - **R82** `[todo]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
   instead of dropping back to the Arcade.
-- **R83** `[idea]` Starter characters instead of Sean and Amber: at the very start pick one of 3 starters, enter your name, maybe take
-  a photo to put yourself in the game. ASK: which 3, and what happens to existing saves.
-- **R84** `[bug]` "Redo base pics": problems on Apple devices + a blur at the top of the screen. ASK: which pictures.
+- **R83** `[idea]` Starter characters instead of Sean and Amber: the game starts, asks your name, then a Prof. Oak-style scene offers
+  3 RANDOM characters from the game; the one you pick is your first character. Photo works like now. Existing saves: not decided
+  (Claude's suggestion: keep them exactly as they are; the scene runs only on a new save / New player).
+- **R83b** `[idea]` CHARACTER CREATOR: take a few photos (moods) in the game, faces cut out automatically on the phone, shown on
+  bodies (board, Warriors, Seanic, Broforce...) to nudge size/place, enter a name (+ quote), saved as a character. Whatever the
+  sharing choice, a created character ALWAYS travels with you online: the other phone gets your face for that game ("hey, that
+  guy..."). Sharing with everybody: UNDECIDED (opt-in Share button to the lobby, or everyone automatically with owner approval).
+- **R84** `[bug]` Apple devices: (a) the FIRST character pictures (Sean/Amber, stored differently from later art: built-in data in
+  data/art.js) flicker: owner saw the Sean head appear and disappear on a friend's iPhone. Move them to the same format as every
+  other portrait and test in iOS Safari/WebKit; the game must look the same on all devices. (b) iPhone/iPad show a blur at the top
+  where the status bar is (Android/PC are fully full screen): iPhone Safari can't go full screen, so lay the game out BELOW it
+  (env(safe-area-inset-top), viewport-fit=cover) so nothing is covered; try hiding it in the installed app on iPad.
 
 **Games**
 - **R85** `[todo]` Space Invaders: no time limit (like the arcade); the timer only when it's dealt by the board game.
@@ -60,20 +72,28 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   and sounds (own sounds, the arcade's style). Multiplayer stays a race like now, but on the real level progression.
 - **R87** `[bug]` Paddy's Pool: (a) the aim line says a thin cut hits the ball and then it misses: make the guide match the physics
   exactly; (b) the break is too weak to spread the rack: boost only the break (first shot), leave normal shots as they are (owner
-  likes how it plays); (c) the cue stick sometimes follows the ball oddly after the shot; (d) chalk does nothing (cosmetic: it only
-  colours the cue tip). ASK: give chalk a real effect?; (e) scratching while shooting at the 8 without potting it = foul, ball in
-  hand, NOT a loss. That is the real (WPA/BCA) rule and what we use; many bars play "scratch on the 8 = lose". ASK: switch?
-- **R88** `[idea]` New game: Catherine Zeta-Jones under the lasers (Entrapment). ASK: a new game, or rework Bond's Laser Vault into it?
+  likes how it plays); (c) the cue stick sometimes follows the ball oddly after the shot; (d) chalk stays cosmetic, BUT changing chalk doesn't
+  change the tip colour: find out why; (e) owner wants the REAL rules: scratching while shooting at the 8 without potting it = foul,
+  ball in hand (WPA); check the game does exactly that (scratch while potting the 8 = loss).
+- **R88** `[todo]` Make the laser game actually good: Bond's Laser Vault (bond-laser-vault) becomes the Entrapment game, Catherine
+  Zeta-Jones dipping and contorting under the laser grid. New characters: Catherine Zeta-Jones, Gin Baker, Robert "Mac" MacDougal.
 - **R89** `[idea]` New game: an Insaniquarium-style aquarium game (feed fish, collect coins, fight aliens). Our own art.
-- **R90** `[idea]` New game: "bottle mix" game. ASK: the water/colour sort puzzle (pour liquids so each bottle is one colour), or a
-  bartending/cocktail mixing game?
-- **R91** `[idea]` Workaholics. ASK: characters, a game, a warp zone, or all of them?
+- **R90** `[idea]` New game: the colour sort puzzle like the mobile game (pour liquids between bottles until each is one colour).
+  (The SUR bartending game is H33, later.)
+- **R91** `[idea]` Workaholics, ALL of it, characters first: (1) the cast (Adam, Blake, Ders, Alice, Montez, Karl, Jillian, Waymond...);
+  (2) a minigame (TelAmeriCorp telemarketing / office pranks); (3) a TelAmeriCorp / Rancho Cucamonga warp zone with games, items, boss.
 - **R92** `[todo]` Finish Photo Hunt: the 24 held GPT sources (assets/originals/photohunt/sources) need 5 hand-checked differences
   each; ~8 per session. Hard ones (dark stage shots, close faces) → ask GPT for busier photos.
 
 **Characters**
-- **R93** `[todo]` Ernest P. Worrell (Ernest Goes to Camp etc.) + a "female Ernest". ASK: who is female Ernest?
-- **R94** `[todo]` Thurman Merman (ASK: from what?) and Willie T. Soke (Bad Santa).
+- **R93** `[todo]` Ernest P. Worrell + Ernest in his old-lady disguise (dress + visor, as in most of his movies). Check whether
+  Ernest is already in the game.
+- **R94** `[todo]` The whole Bad Santa cast (Willie T. Soke, Thurman Merman, Marcus, Sue, Gin, Bob Chipeska...) and the whole Problem
+  Child cast (Junior, Ben, Flo, Big Ben, the Bow Tie Killer, Mr. Peabody...).
+- **R94b** `[todo]` New characters, not tied to any game: Michael Douglas and Sean Connery (the man himself; the game's `bond` is
+  Connery's James Bond).
+- **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
+  built around all the minigames. Then it can be the menu headline again (R80).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates

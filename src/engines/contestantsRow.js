@@ -189,8 +189,10 @@ async function contestantsRow(s){
   K.say(n===0?'Here\'s the first item up for bids!':'Here\'s the next item up for bids!',2200);K.cast.present(4,'present');sfx.applause(1.4,.5);await K.wait(1800);
   K.say(`It's ${TV.art(item[1])}!`,2200);await K.wait(2000);
   for(;;){const order=[0,1,2,3].map(k=>(startSeat+k)%4);for(const i of order){if(!s.alive)return null;const v=await getBid(i,tries);seats[i].bid=v;sfx.click?.();K.say(`${seats[i].name}: ${money(v)}`,1200);if(seats[i].p==null||!human(i))await K.wait(500);}
-   cur=-1;K.say('The actual retail price is...',1800);snd.voice('say-actual-retail-price');await K.sleep(1500);priceShown=true;actual=item[2];
-   const ok=seats.map((o,i)=>[o.bid,i]).filter(([b])=>b<=actual).sort((a,b)=>b[0]-a[0]);seats.forEach(o=>{o.over=o.bid>actual;});
+   // everybody over = buzzer straight away, the price stays secret for the rebid (owner, Dec 9: it was revealed first, then he bid it dead on)
+   cur=-1;const price=item[2],ok=seats.map((o,i)=>[o.bid,i]).filter(([b])=>b<=price).sort((a,b)=>b[0]-a[0]);
+   if(ok.length){K.say('The actual retail price is...',1800);snd.voice('say-actual-retail-price');await K.sleep(1500);priceShown=true;actual=price;seats.forEach(o=>{o.over=o.bid>actual;});}
+   else{seats.forEach(o=>{o.over=true;});}
    if(!ok.length){(snd.clip('buzzer-overbid')||sfx.over());K.show('EVERYBODY\'S OVER!','Bid again, under '+money(Math.min(...seats.map(o=>o.bid))),2.4,'#ff6a5a');snd.voice('v-row-over',{at:.9});seats.forEach(o=>{o.pose='sad';o.poseT=1.6;});await K.wait(2600);
     limit=Math.min(...seats.map(o=>o.bid));priceShown=false;tries++;seats.forEach(o=>{o.bid=null;o.over=false;});continue;}
    const [wb,wi]=ok[0],o=seats[wi],perfect=wb===actual,gain=actual+(perfect?500:0);o.lit=3;o.pose='jump';o.poseT=3;hype=1;
