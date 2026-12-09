@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.76
+
+- **Contestants' Row shot like the real show:** the camera now cuts between separate shots: Bob on stage with the models and the prize, the crowd for each call-down, the four contestants at their podiums, and close-ups of whoever is bidding.
+- **The episode opens properly:** the logo shows on the closed curtain, the curtain opens on Bob, and he welcomes everyone and jokes with the announcer before the first call-down.
+- **A full house behind the podiums:** no empty aisle, the crowd is on its feet, the rows behind the contestants are the same size as them, and the studio lights hang above.
+
 ## v0.99.75
 
 - **The Price Is Right, 11 new pricing games:** Hi-Lo, Three Strikes, Hole in One (or Two), Squeeze Play, Switch?, Bonkers, Lucky Seven, Shell Game, Grocery Game, Ten Chances and Pathfinder. Each has its own board, props, logo and studio, and Bob reads every game's lines. They're in the Price Is Right menu and get dealt into episodes.
