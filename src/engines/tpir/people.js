@@ -19,6 +19,8 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
 // a family member: sheet family-1..4 (8 poses: run1-4 jump hug cheer wave), the kid's face sits lower (template: +60 px)
 function family(g,s,who,n,fx,fy,h,pose,t,dir=1,mood='win'){const F=SS.FAMILY,img=SS.picture('family-'+n),fi=Math.max(0,F.frames.indexOf(pose)),k=h/F.h;
  if(img){g.save();g.translate(fx,fy);if(dir<0)g.scale(-1,1);g.drawImage(img,fi*F.w,0,F.w,F.h,-F.feet[0]*k,-F.feet[1]*k,F.w*k,F.h*k);g.restore();
-  const sy=F.spot[1]+(n===4?60:0),cx=fx+(F.spot[0]-F.feet[0])*k*dir,cy=fy+(sy-F.feet[1])*k+h*.012;face(g,s,who,cx,cy,F.faceW*F.w*k*1.55,mood,dir);return;}
+  // the face sits on the neck like the contestants' faces (centre .233 face widths above the neck top)
+  const fw=F.faceW*F.w*k*1.55,nk=F.necks&&F.necks[n]&&F.necks[n][fi],nx=nk?nk[0]:F.spot[0],ny=nk?nk[1]:F.spot[1]+(n===4?60:0)+.6*fw/k;
+  face(g,s,who,fx+(nx-F.feet[0])*k*dir,fy+(ny-F.feet[1])*k-.233*fw,fw,mood,dir);return;}
  const hh=h*(n===4?.7:.9);AUD.drawnBody(g,['#ff4fa0','#ffbe0b','#3a86ff','#06d6a0'][(n-1)%4],fx,fy,hh,pose.startsWith('run')?'run':pose==='hug'||pose==='wave'?'cheer':pose,t);face(g,s,who,fx,fy-SS.CR_BODY.face[1]*hh,SS.CR_BODY.faceW*hh,mood,dir);}
 Object.assign(exports,{face,contestant,family});

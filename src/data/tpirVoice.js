@@ -19,7 +19,7 @@ const LINES=[
  ['say-next-contestant',RICH,'Come on down! You\'re the next contestant on The Price Is Right!',null,ALL,2],
  ['say-actual-retail-price',BOB,'The actual retail price is...','The actual retail price is...',ALL,2],
  ['say-higher',BOB,'Higher!',null,ALL,3],['say-lower',BOB,'Lower!',null,ALL,3],
- ['say-new-car',RICH,'A new car!',null,ALL,2],
+ ['say-new-car',RICH,'A new car!',null,ALL,3],
  ['say-winner',BOB,'Congratulations! You won!',null,ALL,2],
  ['say-sorry',BOB,'Oh, I\'m sorry.',null,ALL,2],
  ['say-showcase',RICH,'It\'s time for the Showcase!',null,ALL,1],
@@ -167,7 +167,7 @@ LINES.push(
  ['ep-sc-all-yours',RICH,'And it can all be yours... if the price is right!','And it can all be yours... if the price is right!',['episode'],1],
  ['ep-sc-two',BOB,'Here\'s the second showcase!','Here\'s the second showcase!',['episode'],1],
  ['ep-sc-first',BOB,'Let\'s take a look at the first showcase!','Let\'s take a look at the first showcase!',['episode'],1],
- ['ep-car-1',RICH,'A NEW CAR!','A NEW CAR!',['episode'],2]);
+ ['ep-car-1',RICH,'A new car!','A NEW CAR!',['episode'],2]);
 
 // ---- MORE TALK (src/data/tpirScript.js; owner, Nov 26): Showcase bridges, trip write-ups, car blurbs, the host's comments, goodbyes,
 // the host's lines after a name ("<name>, what's your bid?" = the name clip nm-* + one of these), higher-or-lower amounts (hl-<n>)

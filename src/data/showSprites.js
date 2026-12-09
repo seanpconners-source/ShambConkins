@@ -64,6 +64,8 @@ const SLIP_GEOM={w:640,h:320,text:[70,50,570,270]};
 // brief docs/art-for-gpt/TPIR-EPISODE-ART.md. TV screens are [x,y,w,h] see-through 4:3 holes the game shows the channel guide through.
 const TV_GEOM={'tv-frame':{w:1920,h:1080,screen:[340,70,1120,840]},'tv-frame-tall':{w:1080,h:1920,screen:[60,420,960,720]},'tv-frame-fold':{w:1504,h:1670,screen:[92,170,1320,990]}};
 const FAMILY={w:384,h:768,frames:['run1','run2','run3','run4','jump','hug','cheer','wave'],feet:[192,750],spot:[192,128],faceW:.15};
+// the neck top per sheet and frame, measured on the photo sheets (owner, Dec 9: the faces floated over the necks at the fixed spot)
+FAMILY.necks={1:[[195,200],[192,199],[192,200],[175,194],[184,199],[192,200],[192,200],[192,199]],2:[[203,195],[192,199],[192,200],[192,200],[209,200],[192,199],[202,199],[191,200]],3:[[207,194],[192,199],[193,199],[178,194],[211,200],[192,199],[204,199],[192,200]],4:[[192,258],[192,260],[203,256],[192,259],[223,260],[192,260],[192,259],[192,259]]};
 const HOST_BYE={w:512,h:1024,frames:['wave','sincere','bow'],feet:[256,1004]};
 const SC_PODIUM={w:600,h:700,bid:[90,70,420,130],name:[120,560,360,90]};
 const DOOR={w:960,h:1080};

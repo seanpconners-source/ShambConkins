@@ -18,7 +18,7 @@ const SPELL=[[/\bRAV4\b/g,'Rav four'],[/\bCR-V\b/g,'C R V'],[/\bMX-5\b/g,'M X fi
  [/\bTI-84\b/g,'T I eighty-four'],[/\bA9\+/g,'A nine plus'],[/\bK-Mini\b/g,'K Mini'],[/\bK-Elite\b/g,'K Elite'],[/\bi-Type\b/g,'i Type'],[/\b4K\b/g,'four K'],
  [/\bAA\b/g,'double A'],[/\bNFL\b/g,'N F L'],[/\bNBA\b/g,'N B A'],[/\bPS5\b/g,'P S five'],[/\bQC\b/g,'Q C'],[/\bVR\b/g,'V R'],[/\bATV\b/g,'A T V'],[/\bDJ\b/g,'D J']];
 const spell=s=>SPELL.reduce((a,[re,to])=>a.replace(re,to),s);
-const say=s=>spell(s).replace(/\+/g,' Plus').replace(/\s*\(A16\)/,'').replace(/11-inch/,'eleven-inch').replace(/HERO13/,'Hero thirteen').replace(/CREAMi/,'Creamy').replace(/E-325/,'E three twenty-five').replace(/Pro 3\b/,'Pro three').replace(/Tundra 45/,'Tundra forty-five').replace(/Vitamix 5200/,'Vitamix fifty-two hundred').replace(/Switch 2\b/,'Switch two').replace(/Primavera 50\b/,'Primavera fifty');
+const say=s=>spell(s).replace(/\bNEW CAR\b/g,"new car").replace(/\+/g,' Plus').replace(/\s*\(A16\)/,'').replace(/11-inch/,'eleven-inch').replace(/HERO13/,'Hero thirteen').replace(/CREAMi/,'Creamy').replace(/E-325/,'E three twenty-five').replace(/Pro 3\b/,'Pro three').replace(/Tundra 45/,'Tundra forty-five').replace(/Vitamix 5200/,'Vitamix fifty-two hundred').replace(/Switch 2\b/,'Switch two').replace(/Primavera 50\b/,'Primavera fifty');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function tts(text,ref){for(let i=0;i<8;i++){
  let r;try{r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':'application/json','model':MODEL},
