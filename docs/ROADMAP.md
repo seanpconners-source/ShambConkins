@@ -22,24 +22,28 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
 ### Owner's notes, Dec 9 2026 (owner's answers to the questions in, Dec 9)
 ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) → the rest of the pricing games (R68).
 **The Price Is Right episode**
-- **R69** `[bug]` Family heads at the end float above their bodies. Place them like the contestants' heads (those look good).
-- **R70** `[bug]` Bob and the models: floating, coming and going all the time, sometimes behind props. Owner saw the models on his
+- **R69** `[verify]` Family heads at the end float above their bodies. Place them like the contestants' heads (those look good).
+- **R70** `[verify]` Bob and the models: floating, coming and going all the time, sometimes behind props. Owner saw the models on his
   mom's iPad but NOT on his phone: find out why (art not loaded / a size rule / Safari vs Chrome). Make the cast flow like the show.
-- **R71** `[todo]` Episode flow: the curtain shouldn't run all the time (only where the show uses it); the episode should run on
+- **R71** `[verify]` Episode flow: the curtain shouldn't run all the time (only where the show uses it); the episode should run on
   like one show, not a string of separate games. More banter between the parts.
-- **R72** `[todo]` Contestants stand ON THE STAGE with Bob while they play: one contestant per pricing game; at the Big Wheel
+- **R72** `[verify]` Contestants stand ON THE STAGE with Bob while they play: one contestant per pricing game; at the Big Wheel
   several on stage, each walking up for their turn.
-- **R73** `[todo]` Contestants' Row like the show: the studio crowd behind the podiums, Bob on stage with the prize and the models.
+- **R73** `[verify]` Contestants' Row like the show: the studio crowd behind the podiums, Bob on stage with the prize and the models.
   Keep the COME ON DOWN call-down exactly as it is (owner: "so good as it is").
-- **R74** `[todo]` Ending: everything you won is on display on stage behind you and your family.
-- **R75** `[todo]` More commercials (more ads, more pictures, more voiced spots).
-- **R76** `[bug]` Bob says something like "a new carry?" instead of "A new car!": remake that line.
-- **R77** `[todo]` Prices checked again, above all the cars (real Nov 2026 MSRP of the exact trim).
-- **R78** `[todo]` Trips: the write-up names the real airline, hotel and what's included (airfare, nights, tours) so players can
+- **R74** `[verify]` Ending: everything you won is on display on stage behind you and your family.
+- **R75** `[verify]` More commercials (more ads, more pictures, more voiced spots).
+- **R76** `[verify]` Bob says something like "a new carry?" instead of "A new car!": remake that line.
+- **R77** `[verify]` Prices checked again, above all the cars (real Nov 2026 MSRP of the exact trim).
+- **R78** `[todo]` (write-ups + prices DONE Dec 9, v0.99.74: airline, hotel, nights, extras; still open: the extra trip pictures) Trips: the write-up names the real airline, hotel and what's included (airfare, nights, tours) so players can
   price them better. Plus more trip pictures, like the show: a few sights in the city, the airline, the hotel.
 - **R79** `[verify]` Contestants' Row: every round revealed the price ("The actual retail price is...") BEFORE checking whether
   everyone was over, so the price sat on screen right before the rebid (owner then bid it dead on). Fixed Dec 9: all over = buzzer,
-  no reveal (contestantsRow.js playItem). Unreleased.
+  no reveal (contestantsRow.js playItem). Released in v0.99.74.
+  R69-R77 done Dec 9 (v0.99.74): family faces on measured necks; cast placed where it covers nothing and faces the prize; one show
+  with host bridges, no curtain between parts; a contestant on stage per game, three walking up at the Big Wheel; crowd behind CR;
+  winnings on stage at the end; 8 voiced ads, two per break; announcer's 'A new car!' takes picked by the owner; car prices =
+  base trim + destination (2027 where published).
 
 **Arcade, menus and the start of the game**
 - **R80** `[idea]` WHOLE MENU REVAMP (owner: "let's go nuts"). Arcade and board game on the SAME screen. ANSWER: the board game is

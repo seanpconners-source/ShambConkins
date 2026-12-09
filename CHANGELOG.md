@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.99.74
+
+- **The Price Is Right, more like the real show:**
+  - Bob and the models face the prize they're showing, stand on the stage floor, and never stand in front of the board, the buttons or the prize.
+  - An episode plays as one show: no curtain between parts. Bob bridges from one game to the next.
+  - The contestant now stands on stage with Bob during every pricing game. At the Big Wheel, all three walk up in turn.
+  - Contestants' Row has the studio crowd behind the podiums.
+  - At the end, everything the winner won is on display on stage behind them and their family.
+  - Five new commercials, and every break now plays two different ads.
+  - The announcer says "A new car!" properly again, using the takes you picked.
+  - Contestants' Row no longer shows the price before a rebid when everyone bid over.
+  - The family's faces now sit on their shoulders instead of floating above them.
+  - Car prices are the real base trim plus destination charges (2027 prices where they're out). Trips name the airline, the hotel, the nights and what's included, and are priced to match.
+- **iPhone and iPad:** the game now sits below the status bar and notch, and Sean's and Amber's first pictures are proper cut-outs.
+
 ## v0.99.73
 
 - **Photo Hunt quality pass:** every picture pair in the game now has exactly five differences you can actually find. Differences too small or faint to spot were replaced with clear ones on real objects (colour swaps, things removed, things mirrored), each checked by eye.

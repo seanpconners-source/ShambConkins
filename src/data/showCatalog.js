@@ -119,34 +119,41 @@ const GRAND=[
  ['game-room','a game room: pool table, pinball and jukebox',8900,'🎱','home'],['pergola','a pergola and patio set',7400,'☀️','home'],['playset','a deluxe backyard playset',4500,'🛝','home'],
  ['fishing-boat-small','an aluminum fishing boat',6500,'🚤','motor'],['jet-boat-small','a two-person jet boat',14900,'🚤','motor'],['ebikes-pair','two electric bikes',3800,'🚲','outdoor'],
  ['shed-workshop','a backyard workshop shed',6200,'🏚️','home'],['wine-cellar','a wine cellar and 200 bottles of wine',7600,'🍷','home'],['solar','a home solar generator package',4800,'⚡','home'],
- ['trip-hawaii-g','a trip to Hawaii',8400,'🌺','trip'],['trip-cancun-g','a trip to Cancun',6200,'🏖️','trip'],['trip-paris-g','a trip to Paris',9100,'🗼','trip'],['trip-alaska-g','an Alaskan cruise',7300,'🛳️','trip'],
- ['trip-caribbean-g','a Caribbean cruise',6900,'🛳️','trip'],['trip-london-g','a trip to London',8200,'🎡','trip'],['trip-vegas-g','a trip to Las Vegas',3900,'🎰','trip'],['trip-disney-g','a trip to Walt Disney World',5600,'🏰','trip']];
+ ['trip-hawaii-g','a trip to Hawaii',7900,'🌺','trip'],['trip-cancun-g','a trip to Cancun',5600,'🏖️','trip'],['trip-paris-g','a trip to Paris',12400,'🗼','trip'],['trip-alaska-g','an Alaskan cruise',5400,'🛳️','trip'],
+ ['trip-caribbean-g','a Caribbean cruise',6900,'🛳️','trip'],['trip-london-g','a trip to London',8800,'🎡','trip'],['trip-vegas-g','a trip to Las Vegas',3600,'🎰','trip'],['trip-disney-g','a trip to Walt Disney World',9400,'🏰','trip']];
 // new cars (2026 model year, base trim + destination, rounded)
+// Car prices = the base trim + destination charge, as the show reads them (checked Dec 9, 2026; R77):
+// Versa S / Soul LX = last model year still on lots (both dropped after 2025); Venue SE, Trax LS, Elantra SE, Mustang EcoBoost
+// fastback/convertible, Wrangler Sport 2-door, Grand Cherokee Laredo, Bronco Sport Big Bend, Bronco 2-door, Silverado WT = 2026 or
+// estimated 2027 (not priced yet); Kicks S, Jetta S, Corolla LE, Impreza, Mazda3 2.5 S, Seltos LX, Civic LX, Maverick XL, Camry LE,
+// Accord LX, Cooper 2-door, Crosstrek, RAV4 LE, MX-5 Sport, CR-V LX, Tacoma SR, Telluride LX, Atlas SE, F-150 XL, Model 3 Standard
+// RWD, Corvette Stingray 1LT = published 2027 / current prices.
 const CARS=[
- ['nissan-versa','Nissan Versa',18300,'🚗','car'],['kia-soul','Kia Soul',21500,'🚗','car'],['hyundai-venue','Hyundai Venue',22100,'🚙','car'],['chevy-trax','Chevrolet Trax',22100,'🚙','car'],
- ['nissan-kicks','Nissan Kicks',23200,'🚙','car'],['vw-jetta','Volkswagen Jetta',23000,'🚗','car'],['toyota-corolla','Toyota Corolla',23500,'🚗','car'],['hyundai-elantra','Hyundai Elantra',23700,'🚗','car'],
- ['subaru-impreza','Subaru Impreza',24300,'🚗','car'],['mazda3','Mazda3',25000,'🚗','car'],['kia-seltos','Kia Seltos',25200,'🚙','car'],['honda-civic','Honda Civic',26900,'🚗','car'],
- ['ford-maverick','Ford Maverick pickup',28100,'🛻','car'],['toyota-camry','Toyota Camry',29500,'🚗','car'],['honda-accord','Honda Accord',29600,'🚗','car'],['mini-cooper','MINI Cooper',29900,'🚗','car'],
- ['subaru-crosstrek','Subaru Crosstrek',27300,'🚙','car'],['toyota-rav4','Toyota RAV4',30100,'🚙','car'],['mazda-miata','Mazda MX-5 Miata convertible',30500,'🏎️','car'],['honda-crv','Honda CR-V',31300,'🚙','car'],
- ['ford-bronco-sport','Ford Bronco Sport',32000,'🚙','car'],['toyota-tacoma','Toyota Tacoma pickup',33000,'🛻','car'],['jeep-wrangler','Jeep Wrangler',33200,'🚙','car'],['ford-mustang','Ford Mustang',33500,'🏎️','car'],
- ['kia-telluride','Kia Telluride',37300,'🚙','car'],['vw-atlas','Volkswagen Atlas',39000,'🚙','car'],['chevy-silverado','Chevrolet Silverado pickup',39500,'🛻','car'],['ford-f150','Ford F-150 pickup',39900,'🛻','car'],
- ['ford-bronco','Ford Bronco',40900,'🚙','car'],['jeep-grand-cherokee','Jeep Grand Cherokee',40800,'🚙','car'],['tesla-model-3','Tesla Model 3',42500,'🚗','car'],['mustang-convertible','Ford Mustang convertible',40100,'🏎️','car'],
- ['chevy-corvette','Chevrolet Corvette',70000,'🏎️','car']];
+ ['nissan-versa','Nissan Versa',18330,'🚗','car'],['kia-soul','Kia Soul',23310,'🚗','car'],['hyundai-venue','Hyundai Venue',22150,'🚙','car'],['chevy-trax','Chevrolet Trax',23495,'🚙','car'],
+ ['nissan-kicks','Nissan Kicks',24335,'🚙','car'],['vw-jetta','Volkswagen Jetta',25320,'🚗','car'],['toyota-corolla','Toyota Corolla',24620,'🚗','car'],['hyundai-elantra','Hyundai Elantra',23820,'🚗','car'],
+ ['subaru-impreza','Subaru Impreza',25840,'🚗','car'],['mazda3','Mazda3',26065,'🚗','car'],['kia-seltos','Kia Seltos',26485,'🚙','car'],['honda-civic','Honda Civic',26290,'🚗','car'],
+ ['ford-maverick','Ford Maverick pickup',29990,'🛻','car'],['toyota-camry','Toyota Camry',30995,'🚗','car'],['honda-accord','Honda Accord',29990,'🚗','car'],['mini-cooper','MINI Cooper',30850,'🚗','car'],
+ ['subaru-crosstrek','Subaru Crosstrek',28415,'🚙','car'],['toyota-rav4','Toyota RAV4',33895,'🚙','car'],['mazda-miata','Mazda MX-5 Miata convertible',32295,'🏎️','car'],['honda-crv','Honda CR-V',33070,'🚙','car'],
+ ['ford-bronco-sport','Ford Bronco Sport',33490,'🚙','car'],['toyota-tacoma','Toyota Tacoma pickup',34470,'🛻','car'],['jeep-wrangler','Jeep Wrangler',34290,'🚙','car'],['ford-mustang','Ford Mustang',34990,'🏎️','car'],
+ ['kia-telluride','Kia Telluride',40735,'🚙','car'],['vw-atlas','Volkswagen Atlas',43135,'🚙','car'],['chevy-silverado','Chevrolet Silverado pickup',40995,'🛻','car'],['ford-f150','Ford F-150 pickup',42570,'🛻','car'],
+ ['ford-bronco','Ford Bronco',42795,'🚙','car'],['jeep-grand-cherokee','Jeep Grand Cherokee',40990,'🚙','car'],['tesla-model-3','Tesla Model 3',38630,'🚗','car'],['mustang-convertible','Ford Mustang convertible',41790,'🏎️','car'],
+ ['chevy-corvette','Chevrolet Corvette',73495,'🏎️','car']];
 // showcase finishers that aren't cars
 const BIG=[['pontoon','a 20-foot pontoon boat',29000,'⛵','boat'],['bass-boat','a bass fishing boat',32000,'🚤','boat'],['ski-boat','a ski boat',48000,'🚤','boat'],
  ['airstream','an Airstream travel trailer',58000,'🚐','camper'],['teardrop','a teardrop camper',19500,'🚐','camper'],['travel-trailer','a travel trailer',32000,'🚐','camper'],
  ['tiny-house','a tiny house',62000,'🏡','camper'],['motorhome','a Winnebago motorhome',89000,'🚌','camper'],['harley-trike','a Harley-Davidson trike',33000,'🏍️','motor'],['jet-skis-2','two Sea-Doo watercraft',24000,'🚤','motor']];
 // trips (a week for two unless it says)
+// trip prices = the named hotel's nights + two airfares + what's included (Dec 9, 2026; R78)
 const TRIPS=[
- ['trip-hawaii','a trip to Maui, Hawaii',8400,'🌺','trip'],['trip-paris','a trip to Paris, France',9100,'🗼','trip'],['trip-rome','a trip to Rome, Italy',9300,'🏛️','trip'],['trip-london','a trip to London, England',8200,'🎡','trip'],
- ['trip-ireland','a trip to Ireland',7700,'☘️','trip'],['trip-greece','a trip to the Greek islands',9800,'🏛️','trip'],['trip-tokyo','a trip to Tokyo, Japan',10500,'🏯','trip'],['trip-australia','a trip to Sydney, Australia',11800,'🦘','trip'],
- ['trip-cancun','a trip to Cancun, Mexico',6200,'🏖️','trip'],['trip-cabo','a trip to Cabo San Lucas',6600,'🌵','trip'],['trip-jamaica','a trip to Jamaica',6400,'🏝️','trip'],['trip-bahamas','a trip to the Bahamas',6100,'🐚','trip'],
- ['trip-costa-rica','a trip to Costa Rica',6800,'🦜','trip'],['trip-tahiti','a trip to Tahiti',12400,'🌺','trip'],['trip-fiji','a trip to Fiji',11600,'🏝️','trip'],['trip-bali','a trip to Bali',10200,'🌴','trip'],
- ['trip-alaska','a seven-night Alaskan cruise',7300,'🛳️','trip'],['trip-caribbean','a Caribbean cruise',6900,'🛳️','trip'],['trip-mediterranean','a Mediterranean cruise',10800,'🛳️','trip'],
- ['trip-nyc','a trip to New York City with Broadway tickets',6000,'🗽','trip'],['trip-vegas','a trip to Las Vegas',3900,'🎰','trip'],['trip-disney','a trip to Walt Disney World',5600,'🏰','trip'],
- ['trip-aspen','a ski trip to Aspen, Colorado',7900,'⛷️','trip'],['trip-yellowstone','a trip to Yellowstone',5200,'🦬','trip'],['trip-napa','a trip to Napa Valley wine country',5800,'🍷','trip'],
- ['trip-nashville','a trip to Nashville',4300,'🎸','trip'],['trip-new-orleans','a trip to New Orleans',4600,'🎺','trip'],['trip-key-west','a trip to Key West',5400,'🌴','trip'],
- ['trip-philly','a trip to Philadelphia with a night at Paddy\'s Pub',2500,'🔔','trip'],['trip-iceland','a trip to Iceland',8600,'🧊','trip'],['trip-switzerland','a trip to the Swiss Alps',10900,'🏔️','trip']];
+ ['trip-hawaii','a trip to Maui, Hawaii',7900,'🌺','trip'],['trip-paris','a trip to Paris, France',12400,'🗼','trip'],['trip-rome','a trip to Rome, Italy',12200,'🏛️','trip'],['trip-london','a trip to London, England',8800,'🎡','trip'],
+ ['trip-ireland','a trip to Ireland',7400,'☘️','trip'],['trip-greece','a trip to the Greek islands',9800,'🏛️','trip'],['trip-tokyo','a trip to Tokyo, Japan',13000,'🏯','trip'],['trip-australia','a trip to Sydney, Australia',13700,'🦘','trip'],
+ ['trip-cancun','a trip to Cancun, Mexico',5600,'🏖️','trip'],['trip-cabo','a trip to Cabo San Lucas',5900,'🌵','trip'],['trip-jamaica','a trip to Jamaica',7700,'🏝️','trip'],['trip-bahamas','a trip to the Bahamas',5400,'🐚','trip'],
+ ['trip-costa-rica','a trip to Costa Rica',5200,'🦜','trip'],['trip-tahiti','a trip to Tahiti',15600,'🌺','trip'],['trip-fiji','a trip to Fiji',15800,'🏝️','trip'],['trip-bali','a trip to Bali',11200,'🌴','trip'],
+ ['trip-alaska','a seven-night Alaskan cruise',5400,'🛳️','trip'],['trip-caribbean','a Caribbean cruise',6900,'🛳️','trip'],['trip-mediterranean','a Mediterranean cruise',9200,'🛳️','trip'],
+ ['trip-nyc','a trip to New York City with Broadway tickets',3800,'🗽','trip'],['trip-vegas','a trip to Las Vegas',3600,'🎰','trip'],['trip-disney','a trip to Walt Disney World',9400,'🏰','trip'],
+ ['trip-aspen','a ski trip to Aspen, Colorado',15900,'⛷️','trip'],['trip-yellowstone','a trip to Yellowstone',4200,'🦬','trip'],['trip-napa','a trip to Napa Valley wine country',5400,'🍷','trip'],
+ ['trip-nashville','a trip to Nashville',3100,'🎸','trip'],['trip-new-orleans','a trip to New Orleans',3000,'🎺','trip'],['trip-key-west','a trip to Key West',4600,'🌴','trip'],
+ ['trip-philly','a trip to Philadelphia with a night at Paddy\'s Pub',1500,'🔔','trip'],['trip-iceland','a trip to Iceland',12300,'🧊','trip'],['trip-switzerland','a trip to the Swiss Alps',9400,'🏔️','trip']];
 // SHOWCASES like the show's: a theme (the announcer's skit), 3 or 4 prizes, usually a trip in the middle and a car or a boat/camper last.
 // Ids refer to any list above. A few are the rare crazy ones (two cars, a car + a boat).
 const SHOWCASES=[

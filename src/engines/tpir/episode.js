@@ -30,7 +30,7 @@ const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightm
 // the lineup: four games, never the same twice; most episodes have the car game (Safe Crackers for a new car)
 function lineup(R){const pool=GAMES.slice(),out=[];while(out.length<4){out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);}
  const car=R()<.72;if(car&&!out.includes('safe-crackers'))out[1+Math.floor(R()*3)]='safe-crackers';return {games:out,car};}
-async function episode(s,{alone=false}={}){
+async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads already shown this show
  const pg=require("src/engines/tpirShow.js").PRICING_GAMES,gameOf=id=>pg.find(g=>g.id===id);
  const R=seededRandom(`${s.seed}:episode`),L0=lineup(R),cpuMode=!alone&&s.solo?.kind==='cpu';
  const humans=alone?[s.players[0]]:s.players.slice(0,2),hName=i=>String(humans[i]?.name||'Player').replace(/\s*\(CPU\)\s*$/i,'');
@@ -159,7 +159,6 @@ async function episode(s,{alone=false}={}){
  return endShow(champ&&champ.p!=null&&real(champ.p)?champ:null);
 
  // ---- the scenes between the parts
- const adsSeen=new Set();
  async function commercial(){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
   // two spots per break, never the same one twice in a show (owner, Dec 9: more commercials)
   const pick=ADS.filter(a=>!adsSeen.has(a[0])),pool2=pick.length>=2?pick:ADS;const ads=[];while(ads.length<2){const a=pool2[Math.floor(R()*pool2.length)];if(!ads.includes(a))ads.push(a);}
