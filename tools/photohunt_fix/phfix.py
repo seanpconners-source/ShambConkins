@@ -438,7 +438,7 @@ def fix_pair(i, ov, log):
       if n_ >= len(pl): continue
       c = pl[n_]
       if any(math.hypot(c['cx'] - g['x'], (c['cy'] - g['y']) * H / W) < .08 for g in regions): continue
-      for kind in (('color', 'remove', 'flip') if kind0 == 'any' else (kind0,)):
+      for kind in ((('color', 'remove') if o.get('noflip') else ('color', 'remove', 'flip')) if kind0 == 'any' else (kind0,)):
         before = nb.copy(); nb, kind = apply_op(nb, c, kind, rng, **kw)
         if kind in ('add', 'move'):
           x0, y0, x1, y1 = c['box']; ox, oy = int(kw.get('dx', 0) * W), int(kw.get('dy', 0) * H)
