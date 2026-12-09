@@ -43,6 +43,25 @@ function layout(shape){const sk=shape+(studioOn(shape)?':s':'');if(geoCache[sk])
   for(const side of [-1,1])for(let x=W/2+side*(a+sw*.55);side<0?x>-sw*.5:x<W+sw*.5;x+=side*sw)seats.push(Math.round(x));
   seats.sort((p,q2)=>p-q2);rows.push({r,y:Math.round(y),h:Math.round(h),a:Math.round(a),sw,seats,seated:r<SEATED_ROWS});}
  const f=rows[0];return geoCache[sk]={shape,W,H,rows,front:{y:f.y,h:f.h,a:f.a,rail:Math.round(f.y-f.h*.3)}};}
+// THE HOUSE WITH NO AISLE (owner, Dec 9: the podium shots shouldn't show the aisle): the wide studio picture is cut per seat row at
+// the seat edges either side of the aisle (+ its stair rails) and the right block slid left to meet the left one; the rows are
+// horizontal, so the joins line up. Seats keep their people; cr-seats + cr-audience-front are cut the same way (stitched canvases)
+function aisleCuts(){if(aisleCuts.c)return aisleCuts.c;const rows=STUDIO.wide;aisleCuts.c=rows.map(([tp,pt,xs,[aL,aR]],r)=>{
+ const L=xs.filter(x=>x<aL),R=xs.filter(x=>x>aR),sl=(L[L.length-1]-L[0])/Math.max(1,L.length-1),sr=(R[R.length-1]-R[0])/Math.max(1,R.length-1),m=r?pt*.22:-10;
+ const eL=L.map(x=>x+sl/2).filter(e=>e<=aL-m),eR=R.map(x=>x-sr/2).filter(e=>e>=aR+m);
+ return {tp,cl:Math.round(eL.length?Math.max(...eL):aL),cr:Math.round(eR.length?Math.min(...eR):aR),sr};});return aisleCuts.c;}
+function noAisleW(){return DESIGN.wide[0]-Math.max(...aisleCuts().map(c=>c.cr-c.cl));}
+function noAisleLayout(){if(geoCache.na)return geoCache.na;const base=layout('wide'),cuts=aisleCuts(),W=noAisleW();
+ const rows=base.rows.map((row,r)=>{const c=cuts[r],d=c.cr-c.cl,seats=row.seats.filter(x=>x<=c.cl-row.sw*.3||x>=c.cr+row.sw*.3).map(x=>x>c.cl?x-d:x).filter(x=>x<W+row.sw*.5);
+  return {...row,a:0,ax:c.cl,seats};});
+ const f=rows[0];return geoCache.na={shape:'wide',W,H:base.H,rows,studio:true,noAisle:true,front:{y:f.y,h:f.h,a:0,rail:Math.round(f.y-f.h*.3)}};}
+const stitched={};
+function stitchedPic(name){const src=SS.picture(name);if(!src)return null;const hit=stitched[name];if(hit&&hit.src===src)return hit.cv;
+ const k=src.width/DESIGN.wide[0],cuts=aisleCuts(),H=src.height,cv=document.createElement('canvas');cv.width=Math.round(noAisleW()*k);cv.height=H;const g=cv.getContext('2d');
+ const band=(y0,y1,c)=>{y0=Math.round(y0*k);y1=Math.min(H,Math.round(y1*k));const cl=Math.round(c.cl*k),cr=Math.round(c.cr*k);if(y1<=y0)return;
+  g.drawImage(src,0,y0,cl,y1-y0,0,y0,cl,y1-y0);g.drawImage(src,cr,y0,src.width-cr,y1-y0,cl,y0,src.width-cr,y1-y0);};
+ band(cuts[0].tp,H/k,cuts[0]);for(let i=1;i<cuts.length;i++)band(cuts[i].tp,cuts[i-1].tp,cuts[i]);band(0,cuts[cuts.length-1].tp,cuts[cuts.length-1]);
+ stitched[name]={src,cv};return cv;}
 // design px -> screen px: cover the screen (cropping the sides or, when the screen is wider, mostly the curtains at the top)
 function view(G,W,H){const c=Math.max(W/G.W,H/G.H);return {c,ox:(W-G.W*c)/2,oy:(H-G.H*c)*.7};}
 // ---- the drawn stand-ins (until the GPT pictures are in); everything in design px
@@ -158,7 +177,9 @@ function drawMario(g,luigi,hype,t,ph){const shirt=luigi?'#0a8a1a':'#c8241c',over
  if(up){R(shirt,-7,-27,2,8);R(skin,-7,-29,2,2);R(shirt,5,-27,2,8);R(skin,5,-29,2,2);}else{R(shirt,-7,-19,2,7);R(skin,-7,-12,2,2);R(shirt,5,-19,2,7);R(skin,5,-12,2,2);}
  R(over,-5,-6,4,3);R(over,1,-6,4,3);R(shoe,-6,-3,5,3);R(shoe,1,-3,5,3);return {x:0,y:-20-hop,cap:shirt};}
 // ---- the audience
-function createAudience({seed='x',exclude=[]}={}){
+function createAudience({seed='x',exclude=[],noAisle=false}={}){
+ // noAisle: the wide studio with the aisle cut out (Contestants' Row podium shots), whatever the screen shape
+ const NA=()=>noAisle&&studioOn('wide');
  let pool=null;
  const faces=()=>{if(pool)return pool;try{const UP=require("src/data/userPortraits.js"),A=require("src/assets.js"),ex=new Set(exclude);
   pool=require("src/contentPolicy.js").ACTIVE_CATALOG.characters.filter(c=>c.unlockBy!=='dogs'&&!ex.has(c.id)&&headFacts(c.id,'normal')&&UP.isRasterArt(A.portraitURL(c.id,'normal'))).map(c=>c.id);}catch{pool=[];}return pool;};
@@ -166,7 +187,7 @@ function createAudience({seed='x',exclude=[]}={}){
  const crowds={};
  function build(G){const fp=faces(),r2=seededRandom(`${seed}:audience:${G.shape}`),ppl=[];let cameos=0;
   const avail=[];for(const k of Object.keys(CAMEOS)){let ns=[];try{ns=CAMEOS[k].sheets().filter(n=>HAS[k](n));}catch{}for(const n of ns){try{CAMEOS[k].load(n);}catch{}avail.push([k,n]);}}
-  for(const row of G.rows)for(const x of row.seats){if(r2()>FILL)continue;
+  for(const row of G.rows)for(const x of row.seats){if(r2()>(G.noAisle?1:FILL))continue;
    const p={row:row.r,x:x+(r2()-.5)*row.sw*.08,y:row.y,h:row.h*(.93+r2()*.14),face:fp.length?fp[Math.floor(r2()*fp.length)]:null,col:SHIRTS[Math.floor(r2()*SHIRTS.length)],look:{skin:SKINS[Math.floor(r2()*SKINS.length)],pants:PANTS[Math.floor(r2()*PANTS.length)],print:r2()<.3?1:r2()<.12?2:0},
     ph:r2()*TAU,beat:.8+r2()*.5,style:Math.floor(r2()*5),fan:Math.floor(r2()*8),dir:r2()<.5?-1:1,name:NAMES[Math.floor(r2()*NAMES.length)],sitter:r2()<.18};
    if(row.r>=2&&row.r<=5&&cameos<CAMEO_MAX&&avail.length&&r2()<CAMEO_RATE){p.cameo=avail[Math.floor(r2()*avail.length)];cameos++;}
@@ -175,7 +196,7 @@ function createAudience({seed='x',exclude=[]}={}){
   const cr=Math.round(G.rows.length*.24),cand=ppl.filter(p=>p.row===cr).sort((a,b)=>Math.abs(a.x-G.W/2)-Math.abs(b.x-G.W/2));
   if(cand[0]){cand[0].called=true;delete cand[0].cameo;}
   return {G,ppl,called:cand[0]||null,cache:null,cacheT:-1,cacheHype:-1,bg:null,bgKey:''};}
- function crowd(W,H){const sh=shapeOf(W,H),G=layout(sh);if(!crowds[sh]||crowds[sh].G!==G)crowds[sh]=build(G);return crowds[sh];}
+ function crowd(W,H){const sh=NA()?'na':shapeOf(W,H),G=sh==='na'?noAisleLayout():layout(sh);if(!crowds[sh]||crowds[sh].G!==G)crowds[sh]=build(G);return crowds[sh];}
  // which audience body sheet a fan uses: cr-fan-N, else a contestant sheet (standing poses only), else drawn
  function fanSheet(p,sitting){const f=SS.picture('cr-fan-'+(p.fan+1))||SS.picture('cr-fan-'+(1+p.fan%4));if(f)return {img:f,def:SS.CR_FAN};if(sitting)return null;const b=SS.picture('cr-body-'+(1+p.fan%4));return b?{img:b,def:SS.CR_BODY}:null;}
  // the pose now: the front rows always sit (arms up when hyped); the rest sit and clap now and then, and are on their feet
@@ -208,12 +229,12 @@ function createAudience({seed='x',exclude=[]}={}){
   // every Price Is Right audience member wears a yellow price-tag name tag (front rows, where you can read it)
   if(!sh&&p.row<=3&&h>70)ST.nameTag(g,x-p.dir*h*.03,y-h*(sitting?.44:.62),h*.15,p.name);}
  // rows r0..r1 (back to front): each row's seats, then its people
- function drawRows(g,C,v,r0,r1,hype,t,skip){const G=C.G,sp=G.studio&&SS.picture('cr-seats'+SUFFIX[G.shape]);for(let r=r0;r>=r1;r--){const row=G.rows[r];g.save();g.translate(v.ox,v.oy);g.scale(v.c,v.c);
+ function drawRows(g,C,v,r0,r1,hype,t,skip){const G=C.G,sp=G.studio&&(G.noAisle?stitchedPic('cr-seats'):SS.picture('cr-seats'+SUFFIX[G.shape]));for(let r=r0;r>=r1;r--){const row=G.rows[r];g.save();g.translate(v.ox,v.oy);g.scale(v.c,v.c);
   if(G.studio){if(sp){g.beginPath();g.rect(0,row.band[0],G.W,row.band[1]-row.band[0]);g.clip();g.drawImage(sp,0,0,G.W,G.H);}}else drawSeatRow(g,G,row);g.restore();
   for(const p of C.ppl)if(p.row===r&&!(skip&&p.called))drawPerson(g,p,v.ox+p.x*v.c,v.oy+p.y*v.c,p.h*v.c,hype,t,G);}}
  // draw the house: studio, the back rows (cached, ~8 times a second), the front rows live, then the rail + ledge
  function draw(g,W,H,t,{hype=0,skipCalled=false,dpr=1}={}){const C=crowd(W,H),G=C.G,v=view(G,W,H),shape=G.shape,cf=CACHE_FROM[shape];
-  const pic=SS.picture('cr-audience'+(shape==='wide'?'':'-'+shape))||require("src/bgShape.js").pick(W,H,{tall:'cr-audience-tall',wide:'cr-audience',fold:'cr-audience-fold'},SS.picture);
+  const pic=G.noAisle?stitchedPic('cr-audience'):SS.picture('cr-audience'+(shape==='wide'?'':'-'+shape))||require("src/bgShape.js").pick(W,H,{tall:'cr-audience-tall',wide:'cr-audience',fold:'cr-audience-fold'},SS.picture);
   if(pic&&pic.width/pic.height>.0){g.save();g.translate(v.ox,v.oy);g.scale(v.c*G.W/pic.width,v.c*G.H/pic.height);g.drawImage(pic,0,0);g.restore();}
   else{const key=W+'x'+H+':'+dpr;if(C.bgKey!==key){C.bgKey=key;C.bg=document.createElement('canvas');C.bg.width=Math.ceil(W*dpr);C.bg.height=Math.ceil(H*dpr);const b=C.bg.getContext('2d');b.scale(dpr,dpr);b.translate(v.ox,v.oy);b.scale(v.c,v.c);drawnStudio(b,G,{seats:false});}
    g.drawImage(C.bg,0,0,W,H);}
@@ -221,7 +242,7 @@ function createAudience({seed='x',exclude=[]}={}){
    const cg=C.cache.getContext('2d');cg.setTransform(1,0,0,1,0,0);cg.clearRect(0,0,C.cache.width,C.cache.height);cg.setTransform(dpr,0,0,dpr,0,0);drawRows(cg,C,v,G.rows.length-1,cf,hype,t,skipCalled);C.cacheT=t;C.cacheHype=hy;}
   g.drawImage(C.cache,0,0,W,H);
   drawRows(g,C,v,cf-1,0,hype,t,skipCalled);
-  const fpic=SS.picture('cr-audience-front'+(shape==='wide'?'':'-'+shape));g.save();g.translate(v.ox,v.oy);g.scale(v.c,v.c);if(fpic)g.drawImage(fpic,0,0,G.W,G.H);else if(!G.studio)drawnFront(g,G);g.restore();}
+  const fpic=G.noAisle?stitchedPic('cr-audience-front'):SS.picture('cr-audience-front'+(shape==='wide'?'':'-'+shape));g.save();g.translate(v.ox,v.oy);g.scale(v.c,v.c);if(fpic)g.drawImage(fpic,0,0,G.W,G.H);else if(!G.studio)drawnFront(g,G);g.restore();}
  // the called contestant at st seconds into the call-down, screen px: gets up and cheers at the seat, steps into the aisle, runs
  // down the stairs toward the camera and past the rail; {x,y,h,pose,front} (front = drawn over the rail)
  function calledAt(W,H,st){const C=crowd(W,H),G=C.G,v=view(G,W,H),p=C.called;if(!p)return {x:W/2,y:H*.8,h:H*.3,pose:'jump'};
@@ -231,7 +252,7 @@ function createAudience({seed='x',exclude=[]}={}){
   if(st<.35)pose='stand';else if(st<1.3)pose='jump';else if(st<1.7){const u=(st-1.3)/.4;x=p.x+(aisleX-p.x)*u;pose='run';}else{f=p.row-(st-1.7)*(p.row+3)/1.6;x=rowAt(f).ax;pose='run';}
   const q=f===p.row?{y:p.y,h:p.h}:rowAt(f);return {x:v.ox+x*v.c,y:v.oy+q.y*v.c,h:q.h*v.c,pose,front:f<0};}
  // wait (max ms) for the sheets and the faces this crowd uses (a crowd drawn before its faces load shows drawn heads)
- async function ready(W,H,ms=3000){const sf=SUFFIX[shapeOf(W,H)];
+ async function ready(W,H,ms=3000){const sf=noAisle?'':SUFFIX[shapeOf(W,H)];
   await SS.ready(['cr-audience'+sf,'cr-seats'+sf,'cr-audience-front'+sf,'cr-seat',...[1,2,3,4,5,6,7,8].map(i=>'cr-fan-'+i),...[1,2,3,4].map(i=>'cr-body-'+i)],ms);
   const C=crowd(W,H);for(const p of C.ppl)if(p.face)faceSprite(p.face,'normal',8,1);
   const end=Date.now()+ms,cam=C.ppl.filter(p=>p.cameo);
@@ -239,7 +260,7 @@ function createAudience({seed='x',exclude=[]}={}){
  // the cameo bodies whose sheets are in this build ([kind,sheet]); person = draw one person with a given pose (Contestants' Row uses both)
  function cameoList(){const out=[];for(const k of Object.keys(CAMEOS)){let ns=[];try{ns=CAMEOS[k].sheets().filter(n=>HAS[k](n));}catch{}for(const n of ns){try{CAMEOS[k].load(n);}catch{}out.push([k,n]);}}return out;}
  return {cameoList,person:(g,p,x,y,h,hype,t,pose)=>drawPerson(g,p,x,y,h,hype,t,null,pose),probe:(k,n)=>{try{CAMEOS[k].load(n);const f=CAMEOS[k].frame?CAMEOS[k].frame(n,1,1,0):"drawn";return f&&f.img?{sw:f.sw,sh:f.sh,fx:f.fx,fy:f.fy,face:f.face,tall:f.tall}:f;}catch(e){return "err "+e.message;}},
-  draw,calledAt,ready,crowd,get people(){return Object.values(crowds)[0]?.ppl||null;},get cameos(){return Object.values(crowds).flatMap(c=>c.ppl.filter(p=>p.cameo).map(p=>p.cameo.join(':')));}};}
+  draw,calledAt,ready,crowd,viewOf:(W,H)=>{const G=crowd(W,H).G;return {...view(G,W,H),G};},get people(){return Object.values(crowds)[0]?.ppl||null;},get cameos(){return Object.values(crowds).flatMap(c=>c.ppl.filter(p=>p.cameo).map(p=>p.cameo.join(':')));}};}
 // ---- templates (tools/gameshow-templates.mjs): the empty studio for cr-audience*, the rail for cr-audience-front*, every seat marked
 function slotShape(slot){return slot.endsWith('-tall')?'tall':slot.endsWith('-fold')?'fold':'wide';}
 function drawRef(g,slot){const G=layout(slotShape(slot));g.save();g.scale(g.canvas.width/G.W,g.canvas.height/G.H);

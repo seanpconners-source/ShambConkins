@@ -96,7 +96,7 @@ async function contestantsRow(s){
  // contestants at their podiums with another part of the house behind them (its own crowd, aud2, so the studio seems bigger) and the
  // prize in a box; PLAYER = pushed in on the one bidding, the keypad beside. The show cuts between them as the host talks, the model
  // presents, the players bid; when the host talks off camera his words are a caption
- const aud2=AUD.createAudience({seed:`${s.seed}:row-crowd`,exclude:s.players.map(p=>p.character)});
+ const aud2=AUD.createAudience({seed:`${s.seed}:row-crowd`,noAisle:true,exclude:s.players.map(p=>p.character)});
  let shot='stage',shotSeat=-1,shotT=0;
  const cut=(name,seat=-1)=>{if(shot===name&&shotSeat===seat)return;shot=name;shotSeat=seat;shotT=0;};
  const PR=()=>SS.CR_PODIUM.h/SS.CR_PODIUM.w;
@@ -118,9 +118,13 @@ async function contestantsRow(s){
   const panel=wide?{x:W*.61,y:K.top,w:W*.39-8,h:H-K.top-8}:{x:8,y:A.h+6,w:W-16,h:H-A.h-14};
   const bw=wide?A.w*.32:W*.36,box={x:10,y:wide?8:K.top+4,w:bw,h:bw*.82};
   return {A,b,bodyH,panel,box};}
- // another part of the house, zoomed in (z) at (fx,fy) of the room left over, a bit darker than the lit contestants
- function house(g,W,H,t,z,fx,fy,dark){g.save();g.translate(-(W*z-W)*fx,-(H*z-H)*fy);aud2.draw(g,W*z,H*z,t,{hype:Math.max(.15,hype*.6),dpr:s.dpr||1});g.restore();
-  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(6,2,18,${dark+.18})`);gr.addColorStop(1,`rgba(6,2,18,${dark})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
+ // the house behind the podiums is on its feet the whole time (on the show the crowd stands and yells bids during Contestants' Row)
+ const ROWHYPE=()=>Math.max(.9,hype);
+ // the house at an exact scale c (screen px per picture px), its corner (x0,y0) of the whole house at the screen's top left; the whole
+ // house is drawn (its crowd cache is the whole house), so whatever part shows has all its people
+ function houseAt(g,t,c,x0,y0){const G=aud2.viewOf(1000,500).G,Wv=G.W*c,Hv=G.H*c;g.save();g.translate(-x0,-y0);aud2.draw(g,Wv,Hv,t,{hype:ROWHYPE(),dpr:Math.min(s.dpr||1,2)});g.restore();return {G,Wv,Hv};}
+ const houseG=()=>aud2.viewOf(1000,500).G;
+ function shade(g,W,H,dark){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(6,2,18,${dark+.18})`);gr.addColorStop(1,`rgba(6,2,18,${dark})`);g.fillStyle=gr;g.fillRect(0,0,W,H);}
  // ---- podium: the picture (bid printed in its window) or a drawn one; the bid in orange LED figures
  function podium(g,b,o,i,t){const PG=SS.CR_PODIUM,pic=SS.picture('cr-podium'),k=b.w/PG.w,[a,bb,c,d]=PG.bid;
   if(o.lit>0){g.save();g.globalAlpha=Math.min(1,o.lit)*(.6+.4*Math.sin(t*14));g.fillStyle='#fff3a0';g.beginPath();g.roundRect(b.x-6,b.y-6,b.w+12,b.h+12,12);g.fill();g.restore();}
@@ -217,7 +221,11 @@ async function contestantsRow(s){
    K.noBubble=shot==='model';K.overlay(g,null,{noCast:shot==='model'});K.noBubble=false;
    if(shot==='model')caption(g,{x:W*.04,y:K.top+K.fs*1.6,w:W*.92});return;}
   // PLAYER: pushed in on the bidder, the keypad beside
-  if(shot==='player'&&shotSeat>=0){const P=playerLay(),i=shotSeat,g=K.begin();house(g,W,H,t,1.95,[.04,.34,.66,.96][i],.42,.2);
+  if(shot==='player'&&shotSeat>=0){const P=playerLay(),i=shotSeat,g=K.begin();
+   // behind the bidder: the front rows of another part of the house, a step up and back (heads about level with the bidder's), the
+   // rows behind rising to the curtains; which part follows the seat
+   {const G=houseG(),f=G.rows[0],c=Math.max(P.A.w/G.W,P.A.h/(G.H*.9),P.bodyH*.7/f.h),Wv=G.W*c,Hv=G.H*c,y0=clamp(f.y*c-(feetY(P.b,P.bodyH)-P.bodyH*.32),0,Hv-P.A.h);
+    houseAt(g,t,c,[.06,.36,.64,.94][i]*(Wv-P.A.w),y0);shade(g,W,H,.2);}
    g.save();g.beginPath();g.rect(P.A.x,P.A.y,P.A.w,P.A.h);g.clip();const pod=seats.map((o,j)=>j===i?P.b:{x:-9999,y:0,w:1,h:1});
    const lg=g.createRadialGradient(P.b.x+P.b.w/2,P.b.y,P.b.w*.2,P.b.x+P.b.w/2,P.b.y,P.b.w*1.1);lg.addColorStop(0,'rgba(255,240,200,.16)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.fillRect(P.A.x,P.A.y,P.A.w,P.A.h);
    contestants(g,pod,P.bodyH,t,i);g.restore();
@@ -227,13 +235,13 @@ async function contestantsRow(s){
   {const R=rowLay(),g=K.begin();
    // upright phones: the four podiums are small across the width, so the house behind them is the far end of the room (the wide
    // view, smaller), under a dark studio ceiling; wide screens: a higher part of the house zoomed a little, off to one side
-   if(K.wide)house(g,W,H,t,1.3,0,.12,.3);
+   if(K.wide){const G=houseG(),c=Math.max(W/G.W,H/(G.H*.72)),Wv=G.W*c,Hv=G.H*c;houseAt(g,t,c,(Wv-W)/2,Math.min(36*c,Hv-H));shade(g,W,H,.3);}
    else{const Wv=W*1.3,Hv=Wv*9/16,y0=R.houseY,cg=g.createLinearGradient(0,0,0,y0+Hv*.2);cg.addColorStop(0,'#05020e');cg.addColorStop(1,'#1c0a30');g.fillStyle=cg;g.fillRect(0,0,W,H);
     // the studio lights hanging over the house, their beams down onto the crowd
     g.save();g.globalCompositeOperation='lighter';for(let j=0;j<4;j++){const lx=W*(j+.5)/4,ly=y0*.18+(j%2)*K.fs,bm=g.createLinearGradient(0,ly,0,y0+Hv*.4);bm.addColorStop(0,'rgba(255,236,190,.16)');bm.addColorStop(1,'rgba(255,236,190,0)');
      g.fillStyle=bm;g.beginPath();g.moveTo(lx-W*.02,ly);g.lineTo(lx+W*.02,ly);g.lineTo(lx+W*.16,y0+Hv*.4);g.lineTo(lx-W*.16,y0+Hv*.4);g.fill();
      const gl=g.createRadialGradient(lx,ly,0,lx,ly,W*.07);gl.addColorStop(0,'rgba(255,246,214,.9)');gl.addColorStop(.25,'rgba(255,236,190,.35)');gl.addColorStop(1,'rgba(255,236,190,0)');g.fillStyle=gl;g.fillRect(lx-W*.08,ly-W*.08,W*.16,W*.16);}g.restore();
-    g.save();g.translate(-(Wv-W)*.2,y0);aud2.draw(g,Wv,Hv,t,{hype:Math.max(.15,hype*.6),dpr:s.dpr||1});g.restore();
+    {const G=houseG(),c=Wv/G.W;houseAt(g,t,c,(Wv-W)*.2,(G.H*c-Hv)*.7-y0);}
     const fg=g.createLinearGradient(0,y0-2,0,y0+Hv*.25);fg.addColorStop(0,'rgba(5,2,14,1)');fg.addColorStop(1,'rgba(5,2,14,0)');g.fillStyle=fg;g.fillRect(0,y0-2,W,Hv*.25+2);
     g.fillStyle='rgba(6,2,18,.28)';g.fillRect(0,0,W,H);}
    if(cur>=0&&seats[cur]?.here){const b=R.pod[cur],lg=g.createRadialGradient(b.x+b.w/2,b.y,b.w*.1,b.x+b.w/2,b.y,b.w*1.1);lg.addColorStop(0,'rgba(255,240,200,.22)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.fillRect(0,0,W,H);}
@@ -265,7 +273,7 @@ async function contestantsRow(s){
    else{K.show(`${o.name.toUpperCase()} WINS!`,`${item[1]} · ${money(actual)}`,2.6,'#ffe23a');sfx.ding();}
    sfx.cheer(2.4,.2);o.score+=gain;o.won.push(item[1]);if(o.p!=null)s.react?.(o.p,'win');await K.wait(3000);return wi;}}
  // the show
- s.debug={get scene(){return scene;},get shot(){return scene==='crowd'?'crowd':shot;},cut,get seats(){return seats;},get cur(){return cur;},get keys(){return keys;},get quick(){return quick;},get item(){return item;},get limit(){return limit;},get mode(){return K.mode;},get audience(){return aud;},
+ s.debug={get scene(){return scene;},get audience2(){return aud2;},get shot(){return scene==='crowd'?'crowd':shot;},cut,get seats(){return seats;},get cur(){return cur;},get keys(){return keys;},get quick(){return quick;},get item(){return item;},get limit(){return limit;},get mode(){return K.mode;},get audience(){return aud;},
   bid(v){typed=String(v);press('BID');},get waiting(){return !!resolveBid;},set hurry(v){K.hurry=v;},
   // online test bot: bids for this phone's player when asked, hurries the rest
   bot:net?()=>{if(resolveBid){s.debug.autoBid();return 'bid';}K.hurry=true;return '';}:null,
