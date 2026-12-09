@@ -24,7 +24,7 @@ const TV=require("src/data/tpirVoice.js");
 const SC=require("src/data/tpirScript.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 // the pricing games an episode deals from (Contestants' Row and the wheel are their own parts)
-const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show'];
+const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show','hi-lo','three-strikes','hole-in-one'];
 const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightmilk'],['ad-brawndo','BRAWNDO','It\'s got electrolytes!','brawndo'],['ad-rumham','RUM HAM','A meal and a party, all in one!','rumham'],
  ['ad-kittenmittens','KITTEN MITTENS','The mittens for your cat\'s paws!','kittenmittens'],['ad-happyfunball','HAPPY FUN BALL','Do not taunt Happy Fun Ball.','happyfunball'],['ad-bassomatic','BASS-O-MATIC','Wow, that\'s terrific bass!','bassomatic'],['ad-slurm','SLURM','It\'s highly addictive!','slurm'],['ad-shimmer','NEW SHIMMER','It\'s a floor wax AND a dessert topping!','shimmer'],
  ['ad-wolfcola','WOLF COLA','The cola for the pack.','wolfcola'],
