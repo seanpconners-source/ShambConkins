@@ -12,7 +12,7 @@ function cover(g,img,W,H){const k=Math.max(W/img.width,H/img.height),w=img.width
 // the studio behind everything; kind 'plinko' | 'wheel'
 // a game without its own (empty) studio picture borrows another game's empty studio before the drawn one (Nov 25: GPT's first
 // Range/Safe/Race/Punch studios had the props painted in, so they were held back until empty versions come)
-const STAGE_BORROW={range:'wheel',race:'wheel',row:'wheel',punch:'plinko',safe:'clock',hilo:'clock',strikes:'clock',hole:'clock'};
+const STAGE_BORROW={range:'wheel',race:'wheel',row:'wheel',punch:'plinko',safe:'clock',hilo:'clock',strikes:'clock',hole:'clock',squeeze:'clock',switch:'clock',bonkers:'clock',lucky:'clock'};
 // where the stage floor meets the back wall in each studio picture (fraction of its height; wide, tall, fold), measured on GPT's
 // pictures (the colourful sets by eye, the pink ones where the saturated wall stops). Things that stand on the stage (the host, the
 // models, the safe, the prize turntable...) stand at or below this line, never on the wall (owner, Nov 25: "not floating")

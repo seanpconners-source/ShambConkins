@@ -58,7 +58,7 @@ async function threeStrikes(s){
    if(m[0]==='d'&&p.chip==null){p.chip=p.bag[Math.floor(p.R()*p.bag.length)];sfx.click?.();
     if(p.chip==='S'){p.strikes++;sfx.buzz();snd.clip('buzzer-wrong');vibrate(40);K.show('STRIKE!',`${p.strikes} of 3`,1.4,'#ff6a5a');await K.sleep(1500);
      if(p.strikes>=3){p.chip=null;p.done=true;break;}p.chip=null;K.say('Draw again.',1200);}
-    else{K.say(`A ${p.digits[p.chip]}! Where does it go?`,2000);}}
+    else{K.say(`${p.digits[p.chip]==='8'?'An':'A'} ${p.digits[p.chip]}! Where does it go?`,2000);}}
    else if(m[0]==='w'&&p.chip!=null&&p.chip!=='S'&&!p.lit[m[1]]){const ci=p.chip,j=m[1];flash=j;await K.sleep(500);flash=-1;
     if(j===ci){p.lit[j]=true;p.bag=p.bag.filter(c=>c!==ci);if(!snd.clip('ding'))sfx.ding();p.chip=null;if(p.lit.every(Boolean)){p.done=true;p.won=true;}}
     else{(p.wrong[ci]=p.wrong[ci]||[]).push(j);sfx.buzz();K.say('No! It goes back in the bag.',1600);await K.sleep(700);p.chip=null;}}}

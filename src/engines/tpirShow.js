@@ -25,6 +25,10 @@ const PRICING_GAMES=[
  {id:'hi-lo',title:'HI-LO',logo:'hilo-logo',sub:'Move the three most expensive groceries up to HI',col:'#ff6a2a',run:s=>require("src/engines/hiLo.js").hiLo(s)},
  {id:'three-strikes',title:'THREE STRIKES',logo:'strikes-logo',sub:'Place the car\'s five digits before three strikes',col:'#ff3a2a',run:s=>require("src/engines/threeStrikes.js").threeStrikes(s)},
  {id:'hole-in-one',title:'HOLE IN ONE',logo:'hole-logo',sub:'Order the groceries, then putt for the car',col:'#3fbf4a',run:s=>require("src/engines/holeInOne.js").holeInOne(s)},
+ {id:'squeeze-play',title:'SQUEEZE PLAY',logo:'squeeze-logo',sub:'Pull one number, squeeze out the price',col:'#a05aff',run:s=>require("src/engines/squeezePlay.js").squeezePlay(s)},
+ {id:'switch-game',title:'SWITCH?',logo:'switch-logo',sub:'Keep the prices, or switch them?',col:'#2ae0d0',run:s=>require("src/engines/switchGame.js").switchGame(s)},
+ {id:'bonkers',title:'BONKERS',logo:'bonkers-logo',sub:'Higher or lower on every digit, as fast as you can',col:'#ff8a1a',run:s=>require("src/engines/bonkers.js").bonkers(s)},
+ {id:'lucky-seven',title:'LUCKY SEVEN',logo:'lucky-logo',sub:'Seven dollars to call the car\'s price',col:'#3fdf6a',run:s=>require("src/engines/luckySeven.js").luckySeven(s)},
  {id:'plinko-show',title:'PLINKO',logo:'plinko-logo',sub:'Price small prizes for chips, drop them for up to $50,000',col:'#1b4fd0',run:s=>require("src/engines/plinkoShow.js").plinko(s)},
  {id:'big-wheel',title:'THE BIG WHEEL',logo:'wheel-logo',sub:'Spin! Closest to $1.00 without going over',col:'#c8102e',run:s=>require("src/engines/bigWheel.js").bigWheel(s)}];
 const BG='keyart:price-bid-off',LOGO='keyart:price-bid-off-logo';

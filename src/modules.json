@@ -618,7 +618,11 @@
   "src/engines/hiLo.js",
   "src/engines/tpir/kit2Play.js",
   "src/engines/threeStrikes.js",
-  "src/engines/holeInOne.js"
+  "src/engines/holeInOne.js",
+  "src/engines/squeezePlay.js",
+  "src/engines/switchGame.js",
+  "src/engines/bonkers.js",
+  "src/engines/luckySeven.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
