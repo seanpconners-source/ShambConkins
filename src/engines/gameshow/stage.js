@@ -17,7 +17,9 @@ const STAGE_BORROW={range:'wheel',race:'wheel',row:'wheel',punch:'plinko',safe:'
 // pictures (the colourful sets by eye, the pink ones where the saturated wall stops). Things that stand on the stage (the host, the
 // models, the safe, the prize turntable...) stand at or below this line, never on the wall (owner, Nov 25: "not floating")
 const STAGE_FLOOR={safe:[.625,.644,.635],range:[.606,.659,.661],race:[.65,.654,.649],punch:[.658,.659,.658],row:[.626,.647,.626],
- plinko:[.66,.65,.66],wheel:[.66,.66,.67],clock:[.65,.66,.66],cliff:[.66,.66,.66],showcase:[.656,.575,.655]};
+ plinko:[.66,.65,.66],wheel:[.66,.66,.67],clock:[.65,.66,.66],cliff:[.66,.66,.66],showcase:[.656,.575,.655],
+ hilo:[.657,.659,.656],hole:[.656,.657,.657],strikes:[.657,.657,.656],shell:[.656,.658,.657],squeeze:[.656,.654,.657],lucky:[.651,.657,.657],
+ grocery:[.657,.658,.657],path:[.657,.657,.656],ten:[.656,.658,.657],bonkers:[.656,.657,.654],switch:[.653,.656,.657]};
 // the stage picture for this screen + how it's laid on it. floorY = put the picture's floor line at that screen y (zooms in as far as
 // it has to so the picture still covers the screen, at most ZMAX x); without it = plain cover. Drawn stage (no picture): floor at .63 H
 const ZMAX=1.7;
