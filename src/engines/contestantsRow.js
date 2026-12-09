@@ -166,7 +166,14 @@ async function contestantsRow(s){
    if(st>.2){const a=ease((st-.2)*3)*clash;g.save();g.globalAlpha=a;if(cod)g.drawImage(cod,L.W/2-cw/2,y0,cw,ch);else txt(g,'COME ON DOWN!',L.W/2,y0+ch/2,big*.9,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.9});g.restore();}
    g.save();g.globalAlpha=clash;g.translate(L.W/2,ny);g.scale(pop,pop);txt(g,nm,0,0,big*Math.min(1,9/Math.max(5,nm.length)),'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:L.W*.92});g.restore();
    K.overlay(g,null,{noCast:true});return;}
-  // the row: prize up top, the four podiums with the contestants behind them, the panel
+  // the row: prize up top on the stage, the four podiums with the contestants behind them, the panel. Like the show (owner, Dec 9):
+  // the row is the front of the AUDIENCE, so behind the podiums sits the studio crowd (the same crowd as the call-downs, its front rows,
+  // seen below the stage's front edge), and the stage with the prize, the host and the model is up above it
+  {const y0=L.stageY;g.save();g.beginPath();g.rect(0,y0,L.W,L.H-y0);g.clip();aud.draw(g,L.W,L.H,t,{hype:.15,skipCalled:true,dpr:s.dpr||1});
+   const sh=g.createLinearGradient(0,y0,0,y0+L.H*.12);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(0,y0,L.W,L.H*.12);g.restore();
+   // the stage's front edge: a lit lip with bulbs
+   const lh=Math.max(6,L.fs*.55),lp=g.createLinearGradient(0,y0-lh*.3,0,y0+lh);lp.addColorStop(0,'#ffd75a');lp.addColorStop(.35,'#c9861c');lp.addColorStop(1,'#3a1a06');g.fillStyle=lp;g.fillRect(0,y0-lh*.3,L.W,lh*1.3);
+   const n=Math.round(L.W/(lh*2.4));for(let i=0;i<n;i++){const on=(i+Math.floor(t*6))%3!==0;g.fillStyle=on?'#fff6c0':'#8a6a2a';g.beginPath();g.arc((i+.5)*L.W/n,y0+lh*.35,lh*.22,0,TAU);g.fill();}}
   drawPrize(g,L.prize,t);
   seats.forEach((o,i)=>{if(!o.here)return;const b=L.pod[i],slide=(1-ease(o.in))*(i<2?-1:1)*K.W*.6,fx=b.x+b.w/2+slide,fy=feetY(b,L.bodyH);person(g,o,fx,fy,L.bodyH,o.in<.98?'run':o.pose,t+i,i<2?1:-1);});
   seats.forEach((o,i)=>podium(g,L.pod[i],o,i,t));

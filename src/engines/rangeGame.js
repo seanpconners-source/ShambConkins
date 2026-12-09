@@ -97,7 +97,7 @@ async function rangeGame(s){
  await K.run({title:'RANGE GAME',sub:'Stop the range finder on the price',col:'#ffb43a',pass:K.net?'RANGE GAME online: one press to stop the $1,500 range finder on the price of your prize.':'RANGE GAME: the range finder rises up a $6,000 price scale. One press stops it: if the price is inside the window, you win the prize.',
   intro:[['The range finder is $1,500 wide. It rises up a $6,000 price range…',3000],['…and you get ONE chance to stop it. If the actual retail price is inside, you win!',3200]],
   ready:['stage-range','stage-range-tall','stage-range-fold','range-board','range-finder','range-button','range-logo','clock-platform'],play,
-  result:()=>({scores:P.map(p=>p.score),lines:P.map(p=>p.won?`${p.prize.name} · ${K.money(p.score)}`:'Missed it'),summary:`RANGE GAME · ${names[0]} ${P[0].won?'won '+K.money(P[0].score):'missed'} – ${names[1]} ${P[1].won?'won '+K.money(P[1].score):'missed'}`})});}
+  result:()=>({prizes:P.map(p=>p.won?[p.prize.id]:[]),scores:P.map(p=>p.score),lines:P.map(p=>p.won?`${p.prize.name} · ${K.money(p.score)}`:'Missed it'),summary:`RANGE GAME · ${names[0]} ${P[0].won?'won '+K.money(P[0].score):'missed'} – ${names[1]} ${P[1].won?'won '+K.money(P[1].score):'missed'}`})});}
 function ST(){return require("src/engines/gameshow/stage.js");}
 // template reference drawings (tools/gameshow-templates.mjs)
 function drawRef(g,W,H,slot){if(slot==='range-board')drawBoard(g,2000);else if(slot==='range-finder')drawFinder(g);else if(slot==='range-button')drawButton(g);}

@@ -25,7 +25,8 @@ const SC=require("src/data/tpirScript.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 // the pricing games an episode deals from (Contestants' Row and the wheel are their own parts)
 const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show'];
-const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightmilk'],['ad-brawndo','BRAWNDO','It\'s got electrolytes!','brawndo'],['ad-rumham','RUM HAM','A meal and a party, all in one!','rumham']];
+const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightmilk'],['ad-brawndo','BRAWNDO','It\'s got electrolytes!','brawndo'],['ad-rumham','RUM HAM','A meal and a party, all in one!','rumham'],
+ ['ad-kittenmittens','KITTEN MITTENS','The mittens for your cat\'s paws!','kittenmittens'],['ad-happyfunball','HAPPY FUN BALL','Do not taunt Happy Fun Ball.','happyfunball'],['ad-bassomatic','BASS-O-MATIC','Wow, that\'s terrific bass!','bassomatic'],['ad-slurm','SLURM','It\'s highly addictive!','slurm'],['ad-shimmer','NEW SHIMMER','It\'s a floor wax AND a dessert topping!','shimmer']];
 // the lineup: four games, never the same twice; most episodes have the car game (Safe Crackers for a new car)
 function lineup(R){const pool=GAMES.slice(),out=[];while(out.length<4){out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);}
  const car=R()<.72;if(car&&!out.includes('safe-crackers'))out[1+Math.floor(R()*3)]='safe-crackers';return {games:out,car};}
@@ -35,7 +36,9 @@ async function episode(s,{alone=false}={}){
  const humans=alone?[s.players[0]]:s.players.slice(0,2),hName=i=>String(humans[i]?.name||'Player').replace(/\s*\(CPU\)\s*$/i,'');
  // the tally: one entry per person who won something (players first)
  const T=new Map();const key=w=>w.p!=null?'p'+w.p:'g:'+w.id;
- const entry=w=>{const k=key(w);if(!T.has(k))T.set(k,{name:w.p!=null?hName(w.p):w.name,who:w.p!=null?{p:w.p}:{id:w.id},total:0,lines:[],guest:w.p==null});return T.get(k);};
+ const entry=w=>{const k=key(w);if(!T.has(k))T.set(k,{name:w.p!=null?hName(w.p):w.name,who:w.p!=null?{p:w.p}:{id:w.id},total:0,lines:[],pics:[],guest:w.p==null});return T.get(k);};
+ // the prizes someone won (ids, for the ending: everything you won is on display behind you, owner Dec 9)
+ const won=(w,ids)=>{const e=entry(w);for(const id of ids||[])if(id&&!e.pics.includes(id))e.pics.push(id);};
  humans.forEach((h,i)=>entry({p:i}));
  const add=(w,amount,what)=>{const e=entry(w);e.total+=Math.max(0,amount|0);if(what)e.lines.push([what,amount|0]);};
  const ep0={row:{},start:0,want:['v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-ann-banter-1','v-ep-ann-banter-2','v-ep-ann-banter-3','v-ep-host-banter-1','v-ep-host-banter-2','v-ep-host-banter-3','v-ep-come-up-1','v-ep-come-up-2','v-ep-come-up-3']};
@@ -107,14 +110,14 @@ async function episode(s,{alone=false}={}){
   const rowEp={...ep0,alone,first:rows===0?ep0.first:null,gone:humans.map((h,i)=>st[i]!=='row')};
   const r=await seg(require("src/engines/contestantsRow.js").contestantsRow,{players:rowPlayers,solo:s.solo,episode:rowEp,seed:`${s.seed}:ep:row${rows}`});if(!r)return;rows++;
   Object.assign(ep0,{row:rowEp.row,start:rowEp.start});const o=rowEp.out||{};
-  if(o.p!=null&&st[o.p]==='row'){const i=o.p,w={p:i};st[i]='played';if(o.body!=null)bodyOf[i]=o.body;if(o.prize)add(w,o.won,o.prize[1]);
+  if(o.p!=null&&st[o.p]==='row'){const i=o.p,w={p:i};st[i]='played';if(o.body!=null)bodyOf[i]=o.body;if(o.prize){add(w,o.won,o.prize[1]);won(w,[o.prize[0]]);}
    // the player's pricing game (the CPU's plays itself; tests: globalThis.__tpirAuto plays them all)
    const id=queue[gi++],gm=gameOf(id),me=humans[i],a=auto(i);
    const players=a?[humans[0],me]:i===1?[humans[1],humans[0]]:alone?[humans[0],{name:'Guest',character:facePool()[0]}]:humans;
    const solo=a?{...(s.solo||{}),kind:'cpu',skill:cpuSeat(i)?(s.solo?.skill??.6):.42}:s.solo;
    const gep={only:a?1:0,body:bodyOf[i],car:id==='safe-crackers'?carLeft:null};if(id==='safe-crackers')carLeft=false;
    const g2=await seg(gm.run,{players,solo,episode:gep,seed:`${s.seed}:ep:game${gi}`});if(!g2)return;
-   const t0=gm.title.replace(/^THE /,'');if(gep.out)add(w,gep.out.won,t0[0]+t0.slice(1).toLowerCase());
+   const t0=gm.title.replace(/^THE /,'');if(gep.out){add(w,gep.out.won,t0[0]+t0.slice(1).toLowerCase());won(w,gep.out.prizes);if(gep.out.car&&gep.out.won>0)won(w,[gep.out.car[0]]);}
    if(gep.out?.car&&gep.out.won>0){await newCar(w,gep.out.car);if(!s.alive)return;}
    else{await bridge(gep.out&&gep.out.won>0?'won':'lost',{cheer:!!(gep.out&&gep.out.won>0)});if(!s.alive)return;}}
   else if(o.guest){const g={name:o.guest.short||'Guest',id:o.guest.id,won:o.won||0};offCamera(g);guests.push(g);add({name:g.name,id:g.id},g.won,o.prize?o.prize[1]:'');}
@@ -147,7 +150,8 @@ async function episode(s,{alone=false}={}){
  const scEp={sc:{who:scWho,top:scWho[0].won>=scWho[1].won?0:1}};
  await bridge('showcase',{bg:'showcase',cheer:true});if(!s.alive)return;
  const sr=await seg(require("src/engines/tpir/showcase.js").showcase,{players:alone?[humans[0],humans[0]]:humans,solo:s.solo,episode:scEp,seed:`${s.seed}:ep:showcase`});if(!sr)return;
- const so=scEp.out||{won:[0,0],winner:-1};[A,B].forEach((w,i)=>{if(so.won[i])add(w,so.won[i],'Showcase');});
+ const so=scEp.out||{won:[0,0],winner:-1};[A,B].forEach((w,i)=>{if(so.won[i]){add(w,so.won[i],'Showcase');const cs=so.cases||[],val=c=>(c?.items||[]).reduce((a,it)=>a+it[2],0),mine=cs[i],other=cs[1-i];
+  won(w,(mine?.items||[]).map(it=>it[0]));if(other&&other!==mine&&so.won[i]>=val(mine)+val(other)-1)won(w,other.items.map(it=>it[0]));}});
  const wIdx=so.winner>=0?so.winner%2:-1,champ=wIdx>=0?[A,B][wIdx]:null;
  // a car in the winning showcase
  if(champ&&champ.p!=null){st[champ.p]='champ';const car=(so.cases?.[wIdx]?.items||[]).find(it=>it[4]==='car');if(car){await newCar(champ,[car[0],'a new '+car[1],car[2],car[3]]);if(!s.alive)return;}}
@@ -155,8 +159,11 @@ async function episode(s,{alone=false}={}){
  return endShow(champ&&champ.p!=null&&real(champ.p)?champ:null);
 
  // ---- the scenes between the parts
+ const adsSeen=new Set();
  async function commercial(){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
-  const ad=ADS[Math.floor(R()*ADS.length)];setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
+  // two spots per break, never the same one twice in a show (owner, Dec 9: more commercials)
+  const pick=ADS.filter(a=>!adsSeen.has(a[0])),pool2=pick.length>=2?pick:ADS;const ads=[];while(ads.length<2){const a=pool2[Math.floor(R()*pool2.length)];if(!ads.includes(a))ads.push(a);}
+  for(const ad of ads){if(!s.alive)return;adsSeen.add(ad[0]);setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
    if(W>H*1.2){const k=Math.max(W/pic.width,H/pic.height)*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,(H-h)/2,w,h);}
    else{const kb=Math.max(W/pic.width,H/pic.height),bw=pic.width*kb,bh=pic.height*kb;g.save();g.filter='blur(14px) brightness(.45)';g.drawImage(pic,(W-bw)/2,(H-bh)/2,bw,bh);g.restore();const k=W/pic.width*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,H*.42-h/2,w,h);}}
    const fs=Math.min(W,H)*.06,y=H*.8;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y-fs*1.6,W,fs*3.4);txt(g,ad[1],W/2,y-fs*.5,fs*1.3,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});txt(g,ad[2],W/2,y+fs*.85,fs*.6,'#fff',{max:W*.9});
@@ -164,8 +171,8 @@ async function episode(s,{alone=false}={}){
    // an old TV ad: soft scanlines
    g.globalAlpha=.08;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;}});
   for(let n=1;n<=3&&s.alive;n++){const line=({fightmilk:['Are you a bodyguard? Do you want to fight like a crow?','Fight Milk! The first alcoholic, dairy based protein drink, for bodyguards, by bodyguards.','Available today, at your local store. Look in the aisle where you buy your milk!'],
-   brawndo:['Brawndo! The Thirst Mutilator!','It\'s got what plants crave. It\'s got electrolytes!','Brawndo. Available today, at your local store!'],rumham:['Planning a day at the beach? Don\'t forget the Rum Ham!','A whole ham, soaked in a bath of rum. It\'s a meal and a party, all in one!','Rum Ham! Available today, at Paddy\'s Pub. Look in the aisle where you buy your ham.']})[ad[3]][n-1];
-   if(!snd.speak(line))await wait(900);await wait(2400);}
+   brawndo:['Brawndo! The Thirst Mutilator!','It\'s got what plants crave. It\'s got electrolytes!','Brawndo. Available today, at your local store!'],rumham:['Planning a day at the beach? Don\'t forget the Rum Ham!','A whole ham, soaked in a bath of rum. It\'s a meal and a party, all in one!','Rum Ham! Available today, at Paddy\'s Pub. Look in the aisle where you buy your ham.'],kittenmittens:['Is your cat making too much noise all the time? Is your cat stomping around, driving you crazy?','Try Kitten Mittens! The mittens for your cat\'s paws. Your cat will be silent, and look ridiculous!','Kitten Mittens! Available today, at Paddy\'s Pub.'],happyfunball:['It\'s Happy Fun Ball! The toy sensation that\'s sweeping the nation!','Happy Fun Ball may stick to certain types of skin. Do not taunt Happy Fun Ball.','Happy Fun Ball! Only fourteen ninety-five. Accept no substitutes!'],bassomatic:['Tired of scaling, cutting and gutting? Try the new Bass-O-Matic!','Just drop in a whole bass, and blend! Wow, that\'s terrific bass!','The Bass-O-Matic! Available wherever fine kitchen products are sold.'],slurm:['Thirsty? Feeling sluggish? Try Slurm!','Slurm! The cola that\'s highly addictive!','Slurm. Available today, at your local store!'],shimmer:['New Shimmer! It\'s a floor wax!','No, it\'s a dessert topping! Hey, it\'s a floor wax AND a dessert topping!','New Shimmer! Available today, at your local store.']})[ad[3]][n-1];
+   if(!snd.speak(line))await wait(900);await wait(2400);}}
   if(!s.alive)return;setScene({name:'back',host:true,draw:studio('row')});sfx.applause?.(3,.9);snd.title(true);await wait(1600);snd.title(false);say('Welcome back to The Price Is Right!',2400);await wait(2400);}
  // A NEW CAR (owner, Nov 26: "make a big deal... cut away to the car and the model showing it... the player jumping up and down and freaking
  // out around the new car... the right scale... front and center"): the car alone on the turntable with a model, then the winner runs in
@@ -205,13 +212,20 @@ async function episode(s,{alone=false}={}){
   const tally=[...T.values()].sort((p,q)=>(q.guest?0:1)-(p.guest?0:1)||q.total-p.total);
   if(champ){const champE=entry(champ),famIds=familyFor(humans[champ.p]?.character,R),body=bodyOf[champ.p];
    // the winner and the family celebrating: the family runs down, then the host steps out in front of them, then the credits roll over it
-   const party=(g,W,H,t,fs,k=1)=>{const fy=H*.93,h=Math.min(H*.5,W*.42)*k,cx=W/2;
+   // everything they won, on display on the stage behind them and the family (owner, Dec 9), cars bigger, in a row on the floor line
+   const loot=champE.pics.map(id=>SP.BY_ID[id]).filter(Boolean).sort((a,b)=>(a[4]==='car')-(b[4]==='car')||a[2]-b[2]).slice(-10);loot.forEach(it=>SP.prizePhoto(it[0]));
+   const showLoot=(g,W,H,t,fs)=>{if(!loot.length)return;const fl=ST.floorAt(W,H,'showcase'),n=loot.length,x0=W*(W>H?.15:.04),sw=(W-2*x0)/n,ord=[];// between the host and the model
+    ord.push(...[...Array(n).keys()].sort((a,b)=>Math.abs(a-(n-1)/2)-Math.abs(b-(n-1)/2)));// the biggest (last) in the middle, the rest outward
+    loot.slice().reverse().forEach((it,j)=>{const slot=ord[j],car=it[4]==='car'||/^a new /i.test(it[1]),bh=Math.min(H*(car?.34:.24),sw*(car?.75:1.1)),cx=x0+sw*(slot+.5),a=clamp(t*1.5-.2-j*.12,0,1);
+     if(a<=0)return;g.save();g.globalAlpha=a;ST.drawPrizeOn(g,SP.prizePhoto(it[0]),cx,fl+fs*.4,Math.min(sw*.94,car?sw*1.6:sw*.94),bh,{ped:!car,emoji:it[3]});g.restore();
+     if(((t*2+j)%3)<.18){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,250,200,.5)';g.beginPath();g.arc(cx+bh*.25,fl-bh*.7,fs*.35,0,TAU);g.fill();g.restore();}});};
+   const party=(g,W,H,t,fs,k=1)=>{const fy=H*.93,h=Math.min(H*.5,W*.42)*k,cx=W/2;showLoot(g,W,H,t,fs);
     for(let i=0;i<80;i++){const px=(i*97.3+t*40*(1+i%3))%W,py=((i*53.1)+t*(60+i%5*20))%H;g.fillStyle=['#ffe23a','#ff4fa0','#3ac8ff','#7dff5a','#fff'][i%5];g.fillRect(px,py,fs*.35,fs*.2);}
     ST.floorShadow(g,cx,fy,h*.4);P.contestant(g,s,{p:champ.p},cx,fy,h,{body,pose:t%2.4<1.2?'jump':'cheer',mood:'win',t});
     famIds.forEach((id,i)=>{const n=i+1,side=i%2?1:-1,slot=cx+side*h*(.32+.24*Math.floor(i/2)),start=side*(W*.6+i*W*.08),run=clamp((t-.4-i*.35)/1.6,0,1),px=slot+start*(1-ease(run)),
      pose=run<1?'run'+(1+Math.floor(t*10+i)%4):['jump','hug','cheer','wave'][Math.floor(t/1.3+i)%4],hh=h*(n===4?.78:.98);ST.floorShadow(g,px,fy,hh*.35);P.family(g,s,{id},n,px,fy,hh,pose,t,-side);});};
    setScene({name:'family',host:true,model:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'showcase',t);party(g,W,H,t,fs);
-    txt(g,`${champE.name.toUpperCase()}`,W/2,H*.14,fs*2,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});txt(g,`${money(champE.total)} IN CASH AND PRIZES!`,W/2,H*.14+fs*2,fs*1.1,'#fff',{max:W*.9});}});
+    const ty=Math.max(H*.08,fs*1.4);txt(g,`${champE.name.toUpperCase()}`,W/2,ty,fs*1.8,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});txt(g,`${money(champE.total)} IN CASH AND PRIZES!`,W/2,ty+fs*1.6,fs*1.05,'#fff',{max:W*.56});}});
    snd.clip('big-winner',{max:7});sfx.applause?.(5,1);cast.cheer(6);say('Come on, everybody! Come on down here!',2600);await wait(3400);if(!s.alive)return;say(`${champE.name}, you're our big winner today!`,2600);await wait(3000);if(!s.alive)return;
    // the sign-off: the host in front of the celebrating family
    let t0=0;setScene({name:'signoff',cast:false,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'showcase',t+6);party(g,W,H,t+6,fs,.8);g.fillStyle='rgba(10,4,30,.18)';g.fillRect(0,0,W,H);

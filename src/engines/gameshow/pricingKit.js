@@ -99,7 +99,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
    K.show(names[i].toUpperCase(),`IT'S YOUR TURN AT ${title}!`,1.6,'#fff');K.say(`${names[i]}, it's your turn!`,1600);K.cast.present(3.4,'wave');sfx.applause(1.6,.5);await K.wait(1600);if(!s.alive)return;await play(i);}
   if(!s.alive)return;K.mode='over';const {scores,summary,lines=[]}=result(),[a,b]=scores,w=a===b?-1:a>b?0:1;
   // in THE EPISODE (tpir/episode.js) one contestant played: their result was shown, the episode carries on
-  if(ep){ep.out={won:scores[ep.only]||0,line:lines[ep.only]||'',car:(result().cars||[])[ep.only]||null};await K.wait(900);s.finish([a,b],summary);return;}
+  if(ep){const R2=result();ep.out={won:scores[ep.only]||0,line:lines[ep.only]||'',car:(R2.cars||[])[ep.only]||null,prizes:(R2.prizes||[])[ep.only]||[]};await K.wait(900);s.finish([a,b],summary);return;}
   if(w>=0){K.show(`${names[w].toUpperCase()} WINS!`,lines[w]||money(scores[w]),3,'#ffe23a');sfx.winner();s.react?.(w,'win');}else K.show(a?'IT\'S A TIE!':'NOBODY WON','Both '+money(a),3,'#fff');
   await K.wait(3000);s.finish([a,b],summary);};
  return K;}

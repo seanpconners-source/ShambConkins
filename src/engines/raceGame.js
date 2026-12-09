@@ -116,7 +116,7 @@ async function raceGame(s){
  await K.run({title:'RACE GAME',sub:'Four tags, four prizes, 45 seconds',col:'#4ad0ff',pass:K.net?'RACE GAME online: 45 seconds to put the right price tag on four prizes. The lever shows how many are right.':'RACE GAME: 45 seconds to tag four prizes with the right prices. Pull the lever to see how many you have right, rearrange, pull again.',
   intro:[['Four prizes, four price tags, and 45 seconds on the clock…',2800],['Pull the lever and the board lights up how many are right. Keep going until you get all four!',3400]],
   ready:['stage-race','stage-race-tall','stage-race-fold','race-podium','race-tag','race-board','race-lever','race-logo'],play,
-  result:()=>({scores:P.map(p=>p.score),lines:P.map(p=>`${p.won.length} of 4 · ${K.money(p.score)}`),summary:`RACE GAME · ${names[0]} ${P[0].won.length}/4 – ${names[1]} ${P[1].won.length}/4`})});}
+  result:()=>({prizes:P.map(p=>p.won.map(k=>p.prizes[k].id)),scores:P.map(p=>p.score),lines:P.map(p=>`${p.won.length} of 4 · ${K.money(p.score)}`),summary:`RACE GAME · ${names[0]} ${P[0].won.length}/4 – ${names[1]} ${P[1].won.length}/4`})});}
 function ST(){return require("src/engines/gameshow/stage.js");}
 function drawRef(g,W,H,slot){if(slot==='race-podium')drawPodium(g);else if(slot==='race-tag')drawTag(g,null);else if(slot==='race-board')drawBoard(g,2);else if(slot==='race-lever')drawLever(g,0);}
 Object.assign(exports,{raceGame,drawPodium,drawTag,drawBoard,drawLever,drawRef,CLOCK});

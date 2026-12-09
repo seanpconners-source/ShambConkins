@@ -172,7 +172,7 @@ async function clockGame(s){
   banner={big:names[i].toUpperCase(),small:'IT\'S YOUR TURN AT THE CLOCK GAME!',t:1.6,col:'#fff'};sfx.applause(1.6,.5);await wait(1600);await play(i);}
  if(!s.alive)return;mode='over';
  const a=P[0].score,b=P[1].score,w=a===b?-1:a>b?0:1;
- if(s.episode){const q=P[s.episode.only];s.episode.out={won:q.score,line:money(q.score)};s.finish([a,b],'');return;}
+ if(s.episode){const q=P[s.episode.only];s.episode.out={won:q.score,line:money(q.score),prizes:q.prizes.filter(z=>z.won).map(z=>z.id)};s.finish([a,b],'');return;}
  if(w>=0){banner={big:`${names[w].toUpperCase()} WINS!`,small:money(P[w].score),t:3,col:'#ffe23a'};sfx.winner();s.react?.(w,'win');}else banner={big:'A TIE!',small:money(a),t:3,col:'#fff'};
  await wait(3000);
  s.finish([a,b],`CLOCK GAME · ${names[0]} ${money(a)} – ${money(b)} ${names[1]}`);}
