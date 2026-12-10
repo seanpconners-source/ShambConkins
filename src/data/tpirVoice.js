@@ -176,7 +176,7 @@ LINES.push(['p-safe-in',BOB,'In the safe...',null,['safe'],1],['p-and',BOB,'and.
 // ---- THE EPISODE (owner, Nov 26: a whole show like the real one, src/engines/tpir/episode.js): the open, the host's entrance and banter,
 // the commercial break, the Showcase, the family, the sign-off, the credits. Said in the bubble text exactly (match = text).
 LINES.push(
- ['ep-intro-1',RICH,"Here it comes! From Hollywood! The Price Is Right!","Here it comes! From Hollywood! The Price Is Right!",['episode'],1],
+ ['ep-intro-1',RICH,"Here it comes! From Hollywood, California! The Price Is Right!","Here it comes! From Hollywood, California! The Price Is Right!",['episode'],1],
  ['ep-first-four',RICH,"You're the first four contestants on The Price Is Right!","You're the first four contestants on The Price Is Right!",['episode'],1],
  ['ep-star',RICH,"And now, here's the star of our show... Bob Barker!","And now, here's the star of our show... Bob Barker!",['episode'],1],
  ['ep-welcome-1',BOB,"Thank you, thank you! Hello everybody, and welcome to The Price Is Right!","Thank you, thank you! Hello everybody, and welcome to The Price Is Right!",['episode'],1],
@@ -300,6 +300,16 @@ SC.BOB_COMMENTS.forEach((t,i)=>LINES.push([`bob-c-${i+1}`,BOB,t,t,['episode'],1]
 SC.GOODBYE.forEach((t,i)=>LINES.push([`bye-${i+1}`,i?RICH:BOB,t,t,['episode'],1]));
 for(const [id,t] of SC.PARTING)if(t!==SC.GOODBYE[1])LINES.push([`gift-${id}`,RICH,t,t,['episode'],1]);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
+// the show's talk (tpirScript: banter 4-5, the crowd, meeting the contestants, the family, the names after the break)
+SC.BANTER.forEach(([a,b],i)=>{if(i<3)return;LINES.push([`ep-ann-banter-${i+1}`,RICH,a,a,['episode'],1],[`ep-host-banter-${i+1}`,BOB,b,b,['episode'],1]);});
+SC.CROWD_LINES.forEach((t,i)=>LINES.push([`ep-crowd-${i+1}`,BOB,t,t,['episode'],1]));
+SC.MEET_REACT.forEach((t,i)=>LINES.push([`ep-react-${i+1}`,BOB,t,t,['episode'],1]));
+SC.MEET_GO.forEach((t,i)=>LINES.push([`ep-go-${i+1}`,BOB,t,t,['episode'],1]));
+SC.FAMILY_LINES.forEach((t,i)=>LINES.push([`ep-fam-${i+1}`,BOB,t,t,['episode'],1]));
+LINES.push(['ep-fam-car',BOB,"And you're driving home in a brand new car!","And you're driving home in a brand new car!",['episode'],1],
+ ['ep-back-row',BOB,"Let's get back to Contestants' Row!","Let's get back to Contestants' Row!",['episode'],1],
+ ['ep-back-sc',BOB,"Our two big winners are about to play the Showcase!","Our two big winners are about to play the Showcase!",['episode'],1]);
+SC.NAME_LEADS.forEach((t,i)=>LINES.push([`ln-${i+1}`,BOB,t,t,['episode'],1]));
 for(const t of SC.WITH_NAME)LINES.push([`wn-${slug(t)}`,BOB,cap(t),cap(t),ALL,1]);
 for(let n=1;n<=SC.HL_MAX;n++)LINES.push([`hl-${n}`,BOB,`Is it higher or lower than $${n}?`,null,['punch'],1]);
 // the showcases' set-ups (the announcer's skit): sci-<id>

@@ -52,4 +52,7 @@ const photoKey=id=>{if(USER['prize:'+id]||!/^trip-/.test(id))return id;const b=i
 function prizePhoto(id){id=photoKey(id);const url=USER['prize:'+id];if(!url||typeof Image==='undefined')return null;let e=imgs.get(id);
  if(!e){e={img:new Image(),ok:false};e.img.decoding='async';e.img.onload=()=>{e.ok=true;};e.img.src=url;imgs.set(id,e);}return e.ok?e.img:null;}
 const hasPhoto=id=>!!USER['prize:'+photoKey(id)];
-Object.assign(exports,{MID_PRIZES,GRAND_PRIZES,PRIZES,BID_PRIZES,CARS,TRIPS,BIG,GROCERY,SHOWCASES,ALL,BY_ID,PRICES_AS_OF,prizePhoto,hasPhoto});
+// a trip's own picture and then its SPOTS (trip-<place>-spot-1..4: the places you'd see there; docs/art-for-gpt/TPIR-TRIP-SPOTS.md),
+// shown one after the other while the announcer describes the trip (owner, Dec 9: more pictures of each location)
+function prizeGallery(id){const out=[id];if(/^trip-/.test(id)){const b=id.replace(/-(g|bid)$/,'');for(let n=1;n<=4;n++)if(USER['prize:'+b+'-spot-'+n])out.push(b+'-spot-'+n);}return out;}
+Object.assign(exports,{prizeGallery,MID_PRIZES,GRAND_PRIZES,PRIZES,BID_PRIZES,CARS,TRIPS,BIG,GROCERY,SHOWCASES,ALL,BY_ID,PRICES_AS_OF,prizePhoto,hasPhoto});

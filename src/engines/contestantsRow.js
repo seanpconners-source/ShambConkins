@@ -119,15 +119,15 @@ async function contestantsRow(s){
   const bw=wide?A.w*.32:W*.36,box={x:10,y:wide?8:K.top+4,w:bw,h:bw*.82};
   return {A,b,bodyH,panel,box};}
  // the house behind the podiums is on its feet the whole time (on the show the crowd stands and yells bids during Contestants' Row)
- const ROWHYPE=()=>Math.max(.9,hype);
+ const ROWHYPE=()=>Math.max(.65,hype);
  // the house at an exact scale c (screen px per picture px), its corner (x0,y0) of the whole house at the screen's top left; the whole
  // house is drawn (its crowd cache is the whole house), so whatever part shows has all its people
  function houseAt(g,t,c,x0,y0,minRow=0){const G=aud2.viewOf(1000,500).G,Wv=G.W*c,Hv=G.H*c;g.save();g.translate(-x0,-y0);aud2.draw(g,Wv,Hv,t,{hype:ROWHYPE(),dpr:Math.min(s.dpr||1,2),minRow});g.restore();return {G,Wv,Hv};}
  // the house behind people standing at podiums, in the area A: ONE continuous piece of the house at one scale, the row whose people
  // are about as tall as the contestants (bodyH) standing on their feet line, the rows in front of it left out (they'd tower over
  // them); above the house's top the studio ceiling and its lights carry on; fx = which part of the house (0 left .. 1 right)
- function houseBehind(g,t,A,feet,bodyH,fx,dark){const G=houseG(),R=G.rows;let c=Math.max(A.w/G.W,bodyH/R[2].h),r=1;
-  while(r<R.length-2&&R[r].h*c>bodyH*1.05)r++;
+ function houseBehind(g,t,A,feet,bodyH,fx,dark,size=.82){const G=houseG(),R=G.rows;let c=Math.max(A.w/G.W,bodyH/R[2].h),r=1;
+  while(r<R.length-2&&R[r].h*c>bodyH*size)r++;
   const Wv=G.W*c,Hv=G.H*c,y0=R[r].y*c-(feet-A.y),top=-y0;g.save();g.beginPath();g.rect(A.x,A.y,A.w,A.h);g.clip();g.translate(A.x,A.y);
   if(top>0){const cg=g.createLinearGradient(0,0,0,top);cg.addColorStop(0,'#030109');cg.addColorStop(1,'#120720');g.fillStyle=cg;g.fillRect(0,0,A.w,top+2);
    // the light rig over the house: a truss line and spotlights, their beams down onto the crowd
@@ -242,7 +242,7 @@ async function contestantsRow(s){
   if(shot==='player'&&shotSeat>=0){const P=playerLay(),i=shotSeat,g=K.begin();
    // behind the bidder: the front rows of another part of the house, a step up and back (heads about level with the bidder's), the
    // rows behind rising to the curtains; which part follows the seat
-   houseBehind(g,t,P.A,feetY(P.b,P.bodyH),P.bodyH,[.06,.36,.64,.94][i],.18);
+   houseBehind(g,t,P.A,feetY(P.b,P.bodyH),P.bodyH,[.06,.36,.64,.94][i],.18,.62);
    g.save();g.beginPath();g.rect(P.A.x,P.A.y,P.A.w,P.A.h);g.clip();const pod=seats.map((o,j)=>j===i?P.b:{x:-9999,y:0,w:1,h:1});
    const lg=g.createRadialGradient(P.b.x+P.b.w/2,P.b.y,P.b.w*.2,P.b.x+P.b.w/2,P.b.y,P.b.w*1.1);lg.addColorStop(0,'rgba(255,240,200,.16)');lg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=lg;g.fillRect(P.A.x,P.A.y,P.A.w,P.A.h);
    contestants(g,pod,P.bodyH,t,i);g.restore();

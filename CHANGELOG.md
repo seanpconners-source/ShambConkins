@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.99.77
+
+- **The Price Is Right episode, playtest fixes:** the open is back to the curtain going up on the logo, and Rich now says "from Hollywood, California". Bob and Rich always trade a line or two at the top of the show. Before each pricing game Bob chats with the contestant (where are you from, what do you do), and a logo wipe now carries you from one part of the show to the next.
+- **The bidding crowd looks like the call-down crowd:** the house behind the podiums sits further back, at natural sizes, with gaps and people sitting down, instead of a packed wall of big heads.
+- **Bob and the models stand on the floor** (they were drawn a little above their shadows), and **cars are in proportion** to the people around them.
+- **New cars as often as on the real show** (from fan-tracked season stats): each pricing game you play is a car game about one time in three, and most Showcases include a car. Winning a Showcase car skips the separate new-car scene; the family celebrates longer instead.
+- **Showcase:** the podiums are a bit bigger, with the contestants standing lower behind them. At the reveal, every prize shows its price, added up to the total.
+- **One commercial per break,** then "Welcome back! We're here with…" by name.
+- **The Big Wheel:** the contestant walks up to the wheel and reaches, grabs, pulls and lets go. New spin-pose art slots are ready; the templates are on Drive.
+- **Every prize has a brand or details:** about 100 prizes now have real brands and specifics (for example, a Zales 3/4-carat diamond solitaire ring in 14K gold, or a Massimo gas go-kart), with new voice lines. Trips can show 4 more pictures of each destination once the photos arrive (the list is on Drive).
+
 ## v0.99.76
 
 - **Contestants' Row shot like the real show:** the camera now cuts between separate shots: Bob on stage with the models and the prize, the crowd for each call-down, the four contestants at their podiums, and close-ups of whoever is bidding.

@@ -187,7 +187,7 @@ function createAudience({seed='x',exclude=[],noAisle=false}={}){
  const crowds={};
  function build(G){const fp=faces(),r2=seededRandom(`${seed}:audience:${G.shape}`),ppl=[];let cameos=0;
   const avail=[];for(const k of Object.keys(CAMEOS)){let ns=[];try{ns=CAMEOS[k].sheets().filter(n=>HAS[k](n));}catch{}for(const n of ns){try{CAMEOS[k].load(n);}catch{}avail.push([k,n]);}}
-  for(const row of G.rows)for(const x of row.seats){if(r2()>(G.noAisle?1:FILL))continue;
+  for(const row of G.rows)for(const x of row.seats){if(r2()>FILL)continue;
    const p={row:row.r,x:x+(r2()-.5)*row.sw*.08,y:row.y,h:row.h*(.93+r2()*.14),face:fp.length?fp[Math.floor(r2()*fp.length)]:null,col:SHIRTS[Math.floor(r2()*SHIRTS.length)],look:{skin:SKINS[Math.floor(r2()*SKINS.length)],pants:PANTS[Math.floor(r2()*PANTS.length)],print:r2()<.3?1:r2()<.12?2:0},
     ph:r2()*TAU,beat:.8+r2()*.5,style:Math.floor(r2()*5),fan:Math.floor(r2()*8),dir:r2()<.5?-1:1,name:NAMES[Math.floor(r2()*NAMES.length)],sitter:r2()<.18};
    if(row.r>=2&&row.r<=5&&cameos<CAMEO_MAX&&avail.length&&r2()<CAMEO_RATE){p.cameo=avail[Math.floor(r2()*avail.length)];cameos++;}
@@ -205,7 +205,7 @@ function createAudience({seed='x',exclude=[],noAisle=false}={}){
   if(seatedRow||(hype<.3)||(p.sitter&&hype<.8)){if(hype>.3)return Math.sin(b*1.3)>-.2?'sitcheer':(Math.sin(b*9)>0?'sitclap1':'sitclap2');return Math.sin(b*.7)>.55?(Math.sin(b*9)>0?'sitclap1':'sitclap2'):'sit';}
   const s=(p.style+Math.floor(b*.5))%5;return s===0?'jump':s===1?(Math.sin(b*8)>0?'cheer1':'cheer2'):s===2?'wave':s===3?'point':(Math.sin(b*9)>0?'clap1':'clap2');}
  // a picture whose whole head (big hair, hats, a cartoon skull) is much wider than its face is shrunk so no head dwarfs the row
- const headK=new Map();function shrinkK(id){if(headK.has(id))return headK.get(id);let k=1;try{const geo=faceGeom(id,'normal',100,0,0,false);if(geo){const r=Math.max(geo.head.w,geo.head.h*.8)/100;if(r>1.75)k=1.75/r;}}catch{}headK.set(id,k);return k;}
+ const headK=new Map();function shrinkK(id){if(headK.has(id))return headK.get(id);let k=1;try{const geo=faceGeom(id,'normal',100,0,0,false);if(geo){const r=Math.max(geo.head.w,geo.head.h*.8)/100;if(r>1.45)k=1.45/r;}}catch{}headK.set(id,k);return k;}
  function drawFace(g,id,cx,cy,fw,dir,rot,mood){if(!id)return;fw*=shrinkK(id);const m=headFacts(id,mood)?mood:'normal',sp=faceSprite(id,m,Math.max(4,Math.round(fw)),dir);if(!sp)return;
   if(rot){g.save();g.translate(cx,cy);g.rotate(rot);g.drawImage(sp.cv,sp.x,sp.y);g.restore();}else g.drawImage(sp.cv,cx+sp.x,cy+sp.y);}
  // one person in screen px: feet (x,y), standing height h

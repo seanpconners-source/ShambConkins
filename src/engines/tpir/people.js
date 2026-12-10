@@ -11,7 +11,10 @@ function face(g,s,who,cx,cy,fw,mood='normal',dir=1){
  if(sp){g.drawImage(sp.cv,cx+sp.x,cy+sp.y);return;}
  g.fillStyle='#f1c7a3';g.beginPath();g.ellipse(cx,cy,fw*.5,fw*.62,0,0,TAU);g.fill();g.fillStyle='#4a2c18';g.beginPath();g.ellipse(cx,cy-fw*.38,fw*.55,fw*.32,0,Math.PI,TAU);g.fill();}
 // a contestant (body sheet cr-body-1..4) standing with feet at (fx,fy), h tall; pose = a CR_BODY frame name
-function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0}={}){const D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4));
+// the Big Wheel spin poses (SS.CR_SPIN: reach grab pull1 pull2 follow watch) come from cr-spin-N when it's in, else the nearest body pose
+const SPIN_FALLBACK={reach:'cheer',grab:'cheer',pull1:'clap',pull2:'clap',follow:'stand',watch:'clap'};
+function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4));
+ if(SPIN_FALLBACK[pose]){const sp=SS.picture('cr-spin-'+(1+body%4));if(sp){D=SS.CR_SPIN;img=sp;}else pose=SPIN_FALLBACK[pose];}
  let jump=pose==='jump'?Math.abs(Math.sin(t*7))*.12*h:0;fy-=jump;
  if(img){const nf=Math.max(1,Math.round(img.width/D.w)),fi=Math.max(0,D.frames.slice(0,nf).indexOf(pose)),fw=img.width/nf,k=h/D.unit,sp=(D.spots&&D.spots[fi])||D.spot;
   g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);face(g,s,who,fx+(sp[0]-D.feet[0])*k,fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}

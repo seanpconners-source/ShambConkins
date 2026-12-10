@@ -86,9 +86,27 @@ const PARTING=[['rice-a-roni',GOODBYE[1]],
 // a new car! (the host's line after the name; the announcer's shout is 'A NEW CAR!')
 const NEW_CAR=['you just won a NEW CAR!'];
 // the host with a name in front: "<name>, " + one of these (each its own clip, the name its own clip: tpirVoice nm-*)
-const WITH_NAME=['what\'s your bid?','come on up here!','you\'re going to the Showcase!','thank you for playing The Price Is Right!','you just won a NEW CAR!',
+const WITH_NAME=['tell us a little about yourself!','where are you from?','what do you do for a living?','what\'s your bid?','come on up here!','you\'re going to the Showcase!','thank you for playing The Price Is Right!','you just won a NEW CAR!',
  'it\'s your turn!','spin the wheel!','here\'s your showcase!','congratulations!','you did it!','oh, I\'m sorry.','come on down!','you\'re our big winner today!','here we go!','step up to the wheel!',
  'you were our top winner on the wheel, so you decide. Do you want to bid on this showcase, or pass it?'];
 // higher or lower than $N (Punch-a-Bunch): one clip per amount
 const HL_MAX=120;
-Object.assign(exports,{SHOWCASE_TIES,TRIP_DESC,CAR_DESC,BOB_COMMENTS,GOODBYE,PARTING,HOME_GAME,NEW_CAR,WITH_NAME,HL_MAX});
+// THE SHOW'S TALK (owner, Dec 9: "lots more banter, some getting to know the contestants, make it like the real show")
+// the announcer and the host trade a line at the top of the show: [announcer, host]
+const BANTER=[["Bob, you look fantastic today!","Thank you. I've been told it's the lighting."],["Great crowd today, Bob!","They sure are. Some of them have been waiting outside since four in the morning!"],
+ ["Bob, I brought you a little something.","Is it a new car? ... It's not a new car."],["Bob, I hear we're giving away a lot of prizes today!","That's right, Rich! And every one of them is going home with somebody in this audience."],
+ ["Bob, did you get a haircut?","I did! Thank you for noticing, Rich. Nobody else did."]];
+const CROWD_LINES=["Look at this crowd! What a wonderful audience we have today!","I see a lot of homemade T-shirts out there. I love them!","Somebody in this audience is going home with a new car today. Maybe!"];
+// the host asks the contestant who just came up on stage (said "<name>, <question>")
+const MEET_ASK=['tell us a little about yourself!','where are you from?','what do you do for a living?'];
+// a contestant's answer when their character has no line of their own (not voiced: they're in a speech bubble)
+const MEET_ANSWERS={about:["I've been watching this show since I was a little kid, Bob!","I'm a huge fan! I made this shirt myself!","I'm here with my whole family. Hi, Mom!","I just got married last week, Bob!","I've been waiting my whole life for this!"],
+ from:["I'm from Philadelphia, Bob! Go Birds!","Right here in Los Angeles!","I drove all night from Phoenix to be here!","A little town in Ohio. Hi, everybody back home!","I'm from Scranton, Pennsylvania!"],
+ job:["I'm a bartender, Bob!","I'm a schoolteacher. Hi, kids!","I sell paper. It's a great job, Bob!","I'm a nurse, I work nights!","I'm between jobs right now, Bob."]};
+const MEET_REACT=["Well, isn't that something!","Ha! I like that!","Wonderful! Let's see if we can send you home with something nice.","You heard it here first, folks!","Oh, the audience loves you already!"];
+const MEET_GO=["Good luck! Let's play a game!","All right, let's see what you're playing for!","Stand right here with me, and let's play!"];
+// the winner's family on stage, before the sign-off
+const FAMILY_LINES=["Look at this family! Come on, everybody, give them a big hand!","Get in there! Give your family a hug!","Now that's what I call a happy family!"];
+// a line that ends with a name ("Welcome back... We're here with <name>!"): the lead is one clip, the name another
+const NAME_LEADS=["Welcome back to The Price Is Right! We're here with","And"];
+Object.assign(exports,{BANTER,CROWD_LINES,MEET_ASK,MEET_ANSWERS,MEET_REACT,MEET_GO,FAMILY_LINES,NAME_LEADS,SHOWCASE_TIES,TRIP_DESC,CAR_DESC,BOB_COMMENTS,GOODBYE,PARTING,HOME_GAME,NEW_CAR,WITH_NAME,HL_MAX});

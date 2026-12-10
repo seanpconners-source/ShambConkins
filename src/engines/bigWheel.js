@@ -91,6 +91,9 @@ async function bigWheel(s){
   g.fillStyle='#2a1a10';g.beginPath();g.arc(x0-r*.35,y0,r*.12,0,TAU);g.arc(x0+r*.35,y0,r*.12,0,TAU);g.fill();g.strokeStyle='#7a2a20';g.lineWidth=r*.12;g.beginPath();
   if(mood==='sad')g.arc(x0,y0+r*.6,r*.3,Math.PI*1.15,Math.PI*1.85);else g.arc(x0,y0+r*.25,r*.35,.2,Math.PI-.2);g.stroke();g.restore();}
  const txtC=(g,s2,x0,y0,size,col)=>{g.save();g.font=`900 ${size}px "SC Nunito",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=size*.3;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(s2,x0,y0);g.fillStyle=col;g.fillText(s2,x0,y0);g.restore();};
+ // the spinner's pose: reaching for the wheel, gripping it while it's pulled, hauling it down as it goes, letting go, watching it spin
+ function spinPose(){if(mode==='pull')return drag?(drag.y-drag.y0>30?'pull1':'grab'):'reach';if(mode==='spin'&&spin){const u=spin.t;return u<.22?'pull1':u<.5?'pull2':u<1?'follow':'watch';}
+  return mode==='choose'||mode==='spun'?'watch':'cheer';}
  function draw(){layout();x.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);const g=x,fs=L.fs;ST.drawStage(g,W,H,'wheel',t);
   const hostH=L.wide?H*.84:Math.min(H*.4,W*.8),hx=L.wide?W-W*.09:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
   const wc=L.wx+L.ww/2;if(L.wide){const mx=L.wx+L.ww*1.58;ST.drawModel(g,mx,H*.97,hostH*.9,modelPose,t+1,1,ST.facing(mx,wc));}
@@ -102,10 +105,15 @@ async function bigWheel(s){
   // THE CONTESTANTS ON STAGE (owner, Dec 9: several on stage, each walking up for their turn): wide screens: the two waiting stand left
   // of the wheel, the one spinning walks up beside it (right of the wheel) and back when done; cheering when they win, sad when over
   if(L.wide){const ch=hostH*.9,dtw=Math.min(.1,t-(walkT??t));walkT=t;const others=order.filter(ci=>ci!==cur),P2=require("src/engines/tpir/people.js");
-   const spots=ci=>ci===cur?L.wx+L.ww*1.13:L.wx-L.ww*(.3+.44*Math.max(0,others.indexOf(ci)));
+   // the one spinning walks right up to the wheel's right edge and pulls it down (owner, Dec 9: walk up and spin it)
+   const spots=ci=>ci===cur?L.wx+L.ww*.98+ch*.13:L.wx-L.ww*(.3+.44*Math.max(0,others.indexOf(ci)));
    order.slice().sort((a,b)=>(a===cur)-(b===cur)).forEach(ci=>{const c2=C[ci],tx=spots(ci);if(walkX[ci]==null)walkX[ci]=tx;const dx=tx-walkX[ci];walkX[ci]+=Math.sign(dx)*Math.min(Math.abs(dx),Math.max(Math.abs(dx)*dtw*3,W*.25*dtw));
-    const moving=Math.abs(tx-walkX[ci])>2,won=winnerSeat===ci,pose=moving?'run'+(1+Math.floor(t*8)%4):won?'jump':c2.over?'sad':ci===cur?'cheer':'stand';
-    ST.floorShadow(g,walkX[ci],H*.97,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},walkX[ci],H*.97,ch,{body:ci+1,pose,mood:won?'win':c2.over?'sad':'normal',t});});}
+    const moving=Math.abs(tx-walkX[ci])>2,won=winnerSeat===ci,pose=moving?'run'+(1+Math.floor(t*8)%4):won?'jump':c2.over?'sad':ci===cur?spinPose():'stand';
+    const dip=ci===cur&&drag?clamp((drag.y-drag.y0)*.12,0,ch*.05):0;
+    ST.floorShadow(g,walkX[ci],H*.97,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},walkX[ci],H*.97+dip,ch,{body:ci+1,pose,mood:won?'win':c2.over?'sad':'normal',dir:ci===cur?-1:1,t});});}
+  // upright phones: the one spinning stands at the wheel's right edge too (the others wait on their podiums below)
+  if(!L.wide&&cur>=0&&C[cur]){const ch=Math.min(L.wh*.72,H*.34),fx=Math.min(W-ch*.16,L.wx+L.ww*.98+ch*.13),fy=L.wy+L.wh*.98,c2=C[cur],won=winnerSeat===cur,P2=require("src/engines/tpir/people.js"),dip=drag?clamp((drag.y-drag.y0)*.12,0,ch*.05):0;
+   ST.floorShadow(g,fx,fy,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},fx,fy+dip,ch,{body:cur+1,pose:won?'jump':c2.over?'sad':spinPose(),mood:won?'win':c2.over?'sad':'normal',dir:-1,t});}
   podiums(g);
   if(mode==='pull'&&human(cur)&&!drag)txtC(g,'GRAB THE WHEEL AND PULL IT DOWN HARD!',W/2,L.wy+L.wh+fs*(L.wide?-1:1),fs*.82,'#fff');
   if(drag){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(drag.x,drag.y0);g.lineTo(drag.x,drag.y);g.stroke();}

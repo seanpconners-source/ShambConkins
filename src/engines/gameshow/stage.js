@@ -68,7 +68,7 @@ function drawCurtain(g,W,H,open,t){if(open>=1)return;const y=-H*open*open*1.05,p
  g.restore();}
 // ---- people. Sheets have their feet at the bottom middle; drawn figures stand on (x,y) and are h tall.
 function sheetFrame(g,img,def,frame,x,y,h,flip){const fw=img.width/def.frames.length,fh=img.height,k=h/fh;g.save();g.translate(x,y);if(flip)g.scale(-1,1);
- g.drawImage(img,frame*fw,0,fw,fh,-fw*k/2,-fh*k,fw*k,fh*k);g.restore();}
+ g.drawImage(img,frame*fw,0,fw,fh,-fw*k/2,-(def.feet?def.feet[1]+2:fh)*k,fw*k,fh*k);g.restore();}
 // our host: a silver-haired showman in a light grey suit with a thin long microphone
 function drawHost(g,x,y,h,pose='talk',t=0,flip=false){const pic=SS.picture('host');const f=Math.max(0,SS.HOST.frames.indexOf(pose));if(pic)return sheetFrame(g,pic,SS.HOST,f,x,y,h,flip);
  const u=h/100,bob=Math.sin(t*3)*u*.6;g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.lineCap='round';g.lineJoin='round';
@@ -177,7 +177,7 @@ function loadClip(a,n){const url=USERP['music:tpir-'+n];if(!url||clipBufs[n]||cl
 const VOICE_KEYS=['crowd-yesno','crowd-spinstay','crowd-leftright','say-come-on-down','say-lets-play','say-actual-retail-price','say-higher','say-lower','say-new-car','say-winner','say-sorry','say-showcase','say-pet-population','crowd-shout','crowd-higher','crowd-lower','crowd-chatter','crowd-ooh','crowd-aww','crowd-cheer'];
 // the generated voices (src/data/tpirVoice.js, files tpir-v-<key>-<n>): they stand in for a say-* key with no real recording and speak
 // the host's bubble lines; levelled to -16 LUFS by the tool, VGAIN brings them in line with the show clips
-const TV=require("src/data/tpirVoice.js"),VGAIN=.95;
+const TV=require("src/data/tpirVoice.js"),SC=require("src/data/tpirScript.js"),VGAIN=.95;
 const takesOf=k=>[k,...[1,2,3,4,5,6,7,8].map(i=>k+'-'+i)].filter(n=>USERP['music:tpir-'+n]);
 const SHOW_CLIPS=['theme','applause','gay-winner','come-on-down','bell','ding','buzzer','buzzer-wrong','buzzer-losing-horn','losing-horn','big-winner','winner','wheel-beep'];
 // opts.song = the recording looped under play ('plinko', 'showcase-showdown'); opts.clips = more to load
@@ -332,7 +332,10 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
  function hush(){talkEnd=0;for(const c of [hostClip,...seqClips]){if(!c)continue;try{const a=ac(),t0=a?a.currentTime:0;c.g.gain.setTargetAtTime(.0001,t0,.03);c.src.stop(t0+.15);}catch{}}hostClip=null;seqClips=[];}
  // the host says his bubble text out loud when there's a line for it (src/data/tpirVoice.js lineFor)
  // a name in front ("Larry David, what's your bid?", "Larry David?"): the name clip (nm-*) + the rest's own line
- function named(text){const m=String(text).match(/^([^,?!:]{1,32})(?:, (.+)|\?)$/);if(!m)return null;const nk=TV.nameKey(m[1]);if(!takesOf('v-'+nk).length)return null;
+ function named(text){text=String(text);
+  // "<lead> <name>!" (tpirScript NAME_LEADS): the lead's clip, then the name's
+  for(const ld of SC.NAME_LEADS)if(text.startsWith(ld+' ')&&text.endsWith('!')){const nk=TV.nameKey(text.slice(ld.length+1,-1)),lk=TV.lineFor(ld);if(lk&&takesOf('v-'+nk).length)return [lk,nk];}
+  const m=text.match(/^([^,?!:]{1,32})(?:, (.+)|\?)$/);if(!m)return null;const nk=TV.nameKey(m[1]);if(!takesOf('v-'+nk).length)return null;
   if(!m[2])return [nk];const rest=m[2][0].toUpperCase()+m[2].slice(1),rk=TV.lineFor(rest);return rk&&!rk.startsWith('say-')?[nk,rk]:null;}
  function keysFor(text){const e=TV.lineFor(text),ex=e&&TV.norm(text)===TV.norm(TV.LINES.find(l=>l[0]===e)?.[3]||'');if(ex)return {one:e};const n=named(text);if(n)return {seq:n};if(e)return {one:e};const parts=TV.partsFor(text);return parts?{seq:parts}:null;}
  function speak(text,o={}){const k=keysFor(text);if(!k)return null;if(k.one)return voice(k.one.startsWith('say-')?k.one:'v-'+k.one,o);return seq(k.seq,o);}

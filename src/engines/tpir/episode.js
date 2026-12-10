@@ -22,6 +22,7 @@ const {character}=require("src/characters.js");
 const SP=require("src/data/showPrizes.js");
 const TV=require("src/data/tpirVoice.js");
 const SC=require("src/data/tpirScript.js");
+const {quoteOf}=require("src/data/characterQuotes.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 // the pricing games an episode deals from (Contestants' Row and the wheel are their own parts)
 const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show','hi-lo','three-strikes','hole-in-one','squeeze-play','switch-game','bonkers','lucky-seven','shell-game','grocery-game','ten-chances','pathfinder'];
@@ -35,8 +36,15 @@ const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightm
  ['ad-robotoil','MOM\'S ROBOT OIL','Mom loves you. Buy more oil.','robotoil'],
  ['ad-chocdonuts','LITTLE CHOCOLATE DONUTS','The breakfast of a champion.','chocdonuts']];
 // the lineup: four games, never the same twice; most episodes have the car game (Safe Crackers for a new car)
-function lineup(R){const pool=GAMES.slice(),out=[];while(out.length<4){out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);}
- const car=R()<.72;if(car&&!out.includes('safe-crackers'))out[1+Math.floor(R()*3)]='safe-crackers';return {games:out,car};}
+// HOW OFTEN A CAR COMES UP, from the real show's season stats (tpirstats.com, Seasons 43-48): of the six pricing games in an episode,
+// two are played for a car (~380 car games in ~190 episodes a season; won only ~31-37% of the time) and one for cash. We only see the
+// players' own games, so each game a player plays is a car game one time in three, like the show (owner, Dec 9: "just do what the
+// real show does"); never more than two in a show
+const CAR_GAMES=['safe-crackers','hole-in-one','lucky-seven','pathfinder','three-strikes'],CAR_ODDS=1/3;
+function lineup(R){const pick=a=>a.splice(Math.floor(R()*a.length),1)[0],cars=CAR_GAMES.slice(),plain=GAMES.filter(g=>!CAR_GAMES.includes(g)),out=[],carIds=[];
+ for(let k=0;k<4;k++){if(carIds.length<2&&R()<CAR_ODDS){const id=pick(cars);carIds.push(id);out.push(id);}else out.push(pick(plain));}
+ // the games after the four (more rows than usual): only the ones that don't play for a car
+ return {games:out,car:carIds.includes('safe-crackers'),carGames:carIds,rest:plain};}
 async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads already shown this show
  const pg=require("src/engines/tpirShow.js").PRICING_GAMES,gameOf=id=>pg.find(g=>g.id===id);
  const R=seededRandom(`${s.seed}:episode`),L0=lineup(R),cpuMode=!alone&&s.solo?.kind==='cpu';
@@ -67,9 +75,27 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
    const tx='♪ '+caption.text,mx=w*.94;g.save();g.font=`800 ${fs*.85}px "SC Nunito",sans-serif`;if(g.measureText(tx).width<=mx){g.restore();txt(g,tx,W/2,y0+fs*1.3,fs*.85,'#fff',{max:mx,w:800});}
    else{const ws=tx.split(' ');let a='',i=0;while(i<ws.length&&g.measureText(a+ws[i]+' ').width<=mx)a+=ws[i++]+' ';g.restore();txt(g,a.trim(),W/2,y0+fs*.8,fs*.8,'#fff',{max:mx,w:800});txt(g,ws.slice(i).join(' '),W/2,y0+fs*1.8,fs*.8,'#fff',{max:mx,w:800});}}
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);});
- const setScene=sc=>{if(!c||!c.isConnected)stage();scene=sc;sceneT=0;bubble=caption=banner=null;s.debug={episode:true,scene:sc.name,lineup:L0,get tally(){return [...T.values()].map(e=>({name:e.name,total:e.total,lines:e.lines}));},set hurry(v){hurry=!!v;}};};
+ const setScene=sc=>{if(!c||!c.isConnected)stage();scene=sc;sceneT=0;bubble=caption=banner=null;wipeOut();s.debug={episode:true,scene:sc.name,lineup:L0,get tally(){return [...T.values()].map(e=>({name:e.name,total:e.total,lines:e.lines}));},set hurry(v){hurry=!!v;}};};
  // a part of the show as a segment: the scene stops drawing while it runs
- async function seg(run,o){scene=null;snd.hush();snd.music(false);const r=await runSegment(s,run,o);if(!s.alive||!r)return null;stage();return r;}
+ async function seg(run,o){await wipeIn();if(!s.alive)return null;scene=null;snd.hush();snd.music(false);const go=runSegment(s,run,o);setTimeout(wipeOut,260);const r=await go;if(!s.alive||!r)return null;await wipeIn();if(!s.alive)return null;stage();return r;}
+ // THE WIPE between two parts of the show (owner, Dec 9: "transitions between games and segments need to be more intentional... too
+ // jarring"): the show's logo bursts out of the middle on a turning starburst with a ding and applause, covers the screen while the next
+ // part gets ready behind it, then shrinks away into it. A layer over the game (no taps), so it covers a segment's canvas as well
+ let wipeEl=null;
+ function wipeIn(){if(wipeEl&&!wipeEl.out)return wipeEl.cover;const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none';document.body.appendChild(cv);
+  const w={t0:performance.now(),out:0,dead:false};let res;w.cover=new Promise(r=>res=r);wipeEl=w;sfx.ding?.();sfx.applause?.(1.6,.45);const logo=SS.picture('keyart:price-bid-off-logo');
+  const kill=()=>{if(w.dead)return;w.dead=true;cv.remove();res();if(wipeEl===w)wipeEl=null;};s.cleanup(kill);setTimeout(()=>{if(!w.out)w.out=performance.now();},6000);
+  const tick=()=>{if(w.dead)return;if(!s.alive)return kill();const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1),pw=Math.round(W*dpr),ph=Math.round(H*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+   const g=cv.getContext('2d'),now=performance.now(),a=(now-w.t0)/1000,kIn=ease(a/.42),kOut=w.out&&now>w.out?ease((now-w.out)/520):0,D=Math.hypot(W,H),Rr=D*.55*kIn*(1-kOut);
+   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(w.out&&kOut>=1)return kill();if(kIn>=1&&!w.covered){w.covered=true;res();}
+   if(Rr>1){g.save();g.beginPath();g.arc(W/2,H/2,Rr,0,TAU);g.clip();const n=24,rot=a*.9;for(let i=0;i<n;i++){g.fillStyle=i%2?'#ff7a1a':'#ffd23a';g.beginPath();g.moveTo(W/2,H/2);g.arc(W/2,H/2,D,rot+i*TAU/n,rot+(i+1)*TAU/n);g.closePath();g.fill();}
+    const rg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,D*.55);rg.addColorStop(0,'rgba(255,255,255,.4)');rg.addColorStop(.5,'rgba(255,90,160,.15)');rg.addColorStop(1,'rgba(160,10,90,.6)');g.fillStyle=rg;g.fillRect(0,0,W,H);
+    const lk=1+.03*Math.sin(a*7);if(logo){const lw=Math.min(W*.82,H*1.15)*lk,lh=lw*logo.height/logo.width;g.drawImage(logo,W/2-lw/2,H/2-lh/2,lw,lh);}
+    else txt(g,'THE PRICE IS RIGHT!',W/2,H/2,Math.min(W,H)*.1,'#c8102e',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});
+    g.restore();g.strokeStyle='#fff3b0';g.lineWidth=Math.max(4,D*.006);g.beginPath();g.arc(W/2,H/2,Rr,0,TAU);g.stroke();}
+   requestAnimationFrame(tick);};
+  tick();return w.cover;}
+ function wipeOut(){const w=wipeEl;if(!w||w.out)return;w.out=performance.now()+140;wipeEl=null;}
  const studio=(kind)=>(g,W,H,t)=>{ST.drawStage(g,W,H,kind,t);};
  // a few words from the host between two parts, so the episode runs on like one show (owner, Dec 9); lines = tpirVoice ep-bridge-*
  const BRIDGE={row:["Let's fill that empty spot on Contestants' Row!","And now, let's call down another contestant!","Let's get somebody else down here to play!","We have another spot open on Contestants' Row!"],
@@ -79,11 +105,14 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
   await wait(500);if(!s.alive)return;say(ls[Math.floor(R()*ls.length)],2600);await wait(2600);}
  // ---- 1. the open: the curtain, the logo, the announcer over the theme
  stage();await SS.ready(['curtain','keyart:price-bid-off-logo','stage-row','stage-row-tall','stage-row-fold','stage-wheel','host','model','model-2',...ADS.map(a=>a[0]),'credits-bg','host-bye','family-1','family-2','family-3','family-4','stage-showcase','stage-showcase-tall','stage-showcase-fold','cr-body-1','cr-body-2','cr-body-3','cr-body-4'],5000);if(!s.alive)return;
- snd.want(['v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
- setScene({name:'open',cast:false,draw(g,W,H,t){ST.drawStage(g,W,H,'row',t);ST.drawCurtain(g,W,H,0,t);const logo=SS.picture('keyart:price-bid-off-logo'),k=ease((t-1.4)/1.1),pulse=1+.02*Math.sin(t*3);
+ snd.want(['v-ep-crowd-1','v-ep-crowd-2','v-ep-crowd-3',...[4,5].flatMap(n=>['v-ep-ann-banter-'+n,'v-ep-host-banter-'+n]),'v-ep-fam-car','v-ep-fam-1','v-ep-fam-2','v-ep-fam-3','v-ep-back-row','v-ep-back-sc',...[1,2,3,4,5].map(n=>'v-ep-react-'+n),'v-ep-go-1','v-ep-go-2','v-ep-go-3','v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
+ // (owner, Dec 9: "the logo pops up over the curtain, I like how it was before better"): the curtain goes up on the stage and the logo
+ // grows in behind it, the announcer over the theme, then the logo wipe takes us down to the stage
+ setScene({name:'open',cast:false,draw(g,W,H,t){ST.drawStage(g,W,H,'row',t);const logo=SS.picture('keyart:price-bid-off-logo'),k=ease((t-1.4)/1.1),pulse=1+.02*Math.sin(t*3);
   if(logo&&k>0){const w=Math.min(W*.86,H*1.3)*pulse,h=w*logo.height/logo.width;g.save();g.globalAlpha=k;g.translate(W/2,H*.42);g.scale(.6+.4*k,.6+.4*k);g.drawImage(logo,-w/2,-h/2,w,h);g.restore();}
-  else if(k>0)txt(g,'THE PRICE IS RIGHT!',W/2,H*.42,Math.min(W,H)*.12,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});}});
- snd.title(true);sfx.applause?.(3.4,.9);await wait(700);if(!s.alive)return;ann('Here it comes! From Hollywood! The Price Is Right!',3600);await wait(3800);if(!s.alive)return;
+  else if(k>0)txt(g,'THE PRICE IS RIGHT!',W/2,H*.42,Math.min(W,H)*.12,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});
+  ST.drawCurtain(g,W,H,clamp((t-.6)/1.6,0,1),t);}});
+ snd.title(true);sfx.applause?.(3.4,.9);await wait(700);if(!s.alive)return;ann('Here it comes! From Hollywood, California! The Price Is Right!',4200);await wait(4400);if(!s.alive)return;
  // ---- the host's entrance, after the first four are called down (Contestants' Row calls this once they're at their podiums)
  // (owner, Dec 9: the curtain opens on the stage with the host, he says hello and banters with the announcer, then the first four
  // are called down; Contestants' Row runs first() on the stage shot before the call-downs and firstFour() on the podiums after them)
@@ -92,8 +121,10 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
   K.show('BOB BARKER!','The star of our show',2.8,'#fff');K.snd.speak('And now, here\'s the star of our show... Bob Barker!');K.cast.cheer(4);K.sfx.applause(4,1);await K.wait(3000);if(!s.alive)return;
   const w=['Thank you, thank you! Hello everybody, and welcome to The Price Is Right!','Thank you very much! Hi everybody! Welcome to The Price Is Right!','Thank you! Oh, what a nice welcome. Welcome to The Price Is Right!'][Math.floor(R()*3)];
   K.say(w,3600);await K.wait(3400);if(!s.alive)return;
-  if(R()<.6){const n=1+Math.floor(R()*3),A=['Bob, you look fantastic today!','Great crowd today, Bob!','Bob, I brought you a little something.'][n-1],B=['Thank you. I\'ve been told it\'s the lighting.','They sure are. Some of them have been waiting outside since four in the morning!','Is it a new car? ... It\'s not a new car.'][n-1];
-   K.show('',A,2.4,'#fff');K.snd.speak(A);await K.wait(2400);if(!s.alive)return;K.say(B,3000);await K.wait(3000);if(!s.alive)return;}
+  // the host and the announcer always trade a line or two (owner, Dec 9: "lots more banter... like the real show")
+  const ex=SC.BANTER.slice(),two=R()<.45?2:1;for(let j=0;j<two&&ex.length;j++){const [A,B]=ex.splice(Math.floor(R()*ex.length),1)[0];
+   K.show('',A,2.4,'#fff');K.snd.speak(A);await K.wait(2600);if(!s.alive)return;K.say(B,3200);await K.wait(3200);if(!s.alive)return;}
+  K.say(SC.CROWD_LINES[Math.floor(R()*SC.CROWD_LINES.length)],3200);K.cast.cheer(2);K.sfx.applause(2.4,.7);await K.wait(3200);if(!s.alive)return;
   K.say('We have a lot of prizes to give away today, so let\'s get right to it!',3000);await K.wait(3000);};
  snd.title(false);
  // ---- THE SHOW'S RULES (owner, Nov 26): Contestants' Row again and again until every real player has won a bid and played a pricing
@@ -104,14 +135,14 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  const MAXROWS=6,cpuSeat=i=>cpuMode&&i===1,auto=i=>cpuSeat(i)||!!globalThis.__tpirAuto,real=i=>!cpuSeat(i);
  const st=humans.map(()=>'row'),bodyOf=humans.map((h,i)=>i);
  // the games, never one twice: shuffled, the car game (Safe Crackers for a new car) near the front most episodes
- const queue=L0.games.slice();{const rest=GAMES.filter(g=>!queue.includes(g));queue.push(...rest);}
+ const queue=L0.games.slice();queue.push(...L0.rest.filter(g=>!queue.includes(g)));
  const guests=[];// studio guests who won a bid: {name,id,won}
  const asPlayer=w=>w.p!=null?humans[w.p]:{name:w.name,character:w.id,guest:true};
  const left=()=>humans.some((h,i)=>st[i]!=='out'&&st[i]!=='champ');
  const realLeft=()=>humans.some((h,i)=>real(i)&&(st[i]==='row'||st[i]==='played'||st[i]==='wheel'));
  // a guest's winnings off camera (they played a pricing game we didn't watch): like the show, about half win
  const offCamera=g=>{const r=R();g.won+=r<.5?0:r<.85?400+Math.floor(R()*12)*50:2000+Math.floor(R()*20)*250;};
- let gi=0,carLeft=L0.car,rows=0,broke=false;
+ let gi=0,carLeft=L0.car,rows=0,broke=false,carGamesPlayed=0;
  while(rows<MAXROWS&&humans.some((h,i)=>st[i]==='row')){if(!s.alive)return;
   if(rows>0){await bridge('row');if(!s.alive)return;}
   // a row of Contestants' Row: one item, the winner comes up (the players who already played aren't on it any more)
@@ -124,14 +155,15 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
    const id=queue[gi++],gm=gameOf(id),me=humans[i],a=auto(i);
    const players=a?[humans[0],me]:i===1?[humans[1],humans[0]]:alone?[humans[0],{name:'Guest',character:facePool()[0]}]:humans;
    const solo=a?{...(s.solo||{}),kind:'cpu',skill:cpuSeat(i)?(s.solo?.skill??.6):.42}:s.solo;
-   const gep={only:a?1:0,body:bodyOf[i],car:id==='safe-crackers'?carLeft:null};if(id==='safe-crackers')carLeft=false;
+   const gep={only:a?1:0,body:bodyOf[i],car:id==='safe-crackers'?carLeft:null};if(id==='safe-crackers')carLeft=false;if(L0.carGames.includes(id))carGamesPlayed++;
+   await meet(i,gm);if(!s.alive)return;
    const g2=await seg(gm.run,{players,solo,episode:gep,seed:`${s.seed}:ep:game${gi}`});if(!g2)return;
    const t0=gm.title.replace(/^THE /,'');if(gep.out){add(w,gep.out.won,t0[0]+t0.slice(1).toLowerCase());won(w,gep.out.prizes);if(gep.out.car&&gep.out.won>0)won(w,[gep.out.car[0]]);}
    if(gep.out?.car&&gep.out.won>0){await newCar(w,gep.out.car);if(!s.alive)return;}
    else{await bridge(gep.out&&gep.out.won>0?'won':'lost',{cheer:!!(gep.out&&gep.out.won>0)});if(!s.alive)return;}}
   else if(o.guest){const g={name:o.guest.short||'Guest',id:o.guest.id,won:o.won||0};offCamera(g);guests.push(g);add({name:g.name,id:g.id},g.won,o.prize?o.prize[1]:'');}
   // the commercial break halfway through the show
-  if(!broke&&rows===3&&humans.some((h,i)=>st[i]==='row')){broke=true;await commercial();if(!s.alive)return;}}
+  if(!broke&&rows===3&&humans.some((h,i)=>st[i]==='row')){broke=true;await commercial(humans.map((h,i)=>st[i]==='row'?hName(i):null).filter(Boolean),'row');if(!s.alive)return;}}
  // anybody still on the row after six rows: their day is over
  for(let i=0;i<humans.length;i++)if(st[i]==='row'){await goodbye(i,'row');if(!s.alive)return;}
  if(!realLeft())return endShow(null);
@@ -153,24 +185,25 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  while(fin.length<2){const g=gFin.shift()||(()=>{const n=nextGuest();return {name:n.name,id:n.id};})();fin.push(g);}
  fin=fin.slice(0,2);
  // no break yet (owner, Nov 27): the show always goes to a commercial before the Showcase
- if(!broke){broke=true;await commercial();if(!s.alive)return;}
+ if(!broke){broke=true;await commercial(fin.map(w=>entry(w).name),'showcase');if(!s.alive)return;}
  // ---- THE SHOWCASE
  const [A,B]=fin;const scWho=[A,B].map((w,i)=>{const e=entry(w),isP=w.p!=null;return {name:e.name,p:isP?w.p:null,id:isP?null:w.id,body:isP?bodyOf[w.p]:i*2+1,won:e.total,human:isP&&(!auto(w.p)||!!globalThis.__tpirScHuman),skill:isP?(s.solo?.skill??.6):.42};});
- const scEp={sc:{who:scWho,top:scWho[0].won>=scWho[1].won?0:1}};
+ const scEp={sc:{who:scWho,top:scWho[0].won>=scWho[1].won?0:1,cars:carGamesPlayed}};
  await bridge('showcase',{bg:'showcase',cheer:true});if(!s.alive)return;
  const sr=await seg(require("src/engines/tpir/showcase.js").showcase,{players:alone?[humans[0],humans[0]]:humans,solo:s.solo,episode:scEp,seed:`${s.seed}:ep:showcase`});if(!sr)return;
  const so=scEp.out||{won:[0,0],winner:-1};[A,B].forEach((w,i)=>{if(so.won[i]){add(w,so.won[i],'Showcase');const cs=so.cases||[],val=c=>(c?.items||[]).reduce((a,it)=>a+it[2],0),mine=cs[i],other=cs[1-i];
   won(w,(mine?.items||[]).map(it=>it[0]));if(other&&other!==mine&&so.won[i]>=val(mine)+val(other)-1)won(w,other.items.map(it=>it[0]));}});
  const wIdx=so.winner>=0?so.winner%2:-1,champ=wIdx>=0?[A,B][wIdx]:null;
  // a car in the winning showcase
- if(champ&&champ.p!=null){st[champ.p]='champ';const car=(so.cases?.[wIdx]?.items||[]).find(it=>it[4]==='car');if(car){await newCar(champ,[car[0],'a new '+car[1],car[2],car[3]]);if(!s.alive)return;}}
+ // (owner, Dec 9: a showcase with a car doesn't need the new-car scene; the family comes out and celebrates longer instead)
+ if(champ&&champ.p!=null)st[champ.p]='champ';
  for(const w of [A,B])if(w.p!=null&&w!==champ&&st[w.p]!=='out'){await goodbye(w.p,'showcase');if(!s.alive)return;}
  return endShow(champ&&champ.p!=null&&real(champ.p)?champ:null);
 
  // ---- the scenes between the parts
- async function commercial(){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
-  // two spots per break, never the same one twice in a show (owner, Dec 9: more commercials)
-  const pick=ADS.filter(a=>!adsSeen.has(a[0])),pool2=pick.length>=2?pick:ADS;const ads=[];while(ads.length<2){const a=pool2[Math.floor(R()*pool2.length)];if(!ads.includes(a))ads.push(a);}
+ async function commercial(names=[],part='row'){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
+  // ONE spot per break, never the same one twice in a show (owner, Dec 9: two back to back was weird, make the one good)
+  const pick=ADS.filter(a=>!adsSeen.has(a[0])),pool2=pick.length?pick:ADS;const ads=[pool2[Math.floor(R()*pool2.length)]];
   for(const ad of ads){if(!s.alive)return;adsSeen.add(ad[0]);setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
    if(W>H*1.2){const k=Math.max(W/pic.width,H/pic.height)*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,(H-h)/2,w,h);}
    else{const kb=Math.max(W/pic.width,H/pic.height),bw=pic.width*kb,bh=pic.height*kb;g.save();g.filter='blur(14px) brightness(.45)';g.drawImage(pic,(W-bw)/2,(H-bh)/2,bw,bh);g.restore();const k=W/pic.width*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,H*.42-h/2,w,h);}}
@@ -180,18 +213,42 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
    g.globalAlpha=.08;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;}});
   for(let n=1;n<=3&&s.alive;n++){const line=({fightmilk:['Are you a bodyguard? Do you want to fight like a crow?','Fight Milk! The first alcoholic, dairy based protein drink, for bodyguards, by bodyguards.','Available today, at your local store. Look in the aisle where you buy your milk!'],
    brawndo:['Brawndo! The Thirst Mutilator!','It\'s got what plants crave. It\'s got electrolytes!','Brawndo. Available today, at your local store!'],rumham:['Planning a day at the beach? Don\'t forget the Rum Ham!','A whole ham, soaked in a bath of rum. It\'s a meal and a party, all in one!','Rum Ham! Available today, at Paddy\'s Pub. Look in the aisle where you buy your ham.'],kittenmittens:['Is your cat making too much noise all the time? Is your cat stomping around, driving you crazy?','Try Kitten Mittens! The mittens for your cat\'s paws. Your cat will be silent, and look ridiculous!','Kitten Mittens! Available today, at Paddy\'s Pub.'],happyfunball:['It\'s Happy Fun Ball! The toy sensation that\'s sweeping the nation!','Happy Fun Ball may stick to certain types of skin. Do not taunt Happy Fun Ball.','Happy Fun Ball! Only fourteen ninety-five. Accept no substitutes!'],bassomatic:['Tired of scaling, cutting and gutting? Try the new Bass-O-Matic!','Just drop in a whole bass, and blend! Wow, that\'s terrific bass!','The Bass-O-Matic! Available wherever fine kitchen products are sold.'],slurm:['Thirsty? Feeling sluggish? Try Slurm!','Slurm! The cola that\'s highly addictive!','Slurm. Available today, at your local store!'],shimmer:['New Shimmer! It\'s a floor wax!','No, it\'s a dessert topping! Hey, it\'s a floor wax AND a dessert topping!','New Shimmer! Available today, at your local store.'],wolfcola:["When you're out on the town, and you need a drink that bites back...","Wolf Cola! The cola for the pack.","Wolf Cola. Don't settle for less."],duff:["Long day at the power plant?","Grab a cold one. Duff Beer!","Can't get enough of that wonderful Duff!"],krustyos:["Kids! It's breakfast time with Krusty the Clown!","Krusty-O's cereal! Now with a jagged metal Krusty-O in every box!","Part of this nutritious breakfast. Hey hey!"],colonblow:["How much oat bran does your cereal have?","You'd need over thirty thousand bowls of it to equal one bowl of new Colon Blow!","Colon Blow. Try it today!"],sexpanther:["Gentlemen. Do you want to smell like a man?","Sex Panther, by Odeon. It's made with bits of real panther!","Sixty percent of the time, it works every time."],robotoil:["Is your robot running rusty?","Try Mom's Old-Fashioned Robot Oil!","Mom loves you. Buy more oil."],chocdonuts:["How does a champion start his day?","With a big bowl of Little Chocolate Donuts!","Little Chocolate Donuts. They've got the sugar to keep you going!"]})[ad[3]][n-1];
-   if(!snd.speak(line))await wait(900);await wait(2400);}}
-  if(!s.alive)return;setScene({name:'back',host:true,draw:studio('row')});sfx.applause?.(3,.9);snd.title(true);await wait(1600);snd.title(false);say('Welcome back to The Price Is Right!',2400);await wait(2400);}
+   if(!snd.speak(line))await wait(900);await wait(n===3?3200:2400);}}
+  if(!s.alive)return;await wipeIn();if(!s.alive)return;setScene({name:'back',host:true,model:true,draw:studio(part==='showcase'?'showcase':'row')});sfx.applause?.(3,.9);snd.title(true);await wait(1800);snd.title(false);
+  // "welcome back, we're here with..." (owner, Dec 9: more talking after the break)
+  if(names.length){say(`Welcome back to The Price Is Right! We're here with ${names[0]}!`,3200);await wait(3200);if(!s.alive)return;
+   if(names[1]){say(`And ${names[1]}!`,1800);cast.cheer(1.4);await wait(1800);if(!s.alive)return;}
+   say(part==='showcase'?'Our two big winners are about to play the Showcase!':'Let\'s get back to Contestants\' Row!',2600);await wait(2600);}
+  else{say('Welcome back to The Price Is Right!',2400);await wait(2400);}}
+ // GETTING TO KNOW THE CONTESTANT (owner, Dec 9: "some getting to know the contestants... like the real show"): before a player's
+ // pricing game the host asks them about themselves, they answer (their own character's line when there is one, else something a
+ // contestant would say), he reacts, and it's on to the game
+ async function meet(i,gm){const e=entry({p:i}),who={p:i},q=SC.MEET_ASK[Math.floor(R()*SC.MEET_ASK.length)],ans=answerFor(humans[i]?.character,q);let mine=null;snd.want(['v-'+TV.nameKey(e.name)]);
+  setScene({name:'meet',host:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'row',t);const tall=H>W*1.15,h=tall?Math.min(H*.42,W*.78):Math.min(H*.74,W*.4),fy=H*.97,cx=tall?W*.7:W*.64;
+   ST.floorShadow(g,cx,fy,h*.36,.34);P.contestant(g,s,who,cx,fy,h,{body:bodyOf[i],pose:mine?'clap':t%3.4<.6?'jump':'stand',mood:'win',dir:-1,t});
+   if(mine){const bw=Math.min(W*.6,fs*15);ST.bubble(g,clamp(cx,bw/2+10,W-bw/2-10),fy-h*1.12,mine,bw,fs*.82,cx,fy-h*.98);}
+   // a lower third with their name and the game they're about to play (the top is for the speech bubbles)
+   const lw=Math.min(W*.62,fs*20),lx=W/2-lw/2,ly=H-fs*3.6;g.fillStyle='rgba(20,6,46,.86)';g.beginPath();g.roundRect(lx,ly,lw,fs*3,10);g.fill();g.fillStyle='#ffd75a';g.fillRect(lx,ly,6,fs*3);
+   txt(g,String(e.name).toUpperCase(),lx+lw/2,ly+fs*1,fs*1.15,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:lw*.9});
+   txt(g,`about to play ${gm.title.replace(/^THE /,'').toUpperCase()}`,lx+lw/2,ly+fs*2.15,fs*.75,'#fff',{max:lw*.9});}});
+  sfx.applause?.(2.2,.6);await wait(500);if(!s.alive)return;
+  say(`${e.name}, ${q}`,2800);await wait(2800);if(!s.alive)return;
+  mine=ans;bubble=null;snd.hush();sfx.cheer?.(.8,.12);await wait(Math.max(2600,ans.length*60));if(!s.alive)return;mine=null;
+  cast.cheer(1.2);say(SC.MEET_REACT[Math.floor(R()*SC.MEET_REACT.length)],2600);await wait(2600);if(!s.alive)return;
+  say(SC.MEET_GO[Math.floor(R()*SC.MEET_GO.length)],2200);await wait(2200);}
+ function answerFor(id,q){const own=id&&quoteOf(id,R);if(own&&R()<.6)return own;const k=q.startsWith('where')?'from':q.startsWith('what')?'job':'about',l=SC.MEET_ANSWERS[k];return l[Math.floor(R()*l.length)];}
  // A NEW CAR (owner, Nov 26: "make a big deal... cut away to the car and the model showing it... the player jumping up and down and freaking
  // out around the new car... the right scale... front and center"): the car alone on the turntable with a model, then the winner runs in
  async function newCar(w,car){const e=entry(w),who=w.p!=null?{p:w.p}:{id:w.id},body=w.p!=null?bodyOf[w.p]:1;snd.want(['v-'+TV.nameKey(e.name)]);
   setScene({name:'newcar',host:true,capLow:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'showcase',t);
    // spotlights sweeping, the car big in the middle on the turntable, the model presenting it; the winner runs in after 3 s
    g.save();g.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const a=Math.sin(t*1.3+k*2)*.35,x0=W*(.2+.3*k);const gr=g.createLinearGradient(x0,0,x0+Math.sin(a)*H,H);gr.addColorStop(0,'rgba(255,240,180,.22)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.moveTo(x0-W*.02,0);g.lineTo(x0+W*.02,0);g.lineTo(x0+Math.sin(a)*H+W*.16,H);g.lineTo(x0+Math.sin(a)*H-W*.16,H);g.fill();}g.restore();
-   const tY=H*.13+Math.min(W*.08,H*.09)+fs,ph=Math.min(H*.36,W*.3,(H*.86-tY)*.62),fy=H*.86,carW=Math.min(W*.86,ph*2.6),tt=SS.picture('turntable');
+   // everyone at Bob's size (the cast's own spots), the car about 4/5 as tall as them
+   const tY=H*.13+Math.min(W*.08,H*.09)+fs,ph=Math.min(cast.spots(W,H,{foot:H-4}).host.h*.92,(H*.86-tY)*1.05),fy=H*.86,carW=Math.min(W*.86,ph*2.3),tt=SS.picture('turntable');
    if(tt){const tw=carW*1.08,th=tw*tt.height/tt.width;g.drawImage(tt,W/2-tw/2,fy-th*.55,tw,th);}else{g.fillStyle='#d8d8e6';g.beginPath();g.ellipse(W/2,fy,carW*.54,carW*.1,0,0,TAU);g.fill();}
-   ST.drawPrizeOn(g,SP.prizePhoto(car[0]),W/2,fy+carW*.02,carW,carW*.62,{emoji:car[3]||'🚗'});
-   ST.drawModel(g,W/2+carW*.55,fy+ph*.06,ph*1.12,t%2<1.2?'present':'wave',t,0,ST.facing(W/2+carW*.55,W/2));
+   // a car stands about 4/5 as tall as a person (owner, Dec 9: the new car was way bigger than Bob, the model and the winner)
+   ST.drawPrizeOn(g,SP.prizePhoto(car[0]),W/2,fy+carW*.02,carW,ph*.82,{emoji:car[3]||'🚗'});
+   ST.drawModel(g,Math.min(W-ph*.18,W/2+carW*.55),fy+ph*.06,ph*1.02,t%2<1.2?'present':'wave',t,0,ST.facing(W/2+carW*.55,W/2));
    if(t>3){const run=clamp((t-3)/1.1,0,1),bx=W/2+Math.sin((t-3)*2.2)*carW*.42,px=-ph+(bx+ph)*ease(run);ST.floorShadow(g,px,fy+ph*.05,ph*.4);P.contestant(g,s,who,px,fy+ph*.08,ph*1.05,{body,pose:run<1?'run'+(1+Math.floor(t*10)%4):'jump',mood:'win',t});}
    for(let i=0;i<60&&t>3;i++){const px=(i*97.3+t*40*(1+i%3))%W,py=((i*53.1)+t*(70+i%5*20))%H;g.fillStyle=['#ffe23a','#ff4fa0','#3ac8ff','#7dff5a','#fff'][i%5];g.fillRect(px,py,fs*.35,fs*.2);}
    txt(g,'A NEW CAR!',W/2,H*.13,Math.min(W*.12,H*.13),'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.92});txt(g,String(car[1]).replace(/^a new /i,'').toUpperCase()+' · '+money(car[2]),W/2,H*.13+Math.min(W*.08,H*.09),fs*1.1,'#fff',{max:W*.9});}});
@@ -234,7 +291,10 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
      pose=run<1?'run'+(1+Math.floor(t*10+i)%4):['jump','hug','cheer','wave'][Math.floor(t/1.3+i)%4],hh=h*(n===4?.78:.98);ST.floorShadow(g,px,fy,hh*.35);P.family(g,s,{id},n,px,fy,hh,pose,t,-side);});};
    setScene({name:'family',host:true,model:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'showcase',t);party(g,W,H,t,fs);
     const ty=Math.max(H*.08,fs*1.4);txt(g,`${champE.name.toUpperCase()}`,W/2,ty,fs*1.8,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});txt(g,`${money(champE.total)} IN CASH AND PRIZES!`,W/2,ty+fs*1.6,fs*1.05,'#fff',{max:W*.56});}});
-   snd.clip('big-winner',{max:7});sfx.applause?.(5,1);cast.cheer(6);say('Come on, everybody! Come on down here!',2600);await wait(3400);if(!s.alive)return;say(`${champE.name}, you're our big winner today!`,2600);await wait(3000);if(!s.alive)return;
+   snd.clip('big-winner',{max:7});sfx.applause?.(5,1);cast.cheer(9);say('Come on, everybody! Come on down here!',2600);await wait(3400);if(!s.alive)return;say(`${champE.name}, you're our big winner today!`,2600);await wait(3000);if(!s.alive)return;
+   // the family celebrates a good while before the sign-off (owner, Dec 9), the car (if the showcase had one) gets its moment here
+   const hadCar=loot.some(it=>it[4]==='car');if(hadCar){if(!snd.clip('new-car',{max:4}))sfx.fanfare?.();say('And you\'re driving home in a brand new car!',2800);vibrate([40,60,40,60,120]);await wait(3000);if(!s.alive)return;}
+   sfx.applause?.(4,.9);cast.cheer(5);say(SC.FAMILY_LINES[Math.floor(R()*SC.FAMILY_LINES.length)],3000);await wait(3400);if(!s.alive)return;sfx.cheer?.(2.4,.25);await wait(2200);if(!s.alive)return;
    // the sign-off: the host in front of the celebrating family
    let t0=0;setScene({name:'signoff',cast:false,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'showcase',t+6);party(g,W,H,t+6,fs,.8);g.fillStyle='rgba(10,4,30,.18)';g.fillRect(0,0,W,H);
     const h=Math.min(H*.92,W*.9),z=1+t*.01;const hb=SS.picture('host-bye'),HB=SS.HOST_BYE;if(hb){const fi=HB.frames.indexOf(t<4.6?'sincere':t<6.6?'wave':'bow'),k=h*z*.92/HB.h;g.drawImage(hb,fi*HB.w,0,HB.w,HB.h,W/2-HB.feet[0]*k,H+h*.1-HB.feet[1]*k,HB.w*k,HB.h*k);}else ST.drawHost(g,W/2,H+h*.1,h*z*.85,'talk',t);}});
