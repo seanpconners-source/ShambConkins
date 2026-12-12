@@ -470,7 +470,8 @@ async function paddysPool(s){
  }
  function drawCueStick(){
   const cb=cueBall();if(!cb.on)return;let pull,alpha=1;
-  if(S.phase==='aim')pull=1.4+S.power*14;else{if(!S.lastShot)return;const e=(t-S.cueT);if(e>.6)return;pull=e<.06?1.4*(1-e/.06):-Math.min(2.6,(e-.06)*26);   // follow through the spot it struck, then fadealpha=Math.max(0,1-e/.6);}
+  // after the shot the cue follows through the spot it struck (it used to chase the ball), then fades
+  if(S.phase==='aim')pull=1.4+S.power*14;else{if(!S.lastShot)return;const e=(t-S.cueT);if(e>.6)return;pull=e<.06?1.4*(1-e/.06):-Math.min(2.6,(e-.06)*26);alpha=Math.max(0,1-e/.6);}
   const ang=(S.phase==='aim'?S.angle:Math.atan2(S.lastShot.dir[1],S.lastShot.dir[0])),o=S.phase==='aim'?cb:S.lastShot.from,q=ws(o.x-Math.cos(ang)*(R+pull),o.y-Math.sin(ang)*(R+pull));
   const sa=L.rot?ang-Math.PI/2:ang;ART.drawCue(x,{...cueOf(S.m.turn),chalk:loadout.chalk.color},q.x,q.y,sa,58*L.k,Math.max(5,1.15*L.k),{alpha});
  }
