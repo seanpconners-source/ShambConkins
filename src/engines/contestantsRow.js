@@ -103,7 +103,7 @@ async function contestantsRow(s){
  // the contestants stand behind their podiums with the podium top at the waist, like the show (owner, Nov 25): feet near the podium foot
  const feetY=(b,bh)=>b.y+Math.min(b.h*.96,bh*.54);
  // STAGE: the turntable in the middle of the floor, the host left of it, the model right of it, all standing on the same floor line
- function stageLay(){const W=K.W,H=K.H,wide=K.wide,foot=wide?H*.95:H*.84,ch=wide?H*.74:Math.min(H*.42,W*.74),pw=wide?Math.min(W*.3,H*.62):Math.min(W*.56,H*.3);
+ function stageLay(){const W=K.W,H=K.H,wide=K.wide,foot=wide?H*.95:H*.84,ch=ST.personH(W,H),pw=wide?Math.min(W*.3,H*.62):Math.min(W*.56,H*.3);
   return {foot,ch,pw,cx:W/2,host:{x:wide?W*.11:W*.17,y:foot,h:ch,side:-1},model:{x:wide?W*.82:W*.84,y:foot,h:ch*.97,side:1}};}
  // ROW: the four podiums across the bottom of the screen, the prize box where it covers no head
  function rowLay(){const W=K.W,H=K.H,wide=K.wide,sw=W/4,pw=wide?Math.min(sw*.9,H*.36/PR()):W*.29,ph=pw*PR(),py=H-ph-(wide?4:12),bodyH=ph*1.8;
@@ -272,7 +272,8 @@ async function contestantsRow(s){
   cut('model');K.say(`It's ${TV.art(item[1])}!`,2200);await K.wait(2000);
   for(;;){const order=[0,1,2,3].map(k=>(startSeat+k)%4);for(const i of order){if(!s.alive)return null;const v=await getBid(i,tries);seats[i].bid=v;cut('row');sfx.click?.();K.say(`${seats[i].name}: ${money(v)}`,1200);if(seats[i].p==null||!human(i))await K.wait(500);}
    // everybody over = buzzer straight away, the price stays secret for the rebid (owner, Dec 9: it was revealed first, then he bid it dead on)
-   cur=-1;const price=item[2],ok=seats.map((o,i)=>[o.bid,i]).filter(([b])=>b<=price).sort((a,b)=>b[0]-a[0]);
+   cur=-1;{const SCR=require("src/data/tpirScript.js"),pick=a=>a[Math.floor(R()*a.length)];if(seats.some(o=>o.bid===1)){K.say(pick(SCR.ROW_DOLLAR),2000);await K.wait(1900);}else if(R()<.4){K.say(pick(SCR.ROW_SPREAD),2000);await K.wait(1900);}if(!s.alive)return null;}
+   const price=item[2],ok=seats.map((o,i)=>[o.bid,i]).filter(([b])=>b<=price).sort((a,b)=>b[0]-a[0]);
    if(ok.length){cut('model');K.cast.present(4,'present');K.say('The actual retail price is...',1800);snd.voice('say-actual-retail-price');await K.sleep(1500);priceShown=true;actual=price;await K.wait(1500);cut('row');seats.forEach(o=>{o.over=o.bid>actual;});}
    else{seats.forEach(o=>{o.over=true;});}
    if(!ok.length){(snd.clip('buzzer-overbid')||sfx.over());K.show('EVERYBODY\'S OVER!','Bid again, under '+money(Math.min(...seats.map(o=>o.bid))),2.4,'#ff6a5a');snd.voice('v-row-over',{at:.9});seats.forEach(o=>{o.pose='sad';o.poseT=1.6;});await K.wait(2600);
@@ -280,7 +281,7 @@ async function contestantsRow(s){
    const [wb,wi]=ok[0],o=seats[wi],perfect=wb===actual,gain=actual+(perfect?500:0);o.lit=3;o.pose='jump';o.poseT=3;hype=1;
    if(perfect){K.show('PERFECT BID!',`${o.name.toUpperCase()} WINS ${money(actual)} + $500!`,3,'#7dff5a');if(!snd.clip('perfect-bid'))sfx.fanfare();snd.voice('v-row-perfect',{at:1.4});}
    else{K.show(`${o.name.toUpperCase()} WINS!`,`${item[1]} · ${money(actual)}`,2.6,'#ffe23a');sfx.ding();}
-   sfx.cheer(2.4,.2);o.score+=gain;o.won.push(item[1]);if(o.p!=null)s.react?.(o.p,'win');await K.wait(3000);return wi;}}
+   sfx.cheer(2.4,.2);if(!perfect&&R()<.5)K.say(require("src/data/tpirScript.js").ROW_WON[Math.floor(R()*4)],1800);o.score+=gain;o.won.push(item[1]);if(o.p!=null)s.react?.(o.p,'win');await K.wait(3000);return wi;}}
  // the show
  s.debug={get scene(){return scene;},get audience2(){return aud2;},get shot(){return scene==='crowd'?'crowd':shot;},cut,get seats(){return seats;},get cur(){return cur;},get keys(){return keys;},get quick(){return quick;},get item(){return item;},get limit(){return limit;},get mode(){return K.mode;},get audience(){return aud;},
   bid(v){typed=String(v);press('BID');},get waiting(){return !!resolveBid;},set hurry(v){K.hurry=v;},

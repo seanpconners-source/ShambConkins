@@ -72,9 +72,11 @@ const TRIP_DESC={// the real show names the airline, the hotel and what is inclu
  'trip-switzerland':'You\'ll fly round trip for two on SWISS to Zurich, then ride the Glacier Express to Zermatt, for seven nights at the Riffelalp Resort!'};
 // the announcer on a car / a big finisher, after "It's a new ...!"
 const CAR_DESC=['It comes with a backup camera, Bluetooth, heated seats, and alloy wheels!','It comes with a touchscreen, Apple CarPlay, keyless entry, and that new car smell!',
- 'Fully loaded, with a sunroof, a premium sound system, and lane assist!','It comes with all-wheel drive, a power liftgate, and room for the whole family!'];
+ 'Fully loaded, with a sunroof, a premium sound system, and lane assist!','It comes with all-wheel drive, a power liftgate, and room for the whole family!','It has a turbocharged engine, push-button start, and a seven-year warranty!','Leather seats, a heated steering wheel, and a twelve-speaker sound system!',
+ 'It comes with adaptive cruise control, a wireless phone charger, and remote start!','It comes in this beautiful color, with a moonroof and twenty-inch wheels!'];
 // Bob's little comments while a showcase is presented / bid on
-const BOB_COMMENTS=['Isn\'t that something?','Oh, that\'s a beautiful showcase!','I\'d bid on that one myself!','Now that\'s a showcase!','Wow! Look at that!','Oh, that\'s nice. Very nice.'];
+const BOB_COMMENTS=['Isn\'t that something?','Oh, that\'s a beautiful showcase!','I\'d bid on that one myself!','Now that\'s a showcase!','Wow! Look at that!','Oh, that\'s nice. Very nice.','Oh, my!','You could have a lot of fun with that showcase.','Somebody\'s going to be very happy today.','That\'s a lot of prizes!',
+ 'Take a good look, now.','I hope you were paying attention to the prices today!','Oh, I\'d love to have that one!','Now think carefully.'];
 // a player who's out: the host and the announcer say goodbye like the show
 const GOODBYE=['Thank you so much for playing The Price Is Right!','You\'ll go home with a lifetime supply of Rice-A-Roni, the San Francisco treat, and a copy of The Price Is Right home game! Thanks for playing!'];
 // the parting gifts (owner, Nov 27: not always Rice-A-Roni, always the home game): [prize photo id, the announcer's line]
@@ -88,25 +90,46 @@ const NEW_CAR=['you just won a NEW CAR!'];
 // the host with a name in front: "<name>, " + one of these (each its own clip, the name its own clip: tpirVoice nm-*)
 const WITH_NAME=['tell us a little about yourself!','where are you from?','what do you do for a living?','what\'s your bid?','come on up here!','you\'re going to the Showcase!','thank you for playing The Price Is Right!','you just won a NEW CAR!',
  'it\'s your turn!','spin the wheel!','here\'s your showcase!','congratulations!','you did it!','oh, I\'m sorry.','come on down!','you\'re our big winner today!','here we go!','step up to the wheel!',
- 'you were our top winner on the wheel, so you decide. Do you want to bid on this showcase, or pass it?'];
+ 'you were our top winner on the wheel, so you decide. Do you want to bid on this showcase, or pass it?','who did you come here with today?','is this your first time at the show?'];
 // higher or lower than $N (Punch-a-Bunch): one clip per amount
 const HL_MAX=120;
 // THE SHOW'S TALK (owner, Dec 9: "lots more banter, some getting to know the contestants, make it like the real show")
 // the announcer and the host trade a line at the top of the show: [announcer, host]
 const BANTER=[["Bob, you look fantastic today!","Thank you. I've been told it's the lighting."],["Great crowd today, Bob!","They sure are. Some of them have been waiting outside since four in the morning!"],
  ["Bob, I brought you a little something.","Is it a new car? ... It's not a new car."],["Bob, I hear we're giving away a lot of prizes today!","That's right, Rich! And every one of them is going home with somebody in this audience."],
- ["Bob, did you get a haircut?","I did! Thank you for noticing, Rich. Nobody else did."]];
-const CROWD_LINES=["Look at this crowd! What a wonderful audience we have today!","I see a lot of homemade T-shirts out there. I love them!","Somebody in this audience is going home with a new car today. Maybe!"];
+ ["Bob, did you get a haircut?","I did! Thank you for noticing, Rich. Nobody else did."],["Bob, my mother says hello!","Tell her I said hello back. And tell her to have her pets spayed or neutered!"],
+ ["Bob, how do you stay so young?","I spend my whole day around people who are screaming with joy. It's good for you!"],
+ ["Bob, a lady out there wants to give you a hug!","Well, she'll have to win something first!"],
+ ["Bob, we have contestants here from all over the country today!","Wonderful! And every one of them thinks they know what a can of beans costs."],
+ ["Bob, the models look wonderful today!","They always do, Rich. They always do."],
+ ["Bob, I've been practicing my come on down!","I've heard it, Rich. The whole building has heard it."],
+ ["Bob, I think somebody out there is wearing a shirt with your face on it!","Ha! That's a good-looking shirt!"],
+ ["Big day today, Bob! We're giving away a car!","Maybe two! Don't tell anybody."],
+ ["Bob, how many shows is this now?","I stopped counting a long time ago, Rich. But I love every one of them."],
+ ["Bob, the crowd is so loud today!","That's the way we like it! Let's hear it, everybody!"],
+ ["Bob, I saw a guy outside with a sign that says Bob, I love you!","That's my brother. He makes them himself."],
+ ["Bob, are you ready to give away some money?","Rich, it's the best part of my job!"]];
+const CROWD_LINES=["Look at this crowd! What a wonderful audience we have today!","I see a lot of homemade T-shirts out there. I love them!","Somebody in this audience is going home with a new car today. Maybe!","Listen to them! You would think we were giving away free cars. Oh wait, we are!","Hello to everybody watching at home! Grab a pencil, play along!",
+ "I see a family out there with matching shirts! Hello, family!","We have some college students in the audience today! Welcome! Don't spend it all on pizza.",
+ "There's a lady in the third row who has been clapping since this morning!","What a wonderful, wonderful crowd. Thank you all for coming!",
+ "I can tell this is going to be a great show. I can feel it!","Somebody out there is celebrating a birthday today. Happy birthday!"];
 // the host asks the contestant who just came up on stage (said "<name>, <question>")
-const MEET_ASK=['tell us a little about yourself!','where are you from?','what do you do for a living?'];
+const MEET_ASK=['tell us a little about yourself!','where are you from?','what do you do for a living?','who did you come here with today?','is this your first time at the show?'];
 // a contestant's answer when their character has no line of their own (not voiced: they're in a speech bubble)
-const MEET_ANSWERS={about:["I've been watching this show since I was a little kid, Bob!","I'm a huge fan! I made this shirt myself!","I'm here with my whole family. Hi, Mom!","I just got married last week, Bob!","I've been waiting my whole life for this!"],
- from:["I'm from Philadelphia, Bob! Go Birds!","Right here in Los Angeles!","I drove all night from Phoenix to be here!","A little town in Ohio. Hi, everybody back home!","I'm from Scranton, Pennsylvania!"],
- job:["I'm a bartender, Bob!","I'm a schoolteacher. Hi, kids!","I sell paper. It's a great job, Bob!","I'm a nurse, I work nights!","I'm between jobs right now, Bob."]};
-const MEET_REACT=["Well, isn't that something!","Ha! I like that!","Wonderful! Let's see if we can send you home with something nice.","You heard it here first, folks!","Oh, the audience loves you already!"];
-const MEET_GO=["Good luck! Let's play a game!","All right, let's see what you're playing for!","Stand right here with me, and let's play!"];
+const MEET_ANSWERS={with:["My best friend, Bob! She's right over there!","My whole bowling team! Hi, guys!","My mom! She taught me all the prices!","My husband. He told me not to bid a dollar.","I came with my roommates. They're screaming the loudest!"],
+ first:["First time, Bob! I've been trying to get here for ten years!","My first time! I can't stop shaking!","Third time in the audience, first time on stage!","It's my first time, and I just hope I don't fall down!","First time, and I'm never leaving, Bob!"],
+ about:["I've been watching this show since I was a little kid, Bob!","I'm a huge fan! I made this shirt myself!","I'm here with my whole family. Hi, Mom!","I just got married last week, Bob!","I've been waiting my whole life for this!","I collect Price Is Right shirts, Bob! This is number forty!","I had a dream last night that I won a car. Tonight's the night!","I play along at home every single morning!"],
+ from:["I'm from Philadelphia, Bob! Go Birds!","Right here in Los Angeles!","I drove all night from Phoenix to be here!","A little town in Ohio. Hi, everybody back home!","I'm from Scranton, Pennsylvania!","I'm from Hawkins, Indiana! Nothing weird ever happens there!","I came all the way from Alaska, Bob!","I'm from Springfield! Which one? All of them!"],
+ job:["I'm a bartender, Bob!","I'm a schoolteacher. Hi, kids!","I sell paper. It's a great job, Bob!","I'm a nurse, I work nights!","I'm between jobs right now, Bob.","I'm a dental hygienist. Floss every day, Bob!","I'm a mail carrier! Rain or shine!","I drive a truck. Hi, everybody on channel nineteen!","I'm a professional wrestler, Bob. Don't make me mad!"]};
+const MEET_REACT=["Well, isn't that something!","Ha! I like that!","Wonderful! Let's see if we can send you home with something nice.","You heard it here first, folks!","Oh, the audience loves you already!","Well, we're glad you're here!","How about that! Give them a hand, folks!","Oh, I love it!","That's a good answer!","Isn't that wonderful? Let's play!",
+ "Well, I hope today is your lucky day!","Ha! I'll remember that!","That's my kind of contestant!"];
+const MEET_GO=["Good luck! Let's play a game!","All right, let's see what you're playing for!","Stand right here with me, and let's play!","Let's see if you can win this!","Here's what you're playing for!","Let's play the game, and good luck!","All right, here we go!"];
 // the winner's family on stage, before the sign-off
-const FAMILY_LINES=["Look at this family! Come on, everybody, give them a big hand!","Get in there! Give your family a hug!","Now that's what I call a happy family!"];
+const FAMILY_LINES=["Look at this family! Come on, everybody, give them a big hand!","Get in there! Give your family a hug!","Now that's what I call a happy family!","Come on down, everybody! Get up here!","What a day for this family!","Look at them! They're so excited!","Grandma's here too! Hi, Grandma!"];
 // a line that ends with a name ("Welcome back... We're here with <name>!"): the lead is one clip, the name another
+// Contestants' Row talk (owner, Dec 12: "more banter, more lines, more like the real show!"): the host on the bids
+const ROW_DOLLAR=["One dollar! The old one-dollar bid!","One dollar! You know what you're doing!","A dollar! The crowd loves that!"];
+const ROW_SPREAD=["Everybody has a different idea about this one!","Some very interesting bids!","Well, somebody's close!","Let's see who's right!","Oh, the audience is not happy about some of these bids!"];
+const ROW_WON=["What a bid!","Nicely done! Come on up here!","You knew that one, didn't you?","Congratulations!"];
 const NAME_LEADS=["Welcome back to The Price Is Right! We're here with","And"];
-Object.assign(exports,{BANTER,CROWD_LINES,MEET_ASK,MEET_ANSWERS,MEET_REACT,MEET_GO,FAMILY_LINES,NAME_LEADS,SHOWCASE_TIES,TRIP_DESC,CAR_DESC,BOB_COMMENTS,GOODBYE,PARTING,HOME_GAME,NEW_CAR,WITH_NAME,HL_MAX});
+Object.assign(exports,{ROW_DOLLAR,ROW_SPREAD,ROW_WON,BANTER,CROWD_LINES,MEET_ASK,MEET_ANSWERS,MEET_REACT,MEET_GO,FAMILY_LINES,NAME_LEADS,SHOWCASE_TIES,TRIP_DESC,CAR_DESC,BOB_COMMENTS,GOODBYE,PARTING,HOME_GAME,NEW_CAR,WITH_NAME,HL_MAX});

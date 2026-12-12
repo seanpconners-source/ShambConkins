@@ -305,6 +305,7 @@ SC.BANTER.forEach(([a,b],i)=>{if(i<3)return;LINES.push([`ep-ann-banter-${i+1}`,R
 SC.CROWD_LINES.forEach((t,i)=>LINES.push([`ep-crowd-${i+1}`,BOB,t,t,['episode'],1]));
 SC.MEET_REACT.forEach((t,i)=>LINES.push([`ep-react-${i+1}`,BOB,t,t,['episode'],1]));
 SC.MEET_GO.forEach((t,i)=>LINES.push([`ep-go-${i+1}`,BOB,t,t,['episode'],1]));
+SC.ROW_DOLLAR.forEach((t,i)=>LINES.push([`row-dollar-${i+1}`,BOB,t,t,['row'],1]));SC.ROW_SPREAD.forEach((t,i)=>LINES.push([`row-spread-${i+1}`,BOB,t,t,['row'],1]));SC.ROW_WON.forEach((t,i)=>LINES.push([`row-won-${i+1}`,BOB,t,t,['row'],1]));
 SC.FAMILY_LINES.forEach((t,i)=>LINES.push([`ep-fam-${i+1}`,BOB,t,t,['episode'],1]));
 LINES.push(['ep-fam-car',BOB,"And you're driving home in a brand new car!","And you're driving home in a brand new car!",['episode'],1],
  ['ep-back-row',BOB,"Let's get back to Contestants' Row!","Let's get back to Contestants' Row!",['episode'],1],

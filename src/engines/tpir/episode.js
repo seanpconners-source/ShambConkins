@@ -224,7 +224,7 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  // pricing game the host asks them about themselves, they answer (their own character's line when there is one, else something a
  // contestant would say), he reacts, and it's on to the game
  async function meet(i,gm){const e=entry({p:i}),who={p:i},q=SC.MEET_ASK[Math.floor(R()*SC.MEET_ASK.length)],ans=answerFor(humans[i]?.character,q);let mine=null;snd.want(['v-'+TV.nameKey(e.name)]);
-  setScene({name:'meet',host:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'row',t);const tall=H>W*1.15,h=tall?Math.min(H*.42,W*.78):Math.min(H*.74,W*.4),fy=H*.97,cx=tall?W*.7:W*.64;
+  setScene({name:'meet',host:true,draw(g,W,H,t,fs){ST.drawStage(g,W,H,'row',t);const tall=H>W*1.15,h=ST.personH(W,H),fy=H*.97,cx=tall?W*.7:W*.64;
    ST.floorShadow(g,cx,fy,h*.36,.34);P.contestant(g,s,who,cx,fy,h,{body:bodyOf[i],pose:mine?'clap':t%3.4<.6?'jump':'stand',mood:'win',dir:-1,t});
    if(mine){const bw=Math.min(W*.6,fs*15);ST.bubble(g,clamp(cx,bw/2+10,W-bw/2-10),fy-h*1.12,mine,bw,fs*.82,cx,fy-h*.98);}
    // a lower third with their name and the game they're about to play (the top is for the speech bubbles)
@@ -236,7 +236,7 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
   mine=ans;bubble=null;snd.hush();sfx.cheer?.(.8,.12);await wait(Math.max(2600,ans.length*60));if(!s.alive)return;mine=null;
   cast.cheer(1.2);say(SC.MEET_REACT[Math.floor(R()*SC.MEET_REACT.length)],2600);await wait(2600);if(!s.alive)return;
   say(SC.MEET_GO[Math.floor(R()*SC.MEET_GO.length)],2200);await wait(2200);}
- function answerFor(id,q){const own=id&&quoteOf(id,R);if(own&&R()<.6)return own;const k=q.startsWith('where')?'from':q.startsWith('what')?'job':'about',l=SC.MEET_ANSWERS[k];return l[Math.floor(R()*l.length)];}
+ function answerFor(id,q){const own=id&&quoteOf(id,R);if(own&&R()<.6)return own;const k=q.startsWith('where')?'from':q.startsWith('what')?'job':q.startsWith('who')?'with':q.startsWith('is this')?'first':'about',l=SC.MEET_ANSWERS[k];return l[Math.floor(R()*l.length)];}
  // A NEW CAR (owner, Nov 26: "make a big deal... cut away to the car and the model showing it... the player jumping up and down and freaking
  // out around the new car... the right scale... front and center"): the car alone on the turntable with a model, then the winner runs in
  async function newCar(w,car){const e=entry(w),who=w.p!=null?{p:w.p}:{id:w.id},body=w.p!=null?bodyOf[w.p]:1;snd.want(['v-'+TV.nameKey(e.name)]);
@@ -261,7 +261,7 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
   // the parting gifts (owner, Nov 27): always the home game, and a year's supply of something (not always the Rice-A-Roni)
   const gift=SC.PARTING[Math.floor(R()*SC.PARTING.length)],gname=gift[2]?gift[2].replace(/^a year's supply of /i,''):'Rice-A-Roni';
   add({p:i},0,`${gname} + the home game`);snd.want(['v-'+TV.nameKey(e.name)]);snd.prepare?.([gift[1]]);SP.prizePhoto(gift[0]);SP.prizePhoto(SC.HOME_GAME);
-  setScene({name:'goodbye',host:true,capY:(W,H,fs)=>H*.12+Math.min(W*.06,H*.065)+fs*1.1,draw(g,W,H,t,fs){ST.drawStage(g,W,H,why==='showcase'?'showcase':'wheel',t);const h=Math.min(H*.6,W*.5),fy=H*.94;
+  setScene({name:'goodbye',host:true,capY:(W,H,fs)=>H*.12+Math.min(W*.06,H*.065)+fs*1.1,draw(g,W,H,t,fs){ST.drawStage(g,W,H,why==='showcase'?'showcase':'wheel',t);const h=ST.personH(W,H),fy=H*.94;
    const cx=H>W*1.15?W*.42:W*.5;ST.floorShadow(g,cx,fy,h*.4);P.contestant(g,s,who,cx,fy,h,{body:bodyOf[i],pose:t>4?'clap':'stand',mood:t>4?'normal':'sad',t});
    if(t>3.2){const a=ease(t-3.2),tall=H>W*1.15,bw=tall?W*.21:Math.min(W*.26,h*.55),ph=SP.prizePhoto(gift[0]),hg=SP.prizePhoto(SC.HOME_GAME);g.save();g.globalAlpha=a;
     // phones: both gifts on the right (Bob stands on the left); wide: one each side of the contestant
@@ -284,7 +284,7 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
     loot.slice().reverse().forEach((it,j)=>{const slot=ord[j],car=it[4]==='car'||/^a new /i.test(it[1]),bh=Math.min(H*(car?.34:.24),sw*(car?.75:1.1)),cx=x0+sw*(slot+.5),a=clamp(t*1.5-.2-j*.12,0,1);
      if(a<=0)return;g.save();g.globalAlpha=a;ST.drawPrizeOn(g,SP.prizePhoto(it[0]),cx,fl+fs*.4,Math.min(sw*.94,car?sw*1.6:sw*.94),bh,{ped:!car,emoji:it[3]});g.restore();
      if(((t*2+j)%3)<.18){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,250,200,.5)';g.beginPath();g.arc(cx+bh*.25,fl-bh*.7,fs*.35,0,TAU);g.fill();g.restore();}});};
-   const party=(g,W,H,t,fs,k=1)=>{const fy=H*.93,h=Math.min(H*.5,W*.42)*k,cx=W/2;showLoot(g,W,H,t,fs);
+   const party=(g,W,H,t,fs,k=1)=>{const fy=H*.93,h=ST.personH(W,H)*k,cx=W/2;showLoot(g,W,H,t,fs);
     for(let i=0;i<80;i++){const px=(i*97.3+t*40*(1+i%3))%W,py=((i*53.1)+t*(60+i%5*20))%H;g.fillStyle=['#ffe23a','#ff4fa0','#3ac8ff','#7dff5a','#fff'][i%5];g.fillRect(px,py,fs*.35,fs*.2);}
     ST.floorShadow(g,cx,fy,h*.4);P.contestant(g,s,{p:champ.p},cx,fy,h,{body,pose:t%2.4<1.2?'jump':'cheer',mood:'win',t});
     famIds.forEach((id,i)=>{const n=i+1,side=i%2?1:-1,slot=cx+side*h*(.32+.24*Math.floor(i/2)),start=side*(W*.6+i*W*.08),run=clamp((t-.4-i*.35)/1.6,0,1),px=slot+start*(1-ease(run)),

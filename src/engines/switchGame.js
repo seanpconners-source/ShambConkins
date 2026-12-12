@@ -20,14 +20,14 @@ async function switchGame(s){
  let L={},step=null;const fire=v=>{const f=step;step=null;f?.(v);},act=()=>new Promise(r=>{step=r;});
  // the price shown under prize j (and where it sits while it slides across after a SWITCH)
  const shown=(p,j)=>p.pz[p.swapped?1-j:j].price;
- function draw(){const g=K.begin();L=KP.layout(K,G.w,G.h,{prizeH:K.fs*.01});K.floorY=L.foot+K.fs*.4;const {fs}=K,p=P[K.cur],B=L.board,live=K.mode==='input'&&!K.waiting()&&step;
+ function draw(){const g=K.begin();L=KP.layout(K,G.w,G.h);K.floorY=L.foot+K.fs*.4;const {fs}=K,p=P[K.cur],B=L.board,live=K.mode==='input'&&!K.waiting()&&step;
   KP.onBoard(g,B,g=>{KP.KA.prop(g,'switch-board',0,0,G.w,G.h);
    G.windows.forEach(([x,y,w,h],j)=>{KP.item(g,p.pz[j],[x+40,24,w-80,y-110]);KP.label(g,{name:p.pz[j].name.replace(/^an? /,'').toUpperCase()},[x-20,y-82,w+40,64]);});
    // the price tags (slide past each other on a switch)
    const sw=p.ans===1?Math.min(1,p.t):0;G.windows.forEach((r,j)=>{const o=G.windows[1-j],k=(1-Math.cos(sw*Math.PI))/2,x=r[0]+(o[0]-r[0])*k,y=r[1]+Math.sin(sw*Math.PI)*(j?-60:60);
     const right=p.done?(p.ans===1?!p.swapped:p.swapped)===false:null;KP.lit(g,K.money(shown(p,j)),[x,y,r[2],r[3]],p.done?(p.won?'#7dff5a':'#ff3a2a'):'#ffe23a');});
    const [ax,ay,ar]=G.arrow;g.strokeStyle='#ffe23a';g.lineWidth=14;g.lineCap='round';for(const s2 of [-1,1]){g.beginPath();g.arc(ax,ay,ar,s2<0?Math.PI*1.15:Math.PI*.15,s2<0?Math.PI*1.85:Math.PI*.85);g.stroke();}});
-  KP.logo(g,K,L,'switch-logo','SWITCH?',['#2ae0d0','#ffe23a']);
+  KP.logo(g,K,L,'switch-logo','SWITCH?',['#2ae0d0','#ffe23a']);KP.prizePair(g,K,L.prize,p.pz);
   if(K.mode==='input'){if(live){const w=L.btn.w/2-K.fs*.3;K.button(g,{x:L.btn.x,y:L.btn.y,w,h:L.btn.h},'KEEP THEM',()=>K.mine(K.cur)&&fire(0),{col:'#2fa84f'});K.button(g,{x:L.btn.x+L.btn.w-w,y:L.btn.y,w,h:L.btn.h},'SWITCH!',()=>K.mine(K.cur)&&fire(1),{col:'#c8102e'});}
    else txt(g,`${names[K.cur].toUpperCase()} IS DECIDING…`,L.btn.x+L.btn.w/2,L.btn.y+L.btn.h/2,fs*.85,'#bfe7ff',{max:L.btn.w*1.2});}
   if(L.info)txt(g,p.done?(p.won?`BOTH PRIZES · ${K.money(p.score)}`:'WRONG CALL'):'Are these prices on the right prizes?',L.info.x,L.info.y,fs*.62,p.done?(p.won?'#7dff5a':'#ff8a6a'):'#bfe7ff',{max:L.info.w});

@@ -18,7 +18,15 @@ const SPELL=[[/\bRAV4\b/g,'Rav four'],[/\bCR-V\b/g,'C R V'],[/\bMX-5\b/g,'M X fi
  [/\bTI-84\b/g,'T I eighty-four'],[/\bA9\+/g,'A nine plus'],[/\bK-Mini\b/g,'K Mini'],[/\bK-Elite\b/g,'K Elite'],[/\bi-Type\b/g,'i Type'],[/\b4K\b/g,'four K'],
  [/\bAA\b/g,'double A'],[/\bNFL\b/g,'N F L'],[/\bNBA\b/g,'N B A'],[/\bPS5\b/g,'P S five'],[/\bQC\b/g,'Q C'],[/\bVR\b/g,'V R'],[/\bATV\b/g,'A T V'],[/\bDJ\b/g,'D J'],
  [/\b1\/2-carat\b/g,'half-carat'],[/\b3\/4-carat\b/g,'three-quarter carat'],[/\b14K\b/g,'fourteen karat'],[/\bYnM\b/g,'Y N M'],[/\bVX\b/g,'V X'],[/\bRowErg\b/g,'Row Erg'],[/\bXTR\b/g,'X T R'],
- [/Karu 16/g,'Karu sixteen'],[/\bTIKI\b/g,'Tiki'],[/\bGE\b/g,'G E'],[/\bJOOLA\b/g,'Joola'],[/Arcade1Up/g,'Arcade One Up'],[/100-inch/g,'hundred-inch'],[/\b500-chip\b/g,'five hundred chip']];
+ [/Karu 16/g,'Karu sixteen'],[/\bTIKI\b/g,'Tiki'],[/\bGE\b/g,'G E'],[/\bJOOLA\b/g,'Joola'],[/Arcade1Up/g,'Arcade One Up'],[/100-inch/g,'hundred-inch'],[/\b500-chip\b/g,'five hundred chip'],
+ [/\bC5\b/g,'C five'],[/\bU6\b/g,'U six'],[/\bS4\b/g,'S four'],[/\bM4\b/g,'M four'],[/\bM5\b/g,'M five'],[/\bE7\b/g,'E seven'],[/\bSE7i\b/g,'S E seven i'],[/\bTD-02KV\b/g,'T D oh two K V'],
+ [/\bYAS-280\b/g,'Y A S two eighty'],[/\bV5\b/g,'V five'],[/\bGB1K\b/g,'G B one K'],[/\bGP150\b/g,'G P one fifty'],[/\bJ-300\b/g,'J three hundred'],[/\bEU2200i\b/g,'E U twenty-two hundred i'],
+ [/\bSPX3000\b/g,'S P X three thousand'],[/\bM185\b/g,'M one eighty-five'],[/\bAF101\b/g,'A F one oh one'],[/\bCP1500\b/g,'C P fifteen hundred'],[/\bPSR-E383\b/g,'P S R E three eighty-three'],
+ [/\bYDP-165\b/g,'Y D P one sixty-five'],[/SelectTech 552/g,'SelectTech five fifty-two'],[/\bM30\b/g,'M thirty'],[/\b114EQ\b/g,'one fourteen E Q'],[/\b6SE\b/g,'six S E'],[/\bQ60\b/g,'Q sixty'],
+ [/\bQLED\b/g,'Q LED'],[/\bOLED\b/g,'O LED'],[/\bSELPHY\b/g,'Selfie'],[/\b50s\b/g,'fifties'],[/\bAI\b/g,'A I'],[/\bPOLYWOOD\b/g,'Polywood'],[/\bMXZ\b/g,'M X Z'],[/\bVR5\b/g,'V R five'],
+ [/\b4423\b/g,'forty-four twenty-three'],[/\bD3\b/g,'D three'],[/\b100X\b/g,'one hundred X'],[/\bFX 2\b/g,'F X two'],[/\bGS Mini\b/g,'G S Mini'],[/\bII\b/g,'two'],[/\bR10\b/g,'R ten'],
+ [/\bG2\b/g,'G two'],[/\bGTI 130\b/g,'G T I one thirty'],[/\bGTS 300\b/g,'G T S three hundred'],[/\b40mm\b/g,'forty millimeter'],[/\b2\.5 S\b/g,'two point five S'],[/\bEX\b/g,'E X'],
+ [/ (LE|LX|SE|SR|WT|LS|XL)\b/g,(m,a)=>' '+a.split('').join(' ')],[/\bACE 300\b/g,'Ace three hundred'],[/\bE-325\b/g,'E three twenty-five']];
 const spell=s=>SPELL.reduce((a,[re,to])=>a.replace(re,to),s);
 const say=s=>spell(s).replace(/\bNEW CAR\b/g,"new car").replace(/\+/g,' Plus').replace(/\s*\(A16\)/,'').replace(/11-inch/,'eleven-inch').replace(/HERO13/,'Hero thirteen').replace(/CREAMi/,'Creamy').replace(/E-325/,'E three twenty-five').replace(/Pro 3\b/,'Pro three').replace(/Tundra 45/,'Tundra forty-five').replace(/Vitamix 5200/,'Vitamix fifty-two hundred').replace(/Switch 2\b/,'Switch two').replace(/Primavera 50\b/,'Primavera fifty');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

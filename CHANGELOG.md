@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **The Price Is Right: the CPU bids sensibly on the Showcase.** A rounding mistake sometimes made it bid five times the showcase's value (like $350,000 on a $38,000 showcase). Now its bids land near the real total.
+- **The Price Is Right: same-size people on every screen.** Bob, the models and the contestants are now one height in every pricing game and every part of the episode. They shrink together when space is tight (never one alone), Bob stays on stage while he explains the rules, and on wide screens the newer games leave floor space for them beside the prize.
+- **The Price Is Right: bigger, clearer prizes.** The "playing for" card is taller with a bigger picture, and Switch? shows both prizes big under its board.
+- **The Price Is Right: real model names.** 217 prizes now say exactly what they are (an LG WashTower stacked washer and dryer, a Sony 85-inch Bravia 3 4K TV, a Toyota RAV4 LE...), with prices to match, read out by the announcer and Bob.
+- **The Price Is Right: much more talk.** New banter between Bob and the announcer, more crowd lines, more getting-to-know-you questions and answers, Bob's comments on the bids ("One dollar! The old one-dollar bid!"), more family and showcase lines: 106 new voice clips.
+
 ## v0.99.78
 
 - **16 new characters:** Ernest P. Worrell and Auntie Nelda (his old-lady disguise), the Bad Santa crew (Willie, Marcus, Thurman Merman, Sue, Gin, Bob Chipeska), the Problem Child family (Junior, Ben, Flo, Big Ben, the Bow Tie Killer, Mr. Peabody), and Michael Douglas and Sean Connery themselves, with new board landmarks.

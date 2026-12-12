@@ -95,7 +95,7 @@ async function bigWheel(s){
  function spinPose(){if(mode==='pull')return drag?(drag.y-drag.y0>30?'pull1':'grab'):'reach';if(mode==='spin'&&spin){const u=spin.t;return u<.22?'pull1':u<.5?'pull2':u<1?'follow':'watch';}
   return mode==='choose'||mode==='spun'?'watch':'cheer';}
  function draw(){layout();x.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);const g=x,fs=L.fs;ST.drawStage(g,W,H,'wheel',t);
-  const hostH=L.wide?H*.84:Math.min(H*.4,W*.8),hx=L.wide?W-W*.09:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
+  const hostH=ST.personH(W,H),hx=L.wide?W-W*.09:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
   const wc=L.wx+L.ww/2;if(L.wide){const mx=L.wx+L.ww*1.58;ST.drawModel(g,mx,H*.97,hostH*.9,modelPose,t+1,1,ST.facing(mx,wc));}
   // tall screens: the host stands behind the wheel (owner, Nov 27: he covered the wheel on the phone)
   if(!L.wide)ST.drawHost(g,hx,hy,hostH,hostPose,t,ST.facing(hx,wc));

@@ -44,7 +44,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
   // board, prize, logo... {x,y,w,h}) in its layout, and the buttons it drew are in K.hits; cast.room keeps them clear of all of it
   // (owner, Nov 27: the model covered the safe's digits; Dec 9: they stood behind the props and pointed away from the prizes)
   // the ones standing further back (no clear place in front last frame) are drawn now, behind the props
-  K.props=[];K._castDrawn=!!K.hideCast||K.mode==='intro';if(!K._castDrawn&&!K.spots&&K._lastSp){K.drawContestant(g,K._lastSp,'back');K.cast.draw(g,K.W,K.H,K.t,K._lastSp,!!K.hostSay,'back');}return g;};
+  K.props=[];K._castDrawn=!!K.hideCast||(K.mode==='intro'&&K.introT<2.2);if(!K._castDrawn&&!K.spots&&K._lastSp){K.drawContestant(g,K._lastSp,'back');K.cast.draw(g,K.W,K.H,K.t,K._lastSp,!!K.hostSay,'back');}return g;};
  let castT=null;
  K.castSpots=()=>{if(K.spots)return K.spots;const dt=castT==null?0:Math.max(0,Math.min(.2,K.t-castT));castT=K.t;
   const base=K.cast.spots(K.W,K.H,{foot:K.H-K.fs*3-10});base.floorY=K.floor();

@@ -54,7 +54,7 @@ async function showcase(s){
   // the prize stands ON the turntable (owner, Nov 27: the car floated over it and was small): trimmed to its visible pixels, feet on the
   // middle of the top, as big as the doorway allows; its name on a plate low on the back wall (the announcer's caption is a lower third)
   if(cur){const gal=SP.prizeGallery(cur[0]),gi=Math.floor(Math.max(0,curT-1.6)/2.6)%gal.length,top={x:D.x+D.w/2,y:ty+T.top[1]*k},slide=ease(curT*1.8),ph=SP.prizePhoto(gal[gi]),car=cur[4]==='car',xo=(1-slide)*D.w*.6;
-   const pH=K.wide?L.H*.62:Math.min(L.H*.34,L.W*.5),foot=top.y+T.top[3]*k*.5,bh=Math.max(20,Math.min(foot-D.y-L.fs*2.6,D.h*(car?.74:.64),car?pH*.8:1e9)),bw=tw*(car?1.04:.8);
+   const pH=ST.personH(L.W,L.H)*.9,foot=top.y+T.top[3]*k*.5,bh=Math.max(20,Math.min(foot-D.y-L.fs*2.6,D.h*(car?.74:.64),car?pH*.8:1e9)),bw=tw*(car?1.04:.8);
    g.save();g.globalAlpha=slide;g.translate(xo,0);ST.drawPrizeOn(g,ph,top.x,foot,bw,bh,{emoji:cur[3]});g.restore();
    const nf=Math.min(L.fs*1.1,D.w*.055);g.save();g.globalAlpha=slide;g.fillStyle='rgba(20,6,46,.78)';const nw=Math.min(D.w*.94,nf*(String(cur[1]).length*.62+3));g.beginPath();g.roundRect(D.x+D.w/2-nw/2,D.y+nf*.5,nw,nf*1.7,nf*.4);g.fill();g.restore();
    txt(g,cur[1],D.x+D.w/2,D.y+nf*1.35,nf,'#fff',{max:D.w*.9});}
@@ -107,7 +107,7 @@ async function showcase(s){
  K.frame(dt=>{K.base();K.floorY=K.wide?K.H*.72:K.H*.6;const g=K.begin(),L=lay(),t=K.t;L0=L;door+=(doorTo-door)*Math.min(1,dt*2.2);if(cur)curT+=dt;warnT-=dt;if(cap){cap.t-=dt;if(cap.t<=0)cap=null;}who.forEach(o=>{o.lit=Math.max(0,o.lit-dt*.4);});
   drawDoors(g,L,t);
   // the host (left) and the model (beside the turntable) on the stage floor
-  const hh=K.wide?L.H*.62:Math.min(L.H*.34,L.W*.5);K.spots={host:{x:Math.max(hh*.2,L.door.x-hh*.12),y:L.floor+hh*.05,h:hh,side:-1},model:K.wide?{x:L.door.x+hh*.3,y:L.floor+hh*.04,h:hh*.96,side:1}:{x:Math.min(L.W-hh*.2,L.door.x+L.door.w+hh*.1),y:L.floor+hh*.04,h:hh*.96,side:1},focus:L.door.x+L.door.w/2};
+  const hh=ST.personH(L.W,L.H)*.9;K.spots={host:{x:Math.max(hh*.2,L.door.x-hh*.12),y:L.floor+hh*.05,h:hh,side:-1},model:K.wide?{x:L.door.x+hh*.3,y:L.floor+hh*.04,h:hh*.96,side:1}:{x:Math.min(L.W-hh*.2,L.door.x+L.door.w+hh*.1),y:L.floor+hh*.04,h:hh*.96,side:1},focus:L.door.x+L.door.w/2};
   // wide: the model presents from the turntable's left (on the right she stood over the podiums)
   who.forEach((o,i)=>drawPodium(g,L.pods[i],o,i,t));
   // the announcer's caption = a lower third: on wide screens left of the podiums, on tall ones just above them (never over the prize)
@@ -141,7 +141,7 @@ async function showcase(s){
  async function getBid(i,n){const o=who[i];bidder=i;typed='';warn=null;K.say('Take your time, and give me your bid.',2600);await K.wait(1800);if(!s.alive)return 0;
   if(o.human){K.mode='input';const v=await new Promise(r=>{resolveBid=r;});K.mode='play';bidder=-1;return v;}
   // the game bids for a guest / the CPU: near the total, more often under (skill sharpens it), rounded like people do
-  await K.sleep(1400+R()*1400);const sk=o.skill??.4,tot=cases[n].total,est=tot*(1-(.04+R()*.22)*(1-sk*.5)+(R()-.35)*(.3-.2*sk));bidder=-1;return Math.max(1000,Math.round(est/(R()<.5?500:100))*(R()<.5?500:100));}
+  await K.sleep(1400+R()*1400);const sk=o.skill??.4,tot=cases[n].total,est=tot*(1-(.04+R()*.22)*(1-sk*.5)+(R()-.35)*(.3-.2*sk));bidder=-1;const u=R()<.5?500:100;return Math.max(1000,Math.round(est/u)*u);}
  s.debug={get who(){return who;},cases,get door(){return door;},get prize(){return cur&&curT>1.2?cur[0]:null;},get choosing(){return !!choose;},get bidder(){return bidder;},bid(v){typed=String(v);press('BID');},get waiting(){return !!resolveBid;},choose:c=>choose&&choose(c),set hurry(v){K.hurry=v;},
   autoBid(){if(!resolveBid)return;const n=bidOn[bidder];typed=String(Math.round(cases[n].total*(globalThis.__tpirSharp?.96+Math.random()*.035:.85+Math.random()*.2)));press('BID');}};
  await SS.ready(['stage-showcase','stage-showcase-tall','stage-showcase-fold','showcase-podium','turntable','cr-body-1','cr-body-2','cr-body-3','cr-body-4','host','model','model-2'],5000);if(!s.alive)return;
