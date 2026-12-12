@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.78
 
 - **16 new characters:** Ernest P. Worrell and Auntie Nelda (his old-lady disguise), the Bad Santa crew (Willie, Marcus, Thurman Merman, Sue, Gin, Bob Chipeska), the Problem Child family (Junior, Ben, Flo, Big Ben, the Bow Tie Killer, Mr. Peabody), and Michael Douglas and Sean Connery themselves, with new board landmarks.
 - **Pac-Maze is Pac-Man played like the arcade:** the real speeds, the scatter/chase timer, blue-ghost times that shrink as the levels go up, the ghost house, the four ghost personalities, fruit twice a level, a bonus life at 10,000 and intermissions after levels 2, 5 and 9. Three mazes of our own that change with the level, our own arcade-style sounds, and your head is the chomper. In the Arcade, 1 player can play alone (beat your high score) or race a CPU; 2 players race through the same maze, level after level. On the board it's a 90-second race.
