@@ -21,9 +21,9 @@ function layout(K,bw,bh,{side=.6,extra=0,prizeH=0}={}){K.base();const {W,H,top,f
   L.logo={x:rx+rw/2,y:top+fs*1.7,w:Math.min(rw,fs*14)};const py=L.logo.y+L.logo.w*.2+fs*.4,ph=prizeH==='fill'?Math.max(fs*4.4,H-tagH-6-fs*.4-py-fs*4.7):prizeH||Math.max(fs*4.4,(H-top-tagH)*.36);
   L.prize={x:rx,y:py,w:cw,h:ph};L.btn={x:rx+cw*.04,y:L.prize.y+ph+fs*.5,w:cw*.92,h:fs*2.6};
   L.info={x:rx+cw/2,y:L.btn.y+L.btn.h+fs*1.1,w:cw};L.bub={x:W*.3,y:top+fs*2,w:Math.min(W*.4,fs*15)};}
- else{const lw=Math.min(W*.58,fs*13),ly=top+lw*.17,y0=ly+lw*.21,prH=prizeH==='fill'?fs*8:prizeH||fs*3.4,btnH=fs*2.5,castTop=H-tagH-10-ST().personH(W,H)*(K.fold?.45:.8),availH=Math.min(H-y0-tagH-prH-btnH-fs*3.2,castTop-y0-prH-btnH-fs*1.6)-extra,k=Math.min(W*(K.fold?.8:.96)/bw,availH/bh,H*.4/bh),w=bw*k,h=bh*k;
+ else{const lw=Math.min(W*.58,fs*13),ly=top+lw*.17,y0=ly+lw*.21,prH=prizeH==='fill'?fs*8:prizeH||fs*3.4,btnH=fs*2.5,castTop=H-tagH-10-ST().personH(W,H)*(K.fold?.7:.8),availH=Math.min(H-y0-tagH-prH-btnH-fs*3.2,castTop-y0-prH-btnH-fs*1.6)-extra,k=Math.min(W*(K.fold?.8:.96)/bw,availH/bh,H*.4/bh),w=bw*k,h=bh*k;
   // the prize card takes the room left above the cast (owner, Dec 12: prizes small, off to the side: make it clear what they are)
-  const prH2=prizeH&&prizeH!=='fill'?prH:Math.max(prH,Math.min(fs*7.5,H-tagH-10-ST().personH(W,H)*.85-(y0+h+fs*.4+extra)-btnH-fs*1.6));
+  const prH2=prizeH&&prizeH!=='fill'?prH:Math.max(prH,Math.min(fs*7.5,castTop-(y0+h+fs*.4+extra)-btnH-fs*1.6));
   L.logo={x:W/2,y:ly,w:lw};L.board={x:(W-w)/2,y:y0,k,w,h};L.prize={x:W*.04,y:y0+h+fs*.4+extra,w:W*.92,h:prH2};
   L.btn={x:W*.18,y:L.prize.y+prH2+fs*.5,w:W*.64,h:btnH};L.info=null;L.bub={x:W/2,y:y0+h*.3,w:Math.min(W*.86,fs*16)};}
  L.foot=L.board.y+L.board.h;K.prop({x:L.board.x,y:L.board.y,w:L.board.w,h:L.board.h});K.propC(L.logo.x,L.logo.y,L.logo.w,L.logo.w*.36,true);K.prop(L.prize);K.prop(L.btn);return L;}
