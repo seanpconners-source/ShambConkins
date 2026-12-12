@@ -45,7 +45,7 @@ function lit(g,str,[x,y,w,h],col='#ff3a2a'){if(str==null||str==='')return;g.save
 function prizeCard(g,K,P,pz,{price=false,won=null}={}){if(!pz)return;const fs=K.fs,ph=SP.prizePhoto(pz.id),side=P.w>P.h*2.2;
  g.save();g.fillStyle='rgba(20,6,46,.62)';g.beginPath();g.roundRect(P.x,P.y,P.w,P.h,fs*.6);g.fill();g.strokeStyle=won===true?'#7dff5a':won===false?'#ff6a5a':'#ffd75a';g.lineWidth=Math.max(2,fs*.14);g.stroke();g.restore();
  if(side){const pw=P.h*1.1;ST().drawPrizeOn(g,ph,P.x+pw/2+fs*.3,P.y+P.h*.92,pw*.9,P.h*.82,{emoji:pz.em});const tx=P.x+pw+fs*.6,tw=P.w-pw-fs;
-  name2(g,pz.name.toUpperCase(),tx,P.y+P.h*.36,fs*.82,'#ffe23a',tw,'left');txt(g,price?K.money(pz.price):'PLAYING FOR THIS!',tx,P.y+P.h*.7,fs*.78,price?'#7dff5a':'#bfe7ff',{max:tw,align:'left'});}
+  if(P.h>=fs*4.4)name2(g,pz.name.toUpperCase(),tx,P.y+P.h*.36,fs*.82,'#ffe23a',tw,'left');else txt(g,pz.name.toUpperCase(),tx,P.y+P.h*.36,fs*.82,'#ffe23a',{max:tw,align:'left'});txt(g,price?K.money(pz.price):'PLAYING FOR THIS!',tx,P.y+P.h*.7,fs*.78,price?'#7dff5a':'#bfe7ff',{max:tw,align:'left'});}
  else{const ih=P.h-fs*2.6;ST().drawPrizeOn(g,ph,P.x+P.w/2,P.y+fs*.3+ih,P.w*.8,ih*.9,{emoji:pz.em});
   name2(g,pz.name.toUpperCase(),P.x+P.w/2,P.y+P.h-fs*1.75,fs*.8,'#ffe23a',P.w*.92);txt(g,price?K.money(pz.price):'PLAYING FOR THIS!',P.x+P.w/2,P.y+P.h-fs*.6,fs*.72,price?'#7dff5a':'#bfe7ff',{max:P.w*.92});}}
 // the game's logo (picture <game>-logo, else lit letters)
