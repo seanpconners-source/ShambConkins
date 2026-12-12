@@ -1,5 +1,7 @@
 # Photo Hunt picture audit (Dec 1, 2026)
 
+Dec 12 update: 132 pairs live, 56 still held (see overrides.json `force`/`add`/`veto` per pair; hand edits checked on the review sheet).
+
 What the 188 pairs in the game were like, what was fixed, and what still needs pictures. Tool:
 `tools/photohunt_fix/phfix.py` (how it works and how to re-run it is at the top of the file); per-pair choices in
 `tools/photohunt_fix/overrides.json`.

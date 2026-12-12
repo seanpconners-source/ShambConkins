@@ -90,7 +90,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   (The SUR bartending game is H33, later.)
 - **R91** `[idea]` Workaholics, ALL of it, characters first: (1) the cast (Adam, Blake, Ders, Alice, Montez, Karl, Jillian, Waymond...);
   (2) a minigame (TelAmeriCorp telemarketing / office pranks); (3) a TelAmeriCorp / Rancho Cucamonga warp zone with games, items, boss.
-- **R92** `[todo]` Finish Photo Hunt: the 24 held GPT sources (assets/originals/photohunt/sources) need 5 hand-checked differences
+- **R92** `[verify]` (Dec 12: 21 of the 24 back in play, 132 live; ph4-097, ph5-014, ph5-021 stay held: too dark/busy for clean edits) Finish Photo Hunt: the 24 held GPT sources (assets/originals/photohunt/sources) need 5 hand-checked differences
   each; ~8 per session. Hard ones (dark stage shots, close faces) → ask GPT for busier photos.
 
 **Characters**

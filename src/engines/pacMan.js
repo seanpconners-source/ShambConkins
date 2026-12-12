@@ -203,12 +203,14 @@ async function pacMan(s){
  // ---- CPU / bots
  let botT=0;function bots(dt){botT-=dt;if(botT>0)return;botT=1/20;
   if(cpu){const sk=cpuSkill(s);if(Math.random()<.55+sk*.45)P.autopilot(g,1,sk);}
-  if(netBot)P.autopilot(g,me,.9);if(s.debug?.autopilot)for(const p of g.pacs)if(!on||p.i===me)P.autopilot(g,p.i,.95);}
+  if(netBot&&Math.random()<.6)P.autopilot(g,me,.35);if(s.debug?.autopilot)for(const p of g.pacs)if(!on||p.i===me)P.autopilot(g,p.i,.95);}
  // ---- the loop
  function tickOnce(){
   if(on){const p=g.pacs[them];if(Number.isFinite(p.tx)){if(Math.abs(p.tx-p.x)>3)p.x=p.tx;else p.x+=(p.tx-p.x)*.35;p.y+=(p.ty-p.y)*.35;p.moved=.1;p.mouth+=.05;}
    if(!host)for(const gh of g.ghosts){if(Number.isFinite(gh.tx)){gh.x+=(gh.tx-gh.x)*.3;gh.y+=(gh.ty-gh.y)*.3;}}}
   const evs=P.step(g,on?{remote:them+1,noGhosts:!host,noFreeze:true,noClear:true,only:me}:{});
+  // online the game ends when both phones have sent their finals, never by this phone's copy of the other pac
+  if(on&&g.phase==='over')g.phase='play';
   if(on){for(const e of evs){if((e.type==='dot'||e.type==='power')&&e.p===me){claimDot(e.k,me,rt(),e.type==='power'?50:10);nf.event({d:[e.k,+rt().toFixed(3)],big:e.type==='power'?1:0});}
     if(e.type==='ghost'&&e.p===me&&!host){const gh=g.ghosts[e.k];gh.localEyes=performance.now();nf.event({ge:e.k});}
     if(e.type==='fruit'&&e.p===me&&!host)nf.event({fr:1});}
@@ -228,11 +230,11 @@ async function pacMan(s){
   if(alone)soloProgress(s,g.scores[0],g.level-1,`Pac-Maze · level ${g.level} · ${g.scores[0].toLocaleString()}`);
   s.debug={engine:'pacmaze',game:g,mode,phase:g.phase,level:g.level,scores:g.scores,lives:g.lives,controls,autopilot:s.debug?.autopilot||false,
    skipLevel:()=>{g.dots.clear();g.power.clear();},die:i=>{const p=g.pacs[i|0];if(p&&p.alive)P.kill(g,p,null);},inter:k=>startInter(k||1),
-   net:on?{host,remote:!!remote,claims:claims.size,level:g.level}:null,bot:on?()=>{netBot=true;return 'bot';}:null};});
+   net:on?{host,remote:!!remote,claims:claims.size,level:g.level,ended,theirOver,fin:nf.fin!==undefined}:null,bot:on?()=>{netBot=true;return 'bot';}:null};});
  function checkEnd(){if(ended)return;
   const youOut=g.lives[me]<=0&&!g.pacs[me].alive;
   if(board&&clock>=BOARD_SECS){void finishGame('time');return;}
-  if(on){if(youOut&&!g.pacs[me].dying){void finishGame('out');}return;}
+  if(on){if(youOut&&!(g.pacs[me].dying>0)){void finishGame('out');}return;}
   if(g.phase==='over'||cpu&&g.lives[0]<=0&&!g.pacs[0].alive)void finishGame('over');}
  async function finishGame(why){if(ended)return;ended=true;if(!on)mode='over';snd.quiet();
   for(const v of g.scores)saveHigh(v);

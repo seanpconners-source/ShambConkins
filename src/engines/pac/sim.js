@@ -257,7 +257,7 @@ function collide(g,opts){
 function kill(g,p,gh){g.events.push({type:'death',p:p.i,k:gh?.k});
  if(g.players===1){g.phase='dying';g.phaseT=2.6;p.dying=2.6;g.fruit=null;}
  else{p.dying=1.6;}}
-function respawn(g,p){g.lives[p.i]--;if(g.lives[p.i]<=0){p.alive=false;g.events.push({type:'out',p:p.i});if(g.pacs.every(q=>!q.alive)){g.phase='over';g.events.push({type:'over'});}return;}
+function respawn(g,p){g.lives[p.i]--;if(g.lives[p.i]<=0){p.alive=false;p.dying=0;g.events.push({type:'out',p:p.i});if(g.pacs.every(q=>!q.alive)){g.phase='over';g.events.push({type:'over'});}return;}
  const sp=g.M.spawnRow+.5;p.x=g.players===1?14:p.i?16.5:11.5;p.y=sp;p.dir=p.want=p.i?'r':'l';p.invuln=2;p.dying=0;}
 function afterDeath(g){const p=g.pacs[0];g.lives[0]--;if(g.lives[0]<=0){p.alive=false;p.dying=0;g.phase='over';g.events.push({type:'over'});return;}
  resetActors(g);g.globalCounter=0;g.elroyHold=true;g.phase='ready';g.phaseT=2.2;}
