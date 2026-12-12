@@ -51,8 +51,11 @@ only from a real source (the show/film/game, or an interview for real people). W
 - Son of the Mask: Alvey Avery (`alvey-avery`)
 - Godzilla: Godzilla (`godzilla`)
 
-## No verified line found yet (178)
+## No verified line found yet (183)
 
+- Bad Santa: Thurman Merman (`thurman-merman`)
+- Problem Child: Flo Healy (`flo-healy`), Big Ben Healy (`big-ben-healy`), The Bow Tie Killer (`bow-tie-killer`)
+- The Untouchables: Sean Connery (`sean-connery`) (Wikiquote was rate-limited when checked, Dec 12)
 - *NSYNC: Chris · *NSYNC (`nsync-chris`)
 - *NSYNC: JC · *NSYNC (`nsync-jc`)
 - *NSYNC: Joey · *NSYNC (`nsync-joey`)

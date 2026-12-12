@@ -609,6 +609,12 @@ Godzilla|Tokyo Bay
 Congo|Zinj
 Psycho Goreman|The Backyard Pit
 The Dirty Dozen|The Stockade
+Ernest Goes to Camp|Camp Kikakee
+Ernest Scared Stupid|Old Lady Hackmore’s House
+Bad Santa|The Mall Santa’s Workshop
+Problem Child|The Healy House
+Wall Street|The Trading Floor
+The Untouchables|The Union Station Stairs
 Viagra Boys|Stockholm
 Vice Principals|North Jackson High
 Videodrome|Civic TV

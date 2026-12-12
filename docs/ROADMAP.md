@@ -75,10 +75,10 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   insets; appSize() for the Game Boy, level cards, Frank. Android/PC unchanged.
 
 **Games**
-- **R85** `[todo]` Space Invaders: no time limit (like the arcade); the timer only when it's dealt by the board game.
-- **R86** `[todo]` Pac-Man (pac-maze-duel) like real Pac-Man: real timing, levels (speed-ups, fruit, intermissions), ghost behaviour
+- **R85** `[verify]` (Dec 12, unreleased: Arcade = no clock, bonus cannon at 1,500, 1P = one whole game; board keeps 75/90 s) Space Invaders: no time limit (like the arcade); the timer only when it's dealt by the board game.
+- **R86** `[verify]` (Dec 12, unreleased: src/engines/pacMan.js + pac/sim.js, arcade tables, 3 own mazes, intermissions, own sounds; play alone / vs CPU / 2P race / board 90 s / online) Pac-Man (pac-maze-duel) like real Pac-Man: real timing, levels (speed-ups, fruit, intermissions), ghost behaviour
   and sounds (own sounds, the arcade's style). Multiplayer stays a race like now, but on the real level progression.
-- **R87** `[bug]` Paddy's Pool: (a) the aim line says a thin cut hits the ball and then it misses: make the guide match the physics
+- **R87** `[verify]` (Dec 12, unreleased: guide = physics incl. squirt + throw, break x1.5, cue stays put, chalk tints the tip; (e) was already WPA, now tested) Paddy's Pool: (a) the aim line says a thin cut hits the ball and then it misses: make the guide match the physics
   exactly; (b) the break is too weak to spread the rack: boost only the break (first shot), leave normal shots as they are (owner
   likes how it plays); (c) the cue stick sometimes follows the ball oddly after the shot; (d) chalk stays cosmetic, BUT changing chalk doesn't
   change the tip colour: find out why; (e) owner wants the REAL rules: scratching while shooting at the 8 without potting it = foul,
@@ -94,11 +94,11 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   each; ~8 per session. Hard ones (dark stage shots, close faces) â†’ ask GPT for busier photos.
 
 **Characters**
-- **R93** `[todo]` Ernest P. Worrell + Ernest in his old-lady disguise (dress + visor, as in most of his movies). Check whether
+- **R93** `[verify]` (Dec 12, unreleased: `ernest` + `auntie-nelda` = Jim Varney's old-lady character, legendsPack5.js; Ernest wasn't in before) Ernest P. Worrell + Ernest in his old-lady disguise (dress + visor, as in most of his movies). Check whether
   Ernest is already in the game.
-- **R94** `[todo]` The whole Bad Santa cast (Willie T. Soke, Thurman Merman, Marcus, Sue, Gin, Bob Chipeska...) and the whole Problem
+- **R94** `[verify]` (Dec 12, unreleased: Willie, Marcus, Thurman, Sue, Gin, Bob Chipeska; Junior, Ben, Flo, Big Ben, the Bow Tie Killer, Mr. Peabody; real quotes where Wikiquote has them) The whole Bad Santa cast (Willie T. Soke, Thurman Merman, Marcus, Sue, Gin, Bob Chipeska...) and the whole Problem
   Child cast (Junior, Ben, Flo, Big Ben, the Bow Tie Killer, Mr. Peabody...).
-- **R94b** `[todo]` New characters, not tied to any game: Michael Douglas and Sean Connery (the man himself; the game's `bond` is
+- **R94b** `[verify]` (Dec 12, unreleased: michael-douglas (Wall Street), sean-connery (The Untouchables); Connery's quote still to find) New characters, not tied to any game: Michael Douglas and Sean Connery (the man himself; the game's `bond` is
   Connery's James Bond).
 - **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
   built around all the minigames. Then it can be the menu headline again (R80).

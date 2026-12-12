@@ -343,6 +343,18 @@ const QUOTES={
  'mk-noob-saibot':'Fear me!',
  'mk-ermac':'We are many, you are but one!',
  'killua-zoldyck':'Gon, you are light.',
+ // Dec 12 additions (legendsPack5): every line checked word for word on Wikiquote
+ ernest:['Fond as I am in Tibetian cooking, a hungry lion always hunts best. KnowhatImean?','Call it a flash of intermission, but I just got this feeling deep down in the heart of my bottom.','Glad to help out.'],
+ 'auntie-nelda':'A little nasal hygiene will go a long way young man.',
+ 'willie-soke':['Wish in one hand, shit in the other and see which one fills up first.','I said "next," goddamn it! This is not the DMV, all right? Move it along.','Fornicate?'],
+ 'marcus-skidmore':['Jesus Christ! Can you maybe at least keep it together for just 10 minutes?','Who the hell is "us people"?'],
+ 'sue-bad-santa':'You’re pretty regular for a Santa.',
+ 'gin-slagel':['When I look at you, you know what I think? I think America has a sad future ahead of it.','This ain’t no Chinese menu, jagoff!'],
+ 'bob-chipeska':'He’s not going to say "fuck stick" in front of the children, is he?',
+ 'junior-healy':['D’oi! Think much, pea-brain? I want out!','Well, hurry the hell up! I’m not getting any younger!','What is this guy, nice or something?'],
+ 'ben-healy':'We’ve adopted Satan.',
+ 'igor-peabody':['Can you act like nuns?!','It’s like a nun with a jacket. It’s a boy nun!'],
+ 'michael-douglas':['Hollywood is hype, New York is talk, Chicago is work.','Cancer didn’t bring me to my knees, it brought me to my feet.'],
  // Nov 24 additions (legendsPack4): every line checked word for word on Wikiquote / Wikipedia
  'joe-dirt':['Life’s a garden. Dig it!','Things are gonna happen for me. I’m Joe Dirt!','Ya gotta keep on, keepin’ on.','Luckily, my neck broke my fall.'],
  'bobby-boucher':['Captain Insano shows no mercy.','It is imperative that you allow me to be your waterboy.','Nice hit, Mama!'],
