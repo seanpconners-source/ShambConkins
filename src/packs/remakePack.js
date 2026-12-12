@@ -3,8 +3,8 @@
 const games=[
  {id:'frogger-heads',engine:'frogger',title:'Frogger',source:'Frogger',icon:'🐸',category:'arcade',level:'body',duration:'three frogs each',noBleed:false,
   rules:'The 1981 arcade game with your head on the frog. Swipe to hop: cross the road, ride the logs and turtles (some dive!), fill all five bays before the clock runs out. Three lives; highest score wins.'},
- {id:'space-swarm-versus',engine:'galaga',invaderMode:'versus',title:'Space Invaders · Mars Attacks! Versus',source:'Space Invaders',icon:'👾',category:'duel',level:'body',duration:'90 seconds',
-  rules:'Both cannons on one screen at once: P1 touches the left half, P2 the right. Drag to slide your cannon, hold to fire (one shot in the air at a time). Every invader you hit is yours: squid 30, crab 20, octopus 10, the Martian saucer up to 300. Three cannons each; most points after 90 seconds wins.'},
+ {id:'space-swarm-versus',engine:'galaga',invaderMode:'versus',title:'Space Invaders · Mars Attacks! Versus',source:'Space Invaders',icon:'👾',category:'duel',level:'body',duration:'until out of cannons',
+  rules:'Both cannons on one screen at once: P1 touches the left half, P2 the right. Drag to slide your cannon, hold to fire (one shot in the air at a time). Every invader you hit is yours: squid 30, crab 20, octopus 10, the Martian saucer up to 300. Three cannons each and a bonus one at 1,500; the waves keep coming until you are both out (on the board: 90 seconds). Most points wins.'},
  {id:'space-swarm-coop',engine:'galaga',invaderMode:'coop',title:'Space Invaders · Mars Attacks! Co-op',source:'Space Invaders',icon:'🛸',category:'coop',level:'body',duration:'4 waves',
   rules:'Defend Earth together. Two cannons, six lives shared between you, and the waves come faster and lower each time. Drag on your half to move, hold to fire; bunkers soak up shots from both sides. Clear four waves before the Martians land.'},
  {id:'baseketball-hoop-jones',engine:'basketball2p',bkMode:'hoop',title:'BASEketball · Hoop Jones',source:'BASEketball',icon:'🏀',category:'skill',level:'body',duration:'10 rounds',

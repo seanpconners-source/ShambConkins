@@ -17,6 +17,8 @@ const {pixText,drawSprite,makeStarfield,scanlines,vignette,fitField,makeBits}=re
 const {vibrate}=require("src/audio.js");
 const {isCpu,cpuSkill}=require("src/engines/cpuKit.js");
 const {netField}=require("src/engines/netField.js");
+const {soloFinish}=require("src/solo.js");
+const BONUS_AT=1500;
 
 const SQUID=[['...##...','..####..','.######.','##.##.##','########','..#..#..','.#.##.#.','#.#..#.#'],['...##...','..####..','.######.','##.##.##','########','.#.##.#.','#......#','.#....#.']];
 const CRAB=[['..#.....#..','...#...#...','..#######..','.##.###.##.','###########','#.#######.#','#.#.....#.#','...##.##...'],['..#.....#..','#..#...#..#','#.#######.#','###.###.###','###########','.#########.','..#.....#..','.#.......#.']];
@@ -64,6 +66,7 @@ function shieldAt(w,px,py){for(const sh of w.shields){const lx=Math.floor(px-sh.
 async function galaga(s){
  const mode=s.game.invaderMode||'turns';
  const on=mode!=='turns'&&s.online||null,me=on?on.me:0,them=1-me,host=!on||me===0;
+ const endless=s.origin!=='board';   // Arcade (and Arcade challenges online): no clock
  const [c,x]=s.canvas(680,420,{fill:true});s.body.classList.add('drag-arena-body');s.controls([]);s.ownHud(true,true);
  if(mode!=='turns'){s.shared=true;}if(mode==='coop'){s.cooperative=true;s.cooperativeLabel='DEFEND EARTH';}s.updateScores();
  const stars=makeStarfield(seededRandom(s.seed+':stars'),{count:160,nebula:['#3a1670','#0d3f6e','#6a1238']});const shake=makeShake();
@@ -155,7 +158,9 @@ async function galaga(s){
   cn.deaths++;if(w.mode==='coop'){teamLives();cn.respawn=w.teamLives>0?1.8:0;}else{cn.lives--;cn.respawn=cn.lives>0?1.8:0;}
   if(w.mode==='turns')w.freeze=1.2;}
  const teamLives=()=>{w.teamLives=6-w.cannons.reduce((n,cn)=>n+cn.deaths,0);};
- function award(cn,pts,px,py,color){w.score[cn.p]+=pts;w.kills[cn.p]++;if(w.mode!=='turns')scores[cn.p]=w.score[cn.p];}
+ function award(cn,pts,px,py,color){const was=w.score[cn.p];w.score[cn.p]+=pts;w.kills[cn.p]++;if(w.mode!=='turns')scores[cn.p]=w.score[cn.p];
+  // like the arcade: one bonus cannon at 1,500 (no clock outside the board, so lives are what ends the game)
+  if(endless&&!on&&w.mode!=='coop'&&was<BONUS_AT&&w.score[cn.p]>=BONUS_AT){cn.lives++;if(!cn.alive&&cn.respawn<=0)cn.respawn=1.8;w.banner={text:'BONUS CANNON!',t:1.4};sfx.wave();}}
  // a kill by this phone's cannon: offline straight onto the score, online into this phone's log (both logs decide)
  function claim(cn,key,pts){if(!on)return award(cn,pts);const k=[rt(),key,pts];mine.push(k);nf.event({k});rescore();}
  function over(reason){if(w.over||netWait)return;if(!on){w.over=true;w.overReason=reason;return;}if(host)netEnd(reason);}
@@ -231,7 +236,9 @@ async function galaga(s){
   stepBombs(dt);stepCannons(dt);stepUfo(dt);
   if(!alive(w)&&!w.banner){w.wave++;if(w.mode==='coop'&&w.wave>=4){over('saved');return;}w.banner={text:`WAVE ${w.wave+1}`,t:1.8};sfx.wave();if(on){w.bonus++;rescore();}else for(const cn of w.cannons)award(cn,50);newWave(w);}
   const out=w.mode==='coop'?w.teamLives<=0&&w.cannons.every(cn=>!cn.alive):w.cannons.every(cn=>!cn.alive&&cn.respawn<=0);
-  if(out&&w.cannons.every(cn=>cn.boom<=0))over('lives');
+  // vs CPU with no clock: the game ends with your last cannon (no watching the CPU play on alone)
+  const youOut=cpu&&endless&&w.mode==='versus'&&(c=>c&&!c.alive&&c.respawn<=0&&c.lives<=0)(w.cannons.find(cn=>cn.p===0));
+  if((out||youOut)&&w.cannons.every(cn=>cn.boom<=0))over('lives');
   if((on?rt():w.time)>=w.cap)over('time');
  }
 
@@ -304,17 +311,22 @@ async function galaga(s){
  });
  let roundDone=null;
  const play=world=>new Promise(res=>{w=world;layoutWorld(w);newWave(w);ended=null;running=true;roundDone=res;});
- const caps={turns:75,versus:90,coop:9999};
+ // the clock is only for the board game (a minigame there must end); in the Arcade it plays like the real cabinet: wave
+ // after wave until your cannons are gone
+ const caps={turns:endless?9999:75,versus:endless?9999:90,coop:9999};
  if(mode==='turns'){
-  for(turn=0;turn<2;turn++){
+  const alone=!!s.solo&&!on,nTurns=alone?1:2,best=s.solo?.best||0;
+  for(turn=0;turn<nTurns;turn++){
    const world=makeWorld(s.seed+':invaders',mode,[turn]);world.cap=caps.turns;w=world;layoutWorld(w);newWave(w);
-   if(!await s.pass(turn,turn===0?`Space Invaders, Martian edition. ${s.players[0].name} goes first: drag to move, hold to fire. Three cannons and ${caps.turns} seconds, then ${s.players[1].name} faces the identical invasion.`:`${s.players[1].name}, same invasion. Beat ${scores[0]}.`,'Ready — start my countdown',{countdown:3,summary:turn?`${s.players[0].name} scored ${scores[0]}.`:null}))return;
+   const rule=endless?`Three cannons (a bonus one at ${BONUS_AT.toLocaleString()}), the waves keep coming until they're all gone`:`Three cannons and ${caps.turns} seconds`;
+   if(!await s.pass(turn,alone?`Space Invaders, Martian edition. Drag to move, hold to fire. ${rule}.${best?` Your best: ${best.toLocaleString()}.`:''}`:turn===0?`Space Invaders, Martian edition. ${s.players[0].name} goes first: drag to move, hold to fire. ${rule}, then ${s.players[1].name} faces the identical invasion.`:`${s.players[1].name}, same invasion. Beat ${scores[0]}.`,'Ready — start my countdown',{countdown:3,summary:turn?`${s.players[0].name} scored ${scores[0]}.`:null}))return;
    await play(world);if(!s.alive)return;scores[turn]=w.score[turn];s.setScores(scores);
   }
+  if(alone){const sc=scores[0];soloFinish(s,sc,w.wave+1,`Space Invaders · ${sc.toLocaleString()} points · wave ${w.wave+1}${sc>best?' · NEW BEST':''}`,sc>best&&sc>0);return;}
   s.finish(scores,`Space Invaders · ${scores[0]} vs ${scores[1]}`);
  }else{
   const world=makeWorld(s.seed+':invaders-'+mode,mode,[0,1]);world.cap=caps[mode];w=world;layoutWorld(w);newWave(w);
-  const intro=on?(mode==='versus'?`Space Invaders online: you are the ${me?'pink cannon on the right':'green cannon on the left'}; ${s.players[them].name} plays from the other phone. Drag anywhere to move, hold to fire. Every kill is yours. Three cannons each, ${caps.versus} seconds. Most points wins.`:`Defend Earth with ${s.players[them].name} on the other phone: you are the ${me?'pink cannon':'green cannon'}. Drag anywhere to move, hold to fire. Six cannons shared. Clear four waves before the Martians land.`):mode==='versus'?`Both cannons at once. ${s.players[0].name} touches the left half, ${s.players[1].name} the right; drag to move, hold to fire. Every kill is yours. Three cannons each, ${caps.versus} seconds. Most points wins.`:cpu?`Defend Earth with ${s.players[1].name}: drag anywhere to move your cannon, hold to fire; your teammate takes the other columns. Six cannons shared. Clear four waves before the Martians land.`:`Defend Earth together: ${s.players[0].name} left, ${s.players[1].name} right. Six cannons shared between you. Clear four waves before the Martians land.`;
+  const intro=on?(mode==='versus'?`Space Invaders online: you are the ${me?'pink cannon on the right':'green cannon on the left'}; ${s.players[them].name} plays from the other phone. Drag anywhere to move, hold to fire. Every kill is yours. Three cannons each${endless?', until you are both out':`, ${caps.versus} seconds`}. Most points wins.`:`Defend Earth with ${s.players[them].name} on the other phone: you are the ${me?'pink cannon':'green cannon'}. Drag anywhere to move, hold to fire. Six cannons shared. Clear four waves before the Martians land.`):mode==='versus'?`Both cannons at once. ${s.players[0].name} touches the left half, ${s.players[1].name} the right; drag to move, hold to fire. Every kill is yours. Three cannons each${endless?' (a bonus one at '+BONUS_AT.toLocaleString()+'), the waves keep coming until you are both out':`, ${caps.versus} seconds`}. Most points wins.`:cpu?`Defend Earth with ${s.players[1].name}: drag anywhere to move your cannon, hold to fire; your teammate takes the other columns. Six cannons shared. Clear four waves before the Martians land.`:`Defend Earth together: ${s.players[0].name} left, ${s.players[1].name} right. Six cannons shared between you. Clear four waves before the Martians land.`;
   if(!await s.pass(0,intro,on?(mode==='versus'?'Ready — fight!':'Ready — defend!'):mode==='versus'?'Both ready — fight!':'Both ready — defend!',on?{}:{countdown:3}))return;
   if(on){await nf.start('go');if(!s.alive)return;t0=performance.now();
    // the other phone: seat 1's phone calls the end and sends its log; answer with this phone's, then both rescore
