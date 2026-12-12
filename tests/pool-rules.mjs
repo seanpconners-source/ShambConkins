@@ -50,4 +50,15 @@ m.isBreak=false;o=RU.judge(m,[3,4,9],rec({first:3,railAfter:true,pots:[{id:9,poc
 o=RU.judge(m,[3,4,9],rec({first:4,railAfter:true,pots:[{id:9,pocket:2}]}));ok(o.foul&&o.respot.includes(9)&&o.winner===null,'fouled 9 comes back');
 m.fouls[0]=2;o=RU.judge(m,[3,4,9],rec({first:null}));ok(o.winner===1&&o.why==='3fouls','three fouls lose');
 m=RU.newMatch('nine',{race:2});RU.apply(m,{who:0,foul:null,keep:false,winner:0,pots:[9]});ok(m.racks[0]===1&&m.over===null,'race to 2: not over');RU.nextRack(m);ok(m.breaker===1&&m.isBreak,'alternate break');
+// WPA: a scratch while shooting at the 8 without potting it = foul + ball in hand anywhere, game goes on
+m=RU.newMatch('eight');m.isBreak=false;m.open=false;m.group=['solid','stripe'];
+o=RU.judge(m,[8,9,10],rec({first:8,railAfter:true,pots:[{id:0,pocket:2}]}));ok(o.foul==='Scratch'&&o.winner===null&&o.bih.who===1&&!o.bih.kitchen,'scratch at the 8 = ball in hand');
+// the aim guide = the physics: thin cuts with every spin hit the ball the line touches, the object ball leaves on the
+// drawn line (previewHit), and a contact a fast step jumped over still counts
+{let bad=0,tot=0;for(const V of [40,330])for(const side of [0,.4,-.4])for(const vert of [0,-.4])for(let k=0;k<12;k++){
+ const perp=2*P.R*(.6+.399*k/11),b=[P.makeBall(0,-20,0),P.makeBall(1,6+k*.2,perp)],hit=P.castAim(b,T,b[0],P.launchDir([1,0],side));if(!hit.ball)continue;
+ const pv=P.previewHit(b,T,[1,0],V,side,vert);P.strike(b[0],[1,0],V,side,vert);let ob=null;
+ for(let i=0;i<700&&!ob;i++)P.step(b,T,1/120,{ball(a,c){const q=a.id?a:c;const l=Math.hypot(q.vx,q.vy);ob=[q.id,q.vx/l,q.vy/l];},rail(){},pocket(){}});
+ tot++;if(!ob||!pv||ob[0]!==1||Math.abs(Math.atan2(ob[2],ob[1])-Math.atan2(pv.dir[1],pv.dir[0]))>1e-3)bad++;}
+ ok(tot>100&&bad===0,`aim guide matches the physics (${bad}/${tot} off)`);}
 console.log(`pool-rules: ${n} checks OK`);

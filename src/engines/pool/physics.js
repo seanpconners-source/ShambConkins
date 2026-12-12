@@ -75,9 +75,10 @@ function orthonormal(m){   // Gram-Schmidt on the columns now and then
 }
 // ---------------------------------------------------------------- the cue strike
 // dir = unit aim, speed in/s, side/vert = tip offset on the ball face as a fraction of R (-.5..+.5): vert > 0 = top
+const launchDir=(dir,side=0)=>rot(dir,-side*.035*180/Math.PI);
 function strike(b,dir,speed,side=0,vert=0){
- // squirt: side spin pushes the ball a touch the other way
- const sq=-side*.035,d=rot(dir,sq*180/Math.PI),V=speed;
+ // squirt: side spin pushes the ball a touch the other way (launchDir: the aim guide draws this same line)
+ const d=launchDir(dir,side),V=speed;
  b.vx=d[0]*V;b.vy=d[1]*V;
  const k=2.5*V/R;                      // (5/2) V b / R^2 with b = vert*R
  b.wx=d[1]*k*vert;b.wy=-d[0]*k*vert;   // rolling spin for v is (vy/R, -vx/R)
@@ -123,16 +124,29 @@ function hitCushion(b,T,ev){
   ev&&ev.rail(b,-vn,s.kind);
  }
 }
-function hitBalls(a,b,ev){
- const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*R||d<1e-9)return;
- const nx=dx/d,ny=dy/d,ov=(2*R-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
- const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel<=0)return;
+// h = the sub-step just taken: a contact found inside it is wound back to the exact moment the balls touched (also a
+// graze the step jumped over), so the line of centres (= where the object ball goes) is the one the aim guide drew
+function hitBalls(a,b,ev,h=0){
+ let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const rvx=b.vx-a.vx,rvy=b.vy-a.vy,rv2=rvx*rvx+rvy*rvy;
+ let back=0;
+ if(h>0&&rv2>1e-9){
+  // positions s seconds earlier: D(s) = d - rv*s; |D(s)| = 2R at s = (p +- sqrt(p^2 - rv2*C)) / rv2
+  const p=dx*rvx+dy*rvy,C=d*d-4*R*R,disc=p*p-rv2*C;if(disc<0)return;
+  const sIn=(p+Math.sqrt(disc))/rv2,sOut=(p-Math.sqrt(disc))/rv2;
+  if(C<0){if(sIn>0&&sIn<=h*1.5)back=sIn;}           // overlapping now: back to the first touch
+  else if(sOut>0&&sIn<=h)back=sIn;                   // went in and out inside this step: a skipped graze
+  else return;
+ }else if(d>=2*R||d<1e-9)return;
+ if(back>0){a.x-=a.vx*back;a.y-=a.vy*back;b.x-=b.vx*back;b.y-=b.vy*back;dx=b.x-a.x;dy=b.y-a.y;d=Math.hypot(dx,dy);if(d<1e-9)return;}
+ const nx=dx/d,ny=dy/d,ov=Math.max(0,(2*R-d)/2);a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+ const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel<=0){if(back>0){a.x+=a.vx*back;a.y+=a.vy*back;b.x+=b.vx*back;b.y+=b.vy*back;}return;}
  const J=rel*(1+E_BALL)/2;a.vx-=J*nx;a.vy-=J*ny;b.vx+=J*nx;b.vy+=J*ny;
  // a little throw: the surfaces rub, the object ball goes a hair along the cut
  const tx=-ny,ty=nx,ra=[nx*R,ny*R,0],rb=[-nx*R,-ny*R,0];
  const wa=cross([a.wx,a.wy,a.wz],ra),wb=cross([b.wx,b.wy,b.wz],rb),ut=((a.vx+wa[0])-(b.vx+wb[0]))*tx+((a.vy+wa[1])-(b.vy+wb[1]))*ty;
  const jt=Math.min(.06*J,Math.abs(ut)/7)*-Math.sign(ut);applyImpulse(a,[tx*jt,ty*jt,0],ra);applyImpulse(b,[-tx*jt,-ty*jt,0],rb);
  a.moving=b.moving=true;ev&&ev.ball(a,b,rel);
+ if(back>0){a.x+=a.vx*back;a.y+=a.vy*back;b.x+=b.vx*back;b.y+=b.vy*back;}
 }
 function pocketCheck(b,T,ev){
  for(let i=0;i<T.pockets.length;i++){const p=T.pockets[i];if(Math.hypot(b.x-p.x,b.y-p.y)<p.r){b.on=false;b.pocket=i;b.sink=0;b.sinkV=Math.hypot(b.vx,b.vy);b.vx=b.vy=0;ev&&ev.pocket(b,i);return true;}}
@@ -154,7 +168,8 @@ function step(balls,T,dt,ev,fast=false){
    if(Math.abs(b.x)>HX-R-.01||Math.abs(b.y)>HY-R-.01)hitCushion(b,T,ev);
    if((Math.abs(b.x)>HX-3.4||Math.abs(b.y)>HY-1.4)&&pocketCheck(b,T,ev))continue;}
   for(let i=0;i<balls.length;i++){const a=balls[i];if(!a.on)continue;const am=moving(a);for(let j=i+1;j<balls.length;j++){const b=balls[j];if(!b.on)continue;
-   if(Math.abs(a.x-b.x)<2*R&&Math.abs(a.y-b.y)<2*R&&(am||moving(b)))hitBalls(a,b,ev);}}
+   const reach=2*R+(am||moving(b)?(Math.abs(a.vx-b.vx)+Math.abs(a.vy-b.vy))*h:0);
+   if(Math.abs(a.x-b.x)<reach&&Math.abs(a.y-b.y)<reach&&(am||moving(b)))hitBalls(a,b,ev,h);}}
   if(!any)break;
  }
  if(!fast)for(const b of balls)if(b.on)orthonormal(b.o);
@@ -177,6 +192,19 @@ const clone=balls=>balls.map(b=>({...b,o:b.o.slice()}));
 // a point where a ball can sit (ball in hand, re-spots)
 function freeSpot(balls,x,y,except=-1){return Math.abs(x)<=HX-R&&Math.abs(y)<=HY-R&&balls.every(b=>!b.on||b.id===except||Math.hypot(b.x-x,b.y-y)>=2*R+.02);}
 function spotBall(balls,b){for(let k=0;k<40;k++){const x=HX/2+k*(2*R+.05);if(x>HX-R)break;if(freeSpot(balls,x,0,b.id)){b.x=x;b.y=0;break;}}b.on=true;b.pocket=-1;b.vx=b.vy=b.wx=b.wy=b.wz=0;}
+// the aim guide's truth: run the shot on copies up to the first thing the cue ball touches. Returns
+// {ball, ghost:{x,y} (cue centre at contact), dir:[x,y] (object ball's direction right after contact)} or null when
+// the cue ball meets a rail first / nothing within maxT (the caller then draws the straight castAim line)
+function previewHit(balls,T,dir,speed,side=0,vert=0,maxT=5){
+ const c=balls.filter(b=>b.on).map(b=>({...b,o:b.o})),cue=c.find(b=>b.id===0);if(!cue)return null;
+ strike(cue,dir,Math.max(8,speed),side,vert);let res=null,stop=false;
+ const ev={ball(a,b){if(stop)return;const o=a.id===0?b:b.id===0?a:null;if(!o)return;stop=true;const v=Math.hypot(o.vx,o.vy)||1;
+   res={ball:balls.find(q=>q.id===o.id),ghost:{x:cue.x,y:cue.y},dir:[o.vx/v,o.vy/v]};},
+  rail(b){if(b.id===0)stop=true;},pocket(b){if(b.id===0)stop=true;}};
+ // only the cue ball moves until the first contact, so the step is cheap
+ for(let t=0;t<maxT&&!stop;t+=1/120){if(!step(c,T,1/120,ev,true))break;}
+ return res;
+}
 // first ball the aim line touches: returns {t,ball,ghost:{x,y}} or rail hit
 function castAim(balls,T,from,dir,maxL=200){
  let best={t:maxL,ball:null};
@@ -186,4 +214,4 @@ function castAim(balls,T,from,dir,maxL=200){
  const lim=[HX-R,HY-R];for(let i=0;i<2;i++)if(dir[i]){const t=((dir[i]>0?lim[i]:-lim[i])-(i?from.y:from.x))/dir[i];if(t>0&&t<best.t)best={t,ball:null,rail:i};}
  best.ghost={x:from.x+dir[0]*best.t,y:from.y+dir[1]*best.t};return best;
 }
-Object.assign(exports,{R,G,HX,HY,DT,buildTable,makeBall,rack,strike,step,settled,simulate,newRecord,recorder,clone,freeSpot,spotBall,castAim,rotate,moving});
+Object.assign(exports,{previewHit,launchDir,R,G,HX,HY,DT,buildTable,makeBall,rack,strike,step,settled,simulate,newRecord,recorder,clone,freeSpot,spotBall,castAim,rotate,moving});

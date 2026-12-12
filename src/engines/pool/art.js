@@ -110,11 +110,22 @@ function drawPockets(g,T,look,felt,pic){
  }
 }
 // ---------------------------------------------------------------- cue stick (screen px). tip at (x,y), pointing along ang
+// a cue picture with its tip painted in the chalk colour (the pictures come with a blue tip): the tip = the dark run
+// at the right end, up to the light ferrule; each tip pixel keeps its shading
+const CHALKED=new Map();
+function chalked(pic,color){if(!color||!pic.width)return pic;let m=CHALKED.get(pic);if(!m){m=new Map();CHALKED.set(pic,m);}
+ if(m.has(color))return m.get(color);let out=pic;
+ try{const w=pic.naturalWidth||pic.width,h=pic.naturalHeight||pic.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(pic,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),D=d.data,y=h>>1,lum=i=>(D[i]+D[i+1]+D[i+2])/3;let e=w-1;while(e>0&&D[(y*w+e)*4+3]===0)e--;let t=e;while(t>e-w*.05&&lum((y*w+t)*4)<150)t--;
+  if(e-t>2){const [cr,cg,cb]=hexRGB(color);let sum=0,n=0;for(let yy=0;yy<h;yy++)for(let xx=t+1;xx<=e;xx++){const i=(yy*w+xx)*4;if(D[i+3]>0){sum+=lum(i);n++;}}const avg=Math.max(20,sum/Math.max(1,n));
+   for(let yy=0;yy<h;yy++)for(let xx=t+1;xx<=e;xx++){const i=(yy*w+xx)*4;if(!D[i+3])continue;const k=Math.min(1.6,lum(i)/avg);D[i]=Math.min(255,cr*k);D[i+1]=Math.min(255,cg*k);D[i+2]=Math.min(255,cb*k);}
+   x.putImageData(d,0,0);out=c;}}catch(e){out=pic;}
+ m.set(color,out);return out;}
 function drawCue(g,cue,x,y,ang,len,w,{alpha=1,shadow=true}={}){
  const L=cue.look||{},pic=PS.picture('cue-'+cue.id);
  g.save();g.globalAlpha=alpha;g.translate(x,y);g.rotate(ang);
  if(shadow){g.save();g.translate(w*.6,w*1.2);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.moveTo(0,-w*.25);g.lineTo(-len,-w*.55);g.lineTo(-len,w*.55);g.lineTo(0,w*.25);g.fill();g.restore();}
- if(pic){g.drawImage(pic,-len,-w*.5,len,w);g.restore();return;}
+ if(pic){g.drawImage(chalked(pic,cue.chalk),-len,-w*.5,len,w);g.restore();return;}
  const tw=w*.42,bw=w*.62,taper=t=>tw+(bw-tw)*t;   // half widths along the cue
  const seg=(t0,t1,fill)=>{const x0=-len*t0,x1=-len*t1;g.fillStyle=fill;g.beginPath();g.moveTo(x0,-taper(t0)/2*2);g.lineTo(x1,-taper(t1));g.lineTo(x1,taper(t1));g.lineTo(x0,taper(t0));g.closePath();g.fill();};
  const sg=g.createLinearGradient(0,-bw,0,bw);sg.addColorStop(0,shade(L.shaft||'#e8d6b0',-.25));sg.addColorStop(.45,shade(L.shaft||'#e8d6b0',.25));sg.addColorStop(1,shade(L.shaft||'#e8d6b0',-.35));

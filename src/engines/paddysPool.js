@@ -30,7 +30,7 @@ const HALL=require("src/data/poolHall.js");
 const PS=require("src/data/poolSprites.js");
 const HF=require("src/headFacts.js");
 const {R,HX,HY}=PH;
-const TW=103.4,TH=59.4,STEP=1/120,CLOCK=40;
+const TW=103.4,TH=59.4,STEP=1/120,CLOCK=40,BREAK_K=1.5;
 const GANG=['charlie','mac','dee','dennis','frank'];
 const QUIPS={
  good:[['dennis','Five stars. Golden.'],['mac','Ocular pat-down: that was clean.'],['charlie','Wildcard! That was a wildcard shot!'],['frank','Hey, nice shot. Can I offer you an egg?'],['dee','I would have made that too.']],
@@ -143,7 +143,8 @@ async function paddysPool(s){
   S.on=S.balls.filter(b=>b.on&&b.id).map(b=>b.id);S.rec=PH.newRecord(S.balls);S.ev=PH.recorder(S.rec);
   const ev=S.ev,o={ball:ev.ball,rail:ev.rail,pocket:ev.pocket};
   S.events={ball:(a,b,v)=>{o.ball(a,b);sfx.clack(v);},rail:(b,v,kind)=>{o.rail(b,v,kind);sfx.rail(v);},pocket:(b,i)=>{o.pocket(b,i);sfx.pocket(b.sinkV||60);S.sinking.push({id:b.id,x:b.x,y:b.y,p:T.pockets[i],t0:t});if(b.id){const pp=T.pockets[i],q=ws(pp.x,pp.y);S.pops.push({x:q.x,y:q.y,text:b.id===0?'SCRATCH':'',t0:t});}}};
-  PH.strike(cb,p.dir,p.speed,p.side,p.vert);sfx.cue(Math.min(1,p.speed/330));vibrate(Math.round(8+p.speed/20));
+  // the break gets a power boost (a real break is ~25 mph; a normal full shot here ~19): spreads the rack; normal shots untouched
+  const brk=S.m.isBreak?BREAK_K:1;PH.strike(cb,p.dir,p.speed*brk,p.side,p.vert);sfx.cue(Math.min(1,p.speed*brk/330));vibrate(Math.round(8+p.speed/20));
   S.phase='roll';S.ff=false;S.rollT=0;S.acc=0;S.cueT=t;S.lastShot={...p,from:{x:cb.x,y:cb.y}};S.frames=[];S.frameT=0;S.spinOpen=false;S.shooter=S.m.turn;S.power=0;
  }
  function autoCall(){const cb=cueBall(),hit=PH.castAim(S.balls,T,cb,[Math.cos(S.angle),Math.sin(S.angle)]);if(!hit.ball||hit.ball.id!==8)return nearestPocket(S.balls.find(b=>b.id===8));
@@ -445,12 +446,18 @@ async function paddysPool(s){
   if(S.phase==='summary')drawSummary();
  }
  function drawAim(){
-  const cb=cueBall(),dir=[Math.cos(S.angle),Math.sin(S.angle)],mode=hall.set.assist,aimK=cueOf(S.m.turn).stats.aim,hit=PH.castAim(S.balls,T,cb,dir,mode==='pro'?60:200),tg=targetIds();
+  const cb=cueBall(),aim=[Math.cos(S.angle),Math.sin(S.angle)],dir=PH.launchDir(aim,S.side),mode=hall.set.assist,aimK=cueOf(S.m.turn).stats.aim,tg=targetIds();
+  // the line the cue ball really takes (side spin squirts it a hair off the cue), and where the object ball really goes
+  // (a mini run of the physics up to the contact: throw included)
+  let hit=PH.castAim(S.balls,T,cb,dir,mode==='pro'?60:200);
+  if(hit.ball){const p=shotParams(),key=[S.angle,S.side,S.vert,Math.round(Math.max(S.power,.45)*40),cb.x,cb.y,S.balls.length].join();
+   if(S.pvKey!==key){S.pvKey=key;S.pv=PH.previewHit(S.balls,T,aim,Math.max(.45*330*cueOf(S.m.turn).stats.power,p.speed),S.side,S.vert);}
+   const pv=S.pv;if(pv&&pv.ball&&Math.hypot(pv.ghost.x-cb.x,pv.ghost.y-cb.y)<=hit.t+2*PH.R)hit={...hit,ball:pv.ball,ghost:pv.ghost,odir:pv.dir};}
   const a=ws(cb.x,cb.y),g=ws(hit.ghost.x,hit.ghost.y);const bad=hit.ball&&!tg.includes(hit.ball.id);
   x.save();x.lineWidth=Math.max(1.5,L.k*.18);x.strokeStyle=bad?'rgba(255,90,80,.85)':'rgba(255,255,255,.85)';x.setLineDash(mode==='pro'?[4,6]:[]);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(g.x,g.y);x.stroke();x.setLineDash([]);
   if(hit.ball||mode!=='pro'){x.beginPath();x.arc(g.x,g.y,R*L.k,0,6.28);x.stroke();}
   if(bad){x.strokeStyle='#ff5a4a';x.lineWidth=2.5;const r=R*L.k*.6;x.beginPath();x.moveTo(g.x-r,g.y-r);x.lineTo(g.x+r,g.y+r);x.moveTo(g.x+r,g.y-r);x.lineTo(g.x-r,g.y+r);x.stroke();}
-  if(hit.ball&&mode!=='pro'){const nx=hit.ball.x-hit.ghost.x,ny=hit.ball.y-hit.ghost.y,l=Math.hypot(nx,ny)||1,ux=nx/l,uy=ny/l,cosc=Math.max(0,dir[0]*ux+dir[1]*uy);
+  if(hit.ball&&mode!=='pro'){const nx=hit.odir?hit.odir[0]:hit.ball.x-hit.ghost.x,ny=hit.odir?hit.odir[1]:hit.ball.y-hit.ghost.y,l=Math.hypot(nx,ny)||1,ux=nx/l,uy=ny/l,cosc=Math.max(0,dir[0]*ux+dir[1]*uy);
    const len=(mode==='full'?16:8)*aimK*(.35+.65*cosc),b0=ws(hit.ball.x,hit.ball.y),b1=ws(hit.ball.x+ux*len,hit.ball.y+uy*len);x.strokeStyle=bad?'rgba(255,90,80,.6)':'rgba(255,240,170,.9)';x.lineWidth=Math.max(1.5,L.k*.2);x.beginPath();x.moveTo(b0.x,b0.y);x.lineTo(b1.x,b1.y);x.stroke();
    if(mode==='full'){let tx=dir[0]-ux*cosc,ty=dir[1]-uy*cosc;const tl=Math.hypot(tx,ty);if(tl>.02){tx/=tl;ty/=tl;}else{tx=0;ty=0;}const fk=S.vert*1.6;let cx2=tx*(1-Math.abs(fk)*.5)+ux*fk,cy2=ty*(1-Math.abs(fk)*.5)+uy*fk;const cl=Math.hypot(cx2,cy2)||1;cx2/=cl;cy2/=cl;
     const len2=10*aimK*Math.max(.25,Math.sqrt(1-cosc*cosc)+Math.abs(S.vert)),c1=ws(hit.ghost.x+cx2*len2,hit.ghost.y+cy2*len2);x.strokeStyle='rgba(160,220,255,.75)';x.setLineDash([5,5]);x.beginPath();x.moveTo(g.x,g.y);x.lineTo(c1.x,c1.y);x.stroke();x.setLineDash([]);}}
@@ -463,8 +470,8 @@ async function paddysPool(s){
  }
  function drawCueStick(){
   const cb=cueBall();if(!cb.on)return;let pull,alpha=1;
-  if(S.phase==='aim')pull=1.4+S.power*14;else{if(!S.lastShot)return;const e=(t-S.cueT);if(e>.6)return;pull=e<.06?1.4*(1-e/.06):(e-.06)*10;alpha=Math.max(0,1-e/.6);}
-  const ang=(S.phase==='aim'?S.angle:Math.atan2(S.lastShot.dir[1],S.lastShot.dir[0])),q=ws(cb.x-Math.cos(ang)*(R+pull),cb.y-Math.sin(ang)*(R+pull));
+  if(S.phase==='aim')pull=1.4+S.power*14;else{if(!S.lastShot)return;const e=(t-S.cueT);if(e>.6)return;pull=e<.06?1.4*(1-e/.06):-Math.min(2.6,(e-.06)*26);   // follow through the spot it struck, then fadealpha=Math.max(0,1-e/.6);}
+  const ang=(S.phase==='aim'?S.angle:Math.atan2(S.lastShot.dir[1],S.lastShot.dir[0])),o=S.phase==='aim'?cb:S.lastShot.from,q=ws(o.x-Math.cos(ang)*(R+pull),o.y-Math.sin(ang)*(R+pull));
   const sa=L.rot?ang-Math.PI/2:ang;ART.drawCue(x,{...cueOf(S.m.turn),chalk:loadout.chalk.color},q.x,q.y,sa,58*L.k,Math.max(5,1.15*L.k),{alpha});
  }
  function drawCall(){for(let i=0;i<T.pockets.length;i++){const p=T.pockets[i],q=ws(p.x,p.y),sel=(S.call>=0?S.call:-1)===i;x.strokeStyle=sel?'#ffd23f':'rgba(255,255,255,.35)';x.lineWidth=sel?3:1.5;x.setLineDash(sel?[]:[3,4]);x.beginPath();x.arc(q.x,q.y,3.6*L.k,0,6.28);x.stroke();x.setLineDash([]);if(sel){x.fillStyle='#ffd23f';x.font='900 12px system-ui';x.textAlign='center';x.fillText('8',q.x,q.y+4);}}
