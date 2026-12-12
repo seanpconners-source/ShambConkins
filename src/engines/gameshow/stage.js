@@ -225,7 +225,10 @@ function createCast(){const C={hv:0,mv:0,mt:0,joy:0,hostPose:'talk',modelPose:'p
      const fy=Math.min(P.y,base.floorY??P.y),hb=h*Math.max(.7,fy/P.y),wb=hb*.34;for(let x=P.x;dir>0?x<W*.6:x>W*.4;x+=dir*step){const c=cover(taken,x-wb/2,fy-hb,wb,hb),score=c.hard+c.soft*.3+Math.abs(x-P.x)/W*.1;if(!best||score<best.score)best={x,h:hb,y:fy,score,behind:true};}}
     res[who]=best;if(!best.behind)taken.push({x:best.x-w/2,y:best.y-h,w,h});}
    return all||final?res:null;};
-  let res=null;for(const k of [1,.9,.8,.72])if((res=place(k,false)))break;if(!res)res=place(.72,true);
+  // nowhere for all three at .72: the largest size where at least the host stands in front (the others in front too if they
+  // can, else behind), so he never disappears behind the props when there's a little room
+  let res=null;for(const k of [1,.9,.8,.72])if((res=place(k,false)))break;
+  if(!res){for(const k of [.72,.64,.56]){res=place(k,true);if(!res.host||!res.host.behind)break;}}
   for(const who of WHO){const P=base[who];if(!P){if(who in base)out[who]=P;continue;}const tg=res[who],behind=!!tg.behind,cur=C['at_'+who],e=cur&&dt>0&&cur.behind===behind?Math.min(1,dt*5):1;
    const x=cur&&e<1?cur.x+(tg.x-cur.x)*e:tg.x,h=cur&&e<1?cur.h+(tg.h-cur.h)*e:tg.h;C['at_'+who]={x,h,behind};
    out[who]={...P,x,y:tg.y,h,side:x<W/2?-1:1,behind};}

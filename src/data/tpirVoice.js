@@ -163,7 +163,7 @@ for(const n of NAMED){const k=n.toLowerCase();
 // the article the announcer puts before a prize: none for 'two kayaks', 'his and hers...', '6 rolls'; 'an' before a vowel sound
 const PLURAL=/\b(AirPods|boots|shoes|pillows|headphones|earbuds|sunglasses|stools|jackets|watches|dumbbells|film|batteries|towels|coats|kayaks|bikes|clubs|crayons|cookies|wipes|beans|crackers|oats|bars|chairs|beds|snowmobiles|bottles|cans|jars|rolls|boxes|packs|pods|capsules|toys)\b/i,
  KIT=/\b(set|kit|combo|bag|bed|table|machine|cabinet|system|pack|package|tracker|tree|brush|hoop)\b/i;
-const art=n=>/^(a|an|the|two|three|four|five|six|his|her|pair|\d)[ -]/i.test(n)||/^\d/.test(n)||(PLURAL.test(n)&&!KIT.test(n))?n:(/^(?:[aeio]|u(?!ni|s[aeiou])|hono|heir|LG|MX|F-|S2|RZR|NFL|NBA|R2)/i.test(n)?'an ':'a ')+n;
+const art=n=>/^(a|an|the|two|three|four|five|six|his|her|pair|\d)[ -]/i.test(n)||/^\d/.test(n)||(PLURAL.test(n)&&!KIT.test(n))?n:(/^(?:[aeio]|u(?!ni|s[aeiou])|hono|heir|LG|MX|F-|S2|RZR|NFL|NBA|R2|Xbox)/i.test(n)?'an ':'a ')+n;
 // "It's a ...!": the announcer presents a prize (Contestants' Row, the episode's prizes and showcases): one line per catalog prize
 for(const [id,name] of [...SP.BID_PRIZES,...SP.MID_PRIZES,...SP.GRAND_PRIZES,...SP.CARS,...SP.TRIPS,...SP.BIG])LINES.push([`its-${id}`,RICH,`It's ${art(name)}!`,`It's ${art(name)}!`,['prize'],1]);
 // PRIZE NAMES IN THE HOST'S SENTENCES (owner, Nov 26: hundreds of prizes): a bubble with a prize name in it is said in pieces, the host's
