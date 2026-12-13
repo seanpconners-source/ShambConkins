@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.79
 
 - **The Price Is Right: the CPU bids sensibly on the Showcase.** A rounding mistake sometimes made it bid five times the showcase's value (like $350,000 on a $38,000 showcase). Now its bids land near the real total.
 - **The Price Is Right: same-size people on every screen.** Bob, the models and the contestants are now one height in every pricing game and every part of the episode. They shrink together when space is tight (never one alone), Bob stays on stage while he explains the rules, and on wide screens the newer games leave floor space for them beside the prize.
