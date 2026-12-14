@@ -250,7 +250,7 @@ function catalogHTML(type,query='',filter='all'){const p=store.profile,isRoster=
   const beaten=bosses.filter(g=>gameUnlocked(g,p));
   // Shelves (ROADMAP M14): Featured = the owner's list (data/featuredGames.js), Recent and Favorites from the profile. A search looks through everything.
   const shelf=['featured','recent','favorites'].includes(filter),anyGame=id=>GAMES.find(g=>g.id===id)||EVENT_GAMES.find(g=>g.id===id)||POKEMON_MATCHES.find(g=>g.id===id);
-  if(shelf&&!query)list=(filter==='featured'?[...new Set([...(p.recent||[]).slice(0,HOME_RECENT),...FEATURED_GAMES])]:filter==='recent'?p.recent||[]:p.favorites||[]).map(anyGame).filter(g=>g&&(!g.secret||gameUnlocked(g,p)||p.settings.devMode));
+  if(shelf&&!query)list=(filter==='featured'?[...new Set([...(p.recent||[]).slice(0,HOME_RECENT),...FEATURED_GAMES])]:filter==='recent'?p.recent||[]:p.favorites||[]).map(anyGame).map(g=>g?.arcadeAs&&anyGame(g.arcadeAs)||g).filter((g,i,a)=>g&&a.indexOf(g)===i&&(!g.secret||gameUnlocked(g,p)||p.settings.devMode)); // a mode played or starred before R81 shows its game's one tile
   else if(filter==='boss')list=[...beaten,...bosses.filter(g=>!gameUnlocked(g,p))].filter(hit);
   else if(filter==='pokemon')list=POKEMON_MATCHES.filter(hit);
   else if(filter==='variants')list=EVENT_GAMES.filter(g=>!g.bossId&&(!g.secret||gameUnlocked(g,p)||p.settings.devMode)&&hit(g));
