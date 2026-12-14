@@ -354,6 +354,9 @@ const QUOTES={
  'junior-healy':['D’oi! Think much, pea-brain? I want out!','Well, hurry the hell up! I’m not getting any younger!','What is this guy, nice or something?'],
  'ben-healy':'We’ve adopted Satan.',
  'igor-peabody':['Can you act like nuns?!','It’s like a nun with a jacket. It’s a boy nun!'],
+ 'robert-macdougal':['Rule number one: never carry a gun. If you carry a gun you may be tempted to use it.','It\u2019s never big enough.','I always pay my debts.','No. Actually, it\u2019s called blackmail. Entrapment is what cops do to thieves.'],
+ 'gin-baker':['You know what, Mac? I don\u2019t want to hold the record alone.','I said this is called entrapment.'],
+ 'catherine-zeta-jones':['I believe it\u2019s not what I have done for Swansea, but what Swansea has done for me. I truly love Swansea. I fly the flag wherever I go, and will always call Swansea my home.'],
  'michael-douglas':['Hollywood is hype, New York is talk, Chicago is work.','Cancer didn’t bring me to my knees, it brought me to my feet.'],
  // Nov 24 additions (legendsPack4): every line checked word for word on Wikiquote / Wikipedia
  'joe-dirt':['Life’s a garden. Dig it!','Things are gonna happen for me. I’m Joe Dirt!','Ya gotta keep on, keepin’ on.','Luckily, my neck broke my fall.'],

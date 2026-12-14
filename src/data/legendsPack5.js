@@ -28,11 +28,15 @@ const ROWS5=[
  // ---- the men themselves
  ['michael-douglas','Michael Douglas','Wall Street','📈','Michael Douglas','competitor','Gordon Gekko, the man from Falling Down, Basic Instinct and Romancing the Stone, in person.'],
  ['sean-connery','Sean Connery','The Untouchables','🥃','Sean Connery','explorer','The first James Bond, Indiana Jones\'s dad, and an Oscar for The Untouchables. Here as himself.'],
+ // ---- Entrapment (the laser gallery game)
+ ['gin-baker','Gin Baker','Entrapment','💎','Catherine Zeta-Jones','scavenger','The insurance investigator who is really a thief. Catsuit, laser beams, and she bends under every one of them.'],
+ ['robert-macdougal','Robert "Mac" MacDougal','Entrapment','🗝️','Sean Connery','explorer','The old master thief with a castle on a Scottish island and a rehearsal room strung with red cords and bells.'],
+ ['catherine-zeta-jones','Catherine Zeta-Jones','Entrapment','🌹','Catherine Zeta-Jones','competitor','Swansea\'s own: Zorro\'s Elena, Chicago\'s Velma Kelly, and the catsuit in Entrapment. Here as herself.'],
 ];
 const NEW_CHARACTERS5=ROWS5.map(([id,name,source,icon,actor,perk,line,extra={}])=>({
  id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS5[perk]||PERKS5.competitor,unlockPhrase:line,
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
 // the board landmarks for the sources that had none (src/data/iconicPlaces.js names them)
-const NEW_SOURCES5=['Ernest Goes to Camp','Ernest Scared Stupid','Bad Santa','Problem Child','Wall Street','The Untouchables'];
+const NEW_SOURCES5=['Ernest Goes to Camp','Ernest Scared Stupid','Bad Santa','Problem Child','Wall Street','The Untouchables','Entrapment'];
 Object.assign(exports,{NEW_CHARACTERS5,ROWS5,NEW_SOURCES5});

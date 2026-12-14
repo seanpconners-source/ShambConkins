@@ -615,6 +615,7 @@ Bad Santa|The Mall Santa’s Workshop
 Problem Child|The Healy House
 Wall Street|The Trading Floor
 The Untouchables|The Union Station Stairs
+Entrapment|The Petronas Towers Vault
 Viagra Boys|Stockholm
 Vice Principals|North Jackson High
 Videodrome|Civic TV
