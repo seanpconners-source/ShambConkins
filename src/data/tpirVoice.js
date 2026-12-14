@@ -154,6 +154,8 @@ const LINES=[
  ['row-over',BOB,'Everybody\'s over! You\'ll all have to bid again.',null,['row'],1],
  ['row-perfect',BOB,'A perfect bid! That\'s five hundred dollars more!',null,['row'],1],
 ];
+// the commercials' announcer lines (src/data/tpirAds.js) that aren't listed above
+for(const a of require("src/data/tpirAds.js").ADS)a[4].forEach((t,n)=>{const k=`ep-ad-${a[0]}-${n+1}`;if(!LINES.some(l=>l[0]===k))LINES.push([k,RICH,t,t,['episode'],1]);});
 // with the players' names (exact text wins over the generic version above)
 for(const n of NAMED){const k=n.toLowerCase();
  LINES.push([`row-bid-${k}`,BOB,`${n}, what's your bid?`,`${n}, what's your bid?`,['row'],1],[`row-up-${k}`,BOB,`${n}, come on up here!`,`${n}, come on up here!`,['row'],1],

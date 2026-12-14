@@ -241,7 +241,7 @@ function createCast(){const C={hv:0,mv:0,mt:0,joy:0,hostPose:'talk',modelPose:'p
 function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;let A=null,out=null,musicOn=false,musicT=0,timer=null,noiseB=null;
  const ac=()=>{if(!on())return null;A=audioContext();if(!A)return null;if(!out){out=A.createGain();out.gain.value=.55;out.connect(A.destination);}return A;};
  let clipOut=null,bed=null,bedTimer=null,holdTo=0;const playing=new Set();
- const want=[...SHOW_CLIPS,...VOICE_KEYS.flatMap(takesOf),...TV.linesFor(opts.voice).flatMap(k=>takesOf('v-'+k)),...(opts.song?[opts.song]:[]),...(opts.clips||[])];
+ const want=[...SHOW_CLIPS,...VOICE_KEYS.flatMap(takesOf),...TV.linesFor(opts.voice).filter(k=>!k.startsWith('ep-ad-')).flatMap(k=>takesOf('v-'+k)),...(opts.song?[opts.song]:[]),...(opts.clips||[])];
  if(on()){const a=audioContext();if(a)want.forEach(n=>loadClip(a,n));}
  // play recording n now (or `at` s later); max = cut it short with a fade. Returns null if it isn't loaded (= use the synth)
  function clip(n,o={}){const a=ac(),b=clipBufs[n];if(!a||!b)return null;if(!clipOut){clipOut=a.createGain();clipOut.gain.value=1;clipOut.connect(a.destination);}

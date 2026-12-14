@@ -26,15 +26,12 @@ const {quoteOf}=require("src/data/characterQuotes.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 // the pricing games an episode deals from (Contestants' Row and the wheel are their own parts)
 const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show','hi-lo','three-strikes','hole-in-one','squeeze-play','switch-game','bonkers','lucky-seven','shell-game','grocery-game','ten-chances','pathfinder'];
-const ADS=[['ad-fightmilk','FIGHT MILK','For bodyguards, by bodyguards.','fightmilk'],['ad-brawndo','BRAWNDO','It\'s got electrolytes!','brawndo'],['ad-rumham','RUM HAM','A meal and a party, all in one!','rumham'],
- ['ad-kittenmittens','KITTEN MITTENS','The mittens for your cat\'s paws!','kittenmittens'],['ad-happyfunball','HAPPY FUN BALL','Do not taunt Happy Fun Ball.','happyfunball'],['ad-bassomatic','BASS-O-MATIC','Wow, that\'s terrific bass!','bassomatic'],['ad-slurm','SLURM','It\'s highly addictive!','slurm'],['ad-shimmer','NEW SHIMMER','It\'s a floor wax AND a dessert topping!','shimmer'],
- ['ad-wolfcola','WOLF COLA','The cola for the pack.','wolfcola'],
- ['ad-duff','DUFF BEER','Can\'t get enough of that wonderful Duff!','duff'],
- ['ad-krustyos','KRUSTY-O\'S','Now with a jagged metal Krusty-O in every box!','krustyos'],
- ['ad-colonblow','COLON BLOW','Thirty thousand bowls of oat bran in one bowl!','colonblow'],
- ['ad-sexpanther','SEX PANTHER','Sixty percent of the time, it works every time.','sexpanther'],
- ['ad-robotoil','MOM\'S ROBOT OIL','Mom loves you. Buy more oil.','robotoil'],
- ['ad-chocdonuts','LITTLE CHOCOLATE DONUTS','The breakfast of a champion.','chocdonuts']];
+// the commercials: src/data/tpirAds.js ([id,title,tagline,source,[lines],brief]); the slot is show:ad-<id>
+const {ADS:AD_ROWS,AD_BY}=require("src/data/tpirAds.js");
+const ADS=AD_ROWS.map(a=>['ad-'+a[0],a[1],a[2],a[0]]);
+// the spots this phone showed lately (so every episode gets ones you haven't seen)
+const AD_KEY='sc-tpir-ads',adsLately=()=>{try{const v=JSON.parse(localStorage.getItem(AD_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}},
+ adSeenNow=id=>{try{const v=adsLately().filter(x=>x!==id);v.push(id);localStorage.setItem(AD_KEY,JSON.stringify(v.slice(-Math.floor(ADS.length*.7))));}catch(e){}};
 // the lineup: four games, never the same twice; most episodes have the car game (Safe Crackers for a new car)
 // HOW OFTEN A CAR COMES UP, from the real show's season stats (tpirstats.com, Seasons 43-48): of the six pricing games in an episode,
 // two are played for a car (~380 car games in ~190 episodes a season; won only ~31-37% of the time) and one for cash. We only see the
@@ -106,6 +103,9 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  // ---- 1. the open: the curtain, the logo, the announcer over the theme
  stage();await SS.ready(['curtain','keyart:price-bid-off-logo','stage-row','stage-row-tall','stage-row-fold','stage-wheel','host','model','model-2',...ADS.map(a=>a[0]),'credits-bg','host-bye','family-1','family-2','family-3','family-4','stage-showcase','stage-showcase-tall','stage-showcase-fold','cr-body-1','cr-body-2','cr-body-3','cr-body-4'],5000);if(!s.alive)return;
  snd.want(['v-ep-crowd-1','v-ep-crowd-2','v-ep-crowd-3',...[4,5].flatMap(n=>['v-ep-ann-banter-'+n,'v-ep-host-banter-'+n]),'v-ep-fam-car','v-ep-fam-1','v-ep-fam-2','v-ep-fam-3','v-ep-back-row','v-ep-back-sc',...[1,2,3,4,5].map(n=>'v-ep-react-'+n),'v-ep-go-1','v-ep-go-2','v-ep-go-3','v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
+ // the commercials for this show, picked up front (ones this phone hasn't shown lately first) so only their voices load
+ const adQueue=[];{const AR=seededRandom(`${s.seed}:ads`),lately=new Set(adsLately()),sh=arr=>{for(let k=arr.length-1;k>0;k--){const j=Math.floor(AR()*(k+1));[arr[k],arr[j]]=[arr[j],arr[k]];}return arr;};adQueue.push(...sh(ADS.filter(a=>!lately.has(a[0]))),...sh(ADS.filter(a=>lately.has(a[0]))));}
+ snd.want(adQueue.slice(0,4).flatMap(a=>(AD_BY[a[3]]?.[4]||[]).map((_,n)=>`v-ep-ad-${a[3]}-${n+1}`)));
  // (owner, Dec 9: "the logo pops up over the curtain, I like how it was before better"): the curtain goes up on the stage and the logo
  // grows in behind it, the announcer over the theme, then the logo wipe takes us down to the stage
  setScene({name:'open',cast:false,draw(g,W,H,t){ST.drawStage(g,W,H,'row',t);const logo=SS.picture('keyart:price-bid-off-logo'),k=ease((t-1.4)/1.1),pulse=1+.02*Math.sin(t*3);
@@ -203,17 +203,20 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  // ---- the scenes between the parts
  async function commercial(names=[],part='row'){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
   // ONE spot per break, never the same one twice in a show (owner, Dec 9: two back to back was weird, make the one good)
-  const pick=ADS.filter(a=>!adsSeen.has(a[0])),pool2=pick.length?pick:ADS;const ads=[pool2[Math.floor(R()*pool2.length)]];
-  for(const ad of ads){if(!s.alive)return;adsSeen.add(ad[0]);setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
+  const ads=[adQueue.shift()||ADS[0]];snd.want((AD_BY[adQueue[0]?.[3]]?.[4]||[]).map((_,n)=>`v-ep-ad-${adQueue[0][3]}-${n+1}`));
+  for(const ad of ads){if(!s.alive)return;adsSeen.add(ad[0]);adSeenNow(ad[0]);setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
    if(W>H*1.2){const k=Math.max(W/pic.width,H/pic.height)*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,(H-h)/2,w,h);}
    else{const kb=Math.max(W/pic.width,H/pic.height),bw=pic.width*kb,bh=pic.height*kb;g.save();g.filter='blur(14px) brightness(.45)';g.drawImage(pic,(W-bw)/2,(H-bh)/2,bw,bh);g.restore();const k=W/pic.width*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,H*.42-h/2,w,h);}}
+   // no picture yet: a loud 90s stand-in (colour from the id, a starburst, the product name big)
+   else{let hh=0;for(const ch of ad[3])hh=(hh*31+ch.charCodeAt(0))%360;const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`hsl(${hh},80%,45%)`);gr.addColorStop(1,`hsl(${(hh+60)%360},85%,25%)`);g.fillStyle=gr;g.fillRect(0,0,W,H);
+    const cx=W/2,cy=H*.4,r=Math.min(W,H)*.42;g.save();g.translate(cx,cy);g.rotate(t*.15);g.fillStyle='rgba(255,255,255,.12)';for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,r*1.6,k*Math.PI/8,k*Math.PI/8+Math.PI/16);g.fill();}g.restore();
+    const fz=Math.min(W*.11,H*.16);txt(g,ad[1],cx,cy,fz,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.86});const src=AD_BY[ad[3]]?.[3];if(src)txt(g,'as seen in '+src,cx,cy+fz*.85,fz*.3,'#ffe23a',{max:W*.8});}
    const fs=Math.min(W,H)*.06,y=H*.8;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y-fs*1.6,W,fs*3.4);txt(g,ad[1],W/2,y-fs*.5,fs*1.3,'#ffe23a',{font:'"SC Bangers",Impact,sans-serif',w:400,max:W*.9});txt(g,ad[2],W/2,y+fs*.85,fs*.6,'#fff',{max:W*.9});
    if(t>5)txt(g,'Available TODAY at your local store!',W/2,H*.12,fs*.7,'#fff',{max:W*.9});
    // an old TV ad: soft scanlines
    g.globalAlpha=.08;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;}});
-  for(let n=1;n<=3&&s.alive;n++){const line=({fightmilk:['Are you a bodyguard? Do you want to fight like a crow?','Fight Milk! The first alcoholic, dairy based protein drink, for bodyguards, by bodyguards.','Available today, at your local store. Look in the aisle where you buy your milk!'],
-   brawndo:['Brawndo! The Thirst Mutilator!','It\'s got what plants crave. It\'s got electrolytes!','Brawndo. Available today, at your local store!'],rumham:['Planning a day at the beach? Don\'t forget the Rum Ham!','A whole ham, soaked in a bath of rum. It\'s a meal and a party, all in one!','Rum Ham! Available today, at Paddy\'s Pub. Look in the aisle where you buy your ham.'],kittenmittens:['Is your cat making too much noise all the time? Is your cat stomping around, driving you crazy?','Try Kitten Mittens! The mittens for your cat\'s paws. Your cat will be silent, and look ridiculous!','Kitten Mittens! Available today, at Paddy\'s Pub.'],happyfunball:['It\'s Happy Fun Ball! The toy sensation that\'s sweeping the nation!','Happy Fun Ball may stick to certain types of skin. Do not taunt Happy Fun Ball.','Happy Fun Ball! Only fourteen ninety-five. Accept no substitutes!'],bassomatic:['Tired of scaling, cutting and gutting? Try the new Bass-O-Matic!','Just drop in a whole bass, and blend! Wow, that\'s terrific bass!','The Bass-O-Matic! Available wherever fine kitchen products are sold.'],slurm:['Thirsty? Feeling sluggish? Try Slurm!','Slurm! The cola that\'s highly addictive!','Slurm. Available today, at your local store!'],shimmer:['New Shimmer! It\'s a floor wax!','No, it\'s a dessert topping! Hey, it\'s a floor wax AND a dessert topping!','New Shimmer! Available today, at your local store.'],wolfcola:["When you're out on the town, and you need a drink that bites back...","Wolf Cola! The cola for the pack.","Wolf Cola. Don't settle for less."],duff:["Long day at the power plant?","Grab a cold one. Duff Beer!","Can't get enough of that wonderful Duff!"],krustyos:["Kids! It's breakfast time with Krusty the Clown!","Krusty-O's cereal! Now with a jagged metal Krusty-O in every box!","Part of this nutritious breakfast. Hey hey!"],colonblow:["How much oat bran does your cereal have?","You'd need over thirty thousand bowls of it to equal one bowl of new Colon Blow!","Colon Blow. Try it today!"],sexpanther:["Gentlemen. Do you want to smell like a man?","Sex Panther, by Odeon. It's made with bits of real panther!","Sixty percent of the time, it works every time."],robotoil:["Is your robot running rusty?","Try Mom's Old-Fashioned Robot Oil!","Mom loves you. Buy more oil."],chocdonuts:["How does a champion start his day?","With a big bowl of Little Chocolate Donuts!","Little Chocolate Donuts. They've got the sugar to keep you going!"]})[ad[3]][n-1];
-   if(!snd.speak(line))await wait(900);await wait(n===3?3200:2400);}}
+  const lines=AD_BY[ad[3]]?.[4]||[];for(let n=1;n<=lines.length&&s.alive;n++){const line=lines[n-1];
+   if(!snd.speak(line))await wait(900);await wait(n===lines.length?3200:2400);}}
   if(!s.alive)return;await wipeIn();if(!s.alive)return;setScene({name:'back',host:true,model:true,draw:studio(part==='showcase'?'showcase':'row')});sfx.applause?.(3,.9);snd.title(true);await wait(1800);snd.title(false);
   // "welcome back, we're here with..." (owner, Dec 9: more talking after the break)
   if(names.length){say(`Welcome back to The Price Is Right! We're here with ${names[0]}!`,3200);await wait(3200);if(!s.alive)return;

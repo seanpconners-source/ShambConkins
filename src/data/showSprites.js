@@ -203,6 +203,8 @@ const SLOTS={
  nametag:{w:512,h:256,what:'a contestant price-tag name tag (blank: the game writes the name), transparent'}};
 // the next pricing games' slots (Hi-Lo, Three Strikes, Shell Game ...: src/data/tpirKit2.js)
 Object.assign(SLOTS,require("src/data/tpirKit2.js").SLOTS);
+// every commercial in src/data/tpirAds.js has a picture slot
+for(const a of require("src/data/tpirAds.js").ADS)if(!SLOTS['ad-'+a[0]])SLOTS['ad-'+a[0]]={w:1920,h:1080,what:a[5]};
 const imgs=new Map();let ver=0;
 // a name with a ':' is a whole build key (e.g. 'keyart:price-bid-off' = the Arcade background), else a show: slot
 const keyOf=name=>name.includes(':')?name:'show:'+name;

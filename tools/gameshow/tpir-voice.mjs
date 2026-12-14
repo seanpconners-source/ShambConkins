@@ -12,7 +12,7 @@ const only=arg('only')?new RegExp(arg('only')):null,force=!!arg('force'),dry=!!a
 const OUT='assets/music',KEY=process.env.FISH_API_KEY||'proxy-injected',MODEL='s2.1-pro-free';
 // how product names are said out loud
 // catalog names (src/data/showCatalog.js) the voice would trip on
-const SPELL=[[/\bRAV4\b/g,'Rav four'],[/\bCR-V\b/g,'C R V'],[/\bMX-5\b/g,'M X five'],[/\bF-150\b/g,'F one fifty'],[/\bMazda3\b/g,'Mazda three'],[/\bS26\b/g,'S twenty-six'],
+const SPELL=[[/\b6000 SUX\b/g,'six thousand S U X'],[/\bSkynet\b/g,'Sky-net'],[/\bYutani\b/g,'Yoo-tah-nee'],[/\bCR-V\b/g,'C R V'],[/\bMX-5\b/g,'M X five'],[/\bF-150\b/g,'F one fifty'],[/\bMazda3\b/g,'Mazda three'],[/\bS26\b/g,'S twenty-six'],
  [/\bGTI\b/g,'G T I'],[/\bRZR\b/g,'Razor'],[/\bTCL\b/g,'T C L'],[/\bDJI\b/g,'D J I'],[/\bUGG\b/g,'Ugg'],[/Wüsthof/g,'Voost-hof'],[/\bSMEG\b/g,'Smeg'],[/\bLG\b/g,'L G'],
  [/\bYETI\b/g,'Yeti'],[/\bOXO\b/g,'Oxo'],[/\bJBL\b/g,'J B L'],[/\bKONG\b/g,'Kong'],[/\bCHI\b/g,'C H I'],[/\bENO\b/g,'Eno'],[/\bLEGO\b/g,'Lego'],[/\bUNO\b/g,'Uno'],
  [/\bTI-84\b/g,'T I eighty-four'],[/\bA9\+/g,'A nine plus'],[/\bK-Mini\b/g,'K Mini'],[/\bK-Elite\b/g,'K Elite'],[/\bi-Type\b/g,'i Type'],[/\b4K\b/g,'four K'],
