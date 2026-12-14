@@ -21,6 +21,7 @@ const HF=require("src/headFacts.js");
 const T=require("src/engines/trap/sim.js");
 
 const INK='#07070a',RED='#ff2436',GOLD='#f0c95a',RACE=90,BOARD_RACE=75,LIVES=3,BEST_KEY='sc-trap-best',CARD=1.9;
+const TIPS={under:'DRAG ↓ A LITTLE: SNEAK',limbo:'FURTHER ↓: LIMBO',hurdle:'STAND, THEN TAP: DIVE',crawl:'ALL THE WAY ↓: CRAWL'};
 const readBest=()=>{try{return Math.max(0,+localStorage.getItem(BEST_KEY)||0);}catch(e){return 0;}};
 const saveBest=v=>{try{if(v>readBest())localStorage.setItem(BEST_KEY,String(v));}catch(e){}};
 // room looks: wall, trim, floor, accent, far details
@@ -153,6 +154,9 @@ async function entrapment(s){
   const beams=room.beams.map(b=>[b,T.beamAt(b,clock)]).filter(([b])=>{const sp=T.beamSpan(b);return sp[1]>p.cam-1&&sp[0]<p.cam+L.viewM+1;});
   x.save();x.beginPath();x.rect(v.x,floorY,v.w,v.y+v.h-floorY);x.clip();x.globalAlpha=.22;for(const [b,Lb] of beams)if(Lb.on)beamLine(sx(Lb.ax),floorY+(floorY-sy(Lb.ay)),sx(Lb.bx),floorY+(floorY-sy(Lb.by)),k,1);x.restore();
   for(const [b,Lb] of beams)drawEmitters(b,Lb,sx,sy,k,ceil,floorY);
+  // room 1 teaches the moves: a tip over each gate
+  if(room.n===0)for(const gt of room.gates){const tip=TIPS[gt.name];if(!tip)continue;const gx=sx(gt.x+.35);if(gx<v.x-80||gx>v.x+v.w+80)continue;
+   outlined(x,tip,gx,sy(2.12),{size:Math.max(11,Math.min(k*.15,18)),fill:'#fff3c4',stroke:INK});}
   drawBody(i,p,sx,sy,k);
   x.save();x.globalCompositeOperation='lighter';for(const [b,Lb] of beams){if(Lb.on)beamLine(sx(Lb.ax),sy(Lb.ay),sx(Lb.bx),sy(Lb.by),k,1);else if(Lb.warn&&Math.floor(t*14)%2)beamLine(sx(Lb.ax),sy(Lb.ay),sx(Lb.bx),sy(Lb.by),k,.3);}
   // dust drifting through the beams
