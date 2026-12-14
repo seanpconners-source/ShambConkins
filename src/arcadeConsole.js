@@ -336,9 +336,9 @@ function verName(g,f){const own=shortTitle(g,f),sib=(current?.items||[]).filter(
 const ownLook=g=>!!(dropArt('keyart',g.id+'-logo')||tileArt(g.id));// a version with its own logo or tile needs no name tag
 const verTag=it=>{const f=current?.inGroup;if(!f||f.collection||it.fam||!it.g||ownLook(it.g))return '';return `<span class="arc-ver-tag" aria-hidden="true">${e(verName(it.g,f))}</span>`;};
 function tileHTML(it,i,on){const g=it.g,locked=!it.fam&&!current.partsFor(g).open;
- return `<button class="arc-tile${on?' on':''}${locked?' locked':''}" role="option" aria-selected="${on}" data-arc-focus="${i}" style="--arc-h:${hue(it.fam?.title||g.source)};--i:${Math.min(i,14)}" aria-label="${e(it.fam?.title||g.title)}">${tileArtOf(it)}${verTag(it)}${it.fam?`<span class="arc-count">×${it.count}</span>`:''}${locked?'<span class="arc-lock" aria-hidden="true">🔒</span>':''}${logoOf(it)?`<span class="arc-tile-name has-logo" aria-hidden="true"><img src="${e(logoOf(it))}" alt="" loading="lazy" draggable="false"></span>`:`<span class="arc-tile-name" aria-hidden="true"><span>${e(tileName(it))}</span></span>`}</button>`;}
+ return `<button class="arc-tile${on?' on':''}${locked?' locked':''}" role="option" aria-selected="${on}" data-arc-focus="${i}" style="--arc-h:${hue(it.fam?.title||g.source)};--i:${Math.min(i,14)}" aria-label="${e(it.fam?.title||g.arcadeTitle||g.title)}">${tileArtOf(it)}${verTag(it)}${it.fam?`<span class="arc-count">×${it.count}</span>`:''}${locked?'<span class="arc-lock" aria-hidden="true">🔒</span>':''}${logoOf(it)?`<span class="arc-tile-name has-logo" aria-hidden="true"><img src="${e(logoOf(it))}" alt="" loading="lazy" draggable="false"></span>`:`<span class="arc-tile-name" aria-hidden="true"><span>${e(tileName(it))}</span></span>`}</button>`;}
 // The name on a tile: the family or game title, the separator dropped so it wraps cleanly on two lines.
-const tileName=it=>(it.fam?.title||it.g.title).replace(/^Boss · /,'').replace(/ · /,' ');
+const tileName=it=>(it.fam?.title||it.g.arcadeTitle||it.g.title).replace(/^Boss · /,'').replace(/ · /,' ');
 // The genre line sits under the title/logo, above the chips (owner, Nov 3: above the logo it ran across the faces).
 function infoHTML(it){
  if(it.fam){const f=it.fam,n=it.members.length,played=it.members.filter(g=>store.profile.played.includes(g.id)).length,kids=kidItems(f.key,current.byId);
@@ -348,7 +348,7 @@ function infoHTML(it){
    <div class="arc-actions"><button class="arc-cta" data-arc-open="${e(f.key)}">Open ▸</button></div>`;}
  const g=it.g,p=current.partsFor(g);
  const f=current.inGroup,ver=f&&!f.collection&&!ownLook(g)?verName(g,f):'';
- return `${titleHTML(g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(g.srcLabel||g.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${recordHTML(g.id)}</div>
+ return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(g.srcLabel||g.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
   <p class="arc-rules">${e(g.rules||'')}</p><div class="arc-actions">${quick(p.play)}${starHTML(g)}${p.dev||''}</div>`;
 }
 // The ☆ next to a game's play button keeps it on the Favorites shelf.

@@ -15,6 +15,7 @@ const {saveProfile}=require("src/profile.js");
 const {sound}=require("src/audio.js");
 const {escapeHTML:e}=require("src/utils.js");
 const AC=()=>require("src/arcadeConsole.js");
+const {modesOf}=require("src/data/gameModes.js");
 
 // Engines that open on their own title/menu screen (Seanic, SMB, Sean of a Gun, The Price Is Right guide, the Pool Hall...):
 // the game starts straight there instead, and comes back to OUR screen after a game with the result and Play again.
@@ -38,11 +39,12 @@ function topHTML(id){const top=cachedTop(id);if(!top)return '<p class="sct-dim">
 
 const sparks=n=>Array.from({length:n},(_,i)=>`<i style="--x:${(i*37%100)}%;--d:${(4+i*1.7%5).toFixed(1)}s;--w:${(i*0.61%3).toFixed(2)}s;--s:${(.5+i*.37%1).toFixed(2)}"></i>`).join('');
 
-// opts: {game, players, mode:'pre'|'post', alone (current pick or null), canPick, kind, result}
+// opts: {game, players, mode:'pre'|'post', alone (current pick or null), canPick, kind, result, modeOK(id) = can this mode be played here}
+// R81: a game with modes (src/data/gameModes.js) shows a chip per mode; a tap resolves {action:'mode',id}
 // result (post): {title, score, cpu:[a,b]|null, coop, label, best:{score,level}, old, newBest, won, tier, unlocks, level}
-// Resolves {action:'start'|'exit', alone}
+// Resolves {action:'start'|'exit'|'mode', alone, id}
 async function titleScreen(opts){
- const {game:g,players=[],mode='pre',result=null}=opts;const profile=store.profile;
+ const {game:g,players=[],mode='pre',result=null}=opts;const ms=modesOf(g.id),modeOK=opts.modeOK||(()=>true);let modePick=null;const profile=store.profile;
  const canPick=!!opts.canPick,cpuKind=opts.kind==='cpu',coop=soloCoop(g);let alone=opts.alone;
  const id=g.id,best=soloBest(profile,id);const level=()=>soloSettings(profile).level;
  const tall=tallScreen(),art=gameKeyArt(g,tall),logo=gameLogo(g),tile=gameTile(g),h=hueOf(g);
@@ -65,6 +67,7 @@ async function titleScreen(opts){
    <div class="sct-logo">${logo?`<img alt="${e(g.title)}" src="${e(logo)}"><i class="sct-shine" style="-webkit-mask-image:url('${e(logo)}');mask-image:url('${e(logo)}')"></i>`:`<h1 class="sct-word">${e(g.title)}</h1>`}</div><p class="sct-src">${e(g.source||'')}</p>
    ${res}
    ${r?'':cast}
+   ${ms?`<div class="sct-modes" role="group" aria-label="${e(ms.word)}"><small>${e(ms.word.toUpperCase())}</small><div>${ms.modes.map(m=>`<button type="button" data-sct-mode-id="${e(m.id)}" class="${m.id===g.id?'on':''}"${m.id!==g.id&&!modeOK(m.id)?' disabled':''}>${e(m.label)}</button>`).join('')}</div></div>`:''}
    <div class="sct-opts">${canPick?`<p class="sct-pick">${cpuKind?coop?'Play on your own, or with a CPU teammate':'Play on your own for a personal best, or take on the CPU':''}</p>`:''}${levels}</div>
    <nav class="sct-links"><button type="button" data-sct-sheet="rules">How to play</button><button type="button" data-sct-sheet="top">Top 10</button></nav>
   </div>
@@ -87,6 +90,7 @@ async function titleScreen(opts){
   if(t.closest('[data-sct-sheet]')){showSheet(t.closest('[data-sct-sheet]').dataset.sctSheet);return;}
   if(t.closest('[data-sct-close]')||t===sheet){hideSheet();return;}
   if(t.closest('[data-sct-sound]')){profile.settings.sound=!profile.settings.sound;saveProfile(profile);const b=t.closest('[data-sct-sound]');b.classList.toggle('on',profile.settings.sound);b.textContent=profile.settings.sound?'🔊':'🔇';sound('tap');return;}
+  const mb=t.closest('[data-sct-mode-id]');if(mb){if(mb.disabled||mb.dataset.sctModeId===g.id)return;sound('tap');modePick=mb.dataset.sctModeId;const i=choices.findIndex(c=>c.value==='exit');dlg.querySelector(`[data-dialog-choice="${i}"]`)?.click();return;}
   if(t.closest('[data-sct-exit]')){const i=choices.findIndex(c=>c.value==='exit');dlg.querySelector(`[data-dialog-choice="${i}"]`)?.click();}};
  root.addEventListener('click',onClick);
  const onKey=ev=>{if(!dlg.classList.contains('sct-on'))return;if(ev.key==='Escape'&&!sheet.hidden){ev.preventDefault();hideSheet();}};
@@ -105,6 +109,7 @@ async function titleScreen(opts){
  if(cachedTop(id)==null)loadTop(id).catch(()=>{});
  const v=await done;
  ro?.disconnect();dlg.removeEventListener('keydown',onKey,true);dlg.classList.remove('sct-on');dlg.style.removeProperty('--h');
+ if(modePick)return {action:'mode',id:modePick,alone};
  if(v==='alone'||v==='vscpu'){alone=v==='alone';try{localStorage.setItem('sc-alone-'+g.id,alone?'alone':'cpu');}catch{}return {action:'start',alone};}
  if(v==='start'||v==='again')return {action:'start',alone};
  return {action:'exit',alone};

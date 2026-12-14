@@ -1555,3 +1555,19 @@ body #dialog.sct-on .sct-sheet-x{position:absolute;right:12px;top:12px;width:36p
 @media (prefers-reduced-motion:reduce){.sct *,.sct{animation:none!important}.sct-art{opacity:1}}
 body #dialog.sct-on .sct-x{margin-right:auto;min-height:42px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #ffffff2a;background:#0009;color:#fff;font:400 20px/1 var(--c-display,Impact);letter-spacing:.06em;box-shadow:none;display:flex;align-items:center;gap:6px}
 body #dialog.sct-on .sct-x span{font-size:15px}
+/* R81: one tile per game: the title screen lists the game's modes (src/data/gameModes.js) */
+.sct-modes{display:flex;flex-direction:column;align-items:center;gap:5px;max-width:min(100%,640px);margin:2px auto 8px;flex-shrink:0}
+.sct-modes small{font:800 10px/1 var(--c-text);letter-spacing:.18em;color:#ffffff99}
+.sct-modes>div{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;max-width:100%;padding:2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sct-modes>div::-webkit-scrollbar{display:none}
+body #dialog.sct-on .sct-modes button{flex:0 0 auto;min-height:34px;padding:7px 14px;border-radius:999px;border:1px solid #ffffff38;background:#000000a8;color:#fff;font:800 13px/1 var(--c-text);letter-spacing:.02em;box-shadow:none;white-space:nowrap;cursor:pointer}
+body #dialog.sct-on .sct-modes button.on{background:var(--acc);border-color:transparent;color:#05060c;box-shadow:0 0 18px -4px var(--acc)}
+body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
+@media (max-height:520px){.sct-modes{margin:0 auto 4px}.sct-modes small{display:none}body #dialog.sct-on .sct-modes button{min-height:28px;padding:5px 11px;font-size:12px}}
+/* R81: mode chips on the 2-player start card */
+.mode-chips{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.mode-chips small{font:800 10px/1 var(--c-text,inherit);letter-spacing:.18em;opacity:.7}
+.mode-chips>div{display:flex;flex-wrap:wrap;gap:6px}
+#dialog .mode-chips button{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid #ffffff38;background:#0000004d;color:inherit;font-weight:800;font-size:13px;box-shadow:none;width:auto}
+#dialog .mode-chips button.on{background:var(--t-acc,#4d8dff);border-color:transparent;color:#05060c}
+#dialog .mode-chips button:disabled{opacity:.35}
