@@ -42,19 +42,19 @@ for(const vp of sizes){
  const openTile=async re=>{const i=await page.evaluate(src=>[...document.querySelectorAll('.arc-row .arc-tile:not(.arc-tile-all)')].findIndex(t=>new RegExp(src).test(t.getAttribute('aria-label'))),re.source);if(i<0)return false;
   const was=await page.evaluate(()=>document.querySelector('.arc-brand')?.textContent);await page.click(`.arc-row .arc-tile >> nth=${i}`);await page.waitForTimeout(350);
   if(await page.evaluate(()=>document.querySelector('.arc-brand')?.textContent)===was)await page.click('.arc-info [data-arc-open]');await page.waitForTimeout(600);return true;};
- if(!await openTile(/^Pinball Tables$/))fail(tag+' no Pinball Tables tile on All games');else{
-  const gp=await groupTiles();if(!gp.inGroup||gp.brand!=='Pinball Tables'||gp.tiles.length!==3)fail(tag+' pinball group '+JSON.stringify(gp));
+ // R81: a game with modes is ONE tile (Pinball: 3 tables) and its hero says how many modes it has
+ const focusTile=async re=>{const i=await page.evaluate(src=>[...document.querySelectorAll('.arc-row .arc-tile:not(.arc-tile-all)')].findIndex(t=>new RegExp(src).test(t.getAttribute('aria-label'))),re.source);if(i<0)return false;await page.click(`.arc-row .arc-tile >> nth=${i}`);await page.waitForTimeout(450);return true;};
+ if(!await focusTile(/^Pinball$/))fail(tag+' no Pinball tile on All games');else{
+  const hero=await page.evaluate(()=>({title:document.querySelector('.arc-info .arc-title')?.textContent,chips:document.querySelector('.arc-info .arc-chips')?.textContent,group:!!document.querySelector('.arcade-console.in-group')}));
+  if(hero.group||!/3 MODES/.test(hero.chips||''))fail(tag+' pinball tile '+JSON.stringify(hero));
   await page.screenshot({path:screenshotPath(`ac-family-${tag}.png`)});
-  await page.click('[data-arc-up]');await page.waitForTimeout(500);
-  const back=await page.evaluate(()=>document.querySelector('.arc-tile.on')?.getAttribute('aria-label'));if(back!=='Pinball Tables')fail(tag+' back from a group focuses '+back);
  }
  // nested: Console Classics › Seanic the Hedgehog › the three acts; ← twice comes back to All games
  if(await openTile(/^Console Classics$/)){
   const cc=await groupTiles();if(!cc.inGroup||!cc.tiles.includes('Seanic the Hedgehog')||cc.tiles.some(l=>/Act \d/.test(l)))fail(tag+' Console Classics '+JSON.stringify(cc));
-  await openTile(/^Seanic the Hedgehog$/);const sn=await groupTiles();if(sn.brand!=='Seanic the Hedgehog'||sn.tiles.length!==3||!sn.tiles.every(l=>/Act \d/.test(l)))fail(tag+' Seanic group '+JSON.stringify(sn));
-  const tag1=await page.locator('.arc-ver-tag').first().textContent();if(tag1!=='Act 1')fail(tag+' version tag '+tag1);
+  await focusTile(/^Seanic the Hedgehog$/);const sn=await page.evaluate(()=>document.querySelector('.arc-info .arc-chips')?.textContent||'');if(!/3 MODES/.test(sn))fail(tag+' Seanic tile chips '+sn);
   await page.screenshot({path:screenshotPath(`ac-nested-${tag}.png`)});
-  await page.click('[data-arc-up]');await page.waitForTimeout(400);await page.click('[data-arc-up]');await page.waitForTimeout(500);
+  await page.click('[data-arc-up]');await page.waitForTimeout(500);
   const top=await groupTiles();if(top.inGroup||top.brand!=='Arcade')fail(tag+' ← twice did not come back to All games');
  }else fail(tag+' no Console Classics tile');
  if(vp.width===390){
@@ -65,7 +65,7 @@ for(const vp of sizes){
   await page.click('.arc-block >> nth=7');await page.waitForTimeout(500);
   if(await page.locator('.arc-grid-page:not([hidden])').count())fail('view all did not close after a pick');
   // categories that make sense: Action has Broforce, Pinball has the 3 tables, Board & cards has chess
-  for(const [cat,re,min] of [['action',/Sean of a Gun|Broforce/,1],['pinball',/^Pinball Tables$/,1],['board',/Star Trek|Mancala/,4]]){await page.selectOption('.arc-cat-select',cat);await page.waitForTimeout(300);
+  for(const [cat,re,min] of [['action',/Sean of a Gun|Broforce/,1],['pinball',/^Pinball$/,1],['board',/Star Trek|Mancala/,4]]){await page.selectOption('.arc-cat-select',cat);await page.waitForTimeout(300);
    const labels=await page.evaluate(()=>[...document.querySelectorAll('.arc-tile:not(.arc-tile-all)')].map(t=>t.getAttribute('aria-label')));if(labels.length<min||!labels.some(l=>re.test(l)))fail(`category ${cat}: ${labels.length} ${labels.slice(0,4)}`);}
   await page.click('.arc-pill[data-id="all"]');await page.waitForTimeout(300);
   // bosses family exists, filters, search, 1P strip
@@ -79,15 +79,15 @@ for(const vp of sizes){
   await page.click('.solo-seg[data-key="on"][data-value="1"]');await page.waitForTimeout(400);
   await page.screenshot({path:screenshotPath(`ac-solo-${tag}.png`)});
   await page.click('.solo-seg[data-key="on"][data-value="0"]');await page.waitForTimeout(300);
-  // Hangman / Casino are one tile on every shelf, and opening it shows their versions (owner, Nov 3 / Nov 5 / Nov 11)
+  // Hangman / Casino are one tile on every shelf; their versions are modes on the title screen (R81, Dec 14) (owner, Nov 3 / Nov 5 / Nov 11)
   for(const cat of ['featured','puzzle']){await (cat==='featured'?page.click(`.arc-pill[data-id="${cat}"]`):page.selectOption('.arc-cat-select',cat));await page.waitForTimeout(250);
    const hm=await page.evaluate(()=>[...document.querySelectorAll('.arc-tile:not(.arc-tile-all)')].map(t=>t.getAttribute('aria-label')).filter(l=>/hangman/i.test(l)));if(hm.join()!=='Hangman Unchained')fail(cat+' Hangman tiles: '+hm);}
-  await page.click('.arc-pill[data-id="featured"]');await page.waitForTimeout(250);await openTile(/^Hangman Unchained$/);
-  const hmv=(await groupTiles()).tiles.length;if(hmv!==3)fail('Hangman group from Home lists '+hmv+' versions');await page.click('[data-arc-up]');await page.waitForTimeout(300);
+  await page.click('.arc-pill[data-id="featured"]');await page.waitForTimeout(250);await focusTile(/^Hangman Unchained$/);
+  const hmv=await page.evaluate(()=>document.querySelector('.arc-info .arc-chips')?.textContent||'');if(!/3 MODES/.test(hmv))fail('Hangman tile from Home: '+hmv);
   for(const cat of ['featured','casino','board','all']){await (['featured','favorites','all'].includes(cat)?page.click(`.arc-pill[data-id="${cat}"]`):page.selectOption('.arc-cat-select',cat));await page.waitForTimeout(250);
    const cs=await page.evaluate(()=>[...document.querySelectorAll('.arc-tile:not(.arc-tile-all)')].map(t=>t.getAttribute('aria-label')).filter(l=>/casino|blackjack|roulette|baccarat|poker|five.card|liar/i.test(l)));if(cat!=='board'&&cs.join()!=='Casino Night'||cat==='board'&&cs.length&&cs.join()!=='Casino Night')fail(cat+' casino tiles: '+cs);}
-  await page.click('.arc-pill[data-id="featured"]');await page.waitForTimeout(250);await openTile(/^Casino Night$/);
-  const csv=(await groupTiles()).tiles.length;if(csv<4)fail('Casino group from Home lists '+csv+' tables');await page.click('[data-arc-up]');await page.waitForTimeout(300);
+  await page.click('.arc-pill[data-id="featured"]');await page.waitForTimeout(250);await focusTile(/^Casino Night$/);
+  const csv=await page.evaluate(()=>document.querySelector('.arc-info .arc-chips')?.textContent||'');if(!/5 MODES/.test(csv))fail('Casino tile from Home: '+csv);
   // The dice opens a random game's own page (hero, rules, Play): never the game or a Ready card (owner, Nov 3)
   await page.click('.arc-pill[data-id="featured"]');await page.waitForTimeout(300);
   for(let k=0;k<25;k++){await page.click('.arc-top [data-action="arcade-random"]');await page.waitForTimeout(120);

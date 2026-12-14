@@ -22,8 +22,9 @@ async function pauseAndRestart(label){
 for(const [id,solo] of [['pong-duel',false],['django-hangman',false],['space-swarm-versus',true]]){
  await page.evaluate(([id,solo])=>{void window.ShambConkins.requestGame({id,origin:'arcade',quick:true,solo});},[id,solo]);
  // 1P Arcade games open on their title screen (R82): press its big button
- await page.waitForFunction(()=>window.ShambConkins.store.session?.alive||document.querySelector('#dialog.sct-on'),null,{timeout:30000});
- await page.evaluate(()=>document.querySelector('#dialog.sct-on .dialog-actions button.primary')?.click());
+ // ... and a game with modes (R81) shows them on the 2-player start card
+ await page.waitForFunction(()=>window.ShambConkins.store.session?.alive||document.querySelector('#dialog.sct-on,#dialog[open] .mode-chips'),null,{timeout:30000});
+ await page.evaluate(()=>document.querySelector('#dialog[open] .dialog-actions button.primary')?.click());
  await page.waitForFunction(()=>window.ShambConkins.store.session?.alive,null,{timeout:30000});await page.waitForTimeout(1500);
  // past the get-ready card (1P games count down first)
  for(let t=0;t<30&&await page.evaluate(()=>window.ShambConkins.store.session?.waiting);t++){await page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]')?.click());await page.waitForTimeout(500);}
