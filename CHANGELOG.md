@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.81
 
 - **The Price Is Right, playtest fixes.** Keypad keys make a soft touch-tone beep and light up when pressed (bids, Cliff Hangers, the Clock Game, the Showcase). In Contestants' Row your bid lights up on your own podium digit by digit as you type. Cliff Hangers and the Clock Game open each prize with a close-up: the studio dims, the prize stands big on a lit pedestal with the model presenting it and its name on a plate, then it flies down to its spot; an arrow marks the one you're pricing. The Big Wheel: on near-square screens (the open Fold sideways) the other contestants now line up beside the wheel too; the spinner's hands stay on the wheel's handle through the whole pull, the pose follows how far you've dragged it, the face stays on the body as it crouches and leans, and poses blend instead of jumping. Online, both phones now start the spin from the same spot.
 
