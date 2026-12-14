@@ -62,7 +62,7 @@ async function titleScreen(opts){
   <div class="sct-bg" aria-hidden="true">${art?`<div class="sct-fill" style="background-image:url('${e(art.url)}')"></div><div class="sct-art${art.tall?' is-tall':''}"><img alt="" src="${e(art.url)}" decoding="async"></div>`:`<div class="sct-plain">${tile?`<img alt="" src="${e(tile)}">`:''}</div>`}<div class="sct-rays"></div><div class="sct-shade"></div><div class="sct-sparks">${sparks(14)}</div></div>
   <header class="sct-head"><button type="button" class="sct-x" data-sct-exit aria-label="Back to the arcade">‹ <span>ARCADE</span></button>${bestTxt}<button type="button" class="sct-snd${profile.settings.sound?' on':''}" data-sct-sound aria-label="Sound">${profile.settings.sound?'🔊':'🔇'}</button></header>
   <div class="sct-main">
-   <div class="sct-logo">${logo?`<img alt="${e(g.title)}" src="${e(logo)}"><i class="sct-shine" style="-webkit-mask-image:url('${e(logo)}');mask-image:url('${e(logo)}')"></i>`:`<h1 class="sct-word">${e(g.title)}</h1>`}<p class="sct-src">${e(g.source||'')}</p></div>
+   <div class="sct-logo">${logo?`<img alt="${e(g.title)}" src="${e(logo)}"><i class="sct-shine" style="-webkit-mask-image:url('${e(logo)}');mask-image:url('${e(logo)}')"></i>`:`<h1 class="sct-word">${e(g.title)}</h1>`}</div><p class="sct-src">${e(g.source||'')}</p>
    ${res}
    ${r?'':cast}
    <div class="sct-opts">${canPick?`<p class="sct-pick">${cpuKind?coop?'Play on your own, or with a CPU teammate':'Play on your own for a personal best, or take on the CPU':''}</p>`:''}${levels}</div>
@@ -94,8 +94,9 @@ async function titleScreen(opts){
  // picture placement + count-up
  const img=root.querySelector('.sct-art img');const box=art&&AC().KEY_BOX?.[art.slot];
  const acts=dlg.querySelector('.dialog-actions');
- const place=()=>{if(acts)root.style.setProperty('--actH',(acts.offsetHeight+28)+'px');if(img)placeArt(img,art.tall?null:box,!tall&&innerWidth>innerHeight*1.15);};
- place();if(img){if(!(img.complete&&img.naturalWidth))img.addEventListener('load',place,{once:true});}else root.classList.add('sct-ready');
+ const lg=root.querySelector('.sct-logo');
+ const place=()=>{if(acts)root.style.setProperty('--actH',(acts.offsetHeight+28)+'px');if(lg){const T=['sct-t1','sct-t2','sct-tight'];root.classList.remove(...T);for(const c of T){if(lg.clientHeight>=60)break;root.classList.add(c);}}if(img)placeArt(img,art.tall?null:box,!tall&&innerWidth>innerHeight*1.15);};
+ place();lg?.querySelector('img')?.addEventListener('load',place,{once:true});if(img){if(!(img.complete&&img.naturalWidth))img.addEventListener('load',place,{once:true});}else root.classList.add('sct-ready');
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(place):null;ro?.observe(root);
  if(r){const nums=[...root.querySelectorAll('[data-count]')],t0=performance.now(),D=Math.min(1600,500+Math.log10(1+Math.max(...nums.map(n=>+n.dataset.count)))*220);
   const tick=now=>{const k=Math.min(1,(now-t0-350)/D),q=k<0?0:1-Math.pow(1-k,3);nums.forEach(n=>{n.textContent=fmt(Math.round(+n.dataset.count*q));});if(k<1&&root.isConnected)requestAnimationFrame(tick);};requestAnimationFrame(tick);

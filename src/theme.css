@@ -1438,9 +1438,9 @@ body #dialog.sct-on,.sct{--pad:clamp(14px,3.6vw,30px);--colw:min(46%,560px);--ac
 .sct-best b{font:400 22px/1 var(--c-display,Impact);letter-spacing:.04em;color:#ffe36b;text-shadow:0 2px 0 #000a}
 body #dialog.sct-on .sct-snd{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:1px solid #ffffff2a;background:#0009;font-size:18px;line-height:1;color:#fff;box-shadow:none}
 .sct-main{position:absolute;z-index:2;left:calc(var(--sa-l,0px) + var(--pad));top:0;bottom:var(--actH,150px);width:calc(var(--colw) - var(--pad));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(6px,1.4vh,14px);padding-top:calc(var(--sa-t,0px) + 58px);text-align:center;min-height:0}
-.sct-logo{position:relative;width:100%;display:grid;place-items:center;animation:sct-logo 1s cubic-bezier(.18,1.35,.4,1) .15s both}
-.sct-logo img{max-width:100%;max-height:min(34vh,260px);object-fit:contain;filter:drop-shadow(0 6px 0 #000a) drop-shadow(0 14px 30px #000c)}
-.sct-shine{position:absolute;inset:0;margin:auto;max-width:100%;max-height:min(34vh,260px);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:linear-gradient(105deg,transparent 35%,#fff9 48%,transparent 60%) -150% 0/250% 100% no-repeat;animation:sct-shine 4.2s ease-in-out 1.1s infinite;pointer-events:none}
+.sct-logo{position:relative;width:100%;display:flex;align-items:center;justify-content:center;flex:0 1 var(--logoH,min(34vh,260px));min-height:0;animation:sct-logo 1s cubic-bezier(.18,1.35,.4,1) .15s both}
+.sct-logo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 6px 0 #000a) drop-shadow(0 14px 30px #000c)}
+.sct-shine{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;background:linear-gradient(105deg,transparent 35%,#fff9 48%,transparent 60%) -150% 0/250% 100% no-repeat;animation:sct-shine 4.2s ease-in-out 1.1s infinite;pointer-events:none}
 @keyframes sct-logo{0%{opacity:0;transform:scale(1.7);filter:blur(10px)}60%{opacity:1;filter:none}100%{transform:none}}
 @keyframes sct-shine{0%,55%{background-position:-150% 0}85%,100%{background-position:150% 0}}
 .sct-word{margin:0;font:400 clamp(40px,9vw,84px)/.92 var(--c-display,Impact);letter-spacing:.03em;color:#fff;-webkit-text-stroke:2px #0008;text-shadow:0 4px 0 hsl(var(--h) 80% 30%),0 8px 0 #000a,0 0 40px hsl(var(--h) 100% 60% / .55);text-wrap:balance}
@@ -1513,14 +1513,14 @@ body #dialog.sct-on .sct-sheet-x{position:absolute;right:12px;top:12px;width:36p
  .sct-shade{background:linear-gradient(180deg,#04050b99 0,transparent 14%,transparent 30%,#04050bb8 52%,#04050bf5 70%)}
  .sct-rays{left:50%;top:44%}
  .sct-main{left:calc(var(--sa-l,0px) + var(--pad));right:calc(var(--sa-r,0px) + var(--pad));width:auto;justify-content:flex-end;padding-top:calc(var(--sa-t,0px) + 64px)}
- .sct-logo img,.sct-shine{max-height:min(22vh,210px)}
+ .sct-logo{--logoH:min(22vh,210px)}
  body #dialog.sct-on .dialog-actions{left:calc(var(--sa-l,0px) + var(--pad));right:calc(var(--sa-r,0px) + var(--pad));width:auto;max-width:520px;margin:0 auto}
 }
 /* short landscape phones: tighter */
 @media (max-height:460px) and (min-aspect-ratio:20/23){
  body #dialog.sct-on,.sct{--colw:min(52%,520px)}
  .sct-main{padding-top:calc(var(--sa-t,0px) + 10px);gap:5px}
- .sct-logo img,.sct-shine{max-height:28vh}
+ .sct-logo{--logoH:28vh}
  .sct-cast img{width:46px;height:46px}
  .sct-result{padding:8px 12px}
  .sct-score b{font-size:40px}
@@ -1530,21 +1530,28 @@ body #dialog.sct-on .sct-sheet-x{position:absolute;right:12px;top:12px;width:36p
 }
 /* after a game: the result card wins the room, the logo gives way */
 .sct-result{flex-shrink:0}
-.sct-logo{flex-shrink:1;min-height:0}
 [data-sct-mode=post] .sct-pick,[data-sct-mode=post] .sct-src{display:none}
-[data-sct-mode=post] .sct-logo img,[data-sct-mode=post] .sct-shine{max-height:min(20vh,180px)}
+[data-sct-mode=post] .sct-logo{--logoH:min(20vh,180px)}
 .sct-result .sc-new-best{display:inline-flex;width:auto;gap:7px;margin:0 auto 4px;padding:5px 14px;border-radius:999px}
 .sct-result .sc-new-best span{font-size:18px}
 .sct-result .sc-new-best b{font-size:16px}
 .sct-result .sc-new-best small{font-size:11px;opacity:.85}
 @media (max-height:460px) and (min-aspect-ratio:20/23){
- [data-sct-mode=post] .sct-links,[data-sct-mode=post] .sct-opts,[data-sct-mode=post] .sct-logo{display:none}
- [data-sct-mode=post] .sct-logo img,[data-sct-mode=post] .sct-shine{max-height:17vh}
+ [data-sct-mode=post] .sct-links,[data-sct-mode=post] .sct-opts{display:none}
+ [data-sct-mode=post] .sct-logo{--logoH:17vh}
  .sct-result .sc-new-best{padding:3px 10px;margin-bottom:2px}
  .sct-verdict{font-size:22px}
  .sct-score{margin:2px 0 0}
  .sct-label,.sct-bestline{margin-top:2px}
+ .sct-label{display:none}
+ .sct-main{padding-top:calc(var(--sa-t,0px) + 56px)}
+ body #dialog.sct-on .dialog-actions button.primary{flex:1 1 52%;min-height:52px!important}
+ body #dialog.sct-on .dialog-actions button:not(.primary):not(:last-child){min-height:52px!important;font-size:17px!important}
 }
+/* no room left for the logo (titleScreen.js place()): drop it rather than slide it under the card */
+.sct.sct-t1 .sct-pick,.sct.sct-t1 .sct-src{display:none}
+.sct.sct-t2 .sct-cast{display:none}
+.sct.sct-tight .sct-logo{display:none}
 @media (prefers-reduced-motion:reduce){.sct *,.sct{animation:none!important}.sct-art{opacity:1}}
 body #dialog.sct-on .sct-x{margin-right:auto;min-height:42px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #ffffff2a;background:#0009;color:#fff;font:400 20px/1 var(--c-display,Impact);letter-spacing:.06em;box-shadow:none;display:flex;align-items:center;gap:6px}
 body #dialog.sct-on .sct-x span{font-size:15px}
