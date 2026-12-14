@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.82
 
 - **Every game has a title screen.** Playing a game on your own from the Arcade now opens on the game's own title screen: its picture and logo, your best score, who you're up against, the CPU level, How to play and the Top 10. After a game (or when you quit one) you come back to it with your score counting up, a NEW HIGH SCORE burst, Play again and Back to the arcade, instead of being dropped back in the Arcade. Templates and a to-do list for tall-phone pictures are in the art kit.
 
