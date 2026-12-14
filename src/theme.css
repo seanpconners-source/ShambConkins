@@ -1571,3 +1571,4 @@ body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
 #dialog .mode-chips button{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid #ffffff38;background:#0000004d;color:inherit;font-weight:800;font-size:13px;box-shadow:none;width:auto}
 #dialog .mode-chips button.on{background:var(--t-acc,#4d8dff);border-color:transparent;color:#05060c}
 #dialog .mode-chips button:disabled{opacity:.35}
+.sct .sct-sheet[hidden]{display:none!important}

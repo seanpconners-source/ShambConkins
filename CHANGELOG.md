@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- One Arcade tile per game: games that came in several versions (Mario Kart, Space Invaders, Hangman, Trivia, the casino tables, pinball, DOOM, Seanic acts and more) now show one tile, and you pick the mode on its title screen (or the start card with two players). The tile opens the mode you played last.
+- Fixed: the hidden How to play sheet on title screens blocked taps on part of the screen.
+
 ## v0.99.82
 
 - **Every game has a title screen.** Playing a game on your own from the Arcade now opens on the game's own title screen: its picture and logo, your best score, who you're up against, the CPU level, How to play and the Top 10. After a game (or when you quit one) you come back to it with your score counting up, a NEW HIGH SCORE burst, Play again and Back to the arcade, instead of being dropped back in the Arcade. Templates and a to-do list for tall-phone pictures are in the art kit.

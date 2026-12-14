@@ -53,7 +53,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   big multi-level games each their own tile. Featured list editable WITHOUT a release: a file the owner changes on GitHub
   (the game reads it from the website at start, falls back to the built-in list). ANSWER: yes; give the owner exact step-by-step
   instructions (from his phone) to change it.
-- **R81** `[todo]` One Arcade entry per game, EVERYWHERE (universal): no separate tiles per mode/version (Space Invaders versus /
+- **R81** `[verify]` (Dec 14: src/data/gameModes.js, 18 games folded into one tile each; modes on the title screen / 2P start card) One Arcade entry per game, EVERYWHERE (universal): no separate tiles per mode/version (Space Invaders versus /
   co-op / timed...). One tile → the game's own in-game menu with the modes as fits (like Paddy's Pool, Sean of a Gun, Simon), so the
   Arcade doesn't look like it has more games than it does.
 - **R82** `[verify]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
