@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.99.83
 - One Arcade tile per game: games that came in several versions (Mario Kart, Space Invaders, Hangman, Trivia, the casino tables, pinball, DOOM, Seanic acts and more) now show one tile, and you pick the mode on its title screen (or the start card with two players). The tile opens the mode you played last.
+- Title screens show the players as floating heads (no circles), with a soft shadow; the Top 10 list too.
 - Fixed: the hidden How to play sheet on title screens blocked taps on part of the screen.
 
 ## v0.99.82

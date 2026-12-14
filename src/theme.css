@@ -1449,8 +1449,7 @@ body #dialog.sct-on .sct-snd{width:42px;height:42px;min-height:0;padding:0;borde
 @keyframes sct-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .sct-cast{display:flex;align-items:center;justify-content:center;gap:14px;animation:sct-up .6s ease .55s both}
 .sct-cast figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sct-cast img{width:clamp(58px,9vh,84px);height:clamp(58px,9vh,84px);object-fit:cover;object-position:50% 20%;border-radius:50%;border:3px solid #fff;background:hsl(var(--h) 60% 22%);box-shadow:0 0 0 3px hsl(var(--h) 90% 55%),0 8px 22px #000b}
-.sct-cast .cpu img{box-shadow:0 0 0 3px #ff4d6d,0 8px 22px #000b}
+.sct-cast img{width:clamp(76px,12vh,112px);height:clamp(76px,12vh,112px);object-fit:contain;object-position:50% 100%;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 6px 10px #000c) drop-shadow(0 0 1px #000)}/* owner, Dec 14: the whole floating head, no circle */
 .sct-cast figcaption{font:800 12px/1.1 var(--c-text);letter-spacing:.06em;color:#fff;text-shadow:0 2px 4px #000;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sct-vs{font:400 28px/1 var(--c-display,Impact);color:#ffe36b;text-shadow:0 3px 0 #000,0 0 18px #ff8a00aa;animation:sct-pulse 1.4s ease-in-out infinite}
 .sct-opts{display:flex;flex-direction:column;align-items:center;gap:6px;animation:sct-up .6s ease .7s both}
@@ -1502,7 +1501,7 @@ body #dialog.sct-on .sct-sheet-x{position:absolute;right:12px;top:12px;width:36p
 .sct-top li{display:grid;grid-template-columns:28px 34px 1fr auto;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#ffffff0c}
 .sct-top li b{font:400 20px/1 var(--c-display,Impact);color:#ffffffb0;text-align:center}
 .sct-top li.m1 b{color:#ffd34d}.sct-top li.m2 b{color:#dfe7f5}.sct-top li.m3 b{color:#e3a36b}
-.sct-top img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:#223}
+.sct-top img{width:38px;height:38px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 3px #000b)}
 .sct-top span{font:700 14px/1.2 var(--c-text);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sct-top em{font:400 20px/1 var(--c-display,Impact);font-style:normal;color:#ffe36b}
 /* tall phones: picture on top, everything else stacked under it */
@@ -1521,7 +1520,7 @@ body #dialog.sct-on .sct-sheet-x{position:absolute;right:12px;top:12px;width:36p
  body #dialog.sct-on,.sct{--colw:min(52%,520px)}
  .sct-main{padding-top:calc(var(--sa-t,0px) + 10px);gap:5px}
  .sct-logo{--logoH:28vh}
- .sct-cast img{width:46px;height:46px}
+ .sct-cast img{width:58px;height:58px}
  .sct-result{padding:8px 12px}
  .sct-score b{font-size:40px}
  body #dialog.sct-on .dialog-actions{gap:6px}
