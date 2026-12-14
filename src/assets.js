@@ -85,6 +85,9 @@ let tileFamily=()=>null;
 const setTileFamily=fn=>{tileFamily=fn;};
 const gameTile = g => [g.id,g.arcadeAs,tileFamily(g),g.family].map(k=>k&&USER_PORTRAITS['tile:'+k]).find(isRasterArt);
 // a game's own Arcade logo (assets/keyart/<id or family>-logo), for its start / result cards
+// A game's big picture (Arcade key art) for its title screen: the game's own, the menu it is listed under, then its family's.
+// A tall phone uses keyart:<slot>-tall first when that picture exists (docs/art-for-gpt/TITLE-SCREENS.md).
+const gameKeyArt=(g,tall=false)=>{for(const k of [g?.id,g?.arcadeAs,g&&tileFamily(g),g?.family]){if(!k)continue;const t=tall&&USER_PORTRAITS['keyart:'+k+'-tall'];if(isRasterArt(t))return {url:t,slot:k,tall:true};const u=USER_PORTRAITS['keyart:'+k];if(isRasterArt(u))return {url:u,slot:k,tall:false};}return null;};
 const gameLogo = g => g&&[g.id,g.arcadeAs,tileFamily(g)].map(k=>k&&USER_PORTRAITS['keyart:'+k+'-logo']).find(isRasterArt)||null;
 const gameArtHTML = g => gameTile(g) ? `<img class="game-art game-art-tile" src="${gameTile(g)}" alt="${escapeHTML(g.title)}">` : g.id!=='wopr-grid'&&ART[`game:${g.id}`] ? `<img class="game-art" src="${ART[`game:${g.id}`]}" alt="${escapeHTML(g.title)}">` : `<div class="game-art-strip">${referenceArtHTML(g.source,'game-reference-art',g.title)}<div class="game-emblem">${escapeHTML(g.icon||'⚔')}</div></div>`;
 
@@ -95,4 +98,4 @@ const warmedFaces=new Map();
 function warmFaces(ids){if(typeof Image==='undefined')return;
  for(const id0 of ids||[]){const id=mergedCharacterId(id0);for(const m of ['normal',...portraitMoods(id)]){const raw=portraitURL(id,m);if(!raw||warmedFaces.has(raw))continue;
   const im=new Image();warmedFaces.set(raw,im);im.decoding='async';im.onload=()=>{if(['sean','amber'].includes(id))createHeadCutout(im,raw);im.decode?.().catch(()=>{});};im.src=raw;}}}
-Object.assign(exports,{gameLogo,setTileFamily,warmFaces,portraitMoods,portraitFallbackURL,logoURL,brandHTML,portraitURL,portraitHTML,emilioPortrait,gordonPortrait,itemArtHTML,locationArt,locationArtHTML,locationBoardArt,gameArtHTML});
+Object.assign(exports,{gameLogo,gameKeyArt,gameTile,setTileFamily,warmFaces,portraitMoods,portraitFallbackURL,logoURL,brandHTML,portraitURL,portraitHTML,emilioPortrait,gordonPortrait,itemArtHTML,locationArt,locationArtHTML,locationBoardArt,gameArtHTML});

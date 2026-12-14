@@ -558,4 +558,4 @@ function arcadeReel(n=10,games=[]){const out=[];const add=u=>{if(u&&!out.include
  for(const g of shuffle(games.filter(Boolean))){if(out.length>=n)break;add(tileArt(g.id)||tileArt(familyOf(g))||own(heroId(g)));}
  for(const f of shuffle([...FAMILY.values()])){if(out.length>=Math.min(n,6))break;add(tileArt(f.key)||own(f.hero));}
  return out.slice(0,n);}
-Object.assign(exports,{COLLECTIONS,GROUP,TOP,groupOf,pathTo,warmKeyArt,focusArcadeGame,arcadeReel,CATEGORIES,categoriesOf,inCategory,arcadeConsoleHTML,installArcadeConsole,resetArcadeConsole,familyOf,heroId,FAMILIES,FAMILY,keyArt,tileArt});
+Object.assign(exports,{COLLECTIONS,GROUP,TOP,groupOf,pathTo,warmKeyArt,focusArcadeGame,arcadeReel,CATEGORIES,categoriesOf,inCategory,arcadeConsoleHTML,installArcadeConsole,resetArcadeConsole,familyOf,heroId,FAMILIES,FAMILY,keyArt,tileArt,KEY_BOX});

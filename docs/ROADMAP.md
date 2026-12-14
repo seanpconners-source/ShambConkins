@@ -56,7 +56,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
 - **R81** `[todo]` One Arcade entry per game, EVERYWHERE (universal): no separate tiles per mode/version (Space Invaders versus /
   co-op / timed...). One tile → the game's own in-game menu with the modes as fits (like Paddy's Pool, Sean of a Gun, Simon), so the
   Arcade doesn't look like it has more games than it does.
-- **R82** `[todo]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
+- **R82** `[verify]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
   instead of dropping back to the Arcade.
 - **R83** `[idea]` Starter characters instead of Sean and Amber: the game starts, asks your name, then a Prof. Oak-style scene offers
   3 RANDOM characters from the game; the one you pick is your first character. Photo works like now. Existing saves: not decided

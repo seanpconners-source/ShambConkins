@@ -38,6 +38,7 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **The Price Is Right: Plinko, The Big Wheel, Cliff Hangers, The Clock Game** (game-show studio, curtain, Plinko board/chip/logo, wheel cabinet/logo, Cliff Hangers mountain/climber/prize stand/logo/studio, Clock Game clock/hand/display/platform/logo/studio, our own host + 2 assistants, name tag) | `docs/art-for-gpt/GAMESHOW-ART.md` | `docs/art-for-gpt/gameshow-templates/` | which files are in `assets/gameshow/` |
 | The Price Is Right **episode** (TV guide on a 90s TV, Showcase, doors, family, goodbye, commercials, credits, ~500 prize photos) | `TPIR-EPISODE-ART.md` | `tpir-episode-templates/` |
 | **Arcade key art, logos, icons** (picture behind each game, its logo, its tile icon) | `docs/arcade-art/PROMPTS.md` (a ready prompt per slot; ✅ = done) | | `assets/tiles/SLOTS.md` |
+| **Game title screens** (tall 1080x1920 versions of the backgrounds; missing backgrounds/logos) | `docs/art-for-gpt/TITLE-SCREENS.md` | `docs/art-for-gpt/title-templates/*.png` | `docs/art-for-gpt/TITLE-SCREENS-TODO.md` |
 | **Item pictures** | this file → "Item pictures" | `docs/art-for-gpt/ITEMS-TODO.md` (every item still without art) | same list |
 | **Character portraits** | this file → "Character portraits" | `docs/art-for-gpt/PORTRAITS-TODO.md` | same list |
 | **Pinball table art** (playfield, backglass, apron, logo, flippers...) | `docs/pinball-art/<table>/README.md` + `IMAGE-SPECS.txt` | the PNGs in that folder | |
