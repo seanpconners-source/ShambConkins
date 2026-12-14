@@ -55,9 +55,11 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  K.floor=()=>ST.floorAt(K.W,K.H,kind,K.floorY);
  // a lit game-show button; tapping it calls fn (only while it is drawn)
  K.button=(g,b,label,fn,{col='#c8102e',dim=false,size=0}={})=>{const fs=size||Math.min(b.h*.42,K.fs*1.3);g.save();if(dim)g.globalAlpha=.45;
+  // pressed: the key sinks and lights for a moment (Dec 14)
+  const pr=K.pressed&&K.pressed.x===b.x&&K.pressed.y===b.y?Math.max(0,1-(performance.now()-K.pressed.at)/160):0;if(pr){const c=b.x+b.w/2,m=b.y+b.h/2,z=1-.06*pr;g.translate(c,m);g.scale(z,z);g.translate(-c,-m);}
   const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,col);gr.addColorStop(1,'#14062e');g.fillStyle=gr;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,Math.min(b.h*.35,K.fs));g.fill();
-  g.strokeStyle='#ffd75a';g.lineWidth=Math.max(2,K.fs*.16);g.stroke();txt(g,label,b.x+b.w/2,b.y+b.h/2+1,fs,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:b.w*.88});g.restore();
-  if(!dim&&fn)K.hits.push({...b,fn});};
+  g.strokeStyle='#ffd75a';g.lineWidth=Math.max(2,K.fs*.16);g.stroke();if(pr){g.fillStyle=`rgba(255,250,210,${.55*pr})`;g.fill();}txt(g,label,b.x+b.w/2,b.y+b.h/2+1,fs,'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:b.w*.88});g.restore();
+  if(!dim&&fn)K.hits.push({...b,l:label,fn});};
  // contestant tags along a box: face, name and a status line per player
  K.tags=(g,T,line,moods=[])=>{const fs=K.fs,th=T.h;names.forEach((n,i)=>{if(s.episode&&s.episode.only!=null&&i!==s.episode.only)return;const w=Math.min(T.w/2-6,fs*11),x0=i?T.x+T.w-w:T.x,y0=T.y;
   g.fillStyle=i===K.cur?'rgba(255,226,58,.92)':'rgba(20,6,46,.78)';g.beginPath();g.roundRect(x0,y0,w,th,10);g.fill();
@@ -75,7 +77,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  K.prop=(r,soft=false)=>{if(r&&r.w>0&&r.h>0)K.props.push(soft?{...r,soft:true}:r);};K.propC=(cx,cy,w,h,soft=false)=>K.prop({x:cx-w/2,y:cy-h/2,w,h},soft);
  // scenery they may stand in front of (as little as they can): the safe's body, podiums, logos
  K.inBox=(pt,b)=>pt.x>=b.x&&pt.x<=b.x+b.w&&pt.y>=b.y&&pt.y<=b.y+b.h;
- s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);for(let i=K.hits.length-1;i>=0;i--){const b=K.hits[i];if(K.inBox(pt,b)){if(K.mode==='input')snd.hush();b.fn();vibrate(8);return;}}
+ s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);for(let i=K.hits.length-1;i>=0;i--){const b=K.hits[i];if(K.inBox(pt,b)){if(K.mode==='input')snd.hush();K.pressed={x:b.x,y:b.y,at:performance.now()};snd.sfx.key?.(b.l||'');b.fn();vibrate(8);return;}}
   if(K.onDown&&K.onDown(pt))return;if(K.onTap&&K.onTap(pt))return;if(K.mode!=='input')K.hurry=true;});
  s.on(c,'pointermove',ev=>{if(s.paused||!K.onMove)return;K.onMove(s.pointer(ev));});
  s.on(c,'pointerup',ev=>{if(s.paused||!K.onUp)return;K.onUp(s.pointer(ev));});

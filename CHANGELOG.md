@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The Price Is Right, playtest fixes.** Keypad keys make a soft touch-tone beep and light up when pressed (bids, Cliff Hangers, the Clock Game, the Showcase). In Contestants' Row your bid lights up on your own podium digit by digit as you type. Cliff Hangers and the Clock Game open each prize with a close-up: the studio dims, the prize stands big on a lit pedestal with the model presenting it and its name on a plate, then it flies down to its spot; an arrow marks the one you're pricing. The Big Wheel: on near-square screens (the open Fold sideways) the other contestants now line up beside the wheel too; the spinner's hands stay on the wheel's handle through the whole pull, the pose follows how far you've dragged it, the face stays on the body as it crouches and leans, and poses blend instead of jumping. Online, both phones now start the spin from the same spot.
+
 ## v0.99.80
 
 - **Entrapment · The Laser Gallery (new).** The 007 lair's laser game is rebuilt as the catsuit heist from Entrapment, seen from the side. Drag sideways to walk, drag down to bend lower (sneak, limbo, crawl), up to rise, tap to dive over low beams. Rooms follow the film's jobs (Mac's castle, the Rembrandt, Bedford Palace's gold mask, the Petronas vault) and get harder: blinking, lifting, sliding and swinging lasers. Close shaves and gems score extra. Play alone (three alarms and the job's over), race the CPU or each other for 90 seconds, or online. The CPU plans its route through every room.

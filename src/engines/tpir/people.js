@@ -13,12 +13,18 @@ function face(g,s,who,cx,cy,fw,mood='normal',dir=1){
 // a contestant (body sheet cr-body-1..4) standing with feet at (fx,fy), h tall; pose = a CR_BODY frame name
 // the Big Wheel spin poses (SS.CR_SPIN: reach grab pull1 pull2 follow watch) come from cr-spin-N when it's in, else the nearest body pose
 const SPIN_FALLBACK={reach:'cheer',grab:'cheer',pull1:'clap',pull2:'clap',follow:'stand',watch:'clap'};
-function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4));
- if(SPIN_FALLBACK[pose]){const sp=SS.picture('cr-spin-'+(1+body%4));if(sp){D=SS.CR_SPIN;img=sp;}else pose=SPIN_FALLBACK[pose];}
+function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
+ if(SPIN_FALLBACK[pose]){const sp=SS.picture('cr-spin-'+(1+body%4));if(sp){D=SS.CR_SPIN;img=sp;spin=true;}else pose=SPIN_FALLBACK[pose];}
  let jump=pose==='jump'?Math.abs(Math.sin(t*7))*.12*h:0;fy-=jump;
  if(img){const nf=Math.max(1,Math.round(img.width/D.w)),fi=Math.max(0,D.frames.slice(0,nf).indexOf(pose)),fw=img.width/nf,k=h/D.unit,sp=(D.spots&&D.spots[fi])||D.spot;
-  g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);face(g,s,who,fx+(sp[0]-D.feet[0])*k,fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
- AUD.drawnBody(g,['#e63946','#3a86ff','#ffbe0b','#06d6a0'][body%4],fx,fy,h,pose==='stand'?'stand':pose,t);face(g,s,who,fx,fy-D.face[1]*h,D.faceW*h,mood,dir);}
+  if(alpha>0){if(alpha<1){g.save();g.globalAlpha*=alpha;}g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);if(alpha<1)g.restore();}
+  // the spin poses crouch and lean: the face sits on that frame's own neck (Dec 14, owner: "the heads don't follow") and tilts with the body
+  const m=spin&&D.m&&D.m[1+body%4]&&D.m[1+body%4][fi];
+  if(m){const nx=fx+(m[0]-D.feet[0])*k,ny=fy+(D.neckY-D.feet[1])*k,a=Math.atan2(m[0]-m[1],265-D.neckY)*.55,up=(sp[1]-D.neckY)*k+h*AUD.FACE_DROP;
+   if(out){out.hand=[fx+(m[2]-D.feet[0])*k,fy+(m[3]-D.feet[1])*k];out.neck=[nx,ny];}
+   if(!noFace){g.save();g.translate(nx,ny);g.rotate(a);face(g,s,who,0,up,D.faceW*h,mood,dir);g.restore();}return;}
+  if(!noFace)face(g,s,who,fx+(sp[0]-D.feet[0])*k,fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
+ AUD.drawnBody(g,['#e63946','#3a86ff','#ffbe0b','#06d6a0'][body%4],fx,fy,h,pose==='stand'?'stand':pose,t);if(!noFace)face(g,s,who,fx,fy-D.face[1]*h,D.faceW*h,mood,dir);}
 // a family member: sheet family-1..4 (8 poses: run1-4 jump hug cheer wave), the kid's face sits lower (template: +60 px)
 function family(g,s,who,n,fx,fy,h,pose,t,dir=1,mood='win'){const F=SS.FAMILY,img=SS.picture('family-'+n),fi=Math.max(0,F.frames.indexOf(pose)),k=h/F.h;
  if(img){g.save();g.translate(fx,fy);if(dir<0)g.scale(-1,1);g.drawImage(img,fi*F.w,0,F.w,F.h,-F.feet[0]*k,-F.feet[1]*k,F.w*k,F.h*k);g.restore();

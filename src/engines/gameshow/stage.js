@@ -156,6 +156,30 @@ function drawPrizeOn(g,img,cx,footY,bw,bh,o={}){let pw=o.ped?(o.pedW||Math.min(b
   g.save();g.beginPath();g.roundRect(x,y,w,h,w*.05);g.clip();g.drawImage(img,x,y,w,h);g.restore();g.strokeStyle='#ffd23f';g.lineWidth=Math.max(2,w*.012);g.beginPath();g.roundRect(x-2,y-2,w+4,h+4,w*.055);g.stroke();}
  return {x,y,w,h};}
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+// THE PRIZE CLOSE-UP (Dec 14, owner: "not clear what it is or which one... zoom in and the model can show it on the stage"): the studio
+// dims, a spotlight comes down on a pedestal in the middle, the prize stands on it big with a model beside it presenting, and a plate
+// under it reads the label + the prize's name. a = how far in (0..1); out = 0..1 as it shrinks away to `to` {x,y,w} (its stand);
+// returns the prize's box
+function prizeSpot(g,W,H,{img=null,emoji='',name='',label='UP FOR BIDS',a=1,out=0,to=null,t=0,top=0,variant=0}={}){const e=v=>1-Math.pow(1-clampN(v,0,1),3),k=e(a)*(1-e(out)),fs=Math.min(W,H)*.045;
+ if(k<=0&&out>=1)return null;g.save();
+ // the room goes dark round a spotlight
+ g.fillStyle=`rgba(6,2,18,${.78*k})`;g.fillRect(0,0,W,H);
+ const wide=W>H*1.15,ph=Math.min(H*.36,W*(wide?.3:.46)),cx=W/2+(wide?-W*.06:0),foot=Math.min(H-fs*4.4-ph*.42,top+fs*2+ph*1.05+ph*.1);
+ g.globalCompositeOperation='lighter';const sg=g.createLinearGradient(0,top,0,foot);sg.addColorStop(0,`rgba(255,244,200,${.02*k})`);sg.addColorStop(1,`rgba(255,244,200,${.2*k})`);g.fillStyle=sg;
+ g.beginPath();g.moveTo(cx-ph*.18,top);g.lineTo(cx+ph*.18,top);g.lineTo(cx+ph*.7,foot+ph*.06);g.lineTo(cx-ph*.7,foot+ph*.06);g.closePath();g.fill();
+ const pool=g.createRadialGradient(cx,foot,0,cx,foot,ph*.75);pool.addColorStop(0,`rgba(255,240,190,${.35*k})`);pool.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=pool;g.beginPath();g.ellipse(cx,foot,ph*.75,ph*.16,0,0,Math.PI*2);g.fill();
+ g.globalCompositeOperation='source-over';
+ // the model presents it from the side (fades with the dark)
+ const mh=Math.min(H*.66,ph*1.55),mx=cx+ph*.62+mh*.1;if(mx+mh*.12<W){g.save();g.globalAlpha=e(a)*(1-e(out*1.6));floorShadow(g,mx,foot+ph*.04,mh*.3,.35);drawModel(g,mx,foot+ph*.04,mh,'present',t,variant,false);g.restore();}
+ // the prize: grows out of nothing, then flies down into its stand
+ let bx=cx,by=foot,bw=ph*1.1,bh=ph;if(out>0&&to){const f=e(out);bx+=(to.x-bx)*f;by+=(to.y-by)*f;const z=1+((to.w||bw*.3)/bw-1)*f;bw*=z;bh*=z;}
+ const z0=.55+.45*e(a);g.save();g.translate(bx,by);g.scale(z0,z0);const bob=out?0:Math.sin(t*2.2)*ph*.01;const box=drawPrizeOn(g,img,0,bob,bw,bh,{ped:!out,emoji,pedW:ph*.75});g.restore();
+ // the plate: UP FOR BIDS + the name
+ if(out<1){const pa=e(a)*(1-e(out*2));g.globalAlpha=pa;const pw=Math.min(W*.92,Math.max(ph*1.5,fs*14)),py=Math.min(H-fs*4.2,foot+ph*.42);g.fillStyle='rgba(20,6,46,.9)';g.beginPath();g.roundRect(cx-pw/2,py,pw,fs*3.6,fs*.6);g.fill();
+  g.strokeStyle='#ffd75a';g.lineWidth=Math.max(2,fs*.12);g.stroke();
+  const T=(str,y,size,col,font)=>{g.font=`${font} ${size}px ${font==='400'?'"SC Bangers",Impact,sans-serif':'"SC Nunito",sans-serif'}`;const m=g.measureText(str).width;if(m>pw*.9)g.font=`${font} ${size*pw*.9/m}px ${font==='400'?'"SC Bangers",Impact,sans-serif':'"SC Nunito",sans-serif'}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(str,cx,y);};
+  T(label,py+fs*1.05,fs*1.2,'#ffe23a','400');T(String(name).toUpperCase(),py+fs*2.5,fs*1.05,'#fff','900');}
+ g.restore();return box;}
 // a big flashing money / message banner
 function moneyBanner(g,W,H,big,small,a=1,col='#ffe23a'){g.save();g.globalAlpha=a;const fs=Math.min(W,H)*.09,y=H*.4;g.fillStyle='rgba(20,6,46,.82)';g.fillRect(0,y-fs*1.2,W,fs*(small?2.9:2.2));
  g.font=`900 ${Math.min(fs*1.5,W*1.5/Math.max(4,big.length))}px "SC Bangers",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=fs*.14;g.strokeStyle='#000';g.strokeText(big,W/2,y);g.fillStyle=col;g.fillText(big,W/2,y);
@@ -293,6 +317,11 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   applause:(dur=2.2)=>{for(let i=0;i<Math.round(dur*30);i++)hiss(.035,{vol:.06,f:1800+Math.random()*2200,q:2.5,at:Math.random()*dur});},
   drumroll:(dur=1.4)=>{for(let i=0;i<Math.round(dur*26);i++)hiss(.03,{vol:.04+.06*i/(dur*26),f:2600,q:1.2,at:i/26});},
   comeOn:()=>{[523,523,659,784,1046].forEach((f,i)=>brass(f,i===4?.7:.12,i*.13,.05));sfx.cheer(2.8,.16);},
+  // a keypad key (owner, Dec 14: the bid keys need a light sound): a soft touch-tone pair per digit, low for delete, a bright double
+  // beep for BID / OK
+  key:l=>{const d='123456789*0#'.indexOf(l==='⌫'?'*':/^\d$/.test(l)?l:'#');if(l==='⌫'){tone(520,.07,{type:'sine',vol:.06,to:390,att:.002});return;}
+   if(d<0||d===11){tone(1318,.06,{type:'sine',vol:.07,att:.002});tone(1760,.09,{type:'sine',vol:.06,at:.06,att:.002});return;}
+   const lo=[697,770,852,941][Math.floor(d/3)],hi=[1209,1336,1477][d%3];tone(lo,.075,{type:'sine',vol:.045,att:.003});tone(hi,.075,{type:'sine',vol:.04,att:.003});hiss(.012,{vol:.03,f:6000,q:2});},
   // the Clock Game's ticking clock: a woody tock (body + click) every second, loud enough to hear over the crowd
   tick:()=>{tone(1250,.06,{type:'triangle',vol:.11,att:.002});tone(2600,.022,{type:'square',vol:.035,att:.001});hiss(.025,{vol:.06,f:5200,q:3});},
   // the Clock Game host's calls: a quick rising / falling chirp under the HIGHER! / LOWER! callout
@@ -372,4 +401,4 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
  return {sfx,music,title,clip,crowd,voice,speak,seq,prepare,want:wantKeys,wantName,talking,hush,murmur,loaded:n=>!!clipBufs[n],stop:()=>{murmur(false);musicOn=false;themeOn=false;clearInterval(timer);bedStop();for(const src of playing){try{src.stop();}catch{}}playing.clear();}};}
 // should someone standing at x mirror to face fx? (the host/model photo sheets point and present to the picture's LEFT)
 const facing=(x,fx)=>fx>x;
-Object.assign(exports,{personH,facing,drawPrizeOn,pedestal,STAGE_FLOOR,stageFit,floorAt,floorShadow,STAGE_BORROW,createCast,drawStage,drawCurtain,drawHost,drawModel,drawContestant,nameTag,drawLogo,bubble,moneyBanner,createShowSound,cover});
+Object.assign(exports,{prizeSpot,personH,facing,drawPrizeOn,pedestal,STAGE_FLOOR,stageFit,floorAt,floorShadow,STAGE_BORROW,createCast,drawStage,drawCurtain,drawHost,drawModel,drawContestant,nameTag,drawLogo,bubble,moneyBanner,createShowSound,cover});

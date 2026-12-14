@@ -75,7 +75,7 @@ async function bigWheel(s){
   const px=win.x-2,fl=Math.sin(t*60)*(spin?Math.min(1,spinSpeed()/12):0)*.25;g.save();g.translate(px,cy);g.rotate(fl);g.fillStyle='#ffe23a';g.strokeStyle='#5a3a00';g.lineWidth=2;
   g.beginPath();g.moveTo(win.w*.16,0);g.lineTo(-win.w*.08,-win.h*.03);g.lineTo(-win.w*.08,win.h*.03);g.closePath();g.fill();g.stroke();g.restore();
   g.strokeStyle='rgba(255,226,58,.55)';g.lineWidth=2;g.beginPath();g.moveTo(win.x,cy);g.lineTo(win.x+win.w,cy);g.stroke();
-  L.win=win;}
+  L.win=win;L.cabR=frame?cx+G.w*Math.min(ww/G.w,wh/G.h)/2:wx+ww;}
  const spinSpeed=()=>{if(!spin)return 0;const p=spin.sim.path,i=Math.min(p.length-2,spin.i);return Math.abs(p[i+1][0]-p[i][0])*60;};
  // ---- contestants' podiums with their running totals
  function podiums(g){const fs=L.fs,n=3,wide=L.wide,pw=wide?Math.min(W*.2,fs*9):Math.min((W-24)/3,fs*8),ph=fs*4.6;
@@ -92,28 +92,44 @@ async function bigWheel(s){
   if(mood==='sad')g.arc(x0,y0+r*.6,r*.3,Math.PI*1.15,Math.PI*1.85);else g.arc(x0,y0+r*.25,r*.35,.2,Math.PI-.2);g.stroke();g.restore();}
  const txtC=(g,s2,x0,y0,size,col)=>{g.save();g.font=`900 ${size}px "SC Nunito",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=size*.3;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(s2,x0,y0);g.fillStyle=col;g.fillText(s2,x0,y0);g.restore();};
  // the spinner's pose: reaching for the wheel, gripping it while it's pulled, hauling it down as it goes, letting go, watching it spin
- function spinPose(){if(mode==='pull')return drag?(drag.y-drag.y0>30?'pull1':'grab'):'reach';if(mode==='spin'&&spin){const u=spin.t;return u<.22?'pull1':u<.5?'pull2':u<1?'follow':'watch';}
-  return mode==='choose'||mode==='spun'?'watch':'cheer';}
+ // the spinner's pose (Dec 14, owner: the pull looked like hauling on nothing, the head didn't follow): reaching for the handle, then while
+ // the wheel is dragged the pose follows how far it has come down (grab, pull 1, pull 2) with the fists on the handle; let go = follow
+ // through, then watch it spin. The game's own spinners (CPU, guest, the other phone) play the same pull before their spin (wind).
+ let wind=null;const SPINPOSE=new Set(['reach','grab','pull1','pull2','follow','watch']);
+ function spinPose(){if(mode==='pull'){if(drag){const q=(drag.y-drag.y0)/(L.win.h*.3);return q<.12?'grab':q<.55?'pull1':'pull2';}return wind||'reach';}
+  if(mode==='spin'&&spin)return spin.t<.45?'follow':'watch';return mode==='choose'||mode==='spun'?'watch':'cheer';}
+ // a contestant on stage: pose changes cross-fade over .12 s (the photo poses are far apart), the face once on the new pose's neck; a
+ // spinner in a pulling pose holds a chrome handle that sticks out of the wheel's cabinet
+ const pz={};function person(g,ci,fx,fy,ch,pose,dir,mood){const P2=require("src/engines/tpir/people.js"),c2=C[ci],who=c2.guest?{id:c2.face}:{p:c2.p},body=ci+1;
+  const z=pz[ci]||(pz[ci]={pose,prev:pose,at:-9});if(pose!==z.pose){z.prev=z.pose;z.pose=pose;z.at=t;}const f=clamp((t-z.at)/.12,0,1);
+  const sh=1+body%4,pic=SS.picture('cr-spin-'+sh),Dz=SS.CR_SPIN;
+  if(pic&&(pose==='grab'||pose==='pull1'||pose==='pull2')){const m=Dz.m[sh][Dz.frames.indexOf(pose)],k=ch/Dz.unit,hx=fx+(m[2]-Dz.feet[0])*k,hy=fy+(m[3]-Dz.feet[1])*k,x0=L.win?L.win.x+L.win.w:L.wx+L.ww*.86,r=Math.max(2,ch*.016);
+   g.save();const gr=g.createLinearGradient(0,hy-r,0,hy+r);gr.addColorStop(0,'#f4f6f8');gr.addColorStop(.5,'#8a929c');gr.addColorStop(1,'#3e444c');g.fillStyle=gr;g.fillRect(x0,hy-r,hx-x0+r*2,r*2);
+   g.fillStyle='#c8102e';g.beginPath();g.roundRect(hx-r*2.2,hy-r*2,r*4.4,r*4,r);g.fill();g.restore();}
+  ST.floorShadow(g,fx,fy,ch*.34,.32);
+  if(f<1&&z.prev!==pose){P2.contestant(g,s,who,fx,fy,ch,{body,pose:z.prev,mood,dir,t,noFace:true});P2.contestant(g,s,who,fx,fy,ch,{body,pose,mood,dir,t,alpha:f,noFace:true});P2.contestant(g,s,who,fx,fy,ch,{body,pose,mood,dir,t,alpha:0});}
+  else P2.contestant(g,s,who,fx,fy,ch,{body,pose,mood,dir,t});}
+ // where the spinner stands: the fists of the GRAB pose on the cabinet's right edge
+ const spinnerX=(ci,ch)=>{const m=SS.CR_SPIN.m[1+(ci+1)%4][1];return (L.cabR||L.wx+L.ww)-L.ww*.03+(SS.CR_SPIN.feet[0]-m[2])*ch/SS.CR_SPIN.unit;};
  function draw(){layout();x.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);const g=x,fs=L.fs;ST.drawStage(g,W,H,'wheel',t);
-  const hostH=ST.personH(W,H),hx=L.wide?W-W*.09:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
+  // near-square screens (the open Fold sideways, Dec 14): room beside the wheel, so the contestants line up on stage there too
+  const side=L.wide||W>=H*.95,hostH=ST.personH(W,H),hx=L.wide?W-W*.09:side?W-hostH*.16:Math.min(W*.86,W-hostH*.19),hy=L.wide?H*.97:H-fs*5.6;
   const wc=L.wx+L.ww/2;if(L.wide){const mx=L.wx+L.ww*1.58;ST.drawModel(g,mx,H*.97,hostH*.9,modelPose,t+1,1,ST.facing(mx,wc));}
   // tall screens: the host stands behind the wheel (owner, Nov 27: he covered the wheel on the phone)
   if(!L.wide)ST.drawHost(g,hx,hy,hostH,hostPose,t,ST.facing(hx,wc));
   g.save();if(shake){g.translate(Math.sin(t*90)*shake*4,0);}drawWheel(g);g.restore();
   ST.drawLogo(g,'wheel-logo','THE BIG WHEEL',W/2,Math.max(L.top+fs*.6,L.wy-fs*.4),Math.min(W*.46,fs*15),t,{cols:['#ffe23a','#ff8a1e']});
   if(L.wide)ST.drawHost(g,hx,hy,hostH,hostPose,t,ST.facing(hx,wc));
-  // THE CONTESTANTS ON STAGE (owner, Dec 9: several on stage, each walking up for their turn): wide screens: the two waiting stand left
-  // of the wheel, the one spinning walks up beside it (right of the wheel) and back when done; cheering when they win, sad when over
-  if(L.wide){const ch=hostH*.9,dtw=Math.min(.1,t-(walkT??t));walkT=t;const others=order.filter(ci=>ci!==cur),P2=require("src/engines/tpir/people.js");
-   // the one spinning walks right up to the wheel's right edge and pulls it down (owner, Dec 9: walk up and spin it)
-   const spots=ci=>ci===cur?L.wx+L.ww*.98+ch*.13:L.wx-L.ww*(.3+.44*Math.max(0,others.indexOf(ci)));
+  // THE CONTESTANTS ON STAGE (owner, Dec 9: several on stage, each walking up for their turn): the two waiting stand left of the wheel,
+  // the one spinning walks up beside it (right of the wheel, fists on its handle) and back when done; cheering when they win, sad when over
+  if(side){const ch=hostH*.9,fyl=L.wide?H*.97:hy,dtw=Math.min(.1,t-(walkT??t));walkT=t;const others=order.filter(ci=>ci!==cur);
+   const spots=ci=>ci===cur?spinnerX(ci,ch):L.wx-L.ww*(.3+.44*Math.max(0,others.indexOf(ci)))*(L.wide?1:.9);
    order.slice().sort((a,b)=>(a===cur)-(b===cur)).forEach(ci=>{const c2=C[ci],tx=spots(ci);if(walkX[ci]==null)walkX[ci]=tx;const dx=tx-walkX[ci];walkX[ci]+=Math.sign(dx)*Math.min(Math.abs(dx),Math.max(Math.abs(dx)*dtw*3,W*.25*dtw));
     const moving=Math.abs(tx-walkX[ci])>2,won=winnerSeat===ci,pose=moving?'run'+(1+Math.floor(t*8)%4):won?'jump':c2.over?'sad':ci===cur?spinPose():'stand';
-    const dip=ci===cur&&drag?clamp((drag.y-drag.y0)*.12,0,ch*.05):0;
-    ST.floorShadow(g,walkX[ci],H*.97,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},walkX[ci],H*.97+dip,ch,{body:ci+1,pose,mood:won?'win':c2.over?'sad':'normal',dir:ci===cur?-1:1,t});});}
+    person(g,ci,walkX[ci],fyl,ch,pose,ci===cur?-1:1,won?'win':c2.over?'sad':'normal');});}
   // upright phones: the one spinning stands at the wheel's right edge too (the others wait on their podiums below)
-  if(!L.wide&&cur>=0&&C[cur]){const ch=Math.min(L.wh*.72,H*.34),fx=Math.min(W-ch*.16,L.wx+L.ww*.98+ch*.13),fy=L.wy+L.wh*.98,c2=C[cur],won=winnerSeat===cur,P2=require("src/engines/tpir/people.js"),dip=drag?clamp((drag.y-drag.y0)*.12,0,ch*.05):0;
-   ST.floorShadow(g,fx,fy,ch*.34,.32);P2.contestant(g,s,c2.guest?{id:c2.face}:{p:c2.p},fx,fy+dip,ch,{body:cur+1,pose:won?'jump':c2.over?'sad':spinPose(),mood:won?'win':c2.over?'sad':'normal',dir:-1,t});}
+  if(!side&&cur>=0&&C[cur]){const ch=Math.min(L.wh*.72,H*.34),fx=Math.min(W-ch*.16,spinnerX(cur,ch)),fy=L.wy+L.wh*.98,c2=C[cur],won=winnerSeat===cur;
+   person(g,cur,fx,fy,ch,won?'jump':c2.over?'sad':spinPose(),-1,won?'win':c2.over?'sad':'normal');}
   podiums(g);
   if(mode==='pull'&&human(cur)&&!drag)txtC(g,'GRAB THE WHEEL AND PULL IT DOWN HARD!',W/2,L.wy+L.wh+fs*(L.wide?-1:1),fs*.82,'#fff');
   if(drag){g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=4;g.beginPath();g.moveTo(drag.x,drag.y0);g.lineTo(drag.x,drag.y);g.stroke();}
@@ -134,19 +150,21 @@ async function bigWheel(s){
  const up=ev=>{if(!drag)return;const h=drag.hist,now=performance.now();let k=h.length-1;while(k>0&&now-h[k][1]<90)k--;const dy=h[h.length-1][0]-h[k][0],dt=Math.max(.016,(h[h.length-1][1]-h[k][1])/1000),secPx=L.win.h*.62*STEP;
   const w0=clamp(dy/dt/secPx,0,30);drag=null;if(w0<2.5){ang=Math.round(ang);return;}startSpin(w0);};
  s.on(c,'pointerup',up);s.on(c,'pointercancel',up);
- function startSpin(w0){if(mode!=='pull')return;w0=Math.round(w0*1000)/1000;if(net&&human(cur))net.send({sp:[w0]});const sim=simSpin(ang,w0);spin={sim,i:0,t:0,click:0};mode='spin';hostSay=null;snd.music(false);sfx.cheer(1.2,.08);}
+ function startSpin(w0){if(mode!=='pull')return;w0=Math.round(w0*1000)/1000;if(net&&human(cur))net.send({sp:[w0,ang]});const sim=simSpin(ang,w0);spin={sim,i:0,t:0,click:0};mode='spin';hostSay=null;snd.music(false);sfx.cheer(1.2,.08);}
  function choose(id){if(mode!=='choose')return;if(net&&human(cur))net.send({ch:id});mode='wait';const d=chooseDone;chooseDone=null;d?.(id);}
  // ---- a contestant's turn
  const remote=ci=>net&&ci<2&&ci!==me;
  async function oneSpin(ci,second){mode='pull';const c2=C[ci];
   say(second?'Give it another spin!':`${c2.name}, step up to the wheel!`,2000,'point');
   for(;;){if(!s.alive)return null;
-   if(!human(ci)&&!remote(ci)){await wait(1100);const w0=c2.guest?9+R()*14:9+Math.random()*(8+8*cpuSkill(s));for(let k=0;k<10;k++){ang+=.03;await wait(25);}startSpin(w0);}
-   else if(remote(ci)){for(;;){const m=await net.next();if(!m||!s.alive)return null;if(m.sp){startSpin(+m.sp[0]);break;}}}
+   if(!human(ci)&&!remote(ci)){await wait(800);const w0=c2.guest?9+R()*14:9+Math.random()*(8+8*cpuSkill(s));await windup(ang+.3,1);startSpin(w0);}
+   else if(remote(ci)){for(;;){const m=await net.next();if(!m||!s.alive)return null;if(m.sp){await windup(m.sp[1]!=null?+m.sp[1]:ang,.5);startSpin(+m.sp[0]);break;}}}
    await new Promise(r=>{const go=()=>{if(!s.alive||mode==='spun')return r();setTimeout(go,40);};go();});if(!s.alive)return null;
    const res=spin.sim;spin=null;ang=res.end;
    if(res.travel<N){sfx.wrong();say('Ooh, it has to go all the way around! Spin it again.',2200,'talk');shake=1;setTimeout(()=>shake=0,350);await wait(1600);mode='pull';continue;}
    return res.value;}}
+ // the pull the game plays for a spinner it moves: grab the handle, haul the wheel down to angle `to` through pull 1 and pull 2 (sp = speed)
+ async function windup(to,sp){const a0=ang;wind='grab';await wait(300*sp);const n=Math.max(4,Math.round(14*sp));for(let k=1;k<=n;k++){if(!s.alive)break;wind=k<=n/2?'pull1':'pull2';ang=a0+(to-a0)*k/n;await wait(28);}ang=to;wind=null;}
  async function turn(ci){cur=ci;const c2=C[ci];banner={big:c2.name.toUpperCase(),small:C.some(o=>o.spins.length)?`TO BEAT: ${bestSoFar()?label(bestSoFar()):'ANYTHING'}`:'FIRST UP!',t:1.6,col:'#fff'};sfx.applause(1.5,.45);await wait(1600);
   let v=await oneSpin(ci,false);if(v==null)return;c2.spins.push(v);c2.total=v;reactTo(ci,v,false);await wait(1500);
   if(c2.total===100)return;

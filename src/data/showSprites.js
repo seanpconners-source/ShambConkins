@@ -16,7 +16,13 @@ const CR_PODIUM={w:600,h:500,bid:[110,60,490,170]};
 // the wheel is on their LEFT: REACH (right hand up to the wheel's edge), GRAB (both hands on the edge, high), PULL 1 (hauling it down,
 // knees bent), PULL 2 (hands low at the hip, leaning back), FOLLOW (let go, arm swinging through), WATCH (hands clasped, watching it
 // spin); same cell size, feet and face circle as cr-body-N. HAND = where the hands meet the wheel's edge in each cell (cell px)
-const CR_SPIN={...CR_BODY,w:256,h:512,frames:['reach','grab','pull1','pull2','follow','watch'],hand:[[22,190],[18,150],[18,255],[24,330],[60,380],null]};
+const CR_SPIN={...CR_BODY,w:256,h:512,frames:['reach','grab','pull1','pull2','follow','watch'],hand:[[22,190],[18,150],[18,255],[24,330],[60,380],null],
+ // measured on the delivered sheets (Dec 14): per sheet, per frame [neck x (the cut is at y 120 on every frame), hip x (y 265), fists x, fists y];
+ // the face rides on the neck and leans with the body, the fists hold the wheel's handle
+ m:{1:[[129,140,29,188],[132,133,38,173],[134,115,41,248],[145,105,35,333],[137,130,34,287],[130,128,81,268]],
+  2:[[119,144,17,190],[129,131,30,180],[124,112,31,261],[168,110,40,339],[130,127,33,292],[125,127,69,224]],
+  3:[[125,140,17,184],[125,133,32,175],[130,131,40,285],[167,127,52,322],[126,120,32,320],[127,125,66,233]],
+  4:[[120,131,21,180],[124,135,23,173],[126,109,31,264],[155,120,55,323],[131,126,28,314],[131,133,79,242]]},neckY:120};
 const CR_FAN={...CR_BODY,frames:['stand','clap1','clap2','cheer1','cheer2','jump','wave','point']};
 // GPT's sheets have the 8 standing poses (everyone is on their feet during a call-down); a later sheet with 4 more seated poses
 // (sit, sitclap1/2, sitcheer, face lower) is picked up by the frame count

@@ -49,6 +49,7 @@ async function clockGame(s){
  const R0=seededRandom(`${s.seed}:clock`),pool=SP.MID_PRIZES.slice();for(let k=pool.length-1;k>0;k--){const j=Math.floor(R0()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]];}
  const P=names.map((n,i)=>({prizes:[0,1].map(k=>{const [id,name,price,em]=pool[(i*2+k)%pool.length];return {id,name,price,em,won:false,guesses:[]};}),left:CLOCK,won:0,bonus:0,score:0,done:false,mood:'normal'}));
  for(const p of P)for(const q of p.prizes)SP.prizePhoto(q.id);
+ let spot=null;
  let W=s.W,H=s.H,t=0,mode='intro',introT=0,curtain=0,cur=0,pk=0,entry='',banner=null,hostSay=null,hurry=false,running=false,lastTick=0,call=null,shown=null,keys=[];
  // waits let the host finish what he's saying (not online: both phones keep the same pace); a tap hurries the show and cuts him off
  const wait=ms=>new Promise(r=>{const end=performance.now()+Math.max(ms,net?0:snd.talking());const f=()=>{if(!s.alive||hurry||performance.now()>=end){if(hurry)snd.hush();hurry=false;r();return;}setTimeout(f,30);};f();});
@@ -79,7 +80,7 @@ async function clockGame(s){
    g.fillText(`0:${String(Math.ceil(p.left)).padStart(2,'0')}`,C.x,ty+th*.04);g.restore();}
   // the prize on its platform
   const q=p.prizes[pk],B=L.prize,pk2=Math.min(B.w/PG.w,B.h/PG.h*1.25);g.save();g.translate(B.x+B.w/2-PG.w*pk2/2,B.y+B.h-PG.h*pk2*.78);g.scale(pk2,pk2);drawPlatform(g);
-  const ph=SP.prizePhoto(q.id),[tx,ty]=PG.top;ST.drawPrizeOn(g,ph,tx,ty-12,700,620,{emoji:q.em});g.restore();
+  const ph=SP.prizePhoto(q.id),[tx,ty]=PG.top;if(!(spot&&spot.out<.98))ST.drawPrizeOn(g,ph,tx,ty-12,700,620,{emoji:q.em});g.restore();
   txt(g,q.name.toUpperCase(),B.x+B.w/2,B.y+B.h+fs*.45,fs*.62,'#fff',{w:800,max:B.w*1.05});
   // the display: guess while typing, then the last guess / the price
   const D=L.disp,dk=D.w/DG.w;g.save();g.translate(D.x,D.y+(D.h-DG.h*dk)/2);g.scale(dk,dk);drawDisplay(g,running);const [a,b,cc,dd]=DG.window,val=shown!=null?shown:(entry||'');
@@ -102,17 +103,18 @@ async function clockGame(s){
    const base=cast.spots(W,H,{foot:L.tags.y-6});if(mode!=='intro')base.contestant={x:base.host.x+base.host.h*.36,y:base.host.y,h:base.host.h*.92,side:-1};const sp=cast.room(W,H,base,ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;if(mode==='guess'&&mine(cur)&&!cpuTurn())for(const k of ['host','contestant'])if(sp[k]&&sp[k].behind)sp[k]={...sp[k],hide:true};{const C3=sp.contestant;if(C3&&!C3.hide&&cast.hv>.3){const ep=s.episode;ST.floorShadow(g,C3.x,C3.y,C3.h*.34,.32);require("src/engines/tpir/people.js").contestant(g,s,{p:cur},C3.x,C3.y,C3.h,{body:ep&&ep.body!=null?ep.body:cur,pose:banner&&banner.col==='#7dff5a'?'jump':banner&&banner.col==='#ff6a5a'?'sad':'stand',mood:banner&&banner.col==='#7dff5a'?'win':'normal',t});}}
    // the model stands beside the prize and shows it off while it's being priced (owner, Nov 26)
    if(mode==='guess'){const B2=L.prize,mh=Math.min(B2.h*1.7,H*.5);sp.model={x:L.wide?B2.x+mh*.12:Math.min(W-mh*.2,B2.x+B2.w+mh*.08),y:B2.y+B2.h+mh*.02,h:mh,side:L.wide?-1:1,look:B2.x+B2.w/2};cast.present(.4,'present');}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else ST.bubble(g,W/2,L.wide?H*.18:L.clock.y-L.clock.d*.2,hostSay.text,Math.min(W*.86,fs*17),fs*.85,W/2,L.wide?H*.18+fs*2.5:L.clock.y);}}
+  if(spot){const q=P[cur].prizes[spot.k];if(q){const B=L.prize;ST.prizeSpot(g,W,H,{img:SP.prizePhoto(q.id),emoji:q.em,name:q.name,label:spot.k?'PRIZE 2':'PRIZE 1',a:spot.a,out:spot.out,to:{x:B.x+B.w/2,y:B.y+B.h*.75,w:B.w*.7},t,top:L.top||50,variant:spot.k});}}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);}
  function drawPad(g){const fs=L.fs,b=L.pad,gap=fs*.35,kw=Math.min((b.w-gap*2)/3,fs*5.4),kh=Math.min((b.h-gap*3)/4,fs*3.2),x0=b.x+(b.w-(kw*3+gap*2))/2,y0=b.y;keys=[];
   ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach((l,i)=>{const kx=x0+(i%3)*(kw+gap),ky=y0+Math.floor(i/3)*(kh+gap),ok=l==='OK',dis=ok&&entry.length<3;
-   g.fillStyle=ok?(dis?'#555':'#2fa84f'):l==='⌫'?'#c8102e':'#fff8dc';g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();g.strokeStyle='#ffd75a';g.lineWidth=2;g.stroke();
+   g.fillStyle=ok?(dis?'#555':'#2fa84f'):l==='⌫'?'#c8102e':'#fff8dc';g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();g.strokeStyle='#ffd75a';{const pr=Math.max(0,1-(performance.now()-(pressAt[l]||0))/160);if(pr){g.fillStyle=`rgba(255,250,210,${.6*pr})`;g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();}}g.lineWidth=2;g.stroke();
    txt(g,l,kx+kw/2,ky+kh/2,kh*.48,ok||l==='⌫'?'#fff':'#14062e',{font:'"SC Bangers",Impact,sans-serif',w:400});keys.push({x:kx,y:ky,w:kw,h:kh,l});});}
  const cpuTurn=()=>cpu&&cur===1;
  // ---- guesses
  let prizeDone=null;
- function press(l){if(mode!=='guess'||!mine(cur)||cpuTurn())return;shown=null;if(l==='⌫')entry=entry.slice(0,-1);else if(l==='OK'){if(entry.length)submit(+entry);return;}
-  else if(/\d/.test(l)&&entry.length<3&&!(entry===''&&l==='0')){entry+=l;if(entry.length===3){const v=+entry;setTimeout(()=>{if(mode==='guess'&&entry===String(v))submit(v);},110);}}sfx.peg?.(3);vibrate(6);}
+ const pressAt={};function press(l){if(mode!=='guess'||!mine(cur)||cpuTurn())return;sfx.key?.(l);pressAt[l]=performance.now();shown=null;if(l==='⌫')entry=entry.slice(0,-1);else if(l==='OK'){if(entry.length)submit(+entry);return;}
+  else if(/\d/.test(l)&&entry.length<3&&!(entry===''&&l==='0')){entry+=l;if(entry.length===3){const v=+entry;setTimeout(()=>{if(mode==='guess'&&entry===String(v))submit(v);},110);}}vibrate(6);}
  function submit(v,left){if(mode!=='guess')return;snd.hush();const p=P[cur],q=p.prizes[pk];v=clamp(Math.round(v),1,999);if(left!=null)p.left=left;
   if(net&&mine(cur))net.send({kg:[pk,v,+p.left.toFixed(2)]});entry='';shown=String(v);
   if(v===q.price){q.guesses.push([v,'WIN']);q.won=true;p.won+=q.price;running=false;mode='won';call={k:'WIN',t:1};const d=prizeDone;prizeDone=null;d?.('won');return;}
@@ -131,7 +133,8 @@ async function clockGame(s){
  // ---- one contestant
  async function play(i){const p=P[i];cur=i;p.left=CLOCK;
   for(let k=0;k<2;k++){if(!s.alive)return;pk=k;entry='';shown=null;call=null;const q=p.prizes[k];
-   banner={big:k?'PRIZE 2':'PRIZE 1',small:q.name,t:1.6,col:'#fff'};sfx.applause(1.4,.35);await wait(1700);if(!s.alive)return;
+   // the close-up (Dec 14): the model shows the prize big under a spotlight, then it flies onto the platform
+   for(let w=0;w<80&&banner&&s.alive;w++)await new Promise(r=>setTimeout(r,50));spot={k,a:0,out:0,leave:false};sfx.applause(1.4,.35);await wait(1900);spot.leave=true;await new Promise(r=>setTimeout(r,460));spot=null;if(!s.alive)return;
    mode='guess';running=true;lastTick=Math.ceil(p.left);
    const done=new Promise(r=>{prizeDone=r;});
    if(cpuTurn())autoGuesser(i,k,cpuSkill(s),seededRandom(`${s.seed}:clockcpu:${k}`));
@@ -145,7 +148,7 @@ async function clockGame(s){
   if(both){p.bonus=BONUS;banner={big:'BOTH PRIZES!',small:`+ ${money(BONUS)} BONUS`,t:2.4,col:'#ffe23a'};sfx.jackpot(true);say(`You beat the clock! And that's a thousand dollars more!`,2400);await wait(2600);}
   p.score=p.won+p.bonus;p.done=true;if(!p.won){if(!snd.clip('losing-horn'))sfx.aww?.();}}
  // ---- frame
- s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;
+ s.frame(dt=>{if(spot){spot.a=Math.min(1,spot.a+Math.min(dt,.05)/.45);if(spot.leave)spot.out=Math.min(1,spot.out+Math.min(dt,.05)/.45);}dt=Math.min(dt,.05);t+=dt;
   if(mode==='intro'){introT+=dt;curtain=clamp((introT-.4)/1.4,0,1);}
   if(hostSay){hostSay.t-=dt;if(hostSay.t<=0)hostSay=null;}
   // the host and the models (stage.js createCast): he walks on to talk, she presents at each turn, both cheer at a win
@@ -159,7 +162,7 @@ async function clockGame(s){
   if(running&&mode==='guess'){const p=P[cur];p.left=Math.max(0,p.left-dt);const sec=Math.ceil(p.left);if(sec<lastTick){lastTick=sec;sfx.tick?.();if(sec<=5)vibrate(4);}
    if(p.left<=0&&(!net||mine(cur)))timeUp();}
   draw();});
- s.debug={snd,get mode(){return mode;},P,get cur(){return cur;},get pk(){return pk;},press,get entry(){return entry;},get keys(){return keys.map(k=>({x:k.x,y:k.y,w:k.w,h:k.h,l:k.l}));},
+ s.debug={snd,get spot(){return spot;},get mode(){return mode;},P,get cur(){return cur;},get pk(){return pk;},press,get entry(){return entry;},get keys(){return keys.map(k=>({x:k.x,y:k.y,w:k.w,h:k.h,l:k.l}));},
   guess:v=>{if(mode==='guess')submit(v??P[cur].prizes[pk].price);},set hurry(v){hurry=!!v;},timeUp,
   bot:net?(()=>{let going=-1;return ()=>{if(!mine(cur)||mode!=='guess')return hurry=true,'';const key=cur*2+pk;if(going!==key){going=key;autoGuesser(cur,pk,.7,Math.random);}return 'guess';};})():null};
  // ---- the show

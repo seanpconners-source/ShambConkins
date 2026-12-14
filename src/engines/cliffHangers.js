@@ -78,7 +78,7 @@ async function cliffHangers(s){
   return {prizes:pool.slice(0,3).map(([id,name,price,em])=>({id,name,price,em,guess:null})),steps:0,fell:false,done:false,score:0,mood:'normal'};});
  snd.prepare([`He made it! You win ${grand[1]}!`,...P.flatMap(p=>p.prizes.flatMap((q,k)=>[`First prize: ${q.name}. What do you think it costs?`,`Next: ${q.name}.`,`Last one: ${q.name}. He's on step 0.`]))]);
  for(const p of P)for(const q of p.prizes)SP.prizePhoto(q.id);SP.prizePhoto(grand[0]);
- let W=s.W,H=s.H,t=0,mode='intro',introT=0,curtain=0,cur=0,pk=-1,entry='',banner=null,hostSay=null,hurry=false;
+ let spot=null,W=s.W,H=s.H,t=0,mode='intro',introT=0,curtain=0,cur=0,pk=-1,entry='',banner=null,hostSay=null,hurry=false;
  // the climber: shown position (steps, may be fractional), pose, fall animation
  let cl={pos:0,pose:'stand',walkT:0,fall:null},climb=null,music=null,musicOff=0;
  // waits let the host finish what he's saying (not online: both phones keep the same pace); a tap hurries the show and cuts him off
@@ -124,25 +124,33 @@ async function cliffHangers(s){
   // keypad, as little of the mountain as they can
   {const lr=(o,w,h)=>({x:o.x-w/2,y:o.y-h/2,w,h}),ex=L.mx+G.edge[0]*L.mk,s20=L.mx+G.step25[0]*L.mk*.8,path=[0,1,2,3,4].map(i=>{const a=G.step0,b=G.step25,x0=L.mx+(a[0]+(b[0]-a[0])*i/5)*L.mk,x1=L.mx+(a[0]+(b[0]-a[0])*(i+1)/5)*L.mk,y1=L.my+(a[1]+(b[1]-a[1])*i/5)*L.mk;return {x:x0,y:y1-L.mh*.32,w:x1-x0,h:L.mh*.36,soft:true};}),ob=[...path,{x:L.mx,y:L.my,w:L.mw,h:L.mh,soft:true},{x:s20,y:L.my,w:ex-s20+L.mw*.04,h:L.mh},L.stands,lr(L.logo,L.logo.w,L.logo.w*.36),...(mode==='guess'&&mine(cur)&&!cpuTurn()?[L.pad]:[])];
    const base=cast.spots(W,H,{foot:L.tags.y-6});if(mode!=='intro')base.contestant={x:base.host.x+base.host.h*.36,y:base.host.y,h:base.host.h*.92,side:-1};const sp=cast.room(W,H,base,ob,Math.min(.2,t-(cast._t??t)),Math.max(6,fs*.6));cast._t=t;if(mode==='guess'&&mine(cur)&&!cpuTurn())for(const k of ['host','contestant'])if(sp[k]&&sp[k].behind)sp[k]={...sp[k],hide:true};{const C3=sp.contestant;if(C3&&!C3.hide&&cast.hv>.3){const ep=s.episode;ST.floorShadow(g,C3.x,C3.y,C3.h*.34,.32);require("src/engines/tpir/people.js").contestant(g,s,{p:cur},C3.x,C3.y,C3.h,{body:ep&&ep.body!=null?ep.body:cur,pose:banner&&banner.col==='#7dff5a'?'jump':banner&&banner.col==='#ff6a5a'?'sad':'stand',mood:banner&&banner.col==='#7dff5a'?'win':'normal',t});}}cast.draw(g,W,H,t,sp,!!hostSay);if(hostSay){if(cast.hv>.5&&!sp.host.hide){const b=cast.bubbleAt(W,H,sp,fs);ST.bubble(g,b.x,b.y,hostSay.text,b.w,fs*.85,b.tx,b.ty);}else{const B=L.bub;ST.bubble(g,B.x,B.y,hostSay.text,B.w,fs*.85,B.x,B.y+fs*2.5);}}}
+  if(spot){const q=P[cur].prizes[spot.k];if(q)ST.prizeSpot(g,W,H,{img:SP.prizePhoto(q.id),emoji:q.em,name:q.name,label:['FIRST PRIZE','SECOND PRIZE','LAST PRIZE'][spot.k]||'UP FOR BIDS',a:spot.a,out:spot.out,to:standTop(spot.k),t,top:L.top,variant:spot.k%2});}
   if(mode==='intro')ST.drawCurtain(g,W,H,curtain,t);
   if(banner)ST.moneyBanner(g,W,H,banner.big,banner.small,Math.min(1,banner.t*3),banner.col);}
+ const standTop=i=>{const S=SS.STAND_GEOM,b=L.stands,sw=b.w/3,k=Math.min(sw/S.w,b.h/S.h),w=S.w*k,h=S.h*k,x0=b.x+sw*(i+.5)-w/2,y0=b.y+b.h-h;return {x:x0+S.top[0]*k,y:y0+S.top[1]*k,w:360*k};};
  function drawStands(g){const fs=L.fs,S=SS.STAND_GEOM,b=L.stands,sw=b.w/3,k=Math.min(sw/S.w,b.h/S.h);
   P[cur].prizes.forEach((q,i)=>{const cx=b.x+sw*(i+.5),w=S.w*k,h=S.h*k,x0=cx-w/2,y0=b.y+b.h-h,on=i===pk;g.save();g.globalAlpha=pk>=0&&i>pk?.55:1;g.translate(x0,y0);g.scale(k,k);drawStand(g,on);
    // the prize on top
-   const ph=SP.prizePhoto(q.id),[tx,ty]=S.top;ST.drawPrizeOn(g,ph,tx,ty,360,280,{emoji:q.em});
+   const ph=SP.prizePhoto(q.id),[tx,ty]=S.top;if(!(spot&&i===spot.k&&spot.out<.98))ST.drawPrizeOn(g,ph,tx,ty,360,280,{emoji:q.em});
+   // the one being priced: a bouncing arrow over it
+   if(on&&mode==='guess'){const ay=ty-300-Math.abs(Math.sin(t*5))*30;g.fillStyle='#ffe23a';g.strokeStyle='#5a3a00';g.lineWidth=8;g.beginPath();g.moveTo(tx-46,ay-50);g.lineTo(tx+46,ay-50);g.lineTo(tx,ay+10);g.closePath();g.fill();g.stroke();}
    // the price window: the guess in white while guessing, then the real price in red LEDs
    const [a,bb,c2,d]=S.price,val=q.guess==null?(on&&mode==='guess'?entry:''):(q.shown?String(q.price):String(q.guess));g.font='900 92px "SC Bangers",Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';
    g.fillStyle=q.shown?'#ff3a2a':'#fff';g.shadowColor=q.shown?'#ff3a2a':'#fff';g.shadowBlur=18;if(val||on)g.fillText('$'+val+(on&&q.guess==null&&Math.floor(t*2)%2?'_':''),(a+c2)/2,(bb+d)/2+4);g.restore();
    if(on||q.guess!=null)txt(g,q.name.toUpperCase(),cx,y0+h+fs*.55,fs*.62,on?'#ffe23a':'#ddd',{w:800,max:sw*.96});
    if(q.shown&&q.guess!=null){const off=Math.abs(q.price-q.guess);txt(g,off?`GUESS $${q.guess} · OFF ${off}`:'RIGHT ON!',cx,y0+h+fs*1.45,fs*.62,off?'#fff':'#7dff5a',{max:sw*.96});}});}
- function drawPad(g){const fs=L.fs,b=L.pad,cols=3,rows=4,gap=fs*.35,kw=Math.min((b.w-gap*2)/cols,fs*5),kh=Math.min((b.h-gap*3-fs*1.4)/rows,fs*3.2),x0=b.x+(b.w-(kw*3+gap*2))/2,y0=b.y+fs*1.4;keys=[];
-  txt(g,'GUESS THE PRICE',b.x+b.w/2,b.y+fs*.6,fs*.85,'#ffd75a');
+ function drawPad(g){const fs=L.fs,b=L.pad,cols=3,rows=4,gap=fs*.35,hdr=b.h>fs*14?fs*3.2:fs*1.4,kw=Math.min((b.w-gap*2)/cols,fs*5),kh=Math.min((b.h-gap*3-hdr)/rows,fs*3.2),x0=b.x+(b.w-(kw*3+gap*2))/2,y0=b.y+hdr;keys=[];
+  // over the keys: the prize you're pricing, picture + name (Dec 14, owner: it wasn't clear which one)
+  {const q=P[cur].prizes[pk];if(q&&hdr>fs*2){const pw=kw*3+gap*2,th=hdr-fs*.5;g.fillStyle='rgba(20,6,46,.8)';g.beginPath();g.roundRect(x0,b.y,pw,th,fs*.5);g.fill();g.strokeStyle='#ffd75a';g.lineWidth=2;g.stroke();
+   ST.drawPrizeOn(g,SP.prizePhoto(q.id),x0+th*.62,b.y+th*.94,th*1.05,th*.86,{emoji:q.em});txt(g,'GUESS THE PRICE OF',x0+th*1.3,b.y+th*.3,fs*.7,'#ffd75a',{align:'left',max:pw-th*1.4});
+   txt(g,q.name.toUpperCase(),x0+th*1.3,b.y+th*.68,fs*.95,'#fff',{align:'left',max:pw-th*1.4});}
+  else txt(g,'GUESS THE PRICE',b.x+b.w/2,b.y+fs*.6,fs*.85,'#ffd75a');}
   const lab=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];lab.forEach((l,i)=>{const kx=x0+(i%3)*(kw+gap),ky=y0+Math.floor(i/3)*(kh+gap),ok=l==='OK',dis=ok&&!entry;
-   g.fillStyle=ok?(dis?'#555':'#2fa84f'):l==='⌫'?'#c8102e':'#fff8dc';g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();g.strokeStyle='#ffd75a';g.lineWidth=2;g.stroke();
+   g.fillStyle=ok?(dis?'#555':'#2fa84f'):l==='⌫'?'#c8102e':'#fff8dc';g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();g.strokeStyle='#ffd75a';{const pr=Math.max(0,1-(performance.now()-(pressAt[l]||0))/160);if(pr){g.fillStyle=`rgba(255,250,210,${.6*pr})`;g.beginPath();g.roundRect(kx,ky,kw,kh,kh*.25);g.fill();}}g.lineWidth=2;g.stroke();
    txt(g,l,kx+kw/2,ky+kh/2,kh*.48,ok||l==='⌫'?'#fff':'#14062e',{font:'"SC Bangers",Impact,sans-serif',w:400});keys.push({x:kx,y:ky,w:kw,h:kh,l});});}
  // ---- input
  let guessDone=null;
- function press(l){if(mode!=='guess'||!mine(cur)||cpuTurn())return;if(l==='⌫')entry=entry.slice(0,-1);else if(l==='OK'){if(entry)submit(+entry);return;}else if(/\d/.test(l)&&entry.length<2&&!(entry===''&&l==='0'))entry+=l;sfx.peg?.(3);vibrate(6);}
+ const pressAt={};function press(l){if(mode!=='guess'||!mine(cur)||cpuTurn())return;sfx.key?.(l);pressAt[l]=performance.now();if(l==='⌫')entry=entry.slice(0,-1);else if(l==='OK'){if(entry)submit(+entry);return;}else if(/\d/.test(l)&&entry.length<2&&!(entry===''&&l==='0'))entry+=l;vibrate(6);}
  function submit(v){if(mode!=='guess')return;snd.hush();const q=P[cur].prizes[pk];q.guess=clamp(Math.round(v),1,99);if(net&&mine(cur))net.send({cg:[pk,q.guess]});mode='reveal';const d=guessDone;guessDone=null;d?.();}
  s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);
   for(const k of keys)if(pt.x>=k.x&&pt.x<=k.x+k.w&&pt.y>=k.y&&pt.y<=k.y+k.h){press(k.l);return;}
@@ -156,8 +164,10 @@ async function cliffHangers(s){
  // ---- one contestant
  async function remoteNext(){const m=await net.next();if(!m||!s.alive)return null;return m;}
  async function play(i){const p=P[i];cur=i;cl={pos:0,pose:'stand',walkT:0,fall:null};musicOff=0;
-  for(let k=0;k<3;k++){if(!s.alive)return;pk=k;entry='';mode='guess';const q=p.prizes[k];
+  for(let k=0;k<3;k++){if(!s.alive)return;pk=k;entry='';mode='show';const q=p.prizes[k];for(let w=0;w<80&&banner&&s.alive;w++)await new Promise(r=>setTimeout(r,50));spot={k,a:0,out:0,leave:false};hurry=false;
    say(k===0?`First prize: ${q.name}. What do you think it costs?`:k===1?`Next: ${q.name}.`:`Last one: ${q.name}. He's on step ${p.steps}.`,2800);
+   // the close-up: the model shows it under a spotlight while Bob reads it out (a tap moves on), then it flies down onto its stand
+   {const nap=ms=>new Promise(r=>setTimeout(r,ms)),t0=t;while(s.alive&&(t-t0<1.8||(snd.talking()>150&&t-t0<4.2))&&!(hurry&&t-t0>.7))await nap(60);hurry=false;spot.leave=true;await nap(460);spot=null;mode='guess';}
    if(cpuTurn()){await wait(1400);const sk=cpuSkill(s),R=seededRandom(`${s.seed}:cliffcpu:${k}`),err=Math.round((R()+R()+R()-1.5)*(18-12*sk)),v=clamp(q.price+err,1,99);for(const d of String(v)){entry+=d;await wait(350);}submit(v);}
    else if(!mine(i)){for(;;){const m=await remoteNext();if(!m)return;if(m.cg&&+m.cg[0]===k){entry=String(m.cg[1]);submit(+m.cg[1]);break;}}}
    else await new Promise(r=>{guessDone=r;});
@@ -177,6 +187,7 @@ async function cliffHangers(s){
  s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;
   if(mode==='intro'){introT+=dt;curtain=clamp((introT-.4)/1.4,0,1);}
   if(hostSay){hostSay.t-=dt;if(hostSay.t<=0)hostSay=null;}
+  if(spot){spot.a=Math.min(1,spot.a+dt/.45);if(spot.leave)spot.out=Math.min(1,spot.out+dt/.45);}
   // the host and the models (stage.js createCast): he walks on to talk, she presents at each turn, both cheer at a win
   cast.step(dt,{host:mode!=='intro'||introT>2,model:mode!=='intro'||introT>2.4});
   {const pl=mode!=='intro'&&mode!=='over';if(pl!==cast.mur){cast.mur=pl;snd.murmur?.(pl);}}
@@ -188,7 +199,7 @@ async function cliffHangers(s){
    if(f>=1){const d=climb.done;climb=null;hurry=false;cl.pose='stand';musicStop();d();}}
   if(cl.fall)cl.fall.t+=dt*.9;
   draw();});
- s.debug={snd,get mode(){return mode;},P,get cur(){return cur;},grand,get climber(){return cl;},stepPos,set hurry(v){hurry=!!v;},
+ s.debug={snd,get spot(){return spot;},get mode(){return mode;},P,get cur(){return cur;},grand,get climber(){return cl;},stepPos,set hurry(v){hurry=!!v;},
   guess:v=>{if(mode==='guess')submit(v??P[cur].prizes[pk].price);},get entry(){return entry;},press,get keys(){return keys.map(k=>({x:k.x,y:k.y,w:k.w,h:k.h,l:k.l}));},get pk(){return pk;},
   bot:net?()=>{if(!mine(cur))return '';if(mode==='guess'){const q=P[cur].prizes[pk];submit(clamp(q.price+Math.round((Math.random()-.5)*16),1,99));return 'guess';}hurry=true;return '';}:null};
  // ---- the show

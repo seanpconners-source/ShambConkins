@@ -149,7 +149,8 @@ async function contestantsRow(s){
   if(pic)g.drawImage(pic,b.x,b.y,b.w,b.h);
   else drawnPodium(g,b,t,i);
   const fs=(d-bb)*k*.72,cx=b.x+(a+c)/2*k,cy=b.y+(bb+d)/2*k;g.save();g.font=`900 ${fs}px "Courier New",monospace`;g.textAlign='center';g.textBaseline='middle';
-  const str=o.bid==null?(cur===i?'_'.repeat(1+Math.floor(t*2)%3):''):money(o.bid).slice(0,7);g.fillStyle='rgba(255,120,20,.25)';g.fillText('8888'.slice(0,Math.max(4,str.length)),cx,cy);
+  // while you type your bid it lights up on your own podium, digit by digit with a blinking cursor (Dec 14, owner: "you can't tell you're typing")
+  const typing=o.bid==null&&cur===i&&resolveBid&&human(i)&&!remote(i),str=o.bid==null?(typing?('$'+typed+(Math.floor(t*3)%2?'_':' ')).slice(-7):cur===i?'_'.repeat(1+Math.floor(t*2)%3):''):money(o.bid).slice(0,7);g.fillStyle='rgba(255,120,20,.25)';g.fillText('8888'.slice(0,Math.max(4,str.length)),cx,cy);
   g.shadowColor='#ff7a1a';g.shadowBlur=fs*.35;g.fillStyle=o.over?'#ff3a2a':'#ffb03a';g.fillText(str,cx,cy);g.restore();
   // the name under the window, once they've been called down to it
   if(o.here)txt(g,o.name.toUpperCase(),cx,b.y+b.h*.62,Math.min(b.w*.15,K.fs*1.05),cur===i?'#ffe23a':'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400,max:b.w*.9});
