@@ -11,8 +11,10 @@ for(const seed of ['a','b','zz']){
  const ch=R.flexChart(seed,22);ok(ch.length===22,'22 calls');ok(JSON.stringify(ch)===JSON.stringify(R.flexChart(seed,22)),'chart repeats from the seed');
  for(let i=1;i<ch.length;i++)ok(ch[i].t-ch[i-1].t>=.44,'calls at least a beat apart');ok(ch.at(-1).t<40,'flex round under 40 s');
  for(let s=0;s<3;s++){const p=R.popPoint(seed,s);ok(p>=.62&&p<=.96,'pop point in range '+p);}
- const b=R.gooseBeats(seed);ok(b.length>30,'enough goose beats');ok(b.filter(x=>x.honk).length>=b.length/4-1,'honk every 4th beat');
- const nb=R.nearestBeat(b,b[5].t+.05);ok(nb.i===5&&Math.abs(nb.dt-.05)<1e-9,'nearest beat');
+ const sc=R.stopChart(seed);ok(sc.length===R.STOP.cuts&&JSON.stringify(sc)===JSON.stringify(R.stopChart(seed)),'stop chart from the seed');
+ for(const c of sc){ok(c.run>=2&&c.run<=5.6,'run length');ok(c.fake==null||(c.fake>=1&&c.fake<c.run-.9),'fake inside the run');}
+ const gp=R.gazePath(seed);ok(gp.length>=5,'gaze moves around');for(let i=1;i<gp.length;i++)ok(gp[i].who!==gp[i-1].who&&gp[i].t0>=gp[i-1].t1,'gaze steps');
+ ok([0,1].every(w=>gp.some(g=>g.who===w)),'both boys get looked at');ok(R.gazeAt(gp,gp[0].t0+.01)===gp[0].who&&R.gazeAt(gp,99)===-1,'gazeAt');
  const w=R.waterDelay(seed,0);ok(w>=1.4&&w<=3.8,'water delay');}
 ok(R.judgeFlex(.05,'up','up')==='perfect'&&R.judgeFlex(-.15,'up','up')==='good'&&R.judgeFlex(.3,'up','up')==='miss'&&R.judgeFlex(0,'down','up')==='miss','flex judging');
 ok(R.flexPoints('perfect',5)>R.flexPoints('good',5)&&R.flexPoints('miss',9)===0,'flex points');
@@ -20,6 +22,7 @@ ok(R.flexPoints('perfect',5)>R.flexPoints('good',5)&&R.flexPoints('miss',9)===0,
 let lv=0,taps=0;while(lv<.95&&taps<100){lv+=R.pumpTap(lv);taps++;}ok(taps>=12&&taps<=30,'taps to fill '+taps);
 ok(R.pumpPoints(.9,true)>R.pumpPoints(.6,true)&&R.pumpPoints(.5,true)>R.pumpPoints(.5,false),'pump points');
 ok(R.waterWinner(300,200)===1&&R.waterWinner(-1,900)===1&&R.waterWinner(null,-1)===-1&&R.waterWinner(250,null)===0,'water winner');
+ok(R.judgeFreeze(.1).pts===150&&R.judgeFreeze(.4).grade==='GOOD'&&R.judgeFreeze(null).pts<0&&R.judgeFreeze(2).pts<0&&R.judgeFreeze(-1).pts===0,'freeze judging');
 ok(R.clapWinner(40,39)===0&&R.clapWinner(3,3)===-1,'clap winner');
 ok(R.card(0,100)===1&&R.card(1000,100)===10&&R.card(50,100)===5.5,'judge cards');
 // CPU: skill matters

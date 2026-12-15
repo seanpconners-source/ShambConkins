@@ -21,17 +21,16 @@ for (const slot of slots) save(slot + '-template', await page.evaluate(slot => {
   const BS = require('src/data/buffSprites.js'), A = require('src/engines/buff/art.js'), S = BS.SLOTS[slot], K = BS.KINDS[S.kind], c = document.getElementById('c');
   c.width = K.w; c.height = K.h; const x = c.getContext('2d'), pink = '#ff2a6a';
   x.fillStyle = '#e4e6ea'; x.fillRect(0, 0, K.w, K.h);
-  x.globalAlpha = .35; const pose = slot.replace(/^(boy|goose)-p\d-|^(host|judge|boss)-/, ''), side = /-p2-/.test(slot) ? 1 : 0, cx = K.w / 2;
+  x.globalAlpha = .35; const pose = slot.replace(/^boy-p\d-|^(host|cal|goliath|troll)-/, ''), side = /-p2-/.test(slot) ? 1 : 0, cx = K.w / 2;
   if (S.kind === 'boy') A.drawBoy(x, cx, K.feet, K.feet, pose, {side});
-  else if (S.kind === 'goose') A.drawGoose(x, cx, K.feet, K.feet, pose, {side});
   else if (S.kind === 'host') A.drawHost(x, cx, K.feet, K.feet, pose, {sweat: .5});
-  else if (S.kind === 'judge') A.drawJudge(x, cx, K.feet, K.feet, pose, {cards: pose === 'cards' ? ['', ''] : null});
-  else A.drawBoss(x, cx, K.feet, K.feet, pose, {});
+  else if (S.kind === 'cal') A.drawCal(x, cx, K.feet, K.feet, pose, {cards: pose === 'cards' ? ['', ''] : null});
+  else { const who = slot.split('-')[0], k = who === 'goliath' ? 1.18 : .93; A.drawExtra(x, cx, K.feet, K.feet / k, who, pose, {}); }
   x.globalAlpha = 1; x.strokeStyle = pink; x.lineWidth = 3; x.setLineDash([12, 8]); x.beginPath(); x.moveTo(0, K.feet); x.lineTo(K.w, K.feet); x.stroke(); x.setLineDash([]);
   x.font = '700 18px sans-serif'; x.fillStyle = pink; x.textAlign = 'left'; x.fillText('FEET ON THIS LINE', 8, K.feet - 8);
   if (K.face) { const [fx, fy, d] = K.face; x.fillStyle = 'rgba(255,42,106,.18)'; x.beginPath(); x.arc(fx, fy, d / 2, 0, 7); x.fill(); x.lineWidth = 4; x.stroke();
     x.textAlign = 'center'; x.font = '700 16px sans-serif'; x.fillText('FACE GOES HERE', fx, fy - 6); x.fillText('(leave the neck open)', fx, fy + 14); }
-  if (slot === 'judge-cards') for (const [wx, wy, ww, wh] of BS.CARD_WINDOWS) { x.strokeStyle = pink; x.lineWidth = 4; x.strokeRect(wx, wy, ww, wh); x.fillStyle = pink; x.font = '700 15px sans-serif'; x.textAlign = 'center'; x.fillText('BLANK CARD', wx + ww / 2, wy + wh / 2); }
+  if (slot === 'cal-cards') for (const [wx, wy, ww, wh] of BS.CARD_WINDOWS) { x.strokeStyle = pink; x.lineWidth = 4; x.strokeRect(wx, wy, ww, wh); x.fillStyle = pink; x.font = '700 15px sans-serif'; x.textAlign = 'center'; x.fillText('BLANK CARD', wx + ww / 2, wy + wh / 2); }
   x.fillStyle = '#222'; x.font = '700 15px sans-serif'; x.textAlign = 'left'; x.fillText(`${slot}.png  ${K.w}x${K.h}  transparent background`, 8, 22);
   return c.toDataURL('image/png'); }, slot));
 const pics = await page.evaluate(() => Object.keys(require('src/data/buffSprites.js').PICTURES));
@@ -41,7 +40,7 @@ for (const name of pics) save(name + '-template', await page.evaluate(name => {
   if (name.startsWith('stage-')) { const S = {x: 0, y: 0, w: P.w, h: P.h}, fy = P.h * P.floor; A.drawStage(x, S, 0, {floorY: fy}); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, P.w, P.h);
     x.strokeStyle = pink; x.lineWidth = 4; x.setLineDash([16, 10]); x.beginPath(); x.moveTo(0, fy); x.lineTo(P.w, fy); x.stroke(); x.setLineDash([]);
     x.fillStyle = pink; x.font = `700 ${P.w * .02}px sans-serif`; x.fillText('STAGE FLOOR LINE: the boys and the host stand here', 16, fy - 12);
-    x.fillText('keep the middle of the stage EMPTY: the game puts the host, the boys, the judge\'s desk and the crowd in front', 16, fy + P.w * .03); }
+    x.fillText('keep the middle of the stage EMPTY: the game puts the host, the boys, Cal and the banquet tables in front', 16, fy + P.w * .03); }
   else if (name === 'crowd') { A.drawCrowd(x, {x: 0, y: 0, w: P.w, h: P.h}, P.h * .2, 0, {hype: .5}); }
   else if (name === 'bottle') A.drawBottle(x, P.w / 2, P.h / 2, P.h * .95, 0);
   else if (name === 'scorecard') A.drawScorecard(x, P.w / 2, P.h * .45, P.h * .9, '', '#000');

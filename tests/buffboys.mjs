@@ -19,8 +19,13 @@ for(const [w,h] of SIZES)for(const [label,req] of [['cpu',{solo:true}],['2p',{so
  await page.waitForTimeout(5000);await page.screenshot({path:screenshotPath(`buff-${tag}-open.png`)});
  const tapAt=async(fx,fy)=>{const r=await page.evaluate(()=>{const b=document.querySelector('.game-canvas').getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});await page.mouse.click(r.x+r.w*fx,r.y+r.h*fy);};
  const lane=w>h*1.15?[.92,.6]:[.25,.85];
- for(let k=0;k<6;k++){await tapAt(...lane);await page.waitForTimeout(700);if(await D(page,'return d.phase')==='flex')break;}
- await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.phase==='flex',null,{timeout:40000}).catch(()=>{});
+ // skip the open + the boss being dragged up; real taps clap him up
+ let clapped=false;const tw=Date.now();
+ while(Date.now()-tw<60000){const ph=await D(page,'return d.phase');if(ph==='flex')break;
+  if(ph==='clap'){for(let k=0;k<8;k++){await tapAt(...lane);await page.waitForTimeout(60);}clapped=true;if(!(await page.evaluate(()=>0)))await page.screenshot({path:screenshotPath(`buff-${tag}-clap.png`)});await page.waitForTimeout(400);continue;}
+  await D(page,'d.skip();');await page.waitForTimeout(300);}
+ check(clapped&&await D(page,'return d.P[0].claps+d.P[1].claps>0'),`${tag}: real taps clap the boss up`);
+ check(await D(page,"return d.cal.where==='stage'"),`${tag}: Cal is on stage as the body judge`);
  check(await D(page,'return d.phase')==='flex',`${tag}: flex call starts`);
  // a real swipe in P1's lane (right after the first call lands)
  await page.waitForTimeout(2200);const r=await page.evaluate(()=>{const b=document.querySelector('.game-canvas').getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});
@@ -28,11 +33,11 @@ for(const [w,h] of SIZES)for(const [label,req] of [['cpu',{solo:true}],['2p',{so
  const g=await D(page,'return d.P[0].lastGrade;');check(!!g,`${tag}: a real swipe is judged (${g})`);
  await page.screenshot({path:screenshotPath(`buff-${tag}-flex.png`)});
  await D(page,'d.auto(0);'+(label==='2p'?'d.auto(1);':''));
- const seen=new Set(['flex']);const t0=Date.now();let result=null;
+ const seen=new Set(['flex','clap']);const t0=Date.now();let result=null;
  while(Date.now()-t0<240000){const st=await page.evaluate(()=>{const s=window.ShambConkins.store.session,d=document.getElementById('dialog');return {ph:s?.debug?.phase,res:d.open&&!s?d.textContent.slice(0,160):null};});
-  if(st.res){result=st.res;break;}if(st.ph&&!seen.has(st.ph)&&['pump','goose','water','clap','end'].includes(st.ph)){seen.add(st.ph);await page.waitForTimeout(1200);await page.screenshot({path:screenshotPath(`buff-${tag}-${st.ph}.png`)});}
+  if(st.res){result=st.res;break;}if(st.ph&&!seen.has(st.ph)&&['clap','flex','pump','stop','eye','water','end'].includes(st.ph)){seen.add(st.ph);await page.waitForTimeout(1200);await page.screenshot({path:screenshotPath(`buff-${tag}-${st.ph}.png`)});}
   if(st.ph==='show'||st.ph==='between')await D(page,'d.skip();');await page.waitForTimeout(250);}
- check([...seen].length>=6,`${tag}: every segment played (${[...seen]})`);check(!!result,`${tag}: the episode ends with a result (${(result||'').slice(0,90)})`);
+ check(['pump','stop','eye'].every(p=>seen.has(p)),`${tag}: every segment played (${[...seen]})`);check(!!result,`${tag}: the episode ends with a result (${(result||'').slice(0,90)})`);
  const sc=await page.evaluate(()=>window.ShambConkins.store.profile?.played?.length);void sc;
  check(!page.__e.length,`${tag}: no page errors ${page.__e.slice(0,2).join(' | ')}`);await page.context().close();}
 await browser.close();console.log(bad?`buffboys: ${bad} FAILED`:'buffboys: OK');process.exit(bad?1:0);

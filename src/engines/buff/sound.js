@@ -4,7 +4,7 @@
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const on=()=>!!store.profile?.settings?.sound;
-let bus=null,noiseBuf=null;
+let bus=null,noiseBuf=null,dest=null;
 function ctx(){if(!on())return null;const a=audioContext();if(!a)return null;if(!bus||bus.context!==a){bus=a.createGain();bus.gain.value=.9;bus.connect(a.destination);}return a;}
 function nbuf(a){if(!noiseBuf||noiseBuf.sampleRate!==a.sampleRate){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return noiseBuf;}
 const VOWEL={a:[800,1200],e:[500,1900],i:[330,2300],o:[520,880],u:[340,800],m:[280,1100]};
@@ -22,13 +22,13 @@ function syl(a,t0,f,dur,v='a',{vol=.12,f2=null,wob=5.5,dep=.025,crack=false}={})
   o.start(t0);o2.start(t0);lfo.start(t0);o.stop(t0+dur+.08);o2.stop(t0+dur+.08);lfo.stop(t0+dur+.08);}catch(e){}
 }
 function tone(a,t0,f,dur,{type='square',vol=.04,to=null}={}){try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
- g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+dur+.02);}catch(e){}}
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(dest||bus);o.start(t0);o.stop(t0+dur+.02);}catch(e){}}
 function hiss(a,t0,dur,{vol=.08,freq=2000,q=.8,type='bandpass',to=null}={}){try{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf(a);s.loop=true;f.type=type;f.frequency.setValueAtTime(freq,t0);if(to)f.frequency.exponentialRampToValueAtTime(to,t0+dur);f.Q.value=q;
- g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t0,Math.random()*.5);s.stop(t0+dur+.02);}catch(e){}}
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(dest||bus);s.start(t0,Math.random()*.5);s.stop(t0+dur+.02);}catch(e){}}
 
 // THE THEME (our own words + tune). Lines are shown karaoke-style; each syllable is [text, semitone above C4, beats].
 const THEME=[
- [['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',4,3],['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',12,3]],
+ [['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',4,2],['Buff',12,1],['boys!',12,2],['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',4,2],['Buff',14,1],['boys!',14,2]],
  [['Tee',12,1],['ny',11,1],['lit',9,1],['tle',7,1],['legs',9,2],['and',7,1],['big',5,1],['old',4,2],['toys!',2,2]],
  [['Oil',7,1],['\'em',7,1],['up',9,1],['and',7,1],['watch',12,2],['\'em',11,1],['flex,',9,3]],
  [['Lit',7,1],['tle',7,1],['buff',9,1],['boys,',4,1],['who\'s',2,1],['gon',4,1],['na',5,1],['be',7,2],['next?!',14,4]]];
@@ -70,9 +70,14 @@ const SFX={
  drum(){const a=ctx();if(!a)return;const t=a.currentTime;for(let i=0;i<16;i++)hiss(a,t+i*.05,.05,{vol:.04+i*.004,freq:2500});tone(a,t+.85,90,.4,{type:'sine',vol:.2,to:40});hiss(a,t+.85,.6,{vol:.12,freq:5000});},
  ding(){const a=ctx();if(a){tone(a,a.currentTime,1568,.6,{type:'sine',vol:.07});tone(a,a.currentTime,2093,.5,{type:'sine',vol:.04});}},
  buzz(){const a=ctx();if(a)tone(a,a.currentTime,110,.35,{type:'sawtooth',vol:.06});},
+ cut(){const a=ctx();if(!a)return;const t=a.currentTime;hiss(a,t,.18,{vol:.25,freq:1800,q:.6,to:300});tone(a,t,60,.12,{type:'sine',vol:.25,to:30});},
  water(){const a=ctx();if(!a)return;const t=a.currentTime;tone(a,t,880,.1,{vol:.06});tone(a,t+.1,880,.1,{vol:.06});}};
-// a beat loop for the rounds: kick on each beat, hats between (call with the beat times relative to now)
-function band(beats,from=0){const a=ctx();if(!a)return;const t0=a.currentTime;beats.forEach((b,i)=>{const t=t0+b-from;if(t<t0)return;tone(a,t,100,.14,{type:'sine',vol:.1,to:40});
- tone(a,t,65.4*Math.pow(2,[0,0,3,5,7,5,3,0][i%8]/12),.22,{type:'triangle',vol:.05});const nb=beats[i+1];if(nb)hiss(a,t+(nb-b)/2,.05,{vol:.04,freq:6000});});}
+// a beat loop for the rounds: kick on each beat, hats between (call with the beat times relative to now).
+// Returns {stop()} that cuts the band dead (STOP THE MUSIC, HARD!).
+function band(beats,from=0){const a=ctx();if(!a)return {stop(){}};const t0=a.currentTime,gn=a.createGain();gn.connect(bus);dest=gn;
+ try{beats.forEach((b,i)=>{const t=t0+b-from;if(t<t0)return;tone(a,t,100,.14,{type:'sine',vol:.1,to:40});
+  tone(a,t,65.4*Math.pow(2,[0,0,3,5,7,5,3,0][i%8]/12),.22,{type:'triangle',vol:.05});if(i%2)tone(a,t,261.6*Math.pow(2,[7,9,7,4][(i>>1)%4]/12),.16,{type:'square',vol:.025});
+  const nb=beats[i+1];if(nb)hiss(a,t+(nb-b)/2,.05,{vol:.04,freq:6000});});}finally{dest=null;}
+ return {stop(){try{const n=a.currentTime;gn.gain.cancelScheduledValues(n);gn.gain.setValueAtTime(gn.gain.value,n);gn.gain.linearRampToValueAtTime(0,n+.015);setTimeout(()=>{try{gn.disconnect();}catch(e){}},80);}catch(e){}}};}
 function hush(){try{bus?.disconnect();}catch(e){}bus=null;}
 Object.assign(exports,{hush,THEME,BPM,singTheme,say,applause,cheer,aww,SFX,band});
