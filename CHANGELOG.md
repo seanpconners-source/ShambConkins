@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.89
 - The Price Is Right: all 58 commercials now have their real ad picture (43 new ones, from Soylent Green and Nuka-Cola to Strickland Propane and the Plumbus).
 - Entrapment: the thief no longer looks like a leather Slenderman with the new catsuit pictures; every piece is drawn as full as the old drawn suit.
 
