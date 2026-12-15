@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Entrapment: the thief no longer looks like a leather Slenderman with the new catsuit pictures; every piece is drawn as full as the old drawn suit.
+
 ## v0.99.88
 - Entrapment · The Laser Gallery has its real art: four painted halls (castle, tower, palace, vault) with see-through glass walls and polished floors, the bomb timer, the four prizes, and the leather catsuit pieces your thief is built from.
 

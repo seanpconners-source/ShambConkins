@@ -17,8 +17,12 @@ const SUIT='#14141a',SUIT_FAR='#08080b',CAUGHT='#3a0a10',CAUGHT_FAR='#22060a';
 const darkCache=new Map();
 function darkOf(img){let c=darkCache.get(img);if(c)return c;if(typeof document==='undefined')return img;c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
  const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,c.width,c.height);darkCache.set(img,c);return c;}
-function drawPart(g,img,spec,A,B,mirror){const [w,h,pa,pb]=spec,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,sc=len/(pb-pa),ang=Math.atan2(dy,dx)-Math.PI/2;
- g.save();g.translate(A[0],A[1]);g.rotate(ang);if(mirror)g.scale(-1,1);g.drawImage(img,-w/2*sc,-pa*sc,w*sc,h*sc);g.restore();}
+// GPT's suit pieces are slim: drawn at their own shape they made the thief a leather Slenderman again (owner, Dec 15), each piece
+// 40-60% as wide as the drawn suit. They are stretched sideways (wide) to the drawn suit's bulk (shins/forearms a little less:
+// they carry the boots and gloves)
+const PART_WIDE={torso:1.85,'upper-arm':1.55,forearm:1.65,thigh:1.6,shin:1.6};
+function drawPart(g,img,spec,A,B,mirror,wide=1){const [w,h,pa,pb]=spec,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,sc=len/(pb-pa),ang=Math.atan2(dy,dx)-Math.PI/2;
+ g.save();g.translate(A[0],A[1]);g.rotate(ang);if(mirror)g.scale(-1,1);g.drawImage(img,-w/2*sc*wide,-pa*sc,w*sc*wide,h*sc);g.restore();}
 // one drawn leather limb: a round-capped stroke with a glossy highlight on its upper side and a red rim from the lasers
 function drawBone(g,A,B,w,col,gloss,rim){g.lineCap='round';g.strokeStyle=col;g.lineWidth=w*2;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();
  if(!gloss&&!rim)return;const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;if(nx*-.35+ny*-1<0){nx=-nx;ny=-ny;}
@@ -34,7 +38,7 @@ function drawThief(g,js,k,o={}){const dir=o.dir||1,tw=o.twist||0,c=Math.cos(tw),
  const parts=o.noParts?null:{};if(parts)for(const n of Object.keys(SP.PARTS)){const im=SP.picture('suit-'+n);if(im)parts[n]=im;}
  g.save();if(o.alpha!=null)g.globalAlpha*=o.alpha;
  const limb=(name,farSide)=>{const [a,b,hw,part]=LIMBS[name],A=js[I[a]],B=js[I[b]],im=parts&&parts[part];
-  if(im&&!flat){drawPart(g,farSide?darkOf(im):im,SP.PARTS[part],A,B,mirror);return;}
+  if(im&&!flat){drawPart(g,farSide?darkOf(im):im,SP.PARTS[part],A,B,mirror,PART_WIDE[part]||1);return;}
   if(name==='torso'&&!flat){drawTorso(g,A,B,k,col,gloss,rim,dir);return;}
   drawBone(g,A,B,hw*k*(flat?1.2:BULK),farSide?colFar:col,farSide?gloss*.35:gloss,farSide?0:rim);};
  const side=n=>n===1?['upper1','fore1','thigh1','shin1']:['upper2','fore2','thigh2','shin2'];
