@@ -705,14 +705,16 @@ function genCastle(wn,n,cfg){const r=rng(wn*100+n*7+4),d=wn,plan=CASTLE_PLANS[cf
    const bars=1+Math.floor(r()*(1+d/3)),fbn=d>=6?7:6;for(let j=0;j<bars;j++){const fc=c+5+Math.floor((len-8)*(j+.5)/bars);if(r()<.5)A.firebar(fc,6,r()<.5?1:-1,fbn);else A.firebar(fc,9,1,d>=6?5:4);}
    if(!qDone){A.fill(c+4,c+len-5,3,3,CASTLE);A.q(c+1,7,'power');qDone=true;}
    guards(c,len);c+=len;},
-  // the maze: stairs, then an upper and a lower corridor (both tall enough to jump in); only one of them goes on (a few coins at its start hint which), the other
-  // loops you back to the start of the room
-  maze(){const L=28;A.fill(c,c+1,10,14,CASTLE);A.fill(c+2,c+L-1,11,14,CASTLE);A.fill(c+4,c+L-1,6,6,CASTLE);A.fill(c+2,c+2,9,10,CASTLE);A.set(c+L-1,10,CASTLE);
-   const up=r()<.5;A.loop(c+L-2,L-5,up?3:7,up?5:10);A.coinRun(c+5,c+9,up?4:9);A.coinRun(c+18,c+20,up?4:9);
+  // the split: stairs, then an upper and a lower corridor (both tall enough to jump in). Both go on (owner, Dec 15: the old
+  // wrong-way loop back to the start was no fun); the divider stops 5 columns early and a staircase climbs out of the lower
+  // corridor with head room over it (it used to dead-end under the divider when the next floor was higher). Coins on one path.
+  maze(){const L=28;A.fill(c,c+1,10,14,CASTLE);A.fill(c+2,c+L-1,11,14,CASTLE);A.fill(c+4,c+L-6,6,6,CASTLE);A.fill(c+2,c+2,9,10,CASTLE);
+   A.set(c+L-3,10,CASTLE);A.fill(c+L-2,c+L-2,9,10,CASTLE);A.fill(c+L-1,c+L-1,8,10,CASTLE);(A.splits||(A.splits=[])).push([c,c+L]);
+   const up=r()<.5;A.coinRun(c+5,c+9,up?4:9);A.coinRun(c+16,c+19,up?4:9);
    A.firebar(c+11,2,1,4);A.firebar(c+21,11,1,4);
    // a one-block lava gap in the lower corridor (the low ceiling keeps jumps short), a bubble in it
    A.fill(c+15,c+15,11,14,EMPTY);A.lava(c+15,c+15,12);A.podoboo(c+15,3.6);
-   themeFoe(A,cfg,r,c+8,6);themeFoe(A,cfg,r,c+22,11);if(d>=6)themeFoe(A,cfg,r,c+24,6);c+=L;},
+   themeFoe(A,cfg,r,c+8,6);themeFoe(A,cfg,r,c+20,11);if(d>=6)themeFoe(A,cfg,r,c+19,6);c+=L;},
   // a lava lake: pillars to stand on, lifts between them, lava bubbles jumping all over
   lava(){const L=22;A.lava(c,c+L-1);A.fill(c+6,c+7,9,14,CASTLE);A.fill(c+14,c+15,8,14,CASTLE);
    A.lift({x:(c+3)*T,y:10*T,kind:'h',x0:(c+1.5)*T,x1:(c+4.5)*T,vx:sp,w:liftW,look:cfg.lift});

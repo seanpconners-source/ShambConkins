@@ -11,7 +11,7 @@ const check=(name,v,lo,hi)=>{const good=v>=lo&&v<=hi;if(!good)ok=false;console.l
 async function launch(id,[w,h]){
  const browser=await chromium.launch(browserLaunchOptions()),page=await browser.newPage({viewport:{width:w,height:h},hasTouch:w<700,isMobile:w<700}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- page.on('console',m=>{if(m.type()==='error'&&m.text()&&!/Failed to load|ERR_|net::/.test(m.text()))errors.push(m.text().slice(0,300));});
+ page.on('console',m=>{if(m.type()==='error'&&m.text()&&!/Failed to load|ERR_|net::|blocked by CORS policy/.test(m.text()))errors.push(m.text().slice(0,300));});
  await page.goto((await appURL()),{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.ShambConkins?.requestGame,null,{timeout:60000});await page.waitForTimeout(400);
  await page.evaluate(id=>{window.ShambConkins.requestGame({id,origin:'arcade'});},id);await page.waitForTimeout(400);

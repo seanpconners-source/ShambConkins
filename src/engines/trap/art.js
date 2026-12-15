@@ -9,6 +9,9 @@ const LIMBS={
  torso:['neck','hip',.115,'torso'],
  upper1:['neck','e1',.05,'upper-arm'],fore1:['e1','h1',.045,'forearm'],thigh1:['hip','k1',.085,'thigh'],shin1:['k1','f1',.062,'shin'],
  upper2:['neck','e2',.05,'upper-arm'],fore2:['e2','h2',.045,'forearm'],thigh2:['hip','k2',.085,'thigh'],shin2:['k2','f2',.062,'shin']};
+// owner (Dec 15): the first drawn thief was a tiny head on long thin sticks ('leather Slenderman'): limbs drawn BULK x thicker,
+// a shaped torso and a HEAD_K x bigger head (the collision skeleton is unchanged; the bigger head is only forgiving)
+const BULK=1.45,HEAD_K=1.55;
 const SUIT='#14141a',SUIT_FAR='#08080b',CAUGHT='#3a0a10',CAUGHT_FAR='#22060a';
 // a darker copy of a part picture for the far-side limbs
 const darkCache=new Map();
@@ -32,7 +35,8 @@ function drawThief(g,js,k,o={}){const dir=o.dir||1,tw=o.twist||0,c=Math.cos(tw),
  g.save();if(o.alpha!=null)g.globalAlpha*=o.alpha;
  const limb=(name,farSide)=>{const [a,b,hw,part]=LIMBS[name],A=js[I[a]],B=js[I[b]],im=parts&&parts[part];
   if(im&&!flat){drawPart(g,farSide?darkOf(im):im,SP.PARTS[part],A,B,mirror);return;}
-  drawBone(g,A,B,hw*k,farSide?colFar:col,farSide?gloss*.35:gloss,farSide?0:rim);};
+  if(name==='torso'&&!flat){drawTorso(g,A,B,k,col,gloss,rim,dir);return;}
+  drawBone(g,A,B,hw*k*(flat?1.2:BULK),farSide?colFar:col,farSide?gloss*.35:gloss,farSide?0:rim);};
  const side=n=>n===1?['upper1','fore1','thigh1','shin1']:['upper2','fore2','thigh2','shin2'];
  const [fu,ff,ft,fs]=side(far),[nu,nf,nt,ns]=side(near);
  // far side, then the ponytail, the torso, the near side
@@ -40,7 +44,7 @@ function drawThief(g,js,k,o={}){const dir=o.dir||1,tw=o.twist||0,c=Math.cos(tw),
  if(o.hair&&o.hair.length>1)drawHair(g,o.hair,k,flat);
  limb('torso',0);
  if(!flat&&!(parts&&parts.torso)){// zip and belt details on the drawn suit
-  const N=js[I.neck],H=js[I.hip],dx=H[0]-N[0],dy=H[1]-N[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*dir,ny=dx/l*dir;
+  const N=js[I.neck],H=js[I.hip],dx=H[0]-N[0],dy=H[1]-N[1],l=Math.hypot(dx,dy)||1,nx=dy/l*dir,ny=-dx/l*dir;
   g.strokeStyle='rgba(200,200,215,.45)';g.lineWidth=Math.max(1,k*.012);g.beginPath();g.moveTo(N[0]+nx*k*.08,N[1]+ny*k*.08);g.lineTo(H[0]+nx*k*.08,H[1]+ny*k*.08);g.stroke();
   g.strokeStyle='rgba(160,160,175,.7)';g.lineWidth=Math.max(1.5,k*.025);g.beginPath();g.moveTo(H[0]-nx*k*.1+dx/l*-k*.04,H[1]-ny*k*.1+dy/l*-k*.04);g.lineTo(H[0]+nx*k*.1+dx/l*-k*.04,H[1]+ny*k*.1+dy/l*-k*.04);g.stroke();}
  limb(nt,0);limb(ns,0);
@@ -49,16 +53,30 @@ function drawThief(g,js,k,o={}){const dir=o.dir||1,tw=o.twist||0,c=Math.cos(tw),
   g.save();g.translate(F[0],F[1]);g.rotate(Math.atan2(dy,dx)-Math.PI/2);if(mirror)g.scale(-1,1);g.fillStyle='#050507';g.beginPath();g.moveTo(-k*.05,-k*.06);g.lineTo(k*.15,-k*.01);g.lineTo(k*.16,k*.04);g.lineTo(-k*.06,k*.04);g.closePath();g.fill();g.restore();}
  limb(nu,0);limb(nf,0);
  // gloves
- if(!flat&&!(parts&&parts.forearm)){g.fillStyle='#000';for(const j of ['h1','h2']){g.beginPath();g.arc(js[I[j]][0],js[I[j]][1],k*.052,0,7);g.fill();}}
+ if(!flat&&!(parts&&parts.forearm)){g.fillStyle='#000';for(const j of ['h1','h2']){g.beginPath();g.arc(js[I[j]][0],js[I[j]][1],k*.07,0,7);g.fill();}}
  // the head: hood-dark back of the head, then the face (turned with the neck)
- const hd=js[I.head],nk=js[I.neck],ang=Math.atan2(hd[0]-nk[0],-(hd[1]-nk[1]));
- g.save();g.translate(hd[0],hd[1]);g.rotate(ang);g.fillStyle=flat||'#1c1310';g.beginPath();g.arc(-dir*k*.015,-k*.005,k*.112,0,7);g.fill();
- if(!flat&&o.face)o.face(g,0,0,ang,k*.36);g.restore();
+ const hd0=js[I.head],nk=js[I.neck],ang=Math.atan2(hd0[0]-nk[0],-(hd0[1]-nk[1])),hr=k*.112*HEAD_K,ux=hd0[0]-nk[0],uy=hd0[1]-nk[1],ul=Math.hypot(ux,uy)||1;
+ // the bigger head sits on the shoulders: its centre moved out along the neck so the chin meets the collar
+ const hd=[hd0[0]+ux/ul*(hr-k*.112)*.55,hd0[1]+uy/ul*(hr-k*.112)*.55];
+ if(!flat){g.strokeStyle=col;g.lineCap='round';g.lineWidth=k*.1;g.beginPath();g.moveTo(nk[0],nk[1]);g.lineTo(hd[0]-ux/ul*hr*.6,hd[1]-uy/ul*hr*.6);g.stroke();}
+ g.save();g.translate(hd[0],hd[1]);g.rotate(ang);g.fillStyle=flat||'#1c1310';g.beginPath();g.arc(-dir*hr*.12,-hr*.04,hr,0,7);g.fill();
+ if(!flat&&o.face)o.face(g,0,0,ang,k*.36*HEAD_K);g.restore();
  g.restore();}
+// the torso: shoulders, a nipped-in waist and hips along the neck->hip line (dir = which way the chest faces)
+function drawTorso(g,N,H,k,col,gloss,rim,dir){const dx=H[0]-N[0],dy=H[1]-N[1],l=Math.hypot(dx,dy)||1,ax=dx/l,ay=dy/l,nx=-ay,ny=ax;
+ // [t along the body, half width at the back, half width at the front] (front = the chest side)
+ const prof=[[-.06,.1,.12],[.08,.15,.17],[.3,.13,.16],[.58,.1,.11],[.86,.14,.13],[1.04,.12,.11]];
+ const s=dir>0?-1:1,pt=(t,w)=>[N[0]+dx*t+nx*w*k*s,N[1]+dy*t+ny*w*k*s];
+ g.fillStyle=col;g.beginPath();prof.forEach(([t,b,f],i)=>{const q=pt(t,f);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});
+ for(let i=prof.length-1;i>=0;i--){const [t,b]=prof[i],q=pt(t,-b);g.lineTo(q[0],q[1]);}g.closePath();g.fill();
+ if(gloss){// leather shine down the front, a highlight across the shoulder
+  g.strokeStyle=`rgba(255,255,255,${gloss})`;g.lineWidth=Math.max(1,k*.035);g.lineCap='round';g.beginPath();[[.12,.12],[.3,.12],[.55,.07],[.8,.09]].forEach(([t,w],i)=>{const q=pt(t,w);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();
+  g.strokeStyle=`rgba(255,255,255,${gloss*1.5})`;g.lineWidth=Math.max(.8,k*.012);g.beginPath();const a=pt(.04,-.05),b=pt(.1,.1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+ if(rim){g.strokeStyle=`rgba(255,40,60,${rim})`;g.lineWidth=Math.max(1,k*.02);g.beginPath();[[.1,-.14],[.35,-.12],[.6,-.09],[.9,-.13]].forEach(([t,w],i)=>{const q=pt(t,w);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);});g.stroke();}}
 function drawHair(g,pts,k,flat){const im=!flat&&SP.picture('suit-ponytail');
  if(im){const spec=SP.PARTS.ponytail,n=pts.length-1,seg=(spec[3]-spec[2])/n;
   for(let q=0;q<n;q++){const A=pts[q],B=pts[q+1];drawPart(g,im,[spec[0],spec[1],spec[2]+seg*q,spec[2]+seg*(q+1)],A,B,false);}return;}
- g.lineCap='round';g.lineJoin='round';for(let q=0;q<pts.length-1;q++){const w=k*(.07-.012*q);g.strokeStyle=flat||'#2b1a12';g.lineWidth=Math.max(1,w);g.beginPath();g.moveTo(pts[q][0],pts[q][1]);g.lineTo(pts[q+1][0],pts[q+1][1]);g.stroke();}
+ g.lineCap='round';g.lineJoin='round';for(let q=0;q<pts.length-1;q++){const w=k*(.1-.016*q);g.strokeStyle=flat||'#2b1a12';g.lineWidth=Math.max(1,w);g.beginPath();g.moveTo(pts[q][0],pts[q][1]);g.lineTo(pts[q+1][0],pts[q+1][1]);g.stroke();}
  if(flat)return;g.strokeStyle='rgba(255,210,170,.22)';g.lineWidth=Math.max(1,k*.015);g.beginPath();g.moveTo(pts[0][0],pts[0][1]-k*.01);for(let q=1;q<pts.length-1;q++)g.lineTo(pts[q][0],pts[q][1]-k*.01);g.stroke();}
 // ponytail: a chain of points hanging off the back of the head, pulled back by the wind of running (screen px)
 function stepHair(h,anchor,dt,k,wind){const n=6,seg=k*.085;if(!h.pts||h.pts.length!==n||Math.hypot(h.pts[0][0]-anchor[0],h.pts[0][1]-anchor[1])>k*2){h.pts=[];for(let q=0;q<n;q++)h.pts.push([anchor[0],anchor[1]+q*seg]);h.prev=h.pts.map(p=>p.slice());}
@@ -68,7 +86,7 @@ function stepHair(h,anchor,dt,k,wind){const n=6,seg=k*.085;if(!h.pts||h.pts.leng
  return P;}
 // the back of the head in screen px (where the ponytail starts)
 function hairAnchor(js,k,dir){const hd=js[I.head],nk=js[I.neck],ux=hd[0]-nk[0],uy=hd[1]-nk[1],l=Math.hypot(ux,uy)||1;let px=-uy/l,py=ux/l;if(px*dir>0){px=-px;py=-py;}
- return [hd[0]+px*k*.09+ux/l*k*.03,hd[1]+py*k*.09+uy/l*k*.03];}
+ return [hd[0]+px*k*.15+ux/l*k*.08,hd[1]+py*k*.15+uy/l*k*.08];}
 
 // the entrance: she sprints in from off screen and throws a round-off handspring onto her mark (x0). u = 0..1. World joints.
 const ARMS_UP=(()=>{const q=T.KEY[0].map(p=>p.slice());q[I.e1]=[.06,1.78];q[I.h1]=[.08,2.08];q[I.e2]=[-.02,1.76];q[I.h2]=[.0,2.05];return q;})();

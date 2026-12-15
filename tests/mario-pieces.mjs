@@ -60,12 +60,16 @@ for(const c of census){const tags=Object.entries(c).filter(([k,v])=>k!=='name'&&
 // ---- falling lifts drop under you
 {const si=census.findIndex(c=>c.fall>0)+12;await go(si,10);const v=await dbg(`const a=d.worlds[0].areas.main,l=a.lifts.find(l=>l.kind==='fall'),p=d.pl[0];Object.assign(p,{x:l.x,y:l.y-1,prevY:l.y-3,vy:1,grounded:false});d.cams[0].x=Math.max(0,l.x-200);return l.y;`);
  await page.waitForTimeout(800);const w=await dbg(`return d.worlds[0].areas.main.lifts.find(l=>l.kind==='fall').y;`);if(!(w>v+4))fail('falling lift did not fall '+v+'→'+w);else pass('falling lift drops '+v+'→'+Math.round(w));}
-// ---- castle maze: the wrong level loops you back, the right one lets you through
-{const si=census.findIndex(c=>c.loops>0)+12,lp=await find(si,"A=>A.loops[0]");const gate=lp.x/16,wrongRow=lp.r0===3?9:5,rightRow=lp.r0===3?5:9;
- const tryRow=async row=>{await go(si,gate-3);await dbg(`const p=d.pl[0];p.x=${gate-2}*16;p.y=${row+1}*16;p.prevY=p.y;p.grounded=true;p.vy=0;d.cams[0].x=Math.max(0,p.x-200);`);await hold('d',1500);return dbg('return d.pl[0].x/16;');};
- const xw=await tryRow(wrongRow);await shot('maze');const xr=await tryRow(rightRow);
- if(!(xw<gate-8))fail(`wrong maze level did not loop back (at ${xw.toFixed(1)}, gate ${gate})`);else pass(`${census[si-12].name} maze: wrong level looped back to ${xw.toFixed(1)}`);
- if(!(xr>gate))fail(`right maze level did not pass the gate (at ${xr.toFixed(1)})`);else pass('right level goes on to '+xr.toFixed(1));}
+// ---- castle splits (4-4, 7-4, 8-4): no wrong-way loop any more; BIG Mario gets out of the end of both corridors onto
+// whatever comes next (the lower one used to dead-end under the divider before Bowser's platform)
+for(const si of [15,27,31]){const sp=await find(si,"A=>A.splits||[]");if(!sp.length){fail(`${si}: no castle split found`);continue;}
+ if((await find(si,"A=>(A.loops||[]).length")))fail(`${si}: still has wrong-way loops`);
+ for(const [x0,x1] of sp)for(const [lab,col,feet] of [['lower',x0+17,11],['upper',x0+12,6]]){
+  await go(si,col);await dbg(`const p=d.pl[0];p.big=true;p.x=${col}*16+8;p.y=${feet}*16;p.prevY=p.y;p.grounded=true;p.vy=0;p.vx=0;d.cams[0].x=Math.max(0,p.x-200);`);
+  await page.keyboard.down('d');for(let k=0;k<14;k++){await hold('w',260);await page.waitForTimeout(120);if(await dbg(`return d.pl[0].x/16>${x1+1.5};`))break;}await page.keyboard.up('d');
+  const v=await dbg('const p=d.pl[0];return {x:p.x/16,a:p.area,dead:!!p.dead,y:p.y/16,ph:d.phase};');if(v.x<=x1+1)await shot(`split-${si}-${x0}-${lab}`);
+  if(!(v.x>x1+1&&v.a==='main'))fail(`stage ${si} split at ${x0}: ${lab} corridor stuck at ${JSON.stringify(v)}`);else pass(`stage ${si} split at ${x0}: out of the ${lab} corridor (col ${v.x.toFixed(1)})`);}}
+await shot('maze');
 // ---- Paratroopas bounce; a Buzzy Beetle shrugs off fireballs
 {const si=census.findIndex(c=>c.para>0)+12,pc=await find(si,"A=>A.enemies.find(e=>e.type==='para').x/16");await go(si,Math.max(3,Math.floor(pc)-10),{keep:true});
  const v=await until('return d.worlds[0].areas.main.enemies.some(e=>e.type==="para"&&e.active&&e.vy<-1);',6000);if(!v)fail('Paratroopa never hopped');else pass('Paratroopas bounce');}

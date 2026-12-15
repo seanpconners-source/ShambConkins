@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.85
+- Entrapment: every room now has a Bond-style bomb timer (red LED countdown, beeps faster near zero, green DISARMED when you reach the prize; time left = points, out of time = an alarm). In a race the bomb counts down the whole race.
+- Entrapment looks fast: a whole field of moving lasers rushes past behind a glass wall (just the building: only the bright beams on your side of the glass trip the alarm), speed lines, laser reflections in the floor.
+- Entrapment's thief: a glossy leather catsuit with a proper body shape and a bigger head, a sprint when standing, a ponytail, afterimages, a barrel-roll dive that ends in a tuck-and-roll, and a handspring onto her mark at the start of each room. A little quicker on her feet.
+- Mario castles (4-4, 7-4, 8-4): no more "wrong way" loop back in the split corridors, and the lower corridor no longer dead-ends under the ceiling just before Bowser: there's a staircase out of both paths.
+
 ## v0.99.84
 - Every 1-player Arcade game now opens on its title screen when you press Play (games with their own menu, like Mario, DOOM, bowling and pinball, used to start straight away and only showed the title screen after you exited).
 - Pass cards and result screens show the players as floating heads with a soft shadow (no circles or frames).
