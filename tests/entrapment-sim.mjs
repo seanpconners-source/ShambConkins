@@ -21,4 +21,11 @@ ok(JSON.stringify(T.buildRoom('same',3))===JSON.stringify(T.buildRoom('same',3))
 // the CPU clears rooms on every seed, with few alarms
 const t0=Date.now();
 for(const seed of ['a','b','c','d']){const r=T.simulate(seed,{rooms:4,limit:260});ok(r.cleared>=4,`seed ${seed}: CPU cleared ${r.cleared} rooms in ${r.t.toFixed(0)} s (alarms ${r.alarms})`);ok(r.alarms<=4,`seed ${seed}: few alarms`);}
+// the bomb timer: every room has one, a skilled thief beats it, standing still sets it off
+for(let r=0;r<12;r++){const room=T.buildRoom('t',r);ok(room.time>=15&&room.time<240,`room ${r} timer ${room.time} s`);}
+for(const seed of ['a','c']){const r=T.simulate(seed,{rooms:3,limit:400,timed:true});ok(r.cleared>=3&&r.alarms===0,`seed ${seed}: CPU beats the bomb timer in 3 rooms (alarms ${r.alarms})`);}
+{const room=T.buildRoom('t',0),R=T.makeRunner({timed:true});let boom=false,t=0;for(let k=0;k<(room.time+1)*30&&!boom;k++){boom=T.step(R,room,{move:0,pose:0},t,1/30).some(e=>e.k==='alarm'&&e.boom);t+=1/30;}ok(boom,'out of time = the alarm');}
+// the dive ends in a roll that comes up in a crouch, LEAP_D on
+{const js=T.diveAt(2,T.LEAP_T,1),end=T.bodyAt(2+T.LEAP_D,1);ok(js.every((q,i)=>Math.hypot(q[0]-end[i][0],q[1]-end[i][1])<1e-6),'dive ends in the crouch');
+ const mid=T.diveAt(2,T.FLIGHT_T+T.ROLL_T*.5,1);ok(Math.max(...mid.map(q=>q[1]))<.85,'the roll is low');}
 console.log(`entrapment-sim: ${n} checks OK (${((Date.now()-t0)/1000).toFixed(1)} s for the CPU runs)`);

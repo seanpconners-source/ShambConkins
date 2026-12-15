@@ -204,6 +204,12 @@ if (fs.existsSync(pkDir)) for (const f of fs.readdirSync(pkDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('pk:' + m[1].toLowerCase(), MIME[ext], ext, path.join(pkDir, f));
 }
+// Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
+const trapDir = path.join(root, 'assets/entrapment');
+if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('trap:' + m[1].toLowerCase(), MIME[ext], ext, path.join(trapDir, f));
+}
 // Judgment Day Chase art: assets/tchase/<slot>.(webp|png) -> tc:<slot> (slots in src/data/tchaseSprites.js).
 const tcDir = path.join(root, 'assets/tchase');
 if (fs.existsSync(tcDir)) for (const f of fs.readdirSync(tcDir)) {

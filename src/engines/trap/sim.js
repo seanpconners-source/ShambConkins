@@ -20,8 +20,12 @@ const KEY=[
 const DIVE=[[.78,.02],[.62,0],[0,0],[-.42,.02],[-.86,.05],[-.4,-.03],[-.84,-.01],[.86,.05],[1.06,.03],[.84,-.03],[1.04,-.03]];
 const BONES=[['head','head',.11],['neck','hip',.115],['neck','head',.07],['hip','k1',.085],['k1','f1',.06],['hip','k2',.085],['k2','f2',.06],['neck','e1',.05],['e1','h1',.045],['neck','e2',.05],['e2','h2',.045]];
 const IDX=Object.fromEntries(J.map((n,i)=>[n,i]));
-const SPEED=[1.45,.92,.5,.48],FORGIVE=.82,BEAM_R=.014,CLOSE=.07;
-const LEAP_T=.82,LEAP_D=1.65,POSE_RATE=4.2;
+const SPEED=[1.85,1.02,.5,.48],FORGIVE=.82,BEAM_R=.014,CLOSE=.07;
+// the dive: a superman flight, then a tuck-and-roll along the floor that comes up in a crouch (the whole move is one
+// commitment, LEAP_T long, LEAP_D far; the planner and the collisions both use diveAt for all of it)
+const FLIGHT_T=.82,FLIGHT_D=1.65,ROLL_T=.3,ROLL_D=.45,LEAP_T=FLIGHT_T+ROLL_T,LEAP_D=FLIGHT_D+ROLL_D,POSE_RATE=4.2;
+// tucked ball (centre of the ball at 0,0), facing right, before the roll's rotation
+const TUCK=[[.15,.1],[.02,.2],[-.17,-.08],[.16,.04],[-.02,-.2],[.12,-.02],[-.07,-.21],[.1,.08],[.2,-.08],[.05,.05],[.17,-.12]];
 const smooth=t=>t*t*(3-2*t);
 
 // joints of the body at continuous pose p (0..3), walk phase ph, moving (0..1), facing dir; centre x
@@ -29,10 +33,16 @@ function bodyAt(x,p,ph=0,moving=0,dir=1){
  p=Math.max(0,Math.min(3,p));const a=Math.min(2,Math.floor(p)),u=smooth(p-a),A=KEY[a],B=KEY[a+1];
  const out=A.map((q,i)=>[q[0]+(B[i][0]-q[0])*u,q[1]+(B[i][1]-q[1])*u]);
  if(moving>0){const s=Math.sin(ph),c=Math.cos(ph);
-  if(p<1.7){const st=.17*moving*(1-p/2.2),lift=.09*moving*(1-p/2);
+  if(p<1.7){const ru=moving*Math.max(0,1-p),st=.17*moving*(1-p/2.2)+.13*ru,lift=.09*moving*(1-p/2)+.1*ru;
    out[IDX.f1][0]+=s*st;out[IDX.f1][1]+=Math.max(0,c)*lift;out[IDX.f2][0]-=s*st;out[IDX.f2][1]+=Math.max(0,-c)*lift;
    out[IDX.k1][0]+=s*st*.6;out[IDX.k1][1]+=Math.max(0,c)*lift*.8;out[IDX.k2][0]-=s*st*.6;out[IDX.k2][1]+=Math.max(0,-c)*lift*.8;
-   out[IDX.h1][0]-=s*.1*moving*(1-p/1.7);out[IDX.h2][0]+=s*.1*moving*(1-p/1.7);}
+   out[IDX.h1][0]-=s*.1*moving*(1-p/1.7);out[IDX.h2][0]+=s*.1*moving*(1-p/1.7);
+   if(ru>0){// a sprint: lean into it, drive the knee, kick the heel up behind, pump the arms
+    const ns=-s;out[IDX.head][0]+=.27*ru;out[IDX.head][1]-=.08*ru;out[IDX.neck][0]+=.2*ru;out[IDX.neck][1]-=.05*ru;
+    out[IDX.k1][0]+=Math.max(0,c)*.16*ru;out[IDX.k1][1]+=Math.max(0,c)*.1*ru;out[IDX.k2][0]+=Math.max(0,-c)*.16*ru;out[IDX.k2][1]+=Math.max(0,-c)*.1*ru;
+    out[IDX.f1][1]+=Math.max(0,c)*Math.max(0,-s)*.3*ru;out[IDX.f2][1]+=Math.max(0,-c)*Math.max(0,s)*.3*ru;
+    out[IDX.e1][0]+=.16*ru+ns*.13*ru;out[IDX.e2][0]+=.16*ru-ns*.13*ru;
+    out[IDX.h1][0]+=.2*ru+ns*.2*ru;out[IDX.h1][1]+=(.16+Math.max(0,ns)*.16)*ru;out[IDX.h2][0]+=.2*ru-ns*.2*ru;out[IDX.h2][1]+=(.16+Math.max(0,-ns)*.16)*ru;}}
   else if(p>2.4){const k=(p-2.4)/.6*moving;out[IDX.h1][0]+=s*.12*k;out[IDX.h2][0]-=s*.12*k;out[IDX.e1][0]+=s*.07*k;out[IDX.e2][0]-=s*.07*k;out[IDX.f1][0]+=c*.06*k;out[IDX.f2][0]-=c*.06*k;}
   else{const k=moving*.6;out[IDX.f1][0]+=s*.05*k;out[IDX.f2][0]-=s*.05*k;}}
  // the body's lean when bobbing along
@@ -40,11 +50,23 @@ function bodyAt(x,p,ph=0,moving=0,dir=1){
  return out;
 }
 // the dive: t in 0..LEAP_T from the take-off point x0 going dir
-function diveAt(x0,t,dir=1){
- const u=Math.max(0,Math.min(1,t/LEAP_T)),cx=x0+dir*LEAP_D*u,cy=.42+.62*Math.sin(Math.PI*u)-.12*u,ang=(.45-.9*u)*dir;
+function flightAt(x0,t,dir){
+ const u=Math.max(0,Math.min(1,t/FLIGHT_T)),cx=x0+dir*FLIGHT_D*u,cy=.42+.62*Math.sin(Math.PI*u)-.12*u,ang=(.45-.9*u)*dir;
  const ca=Math.cos(ang),sa=Math.sin(ang);
  return DIVE.map(([px,py])=>{px*=dir;return [cx+px*ca-py*sa,cy+px*sa+py*ca];});
 }
+function diveAt(x0,t,dir=1){
+ if(t<FLIGHT_T)return flightAt(x0,t,dir);
+ const v=Math.max(0,Math.min(1,(t-FLIGHT_T)/ROLL_T)),cx=x0+dir*(FLIGHT_D+ROLL_D*v),cy=.34,th=-2*Math.PI*v*dir,ca=Math.cos(th),sa=Math.sin(th);
+ const tuck=TUCK.map(([px,py])=>{px*=dir;return [cx+px*ca-py*sa,cy+px*sa+py*ca];});
+ const mix=(A,B,w)=>{w=smooth(Math.max(0,Math.min(1,w)));return A.map((q,i)=>[q[0]+(B[i][0]-q[0])*w,q[1]+(B[i][1]-q[1])*w]);};
+ if(v<.25)return mix(flightAt(x0,FLIGHT_T,dir),tuck,v/.25);
+ if(v>.7)return mix(tuck,bodyAt(x0+dir*LEAP_D,1,0,0,dir),(v-.7)/.3);
+ return tuck;
+}
+// where the body is along a dive (the camera follows it), and how far round the twist/roll is (drawing)
+function leapHip(L){const t=L.t;if(t<FLIGHT_T)return L.x0+L.dir*FLIGHT_D*Math.min(1,t/FLIGHT_T);return L.x0+L.dir*(FLIGHT_D+ROLL_D*Math.min(1,(t-FLIGHT_T)/ROLL_T));}
+function leapPhase(L){return L.t<FLIGHT_T?{k:'flight',u:L.t/FLIGHT_T}:{k:'roll',u:Math.min(1,(L.t-FLIGHT_T)/ROLL_T)};}
 function segDist(ax,ay,bx,by,cx,cy,dx,dy){
  // distance between segments AB and CD
  const ux=bx-ax,uy=by-ay,vx=dx-cx,vy=dy-cy,wx=ax-cx,wy=ay-cy,a=ux*ux+uy*uy,b=ux*vx+uy*vy,c=vx*vx+vy*vy,d=ux*wx+uy*wy,e=vx*wx+vy*wy,D=a*c-b*b;
@@ -125,17 +147,24 @@ function buildRoom(seed,n){
   // loot hangs in the space after some gates, at a height you have to reach for
   if(n>0&&r()<.45)loot.push({x:x+G.w-.35,y:.35+r()*1.1,id:loot.length,kind:'gem'});
   x+=G.w+.7+r()*.9;last=name;}
- const len=x+1.6;return {n,theme,len,beams,loot,gates,prize:{x:len-.9,y:1.05}};
+ const len=x+1.6,room={n,theme,len,beams,loot,gates,prize:{x:len-.9,y:1.05}};room.time=roomTime(room);return room;
 }
+// the bomb timer for a room (play-alone mode). EST = seconds the route planner's best line takes, fitted over 274 rooms
+// (within 5% on 9 rooms in 10): per metre of room + per gate. A person gets a few times that on the first room, then less.
+const EST={len:.48,under:.21,limbo:3.21,hurdle:.32,crawl:2.69,stairs:3.47,dive:.54,slant:4.96,vee:3.03,blink:1.74,lift:2.17,sweep:6.01,slide:4.44,cage:3.03,crawlW:1.51};
+function roomTime(room){let e=EST.len*room.len;for(const g of room.gates){e+=EST[g.name]||2;if(g.name==='crawl')e+=EST.crawlW*g.w;}
+ const n=room.n,[k,b]=n===0?[2,8]:n<4?[1.75,5]:n<8?[1.55,4]:[1.45,3];return Math.ceil(e*k+b);}
 
 // ------------------------------------------------------------------ the runner
-function makeRunner(){return {x:.9,p:0,pt:0,dir:1,ph:0,mv:0,leap:null,caught:0,alarms:0,score:0,room:0,got:{},close:{},closeN:0,roomT:0,cleared:0,lastClose:0};}
+// timed:true = the bomb timer runs (R.left seconds; out of time = an alarm with boom:true, the room starts over)
+function makeRunner(o={}){return {timed:!!o.timed,left:null,x:.9,p:0,pt:0,dir:1,ph:0,mv:0,leap:null,caught:0,alarms:0,score:0,room:0,got:{},close:{},closeN:0,roomT:0,cleared:0,lastClose:0};}
 function jointsOf(R,t){return R.leap?diveAt(R.leap.x0,R.leap.t,R.leap.dir):bodyAt(R.x,R.p,R.ph,R.mv,R.dir);}
 // one step. input: {move:-1..1, pose:target 0..3 (or null = keep), leap:bool}. Returns events.
 function step(R,room,input,t,dt){
  const ev=[];
- if(R.caught>0){R.caught-=dt;if(R.caught<=0){R.caught=0;R.x=.9;R.p=0;R.pt=0;R.leap=null;R.mv=0;R.dir=1;ev.push({k:'reset'});}return ev;}
+ if(R.caught>0){R.caught-=dt;if(R.caught<=0){R.caught=0;R.left=null;R.x=.9;R.p=0;R.pt=0;R.leap=null;R.mv=0;R.dir=1;ev.push({k:'reset'});}return ev;}
  R.roomT+=dt;
+ if(R.timed){if(R.left==null)R.left=room.time;R.left-=dt;if(R.left<=0){R.left=0;R.caught=.95;R.alarms++;R.leap=null;const h=jointsOf(R,t)[IDX.hip];ev.push({k:'alarm',boom:true,x:h[0],y:h[1]});return ev;}}
  if(R.leap){R.leap.t+=dt;if(R.leap.t>=LEAP_T){R.x=R.leap.x0+R.leap.dir*LEAP_D;R.leap=null;R.p=1;R.pt=1;ev.push({k:'land'});}}
  else{
   if(input.pose!=null)R.pt=Math.max(0,Math.min(3,input.pose));
@@ -143,7 +172,7 @@ function step(R,room,input,t,dt){
   const mv=Math.max(-1,Math.min(1,input.move||0));
   if(input.leap&&R.p<1.4){R.leap={x0:R.x,t:0,dir:mv<-.2?-1:1};ev.push({k:'leap'});}
   else{const a=Math.min(2,Math.floor(R.p)),u=R.p-a,sp=SPEED[a]+(SPEED[a+1]-SPEED[a])*u;
-   if(Math.abs(mv)>.05){R.x+=mv*sp*dt;R.dir=mv>0?1:-1;R.ph+=Math.abs(mv)*sp*dt*(R.p<1.7?7.5:9);R.mv=Math.min(1,R.mv+dt*6);}else R.mv=Math.max(0,R.mv-dt*6);
+   if(Math.abs(mv)>.05){R.x+=mv*sp*dt;R.dir=mv>0?1:-1;R.ph+=Math.abs(mv)*sp*dt*(R.p<1?8.2:R.p<1.7?7.5:9);R.mv=Math.min(1,R.mv+dt*6);}else R.mv=Math.max(0,R.mv-dt*6);
    R.x=Math.max(.35,Math.min(room.len-.2,R.x));}}
  // beams
  const js=jointsOf(R,t),bx=bodyBox(js);let near=9,nb=-1;
@@ -154,7 +183,7 @@ function step(R,room,input,t,dt){
  // loot: touch it with any part of the body
  for(const l of room.loot){if(R.got[l.id])continue;for(const [jx,jy] of js){if(Math.hypot(jx-l.x,jy-l.y)<.2){R.got[l.id]=1;R.score+=25;ev.push({k:'loot',id:l.id,x:l.x,y:l.y});break;}}}
  // the prize at the end of the room
- if(!R.leap&&js.some(([jx])=>jx>=room.prize.x-.15)){R.score+=100+Math.max(0,Math.round(40-R.roomT*2));R.cleared++;ev.push({k:'clear',room:room.n,time:R.roomT});R.room++;R.x=.9;R.p=0;R.pt=0;R.got={};R.close={};R.roomT=0;R.mv=0;}
+ if(!R.leap&&js.some(([jx])=>jx>=room.prize.x-.15)){const left=R.timed?R.left:null;R.score+=R.timed?100+5*Math.ceil(left):100+Math.max(0,Math.round(40-R.roomT*2));R.cleared++;ev.push({k:'clear',room:room.n,time:R.roomT,left});R.left=null;R.room++;R.x=.9;R.p=0;R.pt=0;R.got={};R.close={};R.roomT=0;R.mv=0;}
  return ev;
 }
 // how near the body would be to every live beam at time t (the CPU's look-ahead)
@@ -185,14 +214,17 @@ function* planGen(room,margin=.03){
  const ok=(i,j)=>{if(i>=N)return true;const x0=i*GX;if(x0<.3)return false;if(quiet(i))return true;for(const x of [x0-GX*.15,x0+GX*.5,x0+GX*1.15]){for(const ph of [0,1.6,3.1,4.7]){if(staticClear(room,bodyAt(x,POSES[j],ph,1,1))<margin)return false;}if(staticClear(room,bodyAt(x,POSES[j],0,0,1))<margin)return false;}return true;};
  const between=(i,j,k)=>{if(quiet(i))return true;const lo=Math.min(POSES[j],POSES[k]),hi=Math.max(POSES[j],POSES[k]);for(let q=lo;q<=hi+1e-9;q+=.125)for(const x of [i*GX-GX*.15,i*GX+GX*1.15])for(const [ph,mv] of [[0,0],[1.6,1],[4.7,1]])if(staticClear(room,bodyAt(x,q,ph,mv,1))<margin)return false;return true;};
  const diveOK=i=>{for(const x0 of [i*GX,i*GX+GX*.5,i*GX+GX])for(let k=0;k<=20;k++){if(staticClear(room,diveAt(x0,LEAP_T*k/20,1))<margin*.6)return false;}return true;};
- const diveCalm=i=>{for(let k=0;k<=12;k++){if(staticClear(room,diveAt(i*GX+GX*.5,LEAP_T*k/12,1),true)<margin*.6)return false;}return true;};
+ // share of start moments at which the whole dive (flight + roll) misses the moving beams (1 = always; under .2 = no dive)
+ const dfm={};const diveFrac=i=>{if(dfm[i]!=null)return dfm[i];const x0=i*GX+GX*.5,bodies=[];for(let k=0;k<=12;k++)bodies.push(diveAt(x0,LEAP_T*k/12,1));const all=bodyBox(bodies.flat());
+  const near=room._mv.filter(({sp})=>!(sp[1]<all.x0-.2||sp[0]>all.x1+.2));if(!near.length)return dfm[i]=1;let ok=0;
+  for(const t0 of TS){let good=true;for(let k=0;k<=12&&good;k++){const tt=t0+LEAP_T*k/12;for(const {b} of near){const L=beamAt(b,tt);if(!L.on&&!L.warn)continue;if(clearance(bodies[k],L)<margin*.6){good=false;break;}}}if(good)ok++;}return dfm[i]=ok/TS.length;};
  const calm=[],frac=[];const fr=(i,j)=>{const x=i*GX+GX*.5;return movingFrac(room,[bodyAt(x,POSES[j],0,1,1),bodyAt(x,POSES[j],3.1,1,1),bodyAt(x-GX*.6,POSES[j],1.6,1,1),bodyAt(x+GX*.6,POSES[j],4.7,1,1)],margin);};
  for(let i=0;i<N;i++){const F=POSES.map((_,j)=>fr(i,j));frac.push(F);safe.push(POSES.map((_,j)=>F[j]>=.3&&ok(i,j)));calm.push(POSES.map((_,j)=>safe[i][j]&&F[j]===1));cost.push(Array(P).fill(INF));nxt.push(Array(P).fill(null));if(i%4===3)yield;}
  const goal=Math.floor((room.prize.x-.3)/GX),land=Math.round(LEAP_D/GX);
  for(let i=N-1;i>=0;i--){
   for(let j=0;j<P;j++){if(!safe[i][j])continue;if(i>=goal){cost[i][j]=0;continue;}
    if(i+1<N&&safe[i+1][j]&&cost[i+1][j]<INF){const c=GX/SPD(POSES[j])+(1-frac[i+1][j])*2.5+cost[i+1][j];if(c<cost[i][j]){cost[i][j]=c;nxt[i][j]={m:1,j};}}
-   if(POSES[j]<1.4&&i+land<N&&diveOK(i)){const jl=1,il=i+land;if(calm[il]&&calm[il][jl]&&calm[il+1]&&calm[il+1][jl]&&cost[il][jl]<INF){const c=LEAP_T+.15+(diveCalm(i)?0:2.5)+cost[il][jl];if(c<cost[i][j]){cost[i][j]=c;nxt[i][j]={leap:1,j:jl,il};}}}}
+   if(POSES[j]<1.4&&i+land<N&&diveOK(i)){const jl=1,il=i+land;if(calm[il]&&calm[il][jl]&&calm[il+1]&&calm[il+1][jl]&&cost[il][jl]<INF){const f=diveFrac(i);const c=LEAP_T+.15+(1-f)*3+cost[il][jl];if(f>=.2&&c<cost[i][j]){cost[i][j]=c;nxt[i][j]={leap:1,j:jl,il};}}}}
   // changing pose where you stand (a few passes so chains of changes settle)
   const memo={};
   for(let pass=0;pass<P;pass++)for(let j=0;j<P;j++){if(!safe[i][j])continue;for(let k=0;k<P;k++){if(k===j||!safe[i][k]||cost[i][k]>=INF)continue;
@@ -236,8 +268,8 @@ function botInput(B,R,room,t){
  return act;
 }
 // run the bot through rooms (tests): returns {cleared, alarms, t}
-function simulate(seed,{rooms=4,skill=1,limit=240,dt=1/30}={}){const R=makeRunner(),B=makeBot(skill);let t=0,room=buildRoom(seed,0);
+function simulate(seed,{rooms=4,skill=1,limit=240,dt=1/30,timed=false}={}){const R=makeRunner({timed}),B=makeBot(skill);let t=0,room=buildRoom(seed,0);
  while(t<limit&&R.room<rooms){const inp=botInput(B,R,room,t);const ev=step(R,room,inp,t,dt);t+=dt;if(ev.some(e=>e.k==='clear'))room=buildRoom(seed,R.room);}
- return {cleared:R.room,alarms:R.alarms,t,score:R.score};}
+ return {cleared:R.room,alarms:R.alarms,t,score:R.score,left:R.left};}
 
-Object.assign(exports,{CEIL,J,IDX,KEY,BONES,THEMES,LEAP_T,LEAP_D,bodyAt,diveAt,jointsOf,clearance,segDist,beamAt,beamSpan,buildRoom,makeRunner,step,hitsAt,makeBot,botInput,plan,planGen,planAct,PLAN_M,simulate,hashStr,mulberry});
+Object.assign(exports,{CEIL,J,IDX,KEY,BONES,THEMES,LEAP_T,LEAP_D,FLIGHT_T,FLIGHT_D,ROLL_T,ROLL_D,TUCK,leapHip,leapPhase,bodyAt,diveAt,jointsOf,clearance,segDist,beamAt,beamSpan,buildRoom,roomTime,makeRunner,step,hitsAt,makeBot,botInput,plan,planGen,planAct,PLAN_M,simulate,hashStr,mulberry});
