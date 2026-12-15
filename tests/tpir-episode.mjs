@@ -10,6 +10,9 @@ let bad=0;const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)bad++;
 await page.goto((await appURL()),{timeout:180000});await page.waitForSelector('.title-screen',{timeout:60000});await page.waitForFunction(()=>!document.getElementById('boot'));
 await page.evaluate(([m,mw])=>{const S=window.ShambConkins;globalThis.__tpirAuto=true;globalThis.__tpirSharp=true;globalThis.__tpirWin=mw.endsWith('win');globalThis.__tpirScHuman=true;if(m==='2p'){S.store.profile.settings.solo={on:false,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',quick:true});}
  else{S.store.profile.settings.solo={on:true,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',solo:true,quick:true});}},[mode,modeArg]);
+// a 1P Arcade launch opens on the game's title screen first (v0.99.84): press its start button
+await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.guide||document.querySelector('#dialog.sct-on'),null,{timeout:30000});
+await page.evaluate(()=>{if(!document.querySelector('#dialog.sct-on'))return;const b=[...document.querySelectorAll('#dialog[open] button')].find(b=>/vs cpu|start game|play alone/i.test(b.textContent));b?.click();});
 await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.guide,null,{timeout:30000});await page.waitForTimeout(3000);
 await page.screenshot({path:screenshotPath(`tpe-guide-${tag}.png`)});
 // a real tap on a highlighted PRICE IS RIGHT listing (guide coordinates -> the screen on the TV)
@@ -46,6 +49,6 @@ while(Date.now()-t0<900000){const st=await page.evaluate(()=>{const S=window.Sha
 for(const p of ['ep:open','row','game','ep:tally'])check(seen.has(p),'the show reached '+p);
 console.log('  path:',[...seen].join(' > '));
 if(seen.has('ep:family'))for(const p of ['ep:signoff','ep:credits'])check(seen.has(p),'the ending has '+p);
-const res=await page.evaluate(()=>document.querySelector('#dialog[open]')?.innerText?.slice(0,200)||'');check(/PRICE IS RIGHT|\$/.test(res)||!res,'result card: '+res.replace(/\n/g,' | '));
+const res=await page.evaluate(()=>document.querySelector('#dialog[open]')?.innerText?.slice(0,200)||'');check(/PRICE IS RIGHT|\$/i.test(res)||!res,'result card: '+res.replace(/\n/g,' | '));
 check(!errors.length,'no page errors '+errors.slice(0,4).join(' / '));
 await browser.close();console.log(bad?`EXIT 1 (${bad} failed)`:'EXIT 0');process.exit(bad?1:0);
