@@ -24,7 +24,7 @@ const {updateProgression}=require("src/progression.js");
 const {drawTriviaDifficulty,chooseTriviaDifficulty,TRIVIA_LEVELS}=require("src/engines/trivia.js");
 const {boardCpuKind, soloKind, soloAloneOK, soloCoop, soloSettings, recordSolo, soloBest, soloBestText, SOLO_SKILL, SOLO_LEVEL_NAMES, netNative}=require("src/solo.js");
 const {openChannel}=require("src/netPlay.js");
-const {titleScreen,ownTitle}=require("src/titleScreen.js");
+const {titleScreen}=require("src/titleScreen.js");
 const {modesOf,lastMode,rememberMode}=require("src/data/gameModes.js");
 const {soloHidden}=require("src/solo.js");
 // R81: can this mode of a game be played from here (1P: it needs a solo version)
@@ -244,16 +244,16 @@ async function requestGame({id=null,filter='all',origin='board',resume=false,ret
  // Start/Back card (owner, Nov 3). Online challenges and board games keep it.
  const lastAlone=(()=>{try{return localStorage.getItem('sc-alone-'+game.id);}catch{return null;}})();
  // R82 (owner, Dec 14): a 1-player Arcade game opens on its own title screen (src/titleScreen.js) instead of the start card.
- // Games with their own title/menu (ownTitle) open straight on it; both come back to the title screen after a game.
+ // Every 1P Arcade game opens on its title screen (owner, Dec 15: games with their own menu used to start straight
+ // away and only showed it after Exit); the engine's own menu, if any, follows the START tap.
  let titleChoice=null;const titleOK=origin==='arcade'&&solo&&!duel&&!restart&&!!soloKindNow&&!boardCpu;
- if(titleOK&&(title||!(ownTitle(game)&&!aloneAsk)||modesOf(game.id))){const canPick=soloAloneOK(game),base=soloKind(game);
+ if(titleOK){const canPick=soloAloneOK(game),base=soloKind(game);
   const ts=await titleScreen({game,players:soloPlayers(run,soloSet.who),mode:'pre',canPick,kind:base,alone:canPick?(alone!=null?!!alone:lastAlone!=='cpu'):null,modeOK:modeOK(true)});
   if(!valid())return false;
   if(ts.action==='mode'){rememberMode(ts.id);launching=false;store.busy=false;return requestGame({id:ts.id,origin,solo,quick,title:true});}
   if(ts.action!=='start'){launching=false;store.busy=false;hooks.arcade();return false;}
   if(canPick){alone=!!ts.alone;soloKindNow=alone?'game':base;}
   soloSet.level=soloSettings(store.profile).level;titleChoice='start';}
- else if(titleOK)titleChoice='start';
  // R81: 2-player Arcade start card lists the game's modes (chips); picking one reopens the card for that mode
  const cardModes=origin==='arcade'&&!duel&&!restart&&!titleChoice&&!soloKindNow?modesOf(game.id):null;let cardPick=null;
  const onMode=ev=>{const b=ev.target.closest?.('[data-mode-id]');if(!b||b.disabled||b.dataset.modeId===game.id)return;ev.preventDefault();cardPick=b.dataset.modeId;closeDialog();};
