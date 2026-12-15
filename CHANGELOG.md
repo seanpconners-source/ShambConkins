@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.88
+- Entrapment · The Laser Gallery has its real art: four painted halls (castle, tower, palace, vault) with see-through glass walls and polished floors, the bomb timer, the four prizes, and the leather catsuit pieces your thief is built from.
+
 ## v0.99.87
 - Little Buff Boys now follows the sketch: a company event (George X employees at banquet tables) where Mason's Traveling Corporate Competitions puts on the Little Buff Boys Competition. No more geese: the boys' muscle suits ARE the goose suits ("it's an old circus term").
 - The boss, Cal, sits at a table and doesn't want to come up: EVERYBODY CLAP (tap like crazy) so he's gotta come up, then he's made the one and only body judge and holds up the score cards himself.
