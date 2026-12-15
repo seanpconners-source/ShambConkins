@@ -1,0 +1,78 @@
+// LITTLE BUFF BOYS sounds, all synthesized: the host's off-key singing voice (sawtooth through two vowel formants with
+// a wobble, pitch slips and the odd voice crack), his babble, a cheesy studio band, the crowd and the effects.
+// The theme song is our own (words in THEME, tune in TUNE).
+const {audioContext}=require("src/audio.js");
+const {store}=require("src/state.js");
+const on=()=>!!store.profile?.settings?.sound;
+let bus=null,noiseBuf=null;
+function ctx(){if(!on())return null;const a=audioContext();if(!a)return null;if(!bus||bus.context!==a){bus=a.createGain();bus.gain.value=.9;bus.connect(a.destination);}return a;}
+function nbuf(a){if(!noiseBuf||noiseBuf.sampleRate!==a.sampleRate){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return noiseBuf;}
+const VOWEL={a:[800,1200],e:[500,1900],i:[330,2300],o:[520,880],u:[340,800],m:[280,1100]};
+function vowelOf(s){const m=(s||'').toLowerCase().match(/[aeiouy]/);return m?(m[0]==='y'?'i':m[0]):'m';}
+// one sung/spoken syllable: f Hz from t0 for dur, vowel, glide to f2
+function syl(a,t0,f,dur,v='a',{vol=.12,f2=null,wob=5.5,dep=.025,crack=false}={}){
+ try{const o=a.createOscillator(),o2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),m=a.createGain(),g=a.createGain();
+  o.type='sawtooth';o2.type='square';o2.detune.value=8;lfo.frequency.value=wob;lg.gain.value=f*dep;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+  o.frequency.setValueAtTime(f*.94,t0);o.frequency.linearRampToValueAtTime(f,t0+.06);o2.frequency.setValueAtTime(f*.94,t0);o2.frequency.linearRampToValueAtTime(f,t0+.06);
+  if(f2){o.frequency.linearRampToValueAtTime(f2,t0+dur);o2.frequency.linearRampToValueAtTime(f2,t0+dur);}
+  if(crack){o.frequency.setValueAtTime(f*2.02,t0+dur*.55);o2.frequency.setValueAtTime(f*2.02,t0+dur*.55);o.frequency.setValueAtTime(f,t0+dur*.7);o2.frequency.setValueAtTime(f,t0+dur*.7);}
+  const [F1,F2]=VOWEL[v]||VOWEL.a,b1=a.createBiquadFilter(),b2=a.createBiquadFilter();b1.type=b2.type='bandpass';b1.frequency.value=F1;b2.frequency.value=F2;b1.Q.value=6;b2.Q.value=9;
+  const s2=a.createGain();s2.gain.value=.4;o.connect(m);o2.connect(s2);s2.connect(m);m.connect(b1);m.connect(b2);b1.connect(g);b2.connect(g);g.connect(bus);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.04);g.gain.setValueAtTime(vol,t0+Math.max(.05,dur-.06));g.gain.exponentialRampToValueAtTime(.0001,t0+dur+.04);
+  o.start(t0);o2.start(t0);lfo.start(t0);o.stop(t0+dur+.08);o2.stop(t0+dur+.08);lfo.stop(t0+dur+.08);}catch(e){}
+}
+function tone(a,t0,f,dur,{type='square',vol=.04,to=null}={}){try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+dur);
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+dur+.02);}catch(e){}}
+function hiss(a,t0,dur,{vol=.08,freq=2000,q=.8,type='bandpass',to=null}={}){try{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=nbuf(a);s.loop=true;f.type=type;f.frequency.setValueAtTime(freq,t0);if(to)f.frequency.exponentialRampToValueAtTime(to,t0+dur);f.Q.value=q;
+ g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t0,Math.random()*.5);s.stop(t0+dur+.02);}catch(e){}}
+
+// THE THEME (our own words + tune). Lines are shown karaoke-style; each syllable is [text, semitone above C4, beats].
+const THEME=[
+ [['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',4,3],['Lit',7,1],['tle',7,1],['buff',9,1],['boys!',12,3]],
+ [['Tee',12,1],['ny',11,1],['lit',9,1],['tle',7,1],['legs',9,2],['and',7,1],['big',5,1],['old',4,2],['toys!',2,2]],
+ [['Oil',7,1],['\'em',7,1],['up',9,1],['and',7,1],['watch',12,2],['\'em',11,1],['flex,',9,3]],
+ [['Lit',7,1],['tle',7,1],['buff',9,1],['boys,',4,1],['who\'s',2,1],['gon',4,1],['na',5,1],['be',7,2],['next?!',14,4]]];
+const BPM=118;
+// sings the theme from now; returns {lines:[{t,syl:[{t,d,text}]}], dur} for the karaoke text
+function singTheme(){
+ const a=ctx(),beat=60/BPM,lines=[];let t=.35;const t0=a?a.currentTime:0;
+ for(const line of THEME){const L={t,syl:[]};for(const [text,st,b] of line){const d=b*beat*.92,miss=(Math.random()-.5)*1.4+(Math.random()<.18?(Math.random()<.5?-1.6:1.4):0);
+   const f=261.6*Math.pow(2,(st+miss)/12);L.syl.push({t,d,text});
+   if(a){syl(a,t0+t+(Math.random()-.4)*.05,f,d,vowelOf(text),{vol:.13,crack:b>=3&&Math.random()<.45,wob:5+Math.random()*2,dep:.03,f2:b>=3?f*(Math.random()<.5?.97:1.03):null});
+    // the band: a bass note + snare/kick per beat under him
+    for(let q=0;q<b;q++){const tt=t0+t+q*beat;tone(a,tt,65.4*Math.pow(2,([0,0,5,7][Math.floor((t/beat+q)/4)%4])/12),beat*.8,{type:'triangle',vol:.06});
+     tone(a,tt,110,.12,{type:'sine',vol:.09,to:40});if(q%2)hiss(a,tt,.09,{vol:.05,freq:3500});}}
+   t+=b*beat;}
+  lines.push(L);t+=beat*.6;}
+ return {lines,dur:t+.3};
+}
+// spoken babble for a host line (one syllable per vowel group), excited and rising
+function say(text,{pitch=150,vol=.1,shout=false}={}){
+ const a=ctx();if(!a)return;const parts=(text.match(/[a-z']+|[!?]/gi)||[]).filter(p=>/[a-z]/i.test(p)).slice(0,14);let t=a.currentTime+.02;
+ parts.forEach((w,i)=>{const n=Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length);for(let k=0;k<n;k++){const d=shout?.14:.1,f=pitch*(1+.18*Math.sin(i*1.7+k)+(shout?.35:0)+(i===parts.length-1?.25:0));syl(a,t,f,d,vowelOf(w),{vol,wob:7,dep:.05});t+=d+.025;}t+=.04;});
+}
+// a crowd clapping for dur s (k = how hard)
+function applause(dur=1.6,k=1){const a=ctx();if(!a)return;const t0=a.currentTime,n=Math.round(dur*28*k);for(let i=0;i<n;i++){hiss(a,t0+Math.random()*dur,.05+Math.random()*.04,{vol:.035+.03*Math.random(),freq:1100+Math.random()*1800,q:1.6});}hiss(a,t0,dur,{vol:.025*k,freq:1600,q:.4});}
+function cheer(k=1){const a=ctx();if(!a)return;const t0=a.currentTime;for(let i=0;i<6;i++)syl(a,t0+Math.random()*.2,180+Math.random()*260,.6+Math.random()*.4,['a','o','e'][i%3],{vol:.03*k,wob:4,dep:.06,f2:300+Math.random()*200});applause(1.4,k);}
+function aww(){const a=ctx();if(!a)return;const t0=a.currentTime;for(let i=0;i<5;i++)syl(a,t0+Math.random()*.1,220+Math.random()*120,.9,'a',{vol:.03,f2:140+Math.random()*40,wob:3});}
+const SFX={
+ click(acc){const a=ctx();if(a)tone(a,a.currentTime,acc?1500:1000,.04,{type:'square',vol:acc?.05:.03});},
+ swish(){const a=ctx();if(a)hiss(a,a.currentTime,.16,{vol:.08,freq:900,to:3500});},
+ flex(grade){const a=ctx();if(!a)return;const t=a.currentTime;if(grade==='perfect'){tone(a,t,880,.12,{vol:.05});tone(a,t+.07,1320,.18,{vol:.05});}else if(grade==='good')tone(a,t,660,.12,{vol:.05});else tone(a,t,180,.2,{type:'sawtooth',vol:.05,to:90});},
+ pump(level){const a=ctx();if(a){hiss(a,a.currentTime,.09,{vol:.07,freq:500+level*900,q:2});tone(a,a.currentTime,90+level*120,.08,{type:'sine',vol:.05});}},
+ creak(){const a=ctx();if(!a)return;const t=a.currentTime;for(let i=0;i<5;i++)tone(a,t+i*.03,120+Math.random()*60,.03,{type:'sawtooth',vol:.04});},
+ pop(){const a=ctx();if(!a)return;const t=a.currentTime;hiss(a,t,.5,{vol:.35,freq:600,q:.5,type:'lowpass',to:150});tone(a,t,80,.3,{type:'sine',vol:.3,to:30});hiss(a,t+.05,.9,{vol:.08,freq:3000,to:600});},
+ bank(){const a=ctx();if(!a)return;const t=a.currentTime;[523,659,784,1047].forEach((f,i)=>tone(a,t+i*.06,f,.16,{type:'triangle',vol:.05}));},
+ honk(){const a=ctx();if(!a)return;const t=a.currentTime;syl(a,t,330,.22,'a',{vol:.16,f2:250,wob:22,dep:.08});syl(a,t+.24,300,.18,'a',{vol:.13,f2:220,wob:22,dep:.08});},
+ step(){const a=ctx();if(a)tone(a,a.currentTime,160,.06,{type:'sine',vol:.08,to:80});},
+ trip(){const a=ctx();if(!a)return;const t=a.currentTime;tone(a,t,400,.35,{type:'square',vol:.05,to:90});hiss(a,t+.2,.2,{vol:.12,freq:300,type:'lowpass'});},
+ glug(n=6){const a=ctx();if(!a)return;const t=a.currentTime;for(let i=0;i<n;i++){tone(a,t+i*.22,200+Math.random()*80,.12,{type:'sine',vol:.1,to:90});hiss(a,t+i*.22,.1,{vol:.04,freq:700,q:3});}},
+ drum(){const a=ctx();if(!a)return;const t=a.currentTime;for(let i=0;i<16;i++)hiss(a,t+i*.05,.05,{vol:.04+i*.004,freq:2500});tone(a,t+.85,90,.4,{type:'sine',vol:.2,to:40});hiss(a,t+.85,.6,{vol:.12,freq:5000});},
+ ding(){const a=ctx();if(a){tone(a,a.currentTime,1568,.6,{type:'sine',vol:.07});tone(a,a.currentTime,2093,.5,{type:'sine',vol:.04});}},
+ buzz(){const a=ctx();if(a)tone(a,a.currentTime,110,.35,{type:'sawtooth',vol:.06});},
+ water(){const a=ctx();if(!a)return;const t=a.currentTime;tone(a,t,880,.1,{vol:.06});tone(a,t+.1,880,.1,{vol:.06});}};
+// a beat loop for the rounds: kick on each beat, hats between (call with the beat times relative to now)
+function band(beats,from=0){const a=ctx();if(!a)return;const t0=a.currentTime;beats.forEach((b,i)=>{const t=t0+b-from;if(t<t0)return;tone(a,t,100,.14,{type:'sine',vol:.1,to:40});
+ tone(a,t,65.4*Math.pow(2,[0,0,3,5,7,5,3,0][i%8]/12),.22,{type:'triangle',vol:.05});const nb=beats[i+1];if(nb)hiss(a,t+(nb-b)/2,.05,{vol:.04,freq:6000});});}
+function hush(){try{bus?.disconnect();}catch(e){}bus=null;}
+Object.assign(exports,{hush,THEME,BPM,singTheme,say,applause,cheer,aww,SFX,band});

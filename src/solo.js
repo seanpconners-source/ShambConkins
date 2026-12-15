@@ -35,7 +35,7 @@ const SOLO_IDS={
  'league-penalties':'cpu','brawndo-fruit-merge':'cpu','terminator-scan':'cpu','review-pancakes':'cpu','tarantino-standoff':'cpu',
  'tarantino-twist':'cpu','tarantino-adrenaline':'cpu','tarantino-crazy88':'cpu','tarantino-bounty':'cpu','tarantino-chase':'cpu',
  'hungry-hungry-heads':'cpu','snowball-fight':'cpu','disc-duel':'cpu','arrow-arena':'cpu','driller-duel':'levels','bubble-battle':'cpu',
- 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
+ 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','little-buff-boys':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
  'hyrule-rupee-rush':'cpu','hyrule-sword-duel':'cpu','chutes-ladder-rush':'cpu','candy-gumdrop-catch':'cpu','candy-color-dash':'cpu',
  'derezzed-cycles':'cpu','bomber-duel':'cpu','pac-maze-duel':'cpu','block-battle':'cpu','shred-hero':'cpu','underdog-dodgeball':'cpu','fight-night':'levels',
  'color-of-money':'cpu','paddys-eight-ball':'cpu','task-tallest-thing':'cpu','bug-artillery':'cpu','taskmaster-curling':'cpu','happy-gilmore-golf':'cpu','space-swarm-versus':'cpu',
@@ -101,7 +101,7 @@ const NET_NATIVE=new Set(['flappy-disaster','angry-heads','banana-money-grab','m
  'rink-rivals','taskmaster-sumo','hungry-hungry-heads','underdog-dodgeball',
  'tarantino-standoff','tarantino-twist','tarantino-adrenaline','tarantino-bounty','tarantino-crazy88','tarantino-chase',
  'sp-dodgeball','sp-cheesy-poofs','sp-killed-kenny',
- 'bond-laser-vault','bond-golden-gun','bond-goldfinger-bomb',
+ 'bond-laser-vault','bond-golden-gun','bond-goldfinger-bomb','little-buff-boys',
  'space-swarm-versus','space-swarm-coop',
  'rainbow-road-kart','rainbow-balloon-battle','kart-time-trial','kart-grand-prix-pass',
  // online co-op / live races (Oct 26): one shared world instead of two separate solo runs

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.99.86
+- NEW GAME: Little Buff Boys (I Think You Should Leave). You're the boys: each player is a little buff boy in a muscle suit, wearing their own face. The host struts out, sings the theme (badly), chugs his giant water jug and calls everybody a brick shithouse. FLEX CALL: swipe the pose he calls on the beat. PUMP ROOM: tap to pump your suit up, swipe up to bank it before it POPS. GOOSE WALK: goose suits on, waddle on the beat and honk. Hydration breaks: first to tap when he yells WATER! Finale: clap like crazy, then everybody clapped, so the boss has to come up and crown a boy. The body judge holds up score cards after every round. Two on one phone, vs CPU, on the board and online.
+- Art templates for photoreal Little Buff Boys pictures (Drive: little-buff-boys-art-kit.zip).
+
 ## v0.99.85
 - Entrapment: every room now has a Bond-style bomb timer (red LED countdown, beeps faster near zero, green DISARMED when you reach the prize; time left = points, out of time = an alarm). In a race the bomb counts down the whole race.
 - Entrapment looks fast: a whole field of moving lasers rushes past behind a glass wall (just the building: only the bright beams on your side of the glass trip the alarm), speed lines, laser reflections in the floor.

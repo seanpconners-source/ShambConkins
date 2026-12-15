@@ -636,7 +636,12 @@
   "src/titleScreen.js",
   "src/data/gameModes.js",
   "src/data/trapSprites.js",
-  "src/engines/trap/art.js"
+  "src/engines/trap/art.js",
+  "src/engines/buffBoys.js",
+  "src/engines/buff/rules.js",
+  "src/engines/buff/art.js",
+  "src/engines/buff/sound.js",
+  "src/data/buffSprites.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

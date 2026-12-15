@@ -204,6 +204,12 @@ if (fs.existsSync(pkDir)) for (const f of fs.readdirSync(pkDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('pk:' + m[1].toLowerCase(), MIME[ext], ext, path.join(pkDir, f));
 }
+// Little Buff Boys art: assets/buffboys/<slot>.(webp|png) -> buff:<slot> (slots in src/data/buffSprites.js).
+const buffDir = path.join(root, 'assets/buffboys');
+if (fs.existsSync(buffDir)) for (const f of fs.readdirSync(buffDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('buff:' + m[1].toLowerCase(), MIME[ext], ext, path.join(buffDir, f));
+}
 // Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
 const trapDir = path.join(root, 'assets/entrapment');
 if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {
