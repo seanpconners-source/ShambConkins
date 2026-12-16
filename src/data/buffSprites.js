@@ -9,6 +9,8 @@
 // one figure keeps its face circle in the same place. Everyone else keeps a painted face: the host, Cal (the reluctant
 // boss, who gets made the "one and only body judge") and the other boys on stage, Little Goliath and Troll Boy. They are
 // our own made-up look (not the actors).
+// GPT's Dec 15 set (in assets/buffboys) follows the owner's screenshots of the real sketch instead: white padded long-sleeved
+// goose suits, metallic GOLD shorts and bare feet for every boy (both players too), host in a gold sequin blazer.
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 // figure kinds: canvas w,h, feet line y, face circle [x,y,diameter] (null = painted face)
 const KINDS={
@@ -33,7 +35,11 @@ const CAL_POSES={sit:'sitting at a round banquet table with a white tablecloth (
  stand:'standing on stage, confused, hands half up, "what is this?"',cards:'holding up two BLANK white score cards, one in each hand, wincing (the game writes the numbers in)',
  shrug:'shrugging with both hands, pained face: "this is not a regular Tuesday"',point:'pointing to one side, giving up, looking away'};
 const EXTRA={goliath:{name:'LITTLE GOLIATH',what:'the biggest boy (a head taller than the others), buzz cut, scowling, black trunks',poses:{stand:'standing, flexing a little',flex:'DOUBLE BICEPS, roaring'}},
- troll:{name:'TROLL BOY',what:'a scrawny boy with a wild upright tuft of hair like a troll doll, gap-toothed, green trunks, a saggy goose suit',poses:{stand:'standing, eager, hopeful grin',cheer:'jumping with both arms up, thrilled',sad:'nodding slowly, looking at the floor: he knows why it can\'t be him'}}};
+ troll:{name:'TROLL BOY',what:'a scrawny boy with a wild upright tuft of hair like a troll doll, gap-toothed, green trunks, a saggy goose suit',poses:{stand:'standing, eager, hopeful grin',cheer:'jumping with both arms up, thrilled',sad:'nodding slowly, looking at the floor: he knows why it can\'t be him'}},
+ // three more kids from the sketch's lineup (GPT Dec 15, own heads, serious faces); not placed on stage yet
+ 'boy-blond':{name:'BLOND BOY',what:'the blond kid at the left of the lineup',poses:{stand:'standing, arms down',flex:'double biceps'}},
+ 'boy-dark':{name:'DARK-HAIRED BOY',what:'the short dark-haired kid in the middle of the lineup',poses:{stand:'standing, hands folded',flex:'double biceps'}},
+ 'boy-longhair':{name:'LONG-HAIRED KID',what:'the long-haired kid from the NICE FLEX shot',poses:{stand:'standing, arms down',flex:'double biceps'}}};
 const SLOTS={};
 for(const [p,what] of Object.entries(BOY_POSES))for(const i of [1,2])SLOTS[`boy-p${i}-${p}`]={kind:'boy',what:`player ${i}'s little buff boy (${i===1?'RED':'BLUE'} trunks): ${what}`};
 for(const [p,what] of Object.entries(HOST_POSES))SLOTS['host-'+p]={kind:'host',what:`THE HOST (Mason's Traveling Corporate Competitions MC): ${what}`};
@@ -48,8 +54,8 @@ const PICTURES={
  scorecard:{w:256,h:320,what:'one white score card on a stick, blank (the game writes the number in the middle)'},
  logo:{w:1400,h:600,what:'the LITTLE BUFF BOYS show logo, transparent background'},
  curtain:{w:1920,h:1080,what:'a cheap shiny gold tinsel curtain filling the frame (the game slides it open)'}};
-// cal-cards: where the game writes the two scores (x,y,w,h in the 640x1024 picture)
-const CARD_WINDOWS=[[60,150,170,170],[410,150,170,170]];
+// cal-cards: where the game writes the two scores (x,y,w,h in the 640x1024 picture; measured on GPT's Dec 15 picture)
+const CARD_WINDOWS=[[77,170,167,147],[398,170,166,147]];
 const SLOT_NAMES=[...Object.keys(SLOTS),...Object.keys(PICTURES)];
 const imgs=new Map();let ver=0;
 function picture(name){const url=USER['buff:'+name];if(!url||typeof Image==='undefined')return null;

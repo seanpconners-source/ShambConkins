@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Little Buff Boys has its real art, drawn from screenshots of the sketch: the ballroom stage, the host in his gold jacket, Cal the boss, Little Goliath, Troll Boy, the crowd at their tables, the water jug, the logo and the curtain. Your little buff boy wears the white goose suit and gold shorts like the show (with your own face).
+
 ## v0.99.89
 - The Price Is Right: all 58 commercials now have their real ad picture (43 new ones, from Soylent Green and Nuka-Cola to Strickland Propane and the Plumbus).
 - Entrapment: the thief no longer looks like a leather Slenderman with the new catsuit pictures; every piece is drawn as full as the old drawn suit.
