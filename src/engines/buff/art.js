@@ -78,7 +78,8 @@ function boyBody(g,J,pose,side,o){
 }
 
 // ---------------------------------------------------------------- the other boys on stage (512x768, painted heads)
-const EXTRA_LOOK={goliath:{trunk:'#2a2a2a',trunkD:'#000',label:'G',k:1.18},troll:{trunk:'#2f9e44',trunkD:'#185c26',label:'T',k:.93}};
+const EXTRA_LOOK={goliath:{trunk:'#2a2a2a',trunkD:'#000',label:'G',k:1.18},troll:{trunk:'#2f9e44',trunkD:'#185c26',label:'T',k:.93},
+ 'boy-blond':{trunk:'#d4a72a',trunkD:'#8a6a14',label:'',k:1},'boy-dark':{trunk:'#d4a72a',trunkD:'#8a6a14',label:'',k:.96},'boy-longhair':{trunk:'#d4a72a',trunkD:'#8a6a14',label:'',k:1.02}};
 const EXTRA_BOY={stand:'stand',flex:'biceps',cheer:'win',sad:'sad'};
 function drawExtra(g,cx,feetY,h,who,pose,o={}){
  const L=EXTRA_LOOK[who]||EXTRA_LOOK.troll,hh=h*L.k;
@@ -164,9 +165,11 @@ const CAL={
  point:{arm:[[226,330,190,450,200,560],[414,330,520,320,610,300]],leg:[[280,600,276,800,270,990],[360,600,364,800,370,990]],face:'away'},
  sit:{arm:[[226,330,250,450,380,440],[414,330,390,450,260,450]],leg:[],face:'no'}};
 function drawCal(g,cx,feetY,h,pose,o={}){
- const name='cal-'+pose,{sc,x,y}=place('cal',cx,feetY,h),hasPic=pic(g,name,'cal',cx,feetY,h,o.flip);
- if(!hasPic){g.save();g.translate(x,y);g.scale(sc,sc);if(o.flip){g.translate(640,0);g.scale(-1,1);}calBody(g,pose,o.t||0);g.restore();}
- if(pose==='cards'&&o.cards){g.save();g.translate(x,y);g.scale(sc,sc);for(let i=0;i<2;i++){const [wx,wy,ww,wh]=BS.CARD_WINDOWS[i];
+ // owner (Dec 16): every Cal picture is mirrored except sitting at his table; the drawn stand-in only mirrors 'point'
+ const flip=pose!=='sit',name='cal-'+pose,{sc,x,y}=place('cal',cx,feetY,h),hasPic=pic(g,name,'cal',cx,feetY,h,flip);
+ if(!hasPic){g.save();g.translate(x,y);g.scale(sc,sc);if(pose==='point'){g.translate(640,0);g.scale(-1,1);}calBody(g,pose,o.t||0);g.restore();}
+ // the score cards: P1's number on the card on the screen's left, P2's on the right (a mirrored picture swaps the cards)
+ if(pose==='cards'&&o.cards){g.save();g.translate(x,y);g.scale(sc,sc);for(let i=0;i<2;i++){let [wx,wy,ww,wh]=BS.CARD_WINDOWS[hasPic&&flip?1-i:i];if(hasPic&&flip)wx=640-wx-ww;
    if(!hasPic){g.fillStyle='#8a6a44';g.fillRect(wx+ww/2-6,wy+wh,12,70);g.fillStyle='#fff';g.strokeStyle='#888';g.lineWidth=5;g.fillRect(wx,wy,ww,wh);g.strokeRect(wx,wy,ww,wh);}
    g.fillStyle=TRUNKS[i];g.font=`900 ${ww*.46}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(o.cards[i]),wx+ww/2,wy+wh/2+4);}g.restore();}
 }
@@ -196,6 +199,13 @@ function calBody(g,pose,t){
 
 // ---------------------------------------------------------------- stage, crowd, curtain, cards, logo
 const stageKey=(w,h)=>w>h*1.3?'stage-wide':w<h*.78?'stage-tall':'stage-fold';
+// where the picture's floor line really lands when drawStage covers S and tries to put it at `want`
+// {back: where the riser meets the curtain, front: the riser's front lip}; people stand between the two
+function stageFloor(S,want){const key=stageKey(S.w,S.h),im=BS.picture(key);if(!im)return {back:want,front:want+S.h*.04};const sc=Math.max(S.w/im.width,S.h/im.height),h=im.height*sc,P=BS.PICTURES[key],fl=P.floor;
+ let y=want-fl*h;y=Math.min(S.y,Math.max(S.y+S.h-h,y));return {back:y+fl*h,front:y+(P.lip||fl+.04)*h};}
+// soft contact shadow so a figure stands on the floor instead of floating over it
+function footShadow(g,cx,y,h){const rx=h*.2,ry=Math.max(2,h*.035);g.save();g.translate(cx,y);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);
+ gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.6,'rgba(0,0,0,.28)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore();}
 function drawStage(g,S,t,o={}){
  const key=stageKey(S.w,S.h),im=BS.picture(key);
  if(im){const sc=Math.max(S.w/im.width,S.h/im.height),w=im.width*sc,h=im.height*sc,fl=BS.PICTURES[key].floor;
@@ -259,4 +269,4 @@ function drawScorecard(g,cx,cy,h,n,col){
  const im=BS.picture('scorecard'),w=h*.8;if(im)g.drawImage(im,cx-w/2,cy-h/2,w,h);else{g.fillStyle='#8a6a44';g.fillRect(cx-h*.04,cy,h*.08,h*.5);g.fillStyle='#fff';g.strokeStyle='#999';g.lineWidth=2;g.fillRect(cx-w/2,cy-h/2,w,h*.7);g.strokeRect(cx-w/2,cy-h/2,w,h*.7);}
  g.fillStyle=col;g.font=`900 ${h*.36}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),cx,cy-h*.15);
 }
-Object.assign(exports,{BOY,TRUNKS,place,faceSpot,drawBoy,drawExtra,drawHost,drawBottle,drawCal,drawStage,drawCrowd,drawCurtain,drawLogo,drawScorecard,stageKey,FONT});
+Object.assign(exports,{BOY,TRUNKS,place,faceSpot,drawBoy,drawExtra,drawHost,drawBottle,drawCal,drawStage,drawCrowd,drawCurtain,drawLogo,drawScorecard,stageKey,stageFloor,footShadow,FONT});

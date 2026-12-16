@@ -46,9 +46,9 @@ for(const [p,what] of Object.entries(HOST_POSES))SLOTS['host-'+p]={kind:'host',w
 for(const [p,what] of Object.entries(CAL_POSES))SLOTS['cal-'+p]={kind:'cal',what:`CAL, THE BOSS (a middle-aged company executive in a suit and lanyard, made to be the body judge): ${what}`};
 for(const [k,e] of Object.entries(EXTRA))for(const [p,what] of Object.entries(e.poses))SLOTS[`${k}-${p}`]={kind:'extra',what:`${e.name} (${e.what}): ${what}`};
 const PICTURES={
- 'stage-wide':{w:1920,h:1080,floor:.78,what:'a hotel ballroom stage set up for a company event: low carpeted riser, cheap gold tinsel backdrop, a vinyl banner "MASON\'S TRAVELING CORPORATE COMPETITIONS", a "GEORGE X" company banner, chandeliers, wide 16:9, empty'},
- 'stage-tall':{w:1080,h:1920,floor:.62,what:'the same ballroom stage for an upright phone'},
- 'stage-fold':{w:1504,h:1670,floor:.7,what:'the same ballroom stage, almost square (folding phone)'},
+ 'stage-wide':{w:1920,h:1080,floor:.78,lip:.835,what:'a hotel ballroom stage set up for a company event: low carpeted riser, cheap gold tinsel backdrop, a vinyl banner "MASON\'S TRAVELING CORPORATE COMPETITIONS", a "GEORGE X" company banner, chandeliers, wide 16:9, empty'},
+ 'stage-tall':{w:1080,h:1920,floor:.62,lip:.665,what:'the same ballroom stage for an upright phone'},
+ 'stage-fold':{w:1504,h:1670,floor:.7,lip:.735,what:'the same ballroom stage, almost square (folding phone)'},
  crowd:{w:2048,h:420,tile:true,what:'company employees at round banquet tables with white tablecloths, seen from behind: backs of heads and office clothes, water glasses, centrepieces; repeats seamlessly side to side; transparent above the heads'},
  bottle:{w:256,h:512,what:'the host\'s giant clear water jug, transparent background'},
  scorecard:{w:256,h:320,what:'one white score card on a stick, blank (the game writes the number in the middle)'},

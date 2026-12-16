@@ -18,7 +18,7 @@ for(const [w,h] of SIZES)for(const [label,req] of [['cpu',{solo:true}],['2p',{so
  // the open: wait for the theme, take a picture, then skip it with a tap
  await page.waitForTimeout(5000);await page.screenshot({path:screenshotPath(`buff-${tag}-open.png`)});
  const tapAt=async(fx,fy)=>{const r=await page.evaluate(()=>{const b=document.querySelector('.game-canvas').getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});await page.mouse.click(r.x+r.w*fx,r.y+r.h*fy);};
- const lane=w>h*1.15?[.92,.6]:[.25,.85];
+ const lane=[.22,.55];
  // skip the open + the boss being dragged up; real taps clap him up
  let clapped=false;const tw=Date.now();
  while(Date.now()-tw<60000){const ph=await D(page,'return d.phase');if(ph==='flex')break;
@@ -27,7 +27,7 @@ for(const [w,h] of SIZES)for(const [label,req] of [['cpu',{solo:true}],['2p',{so
  check(clapped&&await D(page,'return d.P[0].claps+d.P[1].claps>0'),`${tag}: real taps clap the boss up`);
  check(await D(page,"return d.cal.where==='stage'"),`${tag}: Cal is on stage as the body judge`);
  check(await D(page,'return d.phase')==='flex',`${tag}: flex call starts`);
- // a real swipe in P1's lane (right after the first call lands)
+ // a real swipe on P1's half of the stage (right after the first call lands)
  await page.waitForTimeout(2200);const r=await page.evaluate(()=>{const b=document.querySelector('.game-canvas').getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});
  const sx=r.x+r.w*lane[0],sy=r.y+r.h*lane[1];await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx,sy-80,{steps:4});await page.mouse.up();await page.waitForTimeout(200);
  const g=await D(page,'return d.P[0].lastGrade;');check(!!g,`${tag}: a real swipe is judged (${g})`);

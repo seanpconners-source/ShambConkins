@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Little Buff Boys: no more control box. The whole screen is the stage and you play right on your own boy (two players on one phone: left half and right half). The three other kids from the lineup flex in the back row with Little Goliath and Troll Boy. Cal faces the other way (all but sitting at his table). Everyone stands on the stage floor now with a shadow under their feet (they looked like they were floating): the back row against the curtain, the host and Cal in the middle, the two boys at the front edge. Cal's "this is not a regular Tuesday for me" is its own scene again, and the host loses it.
+
 ## v0.99.90
 - Little Buff Boys has its real art, drawn from screenshots of the sketch: the ballroom stage, the host in his gold jacket, Cal the boss, Little Goliath, Troll Boy, the crowd at their tables, the water jug, the logo and the curtain. Your little buff boy wears the white goose suit and gold shorts like the show (with your own face).
 

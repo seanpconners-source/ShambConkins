@@ -53,26 +53,22 @@ async function buffBoys(s){
  const host={x:-.2,tx:.2,pose:'walk-1',sweat:.2,flip:false};
  // Cal: 'seat' at a banquet table in front, 'walk' up (k 0..1), 'stage' standing at the judge spot
  const cal={where:'seat',k:0,pose:'sit'};
- const extras=[{who:'goliath',x:.33,pose:'stand',poseT:0},{who:'troll',x:.75,pose:'stand',poseT:0}];let extrasOn=false;
+ // the back row: Little Goliath and Troll Boy (the pick needs them) at the ends, three more kids from the lineup between; they flex along
+ const extras=[{who:'goliath',x:.26},{who:'troll',x:.78},{who:'boy-blond',x:.39,ph:.3},{who:'boy-dark',x:.52,ph:.75},{who:'boy-longhair',x:.65,ph:.5}].map(e=>({...e,pose:'stand',poseT:0}));let extrasOn=false;
  let curtain=0,crown=-1,cards=null,karaoke=null,round=null,gaze=-1;
  const human=i=>!(cpu&&i===1)&&!(on&&i===them);
  const local=i=>!on||i===me;
  // ---------------------------------------------------------------- layout
  let L=null;
  function layout(){
-  const W=s.W,H=s.H,top=Math.max(6,(fb.top||0)),wide=W>H*1.15;
-  let S,lanes;
-  const solo=on||cpu;// one lane for the one local player
-  if(wide){const lw=solo?W*.34:W*.27;if(solo){S={x:0,y:0,w:W-lw,h:H};lanes=[null,null];lanes[on?me:0]={x:W-lw,y:top+34,w:lw,h:H-top-34};}
-   else{S={x:lw,y:0,w:W-2*lw,h:H};lanes=[{x:0,y:top+34,w:lw,h:H-top-34},{x:W-lw,y:top+34,w:lw,h:H-top-34}];}}
-  else{const sh=Math.round(H*(solo?.6:.56));S={x:0,y:0,w:W,h:sh};const ly=sh,lh=H-sh;
-   if(solo){lanes=[null,null];lanes[on?me:0]={x:0,y:ly,w:W,h:lh};}else lanes=[{x:0,y:ly,w:W/2,h:lh},{x:W/2,y:ly,w:W/2,h:lh}];}
-  const floorY=S.y+S.h*(wide?.84:.86);
-  L={W,H,top,wide,S,lanes,floorY,boyH:Math.min(S.h*.42,S.w*.28),hostH:Math.min(S.h*.64,S.w*.42)};return L;
+  // the whole screen is the stage (owner: no control box); each player plays on their own boy, P1 left half, P2 right half
+  const W=s.W,H=s.H,top=Math.max(6,(fb.top||0)),wide=W>H*1.15,S={x:0,y:0,w:W,h:H},two=!on&&!cpu;
+  const deck=A.stageFloor(S,H*(wide?.84:.78)),floorY=deck.back,frontY=deck.front,room=floorY-top;
+  L={W,H,top,wide,S,two,floorY,frontY,boyH:Math.min(H*.42,W*(W<H*.78?.36:two?.26:.28),room*.6),hostH:Math.min(H*.64,W*.42,room*.92)};return L;
  }
  // ---------------------------------------------------------------- input: down = tap (at once), a move past the line = swipe, up = lift
  const ptrs=new Map();
- function ownerAt(px,py){if(on)return me;if(cpu)return 0;const ln=L.lanes;for(let i=0;i<2;i++){const r=ln[i];if(r&&px>=r.x&&px<r.x+r.w&&py>=r.y&&py<r.y+r.h)return i;}return px<L.W/2?0:1;}
+ function ownerAt(px){if(on)return me;if(cpu)return 0;return px<L.W/2?0:1;}
  const pt=ev=>{const r=c.getBoundingClientRect();return {x:(ev.clientX-r.left)*s.W/r.width,y:(ev.clientY-r.top)*s.H/r.height};};
  s.on(c,'pointerdown',ev=>{if(s.paused||!L)return;const p=pt(ev),o=ownerAt(p.x,p.y);try{c.setPointerCapture(ev.pointerId);}catch(e){}ptrs.set(ev.pointerId,{o,x0:p.x,y0:p.y,sw:false});ev.preventDefault();input(o,'tap');});
  s.on(c,'pointermove',ev=>{const d=ptrs.get(ev.pointerId);if(!d||d.sw)return;const p=pt(ev),dx=p.x-d.x0,dy=p.y-d.y0,th=Math.max(20,Math.min(L.W,L.H)*.045);
@@ -107,17 +103,19 @@ async function buffBoys(s){
  s.debug={get phase(){return phase;},P,score,rounds,seed,cal,extras,get round(){return round;},get gaze(){return gaze;},skip(){skipReq=true;},
   get bot(){if(!on)return '';P[me].bot=true;return 'drive';},auto(i=0){P[i].bot=true;}};
  // ---------------------------------------------------------------- the stage
- const boyPos=i=>{const l=L||layout(),S=l.S;return {x:S.x+S.w*(.45+i*.17)+P[i].x*S.w,y:l.floorY};};
- const extraPos=e=>{const l=L||layout(),S=l.S;return {x:S.x+S.w*e.x+(extrasOn?0:(e.x<.5?-1:1)*S.w*.6),y:l.floorY-S.h*.045};};
- const calSpot=()=>{const S=L.S;return {x:S.x+S.w*.9,y:L.floorY+S.h*.02,h:L.hostH*.9};};
+ const deckY=k=>{const l=L||layout();return l.floorY+(l.frontY-l.floorY)*k;};
+ const boyPos=i=>{const l=L||layout(),S=l.S;return {x:S.x+S.w*(l.two?.36+i*.28:.45+i*.17)+P[i].x*S.w,y:deckY(.8)};};
+ // back row: against the curtain, a little smaller
+ const extraPos=e=>{const l=L||layout(),S=l.S;return {x:S.x+S.w*e.x+(extrasOn?0:(e.x<.5?-1:1)*S.w*.7),y:deckY(.12),h:l.boyH*.8};};
+ const calSpot=()=>{const S=L.S;return {x:S.x+S.w*.9,y:deckY(.6),h:L.hostH*.9};};
  const calSeat=()=>{const S=L.S,h=L.boyH*1.2;return {x:S.x+S.w*.3,y:S.y+S.h+h*.32,h};};
  function calPos(){if(cal.where==='seat')return calSeat();const a=calSeat(),b=calSpot();if(cal.where==='stage')return b;const k=cal.k,e=k*k*(3-2*k);
   return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-Math.sin(k*Math.PI)*L.S.h*.04,h:a.h+(b.h-a.h)*e};}
  const face=i=>(g,fx_,fy,d,p)=>{const p_=P[i];const m=p_.popped||p==='popped'?'sad':p==='sad'?'sad':p==='win'?'win':p_.gradeT>0&&p_.lastGrade==='miss'?'sad':p==='pump'?'angry':p_.react>0?'win':'normal';
   HF.drawFace(s,g,i,fx_,fy,d,m,i===0?1:-1,.74);};
  function speakerPos(who){const S=L.S;if(who==='cal'){const c_=calPos();return {x:c_.x,y:c_.y-c_.h*1.02};}
-  if(who==='troll'){const e=extraPos(extras[1]);return {x:e.x,y:e.y-L.boyH*1.15};}
-  return {x:S.x+S.w*Math.max(.05,Math.min(.95,host.x)),y:L.floorY-L.hostH*1.02};}
+  if(who==='troll'){const e=extraPos(extras[1]);return {x:e.x,y:e.y-e.h*1.08};}
+  return {x:S.x+S.w*Math.max(.05,Math.min(.95,host.x)),y:deckY(.45)-L.hostH*1.02};}
  function spotlight(px,py,w){x.save();x.globalCompositeOperation='lighter';const g=x.createLinearGradient(0,L.S.y,0,py);g.addColorStop(0,'rgba(255,245,200,.1)');g.addColorStop(1,'rgba(255,245,200,.6)');
   x.fillStyle=g;x.beginPath();x.moveTo(px-w*.15,L.S.y);x.lineTo(px+w*.15,L.S.y);x.lineTo(px+w*.6,py);x.lineTo(px-w*.6,py);x.closePath();x.fill();
   x.fillStyle='rgba(255,245,200,.5)';x.beginPath();x.ellipse(px,py,w*.6,w*.12,0,0,7);x.fill();x.restore();}
@@ -126,12 +124,12 @@ async function buffBoys(s){
   A.drawStage(x,S,t,{floorY:L.floorY});
   if(gaze>=0){x.fillStyle='rgba(0,0,0,.4)';x.fillRect(S.x,S.y,S.w,S.h);const tp=gaze<2?boyPos(gaze):extraPos(extras[gaze-2]);spotlight(tp.x,tp.y,L.boyH*.7);}
   // the other boys stand a step back
-  for(const e of extras){const ep=extraPos(e);if(Math.abs(ep.x-S.x-S.w/2)>S.w*.75)continue;A.drawExtra(x,ep.x,ep.y,L.boyH*.94,e.who,e.poseT>0||e.pose==='sad'?e.pose:'stand',{t});}
-  if(host.x>-.15&&host.x<1.15)A.drawHost(x,S.x+S.w*host.x,L.floorY-S.h*.02,L.hostH,host.pose,{t,sweat:host.sweat,flip:host.flip});
+  for(const e of extras){const ep=extraPos(e);if(Math.abs(ep.x-S.x-S.w/2)>S.w*.75)continue;A.footShadow(x,ep.x,ep.y,ep.h);A.drawExtra(x,ep.x,ep.y,ep.h,e.who,e.poseT>0||e.pose==='sad'?e.pose:'stand',{t});}
+  if(host.x>-.15&&host.x<1.15){A.footShadow(x,S.x+S.w*host.x,deckY(.45),L.hostH);A.drawHost(x,S.x+S.w*host.x,deckY(.45),L.hostH,host.pose,{t,sweat:host.sweat,flip:host.flip});}
   const calFront=cal.where==='seat'||(cal.where==='walk'&&cal.k<.5);
-  if(!calFront){const cp=calPos();A.drawCal(x,cp.x,cp.y,cp.h,cal.pose,{t,cards,flip:cal.pose==='point'});}
+  if(!calFront){const cp=calPos();if(cal.where==='stage')A.footShadow(x,cp.x,cp.y,cp.h);A.drawCal(x,cp.x,cp.y,cp.h,cal.pose,{t,cards});}
   for(const i of [0,1]){const p=P[i];if(p.hidden)continue;const b=boyPos(i),h=L.boyH;
-   const pp=p.popped?'popped':p.pose;
+   const pp=p.popped?'popped':p.pose;A.footShadow(x,b.x,b.y,h);
    A.drawBoy(x,b.x,b.y,h,pp,{side:i,face:face(i),pump:p.pump,t});
    const lab=p.freezeT>0?p.freeze:p.gradeT>0?(p.lastGrade==='perfect'?'PERFECT!':p.lastGrade==='good'?'GOOD':'MISS'):null;
    if(lab){const sz=Math.max(14,h*.12),bad=/MISS|STILL FLEX|LATE/.test(lab);outlined(x,lab,b.x,b.y-h*1.02,{size:sz,fill:bad?'#ff6060':/PERFECT|FROZE/.test(lab)?GOLD:'#8cf',stroke:INK,alpha:Math.min(1,(p.freezeT||p.gradeT)*3)});}
@@ -160,29 +158,44 @@ async function buffBoys(s){
   x.fillStyle='rgba(0,0,0,.55)';rr(x,S.x+S.w/2-tw/2-sz*.6,y-sz*.85,tw+sz*1.2,sz*1.7,sz*.4);x.fill();let px=S.x+S.w/2-tw/2;
   line.syl.forEach(q=>{const w=x.measureText(q.text+' ').width,lit=el>=q.t;x.textAlign='left';x.textBaseline='middle';x.fillStyle=lit?GOLD:'#fff';x.fillText(q.text,px,y);
    if(el>=q.t&&el<q.t+q.d){x.fillStyle='#ff4a6a';x.beginPath();x.arc(px+x.measureText(q.text).width/2,y-sz*.85-Math.abs(Math.sin((el-q.t)/q.d*Math.PI))*sz*.5,sz*.18,0,7);x.fill();}px+=w;});}
- // ---------------------------------------------------------------- lanes (controls)
+ // ---------------------------------------------------------------- controls: drawn right on the stage, over each player's own boy
  const fitText=(text,px,py,maxW,o)=>{x.font=`900 ${o.size}px ${A.FONT}`;const w=x.measureText(text).width;outlined(x,text,px,py,w>maxW?{...o,size:o.size*maxW/w}:o);};
- function laneFrame(i,title){const r=L.lanes[i];if(!r)return null;x.fillStyle='rgba(10,4,16,.92)';x.fillRect(r.x,r.y,r.w,r.h);x.strokeStyle=PCOL[i];x.lineWidth=3;x.strokeRect(r.x+2,r.y+2,r.w-4,r.h-4);
-  const sz=Math.max(11,Math.min(r.w*.06,17));outlined(x,`${(s.players[i]?.name||'P'+(i+1)).toUpperCase()} · ${score[i]}`,r.x+10,r.y+sz*.9,{size:sz,fill:PCOL[i],stroke:INK,align:'left'});
-  if(title){x.font=`900 ${sz*.85}px ${A.FONT}`;const tw=x.measureText(title).width,mw=r.w*.44;outlined(x,title,r.x+r.w-10,r.y+sz*.9,{size:sz*.85*Math.min(1,mw/tw),fill:'#fff',stroke:INK,align:'right'});}return {...r,sz};}
+ const shown=i=>on?i===me:true;
+ // a player's patch of stage: the room above their boy's head (two players on one phone: each in their own half)
+ function zone(i){const b=boyPos(i),h=L.boyH,lo=L.two?(i?L.W/2:0):0,hi=L.two?(i?L.W:L.W/2):L.W,
+   w=Math.min((hi-lo)*.94,Math.max(h*2.4,170)),x0=Math.max(lo+4,Math.min(hi-4-w,b.x-w/2)),
+   top=L.top+Math.max(13,Math.min(L.W*.032,20))*2.9,head=b.y-h*1.06,sz=Math.max(11,Math.min((head-top)/4.2,h*.16,24));
+  return {i,x:x0,w,cx:x0+w/2,bx:b.x,top,head,feet:b.y,h,sz,lo,hi,side:L.two?(i?1:-1):-1};}
+ // line k above the head (0 = just above it)
+ const above=(F,k)=>Math.max(F.top+F.sz*.6,F.head-F.sz*(.8+1.4*k));
  const ARROW={up:-Math.PI/2,down:Math.PI/2,left:Math.PI,right:0},DCOL={up:'#ff5a7a',down:'#ffc23f',left:'#4ad4ff',right:'#7dff6a'};
  function arrow(cx,cy,sz,dir,col,alpha=1){x.save();x.globalAlpha=alpha;x.translate(cx,cy);x.rotate(ARROW[dir]);x.fillStyle=col;x.strokeStyle=INK;x.lineWidth=Math.max(2,sz*.08);
   x.beginPath();x.moveTo(sz*.5,0);x.lineTo(0,-sz*.42);x.lineTo(0,-sz*.18);x.lineTo(-sz*.45,-sz*.18);x.lineTo(-sz*.45,sz*.18);x.lineTo(0,sz*.18);x.lineTo(0,sz*.42);x.closePath();x.fill();x.stroke();x.restore();}
- function drawLane(i){if(!L.lanes[i])return;const R_=round,F=laneFrame(i,R_?.name||'');if(!F)return;if(R_&&phase!=='show')R_.draw?.(i,F);
-  else outlined(x,phase==='show'?'TAP TO SKIP':'GET READY…',F.x+F.w/2,F.y+F.h*.55,{size:Math.max(11,F.sz),fill:'rgba(255,255,255,.55)',stroke:INK});}
+ function timerBar(f){const w=Math.min(L.W*.5,320),y=Math.min(L.H-8,L.floorY+Math.max(10,(L.H-L.floorY)*.3)),x0=(L.W-w)/2;
+  x.fillStyle='rgba(0,0,0,.5)';rr(x,x0-3,y-3,w+6,12,6);x.fill();x.fillStyle=f<.25?'#ff6060':GOLD;rr(x,x0,y,w*Math.max(0,Math.min(1,f)),6,3);x.fill();}
+ function drawZones(){
+  if(phase==='show'){const sz=Math.max(11,Math.min(L.W*.026,15));outlined(x,'TAP TO SKIP',L.W/2,L.H-sz*1.1,{size:sz,fill:'rgba(255,255,255,.55)',stroke:INK});return;}
+  const R_=round;if(!R_)return;
+  for(const i of [0,1])if(shown(i)&&!P[i].hidden)R_.draw?.(i,zone(i));
+  const sz=Math.max(12,Math.min(L.W*.03,18));outlined(x,R_.name,L.W-10,L.top+sz*1.1,{size:sz,fill:'#fff',stroke:INK,align:'right'});
+  if(R_.left&&phase!=='between')timerBar(R_.left());}
  // ---------------------------------------------------------------- ROUND 1: SHOW 'EM WHAT YOU GOT
  async function flexRound(){
-  const chart=R.flexChart(seed,N.flex),speed=()=>L.lanes.find(Boolean).h*.5;let t0=0;
+  const chart=R.flexChart(seed,N.flex),LEAD=1.6;let t0=0;
   const st=[0,1].map(()=>({next:0,res:chart.map(()=>null)}));
-  round={name:'SHOW \'EM',draw(i,F){const hy=F.y+F.h*.8,el=t-t0,sz=Math.min(F.w*.24,F.h*.26);
-    x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.beginPath();x.moveTo(F.x+8,hy);x.lineTo(F.x+F.w-8,hy);x.stroke();
-    arrow(F.x+F.w/2,hy,sz*1.05,'up','rgba(255,255,255,.08)');
-    chart.forEach((cl,k)=>{const dy=(cl.t-el)*speed(),y=hy-dy;if(y<F.y+F.sz*1.6-sz/2||y>F.y+F.h+sz)return;const res=st[i].res[k];
-     if(res){if(el-cl.t>.6)return;outlined(x,res==='perfect'?'PERFECT':res==='good'?'GOOD':'MISS',F.x+F.w/2,hy-sz*.75,{size:F.sz*1.1,fill:res==='miss'?'#ff6060':res==='perfect'?GOLD:'#8cf',stroke:INK,alpha:1-(el-cl.t)/.6});if(res!=='miss')return;}
-     arrow(F.x+F.w/2,y,sz,cl.dir,DCOL[cl.dir],res==='miss'?.35:1);
-     if(F.w>150&&!res)outlined(x,R.POSES[cl.dir],F.x+F.w/2,y+sz*.5,{size:Math.max(9,F.sz*.7),fill:'#fff',stroke:INK});});
-    if(P[i].combo>2)outlined(x,`COMBO ${P[i].combo}`,F.x+F.w/2,F.y+F.h-F.sz,{size:F.sz,fill:GOLD,stroke:INK});
-    if(el<chart[0].t)fitText('SWIPE THE ARROW AS IT HITS THE LINE',F.x+F.w/2,F.y+F.h*.45,F.w*.92,{size:Math.max(10,Math.min(F.sz,F.w*.045)),fill:'#fff',stroke:INK});}};
+  // the arrows fly in to a ring over the boy's head, or (short screens) from the side of the screen to a ring beside him
+  const track=F=>{const sz=Math.max(26,Math.min(F.w*.3,F.h*.42,64)),vy=F.head-sz*.6,vLen=vy-(F.top+sz*.5);
+   const hy=F.feet-F.h*.62,hx=F.bx+F.side*(F.h*.42+sz*.7),ex=F.side<0?F.lo+sz*.6:F.hi-sz*.6,hLen=Math.abs(hx-ex);
+   return vLen>=hLen*.8||vLen>sz*3.2?{sz,hx:F.bx,hy:vy,sx:F.bx,sy:F.top+sz*.5}:{sz,hx,hy,sx:ex,sy:hy};};
+  round={name:'SHOW \'EM',left:()=>1-(t-t0)/(chart[chart.length-1].t+1),draw(i,F){if(!human(i))return;const el=t-t0,T=track(F),sz=T.sz;
+    x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=sz*.5;x.lineCap='round';x.beginPath();x.moveTo(T.sx,T.sy);x.lineTo(T.hx,T.hy);x.stroke();
+    x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;x.beginPath();x.arc(T.hx,T.hy,sz*.62,0,7);x.stroke();
+    chart.forEach((cl,k)=>{const f=(cl.t-el)/LEAD;if(f>1||f<-.25)return;const res=st[i].res[k];if(res&&res!=='miss')return;
+     const q=Math.max(0,f),px=T.hx+(T.sx-T.hx)*q,py=T.hy+(T.sy-T.hy)*q;
+     arrow(px,py,sz,cl.dir,DCOL[cl.dir],res==='miss'?.35:Math.min(1,(1-f)*4));
+     if(sz>=40&&!res&&f>.15)outlined(x,R.POSES[cl.dir],px,py+sz*.58,{size:Math.max(9,sz*.2),fill:'#fff',stroke:INK});});
+    if(P[i].combo>2)outlined(x,`COMBO ${P[i].combo}`,T.hx,T.hy+sz*.95,{size:Math.max(11,sz*.28),fill:GOLD,stroke:INK});
+    if(el<chart[0].t)fitText('SWIPE THE ARROW AS IT HITS THE RING',F.cx,F.top+F.sz*.4,F.w,{size:F.sz,fill:'#fff',stroke:INK});}};
   const judge=(i,k,grade)=>{st[i].res[k]=grade;const p=P[i];if(grade==='miss'){p.combo=0;if(local(i))SND.SFX.flex('miss');}else{p.combo++;pose(i,chart[k].dir==='up'?'biceps':chart[k].dir==='down'?'crab':chart[k].dir==='left'?'side-left':'side-right',.7);if(local(i))SND.SFX.flex(grade);}
    p.lastGrade=grade;p.gradeT=.6;if(local(i))addScore(i,R.flexPoints(grade,p.combo));
    if(p.combo&&p.combo%6===0&&local(i)){say('praise',{shout:true});host.pose='point';hype=1;}};
@@ -220,17 +233,17 @@ async function buffBoys(s){
    for(const p of P){p.pump=0;p.popped=false;p.banked=false;p.set=set;p.creak=0;}
    const end=i=>{const p=P[i];if(p.done)return;p.done=true;const pts=p.popped?0:R.pumpPoints(p.pump,p.banked);p.sets[set]=p.popped?'POP':pts;if(local(i)&&pts)addScore(i,pts,`+${pts}`);};
    for(const p of P)p.done=false;
-   round={name:`GOOSE · SET ${set+1}/${N.sets}`,draw(i,F){const p=P[i],el=t-t0,gx=F.x+F.w*.18,gw=Math.min(F.w*.16,F.h*.18),gy=F.y+F.sz*2,gh=F.h-F.sz*4.2;
-     x.fillStyle='#222';rr(x,gx,gy,gw,gh,gw/2);x.fill();const lv=p.popped?0:p.pump,grd=x.createLinearGradient(0,gy+gh,0,gy);grd.addColorStop(0,'#3dff7a');grd.addColorStop(.6,'#ffd23f');grd.addColorStop(1,'#ff3a3a');
+   round={name:`GOOSE · SET ${set+1}/${N.sets}`,left:()=>1-(t-t0)/R.PUMP.secs,draw(i,F){const p=P[i],gw=Math.max(12,F.h*.13),gh=F.h*.9,gy=F.feet-F.h*.95,
+     gx=Math.max(4,Math.min(L.W-gw-4,F.side<0?F.bx-F.h*.48-gw:F.bx+F.h*.48));
+     x.fillStyle='rgba(20,20,20,.8)';rr(x,gx,gy,gw,gh,gw/2);x.fill();const lv=p.popped?0:p.pump,grd=x.createLinearGradient(0,gy+gh,0,gy);grd.addColorStop(0,'#3dff7a');grd.addColorStop(.6,'#ffd23f');grd.addColorStop(1,'#ff3a3a');
      x.fillStyle=grd;rr(x,gx+3,gy+3+(gh-6)*(1-lv),gw-6,(gh-6)*lv,gw/2-3);x.fill();
      if(p.creak>0){x.strokeStyle=`rgba(255,60,60,${p.creak})`;x.lineWidth=4;rr(x,gx-3,gy-3,gw+6,gh+6,gw/2+3);x.stroke();}
-     const mw=(F.x+F.w-gx-gw)*.9,tx=gx+gw+(F.w-gw-(gx-F.x))/2,big=Math.max(13,Math.min(F.w*.08,F.h*.11));
-     if(p.popped)fitText('POPPED!',tx,F.y+F.h*.42,mw,{size:big*1.3,fill:'#ff5050',stroke:INK});
-     else if(p.banked)fitText(`BANKED ${R.pumpPoints(p.pump,true)}`,tx,F.y+F.h*.42,mw,{size:big,fill:'#3dff7a',stroke:INK});
-     else{fitText('TAP TO GOOSE!',tx,F.y+F.h*.36,mw,{size:big,fill:'#fff',stroke:INK});fitText('↑ SWIPE UP = FLEX & BANK',tx,F.y+F.h*.52,mw,{size:big*.62,fill:GOLD,stroke:INK});
-      fitText(`worth ${R.pumpPoints(p.pump,true)}`,tx,F.y+F.h*.64,mw,{size:big*.6,fill:'#ccc',stroke:INK});}
-     const left=Math.max(0,R.PUMP.secs-el);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(tx-F.w*.25,F.y+F.h-F.sz*1.9,F.w*.5,6);x.fillStyle=GOLD;x.fillRect(tx-F.w*.25,F.y+F.h-F.sz*1.9,F.w*.5*left/R.PUMP.secs,6);
-     p.sets.forEach((v,k)=>fitText(String(v),tx-mw*.33+k*mw*.33,F.y+F.h*.8,mw*.3,{size:big*.6,fill:v==='POP'?'#ff5050':'#fff',stroke:INK}));}};
+     const sz=F.sz;
+     if(p.popped)fitText('POPPED!',F.cx,above(F,0),F.w,{size:sz*1.4,fill:'#ff5050',stroke:INK});
+     else if(p.banked)fitText(`BANKED ${R.pumpPoints(p.pump,true)}`,F.cx,above(F,0),F.w,{size:sz*1.15,fill:'#3dff7a',stroke:INK});
+     else if(human(i)){fitText('TAP TO GOOSE!',F.cx,above(F,2),F.w,{size:sz*1.15,fill:'#fff',stroke:INK});fitText('↑ SWIPE UP = FLEX & BANK',F.cx,above(F,1),F.w,{size:sz*.8,fill:GOLD,stroke:INK});
+      fitText(`worth ${R.pumpPoints(p.pump,true)}`,F.cx,above(F,0),F.w,{size:sz*.75,fill:'#ddd',stroke:INK});}
+}};
    handlers.pump=(i,g)=>{const p=P[i];if(p.done||p.popped||p.banked)return;
     if(g==='up'){if(p.pump>.05){p.banked=true;pose(i,'biceps',3);SND.SFX.bank();say('praise');hype=.8;end(i);}return;}
     if(g!=='tap')return;p.pump=Math.min(1,p.pump+R.pumpTap(p.pump));pose(i,'pump',.4);if(local(i))SND.SFX.pump(p.pump);
@@ -254,12 +267,12 @@ async function buffBoys(s){
   round=null;
   await roundCard('ROUND 3 · STOP THE MUSIC. HARD!','HOLD to flex while the band plays · when he yells STOP THE MUSIC, let go AT ONCE · watch for fake-outs');
   const chart=R.stopChart(seed,N.cuts);let k=0,t0=0,music=false,cutAt=Infinity,stopped=0,band=null;
-  round={get name(){return `STOP · ${Math.min(k+1,N.cuts)}/${N.cuts}`;},draw(i,F){const p=P[i],big=Math.max(15,Math.min(F.w*.11,F.h*.18)),cx=F.x+F.w/2,cy=F.y+F.h*.5;
-    if(p.freezeT>0&&p.freeze){fitText(p.freeze,cx,cy,F.w*.9,{size:big,fill:/STILL FLEX|LATE/.test(p.freeze)?'#ff6060':p.freeze==='FROZE!'?GOLD:'#8cf',stroke:INK});return;}
-    if(music){x.fillStyle=p.hold?'rgba(61,255,122,.22)':'rgba(255,255,255,.06)';rr(x,F.x+F.w*.08,F.y+F.h*.2,F.w*.84,F.h*.62,16);x.fill();
-     fitText(p.hold?'FLEXING!':'HOLD TO FLEX',cx,cy-big*.2,F.w*.85,{size:big,fill:p.hold?'#3dff7a':'#fff',stroke:INK});
-     fitText(p.hold?`+${R.STOP.holdPts}/s · let go on STOP!`:'press and hold',cx,cy+big*.75,F.w*.85,{size:big*.42,fill:GOLD,stroke:INK});}
-    else fitText(t<cutAt+1.4&&cutAt<Infinity?'FREEZE!':'GET READY…',cx,cy,F.w*.9,{size:big*.8,fill:'#fff',stroke:INK});}};
+  round={get name(){return `STOP · ${Math.min(k+1,N.cuts)}/${N.cuts}`;},draw(i,F){const p=P[i],sz=F.sz;
+    if(p.freezeT>0&&p.freeze)return;// the stage shows FROZE! / STILL FLEXING over the boy
+    if(p.hold){x.save();x.globalCompositeOperation='lighter';x.fillStyle='rgba(61,255,122,.35)';x.beginPath();x.ellipse(F.bx,F.feet,F.h*.42,F.h*.09,0,0,7);x.fill();x.restore();}
+    if(music){if(!human(i))return;fitText(p.hold?'FLEXING!':'HOLD TO FLEX',F.cx,above(F,1),F.w,{size:sz*1.25,fill:p.hold?'#3dff7a':'#fff',stroke:INK});
+     fitText(p.hold?`+${R.STOP.holdPts}/s · let go on STOP!`:'press and hold anywhere',F.cx,above(F,0),F.w,{size:sz*.72,fill:GOLD,stroke:INK});}
+    else if(human(i))fitText(t<cutAt+1.4&&cutAt<Infinity?'FREEZE!':'GET READY…',F.cx,above(F,0),F.w,{size:sz,fill:'#fff',stroke:INK});}};
   // a press = start holding, a lift = let go. After the cut the first lift is judged
   handlers.stop=(i,g,now)=>{const p=P[i];if(g==='tap'){if(!p.freeze&&now<cutAt)p.hold=true;return;}if(g!=='lift')return;
    if(p.hold&&now>=cutAt&&!p.freeze)judgeOne(i,now-cutAt);p.hold=false;};
@@ -300,11 +313,12 @@ async function buffBoys(s){
   setBanner('HYDRATION BREAK','first to tap when he yells WATER! hands him the jug',2.4);await show(2.4,false);
   for(const p of P){p.water=null;p.early=false;}
   let t0=0,go=Infinity;const delay=R.waterDelay(seed,k);
-  round={name:'HYDRATE',draw(i,F){const p=P[i],big=Math.max(16,Math.min(F.w*.12,F.h*.2)),cx=F.x+F.w/2,cy=F.y+F.h*.52;
-    if(p.early)fitText('TOO EAGER! −30',cx,cy,F.w*.9,{size:big*.7,fill:'#ff6060',stroke:INK});
-    else if(p.water!=null)outlined(x,`${Math.round(p.water*1000)} ms`,cx,cy,{size:big*.8,fill:'#8cf',stroke:INK});
-    else if(t>=go){x.fillStyle='#2a9cff';rr(x,F.x+F.w*.1,F.y+F.h*.22,F.w*.8,F.h*.6,18);x.fill();outlined(x,'TAP!',cx,cy,{size:big*1.2,fill:'#fff',stroke:INK});}
-    else fitText('WAIT FOR IT…',cx,cy,F.w*.9,{size:big*.6,fill:'#fff',stroke:INK});}};
+  round={name:'HYDRATE',draw(i,F){const p=P[i],sz=F.sz;
+    if(p.early)fitText('TOO EAGER! −30',F.cx,above(F,0),F.w,{size:sz,fill:'#ff6060',stroke:INK});
+    else if(p.water!=null)fitText(`${Math.round(p.water*1000)} ms`,F.cx,above(F,0),F.w,{size:sz*1.1,fill:'#8cf',stroke:INK});
+    else if(t>=go){const r=Math.min(F.w*.3,(F.head-F.top)*.48,F.h*.45),cy=Math.max(F.top+r,F.head-r*1.05);x.fillStyle='#2a9cff';x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(F.cx,cy,r,0,7);x.fill();x.stroke();
+     outlined(x,'TAP!',F.cx,cy,{size:r*.62,fill:'#fff',stroke:INK});}
+    else if(human(i))fitText('WAIT FOR IT…',F.cx,above(F,0),F.w,{size:sz*.85,fill:'#fff',stroke:INK});}};
   handlers.water=(i,g,now)=>{if(g!=='tap')return;const p=P[i];if(p.water!=null||p.early)return;if(now<go){p.early=true;if(local(i)){SND.SFX.buzz();addScore(i,R.WATER.early,'−30','#ff6060');}return;}p.water=now-go;};
   if(on)await nf.start('water'+k);phase='water';t0=t;go=t0+delay;let yelled=false;const cpuR=cpu?R.cpuReaction(Rc,skill):0;
   while(s.alive){if(!yelled&&t>=go){yelled=true;host.pose='yell';bubble={text:'WATER!!',t:1.4,who:'host'};SND.say('water',{shout:true,pitch:190});SND.SFX.water();}
@@ -329,9 +343,10 @@ async function buffBoys(s){
   await talk('host','Okay, he\'s being shy. Everybody clap, so he\'s gotta come up!',{shout:true,pose:'yell'});
   await roundCard('EVERYBODY CLAP','TAP AS FAST AS YOU CAN so the boss has gotta come up');
   for(const p of P)p.claps=0;let t0=0;
-  round={name:'CLAP!',draw(i,F){const p=P[i],big=Math.max(16,Math.min(F.w*.12,F.h*.2)),cx=F.x+F.w/2,el=t-t0,left=Math.max(0,R.CLAP.secs-el);
-    outlined(x,'👏',cx,F.y+F.h*.42,{size:big*1.6,fill:'#fff',stroke:INK});outlined(x,String(p.claps),cx,F.y+F.h*.7,{size:big,fill:PCOL[i],stroke:INK});
-    x.fillStyle='rgba(255,255,255,.2)';x.fillRect(F.x+F.w*.15,F.y+F.h-F.sz*1.6,F.w*.7,6);x.fillStyle=GOLD;x.fillRect(F.x+F.w*.15,F.y+F.h-F.sz*1.6,F.w*.7*left/R.CLAP.secs,6);}};
+  round={name:'CLAP!',left:()=>1-(t-t0)/R.CLAP.secs,draw(i,F){const p=P[i],sz=F.sz,pop=1+.18*Math.max(0,1-(p.poseT||0)*4);
+    outlined(x,String(p.claps),F.cx,above(F,0),{size:sz*1.8*pop,fill:PCOL[i],stroke:INK});
+    outlined(x,'👏',F.cx,above(F,1.4),{size:sz*1.6,fill:'#fff',stroke:INK});
+    if(human(i)&&p.claps<4)fitText('TAP TAP TAP!',F.cx,above(F,2.6),F.w,{size:sz,fill:'#fff',stroke:INK});}};
   handlers.clap=(i,g)=>{if(g!=='tap')return;P[i].claps++;pose(i,P[i].claps%2?'biceps':'crab',.25);if(local(i)&&P[i].claps%3===0)SND.applause(.25,.6);};
   if(on)await nf.start('clap');phase='clap';t0=t;const rate=cpu?R.cpuClapRate(Rc,skill):0;let cn=0,said=false;
   cal.where='walk';cal.k=0;cal.pose='walk-1';
@@ -359,17 +374,21 @@ async function buffBoys(s){
   round=null;for(const p of P){p.eye=0;p.eyeT=0;pose(p.i,'stand',.1);}
   await talk('host','Okay, wow. It\'s time to pick. And my friend, I do not envy you.',{pose:'point'});
   await talk('host',pickL(Rn,'pick'),{pose:'yell'});
-  await talk('cal','I\'m thinking this is not a regular Tuesday.',{calPose:'shrug'});
-  await talk('host','No? All right, STOP THE MUSIC.',{pose:'mad'});
+  await talk('cal','I\'m sorry. This is just… this is not a regular Tuesday for me.',{calPose:'shrug',sec:2.6});
+  // the host has had it
+  SND.SFX.cut();fx.shake(6);host.pose='mad';host.sweat=Math.min(1,host.sweat+.4);SND.aww();
+  await talk('host','Oh, it\'s not a regular Tuesday for YOU?',{shout:true,pose:'mad'});
+  await talk('host','It\'s not a regular Tuesday for ANY of us, Cal!',{shout:true,pose:'yell'});
+  await talk('host','These boys have been goosed since six in the morning!',{shout:true,pose:'mad'});
+  await talk('cal','I usually just do the spreadsheets on Tuesdays.',{calPose:'shrug'});
+  await talk('host','STOP THE MUSIC. HARD.',{shout:true,pose:'mad',sec:1.4});host.pose='wipe';await show(.8,false);
   await talk('host','Look, you have to pick, all right? You\'re killing these kids!',{shout:true,pose:'mad'});
   await roundCard('CATCH CAL\'S EYE','He can\'t pick: TAP to flex when he\'s looking at YOUR boy · flexing at nobody costs you');
   const path=R.gazePath(seed);let t0=0;
-  round={name:'THE PICK',draw(i,F){const p=P[i],big=Math.max(14,Math.min(F.w*.1,F.h*.17)),cx=F.x+F.w/2,el=t-t0,mine=gaze===i;
-    x.fillStyle=mine?'rgba(255,235,120,.25)':'rgba(255,255,255,.05)';rr(x,F.x+F.w*.08,F.y+F.h*.18,F.w*.84,F.h*.56,16);x.fill();
-    fitText('CAL IS LOOKING AT',cx,F.y+F.h*.3,F.w*.85,{size:big*.45,fill:'#ccc',stroke:INK});
-    fitText(mine?'YOU! FLEX!':gaze<0?'…':gaze<2?(s.players[gaze]?.name||'').toUpperCase():gaze===2?'LITTLE GOLIATH':'TROLL BOY',cx,F.y+F.h*.5,F.w*.85,{size:big,fill:mine?GOLD:'#fff',stroke:INK});
-    fitText(`caught his eye ${p.eye}×`,cx,F.y+F.h*.68,F.w*.85,{size:big*.42,fill:PCOL[i],stroke:INK});
-    const left=Math.max(0,R.EYE.secs-el);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(F.x+F.w*.15,F.y+F.h-F.sz*1.6,F.w*.7,6);x.fillStyle=GOLD;x.fillRect(F.x+F.w*.15,F.y+F.h-F.sz*1.6,F.w*.7*left/R.EYE.secs,6);}};
+  round={name:'THE PICK',left:()=>1-(t-t0)/R.EYE.secs,draw(i,F){const p=P[i],sz=F.sz,mine=gaze===i;
+    if(mine&&human(i))fitText('HE\'S LOOKING! FLEX!',F.cx,above(F,1),F.w,{size:sz*1.3,fill:GOLD,stroke:INK});
+    else if(human(i))fitText(gaze<0?'wait for his eye…':`he's looking at ${gaze<2?(s.players[gaze]?.name||'them'):gaze===2?'Little Goliath':'Troll Boy'}`,F.cx,above(F,1),F.w,{size:sz*.75,fill:'#ddd',stroke:INK});
+    if(human(i))fitText(`caught his eye ${p.eye}×`,F.cx,above(F,0),F.w,{size:sz*.8,fill:PCOL[i],stroke:INK});}};
   handlers.eye=(i,g,now)=>{if(g!=='tap')return;const p=P[i];if(now-p.eyeT<R.EYE.gap)return;p.eyeT=now;const w=R.gazeAt(path,now-t0);
    if(w===i){p.eye++;pose(i,p.eye%2?'biceps':'crab',.35);if(local(i))addScore(i,R.EYE.lit,`+${R.EYE.lit}`);}else if(local(i)){pose(i,'side-left',.3);addScore(i,R.EYE.wrong,`${R.EYE.wrong}`,'#ff6060');}};
   if(on)await nf.start('eye');phase='eye';t0=t;cal.pose='stand';let cn=0,lastG=-2;
@@ -410,9 +429,10 @@ async function buffBoys(s){
   host.x+=(host.tx-host.x)*Math.min(1,dt*2.5);if(Math.abs(host.tx-host.x)>.01)host.pose=(t*4|0)%2?'walk-1':'walk-2';
   for(const p of P){p.poseT=Math.max(0,p.poseT-dt);if(p.poseT<=0&&!['pump','popped'].includes(p.pose)&&phase!=='pump')p.pose=phase==='end'?p.pose:'stand';p.gradeT=Math.max(0,p.gradeT-dt);p.react=Math.max(0,p.react-dt);p.freezeT=Math.max(0,p.freezeT-dt);
    p.x+=(p.tx-p.x)*Math.min(1,dt*3);}
-  for(const e of extras){e.poseT=Math.max(0,e.poseT-dt);if(e.poseT<=0)e.pose='stand';}
+  // the back-row kids flex along on their own beat (Goliath and Troll Boy only when the scene says so)
+  for(const e of extras){e.poseT=Math.max(0,e.poseT-dt);if(e.poseT<=0)e.pose=e.ph!=null&&extrasOn&&phase!=='end'&&((t*.55+e.ph)%1)<.55?'flex':'stand';}
   if(bubble)bubble.t-=dt;if(banner)banner.t-=dt;hype=Math.max(0,hype-dt*.25);
-  x.fillStyle='#0b0510';x.fillRect(0,0,s.W,s.H);fx.begin(x);drawStage();for(const i of [0,1])drawLane(i);fx.draw(x);fx.end(x);
+  x.fillStyle='#0b0510';x.fillRect(0,0,s.W,s.H);fx.begin(x);drawStage();drawZones();fx.draw(x);fx.end(x);
   drawHud();
  });
  function drawHud(){
@@ -430,7 +450,7 @@ async function buffBoys(s){
  let endText='';
  // ---------------------------------------------------------------- the show
  await BS.ready(BS.SLOT_NAMES,4000);if(!s.alive)return;layout();
- const intro=`Little Buff Boys (the I Think You Should Leave sketch): you're the boys. Each of you is a little buff boy in a goose suit${on?'':cpu?' (the CPU is the other boy)':' (P1 '+(L.wide?'left':'bottom left')+', P2 '+(L.wide?'right':'bottom right')+')'}. EVERYBODY CLAP: tap like crazy so the boss, Cal, has gotta come up and be the body judge. SHOW 'EM: swipe each arrow the host calls as it hits the line. GOOSE 'EM UP: tap to goose your suit, swipe up to bank it before it pops. STOP THE MUSIC, HARD: hold to flex, let go the instant he yells stop. Between rounds, first to tap when he yells WATER! THE PICK: tap when Cal looks at your boy.`;
+ const intro=`Little Buff Boys (the I Think You Should Leave sketch): you're the boys. Each of you is a little buff boy in a goose suit${on?'':cpu?' (the CPU is the other boy)':' (P1 plays on the left half of the screen, P2 on the right)'}. EVERYBODY CLAP: tap like crazy so the boss, Cal, has gotta come up and be the body judge. SHOW 'EM: swipe each arrow the host calls as it hits the line. GOOSE 'EM UP: tap to goose your suit, swipe up to bank it before it pops. STOP THE MUSIC, HARD: hold to flex, let go the instant he yells stop. Between rounds, first to tap when he yells WATER! THE PICK: tap when Cal looks at your boy.`;
  s.hint(intro);
  if(!await s.pass(0,intro,on?'Ready':cpu?'Showtime':'Both ready'))return;
  if(on){phase='sync';await nf.start('open');if(!s.alive)return;}
