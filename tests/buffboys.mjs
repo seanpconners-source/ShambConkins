@@ -14,7 +14,7 @@ const clickReady=page=>page.evaluate(()=>{const b=document.querySelector('.pass-
 const D=(page,code)=>page.evaluate(new Function('const d=window.ShambConkins.store.session?.debug;'+code));
 const SIZES=(process.env.SIZES||'390x780,844x390,752x835').split(',').map(v=>v.split('x').map(Number));
 for(const [w,h] of SIZES)for(const [label,req] of [['cpu',{solo:true}],['2p',{solo:false}]]){if(label==='2p'&&w===752)continue;const tag=`${label}-${w}x${h}`;
- const page=await open(w,h,req);await page.waitForTimeout(600);check(await clickReady(page),`${tag}: start card`);
+ const page=await open(w,h,req);let ready=false;for(let k=0;k<60&&!ready;k++){await page.waitForTimeout(500);ready=await clickReady(page);}check(ready,`${tag}: start card`);
  // the open: wait for the theme, take a picture, then skip it with a tap
  await page.waitForTimeout(5000);await page.screenshot({path:screenshotPath(`buff-${tag}-open.png`)});
  const tapAt=async(fx,fy)=>{const r=await page.evaluate(()=>{const b=document.querySelector('.game-canvas').getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});await page.mouse.click(r.x+r.w*fx,r.y+r.h*fy);};

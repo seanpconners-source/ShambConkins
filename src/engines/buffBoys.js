@@ -42,6 +42,11 @@ const LINES={
  pick:['Who\'s the best little body?','Who\'s the carved ham up here?','Who\'s the carve of beef, hmm?']};
 const pickL=(Rn,k)=>{const a=LINES[k];return a[Math.floor(Rn()*a.length)];};
 
+// the sketch's theme song (lbb-theme clip): karaoke words timed by ear, seconds from the start of the clip
+const THEME_LYRICS=[[7.4,'LITTLE BUFF BOYS! (BUFF BOYS!)',[0,.4,.75,1.4,1.75]],[9.9,'LITTLE BUFF BOYS! (BUFF BOYS!)',[0,.4,.75,1.4,1.75]],
+ [12.6,"SWISHIN' AND SCRUNCHIN'",[0,.6,1]],[14.6,'WITH THEIR BUMPY OLD BODIES',[0,.3,.6,1,1.4]],[16.9,'BUFF LITTLE BODIES',[0,.4,.8]],
+ [18.6,'LITTLE BODIES, HEADS OF BOYS',[0,.45,1.1,1.45,1.7]],[20.9,'BODIES OF BEARS!',[0,.5,.8]],[26.2,'LITTLE BUFF BOYS!!',[0,.4,.8]]]
+ .map(([t,text,at])=>({t,syl:text.split(' ').map((w,k)=>({t:t+(at[k]??k*.4),d:.4,text:w}))}));
 async function buffBoys(s){
  const [c,x]=s.canvas(900,600,{fill:true});const fb=fullBleed(s,{bg:'#0b0510'});s.shared=true;s.updateScores();
  const on=!!s.online,me=on?s.online.me:0,them=1-me,cpu=!on&&isCpu(s),board=s.origin==='board';
@@ -88,6 +93,17 @@ async function buffBoys(s){
  // one line of the scene: who says it, then wait (tap hurries it)
  async function talk(who,line,{shout=false,pose=null,calPose=null,sec=null}={}){if(!s.alive)return;if(pose)host.pose=pose;if(calPose)cal.pose=calPose;
   const d=sec??Math.min(3.2,1.1+line.length*.045);say(null,{who,line,shout});bubble.t=d+.2;await show(d,true);}
+ // a clip of the sketch's own audio with its captions: cues [[sec,who,text,{pose,calPose,shout,do}]]. Without the clip
+ // (sound off, not downloaded) the captions still run on the clip's length and the synth voice mumbles each line.
+ async function scene(key,cues,{band=false}={}){if(!s.alive)return;const real=SND.hasClip(key),d=SND.clipLen(key),t0=t;let n=0;
+  if(real){SND.clip(key);if(band)SND.duck(true);}
+  const cue=c=>{const [at,who,text,o={}]=c;if(o.pose)host.pose=o.pose;if(o.calPose)cal.pose=o.calPose;if(o.do)o.do();return {at,who,text,o};};
+  phase='show';skipReq=false;
+  while(t<t0+d&&s.alive){while(n<cues.length&&t-t0>=cues[n][0]){const {at,who,text,o}=cue(cues[n]);const next=n+1<cues.length?cues[n+1][0]:d;
+     if(text){bubble={text,t:next-at+.3,who};if(!real)SND.say(text,{pitch:VOICE[who]?.pitch||150,shout:!!o.shout});}n++;}
+   if(skipReq&&t>t0+.5)break;await sleep(.03);}
+  for(;n<cues.length;n++){const o=cues[n][3];if(o?.do)o.do();}
+  if(real&&t<t0+d-.05)SND.stopClip(.12);if(band)SND.duck(false);if(bubble)bubble.t=Math.min(bubble.t,.35);}
  const setBanner=(a,b,d=2.2)=>{banner={a,b,t:d,max:d};};
  const pose=(i,p,d=.6)=>{P[i].pose=p;P[i].poseT=d;};
  const addScore=(i,v,label,col)=>{score[i]+=v;rounds[i][rounds[i].length-1]=(rounds[i][rounds[i].length-1]||0)+v;s.setScores([score[0],score[1]]);
@@ -100,7 +116,7 @@ async function buffBoys(s){
   unpack:(i,d)=>{const p=P[i];score[i]=d.sc|0;s.setScores([score[0],score[1]]);if(d.po&&d.po!==p.pose)pose(i,d.po,.6);p.pump=+d.pu||0;if(d.pp&&!p.popped){p.popped=true;SND.SFX.pop();fx.shake(6);}if(!d.pp)p.popped=false;
    p.claps=d.cl|0;p.eye=d.ey|0;p.hold=!!d.h;if(d.fz&&d.fz!==p.freeze){p.freeze=d.fz;p.freezeT=1.2;}if(d.gr&&d.gr!==p.lastGrade){p.lastGrade=d.gr;p.gradeT=.6;}},
   onEvent:e=>{if(Array.isArray(e?.x)){xch.set(e.x[0],e.x[1]);const w=xwait.get(e.x[0]);if(w){xwait.delete(e.x[0]);w();}}}}):null;
- s.debug={get phase(){return phase;},P,score,rounds,seed,cal,extras,get round(){return round;},get gaze(){return gaze;},skip(){skipReq=true;},
+ s.debug={get phase(){return phase;},get clips(){return Object.keys(SND.CLIP_DUR).filter(SND.hasClip);},played:SND.played,P,score,rounds,seed,cal,extras,get round(){return round;},get gaze(){return gaze;},skip(){skipReq=true;},
   get bot(){if(!on)return '';P[me].bot=true;return 'drive';},auto(i=0){P[i].bot=true;}};
  // ---------------------------------------------------------------- the stage
  const deckY=k=>{const l=L||layout();return l.floorY+(l.frontY-l.floorY)*k;};
@@ -115,6 +131,7 @@ async function buffBoys(s){
   HF.drawFace(s,g,i,fx_,fy,d,m,i===0?1:-1,.74);};
  function speakerPos(who){const S=L.S;if(who==='cal'){const c_=calPos();return {x:c_.x,y:c_.y-c_.h*1.02};}
   if(who==='troll'){const e=extraPos(extras[1]);return {x:e.x,y:e.y-e.h*1.08};}
+  if(who==='crowd')return {x:S.x+S.w*.6,y:L.floorY+(S.y+S.h-L.floorY)*.3};
   return {x:S.x+S.w*Math.max(.05,Math.min(.95,host.x)),y:deckY(.45)-L.hostH*1.02};}
  function spotlight(px,py,w){x.save();x.globalCompositeOperation='lighter';const g=x.createLinearGradient(0,L.S.y,0,py);g.addColorStop(0,'rgba(255,245,200,.1)');g.addColorStop(1,'rgba(255,245,200,.6)');
   x.fillStyle=g;x.beginPath();x.moveTo(px-w*.15,L.S.y);x.lineTo(px+w*.15,L.S.y);x.lineTo(px+w*.6,py);x.lineTo(px-w*.6,py);x.closePath();x.fill();
@@ -146,12 +163,16 @@ async function buffBoys(s){
   for(const w of words){const tt=cur?cur+' '+w:w;if(x.measureText(tt).width>maxW&&cur){lines.push(cur);cur=w;}else cur=tt;}lines.push(cur);
   const w=Math.max(...lines.map(l=>x.measureText(l).width))+sz*1.2,h=lines.length*sz*1.25+sz*.8;const sp=speakerPos(bubble.who);
   let bx=sp.x,by=sp.y-h;const tipX=bx,tipY=sp.y;
-  bx=Math.max(S.x+w/2+6,Math.min(S.x+S.w-w/2-6,bx+(bubble.who==='cal'?-w*.25:w*.25)));by=Math.max(L.top+Math.max(13,Math.min(S.w*.032,20))*3+8,Math.min(L.floorY-h,by));
-  const col=bubble.who==='cal'?'#e8eefc':bubble.who==='troll'?'#e6ffe8':'#fff';
+  const minY=L.top+Math.max(13,Math.min(S.w*.032,20))*3+8,side=bubble.who==='cal'?-1:1;
+  // no room above the speaker's head (a tall Cal on a short screen): the bubble goes beside the head instead of over it
+  if(by<minY&&bubble.who!=='crowd'){bx=sp.x+side*(w/2+L.hostH*.16);by=Math.max(minY,sp.y-h*.2);if(bx-w/2<S.x+6||bx+w/2>S.x+S.w-6)bx=sp.x-side*(w/2+L.hostH*.16);}
+  else bx=bx+side*w*.25;
+  bx=Math.max(S.x+w/2+6,Math.min(S.x+S.w-w/2-6,bx));by=Math.max(minY,Math.min(L.floorY-h,by));
+  const col=bubble.who==='cal'?'#e8eefc':bubble.who==='troll'?'#e6ffe8':bubble.who==='crowd'?'#fff0f6':'#fff';
   x.globalAlpha=Math.min(1,bubble.t*4);x.fillStyle=col;x.strokeStyle=INK;x.lineWidth=3;rr(x,bx-w/2,by,w,h,sz*.6);x.fill();x.stroke();
   if(tipY>by+h+4){const tx=Math.max(bx-w/2+sz,Math.min(bx+w/2-sz,tipX));x.beginPath();x.moveTo(tx-sz*.4,by+h-1);x.lineTo(tx+sz*.4,by+h-1);x.lineTo(tipX,Math.min(tipY,by+h+sz*1.4));x.closePath();x.fill();x.stroke();x.fillRect(tx-sz*.38,by+h-4,sz*.76,5);}
   x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';lines.forEach((l,k)=>x.fillText(l,bx,by+sz*.4+sz*1.25*(k+.5)));
-  const nm={host:'',cal:'CAL',troll:'TROLL BOY'}[bubble.who];if(nm)outlined(x,nm,bx-w/2+sz*.4,by-1,{size:sz*.62,fill:bubble.who==='cal'?'#9fc0ff':'#8f8',stroke:INK,align:'left'});
+  const nm={host:'',cal:'CAL',troll:'TROLL BOY',crowd:'MISS PAULSON'}[bubble.who];if(nm)outlined(x,nm,bx-w/2+sz*.4,by-1,{size:sz*.62,fill:bubble.who==='cal'?'#9fc0ff':bubble.who==='crowd'?'#ff9fc6':'#8f8',stroke:INK,align:'left'});
   x.globalAlpha=1;}
  function drawKaraoke(){const S=L.S,k=karaoke,el=t-k.t0,line=[...k.lines].reverse().find(l=>el>=l.t-.2)||k.lines[0];if(!line)return;
   let sz=Math.max(14,Math.min(S.w*.05,34));const y=L.floorY+(S.y+S.h-L.floorY)*.5;x.font=`900 ${sz}px ${A.FONT}`;const words=line.syl.map(q=>q.text);let tw=x.measureText(words.join(' ')).width;if(tw>S.w*.9){sz*=S.w*.9/tw;x.font=`900 ${sz}px ${A.FONT}`;tw=x.measureText(words.join(' ')).width;}
@@ -201,32 +222,35 @@ async function buffBoys(s){
    if(p.combo&&p.combo%6===0&&local(i)){say('praise',{shout:true});host.pose='point';hype=1;}};
   handlers.flex=(i,g,now)=>{if(g==='tap')return;const el=now-t0,s_=st[i];let k=s_.next;while(k<chart.length&&s_.res[k])k++;if(k>=chart.length)return;
    const cl=chart[k];if(el<cl.t-.35)return;judge(i,k,R.judgeFlex(el-cl.t,g,cl.dir));s_.next=k+1;};
-  await talk('host','All right, boys, show \'em what you got!',{shout:true,pose:'yell',sec:1.6});
   await roundCard('ROUND 1 · SHOW \'EM WHAT YOU GOT','The host calls the poses: swipe each arrow as it hits the line');
+  await scene('showem',[[0,'host','All right, boys, show \'em what you got!',{shout:true,pose:'yell'}]]);
   if(on)await nf.start('flex');
   phase='flex';t0=t;SND.band(chart.map(c=>c.t),0);
   // cpu boy: schedule its swipes
   const cpuJobs=cpu?chart.map((cl,k)=>{const r=R.cpuFlex(Rc,skill);const d=r.wrong?R.DIRS.find(d=>d!==cl.dir):cl.dir;return {at:cl.t+r.dt,k,d};}):[];
-  let lastCall=-1;
+  let lastCall=-1,hk=0,hyUntil=0;const total=chart[chart.length-1].t,HYPE=[['hype1','What a crop!'],['hype2','That\'s a crop! Look at this guy\'s horse chest! Look at that!'],['hype3','Look at this little brick shithouse!'],['hype4','Look at the old meathead! Woo!']];
   while(s.alive){const el=t-t0;
-   for(let k=lastCall+1;k<chart.length&&chart[k].t<=el;k++){lastCall=k;if(k%3===0){host.pose=host.pose==='sing'?'point':'sing';SND.say(R.POSES[chart[k].dir],{pitch:170,vol:.07});}}
+   // the host hypes the boys in the sketch's own words, the band drops under him
+   if(hk<HYPE.length&&el>=total*(.12+hk*.21)&&el<total-1){const [key,line]=HYPE[hk++];host.pose='yell';bubble={text:line,t:SND.clipLen(key)+.2,who:'host'};if(SND.hasClip(key)){SND.clip(key);SND.duck(true,.4);hyUntil=t+SND.clipLen(key);}else SND.say(line,{pitch:170,shout:true});}
+   if(hyUntil&&t>=hyUntil){hyUntil=0;SND.duck(false);host.pose='point';}
+   for(let k=lastCall+1;k<chart.length&&chart[k].t<=el;k++){lastCall=k;if(k%3===0&&t>=hyUntil&&!hyUntil){host.pose=host.pose==='sing'?'point':'sing';SND.say(R.POSES[chart[k].dir],{pitch:170,vol:.07});}}
    for(const j of cpuJobs)if(!j.done&&el>=j.at){j.done=true;handlers.flex(1,j.d,t0+j.at,true);}
    for(const i of [0,1])if(P[i].bot&&local(i)){const s_=st[i],k=s_.next;if(k<chart.length&&el>=chart[k].t-.02)handlers.flex(i,chart[k].dir,t);}
    for(const i of [0,1]){if(on&&i===them)continue;const s_=st[i];for(let k=s_.next;k<chart.length;k++){if(s_.res[k])continue;if(el>chart[k].t+R.FLEX.good){judge(i,k,'miss');s_.next=k+1;}else break;}}
    if(el>chart[chart.length-1].t+1)break;await sleep(0);}
-  phase='between';
+  if(hyUntil)SND.duck(false);phase='between';
  }
  // the cpu calls handlers directly; let it bypass human() (handlers don't check)
  // ---------------------------------------------------------------- ROUND 2: GOOSE 'EM UP
  async function pumpRound(){
   round=null;
-  await talk('cal','It\'s not his muscles, though.',{calPose:'stand'});
-  await talk('host','Sure. We goose them a little bit.',{pose:'point'});
-  await talk('host','They\'re goosed, okay? They\'re in goose suits, you happy?',{pose:'mad'});
-  await talk('cal','What\'s a goose suit?',{calPose:'shrug'});
-  await talk('host','Goose suit. It\'s an old circus term.',{pose:'wipe'});
-  await talk('cal','Yeah, but why…',{calPose:'stand',sec:1.2});
-  await talk('host','Because it\'s an old circus term!',{shout:true,pose:'mad'});cal.pose='stand';
+  const lead=score[0]===score[1]?0:score[0]>score[1]?0:1;
+  await scene('goose',[[0,'host','What about three? You like the way his little muscles popped out?',{pose:'point',do:()=>pose(lead,'biceps',2.4)}],
+   [2.9,'cal','It\'s not his muscles though.',{calPose:'stand'}],[4.35,'host','Yeah, sure, maybe we goose him a little bit.',{pose:'wipe'}],
+   [7.15,'cal','You expect us to believe that they\'re real bodies?',{calPose:'point'}],[8.7,'host','What are you doing?',{pose:'mad'}],
+   [9.6,'host','They\'re goosed, okay? They\'re in goose suits.',{pose:'mad'}],[12,'cal','What\'s a goose suit?',{calPose:'shrug'}],
+   [13.2,'host','Oh my God. Goose suit. It\'s an old circus term.',{pose:'wipe'}],[16.7,'host','That\'s why we say goose suit, okay? That\'s why we say it.',{pose:'point'}],
+   [20,'cal','Yeah, but why—',{calPose:'stand'}],[20.9,'host','BECAUSE IT\'S AN OLD CIRCUS TERM!',{shout:true,pose:'mad',do:()=>fx.shake(5)}]]);cal.pose='stand';
   await roundCard('ROUND 2 · GOOSE \'EM UP','TAP to goose up your goose suit · SWIPE UP to flex and bank it · don\'t let it POP!');
   for(let set=0;set<N.sets&&s.alive;set++){
    const pop=R.popPoint(seed,set);let t0=0,live=true;
@@ -294,7 +318,8 @@ async function buffBoys(s){
     if(el>=ch.run)break;await sleep(0);}
    if(!s.alive)return;
    // STOP THE MUSIC. HARD!
-   music=false;band?.stop();SND.SFX.cut();cutAt=t;host.pose='mad';bubble={text:'STOP THE MUSIC! HARD!',t:1.6,who:'host'};SND.say('stop the music hard',{shout:true,pitch:200});fx.shake(5);
+   music=false;band?.stop();SND.SFX.cut();cutAt=t;host.pose='mad';fx.shake(5);
+   {const key=k%2?'stop-c':'stop-a',line=k%2?'All right, stop the music. Stop music!':'Okay, STOP THE MUSIC!';bubble={text:line,t:1.6,who:'host'};if(SND.hasClip(key))SND.clip(key);else SND.say('stop the music hard',{shout:true,pitch:200});}
    for(const i of [0,1])if(local(i)&&!P[i].hold)P[i].freeze='STILL';
    const cpuLet=cpu?cutAt+cr.react:0;
    while(s.alive&&t<cutAt+R.STOP.still+.1){
@@ -303,7 +328,9 @@ async function buffBoys(s){
     await sleep(0);}
    for(const i of [0,1])if(local(i)&&!P[i].freeze)judgeOne(i,null);
    for(const p of P)p.hold=false;
-   phase='between';await sleep(1.1);host.pose='point';
+   phase='between';
+   if(k===0)await scene('stop-b',[[0,'host','HARD! I want you to cut it out HARD!',{shout:true,pose:'mad'}]]);else await sleep(1.1);
+   host.pose='point';
   }
   round=null;
  }
@@ -337,10 +364,11 @@ async function buffBoys(s){
  // ---------------------------------------------------------------- EVERYBODY CLAP, SO HE'S GOTTA COME UP
  async function clapUp(){
   round=null;host.tx=.2;
-  await talk('host','All right, let\'s get the boss up here! Stop the music.',{pose:'point'});
-  await talk('host','Mr. Calvin Trempane! Where\'s Cal?',{pose:'yell'});
-  await talk('cal','No, I don\'t want to.',{sec:1.5});
-  await talk('host','Okay, he\'s being shy. Everybody clap, so he\'s gotta come up!',{shout:true,pose:'yell'});
+  await scene('bossup',[[0,'host','All right, let\'s get the boss up here. Stop the music.',{pose:'point'}]]);
+  await scene('calvin',[[0,'host','Yeah, let\'s get the boss up here! Mr. Calvin Trempane!',{pose:'yell'}],[2.25,'host','Where\'s Cal?',{pose:'point'}]]);
+  await scene('whereyou',[[0,'host','Where are you, Calvin?']]);
+  await scene('cal-no',[[0,'cal','No, I don\'t want to.']]);
+  await scene('shy',[[0,'host','Okay, he\'s being shy. Everybody clap so he\'s gotta come up!',{shout:true,pose:'yell'}]]);
   await roundCard('EVERYBODY CLAP','TAP AS FAST AS YOU CAN so the boss has gotta come up');
   for(const p of P)p.claps=0;let t0=0;
   round={name:'CLAP!',left:()=>1-(t-t0)/R.CLAP.secs,draw(i,F){const p=P[i],sz=F.sz,pop=1+.18*Math.max(0,1-(p.poseT||0)*4);
@@ -348,11 +376,11 @@ async function buffBoys(s){
     outlined(x,'👏',F.cx,above(F,1.4),{size:sz*1.6,fill:'#fff',stroke:INK});
     if(human(i)&&p.claps<4)fitText('TAP TAP TAP!',F.cx,above(F,2.6),F.w,{size:sz,fill:'#fff',stroke:INK});}};
   handlers.clap=(i,g)=>{if(g!=='tap')return;P[i].claps++;pose(i,P[i].claps%2?'biceps':'crab',.25);if(local(i)&&P[i].claps%3===0)SND.applause(.25,.6);};
-  if(on)await nf.start('clap');phase='clap';t0=t;const rate=cpu?R.cpuClapRate(Rc,skill):0;let cn=0,said=false;
+  if(on)await nf.start('clap');phase='clap';t0=t;const rate=cpu?R.cpuClapRate(Rc,skill):0;let cn=0,said=false;const bed=SND.hasClip('clapbed')&&SND.clip('clapbed');
   cal.where='walk';cal.k=0;cal.pose='walk-1';
   while(s.alive&&t-t0<R.CLAP.secs){const el=t-t0;hype=Math.min(1,(P[0].claps+P[1].claps)/50);
    cal.k=Math.min(.92,el/R.CLAP.secs*.55+(P[0].claps+P[1].claps)/120);cal.pose=(t*3|0)%2?'walk-1':'walk-2';
-   if(!said&&el>R.CLAP.secs*.45){said=true;say(null,{line:'See, they\'re clapping! Gotta come up! Hurry up!',shout:true});}
+   if(!said&&el>R.CLAP.secs*.3){said=true;const line='See, that\'s happening! Yeah, come up! Hurry up! Come on!';if(bed)bubble={text:line,t:2.6,who:'host'};else say(null,{line,shout:true});}
    if(cpu&&el>=cn){cn=el+1/rate;handlers.clap(1,'tap');}
    for(const i of [0,1])if(P[i].bot&&local(i)&&el>=(P[i].bn||0)){P[i].bn=el+.11;handlers.clap(i,'tap');}
    await sleep(0);}
@@ -363,26 +391,27 @@ async function buffBoys(s){
   SND.cheer(1);hype=1;
   while(cal.k<1&&s.alive){cal.k=Math.min(1,cal.k+.04);cal.pose=(t*3|0)%2?'walk-1':'walk-2';await sleep(.03);}
   cal.where='stage';cal.pose='stand';round=null;
-  await talk('host','Everybody loves it when the boss comes up! How you doing, Cal?',{pose:'point'});
-  await talk('cal','I\'m a little confused as to what this is.');
-  await talk('host','You\'re gonna be the Little Buff Boys\' one and only BODY JUDGE!',{shout:true,pose:'yell'});
-  await talk('cal','No, I don\'t want to do that.',{calPose:'shrug'});
-  await talk('host','It\'s okay. It\'s not a problem.',{pose:'point'});cal.pose='stand';
+  await scene('loves',[[0,'host','It\'s good! Everybody loves when the boss comes up.',{pose:'point'}],[2.3,'host','It\'s fun when the boss comes up. Everybody loves it.'],[4.45,'host','How you doing, Cal?']]);
+  await scene('cal-good',[[0,'cal','I\'m doing good. I\'m just a little confused as to what this is?',{calPose:'shrug'}]]);
+  await scene('helping',[[0,'host','Well, you\'re gonna be helping me out today.',{pose:'point',calPose:'stand'}]]);
+  await scene('judge',[[0,'host','\'Cause you\'re gonna be the Little Buff Boys\' one and only…',{pose:'sing'}],[5.95,'host','BODY JUDGE!',{pose:'yell',do:()=>{fx.shake(4);hype=1;}}]]);
+  await scene('cal-nojudge',[[0,'cal','I don\'t wanna do that.',{calPose:'shrug'}]]);
+  await scene('noproblem',[[0,'host','No, no, that\'s okay. It\'s not a problem.',{pose:'point'}]]);cal.pose='stand';
  }
  // ---------------------------------------------------------------- THE PICK: who's the best little body?
  async function thePick(){
   round=null;for(const p of P){p.eye=0;p.eyeT=0;pose(p.i,'stand',.1);}
-  await talk('host','Okay, wow. It\'s time to pick. And my friend, I do not envy you.',{pose:'point'});
-  await talk('host',pickL(Rn,'pick'),{pose:'yell'});
-  await talk('cal','I\'m sorry. This is just… this is not a regular Tuesday for me.',{calPose:'shrug',sec:2.6});
-  // the host has had it
-  SND.SFX.cut();fx.shake(6);host.pose='mad';host.sweat=Math.min(1,host.sweat+.4);SND.aww();
-  await talk('host','Oh, it\'s not a regular Tuesday for YOU?',{shout:true,pose:'mad'});
-  await talk('host','It\'s not a regular Tuesday for ANY of us, Cal!',{shout:true,pose:'yell'});
-  await talk('host','These boys have been goosed since six in the morning!',{shout:true,pose:'mad'});
-  await talk('cal','I usually just do the spreadsheets on Tuesdays.',{calPose:'shrug'});
-  await talk('host','STOP THE MUSIC. HARD.',{shout:true,pose:'mad',sec:1.4});host.pose='wipe';await show(.8,false);
-  await talk('host','Look, you have to pick, all right? You\'re killing these kids!',{shout:true,pose:'mad'});
+  await scene('pick',[[0,'host','Okay, wow, it\'s time to pick.',{pose:'point'}],[1.9,'host','And my friend, I do not envy you at all.',{pose:'wipe'}]]);
+  await scene('number1',[[0,'host','Who\'s your number one pick?',{pose:'point'}],[1.55,'cal','I don\'t know.',{calPose:'shrug'}]]);
+  // not a regular Tuesday (the sketch, word for word)
+  await scene('tuesday',[[0,'host','So where are we, huh? What are we thinking?',{pose:'point'}],[2.6,'cal','I\'m thinking this is—',{calPose:'stand'}],
+   [3.8,'host','Who\'s the best little boy?',{pose:'yell'}],[4.8,'cal','I\'m thinking—'],[6.75,'host','Who\'s the carved beef?',{pose:'point'}],
+   [8.15,'cal','I\'m thinking this is—'],[9.7,'host','Who\'s your carved ham up here? Who\'s carved up?',{pose:'yell'}],
+   [12.6,'host','What are we thinking?',{pose:'point'}],[13.75,'cal','I\'m thinking this is not a regular Tuesday for me.',{calPose:'shrug'}],
+   [15.9,'host','…',{pose:'mad',do:()=>{host.sweat=Math.min(1,host.sweat+.4);}}],[18.4,'host','Nope.',{pose:'mad'}]]);
+  SND.SFX.cut();fx.shake(6);host.pose='mad';
+  await scene('stop-c',[[0,'host','All right, stop the music. Stop music.',{pose:'mad'}]]);host.pose='wipe';
+  await scene('kill',[[0,'host','All right, look, you have to pick, all right? You\'re killing these kids!',{shout:true,pose:'mad'}]]);
   await roundCard('CATCH CAL\'S EYE','He can\'t pick: TAP to flex when he\'s looking at YOUR boy · flexing at nobody costs you');
   const path=R.gazePath(seed);let t0=0;
   round={name:'THE PICK',left:()=>1-(t-t0)/R.EYE.secs,draw(i,F){const p=P[i],sz=F.sz,mine=gaze===i;
@@ -400,13 +429,13 @@ async function buffBoys(s){
   gaze=-1;phase='between';cal.pose='stand';let a=P[0].eye,b=P[1].eye;
   if(on){const v=await exchange('eye',P[me].eye);if(v!=null){P[them].eye=v|0;if(me===0)b=v|0;else a=v|0;}}
   // Troll Boy. It can't be Troll Boy.
-  await talk('host','Is it gonna be Little Goliath?',{pose:'point'});extras[0].pose='flex';extras[0].poseT=1.4;
-  await talk('host','Is it gonna be Troll Boy?',{pose:'point'});
-  await talk('cal','Troll Boy.',{calPose:'point',sec:1.3});extras[1].pose='cheer';extras[1].poseT=1.2;SND.cheer(.4);
-  await talk('host','No, no. Not Troll Boy. It\'s not gonna be Troll Boy.',{pose:'mad'});
-  await talk('host','You get that, right, Troll Boy? You get why it can\'t be you?',{pose:'point'});
-  extras[1].pose='sad';extras[1].poseT=99;SND.aww();await talk('troll','…yeah.',{sec:1.4});
-  await talk('host','It can\'t be him. This can\'t be Troll Boy.',{pose:'wipe'});
+  await scene('goliath',[[0,'host','Is it gonna be Little Goliath?',{pose:'point',do:()=>{extras[0].pose='flex';extras[0].poseT=1.6;}}],
+   [1.8,'host','Is it gonna be Troll Boy?',{pose:'point',do:()=>{extras[1].pose='flex';extras[1].poseT=1.6;}}]]);
+  await scene('cal-troll',[[0,'cal','Troll Boy.',{calPose:'point',do:()=>{extras[1].pose='cheer';extras[1].poseT=1.4;}}]]);
+  await scene('trollboy',[[0,'host','Nah, no, not Troll Boy. It\'s not gonna be Troll Boy.',{pose:'mad'}],[1.75,'host','We\'re not doing Troll Boy, all right?'],
+   [3.35,'host','I mean, you get that, right, Troll Boy?',{pose:'point'}],[4.7,'host','You get why it can\'t be you?'],
+   [5.95,'troll','…yeah.',{do:()=>{extras[1].pose='sad';extras[1].poseT=99;}}],[6.45,'host','Okay, see? He gets it.',{pose:'point'}],
+   [7.7,'host','This can\'t be Troll Boy.',{pose:'wipe'}]]);extras[1].pose='sad';extras[1].poseT=99;
   const w=R.clapWinner(a,b);cal.pose='point';
   await talk('cal',w>=0?`Fine. ${(s.players[w]?.name||'That one')}'s boy. Can I sit down now?`:'I… they\'re both… can I sit down now?',{calPose:'point'});
   if(w>=0){crown=w;if(local(w))addScore(w,R.EYE.crown,`CAL'S PICK +${R.EYE.crown}`,GOLD);pose(w,'win',9);pose(1-w,'sad',9);}
@@ -449,23 +478,31 @@ async function buffBoys(s){
  }
  let endText='';
  // ---------------------------------------------------------------- the show
- await BS.ready(BS.SLOT_NAMES,4000);if(!s.alive)return;layout();
+ SND.loadClips();await BS.ready(BS.SLOT_NAMES,4000);if(!s.alive)return;layout();
  const intro=`Little Buff Boys (the I Think You Should Leave sketch): you're the boys. Each of you is a little buff boy in a goose suit${on?'':cpu?' (the CPU is the other boy)':' (P1 plays on the left half of the screen, P2 on the right)'}. EVERYBODY CLAP: tap like crazy so the boss, Cal, has gotta come up and be the body judge. SHOW 'EM: swipe each arrow the host calls as it hits the line. GOOSE 'EM UP: tap to goose your suit, swipe up to bank it before it pops. STOP THE MUSIC, HARD: hold to flex, let go the instant he yells stop. Between rounds, first to tap when he yells WATER! THE PICK: tap when Cal looks at your boy.`;
  s.hint(intro);
  if(!await s.pass(0,intro,on?'Ready':cpu?'Showtime':'Both ready'))return;
+ await SND.clipsReady(8000);if(!s.alive)return;
  if(on){phase='sync';await nf.start('open');if(!s.alive)return;}
  // OPEN
  phase='show';host.x=-.2;host.tx=-.2;
  for(let k=0;k<=24&&s.alive;k++){curtain=k/24;await sleep(.04);}
- host.tx=.2;await talk('host','George X employees, please put your warm hands together for…',{shout:true});
- setBanner('MASON\'S TRAVELING CORPORATE COMPETITIONS','presents THE LITTLE BUFF BOYS COMPETITION',2.4);SND.applause(1.5,.8);await show(2.4,true);skipReq=false;
- if(s.alive){host.pose='sing';const th=SND.singTheme();karaoke={t0:t,lines:th.lines};const end=t+th.dur;skipReq=false;
-  phase='show';while(t<end&&s.alive&&!skipReq){host.pose=(t*2|0)%3?'sing':'point';await sleep(.05);}if(skipReq)SND.hush();karaoke=null;}
+ host.tx=.2;
+ await scene('shout',[[0,'host','Quick shout out to Miss Paulson here from the Fairfield branch for helping us out.',{pose:'point'}],[3.6,'host','Miss Paulson, hey, we\'re gonna need that hat back.'],[6.05,'crowd','Well, I need a hat!']]);
+ await scene('warm',[[0,'host','George X employees, please put your warm hands together for…',{shout:true,pose:'yell'}]]);
+ setBanner('MASON\'S TRAVELING CORPORATE COMPETITIONS','presents THE LITTLE BUFF BOYS COMPETITION',SND.clipLen('presents'));
+ if(SND.hasClip('presents'))await scene('presents',[[0,'host','',{pose:'yell'}]]);else{SND.applause(1.5,.8);await show(2.4,true);}banner=null;skipReq=false;
+ if(s.alive){host.pose='sing';let end,real=SND.hasClip('theme');
+  if(real){SND.clip('theme');karaoke={t0:t,lines:THEME_LYRICS};end=t+SND.clipLen('theme');}
+  else{const th=SND.singTheme();karaoke={t0:t,lines:th.lines};end=t+th.dur;}skipReq=false;
+  phase='show';while(t<end&&s.alive&&!(skipReq&&t>end-SND.clipLen('theme')+.5)){host.pose=(t*2|0)%3?'sing':'point';await sleep(.05);}if(skipReq){if(real)SND.stopClip(.3);else SND.hush();}karaoke=null;}
  if(!s.alive)return;
- for(const p of P){p.hidden=false;p.x=p.i?.5:-.6;p.tx=0;pose(p.i,'run-1',1.2);}extrasOn=true;SND.cheer(.8);
+ for(const p of P){p.hidden=false;p.x=p.i?.5:-.6;p.tx=0;pose(p.i,'run-1',1.2);}extrasOn=true;const ro=SND.hasClip('runout')&&SND.clip('runout');if(!ro)SND.cheer(.8);
  for(let k=0;k<12&&s.alive;k++){for(const p of P)if(p.poseT>0)p.pose=k%2?'run-1':'run-2';await sleep(.1);}
  for(const p of P)pose(p.i,'biceps',1.2);extras[0].pose='flex';extras[0].poseT=1.2;
- await talk('host',LINES.crop[0],{shout:true,pose:'yell'});
+ if(ro){host.pose='yell';await show(Math.max(.5,SND.clipLen('runout')-1.2),true);}
+ await scene('crop',[[0,'host','There they are, the George X boys!',{pose:'yell'}],[4.1,'host','What a crop. That\'s a big crop.',{pose:'point',do:()=>{for(const p of P)pose(p.i,'biceps',1.5);}}]]);
+ await scene('year',[[0,'host','They\'ve been working on these little bodies all year long…',{pose:'point'}],[3.8,'host','…so we can bring you the Little Buff Boys Competition 2021!',{pose:'yell'}]]);
  host.pose='chug';SND.SFX.glug(5);await show(1.4,true);host.pose='point';
  // THE BOSS COMES UP
  newRound();await clapUp();if(!s.alive)return;

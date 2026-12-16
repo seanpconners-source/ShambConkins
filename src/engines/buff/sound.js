@@ -4,7 +4,7 @@
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const on=()=>!!store.profile?.settings?.sound;
-let bus=null,noiseBuf=null,dest=null;
+let bus=null,noiseBuf=null,dest=null,bandGain=null;
 function ctx(){if(!on())return null;const a=audioContext();if(!a)return null;if(!bus||bus.context!==a){bus=a.createGain();bus.gain.value=.9;bus.connect(a.destination);}return a;}
 function nbuf(a){if(!noiseBuf||noiseBuf.sampleRate!==a.sampleRate){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return noiseBuf;}
 const VOWEL={a:[800,1200],e:[500,1900],i:[330,2300],o:[520,880],u:[340,800],m:[280,1100]};
@@ -74,10 +74,31 @@ const SFX={
  water(){const a=ctx();if(!a)return;const t=a.currentTime;tone(a,t,880,.1,{vol:.06});tone(a,t+.1,880,.1,{vol:.06});}};
 // a beat loop for the rounds: kick on each beat, hats between (call with the beat times relative to now).
 // Returns {stop()} that cuts the band dead (STOP THE MUSIC, HARD!).
-function band(beats,from=0){const a=ctx();if(!a)return {stop(){}};const t0=a.currentTime,gn=a.createGain();gn.connect(bus);dest=gn;
+function band(beats,from=0){const a=ctx();if(!a)return {stop(){}};const t0=a.currentTime,gn=a.createGain();gn.connect(bus);dest=gn;bandGain=gn;
  try{beats.forEach((b,i)=>{const t=t0+b-from;if(t<t0)return;tone(a,t,100,.14,{type:'sine',vol:.1,to:40});
   tone(a,t,65.4*Math.pow(2,[0,0,3,5,7,5,3,0][i%8]/12),.22,{type:'triangle',vol:.05});if(i%2)tone(a,t,261.6*Math.pow(2,[7,9,7,4][(i>>1)%4]/12),.16,{type:'square',vol:.025});
   const nb=beats[i+1];if(nb)hiss(a,t+(nb-b)/2,.05,{vol:.04,freq:6000});});}finally{dest=null;}
  return {stop(){try{const n=a.currentTime;gn.gain.cancelScheduledValues(n);gn.gain.setValueAtTime(gn.gain.value,n);gn.gain.linearRampToValueAtTime(0,n+.015);setTimeout(()=>{try{gn.disconnect();}catch(e){}},80);}catch(e){}}};}
-function hush(){try{bus?.disconnect();}catch(e){}bus=null;}
+function hush(){stopClip(.02);try{bus?.disconnect();}catch(e){}bus=null;}
 Object.assign(exports,{hush,THEME,BPM,singTheme,say,applause,cheer,aww,SFX,band});
+// THE SKETCH'S OWN AUDIO (owner, Dec 16: "use as much of the audio as you can"): clips cut from the owner's recording of
+// the sketch, assets/music/lbb-<key>.mp3 (music:lbb-<key>, fetched the first time the game opens). One voice at a time:
+// a new clip cuts the one before. DUR = clip lengths, so the show keeps its timing with the sound off or a clip missing.
+const DUR={shout:7.15,warm:4.45,presents:5.6,theme:28.7,runout:9.12,crop:7,year:9.28,bossup:2.35,calvin:3.1,whereyou:1,'cal-no':1.02,shy:2.76,
+ clapbed:6.78,loves:5.57,'cal-good':4.38,helping:2.64,judge:6.88,'cal-nojudge':1.55,noproblem:1.56,showem:1.29,hype1:2,hype2:4.2,hype3:2.1,hype4:3.15,
+ 'stop-a':1.55,'stop-b':4.2,pick:5.06,number1:2.42,goose:23.2,tuesday:19.15,'stop-c':1.7,kill:2.75,goliath:3.75,'cal-troll':1.07,trollboy:9.16};
+let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
+const bufs={},loading={},played=[];let voice=null;
+const clipURL=k=>USERP['music:lbb-'+k];
+function loadClips(){const a=ctx();if(!a||typeof fetch==='undefined')return;for(const k of Object.keys(DUR)){const u=clipURL(k);if(!u||bufs[k]||loading[k])continue;loading[k]=1;
+ fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{bufs[k]=buf;}).catch(()=>{loading[k]=0;});}}
+// waits (up to ms) until every clip that exists is decoded
+async function clipsReady(ms=6000){loadClips();const end=Date.now()+ms;while(Date.now()<end){if(!on())return;const miss=Object.keys(DUR).filter(k=>clipURL(k)&&!bufs[k]&&loading[k]);if(!miss.length)return;await new Promise(r=>setTimeout(r,100));}}
+const hasClip=k=>!!(on()&&bufs[k]);
+const clipLen=k=>bufs[k]?.duration||DUR[k]||0;
+function stopClip(fade=.08){if(!voice)return;const v=voice;voice=null;try{const a=v.g.context,t=a.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(.0001,t+fade);v.s.stop(t+fade+.02);}catch(e){}}
+// plays clip k; returns true when it plays
+function clip(k,{vol=1}={}){const a=ctx();if(!a||!bufs[k])return false;stopClip(.05);try{const s=a.createBufferSource(),g=a.createGain();s.buffer=bufs[k];g.gain.value=vol;s.connect(g);g.connect(bus);s.start();voice={s,g};played.push(k);if(played.length>80)played.shift();s.onended=()=>{if(voice&&voice.s===s)voice=null;};return true;}catch(e){return false;}}
+// the band ducks under the sketch's voices
+function duck(on_,k=.25){if(!bandGain)return;try{const g=bandGain,a=g.context,t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(on_?k:1,t+.15);}catch(e){}}
+Object.assign(exports,{loadClips,clipsReady,hasClip,clipLen,clip,stopClip,duck,CLIP_DUR:DUR,played});

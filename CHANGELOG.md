@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Little Buff Boys: no more control box. The whole screen is the stage and you play right on your own boy (two players on one phone: left half and right half). The three other kids from the lineup flex in the back row with Little Goliath and Troll Boy. Cal faces the other way (all but sitting at his table). Everyone stands on the stage floor now with a shadow under their feet (they looked like they were floating): the back row against the curtain, the host and Cal in the middle, the two boys at the front edge. Cal's "this is not a regular Tuesday for me" is its own scene again, and the host loses it.
+- Little Buff Boys uses the sketch's own audio: 35 clips (3 MB) of the real host, Cal, Miss Paulson's hat, the theme song with karaoke words, the crowd clapping Cal up, the hype lines during the flex round, the goose-suit argument, "stop the music, HARD!" at the cuts, the whole not-a-regular-Tuesday scene and the Troll Boy ending. Captions follow the real words. With the sound off it plays as before with the drawn voice.
 
 ## v0.99.90
 - Little Buff Boys has its real art, drawn from screenshots of the sketch: the ballroom stage, the host in his gold jacket, Cal the boss, Little Goliath, Troll Boy, the crowd at their tables, the water jug, the logo and the curtain. Your little buff boy wears the white goose suit and gold shorts like the show (with your own face).
