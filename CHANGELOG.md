@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.90
 - Little Buff Boys has its real art, drawn from screenshots of the sketch: the ballroom stage, the host in his gold jacket, Cal the boss, Little Goliath, Troll Boy, the crowd at their tables, the water jug, the logo and the curtain. Your little buff boy wears the white goose suit and gold shorts like the show (with your own face).
 
 ## v0.99.89
