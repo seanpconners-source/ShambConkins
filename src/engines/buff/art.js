@@ -165,8 +165,9 @@ const CAL={
  point:{arm:[[226,330,190,450,200,560],[414,330,520,320,610,300]],leg:[[280,600,276,800,270,990],[360,600,364,800,370,990]],face:'away'},
  sit:{arm:[[226,330,250,450,380,440],[414,330,390,450,260,450]],leg:[],face:'no'}};
 function drawCal(g,cx,feetY,h,pose,o={}){
- // owner (Dec 16): every Cal picture is mirrored except sitting at his table; the drawn stand-in only mirrors 'point'
- const flip=pose!=='sit',name='cal-'+pose,{sc,x,y}=place('cal',cx,feetY,h),hasPic=pic(g,name,'cal',cx,feetY,h,flip);
+ // owner (Dec 16): every Cal picture is mirrored except sitting at his table and the walk frames (they already face
+ // right, the way he walks from his seat to the stage); the drawn stand-in only mirrors 'point'
+ const flip=pose!=='sit'&&!pose.startsWith('walk'),name='cal-'+pose,{sc,x,y}=place('cal',cx,feetY,h),hasPic=pic(g,name,'cal',cx,feetY,h,flip);
  if(!hasPic){g.save();g.translate(x,y);g.scale(sc,sc);if(pose==='point'){g.translate(640,0);g.scale(-1,1);}calBody(g,pose,o.t||0);g.restore();}
  // the score cards: P1's number on the card on the screen's left, P2's on the right (a mirrored picture swaps the cards)
  if(pose==='cards'&&o.cards){g.save();g.translate(x,y);g.scale(sc,sc);for(let i=0;i<2;i++){let [wx,wy,ww,wh]=BS.CARD_WINDOWS[hasPic&&flip?1-i:i];if(hasPic&&flip)wx=640-wx-ww;
