@@ -98,6 +98,8 @@ const SLOTS={
  'guide-promo-2':{w:640,h:480,what:'promo still 2: four contestants jumping at their podiums on Contestants\' Row, audience behind'},
  'guide-promo-3':{w:640,h:480,what:'promo still 3: the Big Wheel being spun, lights flashing'},
  'guide-promo-4':{w:640,h:480,what:'promo still 4: a shiny new car on the turntable with a model presenting it'},
+ 'guide-promo-coffinflop':{w:640,h:480,what:'COFFIN FLOP promo for Corncob TV (I Think You Should Leave): a cheap 90s cable funeral-parlour still, a wooden coffin tipping off its stand and the dead body in a dark suit flopping out onto the carpet, mourners in black gasping, flower wreaths, a small CORNCOB TV corner bug; keep the bottom quarter calm (the guide writes yellow text there)'},
+ 'guide-promo-capitalroom':{w:640,h:480,what:'THE CAPITAL ROOM promo (I Think You Should Leave\'s Shark Tank parody): the dark investors\' set with stacks of cash on the table, the woman investor in a spotlight on the LEFT looking straight at the camera as if asking "Could it be you?" (the game draws that speech bubble at the top right, keep it clear), the other investors in shadow; bottom quarter calm'},
  'stage-showcase':{w:1920,h:1080,what:'the Showcase studio, wide, EMPTY (no people): the main stage with the big turntable in the middle and the two Showcase podiums at the lower right; leave the middle 50% calm for the prizes'},
  'stage-showcase-tall':{w:1080,h:1920,what:'the same Showcase studio for upright phones, EMPTY'},
  'stage-showcase-fold':{w:1504,h:1670,what:'the same Showcase studio for near-square screens, EMPTY'},
