@@ -41,7 +41,7 @@ function pickAds(){const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const 
  const out=pic.slice(0,4);none.slice(0,out.length<4?6-out.length:2).forEach((a,i)=>out.splice(Math.min(out.length,1+i*2),0,a));return out;}
 // the promo window (top left): Price Is Right promos take turns with the other channels' shows
 const COFFIN_LINES=[['COFFIN FLOP','NEW TONIGHT · CORNCOB TV · CH 69'],['THE BODIES FLOP RIGHT OUT!','COFFIN FLOP · CORNCOB TV · CH 69'],['SPECTRUM WANTS IT GONE.','COFFIN FLOP · ONLY ON CORNCOB TV'],['REAL FUNERALS. REAL FLOPS.','COFFIN FLOP · CORNCOB TV · CH 69']];
-const CAPITAL_LINES=[['"COULD IT BE YOU?"','THE CAPITAL ROOM · ALL MORNING · CH 24'],['THE CAPITAL ROOM','PITCH IT. COULD IT BE YOU? · CH 24']];
+const CAPITAL_LINES=[['THE CAPITAL ROOM','ALL MORNING · CH 24'],['THE CAPITAL ROOM','PITCH IT TO THE INVESTORS · CH 24']];
 const NOTES={corncob:['CORNCOB TV IS NOT IN YOUR PACKAGE','Spectrum dropped it. Call and complain!'],capital:['THE CAPITAL ROOM · CH 24','Could it be you? Tap THE PRICE IS RIGHT to watch']};
 const WEATHER=[['TODAY','sun',74,58],['THU','part',69,55],['FRI','rain',62,51]];
 // ---- the lounge music: a slow electric piano over a soft walking bass and brushes (original; plays until the guide closes)
@@ -76,16 +76,19 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
  function cover(img,x,y,w,h,z=1,px=.5,py=.5){const k=Math.max(w/img.width,h/img.height)*z,iw=img.width*k,ih=img.height*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)*px,y+(h-ih)*py,iw,ih);g.restore();}
  function promo(t){const x=14,y=12,w=356,h=258;g.fillStyle='#000';g.fillRect(x,y,w,h);const slots=['guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4'].filter(n=>SS.picture(n));
   const per=5.5,k=Math.floor(t/per),f=(t%per)/per,SEQ=['tpir','coffin','tpir','capital'],kind=SEQ[k%4],n=Math.floor(k/4),tk=n*2+(k%4?1:0);
-  let lines;
-  if(kind==='coffin'){const pic=SS.picture('guide-promo-coffinflop');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.5);else drawCoffinFlop(x,y,w,h,f,t);lines=COFFIN_LINES[n%COFFIN_LINES.length];}
+  let lines,top=false;
+  if(kind==='coffin'){const pic=SS.picture('guide-promo-coffinflop');top=!!pic;if(pic)cover(pic,x,y,w,h,1+.05*f,1,1);else drawCoffinFlop(x,y,w,h,f,t);lines=COFFIN_LINES[n%COFFIN_LINES.length];}
   else if(kind==='capital'){const pic=SS.picture('guide-promo-capitalroom');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.4);else drawCapitalRoom(x,y,w,h,f,t);couldItBe(x,y,w,h,f);lines=CAPITAL_LINES[n%CAPITAL_LINES.length];}
   else{let pic=slots.length?SS.picture(slots[tk%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
    else{const logo=SS.picture('keyart:price-bid-off-logo');const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#2a0a5a');gr.addColorStop(1,'#c8102e');g.fillStyle=gr;g.fillRect(x,y,w,h);if(logo){const kk=Math.min(w*.8/logo.width,h*.6/logo.height);g.drawImage(logo,x+w/2-logo.width*kk/2,y+h*.42-logo.height*kk/2,logo.width*kk,logo.height*kk);}}
    lines=[['THE PRICE IS RIGHT','TODAY 9:00 AM · CHANNEL 2'],['COME ON DOWN!','THE PRICE IS RIGHT · 9:00 AM'],['A NEW CAR!','THE PRICE IS RIGHT · CH 2 · 9 AM'],['SHOWCASE SHOWDOWN','TODAY 9:00 AM · CHANNEL 2']][tk%4];}
   // the promo text: yellow, like the guide's
-  const sh=g.createLinearGradient(0,y+h*.55,0,y+h);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,10,.85)');g.fillStyle=sh;g.fillRect(x,y+h*.55,w,h*.45);
-  label(lines[0],x+w/2,y+h-50,30,'#fff23a',{align:'center',max:w-20});label(lines[1],x+w/2,y+h-20,18,'#fff23a',{align:'center',max:w-20,w:800});
+  // Coffin Flop's picture has the flop and the corncob tv logo at the bottom: its text goes at the top
+  if(top){const sh=g.createLinearGradient(0,y,0,y+h*.4);sh.addColorStop(0,'rgba(0,0,10,.85)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(x,y,w,h*.4);
+   label(lines[0],x+w/2,y+34,30,'#fff23a',{align:'center',max:w-20});label(lines[1],x+w/2,y+62,18,'#fff23a',{align:'center',max:w-20,w:800});}
+  else{const sh=g.createLinearGradient(0,y+h*.55,0,y+h);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,10,.85)');g.fillStyle=sh;g.fillRect(x,y+h*.55,w,h*.45);
+  label(lines[0],x+w/2,y+h-50,30,'#fff23a',{align:'center',max:w-20});label(lines[1],x+w/2,y+h-20,18,'#fff23a',{align:'center',max:w-20,w:800});}
   g.strokeStyle='#cfd8ff';g.lineWidth=3;g.strokeRect(x,y,w,h);if(kind==='tpir')hits.push({x,y,w,h,pick:'episode'});}
  // COFFIN FLOP stand-in (until guide-promo-coffinflop is in): a funeral parlour, the coffin's stand gives way and the body flops out
  function drawCoffinFlop(x,y,w,h,f,t){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
