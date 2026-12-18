@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.99.92
 - The Price Is Right: 5 new commercials with their own voices: Chubby Buddies magazine (Detroiters), Dan Flashes at The Shops at the Creek, the Carber Hot Dog Vac, the Darmine Doggy Door and Pacific Proposal Park (I Think You Should Leave), all with their pictures.
 - TV guide: Corncob TV is on channel 69 with Coffin Flop all morning, and The Capital Room is on channel 24. The promo window at the top left now takes turns with a Coffin Flop promo and a Capital Room promo (her "Could it be you?" bubble), both with real pictures; Coffin Flop's words sit at the top so the corncob tv logo shows. Tap their listings for a message.
 - TV guide: the ads in the top right panel show the whole picture (they were cut into a thin strip on phones) and now rotate through all the commercials.
-- The Price Is Right: 2 more commercials from Arrested Development, the Cornballer and Bluth Company Homes in Sudden Valley, with voices (pictures coming).
+- The Price Is Right: 2 more commercials from Arrested Development, the Cornballer and Bluth Company Homes in Sudden Valley, with voices and pictures.
 
 ## v0.99.91
 - Little Buff Boys: no more control box. The whole screen is the stage and you play right on your own boy (two players on one phone: left half and right half). The three other kids from the lineup flex in the back row with Little Goliath and Troll Boy. Cal faces the other way (all but sitting at his table, and he walks up to the stage facing the way he goes). Everyone stands on the stage floor now with a shadow under their feet (they looked like they were floating): the back row against the curtain, the host and Cal in the middle, the two boys at the front edge. Cal's "this is not a regular Tuesday for me" is its own scene again, and the host loses it.
