@@ -158,6 +158,15 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     Run), Loki/Mylo/KC (dog body: bites, runs, still drives); models from CC0 packs (Quaternius / Kenney: people, cars,
     city kits, animals).
   - **R106h** `[todo]` ONLINE: two players free roam + co-op missions (player 1's phone runs traffic/police).
+  - **R106j** `[verify]` PERSONAL PLACES (owner, Dec 20: "like the real places, GTA-scaled"; NO street addresses in the game,
+    code or docs: the game is public): Bellevue Fairfield Ave strip + Slow Ride Vintage (Carlos & Crystal's shop) walk-in
+    interior v1 + riverside townhome row with Mom & Dad's end unit (exterior; interior from the owner's listing photos =
+    next) are in. TODO: Slow Ride v2 from more inside photos (west wall, counter, back), Crystal (photo -> character),
+    Mom & Dad's interior (mirrored layout: entry + stairs, espresso kitchen + island, navy fireplace wall, glass wall to
+    the deck, walkout basement), Coney Island, the childhood neighbourhood ("Home"), Sam's place + dirt-bike land (ask Sam).
+  - **R106k** `[todo]` LOOK UPGRADE: GPT texture kit (facade sheets per building at fixed pixel sizes with window grids,
+    seamless ground/road/sidewalk tiles, interior wall/floor sheets, sign art) + templates + import tool, like the
+    other games' art kits; then lighting polish (baked ambient occlusion on walls/ground, evening/night light, window glow).
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
 - **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
   through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
