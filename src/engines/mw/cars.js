@@ -1,0 +1,125 @@
+// Open-world city game: cars. Low-poly bodies built in code (side profile extruded across the width: a lower body and a
+// narrower glass cabin), a paint mesh (tinted per car) and a trim mesh (glass, lights, bumpers, arches: never tinted),
+// wheels drawn separately so they spin and steer. Models: sedan, hatch, pickup, van, cruiser (police), taxi, muscle.
+// Physics: arcade 2D (XZ) bicycle model: forward speed + sideways slip that the tyres eat at `grip` per second (the
+// handbrake lets it slide = drifts), yaw rate from speed x steer / wheelbase. Hits: oriented box against the city's
+// boxes (SAT, push out, bounce, damage) and car against car (impulse by mass). Pure maths except buildCarMeshes.
+const W=require("src/engines/mw/world.js");
+const {heightAt}=require("src/engines/mw/city.js");
+
+const MODELS={// L, Wd, H (cabin top), wheel radius, wheelbase, mass, acc m/s², top m/s, grip, steer max rad, brake
+ sedan:{L:4.7,Wd:1.86,H:1.45,wr:.34,wb:2.8,mass:1400,acc:7.5,top:44,grip:8.5,steer:.62,brake:16,name:'Sedan',hp:900},
+ hatch:{L:4.0,Wd:1.78,H:1.5,wr:.32,wb:2.5,mass:1100,acc:7.2,top:40,grip:9,steer:.66,brake:16,name:'Hatchback',hp:800},
+ muscle:{L:4.9,Wd:1.95,H:1.3,wr:.36,wb:2.9,mass:1600,acc:10,top:56,grip:7.4,steer:.58,brake:15,name:'Muscle car',hp:1000},
+ pickup:{L:5.4,Wd:2.0,H:1.85,wr:.4,wb:3.3,mass:2100,acc:6.5,top:40,grip:7.5,steer:.58,brake:14,name:'Pickup',hp:1300},
+ van:{L:5.2,Wd:2.0,H:2.2,wr:.36,wb:3.2,mass:2300,acc:5.8,top:36,grip:7,steer:.58,brake:13,name:'Van',hp:1400},
+ cruiser:{L:4.9,Wd:1.9,H:1.47,wr:.35,wb:2.9,mass:1700,acc:9.5,top:52,grip:9,steer:.62,brake:17,name:'Police cruiser',hp:1300},
+ taxi:{L:4.8,Wd:1.86,H:1.47,wr:.34,wb:2.8,mass:1450,acc:7.4,top:44,grip:8.5,steer:.62,brake:16,name:'Taxi',hp:900}};
+const PAINTS=[[178,28,30],[24,44,96],[226,226,222],[30,30,32],[120,124,130],[40,100,60],[196,160,40],[90,30,90],[200,90,30],[60,120,170],[150,20,60],[230,200,150],[20,90,100]];
+const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup'];
+
+// ---------------------------------------------------------------- meshes
+function profile(M,kind){const L=M.L,h=L/2;
+ if(kind==='van')return {low:[[-h+.1,.3],[h-.15,.3],[h,.55],[h-.05,1.0],[h-.7,1.3],[-h+.05,1.3],[-h,.55]],cab:[[h-.7,1.3],[h-1.35,M.H],[-h+.15,M.H],[-h+.05,1.3]]};
+ if(kind==='pickup')return {low:[[-h+.1,.38],[h-.15,.38],[h,.62],[h-.05,1.0],[h-1.25,1.12],[-h+.02,1.12],[-h,.6]],cab:[[h-1.25,1.12],[h-1.75,M.H],[-.25,M.H],[-.2,1.12]],bed:true};
+ if(kind==='hatch')return {low:[[-h+.1,.28],[h-.15,.28],[h,.5],[h-.08,.78],[h-.95,.95],[-h+.12,.98],[-h,.55]],cab:[[h-.95,.95],[h-1.6,M.H],[-h+.45,M.H],[-h+.12,.98]]};
+ if(kind==='muscle')return {low:[[-h+.15,.3],[h-.15,.3],[h,.52],[h-.05,.8],[h-1.5,.92],[-h+.9,.95],[-h+.05,.9],[-h,.55]],cab:[[h-1.5,.92],[h-2.15,M.H],[-h+1.55,M.H],[-h+.95,.95]]};
+ return {low:[[-h+.12,.28],[h-.12,.28],[h,.52],[h-.08,.78],[h-1.15,.95],[-h+.75,.98],[-h+.04,.9],[-h,.52]],cab:[[h-1.15,.95],[h-1.9,M.H],[-h+1.3,M.H],[-h+.7,.98]]};}
+// extrude a convex (z,y) polygon between x=-hw..hw; sides get `sideCol`, the rim edges `edgeCol(i)` into geometry g/g2
+function extrude(gs,poly,hw,colSide,colEdge,top){const n=poly.length,[gSide,gEdge]=gs;
+ for(const s of [-1,1]){const pts=poly.map(([z,y])=>[s*hw,y,z]);for(let i=1;i+1<n;i++){const a=pts[0],b=pts[i],c=pts[i+1];if(s>0)W.tri(gSide,a,c,b,colSide);else W.tri(gSide,a,b,c,colSide);}}
+ for(let i=0;i<n;i++){const [z0,y0]=poly[i],[z1,y1]=poly[(i+1)%n],dz=z1-z0,dy=y1-y0,l=Math.hypot(dz,dy)||1,nrm=[0,-dz/l,dy/l];
+  const [g,col]=colEdge(i,nrm);W.quad(g,[-hw*(top?.98:1),y0,z0],[hw*(top?.98:1),y0,z0],[hw,y1,z1],[-hw,y1,z1],[0,nrm[1],nrm[2]].map((v,k)=>k===0?0:v),undefined,col);}}
+function buildCarMeshes(R,atlasAt){
+ const out={};const WHITE=[255,255,255,255],GLASS=[34,44,56,255],DARK=[28,28,30,255],CHROME=[170,172,176,255];
+ for(const [kind,M] of Object.entries(MODELS)){const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
+  // lower body: sides paint, edges: bottom dark, nose/tail bumpers dark lower edge, rest paint
+  extrude([paint,paint],pf.low,hw,WHITE,(i,n)=>{const [z0,y0]=pf.low[i];if(n[1]<-.7)return [trim,DARK];return [paint,WHITE];});
+  // cabin: glass all round, roof paint
+  const cw=hw*.88;extrude([trim,trim],pf.cab,cw,GLASS,(i,n)=>n[1]>.9?[paint,WHITE]:[trim,GLASS],true);
+  // pillars (paint stripes on the cabin sides) and a roof edge
+  const ys=pf.cab.map(p=>p[1]),ylo=Math.min(...ys),yhi=Math.max(...ys);for(const s of [-1,1]){const zmid=(pf.cab[1][0]+pf.cab[2][0])/2;W.obox(paint,s*(cw+.005),(ylo+yhi)/2,zmid,.012,(yhi-ylo)/2,.07,0,WHITE);}
+  const L=M.L,h=L/2,fy=pf.low[2][1];
+  // lights, grille, plates, bumpers
+  for(const s of [-1,1]){W.quad(trim,[s*hw*.78,fy-.05,h+.005],[s*hw*.42,fy-.05,h+.005],[s*hw*.42,fy+.13,h-.01],[s*hw*.78,fy+.13,h-.01],[0,0,1],undefined,[255,250,220,255]);
+   W.quad(trim,[s*hw*.45,fy,-h-.005],[s*hw*.85,fy,-h-.005],[s*hw*.85,fy+.16,-h+.01],[s*hw*.45,fy+.16,-h+.01],[0,0,-1],undefined,[200,20,20,255]);}
+  W.quad(trim,[-hw*.36,fy-.08,h+.006],[hw*.36,fy-.08,h+.006],[hw*.36,fy+.1,h-.006],[-hw*.36,fy+.1,h-.006],[0,0,1],undefined,[40,40,44,255]);
+  W.obox(trim,0,.36,h-.02,hw+.02,.1,.06,0,DARK);W.obox(trim,0,.36,-h+.02,hw+.02,.1,.06,0,DARK);
+  W.quad(trim,[.25,.42,-h-.07],[-.25,.42,-h-.07],[-.25,.58,-h-.07],[.25,.58,-h-.07],[0,0,-1],undefined,[230,230,210,255]);
+  // wheel arches
+  for(const zz of [M.wb/2,-M.wb/2])for(const s of [-1,1])W.quad(trim,[s*(hw+.004),.12,zz-M.wr-.08].map((v,k)=>v),[s*(hw+.004),.12,zz+M.wr+.08],[s*(hw+.004),M.wr*2+.12,zz+M.wr+.02],[s*(hw+.004),M.wr*2+.12,zz-M.wr-.02],[s,0,0],undefined,[18,18,18,255]);
+  // side mirrors, door handles
+  for(const s of [-1,1]){W.obox(paint,s*(hw+.1),ylo+.08,pf.cab[0][0]-.15,.1,.05,.08,0,WHITE);W.obox(trim,s*(hw+.01),fy+.05,0,.01,.02,.1,0,CHROME);}
+  if(pf.bed){const z1=pf.cab[3][0]-.05,z0=-h+.05,yb=pf.low[4][1];for(const s of [-1,1])W.obox(paint,s*(hw-.05),yb+.25,(z0+z1)/2,.05,.25,(z1-z0)/2,0,WHITE);W.obox(paint,0,yb+.25,z0,hw,.25,.05,0,WHITE);W.obox(trim,0,yb+.02,(z0+z1)/2,hw-.1,.02,(z1-z0)/2,0,DARK);}
+  if(kind==='cruiser'){for(const s of [-1,1]){W.quad(trim,[s*(hw+.006),.42,-M.wb/2+.4].map(v=>v),[s*(hw+.006),.42,M.wb/2-.45],[s*(hw+.006),.82,M.wb/2-.45],[s*(hw+.006),.82,-M.wb/2+.4],[s,0,0],undefined,[22,26,48,255]);
+    const r=atlasAt['lm:police'];if(r){const [u0,v0,u1,v1]=r,zA=-M.wb/2+.5,zB=M.wb/2-.55,x=s*(hw+.012);const uv=s>0?[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]:[[u0,v1],[u1,v1],[u1,v0],[u0,v0]];
+     if(s>0)W.quad(dec,[x,.45,zA],[x,.45,zB],[x,.78,zB],[x,.78,zA],[1,0,0],[[u1,v1],[u0,v1],[u0,v0],[u1,v0]]);else W.quad(dec,[x,.45,zB],[x,.45,zA],[x,.78,zA],[x,.78,zB],[-1,0,0],[[u1,v1],[u0,v1],[u0,v0],[u1,v0]]);}}
+   W.obox(trim,0,M.H+.09,-.1,hw*.7,.08,.18,0,[40,40,44,255]);}
+  if(kind==='taxi'){const r=atlasAt['lm:taxi'];W.obox(trim,0,M.H+.14,-.2,.45,.13,.16,0,[242,194,29,255]);if(r){const [u0,v0,u1,v1]=r;for(const s of [-1,1]){const z=-.2+s*.165;
+    W.quad(dec,[-s*.42,M.H+.03,z],[s*.42,M.H+.03,z],[s*.42,M.H+.25,z],[-s*.42,M.H+.25,z],[0,0,s],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);}}}
+  out[kind]={paint:W.bake(R,paint),trim:W.bake(R,trim),dec:W.bake(R,dec),M};}
+ // wheel: tyre + hub, axis = X, radius 1 width 1 (scaled per car)
+ const wg=W.geo(),n=12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2;const P=(t,x,r)=>[x,Math.cos(t)*r,Math.sin(t)*r];
+  W.quad(wg,P(a,-.5,1),P(a,.5,1),P(b,.5,1),P(b,-.5,1),[0,Math.cos(m),Math.sin(m)],undefined,[26,26,26,255]);
+  for(const s of [-1,1]){const x=s*.5;W.tri(wg,[x,0,0],...(s>0?[P(a,x,.62),P(b,x,.62)]:[P(b,x,.62),P(a,x,.62)]),[170,172,176,255]);
+   W.quad(wg,...(s>0?[P(a,x,.62),P(a,x,1),P(b,x,1),P(b,x,.62)]:[P(b,x,.62),P(b,x,1),P(a,x,1),P(a,x,.62)]),[s,0,0],undefined,[30,30,30,255]);}}
+ out.wheel=W.bake(R,wg);
+ // police lightbar bulbs (unlit, drawn red/blue) and the brake/head glow
+ const lb=W.geo();W.obox(lb,-.35,0,0,.3,.07,.17,0,[255,255,255,255]);out.lbL=W.bake(R,lb);const lb2=W.geo();W.obox(lb2,.35,0,0,.3,.07,.17,0,[255,255,255,255]);out.lbR=W.bake(R,lb2);
+ return out;}
+
+// ---------------------------------------------------------------- physics
+let NEXT=1;
+function makeCar(kind,x,z,yaw,paint){const M=MODELS[kind];return {id:NEXT++,kind,M,x,z,y:heightAt(x,z),yaw,vx:0,vz:0,w:0,steer:0,spin:0,health:M.hp,paint:paint||PAINTS[0],
+ vf:0,vs:0,skid:0,hit:0,pitch:0,roll:0,fire:0,dead:false,driver:null,brakeLit:false,siren:false};}
+// fwd = the way the car faces; rgt = the model's +X axis (the car's LEFT side)
+const fwd=c=>[Math.sin(c.yaw),Math.cos(c.yaw)],rgt=c=>[Math.cos(c.yaw),-Math.sin(c.yaw)];
+// inp {thr -1..1, steer -1..1 (positive = right), hb}
+function stepCar(c,dt,inp){const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx*fx+c.vz*fz,vs=c.vx*rx+c.vz*rz;
+ const thr=c.dead?0:inp.thr||0,hb=!!inp.hb;c.brakeLit=false;
+ if(thr>0){if(vf<-.6){vf=Math.min(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf+=M.acc*thr*Math.max(0,1-Math.max(0,vf)/M.top)*(vf<4?1.25:1)*dt;}
+ else if(thr<0){if(vf>.6){vf=Math.max(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf=Math.max(-M.top*.3,vf+M.acc*.6*thr*dt);}
+ else{const d=(.9+.0016*vf*vf)*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;}
+ if(hb){const d=5*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
+ // steering: less lock at speed, eased
+ // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
+ const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/22);c.steer+=(target-c.steer)*Math.min(1,dt*7);
+ let wT=vf*Math.tan(c.steer)/M.wb;if(hb&&Math.abs(vf)>6)wT*=1.7;
+ c.w+=(wT-c.w)*Math.min(1,dt*(hb?3:9));
+ const grip=hb?1.3:(Math.abs(vs)>4?M.grip*.55:M.grip);vs*=Math.exp(-grip*dt);
+ c.yaw+=c.w*dt;const [nfx,nfz]=fwd(c),[nrx,nrz]=rgt(c);
+ c.vx=nfx*vf+nrx*vs;c.vz=nfz*vf+nrz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&Math.abs(vf)>3?3:0);
+ c.spin+=vf/M.wr*dt;const ny=heightAt(c.x,c.z);c.pitch+=((ny-c.y)/Math.max(.001,dt)/Math.max(1,Math.abs(vf))*Math.sign(vf)*.0-c.pitch)*0;c.y=ny;
+ c.roll+=((-c.w*vf*.012)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.08,Math.min(.08,c.roll));
+ if(c.hit>0)c.hit-=dt;}
+// OBB corners (for drawing debug / overlap)
+function obb(c,pad=0){const [fx,fz]=fwd(c),[rx,rz]=rgt(c),hl=c.M.L/2+pad,hw=c.M.Wd/2+pad;return {cx:c.x,cz:c.z,ax:[[fx,fz],[rx,rz]],h:[hl,hw]};}
+function projO(o,nx,nz){return Math.abs(o.h[0]*(o.ax[0][0]*nx+o.ax[0][1]*nz))+Math.abs(o.h[1]*(o.ax[1][0]*nx+o.ax[1][1]*nz));}
+// car against an axis-aligned box: returns {nx,nz,d} push for the car or null
+function vsBox(c,b){const o=obb(c),axes=[[1,0],[0,1],o.ax[0],o.ax[1]],bx=(b.x0+b.x1)/2,bz=(b.z0+b.z1)/2,bhx=(b.x1-b.x0)/2,bhz=(b.z1-b.z0)/2;let best=null;
+ for(const [nx,nz] of axes){const ra=projO(o,nx,nz),rb=Math.abs(bhx*nx)+Math.abs(bhz*nz),dist=(c.x-bx)*nx+(c.z-bz)*nz,ov=ra+rb-Math.abs(dist);if(ov<=0)return null;if(!best||ov<best.d)best={nx:nx*Math.sign(dist||1),nz:nz*Math.sign(dist||1),d:ov};}return best;}
+function vsCircle(c,x,z,r){const o=obb(c),dx=x-c.x,dz=z-c.z,lf=dx*o.ax[0][0]+dz*o.ax[0][1],lr=dx*o.ax[1][0]+dz*o.ax[1][1];
+ const cf=Math.max(-o.h[0],Math.min(o.h[0],lf)),cr=Math.max(-o.h[1],Math.min(o.h[1],lr)),px=c.x+o.ax[0][0]*cf+o.ax[1][0]*cr,pz=c.z+o.ax[0][1]*cf+o.ax[1][1]*cr,ex=px-x,ez=pz-z,d=Math.hypot(ex,ez);
+ if(d>=r)return null;if(d<1e-4)return {nx:-dx/(Math.hypot(dx,dz)||1),nz:-dz/(Math.hypot(dx,dz)||1),d:r};return {nx:ex/d,nz:ez/d,d:r-d};}
+function vsCar(a,b){const oa=obb(a),ob=obb(b),axes=[oa.ax[0],oa.ax[1],ob.ax[0],ob.ax[1]];let best=null;
+ for(const [nx,nz] of axes){const dist=(a.x-b.x)*nx+(a.z-b.z)*nz,ov=projO(oa,nx,nz)+projO(ob,nx,nz)-Math.abs(dist);if(ov<=0)return null;if(!best||ov<best.d)best={nx:nx*Math.sign(dist||1),nz:nz*Math.sign(dist||1),d:ov};}return best;}
+// push out + bounce; returns the impact speed (m/s into the wall) for damage/sound
+function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx+c.vz*h.nz;if(vn>=0)return 0;
+ c.vx-=(1+e)*vn*h.nx;c.vz-=(1+e)*vn*h.nz;c.vx*=.92;c.vz*=.92;// scrape
+ const [fx,fz]=fwd(c);c.w+=(fx*h.nz-fz*h.nx)*vn*.06;return -vn;}
+function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;
+ const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv>=0)return 0;const j=-(1+e)*rv/(1/ma+1/mb);
+ a.vx+=j*h.nx/ma;a.vz+=j*h.nz/ma;b.vx-=j*h.nx/mb;b.vz-=j*h.nz/mb;const [fx,fz]=fwd(b);b.w-=(fx*h.nz-fz*h.nx)*rv*.05;return -rv;}
+function collideWorld(c,city){let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5)continue;const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
+ for(const ci of city.solid.circ){if(Math.abs(ci.x-c.x)>12||Math.abs(ci.z-c.z)>12)continue;const h=vsCircle(c,ci.x,ci.z,ci.r);if(h)hard=Math.max(hard,resolveStatic(c,h));}
+ return hard;}
+// model matrix (column-major): yaw, roll about forward, then translate
+function carMatrix(c,o=new Float32Array(16)){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cr=Math.cos(c.roll),sr=Math.sin(c.roll);
+ // R = Ry(yaw) * Rz(roll) (roll about the car's own forward axis: Z)
+ o[0]=cy*cr;o[1]=sr;o[2]=-sy*cr;o[3]=0;o[4]=-cy*sr;o[5]=cr;o[6]=sy*sr;o[7]=0;o[8]=sy;o[9]=0;o[10]=cy;o[11]=0;o[12]=c.x;o[13]=c.y;o[14]=c.z;o[15]=1;return o;}
+// wheel matrix inside the car: position (x,y,z car space), steer yaw, spin about X, scale (width, radius)
+function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const cs=Math.cos(steer),ss=Math.sin(steer),cp=Math.cos(spin),sp=Math.sin(spin);
+ // local = Ry(steer) * Rx(spin) * S(w,r,r)
+ const L=[cs*w,0,-ss*w,0, ss*sp*r,cp*r,cs*sp*r,0, ss*cp*r,-sp*r,cs*cp*r,0, lx,ly,lz,1];const Cm=carMatrix(car);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=Cm[k*4+j]*L[i*4+k];o[i*4+j]=s;}return o;}
+Object.assign(exports,{MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});

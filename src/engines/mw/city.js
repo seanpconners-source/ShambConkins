@@ -1,0 +1,157 @@
+// Open-world city game (working id 'midwest'): the map. Downtown Cincinnati, condensed like the classic open-world games
+// do: the real street grid in the real order (Central Ave .. Broadway west to east, 9th .. 2nd north to south), blocks
+// about half their real size, the landmarks on their real blocks (Fountain Square at 5th & Vine, Carew Tower across Vine,
+// the Great American Tower with its tiara at 4th & Broadway, the P&G twin towers, the Contemporary Arts Center, City Hall,
+// the ballpark on the river, the blue Roebling suspension bridge to Covington). Hand-placed from public knowledge of the
+// city (no map data copied). Pure data + helpers, no DOM: Node tests can load it.
+// Space: metres, X = east, Z = south (north is -Z), Y up. Ground is y 0 except the bridge deck (heightAt).
+const {seededRandom}=require("src/utils.js");
+
+const ROAD=12,WALK=4.5,LANE=3;// carriageway width, sidewalk width, lane centre offset from the street's middle
+const NS=[// [name, x, z from, z to]
+ ['Central Ave',-288,-336,336],['Plum St',-216,-336,252],['Elm St',-144,-336,252],['Race St',-72,-336,252],['Vine St',0,-336,336],
+ ['Walnut St',72,-336,780],['Main St',144,-336,336],['Sycamore St',216,-336,252],['Broadway',288,-336,336],
+ ['Madison Ave',-72,620,780],['Scott St',216,620,780]];
+const EW=[// [name, z, x from, x to]
+ ['9th St',-336,-288,288],['8th St',-252,-288,288],['7th St',-168,-288,288],['6th St',-84,-288,288],['5th St',0,-288,288],
+ ['4th St',84,-288,288],['3rd St',168,-288,288],['2nd St',252,-288,288],['Mehring Way',336,-288,288],
+ ['Riverside Dr',620,-72,216],['4th St (KY)',780,-72,216]];
+// the river and the bridge (Walnut St crosses on the Roebling)
+const RIVER={z0:352,z1:604,y:-5};
+const BRIDGE={x:72,z0:346,z1:610,top:7,towers:[372,584],w:11};
+const WORLD={x0:-330,x1:330,z0:-378,z1:800};// the drivable/walkable box (walls round it)
+const KY={z0:612};
+
+// deck height over the river (a gentle hump); 0 everywhere else
+function heightAt(x,z){if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
+const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
+
+// ---------------------------------------------------------------- road graph: intersections + segments
+function buildRoads(){
+ const nodes=[],key=new Map(),at=(x,z)=>{const k=x+','+z;let n=key.get(k);if(n==null){n=nodes.length;nodes.push({id:n,x,z,links:[],streets:[]});key.set(k,n);}return n;};
+ for(const [nn,x,z0,z1] of NS)for(const [en,z,x0,x1] of EW)if(x>=x0&&x<=x1&&z>=z0&&z<=z1){const n=at(x,z);nodes[n].streets.push(nn,en);}
+ const segs=[];
+ const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:false};segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
+ for(const [nm,x,z0,z1] of NS){const on=nodes.filter(n=>n.x===x&&n.z>=z0&&n.z<=z1).sort((a,b)=>a.z-b.z);
+  for(let i=0;i+1<on.length;i++){const s=link(on[i].id,on[i+1].id,nm,'ns');if(x===BRIDGE.x&&on[i].z<=BRIDGE.z0&&on[i+1].z>=BRIDGE.z1)s.bridge=true;}}
+ for(const [nm,z,x0,x1] of EW){const on=nodes.filter(n=>n.z===z&&n.x>=x0&&n.x<=x1).sort((a,b)=>a.x-b.x);for(let i=0;i+1<on.length;i++)link(on[i].id,on[i+1].id,nm,'ew');}
+ return {nodes,segs};}
+
+// ---------------------------------------------------------------- blocks and what stands on them
+// cell = the rectangle between street centre lines; lot = where buildings go (inside the sidewalks)
+function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,288],zs=[-336,-252,-168,-84,0,84,168,252];
+ for(let i=0;i+1<xs.length;i++)for(let j=0;j+1<zs.length;j++)cells.push({x0:xs[i],x1:xs[i+1],z0:zs[j],z1:zs[j+1],ns:i,ew:j});
+ for(const [x0,x1] of [[-288,0],[0,72],[72,144],[144,288]])cells.push({x0,x1,z0:252,z1:336,river:true});
+ for(const [x0,x1] of [[-72,72],[72,216]])cells.push({x0,x1,z0:620,z1:780,ky:true});
+ for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;}
+ return cells;}
+const cellAt=(cells,x0,z0)=>cells.find(c=>c.x0===x0&&c.z0===z0);
+
+// facade styles (textures made in mw/world.js): brick, brickTan, glass, glassGreen, stone, deco, concrete, ky
+const STYLES=['brick','brickTan','glass','glassGreen','stone','concrete'];
+// landmark blocks: which cell and what
+const LANDMARKS=[
+ {id:'fountain',name:'Fountain Square',x0:0,z0:0},
+ {id:'carew',name:'Carew Tower',x0:-72,z0:0},
+ {id:'gat',name:'Great American Tower',x0:216,z0:84},
+ {id:'scripps',name:'Scripps Center',x0:72,z0:84},
+ {id:'pg',name:'P&G Towers',x0:216,z0:-84},
+ {id:'cac',name:'Contemporary Arts Center',x0:72,z0:-84},
+ {id:'cityhall',name:'City Hall',x0:-288,z0:-336},
+ {id:'chili',name:'Queen City Chili',x0:-144,z0:-84},
+ {id:'home',name:'Your place',x0:72,z0:-336},
+ {id:'park',name:'Smale Riverfront Park',x0:-288,z0:252},
+ {id:'ballpark',name:'The Ballpark',x0:144,z0:252},
+ {id:'banks',name:'The Banks',x0:0,z0:252},
+ {id:'banks2',name:'The Banks',x0:72,z0:252},
+ {id:'library',name:'Public Library',x0:0,z0:-336},
+ {id:'taft',name:'Taft Theatre',x0:144,z0:-84},
+];
+
+// buildings: {x0,z0,x1,z1,h,style,shop?,set?:{in,h} upper setback, roof:'flat'|'pyramid'|'deco'|'tiara', lm}
+function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city'),blds=[],parks=[],lots=[],plazas=[];
+ const lmAt=new Map(LANDMARKS.map(l=>[l.x0+','+l.z0,l]));
+ for(const c of cells){const L=c.lot,lm=lmAt.get(c.x0+','+c.z0);c.lm=lm?.id||null;
+  if(lm&&special(c,lm))continue;
+  if(c.ky){fillLow(c,L,'ky',8,16);continue;}
+  // height by distance from the core (5th & Vine): towers in the middle, brick lowrise north of 7th (Over-the-Rhine side)
+  const d=Math.hypot(c.cx-30,(c.cz-40)*1.15),otr=c.cz<-168,core=d<150,mid=d<260;
+  if(otr){fillLow(c,L,R()<.5?'brick':'brickTan',11,19);continue;}
+  if(R()<.08&&!core){lots.push({...L,cars:true});continue;}// surface parking
+  if(core&&R()<.55){// one tower on a podium
+   const st=pick(['glass','glassGreen','stone','glass','concrete']),h=55+R()*70;
+   blds.push({...L,h:14,style:'stone',shop:true});const inset=6+R()*5;
+   blds.push({x0:L.x0+inset,x1:L.x1-inset,z0:L.z0+inset,z1:L.z1-inset,y0:14,h,style:st,roof:R()<.3?'crown':'flat'});continue;}
+  const hi=core?[30,70]:mid?[16,42]:[10,26];split(L,(r)=>{const h=hi[0]+R()*(hi[1]-hi[0]);blds.push({...r,h,style:pick(mid?STYLES:['brick','brickTan','concrete','stone']),shop:R()<.7});});}
+ function pick(a){return a[Math.floor(R()*a.length)];}
+ function split(L,fn){const xm=L.x0+(L.x1-L.x0)*(.42+R()*.16),nz=R()<.5?2:3;
+  for(const [x0,x1] of [[L.x0,xm],[xm,L.x1]]){let z=L.z0;for(let k=0;k<nz;k++){const z1=k===nz-1?L.z1:z+(L.z1-L.z0)/nz*(.8+R()*.4);fn({x0,x1,z0:z,z1});z=z1;}}}
+ function fillLow(c,L,style,h0,h1){// row houses: narrow fronts along the long streets
+  for(const side of [0,1]){const depth=(L.x1-L.x0)/2;let z=L.z0;while(z<L.z1-2){const w=Math.min(L.z1-z,7+R()*7);
+   const x0=side?L.x0+depth:L.x0,x1=side?L.x1:L.x0+depth;blds.push({x0,x1,z0:z,z1:z+w,h:h0+R()*(h1-h0),style:R()<.8?style:pick(['brick','brickTan']),shop:R()<.45,row:true});z+=w;}}}
+ function special(c,lm){const L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
+  switch(lm.id){
+  case 'fountain':// the square on the north half, a hotel/office on the south half
+   plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+(L.z1-L.z0)*.55,kind:'fountain',fx:cx,fz:L.z0+(L.z1-L.z0)*.3});
+   blds.push({x0:L.x0,x1:L.x1,z0:L.z0+(L.z1-L.z0)*.55,z1:L.z1,h:58,style:'stone',shop:true});return true;
+  case 'carew':// art deco: wide base, tower with setbacks, stepped crown
+   blds.push({...L,h:24,style:'deco',shop:true,lm:'carew'});
+   blds.push({x0:L.x0+10,x1:L.x1-6,z0:L.z0+6,z1:L.z1-14,y0:24,h:70,style:'deco',lm:'carew'});
+   blds.push({x0:L.x0+15,x1:L.x1-11,z0:L.z0+11,z1:L.z1-19,y0:94,h:18,style:'deco',lm:'carew'});
+   blds.push({x0:L.x0+19,x1:L.x1-15,z0:L.z0+15,z1:L.z1-23,y0:112,h:10,style:'deco',roof:'pyramid',lm:'carew'});return true;
+  case 'gat':// Great American Tower: glass, curved top + the tiara
+   blds.push({...L,h:16,style:'stone',shop:true});blds.push({x0:L.x0+9,x1:L.x1-9,z0:L.z0+8,z1:L.z1-8,y0:16,h:118,style:'glass',roof:'tiara',lm:'gat'});return true;
+  case 'scripps':blds.push({...L,h:12,style:'stone',shop:true});blds.push({x0:L.x0+8,x1:L.x1-8,z0:L.z0+10,z1:L.z1-10,y0:12,h:88,style:'glassGreen',roof:'crown',lm:'scripps'});return true;
+  case 'pg':// two octagonal-ish towers with pyramid hats on a long low wing
+   blds.push({x0:L.x0,x1:L.x1,z0:L.z1-16,z1:L.z1,h:18,style:'stone',shop:true});
+   for(const zz of [L.z0+12,L.z0+34]){const h=62;blds.push({x0:cx-11,x1:cx+11,z0:zz-10,z1:zz+10,h,style:'stone',roof:'pghat',lm:'pg'});}return true;
+  case 'cac':// Contemporary Arts Center: stacked boxes sticking out at odd places on the corner; the rest normal
+   blds.push({x0:L.x0,x1:L.x0+24,z0:L.z0,z1:L.z0+26,h:9,style:'concrete',shop:true,lm:'cac'});
+   blds.push({x0:L.x0-1,x1:L.x0+16,z0:L.z0+3,z1:L.z0+19,y0:9,h:8,style:'cac',lm:'cac'});blds.push({x0:L.x0+8,x1:L.x0+25,z0:L.z0-1,z1:L.z0+14,y0:17,h:7,style:'cacDark',lm:'cac'});
+   blds.push({x0:L.x0+2,x1:L.x0+20,z0:L.z0+8,z1:L.z0+24,y0:24,h:6,style:'cac',lm:'cac'});
+   blds.push({x0:L.x0+24,x1:L.x1,z0:L.z0,z1:L.z1,h:28,style:'brick',shop:true});blds.push({x0:L.x0,x1:L.x0+24,z0:L.z0+26,z1:L.z1,h:20,style:'brickTan',shop:true});return true;
+  case 'cityhall':blds.push({x0:L.x0+4,x1:L.x1-4,z0:L.z0+6,z1:L.z1-6,h:22,style:'hall',roof:'hall',lm:'cityhall'});plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});return true;
+  case 'chili':blds.push({x0:L.x0,x1:L.x0+22,z0:L.z1-18,z1:L.z1,h:7,style:'chili',shop:false,lm:'chili',sign:'QUEEN CITY CHILI'});
+   lots.push({x0:L.x0,x1:L.x0+22,z0:L.z0,z1:L.z1-19,cars:true});
+   split({x0:L.x0+23,x1:L.x1,z0:L.z0,z1:L.z1},r=>blds.push({...r,h:14+R()*14,style:pick(['brick','brickTan']),shop:true}));return true;
+  case 'home':// your building: a brick walk-up with a garage door on Walnut
+   blds.push({x0:L.x0,x1:L.x0+20,z0:L.z0,z1:L.z0+22,h:15,style:'brick',lm:'home',garage:true});
+   split({x0:L.x0,x1:L.x1,z0:L.z0+23,z1:L.z1},r=>blds.push({...r,h:12+R()*8,style:'brickTan',shop:true}));
+   blds.push({x0:L.x0+21,x1:L.x1,z0:L.z0,z1:L.z0+22,h:17,style:'brick',shop:true});return true;
+  case 'library':blds.push({...L,h:16,style:'concrete',shop:false,lm:'library',sign:'PUBLIC LIBRARY'});return true;
+  case 'taft':blds.push({x0:L.x0,x1:L.x0+26,z0:L.z0,z1:L.z0+30,h:20,style:'brickTan',lm:'taft',sign:'TAFT THEATRE'});
+   split({x0:L.x0,x1:L.x1,z0:L.z0+31,z1:L.z1},r=>blds.push({...r,h:16+R()*20,style:pick(STYLES),shop:true}));blds.push({x0:L.x0+27,x1:L.x1,z0:L.z0,z1:L.z0+30,h:30,style:'stone',shop:true});return true;
+  case 'park':parks.push({...c.walk,kind:'park'});return true;
+  case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
+  case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
+  return false;}
+ return {cells,blds,parks,lots,plazas};}
+
+// ---------------------------------------------------------------- collision: axis-aligned boxes in XZ (+ height) and circles
+function solids(city){const box=[],circ=[];
+ for(const b of city.blds)if(!b.y0||b.y0<2)box.push({x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,top:(b.y0||0)+b.h,kind:'bldg'});
+ // upper parts that hang out past their base (CAC boxes) still block a car at street level? no: only bases block
+ for(const p of city.plazas)if(p.kind==='fountain')circ.push({x:p.fx,z:p.fz,r:7.5,top:1,kind:'fountain'});
+ for(const p of city.parks)if(p.kind==='ballpark'){const w=p;box.push({x0:w.x0+6,x1:w.x1-6,z0:w.z0+8,z1:w.z1-4,top:26,kind:'stadium'});}
+ // the river: walls along both banks except the bridge gap; bridge railings
+ const r=RIVER,bx=BRIDGE.x,bw=BRIDGE.w/2;
+ box.push({x0:-400,x1:bx-bw,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'},{x0:bx+bw,x1:400,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'});
+ // world edge
+ const W=WORLD;box.push({x0:W.x0-40,x1:W.x0,z0:W.z0-40,z1:W.z1+40,top:9,kind:'edge'},{x0:W.x1,x1:W.x1+40,z0:W.z0-40,z1:W.z1+40,top:9,kind:'edge'},
+  {x0:W.x0,x1:W.x1,z0:W.z0-40,z1:W.z0,top:9,kind:'edge'},{x0:W.x0,x1:W.x1,z0:W.z1,z1:W.z1+40,top:9,kind:'edge'});
+ // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
+ box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:228,x1:W.x1,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'});
+ return {box,circ};}
+
+// a coarse grid over the boxes so a lookup only tests nearby ones
+function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
+ for(const b of S.box){for(let i=Math.floor(b.x0/cell);i<=Math.floor(b.x1/cell);i++)for(let j=Math.floor(b.z0/cell);j<=Math.floor(b.z1/cell);j++){const kk=k(i,j);let a=g.get(kk);if(!a)g.set(kk,a=[]);a.push(b);}}
+ return {near(x,z,r=4){const out=new Set();for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)for(let j=Math.floor((z-r)/cell);j<=Math.floor((z+r)/cell);j++){const a=g.get(k(i,j));if(a)for(const b of a)out.add(b);}return out;}};}
+
+// where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
+function surfaceAt(city,x,z){if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';
+ for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
+ return 'road';}
+
+function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.index=solidIndex(city.solid);return city;}
+Object.assign(exports,{makeCity,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LANDMARKS,cellAt});

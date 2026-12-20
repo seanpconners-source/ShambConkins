@@ -5,7 +5,7 @@
 // API: createRenderer(canvas) -> R | null
 //   R.texture(src,{repeat,mips}) ; R.mesh(arrays,{dynamic}) ; R.update(mesh,arrays) ; R.character(skm, texLookup)
 //   R.begin({w,h,view,proj,eye,sun,sky,ground,fog,fogNear,fogFar,clear}) ; R.draw(mesh,model,{tex,tint,alpha,unlit})
-//   R.drawChar(char,rig,model,{tint}) ; R.drawSkinned(geo,rig,model,{tex}) ; R.lost ; R.destroy()
+//   R.drawChar(char,rig,model,{tint,texs:{mat:texture} per-draw texture swap}) ; R.drawSkinned(geo,rig,model,{tex}) ; R.lost ; R.destroy()
 const {mul}=require("src/engines/trun/skel.js");
 
 const HEAD=`#version 300 es
@@ -130,7 +130,7 @@ function createRenderer(canvas){
    gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
   drawChar(c,rig,model,o={}){const p=P.skin;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);gl.uniform4fv(p.u.uB,rig.skin);
    gl.activeTexture(gl.TEXTURE0);gl.uniform1i(p.u.uT,0);gl.bindVertexArray(c.vao);
-   for(const g of c.groups){if(g.hide)continue;gl.bindTexture(gl.TEXTURE_2D,g.t);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_INT,g.first*4);}
+   for(const g of c.groups){if(g.hide)continue;gl.bindTexture(gl.TEXTURE_2D,(o.texs&&o.texs[g.mat])||g.t);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_INT,g.first*4);}
    gl.bindVertexArray(null);},
   drawProp(pr,rig,model,o={}){const p=P.skin;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);gl.uniform4fv(p.u.uB,rig.skin);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||pr.t);gl.uniform1i(p.u.uT,0);
