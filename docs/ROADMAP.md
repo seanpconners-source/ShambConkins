@@ -107,6 +107,21 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 - **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
   built around all the minigames. Then it can be the menu headline again (R80).
 
+### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
+- **R96** `[todo]` SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
+  + boss, music and GPT art kit (same whole-sheet style).
+- **R97** `[todo]` HOLE.IT: lots more levels, accurate to the real game (from owner videos/screenshots like Levels 2-6 and 30-34:
+  measured layouts, exact goal cards, real props, clocks).
+- **R98** `[todo]` BRICKS BREAKER QUEST: lots more stages accurate to the real game (from owner screenshots/videos like 20/75/120/1043/1050).
+- **R99** `[todo]` SITABOUT MINI GOLF (putt-putt): lots more courses, FUN first: real courses + better references, cool shots and
+  set-piece ideas (loops, jumps, ramps, moving obstacles, trick holes).
+- **R100** `[todo]` SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
+- **R101** `[todo]` PADDY'S POOL CAMPAIGN MODE: the owner has notes and ideas; get them before planning.
+- **R102** `[todo]` NEW GAME: a Golf Story knockoff (top-down golf RPG: walk around, talk, quests, golf battles); our own world,
+  characters and art (no copy of Golf Story's world, names or art).
+- **R103** `[todo]` MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
+- **R104** `[todo]` LITTLE BUFF BOYS: lots of fixes (owner to list).
+
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
