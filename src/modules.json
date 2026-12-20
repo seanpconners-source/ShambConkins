@@ -641,7 +641,10 @@
   "src/engines/buff/rules.js",
   "src/engines/buff/art.js",
   "src/engines/buff/sound.js",
-  "src/data/buffSprites.js"
+  "src/data/buffSprites.js",
+  "src/data/millionaireQuestions.js",
+  "src/data/wmSprites.js",
+  "src/data/regisLines.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

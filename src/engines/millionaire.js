@@ -1,4 +1,4 @@
-// Who Wants to Be a Shambillionaire? (id trivia-hardcore), the TV show's format: each player climbs their own 15-rung money
+// Who Wants to Be a Millionaire? (id trivia-hardcore; Regis era), the TV show's format: each player climbs their own 15-rung money
 // ladder, safe havens at $1,000 and $32,000, three lifelines, "final answer", walk away with what you have. A wrong answer
 // drops you to the last safe haven. Highest bank wins. Pass and play: P1's ladder, then P2's. Vs CPU: the CPU plays its
 // ladder where you can watch it. Online: both phones play their own ladder at the same time ({p} progress, {fin} the bank).
@@ -8,6 +8,7 @@ const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {portraitHTML}=require('src/assets.js');
 const {audioContext,holdMusic,releaseMusic}=require('src/audio.js');
 const {triviaPool}=require('src/engines/trivia.js');
+const {WM_QUESTIONS}=require('src/data/millionaireQuestions.js');
 const {isCpu,cpuSkill,cpuTriviaPick,cpuThinkTime}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
 
@@ -83,7 +84,8 @@ async function millionaire(s){
  holdMusic(6*3600);s.cleanup(()=>{css.remove();ui.remove();snd.stop();releaseMusic();});
  // one set of 15 questions per player, hardest last; each list is dealt from the shared seed
  const seen=new Set(net?[]:store.profile.recentTrivia||[]);
- const deal=()=>LADDER.map((_,r)=>{const pool=shuffle(triviaPool('mixed',levelOf(r)),s.random),q=pool.find(x=>!seen.has(x.id))||pool[0];seen.add(q.id);return q;});
+ // the show's own bank first (sorted by rung); the general trivia pool at that level only once a rung's bank is used up
+ const deal=()=>LADDER.map((_,r)=>{const own=shuffle(WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)})),s.random),q=own.find(x=>!seen.has(x.id))||shuffle(triviaPool('mixed',levelOf(r)),s.random).find(x=>!seen.has(x.id))||own[0];seen.add(q.id);return q;});
  const sets=[deal(),deal()];
  const st={player:net?me:0,rung:0,q:null,order:[],sel:null,phase:'wait',life:{fifty:true,aud:true,tel:true},gone:new Set()};
  let theirBank=null,theirRung=0,wake=null,glow=0;
@@ -152,7 +154,7 @@ async function millionaire(s){
    if(!await s.wait((SAFE.has(r)?1700:1200)*pace))return 0;
    if(SAFE.has(r))snd.big();
   }
-  snd.big();await banner('$1,000,000',`${e(s.players[i].name)} is a SHAMBILLIONAIRE!`);return LADDER[14];}
+  snd.big();await banner('$1,000,000',`${e(s.players[i].name)} is a MILLIONAIRE!`);return LADDER[14];}
  function btnOk(a){ui.querySelector(`[data-a="${a}"]`)?.classList.add('ok');}
  async function banner(big,small){snd.stop();const end=document.createElement('div');end.className='wm-end';end.innerHTML=`<div><h2>${big}</h2><p>${small}</p></div>`;ui.append(end);await s.wait(2300);end.remove();}
 

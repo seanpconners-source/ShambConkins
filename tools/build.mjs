@@ -210,6 +210,12 @@ if (fs.existsSync(buffDir)) for (const f of fs.readdirSync(buffDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('buff:' + m[1].toLowerCase(), MIME[ext], ext, path.join(buffDir, f));
 }
+// Who Wants to Be a Millionaire art: assets/millionaire/<slot>.(webp|png) -> wm:<slot> (slots in src/data/wmSprites.js).
+const wmDir = path.join(root, 'assets/millionaire');
+if (fs.existsSync(wmDir)) for (const f of fs.readdirSync(wmDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('wm:' + m[1].toLowerCase(), MIME[ext], ext, path.join(wmDir, f));
+}
 // Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
 const trapDir = path.join(root, 'assets/entrapment');
 if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {

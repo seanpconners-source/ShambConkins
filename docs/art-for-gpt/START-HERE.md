@@ -45,6 +45,7 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Character portraits** | this file → "Character portraits" | `docs/art-for-gpt/PORTRAITS-TODO.md` | same list |
 | **Pinball table art** (playfield, backglass, apron, logo, flippers...) | `docs/pinball-art/<table>/README.md` + `IMAGE-SPECS.txt` | the PNGs in that folder | |
 | **Photo Hunt pairs** (spot-the-difference photos) | **`PHOTOHUNT-PHOTOS.md`** (plain photos only, Claude makes the differences; list of ids needing new pictures) + `assets/photohunt/README.txt` | | `assets/photohunt/` |
+| **Who Wants to Be a Millionaire** (Regis-era studio in 3 shapes: hot-seat two-shot, crane shot, Fastest Finger riser, walk-down, family seats, audience; Regis seated/close-up/standing; 2 headless contestant bodies; FF/family/audience crowd strips; chair, FF desk, logo, question/answer lozenges, money tree, lifelines, phone clock, audience chart, giant check) | `docs/art-for-gpt/MILLIONAIRE-ART.md` | `docs/art-for-gpt/millionaire-templates/` (+ `LIST.md`, tiers) | which files are in `assets/millionaire/` |
 
 ## Rules for every picture
 - **Original art.** Tributes are fine (a ham with pineapple eyes for "Rum Ham"), but never copy, trace or rip another
