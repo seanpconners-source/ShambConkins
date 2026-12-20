@@ -1,0 +1,65 @@
+# City game: building, street and shop textures (paste this to GPT)
+
+**Owner:** open ChatGPT, attach this file + `city-templates/PROMPTS.md` + the template PNGs and reference JPGs of the batch you
+want (folder `docs/art-for-gpt/city-templates/`), and say *"Make city textures batch 1, one at a time, in order"*. A few
+in-game screenshots (`city-templates/ingame-*.jpg`) show GPT where each texture ends up.
+
+## What this game is
+Our own open-world driving game (working title, a GTA-style city) on two phones: a condensed **Cincinnati, Ohio** downtown, the
+**Ohio River**, and the Kentucky river towns across it (**Covington, Newport, Bellevue, Dayton KY**). Buildings are simple 3D
+boxes; every wall, road and floor gets a flat picture wrapped onto it. **Those pictures are what you make.** Good textures are
+most of how this game looks: the goal is a polished, modern, believable city at street level (think the look of a current
+open-world game, slightly stylised, never cartoon).
+
+## How every texture is used (read before painting)
+- It is a **flat, straight-on picture** of a surface: a building front photographed square from across the street with a
+  long lens, or the ground photographed from straight above. **No perspective, no vanishing lines, no lens bulge, no tilt.**
+- **Even, soft daylight**, no hard sun shadows, no cast shadows from things that are not in the picture (trees, people,
+  other buildings). The game adds its own light. But DO paint soft depth into the surface itself: a soft dark edge inside
+  every window recess and under sills, hoods and ledges, darker grime at the bottom of walls. The 3D wall is flat, so this
+  painted depth is what makes it look real.
+- **Nothing in front of the surface**: no people, cars, poles, trees, wires, signs sticking out, sky, ground or roof
+  edge. The picture is ONLY the wall (or ground) from edge to edge.
+- **No text, no logos, no brand names, no watermark.** Sign bands stay plain (the game adds the shop names in 3D).
+- **Exact size** (each template is the size; it is 1024 px wide and its height follows the real proportions in metres).
+  If you can only make another size, keep the template's SHAPE; Claude resizes.
+- **Remove every pink guide** from the template. The faint picture under the guides is the game's current painted texture:
+  keep its layout (where the windows, doors, floors and bands are), make it look real and beautiful.
+- PNG, no transparency, named `<slot>.png` (the slot is the first word in the template's name, e.g. `srupper.png`).
+
+### The four kinds
+| Kind | Rule |
+|---|---|
+| **tile** (repeating wall) | One picture = **2 windows across x 2 floors tall**. It repeats in both directions all over the building, so the **left edge must continue seamlessly into the right edge and the top into the bottom** (same brick rows, same mortar lines, a window never cut by the edge). The **bottom edge is a floor line**. Keep it fairly even: anything very distinctive (one broken window, a big stain) shows up as an obvious pattern. |
+| **front** (one whole building front) | Stretched across one real building's front **once**, from where it meets the shop front below (or the ground) up to the roof line. It does not repeat: one-of-a-kind details are welcome. No cornice and no storefront in it unless the prompt asks (the game builds those). |
+| **band** (ground-floor shop front, 4.6 m tall) | Bottom edge = the sidewalk. The top 13% is the **sign band: keep it plain** (no words). `shop` and `garage` repeat left to right (seamless sideways); the others are one front each. |
+| **ground / room** | Seen from straight above (ground) or straight on (inside walls/floor/ceiling); seamless in both directions, the template's grid is 1 m. North is up. |
+
+## Batches
+1. **Bellevue + Slow Ride + Mom & Dad's + the ground** (these are real places from the owner's life, and every street uses the ground): `srupper`, `srfront`, `pinkbrick`, `pinkfront`, `slate`, `slatefront`, `whitewall`, `bellevue`, `bellevue2`, `townhome`, `house`, `asphalt`, `walk`, `grass`, `roof`, `water`.
+2. **Downtown Cincinnati walls**: `brick`, `brickTan`, `ky`, `stone`, `concrete`, `deco`, `glass`, `glassGreen`, `hall`, `cac`, `cacDark`, `plaza`, `shop`, `garage`.
+3. **Inside Slow Ride Vintage**: `room-floor`, `room-wall`, `room-ceil`, `room-street`.
+
+The prompt for each one (size, metres, what it shows) is in **`city-templates/PROMPTS.md`**, made from the game's own slot list
+so it is always current. Each slot has `<slot>-template.png` (guides) and `<slot>-reference.jpg` (the game's current texture).
+
+## Real places, real looks
+- The Bellevue/Newport buildings are 1870s-1900s **Italianate** brick commercial rows (tall narrow windows, arched or flat
+  hood moulds, bracketed cornices, cast-iron and wood storefronts). Slow Ride Vintage is a real vintage clothing shop on
+  Fairfield Ave in Bellevue KY; the owner's friends run it. Make it look like a loved, slightly worn small-town main street.
+- The riverside townhomes are a 2000s row with green and tan vinyl siding and white trim.
+- Downtown Cincinnati: Over-the-Rhine brick, 1920s limestone, Art Deco Carew Tower, glass towers.
+- These are **textures of real kinds of buildings**, not copies of photos. No real business names or logos.
+
+## Hand back
+Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally
+(one line per file), or the owner puts them in **`art-inbox/city/`** on GitHub. Then tell Claude **"import the city textures"**.
+
+## For Claude: importing
+`python3 -I tools/city/import.py art-inbox/city` (or the downloaded files): checks the shape (refuses >8% off unless `--crop` /
+`--stretch`), resizes to the slot size, measures the seams of repeating slots (`SEAM` = it will show; `--fixseam` cross-fades
+the edges, fine for ground and plaster, can ghost windows on facades: better ask again), writes lossless
+`assets/city/<slot>.webp` + the original to `assets/originals/city/`, and a 2x2 tiled preview to
+`local-test-reports/city-import/`. Look at every preview, build, `node tests/midwest-places.mjs` (prints which city textures
+loaded) and look at the screenshots. Templates are remade with `node tools/city-templates.mjs` (also rewrites PROMPTS.md;
+`--standin <dir>` writes the templates as stand-ins to check the mapping in a private build).

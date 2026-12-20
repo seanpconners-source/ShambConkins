@@ -39,6 +39,7 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Shooter McGavin's Pro Tour** (arcade trackball golf: 2 golfer sheets, 3 skies, 11 trees, trackball, flag, logo, title backdrop, textures) | `docs/art-for-gpt/GOLF-ART.md` | `docs/art-for-gpt/golf-templates/` | which files are in `assets/golf/` |
 | **The Price Is Right: Plinko, The Big Wheel, Cliff Hangers, The Clock Game** (game-show studio, curtain, Plinko board/chip/logo, wheel cabinet/logo, Cliff Hangers mountain/climber/prize stand/logo/studio, Clock Game clock/hand/display/platform/logo/studio, our own host + 2 assistants, name tag) | `docs/art-for-gpt/GAMESHOW-ART.md` | `docs/art-for-gpt/gameshow-templates/` | which files are in `assets/gameshow/` |
 | The Price Is Right **episode** (TV guide on a 90s TV, Showcase, doors, family, goodbye, commercials, credits, ~500 prize photos) | `TPIR-EPISODE-ART.md` | `tpir-episode-templates/` |
+| **City game textures** (open-world Cincinnati/Northern Kentucky: building fronts incl. Slow Ride Vintage and its Bellevue block, the riverside townhomes, repeating downtown walls, storefronts, road/sidewalk/grass/water, inside Slow Ride) | `docs/art-for-gpt/CITY-TEXTURES.md` | `docs/art-for-gpt/city-templates/` (+ `PROMPTS.md`, one prompt per texture) | which files are in `assets/city/` |
 | **Arcade key art, logos, icons** (picture behind each game, its logo, its tile icon) | `docs/arcade-art/PROMPTS.md` (a ready prompt per slot; ✅ = done) | | `assets/tiles/SLOTS.md` |
 | **Game title screens** (tall 1080x1920 versions of the backgrounds; missing backgrounds/logos) | `docs/art-for-gpt/TITLE-SCREENS.md` | `docs/art-for-gpt/title-templates/*.png` | `docs/art-for-gpt/TITLE-SCREENS-TODO.md` |
 | **Item pictures** | this file → "Item pictures" | `docs/art-for-gpt/ITEMS-TODO.md` (every item still without art) | same list |
@@ -89,7 +90,7 @@ them, which is why every update is a new file.
 
 ## Hand back (owner)
 Best: GitHub, which Claude can always read. In the browser, open the repository → folder **`art-inbox/<area>/`** (for example
-`art-inbox/sundown/`, `art-inbox/baseball/`, `art-inbox/sotn/`, `art-inbox/horde/`, `art-inbox/battleship/`, `art-inbox/sonic3/`, `art-inbox/items/`, `art-inbox/arcade/`, `art-inbox/portraits/`) → **Add file → Upload files** →
+`art-inbox/sundown/`, `art-inbox/baseball/`, `art-inbox/sotn/`, `art-inbox/horde/`, `art-inbox/battleship/`, `art-inbox/sonic3/`, `art-inbox/items/`, `art-inbox/city/`, `art-inbox/arcade/`, `art-inbox/portraits/`) → **Add file → Upload files** →
 commit. Character portraits can also go straight to `assets/portraits/` on main, as always.
 Google Drive also works when Claude runs on the laptop, but a cloud session can only pull tiny files from Drive.
 
@@ -102,6 +103,7 @@ Google Drive also works when Claude runs on the laptop, but a cloud session can 
   - battleship → check sizes against `src/data/battleshipSprites.js` (steps in `docs/battleship-sprites/README.md` → Importing), `assets/battleship/`
   - sonic3 → steps in `docs/sonic3-sprites/README.md` → Importing, `assets/sonic3/`
   - items → trim, 512 px LOSSLESS WebP into `assets/items/<id>.webp`, original into `assets/originals/items/`
+  - city → `python3 -I tools/city/import.py art-inbox/city` (steps in `CITY-TEXTURES.md` → For Claude), `assets/city/`
   - arcade → `python3 tools/import-arcade-art.py art-inbox/arcade` (key art then goes through the Background Picker)
   - portraits → `assets/portraits/` (480 px lossless WebP, originals archived: `tools/optimize-art.py`)
   - every picture goes in lossless (owner, Nov 6: no quality loss); sprite sheets keep their exact pixels; songs and sounds

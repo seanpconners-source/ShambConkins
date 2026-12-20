@@ -11,6 +11,7 @@ for(let i=0;i<20;i++){const btn=await page.$('dialog[open] button');if(btn){cons
 for(let i=0;i<160;i++){const ph=await D(`${ss}?.phase`).catch(()=>null);if(ph==='pick')break;await wait(500);}
 await D(`${ss}.pick(0)`);await wait(2500);await D(`${ss}.cash(1000)`);
 const door=await D(`${ss}.door()`);console.log('door',door);
+console.log('city art',JSON.stringify(await D(`${ss}.art()`)));
 const shot=async(n,a)=>{await D(`${ss}.camAt(${a.join(',')})`);await wait(1200);await page.screenshot({path:OUT+`bv-${n}-${W}x${H}.png`});};
 await D(`${ss}.teleport(${door.x},${door.z+8})`);await wait(800);
 await shot('block',[door.x,2.5,door.z+18,door.x,7,door.z-6]);

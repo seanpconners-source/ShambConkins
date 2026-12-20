@@ -163,10 +163,11 @@ function atlas(names){const SW=256,SH=64,cols=8,rows=Math.ceil(names.length/cols
  return {canvas:c,at};}
 
 // ---------------------------------------------------------------- the city
-function buildWorld(R,city,{ads=[]}={}){
+function buildWorld(R,city,{ads=[],art={}}={}){
  const rnd=seededRandom(city.seed+':dress'),B={},bk=k=>B[k]||(B[k]=geo());
  const boards=[];function addBoard(p,n,w,h,ad){if(!ad)return;boards.push({p,n,w,h,ad});}
- const T={};for(const k of Object.keys(TEX))T[k]=R.texture(TEX[k](),{repeat:true,mips:true});
+ // a GPT picture (src/data/cityTextures.js, assets/city) replaces the painted texture of the same name
+ const T={};for(const k of Object.keys(TEX))T[k]=R.texture(art[k]||TEX[k](),{repeat:true,mips:true});
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
  const shopCols=['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#202020','#7a4a10','#0f5a5a','#6a1f3a'];
@@ -372,4 +373,4 @@ function buildWorld(R,city,{ads=[]}={}){
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  return {meshes,lamps,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE};}
 
-Object.assign(exports,{buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});
+Object.assign(exports,{TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});

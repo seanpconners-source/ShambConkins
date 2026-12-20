@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- City game: every wall, road, sidewalk and shop-floor texture can now be swapped for a real picture (a texture kit for GPT with templates; the painted ones stay until pictures arrive). The white side wall next to the gray building no longer repeats halfway up.
 - City game: east along the Kentucky shore through Newport to Bellevue's Fairfield Ave (the real block round Slow Ride Vintage) and Dayton's riverside townhomes. Walk into Slow Ride: racks, window displays, Carlos at the counter selling outfits.
 - NEW (Arcade, Console Classics): the open-world city game, first slice, working title only. Downtown Cincinnati in 3D: Fountain Square, Carew Tower, the Great American Tower, the P&G towers, City Hall, the ballpark and the blue Roebling Bridge to Covington. Play as Sean, Amber or your own character (Loki, Mylo and KC later): walk, run, jump, punch, find the pistol, steal any car (drivers get dragged out), drive with drifts on the handbrake, traffic with working lights, people with faces from the game, police with wanted stars, two jobs (a welcome call, a chili delivery to the ballpark), store robberies, hidden goetta packages and cash. The billboards show our Price Is Right commercials.
 - DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).

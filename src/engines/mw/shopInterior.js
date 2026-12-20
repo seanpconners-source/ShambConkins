@@ -37,7 +37,9 @@ function signAtlas(){const [c,g]=canvas(1024,512);const at={};
  R('quilt',(w,h)=>{for(let i=0;i<6;i++)for(let j=0;j<6;j++){g.fillStyle=(i+j)%2?'#f3efe4':['#2b4c8c','#c9352d','#2b4c8c'][j%3];g.fillRect(i*w/6,j*h/6,w/6,h/6);}});
  return {canvas:c,at};}
 
-function buildShop(R,room=IN.SLOWRIDE){
+function buildShop(R,room=IN.SLOWRIDE,art={}){
+ // GPT pictures (src/data/cityTextures.js room-*) replace the painted floor/wall/ceiling/window view, at their own scale
+ const SL=require("src/data/cityTextures.js").SLOTS,per=(k,d)=>art['room-'+k]?SL['room-'+k].m[0]:d;
  const r=room,W=r.W,D=r.D,H=r.H,rand=rng(307);
  const X=lx=>r.x0+lx,Z=lz=>r.z0+D-lz;// world from local
  const Gp=geo(),Gw=geo(),Gf=geo(),Gc=geo(),Gs=geo(),Gst=geo(),Gglow=geo();
@@ -50,9 +52,9 @@ function buildShop(R,room=IN.SLOWRIDE){
  const N={east:[-1,0,0],west:[1,0,0],front:[0,0,-1],back:[0,0,1]};// inward normals (front wall at world z0+D)
  // floor, ceiling, walls
  const x0=X(0),x1=X(W),zb=Z(D),zf=Z(0);
- quad(Gf,[x0,0,zf],[x1,0,zf],[x1,0,zb],[x0,0,zb],[0,1,0],[[0,0],[W/1.6,0],[W/1.6,D/1.6],[0,D/1.6]]);
- quad(Gc,[x0,H,zb],[x1,H,zb],[x1,H,zf],[x0,H,zf],[0,-1,0],[[0,0],[W/.6,0],[W/.6,D/.6],[0,D/.6]]);
- const wq=(a,b,c2,d,n,uw,uh)=>quad(Gw,a,b,c2,d,n,[[0,0],[uw,0],[uw,uh],[0,uh]]);
+ quad(Gf,[x0,0,zf],[x1,0,zf],[x1,0,zb],[x0,0,zb],[0,1,0],[[0,0],[W/per('floor',1.6),0],[W/per('floor',1.6),D/per('floor',1.6)],[0,D/per('floor',1.6)]]);
+ quad(Gc,[x0,H,zb],[x1,H,zb],[x1,H,zf],[x0,H,zf],[0,-1,0],[[0,0],[W/per('ceil',.6),0],[W/per('ceil',.6),D/per('ceil',.6)],[0,D/per('ceil',.6)]]);
+ const wk=2/per('wall',2),wq=(a,b,c2,d,n,uw,uh)=>quad(Gw,a,b,c2,d,n,[[0,0],[uw*wk,0],[uw*wk,uh*wk],[0,uh*wk]]);
  wq([x0,0,zb],[x1,0,zb],[x1,H,zb],[x0,H,zb],N.back,W/2,H/2);
  wq([x0,0,zf],[x0,0,zb],[x0,H,zb],[x0,H,zf],N.west,D/2,H/2);
  wq([x1,0,zb],[x1,0,zf],[x1,H,zf],[x1,H,zb],N.east,D/2,H/2);
@@ -128,8 +130,8 @@ function buildShop(R,room=IN.SLOWRIDE){
  for(const [lx,lz] of [[2,3],[2,8],[5.5,6],[5.5,10],[3.5,11.5]])box(lx-.28,H-.04,lz-.28,lx+.28,H-.03,lz+.28,[255,250,235,255]);
  // back wall: shop sign + a mirror
  sign(Gs,'slow',3.1,2.6,D-.02,2.2,.55,N.back);box(.75,.3,D-.05,1.35,2.1,D-.02,[170,190,200,255]);
- const T=(f,o={repeat:true,mips:true})=>R.texture(f(),o);
- const tex={floor:T(woodTex),wall:T(plasterTex),ceil:T(ceilTex),street:R.texture(streetTex(),{mips:true}),signs:R.texture(atlas.canvas,{mips:true})};
+ const T=(f,k,o={repeat:true,mips:true})=>R.texture(art['room-'+k]||f(),o);
+ const tex={floor:T(woodTex,'floor'),wall:T(plasterTex,'wall'),ceil:T(ceilTex,'ceil'),street:T(streetTex,'street',{mips:true}),signs:R.texture(atlas.canvas,{mips:true})};
  return {meshes:[{m:bake(R,Gf),tex:tex.floor},{m:bake(R,Gw),tex:tex.wall},{m:bake(R,Gc),tex:tex.ceil},{m:bake(R,Gp),tex:R.white},{m:bake(R,Gs),tex:tex.signs,cut:.3}],
   glow:[{m:bake(R,Gst),tex:tex.street,unlit:.95},{m:bake(R,Gglow),tex:tex.signs,unlit:1,cut:.3}].filter(q=>q.m),room:r};}
-Object.assign(exports,{buildShop});
+Object.assign(exports,{buildShop,woodTex,plasterTex,ceilTex,streetTex});

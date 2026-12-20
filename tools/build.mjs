@@ -216,6 +216,12 @@ if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('trap:' + m[1].toLowerCase(), MIME[ext], ext, path.join(trapDir, f));
 }
+// City game (midwest) textures: assets/city/<slot>.(webp|png) -> city:<slot> (slots in src/data/cityTextures.js).
+const cityDir = path.join(root, 'assets/city');
+if (fs.existsSync(cityDir)) for (const f of fs.readdirSync(cityDir)) {
+  const m = f.match(/^([a-zA-Z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('city:' + m[1], MIME[ext], ext, path.join(cityDir, f));
+}
 // Judgment Day Chase art: assets/tchase/<slot>.(webp|png) -> tc:<slot> (slots in src/data/tchaseSprites.js).
 const tcDir = path.join(root, 'assets/tchase');
 if (fs.existsSync(tcDir)) for (const f of fs.readdirSync(tcDir)) {

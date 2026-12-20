@@ -112,7 +112,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   if(c.lm==='slowride'){const sd=c.fairfield;let bx=L.x0+12;
    for(const q of [{w:8.2,h:13.6,style:'pinkbrick',base:'pinkfront',cornice:[236,232,222]},{w:7.6,h:13,style:'srupper',base:'srfront',cornice:[214,200,170],lm:'slowride'},
      {w:7.2,h:9.4,style:'slate',base:'slatefront',cornice:[236,234,228]},{w:6.4,h:8.2,style:'whitewall'}]){
-    blds.push({x0:bx,x1:bx+q.w,z0:sd==='s'?front-fd:front,z1:sd==='s'?front:front+fd,...q,su:q.w,sv:q.h-4.6,front:sd,row:true,shop:false});bx+=q.w;}
+    blds.push({x0:bx,x1:bx+q.w,z0:sd==='s'?front-fd:front,z1:sd==='s'?front:front+fd,...q,su:q.w,sv:q.base?q.h-4.6:q.h,front:sd,row:true,shop:false});bx+=q.w;}
    const real=blds.slice(-4);x=L.x0;
    while(x<L.x1-2){let w=Math.min(L.x1-x,6+R()*5);if(x<real[0].x0&&x+w>real[0].x0)w=real[0].x0-x;if(x>=real[0].x0&&x<real[3].x1){x=real[3].x1;continue;}if(w<2){x+=w;continue;}
     const z0=dir<0?front-fd:front,z1=dir<0?front:front+fd;blds.push({x0:x,x1:x+w,z0:Math.min(z0,z1),z1:Math.max(z0,z1),style:pick(['brick','brickTan','bellevue','bellevue2']),h:7+R()*5,shop:true,row:true});x+=w;}}
