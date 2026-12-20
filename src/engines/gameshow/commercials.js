@@ -60,7 +60,11 @@ function synthBed(style){const a=soundOn()?ctx():null;if(!a)return {stop(){}};co
  return {stop(at=.6){alive=false;tm.forEach(clearTimeout);const t=a.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+at);setTimeout(()=>{nodes.forEach(o=>{try{o.stop();}catch{}});out.disconnect();},at*1000+80);},
   sting(){hit(0,36,1.6,1.2);hit(.02,72,1.2,.6);}};}
 // trailer beds: our own scores cm-bed-<style>-<n> (tools/gameshow/trailer-music.py), one picked per spot (same spot = same score)
-function bedFor(spot){const beds=[1,2,3,4,5,6,7,8].filter(n=>USERP[`music:cm-bed-${spot.bed}-${n}`]);
+function bedFor(spot){if(spot.music&&USERP['music:'+spot.music]){const a=playFile(spot.music,.55);return {credit:'',stop(){fade(a);},sting(){}};}
+ // pieces pinned to another trailer are left out of the pick (Sean of a Gun owns "Volatile Reaction")
+ const pinned=new Set(CM_TRAILERS.filter(t=>t.pin&&t!==spot).map(t=>t.pin.join('-')));
+ const beds=[1,2,3,4,5,6,7,8].filter(n=>USERP[`music:cm-bed-${spot.bed}-${n}`]&&!pinned.has(spot.bed+'-'+n));
+ if(spot.pin&&USERP[`music:cm-bed-${spot.pin[0]}-${spot.pin[1]}`]){const [st,n]=spot.pin,a=playFile(`cm-bed-${st}-${n}`,.55);return {credit:bedCredit(st,n),stop(){fade(a);},sting(){}};}
  if(beds.length){let h=0;for(const c of spot.id)h=(h*31+c.charCodeAt(0))>>>0;const n=beds[h%beds.length],a=playFile(`cm-bed-${spot.bed}-${n}`,.55);return {credit:bedCredit(spot.bed,n),stop(){fade(a);},sting(){}};}
  const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
  return synthBed(file?'family':spot.bed);}
