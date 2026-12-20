@@ -58,6 +58,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   Arcade doesn't look like it has more games than it does.
 - **R82** `[verify]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
   instead of dropping back to the Arcade.
+  Dec 20 (owner): NOT for games that already have their own title screen (TPIR, SMB, Simon, Seanic, DOOM, pinball...): they start
+  straight on theirs, Exit = back to the Arcade, result = plain card; their mode pick moved onto the Arcade hero. `[verify]`
 - **R83** `[idea]` Starter characters instead of Sean and Amber: the game starts, asks your name, then a Prof. Oak-style scene offers
   3 RANDOM characters from the game; the one you pick is your first character. Photo works like now. Existing saves: not decided
   (Claude's suggestion: keep them exactly as they are; the scene runs only on a new save / New player).
