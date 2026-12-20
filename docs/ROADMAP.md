@@ -121,6 +121,44 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   characters and art (no copy of Golf Story's world, names or art).
 - **R103** `[todo]` MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
 - **R104** `[todo]` LITTLE BUFF BOYS: lots of fixes (owner to list).
+- **R105** `[todo]` DOOM ONLINE, REAL-TIME (owner, Dec 20: "see and fight each other like a deathmatch or co-op through the
+  campaign, smooth and fun, no sacrifice"). Today = lockstep co-op on one level with 0.1-0.35 s input delay. Plan, each step
+  playable on its own: (a) DEATHMATCH (DM starts, frags, item respawn, weapons stay, frag/time limit, altdeath option);
+  (b) CAMPAIGN CO-OP (level after level, keep weapons/ammo, either exit ends the level); (c) ROLLBACK instead of waiting
+  (your input acts at once, partner's guessed and corrected by rewinding a few tics; needs fast game-state snapshots);
+  (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
+  (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
+  or a release: they stay on each phone via Options.
+- **R106** `[todo]` OPEN-WORLD MIDWEST CRIME GAME (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
+  Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
+  Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no
+  Rockstar names, logos, characters, music or map. Name ideas: Grand Theft Ope, Flyover Country, Midwest Mayhem, Rust Belt
+  Stories, Three Rivers & a Lake. Built on the Boulder Run 3D renderer (trun: skinned characters, face decals, fog) +
+  cannon-es (has a raycast vehicle). PLAN (plan each phase with the owner before starting it):
+  - **R106a** `[todo]` PRE-PRODUCTION: name; art look (low-poly toon, like Boulder Run; realistic won't run on a phone);
+    the owner's list of places (landmarks + personal places; real home addresses are NOT used in a public build: put
+    personal places in the right part of town, not at the real address); story outline; controls on a phone.
+  - **R106b** `[todo]` VERTICAL SLICE: one block of downtown Cincinnati: walk, run, jump, camera, get in/out of a car, drive,
+    crash, one gun, one cop, phone controls; framerate measured on the owner's Fold before going further.
+  - **R106c** `[todo]` MAP PIPELINE: OpenStreetMap data (free with credit; Google Maps data can't be copied into a game) →
+    a tool that keeps major roads, river/lake, rail, building footprints + heights, landmarks, and squashes distance
+    (downtowns close to real scale, suburbs and the I-74 / I-65 drives shrunk) → our own map file; streamed in chunks
+    with fog. Cincinnati (Ohio River, Roebling Bridge, the ballparks, Fountain Square, Over-the-Rhine, Mt. Adams),
+    Indianapolis (Monument Circle, Mass Ave, canal, the Speedway for races), Chicago (the Loop, Sears/Willis Tower, the
+    Bean, Navy Pier, Wrigley, the L, Lake Shore Drive). Landmarks hand-built low-poly. Needs the OSM servers allowed in the
+    cloud environment.
+  - **R106d** `[todo]` LIFE ON THE STREETS: traffic on the road graph, pedestrians, wanted level + police (cars, roadblocks,
+    helicopter), guns (pistol, shotgun, SMG, rifle, melee, thrown), auto-aim, health/armor, hospital/jail respawn.
+  - **R106e** `[todo]` STORY: missions per city (drive, chase, heist, escort, races, bosses = roster characters), cutscenes
+    in the comm-box/talk style, voiced lines with fish.audio, unlocks into the roster like the rest of the game.
+  - **R106f** `[todo]` WORLD STUFF: safehouses (save), garages (keep cars), money, shops (guns, clothes/outfits), robberies
+    (stores, gas stations, a bank heist), side jobs (taxi, pizza delivery, ambulance, firetruck, vigilante), parody brand
+    stores/billboards, collectibles, rampages, our own radio stations (own music + DJ voices; no real songs).
+  - **R106g** `[todo]` PLAYABLE CHARACTERS: Sean, Amber, your chosen character (human body + face decal like Boulder
+    Run), Loki/Mylo/KC (dog body: bites, runs, still drives); models from CC0 packs (Quaternius / Kenney: people, cars,
+    city kits, animals).
+  - **R106h** `[todo]` ONLINE: two players free roam + co-op missions (player 1's phone runs traffic/police).
+  - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
