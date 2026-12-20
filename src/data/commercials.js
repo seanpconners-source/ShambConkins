@@ -42,6 +42,12 @@ const TRAILERS=[
 const PROMOS=[
  {id:'promo-tpir',kind:'promo',airs:'wm',game:'price-bid-off',art:'price-bid-off',voice:'rich',bed:'tpir',lines:[["Come on down! It's The Price Is Right!",null],["Cars! Trips! Plinko! The Big Wheel!",null],["Weekday mornings on channel two, and right here in the ShambConkins arcade!",null]],tag:'WEEKDAYS 9 AM · CHANNEL 2'},
  {id:'promo-wm',kind:'promo',airs:'tpir',game:'trivia-hardcore',art:'trivia-hardcore',voice:'regis',bed:'wm',lines:[["Hi! I'm Regis Philbin.",null],["Fifteen questions. Three lifelines. One million dollars.",null],["Who Wants to Be a Millionaire! Watch it on channel seven, and play it right here in the ShambConkins arcade!",null]],tag:'WEEKNIGHTS · CHANNEL 7'}];
+// Trailer music (bed action/family/horror): real recordings by Kevin MacLeod (incompetech.com), Creative Commons BY 4.0, cut
+// to ~32 s by tools/gameshow/trailer-beds.py -> assets/music/cm-bed-<style>-<n>.mp3. [style, n, title, start second (null = auto)]
+const BEDS=/*@@BEDS*/[["action",1,"Strength of the Titans",null],["action",2,"Gothamlicious",null],["action",3,"Take a Chance",0],["action",4,"Steel and Seething",null],["action",5,"Volatile Reaction",null],
+ ["family",1,"Monkeys Spinning Monkeys",null],["family",2,"Frost Waltz (Alternate)",null],["family",3,"Gaslamp Funworks",null],["family",4,"Dreamy Flashback",null],
+ ["horror",1,"Come Play with Me",null],["horror",2,"Reign Supreme",null],["horror",3,"Medusa",null],["horror",4,"Hush",null]]/*BEDS@@*/;
+const bedCredit=(style,n)=>{const b=BEDS.find(x=>x[0]===style&&x[1]===n);return b?`Music: "${b[2]}" Kevin MacLeod (incompetech.com) CC BY 4.0`:'';};
 const SPOTS=[...TRAILERS,...PROMOS];
 const spotById=id=>SPOTS.find(x=>x.id===id)||null;
-Object.assign(exports,{CM_VOICES:VOICES,CM_TRAILERS:TRAILERS,CM_PROMOS:PROMOS,CM_SPOTS:SPOTS,spotById});
+Object.assign(exports,{CM_BEDS:BEDS,bedCredit,CM_VOICES:VOICES,CM_TRAILERS:TRAILERS,CM_PROMOS:PROMOS,CM_SPOTS:SPOTS,spotById});

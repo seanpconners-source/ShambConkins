@@ -5,7 +5,7 @@
 // music bed in the trailer's style, the logo + tag line + a rating box at the end. Engine agnostic:
 //   const brk=CM.pickSpot({airs:'tpir'|'wm',rand,used,adOK}) -> {kind:'trailer'|'promo'|'ad', spot}
 //   await CM.playSpot(spot,{setDraw:fn=>..., wait:ms=>..., alive:()=>bool})   (fn = draw(g,W,H,t) for the show's own canvas)
-const {CM_TRAILERS,CM_PROMOS,spotById}=require("src/data/commercials.js");
+const {CM_TRAILERS,CM_PROMOS,spotById,bedCredit}=require("src/data/commercials.js");
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const storeRef=()=>{try{return require("src/state.js").store;}catch{return null;}};
 const soundOn=()=>{const st=storeRef();return st?!!st.profile?.settings?.sound:true;};
@@ -28,7 +28,14 @@ const pickAny=(list,rand,used)=>{const p=list.filter(x=>!used.has(x.id));const l
 // ---- pictures ----
 const IMG={};
 function pic(key){const url=USERP[key];if(!url||typeof Image==='undefined')return null;let e=IMG[key];if(!e){e=IMG[key]={img:new Image(),ok:false};e.img.onload=()=>{e.ok=true;};e.img.src=url;}return e.ok?e.img:null;}
-function want(spot){pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');}
+// gameplay clips (assets/clips/<spot>-<n>.webm, tools/gameshow/record-clips.mjs): muted looping <video>s drawn into the canvas
+const VID={};
+function clip(key){const url=USERP[key];if(!url||typeof document==='undefined')return null;let v=VID[key];
+ if(!v){v=VID[key]=document.createElement('video');v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';v.src=url;v.load?.();}return v;}
+const clipsOf=spot=>[1,2,3].map(n=>'clip:'+spot.id+'-'+n).filter(k=>USERP[k]);
+function showClip(g,key,x,y,w,h){const v=clip(key);if(!v)return false;if(v.paused)v.play?.().catch(()=>{});if(v.readyState<2||!v.videoWidth)return false;
+ const k=Math.max(w/v.videoWidth,h/v.videoHeight),iw=v.videoWidth*k,ih=v.videoHeight*k;g.drawImage(v,x+(w-iw)/2,y+(h-ih)/2,iw,ih);return true;}
+function want(spot){pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');for(const k of clipsOf(spot))clip(k);}
 // ---- sound: voice lines as <audio>, beds = a recording (shows) or a small synth (trailers) ----
 let AC=null;const ctx=()=>{if(!AC&&typeof AudioContext!=='undefined'){try{AC=new AudioContext();}catch{}}if(AC?.state==='suspended')AC.resume?.();return AC;};
 function playFile(key,vol=1){if(!soundOn())return null;const url=USERP['music:'+key];if(!url||typeof Audio==='undefined')return null;const a=new Audio(url);a.volume=vol;a.play().catch(()=>{});return a;}
@@ -52,7 +59,10 @@ function synthBed(style){const a=soundOn()?ctx():null;if(!a)return {stop(){}};co
   const beat=()=>{if(!alive)return;hit(0,40,.25,.9);hit(.28,40,.25,.6);tm.push(setTimeout(beat,1300));};beat();}
  return {stop(at=.6){alive=false;tm.forEach(clearTimeout);const t=a.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+at);setTimeout(()=>{nodes.forEach(o=>{try{o.stop();}catch{}});out.disconnect();},at*1000+80);},
   sting(){hit(0,36,1.6,1.2);hit(.02,72,1.2,.6);}};}
-function bedFor(spot){const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
+// trailer beds: our own scores cm-bed-<style>-<n> (tools/gameshow/trailer-music.py), one picked per spot (same spot = same score)
+function bedFor(spot){const beds=[1,2,3,4,5,6,7,8].filter(n=>USERP[`music:cm-bed-${spot.bed}-${n}`]);
+ if(beds.length){let h=0;for(const c of spot.id)h=(h*31+c.charCodeAt(0))>>>0;const n=beds[h%beds.length],a=playFile(`cm-bed-${spot.bed}-${n}`,.55);return {credit:bedCredit(spot.bed,n),stop(){fade(a);},sting(){}};}
+ const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
  return synthBed(file?'family':spot.bed);}
 function fade(a){if(!a)return;const v0=a.volume;let k=0;const iv=setInterval(()=>{k++;a.volume=Math.max(0,v0*(1-k/10));if(k>=10){clearInterval(iv);a.pause();}},60);}
 // ---- drawing ----
@@ -68,10 +78,13 @@ function trailerDraw(spot,st){return (g,W,H,t)=>{g.fillStyle='#000';g.fillRect(0
  const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');
  const fadeIn=Math.min(1,lt/.45);
  if(sh?.type==='card'){g.globalAlpha=fadeIn;const fz=Math.min(W*.085,H*.11);txt(g,sh.text,W/2,H/2,fz,'#f4efe2',{font:SERIF,w:700,max:W*.86,spacing:fz*.12});g.globalAlpha=1;}
- else if(sh?.type==='pic'){g.save();g.beginPath();g.rect(0,bar,W,vh);g.clip();g.globalAlpha=fadeIn;
+ else if(sh?.type==='pic'||sh?.type==='montage'){g.save();g.beginPath();g.rect(0,bar,W,vh);g.clip();g.globalAlpha=fadeIn;const cl=clipsOf(spot);
+  // the art first, then the game for real (a cut to the clip); a montage = fast cuts between clips and art
+  const ck=sh.type==='montage'?(Math.floor(lt/.42)%2?null:cl[Math.floor(lt/.84)%Math.max(1,cl.length)]):cl.length&&lt>sh.cut?cl[sh.clip%cl.length]:null;
+  if(ck&&showClip(g,ck,0,bar,W,vh)){g.globalAlpha=1;grain(g,W,H,t,.04);if(sh.type==='montage'&&lt%.42<.06){g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,bar,W,vh);}g.restore();}else{
   if(art){const z=sh.z+lt*.035*(sh.zoomIn?1:-1);cover(g,art,0,bar,W,vh,Math.max(1.02,z),Math.min(1,Math.max(0,sh.px+sh.dx*lt*.012)),sh.py);}
   else{const h=hashHue(spot.id),gr=g.createLinearGradient(0,bar,W,H-bar);gr.addColorStop(0,`hsl(${h},60%,30%)`);gr.addColorStop(1,`hsl(${(h+40)%360},70%,10%)`);g.fillStyle=gr;g.fillRect(0,bar,W,vh);}
-  g.globalAlpha=1;grain(g,W,H,t);g.restore();}
+  g.globalAlpha=1;grain(g,W,H,t);g.restore();}}
  else if(sh?.type==='end'){g.globalAlpha=fadeIn;const lw=Math.min(W*.7,vh*1.3);
   if(logo){const k=Math.min(lw/logo.width,vh*.42/logo.height),w=logo.width*k,h=logo.height*k;g.drawImage(logo,(W-w)/2,H*.42-h/2,w,h);}
   else txt(g,(spot.lines[spot.lines.length-1][0]||'').replace(/[.!]+$/,''),W/2,H*.42,Math.min(W*.1,H*.14),'#fff',{font:BIG,w:400,max:W*.86});
@@ -82,6 +95,7 @@ function trailerDraw(spot,st){return (g,W,H,t)=>{g.fillStyle='#000';g.fillRect(0
   g.strokeStyle='#f4efe2';g.lineWidth=2;g.strokeRect(rx,ry,rw,rh);g.fillStyle='#f4efe2';g.fillRect(rx,ry,bw,rh);
   txt(g,code,rx+bw/2,ry+rh/2,fs*1.25,'#000',{max:bw*.86,w:900});const tx=rx+bw+(rw-bw)/2;
   if(desc){txt(g,'RATED',tx,ry+rh*.32,fs*.8,'#f4efe2',{w:900});txt(g,desc,tx,ry+rh*.7,fs*.55,'#f4efe2',{w:800,max:rw-bw-8});}else txt(g,'RATED',tx,ry+rh/2,fs*.9,'#f4efe2',{w:900});
+  if(st.credit)txt(g,st.credit,W-fs*.6,H-bar-fs*.9,fs*.42,'#8f8a7c',{align:'right',w:700,max:W*.5});
   g.globalAlpha=1;}
  // trailers open on the green "approved for all audiences" kind of card, ours is our own
  if(sh?.type==='open'){const fs=Math.min(W*.035,H*.05),bw=Math.min(W*.8,fs*22),bh=fs*6;g.fillStyle='#0d4d1f';g.fillRect(W/2-bw/2,H/2-bh/2,bw,bh);g.strokeStyle='#e7f5e1';g.lineWidth=2;g.strokeRect(W/2-bw/2+6,H/2-bh/2+6,bw-12,bh-12);
@@ -102,10 +116,13 @@ function promoDraw(spot,st){return (g,W,H,t)=>{const art=pic('keyart:'+spot.art)
 async function playSpot(spot,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>true,now=()=>performance.now()/1000}={}){
  if(typeof spot==='string')spot=spotById(spot);if(!spot)return;want(spot);markSeen(spot.id);const T0=now(),st={shot:null,at:0,line:''},tt=()=>now()-T0;
  const draw=spot.kind==='promo'?promoDraw(spot,st):trailerDraw(spot,st);setDraw((g,W,H)=>draw(g,W,H,tt()));
- const bed=bedFor(spot);let cur=null;
+ const bed=bedFor(spot);st.credit=bed.credit||'';let cur=null;
  try{if(spot.kind==='trailer'){st.shot={type:'open'};st.at=tt();await wait(1700);if(!alive())return;st.shot=null;await wait(300);}
+  let pics=0;
   for(let i=0;i<spot.lines.length&&alive();i++){const [say,card]=spot.lines[i],last=i===spot.lines.length-1;
-   if(spot.kind==='trailer'){st.shot=last?{type:'end'}:card?{type:'card',text:card}:{type:'pic',px:[.5,.15,.85,.3][i%4],py:[.35,.25,.55,.7][i%4],dx:i%2?-1:1,zoomIn:i%2===0,z:[1.15,1.75,1.6,1.9][i%4]};st.at=tt();if(last)bed.sting?.();}
+   // before the title: a fast montage of the game itself (when we have clips), on the music's hit
+   if(last&&spot.kind==='trailer'&&clipsOf(spot).length){st.shot={type:'montage'};st.at=tt();bed.sting?.();await wait(1700);if(!alive())return;}
+   if(spot.kind==='trailer'){st.shot=last?{type:'end'}:card?{type:'card',text:card}:{type:'pic',px:[.5,.15,.85,.3][i%4],py:[.35,.25,.55,.7][i%4],dx:i%2?-1:1,zoomIn:i%2===0,z:[1.15,1.75,1.6,1.9][i%4],clip:pics++,cut:pics===1?1.3:.5};st.at=tt();if(last)bed.sting?.();}
    else st.line=say;
    cur=lineAudio(spot,i+1);await endOf(cur,Math.max(1600,say.length*70));cur=null;if(!alive())return;
    // a card line holds a beat, then the next shot; the last line holds on the logo
