@@ -132,4 +132,17 @@ async function playSpot(spot,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),
    // a card line holds a beat, then the next shot; the last line holds on the logo
    await wait(last?2200:spot.kind==='trailer'&&card?350:500);}}
  finally{bed.stop();if(cur){try{cur.pause();}catch{}}}}
-Object.assign(exports,{pickSpot,playSpot,markSeen,wantSpot:want});
+// one of The Price Is Right's own goofy ads (src/data/tpirAds.js) anywhere else (Millionaire's breaks): its picture
+// show:ad-<id> (contain-fit over a blurred copy on tall screens) or a loud drawn card, its own voice tpir-v-ep-ad-<id>-<n>
+async function playTpirAd(id,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>true,now=()=>performance.now()/1000}={}){
+ const {AD_BY,ADS}=require("src/data/tpirAds.js"),SS=require("src/data/showSprites.js");const ad=AD_BY[id]||ADS[Math.floor(Math.random()*ADS.length)];if(!ad)return;
+ markSeen('ad:'+ad[0]);const T0=now();SS.picture?.('ad-'+ad[0]);
+ setDraw((g,W,H)=>{const t=now()-T0,pic=SS.picture?.('ad-'+ad[0]);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  if(pic){if(W>H*1.2)cover(g,pic,0,0,W,H,1.02+t*.012);else{g.save();g.filter='blur(14px) brightness(.45)';cover(g,pic,0,0,W,H);g.restore();const k=W/pic.width*(1.02+t*.01),w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,(H-h)/2,w,h);}}
+  else{const hh=hashHue(ad[0]),gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`hsl(${hh},80%,45%)`);gr.addColorStop(1,`hsl(${(hh+60)%360},85%,25%)`);g.fillStyle=gr;g.fillRect(0,0,W,H);txt(g,ad[1],W/2,H*.42,Math.min(W*.11,H*.16),'#fff',{font:BIG,w:400,max:W*.86});}
+  const fs=Math.min(W,H)*.06,y=H*.8;g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y-fs*1.6,W,fs*3.4);txt(g,ad[1],W/2,y-fs*.5,fs*1.3,'#ffe23a',{font:BIG,w:400,max:W*.9});txt(g,ad[2],W/2,y+fs*.85,fs*.6,'#fff',{max:W*.9});
+  g.globalAlpha=.08;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;});
+ const lines=ad[4]||[];for(let n=1;n<=lines.length&&alive();n++){const a=playFile(`tpir-v-ep-ad-${ad[0]}-${n}-1`,1);await endOf(a,Math.max(1600,lines[n-1].length*70));await wait(n===lines.length?1600:300);}}
+// which TPIR ad to show next (not seen lately first)
+function nextTpirAd(rand=Math.random){const {ADS}=require("src/data/tpirAds.js"),seen=seenList();const un=ADS.filter(a=>!seen.includes('ad:'+a[0]));const l=un.length?un:ADS;return l[Math.floor(rand()*l.length)][0];}
+Object.assign(exports,{pickSpot,playSpot,playTpirAd,nextTpirAd,markSeen,wantSpot:want});

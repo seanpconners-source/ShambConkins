@@ -1,16 +1,26 @@
-// Who Wants to Be a Millionaire? (id trivia-hardcore; Regis era), the TV show's format: each player climbs their own 15-rung money
-// ladder, safe havens at $1,000 and $32,000, three lifelines, "final answer", walk away with what you have. A wrong answer
-// drops you to the last safe haven. Highest bank wins. Pass and play: P1's ladder, then P2's. Vs CPU: the CPU plays its
-// ladder where you can watch it. Online: both phones play their own ladder at the same time ({p} progress, {fin} the bank).
-// Our own look and music (no theme tune): a synth drone that tightens as the money climbs. Screen = stage canvas + DOM.
+// WHO WANTS TO BE A MILLIONAIRE (id trivia-hardcore), the Regis era, cut like the broadcast (owner, Dec 20: "cut exactly like the
+// show... see the contestants, their families... compete to get up... all of it"): the crane shot and the theme, ten contestants
+// on the Fastest Finger riser (our players + characters), Fastest Finger (put four in order, fastest right answer gets the hot
+// seat; a guest who wins plays off camera), the walk-on, "who's here with you" and the family cut, a little chat (the
+// character's own quote), the rules, "let's play", then the questions with the director cutting between the two-shot, the
+// contestant's close-up, Regis and the family; "final answer", the lock, the stare, the reveal; 50:50, Ask the Audience (the
+// audience shot, the vote chart), Phone a Friend (the phone screen, their face, the 30-second clock); commercial breaks
+// (src/engines/gameshow/commercials.js); the check, goodbye, the sign-off. Regis = his real clips + the free fish.audio lines
+// (src/engines/wm/sound.js); the shots draw GPT's pictures when they're in (src/engines/wm/stage.js). Each player gets the hot
+// seat once (after 4 Fastest Fingers the ones still waiting are called up). Highest bank wins. Vs CPU: the CPU competes and
+// plays its own ladder. Online: both phones play their own ladder at once ({p} progress, {fin} the bank).
 const {store}=require('src/state.js');
 const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {portraitHTML}=require('src/assets.js');
-const {audioContext,holdMusic,releaseMusic}=require('src/audio.js');
+const {holdMusic,releaseMusic}=require('src/audio.js');
 const {triviaPool}=require('src/engines/trivia.js');
-const {WM_QUESTIONS}=require('src/data/millionaireQuestions.js');
+const {WM_QUESTIONS,WM_FASTEST}=require('src/data/millionaireQuestions.js');
 const {isCpu,cpuSkill,cpuTriviaPick,cpuThinkTime}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
+const {createWmSound}=require('src/engines/wm/sound.js');
+const ST=require('src/engines/wm/stage.js');
+const {guestDeck}=require('src/engines/gameshow/guests.js');
+const {quoteOf}=require('src/data/characterQuotes.js');
 
 const LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const SAFE=new Set([4,9]);
@@ -58,120 +68,235 @@ const CSS=`.wm-ui{position:absolute;inset:0;z-index:4;display:grid;grid-template
  .wm-end h2{margin:0;font:400 clamp(40px,13vmin,84px)/1 "SC Bangers",Impact,sans-serif;color:#ffd76a;text-shadow:0 0 28px #ff9a1f}
  .wm-end p{margin:8px 0 0;font:800 clamp(14px,3.6vmin,20px)/1.3 "SC Nunito",sans-serif;color:#fff}
  @keyframes wm-in{from{opacity:0;transform:scale(1.06)}}`;
-
-// Original sound: a pulsing drone that gets tighter and louder up the ladder, plus short stings.
-function makeSound(){
- let a=null,bus=null,osc=[],lfo=null,on=false;
- const ok=()=>{if(!store.profile?.settings.music&&!store.profile?.settings.sound)return false;a=audioContext();if(!a)return false;if(!bus){bus=a.createGain();bus.gain.value=.5;bus.connect(a.destination);}return true;};
- const note=(f,t,d,v,type='sawtooth')=>{const o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=2200;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l).connect(g).connect(bus);o.start(t);o.stop(t+d+.05);};
- return {
-  drone(r){if(!ok()||!store.profile.settings.music)return;this.stop();const k=r/14,root=55*2**(Math.floor(r/3)/12),g=a.createGain(),f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=260+900*k;g.gain.value=.05+.09*k;
-   osc=[root,root*1.5,root*2.01].map(fr=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start();return o;});f.connect(g).connect(bus);
-   lfo=a.createOscillator();const dep=a.createGain();lfo.frequency.value=1.1+2.6*k;dep.gain.value=.035+.06*k;lfo.connect(dep).connect(g.gain);lfo.start();on=g;},
-  stop(){for(const o of [...osc,lfo])try{o?.stop();}catch{}osc=[];lfo=null;if(on)try{on.disconnect();}catch{}on=false;},
-  lock(){if(!ok())return;const t=a.currentTime;note(82,t,.5,.3);note(165,t,.4,.16);},
-  right(r){if(!ok())return;const t=a.currentTime,b=196*2**(Math.min(r,14)/14);[1,1.26,1.5,2].forEach((m,i)=>note(b*m,t+i*.09,.34+i*.05,.2));},
-  wrong(){if(!ok())return;const t=a.currentTime;[110,104,98,73].forEach((f,i)=>note(f,t+i*.2,.55,.3));},
-  big(){if(!ok())return;const t=a.currentTime;[262,330,392,523,659,784,1047].forEach((f,i)=>note(f,t+i*.11,.8,.2));},
-  tap(){if(!ok())return;note(660,a.currentTime,.07,.06,'triangle');}};
-}
+const CSS2=`.wm-ui.hide{display:none}
+ .wm-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:min(92vw,720px);padding:7px 14px;border-radius:10px;background:#02062ee0;border:1px solid #4d6fe066;color:#fff;font:700 clamp(13px,3.2vmin,17px)/1.3 "SC Nunito",sans-serif;text-align:center;pointer-events:none}
+ .wm-cap:empty{display:none}.wm-cap b{color:#ffd76a}
+ .wm-ff{position:absolute;inset:auto 0 0 0;z-index:6;display:flex;flex-direction:column;gap:6px;padding:10px max(10px,var(--sa-r)) calc(14px + env(safe-area-inset-bottom)) max(10px,var(--sa-l));background:linear-gradient(transparent,#02041ff2 18%);color:#fff;font-family:"SC Nunito",sans-serif}
+ .wm-ff .wm-qt{min-height:0}
+ .wm-ff-slots{display:flex;gap:6px;justify-content:center;font:800 clamp(14px,3.6vmin,19px)/1 "SC Nunito",sans-serif}
+ .wm-ff-slots span{min-width:2.2em;padding:6px 8px;border-radius:8px;background:#0b1660;border:1.5px solid #9fb6ff;text-align:center;color:#ffd76a}
+ .wm-ff-row{display:flex;gap:8px;justify-content:center}
+ .wm-ff button.wm-clr{margin:0;min-height:34px;padding:4px 14px;border:1.5px solid #9fb6ff;border-radius:999px;background:#0008;color:#fff;font:800 13px/1 "SC Nunito",sans-serif;box-shadow:none}`;
 
 async function millionaire(s){
  const [,g]=s.canvas(680,780,{fill:true}),fb=fullBleed(s,{bg:'#02041f'});
- const net=s.online||null,me=net?net.me:0,cpu=isCpu(s),snd=makeSound(),scores=[0,0];if(cpu)s.hotseat=true;
- const css=document.createElement('style');css.textContent=CSS;document.head.append(css);
- s.body.style.position='relative';const ui=document.createElement('div');ui.className='wm-ui';ui.style.setProperty('--wm-top',(fb.top||40)+6+'px');s.body.append(ui);
- holdMusic(6*3600);s.cleanup(()=>{css.remove();ui.remove();snd.stop();releaseMusic();});
- // one set of 15 questions per player, hardest last; each list is dealt from the shared seed
+ const net=s.online||null,me=net?net.me:0,cpu=isCpu(s),scores=s.players.map(()=>0);if(cpu)s.hotseat=true;
+ const board=s.origin==='board',alone=s.players.length<2;
+ const R=Math.random,snd=createWmSound(R);// sound picks never touch s.random (both phones deal the same questions online)
+ const css=document.createElement('style');css.textContent=CSS+CSS2;document.head.append(css);
+ s.body.style.position='relative';const ui=document.createElement('div');ui.className='wm-ui hide';ui.style.setProperty('--wm-top',(fb.top||40)+6+'px');s.body.append(ui);
+ const cap=document.createElement('div');cap.className='wm-cap';s.body.append(cap);
+ holdMusic(6*3600);s.cleanup(()=>{css.remove();ui.remove();cap.remove();snd.stop();releaseMusic();});
  const seen=new Set(net?[]:store.profile.recentTrivia||[]);
- // the show's own bank first (sorted by rung); the general trivia pool at that level only once a rung's bank is used up
  const deal=()=>LADDER.map((_,r)=>{const own=shuffle(WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)})),s.random),q=own.find(x=>!seen.has(x.id))||shuffle(triviaPool('mixed',levelOf(r)),s.random).find(x=>!seen.has(x.id))||own[0];seen.add(q.id);return q;});
- const sets=[deal(),deal()];
- const st={player:net?me:0,rung:0,q:null,order:[],sel:null,phase:'wait',life:{fifty:true,aud:true,tel:true},gone:new Set()};
- let theirBank=null,theirRung=0,wake=null,glow=0;
+ const sets=s.players.map(()=>deal());
+ const st={player:net?me:0,rung:0,q:null,order:[],sel:null,phase:'show',life:{fifty:true,aud:true,tel:true},gone:new Set(),hot:null};
+ let theirBank=null,theirRung=0,wake=null,hurry=false,breaks=0;
+ // ---- the cast: the players, nine Fastest Finger guests, each player's family/friend in the audience, the audience
+ const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:i%2?'b':'a'}));
+ const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:k%2?'b':'a'});}
+ const rosterOf=p=>(store.profile.rosters?.[p.owner]||[]).filter(id=>id!==p.id&&!P.some(q=>q.id===id));
+ const pickFrom=(l,n)=>shuffle(l.slice(),R).slice(0,n);
+ for(const p of P){const mine=rosterOf(p),fill=guests.slice(9).map(x=>x.id);p.family=[...pickFrom(mine.length?mine:fill,3)];while(p.family.length<3)p.family.push(fill[p.family.length%fill.length]||P[0].id);
+  p.friend=pickFrom(mine.length?mine:fill,1)[0]||p.family[1];}
+ const audience=guests.slice(9).map(x=>x.id).concat(guests.slice(0,9).map(x=>x.id)).slice(0,18);
+ const nameOfId=id=>{const g0=guests.find(x=>x.id===id);if(g0)return g0.name;try{return require('src/engines/gameshow/guests.js').nameOf(id)||'a friend';}catch{return 'a friend';}};
+ const ff10=()=>[...P.slice(0,2).map(p=>({...p,player:true})),...guests.slice(0,10-Math.min(2,P.length))];
+ // ---- the director: what the camera shows (drawn every frame), captions, Regis's mouth
+ const sh={name:'crane',t0:0,logo:0,lt:null,walk:0,who:null,mood:'normal',hi:0,phone:null,chart:null,check:null,ffWin:-1,ffTimes:null,famMood:'normal',regMood:'neutral'};
+ let time=0,talking=false,adDraw=null;
+ const cut=(name,o={})=>{Object.assign(sh,{lt:null,...o,name,t0:time});};
+ const hot=()=>st.hot?P[st.hot.i]:P[st.player];
+ s.frame((dt,t)=>{if(!s.alive)return;time=t;const W=s.W,H=s.H,k=time-sh.t0;g.save();try{drawShot(W,H,k);}catch(e){console.error(e);}g.restore();});
+ function drawShot(W,H,k){const t=time,c=hot(),hi=st.rung>=10&&st.phase!=='show'?1:sh.hi;
+  if(sh.name==='ad'){if(adDraw)adDraw(g,W,H);else{g.fillStyle='#000';g.fillRect(0,0,W,H);}return;}
+  switch(sh.name){
+  case 'crane':{ST.studio(g,W,H,t,{floorY:.66,zoom:.9-Math.min(.25,k*.02)});const fy=H*.66;ST.chair(g,W*.45,fy,H*.14,1);ST.chair(g,W*.55,fy,H*.14,-1);
+   if(sh.logo){const a=Math.min(1,k/1.2),r=Math.min(W,H)*.28*(.85+.15*a);g.globalAlpha=a;ST.logo(g,W/2,H*.36,r,t);g.globalAlpha=1;}break;}
+  case 'ff':{const spots=ST.backdrop(g,W,H,t,'set-ff',{floorY:.8}),ten=ff10(),tall=H>W*1.1;
+   const rows=tall?[ten.slice(0,5),ten.slice(5)]:[ten],ph=tall?H*.2:Math.min(H*.34,W*.1);
+   rows.forEach((row,ri)=>{const y=tall?H*(.42+ri*.22):H*(document.querySelector('.wm-ff')?.46:.7);ST.crowd(g,row.map(x=>x.id),W*.03,W*.97,y,ph,{desk:true,t,mood:i=>{const x=row[i],idx=ten.indexOf(x);return sh.ffWin===idx?'win':sh.ffTimes?(sh.ffTimes[idx]?.ok?'normal':'sad'):'think';}});
+    row.forEach((x,i)=>{const idx=ten.indexOf(x),cx=W*.03+(W*.94)/row.length*(i+.5);if(sh.ffWin===idx){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(cx,y-ph*.5,4,cx,y-ph*.5,ph*.9);gl.addColorStop(0,'rgba(255,215,106,.55)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(cx-ph,y-ph*1.4,ph*2,ph*1.6);g.restore();}
+     const tm=sh.ffTimes?.[idx];ST.txt(g,tm?(tm.ok?tm.time.toFixed(2):'✗'):(x.short||x.name).toUpperCase(),cx,y+ph*.02,Math.max(9,ph*.1),tm?(tm.ok?'#7dff8a':'#ff6a5a'):'#cbd5ff',{max:W/row.length*.92});});});
+   if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3);break;}
+  case 'walk':{const spots=ST.backdrop(g,W,H,t,'set-walk',{floorY:.82}),p=Math.min(1,k/2.6),fy=H*.88,h=Math.min(H*.62,W*.3);
+   ST.regis(g,W*.8,fy,h,{seated:false,dir:-1,talk:talking,t,mood:'welcome'});ST.person(g,c.id,W*(.1+.5*p),fy,h,{seated:false,mood:'win',arms:p<1?'down':'down',shirt:c.shirt,body:c.body,dir:1,t:p<1?t:0});
+   if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3);break;}
+  case 'two':{ST.backdrop(g,W,H,t,hi?'set-hotseat-hi':'set-hotseat',{hi,floorY:.86});const fy=H*.9,h=Math.min(H*.6,W*.34),tall=H>W*1.1,y=tall?H*.55:fy,hh=tall?Math.min(H*.36,W*.5):h;
+   ST.chair(g,W*.28,y,hh*.95,1);ST.chair(g,W*.72,y,hh*.95,-1);ST.regis(g,W*.28,y-hh*.02,hh,{dir:1,talk:talking,t,mood:sh.regMood});ST.person(g,c.id,W*.72,y-hh*.02,hh,{mood:sh.mood,arms:sh.arms||'down',shirt:c.shirt,body:c.body,dir:-1});
+   // the two monitors between them
+   g.fillStyle='#0a0f2e';for(const x of [.43,.57]){g.fillRect(W*x-hh*.07,y-hh*.42,hh*.14,hh*.1);g.fillStyle='#2b4ad8';g.fillRect(W*x-hh*.06,y-hh*.41,hh*.12,hh*.08);g.fillStyle='#0a0f2e';}
+   if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3);break;}
+  case 'regis':{ST.backdrop(g,W,H,t,'cu-host-bg',{hi,floorY:.95,zoom:1.6,cx:.7});g.filter='none';const h=Math.min(H*.95,W*.9);ST.regis(g,W*.5,H,h,{cu:true,talk:talking,t,mood:sh.regMood,dir:1});break;}
+  case 'con':{ST.backdrop(g,W,H,t,'cu-con-bg',{hi,floorY:.95,zoom:1.6,cx:.3});const h=Math.min(H*.95,W*.9);ST.person(g,c.id,W*.5,H,h,{cu:true,mood:sh.mood,shirt:c.shirt,body:c.body,dir:-1});
+   if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3);break;}
+  case 'family':{ST.backdrop(g,W,H,t,'set-family',{floorY:.95,zoom:1.4});const fam=c.family||[],tall=H>W*1.1,ph=tall?Math.min(H*.42,W*.42):Math.min(H*.62,W*.26);
+   ST.crowd(g,fam,W*.05,W*.95,tall?H*.62:H*.98,ph,{t,mood:i=>i===1?sh.famMood:sh.famMood==='sad'?'sad':'normal',arms:i=>sh.famMood==='win'?'cheer':'down'});
+   if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3);break;}
+  case 'audience':{ST.backdrop(g,W,H,t,'set-audience',{floorY:1.1,zoom:1.3});const tall=H>W*1.1,rows=tall?4:3,per=Math.ceil(audience.length/rows);
+   for(let r=0;r<rows;r++){const ids=audience.slice(r*per,r*per+per),ph=(tall?H*.17:H*.3)*(1+r*.18),y=(tall?H*.32:H*.44)+r*(tall?H*.17:H*.22);ST.crowd(g,ids,W*.02-r*W*.02,W*.98+r*W*.02,y,ph,{t,mood:i=>sh.audMood||'think'});}break;}
+  case 'phone':{ST.studio(g,W,H,t,{hi:1});const ph=sh.phone;ST.phoneScreen(g,W,H,ph.id,ph.name,ph.left(),t);break;}
+  case 'chart':{ST.studio(g,W,H,t,{});ST.audChart(g,W,H,sh.chart.pcts,Math.min(1,k/1.4));break;}
+  case 'check':{ST.backdrop(g,W,H,t,'set-walk',{floorY:.86});const fy=H*.92,h=Math.min(H*.7,W*.32);ST.regis(g,W*.22,fy,h,{seated:false,dir:1,talk:talking,t,mood:'check'});
+   ST.person(g,c.id,W*.78,fy,h,{seated:false,mood:sh.mood,arms:'down',shirt:c.shirt,body:c.body,dir:-1});ST.check(g,W/2,fy-h*.62,Math.min(W*.62,h*1.25),c.name,sh.check||0);break;}
+  case 'logo':{g.fillStyle='#02041f';g.fillRect(0,0,W,H);ST.logo(g,W/2,H/2,Math.min(W,H)*.32,time);break;}}}
+ // ---- pacing: waits that a tap hurries (bots/tests too), Regis's lines with captions
+ const nap=ms=>new Promise(res=>{const end=performance.now()+ms;const f=()=>{if(!s.alive)return res(false);if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
+ s.on(g.canvas,'pointerdown',()=>{if(st.phase!=='ask'){hurry=true;snd.skip();}});
+ const caption=html=>{cap.innerHTML=html||'';};
+ async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Regis:</b> ${e(fill(p.text,o))}`);talking=true;await Promise.race([p,new Promise(r=>{const f=()=>{if(hurry||!s.alive){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);talking=false;return s.alive;}
+ const fill=(t,o)=>o.name?t.replace(/^/,o.name+', '):t;
+ async function sayName(n,key,o={}){const a=snd.name(n);caption(`<b>Regis:</b> ${e(n)}…`);talking=true;await Promise.race([a,nap(1400)]);return say(key,{...o,name:n});}
+ const busy=()=>!s.alive;
 
- // ---- stage: dark studio, sweeping lights, a floor glow that climbs with the money
- s.frame((dt,time)=>{if(!s.alive)return;const W=s.W,H=s.H,t=time;glow+=(st.rung/14-glow)*Math.min(1,dt*2);
-  const bg=g.createRadialGradient(W/2,H*.55,10,W/2,H*.55,Math.max(W,H)*.75);bg.addColorStop(0,`hsl(${232+glow*30},75%,${16+glow*12}%)`);bg.addColorStop(1,'#02041f');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const a=Math.sin(t*(.3+i*.07)+i*2)*.7,x=W*(i+.5)/6;g.fillStyle=`hsla(${225+i*14},90%,60%,${.05+.05*glow})`;g.beginPath();g.moveTo(x,-10);g.lineTo(x+Math.sin(a)*H-60,H);g.lineTo(x+Math.sin(a)*H+60,H);g.closePath();g.fill();}
-  const fl=g.createRadialGradient(W/2,H*1.02,10,W/2,H*1.02,W*.8);fl.addColorStop(0,`hsla(${40-glow*20},100%,60%,${.08+.25*glow})`);fl.addColorStop(1,'transparent');g.fillStyle=fl;g.fillRect(0,0,W,H);g.restore();});
-
- // ---- the screen
- function draw(host=''){const q=st.q,free=st.phase==='ask'&&!autoTurn();
+ // ---- the question screen (DOM over the shot)
+ function draw(host=''){const q=st.q,free=st.phase==='ask'&&!autoTurn();ui.classList.toggle('hide',!q);caption('');
   ui.innerHTML=`<div class="wm-top"><div class="wm-lifes"><button class="wm-life" data-life="fifty" ${st.life.fifty&&free?'':'disabled'} aria-label="Fifty fifty">50:50</button><button class="wm-life" data-life="aud" ${st.life.aud&&free?'':'disabled'} aria-label="Ask the audience">👥</button><button class="wm-life" data-life="tel" ${st.life.tel&&free?'':'disabled'} aria-label="Phone a friend">☎</button></div><button class="wm-walk" data-walk ${free&&st.rung>0?'':'disabled'}>Walk away ${st.rung?money(LADDER[st.rung-1]):''}</button></div>
    <div class="wm-say"><div class="wm-host">${host}</div><div class="wm-extra"></div>${net?`<div class="wm-host wm-them">${themLine()}</div>`:''}</div>
    <ol class="wm-tree" aria-label="Money ladder">${LADDER.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<li class="${i===st.rung?'now':i<st.rung?'done':''}${SAFE.has(i)?' safe':''}"><span>${i+1}</span><span>${money(v)}</span></li>`).join('')}</ol>
    <div class="wm-q"><div class="wm-qt">${q?e(q.q):''}</div><div class="wm-ans">${st.order.map((idx,i)=>`<button class="wm-a${st.gone.has(idx)?' gone':''}${st.sel===idx?' sel':''}" data-a="${idx}" ${free?'':'disabled'}><b>${'ABCD'[i]}:</b><span>${e(q.answers[idx])}</span></button>`).join('')}</div>
    <div class="wm-final"><button class="wm-go" data-final ${free&&st.sel!==null?'':'disabled'}>FINAL ANSWER</button></div></div>`;
-  for(const b of ui.querySelectorAll('[data-a]'))s.on(b,'click',()=>{if(st.phase!=='ask')return;st.sel=+b.dataset.a;snd.tap();draw(`${e(st.q.answers[st.sel])}… is that your final answer?`);});
+  for(const b of ui.querySelectorAll('[data-a]'))s.on(b,'click',()=>{if(st.phase!=='ask')return;st.sel=+b.dataset.a;draw(`${e(st.q.answers[st.sel])}… is that your final answer?`);cut('regis',{regMood:'final'});void snd.say('final-'+(1+Math.floor(R()*3)));});
   for(const b of ui.querySelectorAll('[data-life]'))s.on(b,'click',()=>useLife(b.dataset.life));
   const go=ui.querySelector('[data-final]');if(go)s.on(go,'click',()=>{if(st.phase==='ask'&&st.sel!==null)wake?.({answer:st.sel});});
   const walk=ui.querySelector('[data-walk]');if(walk)s.on(walk,'click',()=>{if(st.phase==='ask'&&st.rung>0)wake?.({walk:true});});}
  const autoTurn=()=>cpu&&st.player===1;
  const themLine=()=>`${e(s.players[1-me].name)}: ${theirBank!==null?`finished on ${money(theirBank)}`:theirRung?`on ${money(LADDER[theirRung-1])}`:'starting'}`;
- const hostLine=()=>`Question ${st.rung+1} for ${money(LADDER[st.rung])}.`;
  const extra=html=>{const box=ui.querySelector('.wm-extra');if(box)box.innerHTML=html;};
  const position=idx=>'ABCD'[st.order.indexOf(idx)];
+ const hideQ=()=>ui.classList.add('hide'),showQ=()=>{ui.classList.remove('hide');caption('');};
+ // the camera while they think: two-shot, their close-up, Regis, the family now and then
+ let dirT=0,dirI=0;const DIR=['two','con','two','regis','con','family','two','con'];
+ const director=setInterval(()=>{if(!s.alive||st.phase!=='ask'||sh.name==='phone'||sh.name==='chart')return;dirT+=.5;if(dirT<(sh.name==='family'?2:3.6))return;dirT=0;const n=DIR[dirI++%DIR.length];cut(n,{mood:'think',regMood:'neutral',famMood:'normal',arms:'think'});},500);
+ s.cleanup(()=>clearInterval(director));
 
  // ---- lifelines
- function useLife(kind){if(st.phase!=='ask'||!st.life[kind])return;st.life[kind]=false;snd.tap();const q=st.q,lvl=q.difficulty;
-  if(kind==='fifty'){const wrong=shuffle(st.order.filter(i=>i!==q.correct),s.random).slice(0,2);wrong.forEach(i=>st.gone.add(i));if(st.gone.has(st.sel))st.sel=null;draw(`Computer, take away two wrong answers.`);return;}
+ async function useLife(kind){if(st.phase!=='ask'||!st.life[kind])return;st.life[kind]=false;st.phase='life';draw('');const q=st.q,lvl=q.difficulty;
+  if(kind==='fifty'){await say('fifty',{moment:'fifty'});snd.cue('fifty');const wrong=shuffle(st.order.filter(i=>i!==q.correct),s.random).slice(0,2);wrong.forEach(i=>st.gone.add(i));if(st.gone.has(st.sel))st.sel=null;st.phase='ask';draw('Two wrong answers are gone.');return;}
   const live=st.order.filter(i=>!st.gone.has(i));
-  if(kind==='aud'){const knows=HELP[lvl]*(.75+Math.random()*.25),share=Object.fromEntries(live.map(i=>[i,i===q.correct?knows*100:Math.random()*(100-knows*100)]));
-   const sum=live.reduce((n,i)=>n+share[i],0);draw('The studio audience has voted.');
-   extra(`<div class="wm-aud">${st.order.map(i=>{const pct=live.includes(i)?Math.round(share[i]/sum*100):0;return `<div>${pct}%<i style="height:${pct*.7}%"></i>${position(i)}</div>`;}).join('')}</div>`);return;}
-  const owner=s.players[st.player].owner,mine=(store.profile.rosters?.[owner]||[]).filter(id=>id!==s.players[st.player].character),friend=mine.length?mine[Math.floor(Math.random()*mine.length)]:s.players[1-st.player].character;
-  const right=Math.random()<HELP[lvl],wrong=live.filter(i=>i!==q.correct),say=right||!wrong.length?q.correct:wrong[Math.floor(Math.random()*wrong.length)],sure=right?55+Math.floor(Math.random()*44):30+Math.floor(Math.random()*40);
-  draw(`${portraitHTML(friend,'portrait')}<b>Ring ring…</b> “I’m ${sure}% sure it’s ${position(say)}: ${e(q.answers[say])}.”`);}
+  if(kind==='aud'){hideQ();cut('audience',{audMood:'think'});await say('aud-1');snd.bed(null);snd.cue('audience',{vol:.7});await nap(2600);
+   const knows=HELP[lvl]*(.75+R()*.25),share=Object.fromEntries(live.map(i=>[i,i===q.correct?knows*100:R()*(100-knows*100)])),sum=live.reduce((n,i)=>n+share[i],0);
+   const pcts=st.order.map(i=>live.includes(i)?Math.round(share[i]/sum*100):0);cut('chart',{chart:{pcts}});await say('aud-2',{moment:'aud-2'});await nap(1800);
+   await say(Math.max(...pcts)>=55?'aud-react':'aud-split');snd.bed(st.rung);st.phase='ask';showQ();cut('two',{mood:'think'});draw('The studio audience has voted.');
+   extra(`<div class="wm-aud">${st.order.map((i,n)=>`<div>${pcts[n]}%<i style="height:${pcts[n]*.7}%"></i>${position(i)}</div>`).join('')}</div>`);return;}
+  // phone a friend: their face on the phone screen, the 30-second clock
+  const c=hot(),friend=c.friend||c.family[0],fname=nameOfId(friend),right=R()<HELP[lvl],wrong=live.filter(i=>i!==q.correct),pick=right||!wrong.length?q.correct:wrong[Math.floor(R()*wrong.length)],sure=right?55+Math.floor(R()*44):30+Math.floor(R()*40);
+  hideQ();cut('two',{mood:'normal'});await say('phone-who');caption(`<b>${e(c.name)}:</b> I'd like to call ${e(fname)}.`);await nap(1600);
+  let t0=0;const left=()=>t0?30-(time-t0):30;cut('phone',{phone:{id:friend,name:fname,left}});await say('phone-hi');await say('phone-need');
+  snd.bed(null);snd.cue('phone',{vol:.6});t0=time;caption(`<b>${e(fname)}:</b> Okay, okay, read it to me…`);await nap(4200);
+  caption(`<b>${e(fname)}:</b> I'm ${sure}% sure it's ${position(pick)}: ${e(q.answers[pick])}.`);await nap(3600);await say('phone-bye');
+  snd.bed(st.rung);st.phase='ask';showQ();cut('two',{mood:'think'});draw(`${portraitHTML(friend,'portrait')}<b>${e(fname)}:</b> “I’m ${sure}% sure it’s ${position(pick)}: ${e(q.answers[pick])}.”`);st.phoned=pick;}
 
  // ---- one question: resolves {answer} or {walk}
- function ask(r){st.rung=r;st.q=sets[st.player][r];st.order=shuffle([0,1,2,3].filter(i=>st.q.answers[i]!==undefined),s.random);st.sel=null;st.gone=new Set();st.phase='ask';
+ async function ask(r){st.rung=r;st.q=sets[st.player][r];st.order=shuffle([0,1,2,3].filter(i=>st.q.answers[i]!==undefined),s.random);st.sel=null;st.gone=new Set();st.phoned=null;
   if(!net&&!s.practice){store.profile.recentTrivia=[...(store.profile.recentTrivia||[]).filter(id=>id!==st.q.id),st.q.id].slice(-3000);if(store.run)store.run.triviaSeen=[...(store.run.triviaSeen||[]).filter(id=>id!==st.q.id),st.q.id].slice(-3000);}
-  snd.drone(r);draw(hostLine());
+  st.phase='show';hideQ();cut(r>=10?'two':'two',{hi:r>=10?1:0,mood:'normal',regMood:'neutral'});if(r===0||r===5||r===10||r>=12)snd.cue('new-question',{vol:.6});
+  await say('q-'+(r+1),{moment:'q-'+(r+1),real:.5});if(busy())return {walk:true};
+  snd.bed(r);st.phase='ask';showQ();draw(`Question ${r+1} for ${money(LADDER[r])}.`);cut('con',{mood:'think'});
+  if(r>=8&&!autoTurn()&&R()<.4)void snd.say(R()<.5?'think':'think-2');
   if(autoTurn())return cpuAnswer(r);
   return new Promise(res=>{wake=res;});}
  async function cpuAnswer(r){draw(`${e(s.players[1].name)} is thinking…`);if(!await s.wait(cpuThinkTime(s,st.q)*1000))return {walk:true};
-  // the CPU takes the money rather than guess at the top of its nerve
-  if(r>=8&&Math.random()<.1*(r-7)*(1.2-cpuSkill(s)))return {walk:true};
+  if(r>=8&&R()<.1*(r-7)*(1.2-cpuSkill(s)))return {walk:true};
   const q=st.q,live=st.order.filter(i=>!st.gone.has(i)).map(index=>({index}));
-  if(r>=5&&st.life.fifty&&Math.random()<.4){st.life.fifty=false;shuffle(st.order.filter(i=>i!==q.correct),s.random).slice(0,2).forEach(i=>st.gone.add(i));draw('Computer, take away two wrong answers.');if(!await s.wait(1100))return {walk:true};return {answer:pickLive()};}
-  const pos=cpuTriviaPick(s,q,live);st.sel=live[pos]?.index??live[0].index;draw(`${e(q.answers[st.sel])}… is that your final answer?`);if(!await s.wait(1000))return {walk:true};return {answer:st.sel};
+  if(r>=5&&st.life.fifty&&R()<.4){st.life.fifty=false;shuffle(st.order.filter(i=>i!==q.correct),s.random).slice(0,2).forEach(i=>st.gone.add(i));draw('Computer, take away two wrong answers.');if(!await s.wait(1100))return {walk:true};return {answer:pickLive()};}
+  const pos=cpuTriviaPick(s,q,live);st.sel=live[pos]?.index??live[0].index;draw(`${e(q.answers[st.sel])}… is that your final answer?`);cut('regis',{regMood:'final'});if(!await s.wait(1200))return {walk:true};return {answer:st.sel};
   function pickLive(){const opts=st.order.filter(i=>!st.gone.has(i)).map(index=>({index})),p=cpuTriviaPick(s,q,opts);return opts[p]?.index??opts[0].index;}}
 
- // ---- one player's ladder: returns their bank
- async function playLadder(i){
-  st.player=i;st.life={fifty:true,aud:true,tel:true};st.rung=0;
+ // ---- a commercial break (the show went to break around the $1,000 and $32,000 marks)
+ async function commercial(){if(net||board||breaks>=2)return;breaks++;hideQ();cut('crane',{logo:1});await say('break');snd.bedOff(.4);await snd.cue('commercial',{wait:true,max:4});if(busy())return;
+  const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'wm',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
+  if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
+  adDraw=null;if(busy())return;cut('crane',{logo:1});snd.cue('theme',{vol:.5});await say('back');}
+
+ // ---- one player's ladder in the hot seat: returns their bank
+ async function playLadder(i){st.player=i;st.hot={i};st.life={fifty:true,aud:true,tel:true};st.rung=0;const c=P[i];
   for(let r=0;r<LADDER.length;r++){
    const res=await ask(r);if(!s.alive)return 0;wake=null;
-   if(res.walk){st.phase='end';await banner(money(r?LADDER[r-1]:0),`${e(s.players[i].name)} walks away.`);return r?LADDER[r-1]:0;}
-   st.sel=res.answer;st.phase='lock';snd.stop();snd.lock();draw('Final answer. Let’s see…');
-   const pace=autoTurn()?.5:1;if(!await s.wait((900+Math.min(2200,r*170))*pace))return 0;
-   const right=res.answer===st.q.correct,btn=a=>ui.querySelector(`[data-a="${a}"]`);
-   btn(st.q.correct)?.classList.add('ok');
-   if(!right){snd.wrong();const safe=r>9?32000:r>4?1000:0;if(!await s.wait(2100))return 0;await banner(money(safe),`It was ${e(st.q.answers[st.q.correct])}.`);return safe;}
-   snd.right(r);draw(`Correct! ${money(LADDER[r])}.`);btnOk(st.q.correct);
-   if(net)net.send({p:r+1});scores[i]=LADDER[r];s.setScores(scores);
-   if(!await s.wait((SAFE.has(r)?1700:1200)*pace))return 0;
-   if(SAFE.has(r))snd.big();
-  }
-  snd.big();await banner('$1,000,000',`${e(s.players[i].name)} is a MILLIONAIRE!`);return LADDER[14];}
- function btnOk(a){ui.querySelector(`[data-a="${a}"]`)?.classList.add('ok');}
- async function banner(big,small){snd.stop();const end=document.createElement('div');end.className='wm-end';end.innerHTML=`<div><h2>${big}</h2><p>${small}</p></div>`;ui.append(end);await s.wait(2300);end.remove();}
+   if(res.walk){st.phase='end';hideQ();cut('two',{mood:'normal'});await say('walk-ok');return r?LADDER[r-1]:0;}
+   st.sel=res.answer;st.phase='lock';draw('Final answer.');snd.bedOff(.3);snd.cue('final',{vol:.7});cut('con',{mood:'think'});
+   if(!autoTurn())await say('lock');const pace=autoTurn()?.6:1;if(!await nap((1200+Math.min(2600,r*200))*pace))return 0;
+   cut('regis',{regMood:'stare'});if(!await nap(r>=9?1400:700))return 0;
+   const right=res.answer===st.q.correct,btn=a=>ui.querySelector(`[data-a="${a}"]`);btn(st.q.correct)?.classList.add('ok');
+   if(!right){snd.cue('wrong');cut('con',{mood:'sad'});await nap(900);cut('family',{famMood:'sad'});const safe=r>9?32000:r>4?1000:0;
+    await say(st.phoned===res.answer?'wrong-1':'wrong-'+(1+Math.floor(R()*2)),{moment:st.phoned===res.answer?'wrong-phone':'wrong'});hideQ();cut('two',{mood:'sad',regMood:'sad'});
+    await say(r>=9?'wrong-big':'wrong-1');await say(safe===32000?'drop-2':safe===1000?'drop-1':'drop-0');return safe;}
+   snd.cue('correct',{vol:.7});scores[i]=LADDER[r];s.setScores(scores);if(net)net.send({p:r+1});
+   cut(R()<.5?'family':'con',{famMood:'win',mood:'win',arms:'cheer'});await nap(800);
+   await say(r<4&&R()<.4?'right-'+(1+Math.floor(R()*3)):'won-'+(r+1),{moment:r<4?'right':r===14?'won-15':r===10?'won-11':'right',real:.5});
+   if(SAFE.has(r)){hideQ();cut('two',{mood:'win',regMood:'smile'});await say(r===4?'safe-1':'safe-2',{moment:r===4?'safe-1':'safe-2'});}
+   if(r===4||r===9)await commercial();if(!s.alive)return 0;}
+  snd.bedOff(.2);snd.cue('correct');hideQ();cut('two',{mood:'win',arms:'cheer',regMood:'shout'});await say('won-15',{moment:'won-15'});return LADDER[14];}
 
- s.debug={engine:'millionaire',st,scores,sets,LADDER,bot(){if(st.phase!=='ask'||autoTurn())return '';if(st.sel===null){const open=[...ui.querySelectorAll('[data-a]:not(.gone):not(:disabled)')];open[Math.floor(Math.random()*open.length)]?.click();return 'pick';}ui.querySelector('[data-final]:not(:disabled)')?.click();return 'final';},answerRight(){st.sel=st.q.correct;wake?.({answer:st.q.correct});}};
+ // ---- FASTEST FINGER: put four in order, fastest right answer gets the hot seat
+ const FF=WM_FASTEST;let ffNo=0;
+ function ffAsk(i,q,items){return new Promise(res=>{const box=document.createElement('div');box.className='wm-ff';const picked=[];const t0=performance.now();
+  const render=()=>{box.innerHTML=`<div class="wm-qt">${e(q.q)}</div><div class="wm-ans">${items.map((it,n)=>`<button class="wm-a${picked.includes(n)?' sel':''}" data-ff="${n}" ${picked.includes(n)?'disabled':''}><b>${'ABCD'[n]}:</b><span>${e(it)}</span></button>`).join('')}</div>
+   <div class="wm-ff-row"><div class="wm-ff-slots">${[0,1,2,3].map(k=>`<span>${picked[k]!=null?'ABCD'[picked[k]]:'·'}</span>`).join('')}</div><button class="wm-clr" data-ffclr>Clear</button></div>`;
+   for(const b of box.querySelectorAll('[data-ff]'))b.onclick=()=>{picked.push(+b.dataset.ff);if(picked.length===4){box.remove();res({order:picked.map(n=>items[n]),time:(performance.now()-t0)/1000});}else render();};
+   box.querySelector('[data-ffclr]').onclick=()=>{picked.length=0;render();};};
+  render();s.body.append(box);ffAsk.box=box;ffAsk.answer=(ok=true)=>{const right=q.order.slice();if(!ok)right.reverse();box.remove();res({order:right,time:(performance.now()-t0)/1000});};
+  s.cleanup(()=>box.remove());});}
+ // returns the index in ff10() of the winner (-1 = nobody)
+ async function fastestFinger(round,done=new Set()){const ten=ff10(),q=FF[(s.seed.length*7+ffNo++*13+Math.floor(s.random()*FF.length))%FF.length],items=shuffle(q.order.slice(),s.random);
+  cut('ff',{ffTimes:null,ffWin:-1});snd.bedOff();await say(round?'ff-again':'ff-intro');if(busy())return -1;
+  const times=ten.map(()=>null);snd.cue('fastest',{vol:.6});caption(`<b>Fastest Finger:</b> ${e(q.q)}`);await say('ff-go');
+  // the guests: some get it, the times are real show times (2-12 s); later rounds they're slower (the players get their turn)
+  ten.forEach((x,n)=>{if(x.player)return;const ok=R()<.55-round*.08;times[n]={ok,time:(ok?3.2:2.5)+R()*7+round*2.2};});
+  for(const p of P.slice(0,2)){const n=ten.findIndex(x=>x.player&&x.i===p.i);if(n<0||done.has(p.i))continue;
+   if(cpu&&p.i===1){const sk=cpuSkill(s);times[n]={ok:R()<.45+sk*.4,time:4+R()*6*(1.3-sk)};continue;}
+   if(!alone&&!cpu&&!await s.pass(p.i,'Fastest Finger! Put the four answers in order: tap them first to last, as fast as you can.','Ready'))return -1;
+   const a=await ffAsk(p.i,q,items);if(!s.alive)return -1;times[n]={ok:a.order.every((v,k)=>v===q.order[k]),time:a.time};}
+  caption('');await say('ff-time');caption(`<b>The order:</b> ${q.order.map((v,k)=>'ABCD'[items.indexOf(v)]+': '+e(v)).join(' · ')}`);await nap(2600);
+  cut('ff',{ffTimes:times,ffWin:-1});await say('ff-reveal');let win=-1;times.forEach((x,n)=>{if(x?.ok&&(win<0||x.time<times[win].time))win=n;});
+  if(win<0){await say('ff-nobody');return -1;}
+  sh.ffWin=win;snd.cue('walk-on',{vol:.7});const w=ten[win];cut('ff',{ffTimes:times,ffWin:win,lt:[w.name,`${times[win].time.toFixed(2)} seconds`]});await sayName(w.name,'ff-come');return win;}
+
+ // ---- the walk-on, the family, a little chat, "let's play"
+ async function walkOn(i){const c=P[i];st.hot={i};cut('walk',{lt:[c.name,'tonight\'s contestant']});await say('walk-'+(1+Math.floor(R()*2)));if(busy())return;
+  cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const comp=c.family[1];caption(`<b>${e(c.name)}:</b> ${e(nameOfId(comp))} came with me!`);await nap(1500);
+  cut('family',{famMood:'normal',lt:[nameOfId(comp),`here with ${c.name}`]});await say('family-wave');if(busy())return;
+  const ask=['ask-work','ask-from','ask-story','ask-money','ask-hobby','ask-secret','ask-watch','ask-best'][Math.floor(R()*8)];cut('two',{mood:'normal'});await say(ask);
+  const line=quoteOf(c.id,R)||['I just want to make my family proud.','Honestly? I have no idea what I\'m doing here.','I\'ve been practicing on my couch for years.','A boat. A really big boat.'][Math.floor(R()*4)];
+  cut('con',{mood:'silly'});caption(`<b>${e(c.name)}:</b> “${e(line)}”`);await nap(Math.min(5000,1800+line.length*45));
+  cut('two',{mood:'win',regMood:'laugh'});await say('react-'+(1+Math.floor(R()*6)));if(busy())return;
+  if(!st.ruled){st.ruled=true;await say('rules');}cut('crane',{logo:0});snd.cue('lets-play',{vol:.8});await say('lets-play',{moment:'lets-play'});}
+ // a guest who wins Fastest Finger plays off camera (the show's "later in the show" cut)
+ async function guestPlays(w){const amt=[0,1000,1000,1000,4000,8000,16000,32000,32000,64000,125000][Math.floor(R()*11)];st.hot={guest:w};
+  cut('check',{mood:amt>=32000?'win':'normal',check:amt});caption(`<b>Later in the show:</b> ${e(w.name)} played and walked away with ${money(amt)}.`);snd.cue(amt?'correct':'wrong',{vol:.5});await nap(4200);await say('next');}
+ const hotGuest=w=>({...w,family:[w.id,w.id,w.id]});
+ // the check, the goodbye
+ async function goodbye(i,bank){cut('check',{mood:bank>=32000?'win':bank?'normal':'sad',check:bank});await say(bank>=64000?'check-big':'check');await say('bye-1');}
+
+ s.debug={engine:'millionaire',st,scores,sets,LADDER,get shot(){return sh.name;},get ff(){return {times:sh.ffTimes,win:sh.ffWin,ten:ff10().map(x=>x.name)};},hurry(){hurry=true;snd.skip();},
+  answerFF(ok=true){if(!document.querySelector('.wm-ff'))return false;ffAsk.answer?.(ok);return true;},
+  bot(){if(document.querySelector('.wm-ff')){ffAsk.answer?.();return 'ff';}if(st.phase!=='ask'||autoTurn()){hurry=true;snd.skip();return 'skip';}if(st.sel===null){const open=[...ui.querySelectorAll('[data-a]:not(.gone):not(:disabled)')];open[Math.floor(R()*open.length)]?.click();return 'pick';}ui.querySelector('[data-final]:not(:disabled)')?.click();return 'final';},
+  answerRight(){st.sel=st.q.correct;wake?.({answer:st.q.correct});}};
 
  // ---- flow
  if(net){
-  // both ladders at once; the other phone's progress arrives as moves
   const read=(async()=>{for(;;){const m=await net.next();if(m===null){if(theirBank===null)theirBank=0;return;}if(m.p)theirRung=m.p;if(typeof m.fin==='number')theirBank=m.fin;const t=ui.querySelector('.wm-them');if(t)t.textContent=themLine();if(theirBank!==null)return;}})();
-  const bank=await playLadder(me);if(!s.alive)return;scores[me]=bank;net.send({fin:bank});st.phase='wait';st.q=null;st.order=[];draw(`You banked ${money(bank)}. Waiting for ${e(s.players[1-me].name)}…`);
+  cut('crane',{logo:1});snd.cue('theme',{vol:.6});await nap(2500);const bank=await playLadder(me);if(!s.alive)return;scores[me]=bank;net.send({fin:bank});st.phase='wait';st.q=null;st.order=[];draw('');caption(`You banked ${money(bank)}. Waiting for ${e(s.players[1-me].name)}…`);
   await read;if(!s.alive)return;scores[1-me]=theirBank||0;s.setScores(scores);
   s.finish(scores,`${s.players[0].name} ${money(scores[0])} · ${s.players[1].name} ${money(scores[1])}.`);return;}
- // played alone (one player): one ladder, the bank is the score
- if(s.players.length<2){if(!await s.pass(0,`Fifteen questions to $1,000,000. Tap an answer, then FINAL ANSWER. A wrong answer drops you to the last safe haven ($1,000, then $32,000). You have 50:50, Ask the Audience and Phone a Friend, once each.`,'Let’s play'))return;scores[0]=await playLadder(0);if(!s.alive)return;s.setScores(scores);s.finish([scores[0]],`${s.players[0].name} banked ${money(scores[0])}.`);return;}
- for(const i of [0,1]){
-  if(!await s.pass(i,`Fifteen questions to $1,000,000. Tap an answer, then FINAL ANSWER. A wrong answer drops you to the last safe haven ($1,000, then $32,000). You have 50:50, Ask the Audience and Phone a Friend, once each.`,'Let’s play',i?{summary:`${s.players[0].name} banked ${money(scores[0])}.`}:{}))return;
-  scores[i]=await playLadder(i);if(!s.alive)return;s.setScores(scores);}
+ // the open: crane shot, the theme, the logo, Regis
+ if(!await s.pass(0,`Who Wants to Be a Millionaire! Win Fastest Finger (put four answers in order, fastest wins) to get in the hot seat, then fifteen questions to $1,000,000. Tap an answer, then FINAL ANSWER. Safe havens at $1,000 and $32,000. 50:50, Ask the Audience and Phone a Friend, once each. Tap the screen to hurry the show along.`,'Let’s play'))return;
+ cut('crane',{logo:1});snd.cue('theme',{vol:.7});await nap(3000);if(busy())return;await say('open-'+(1+Math.floor(R()*2)));if(busy())return;
+ if(!board){cut('ff',{ffTimes:null});await say('open-3');
+  const ten=ff10();for(const p of ten.filter(x=>x.player)){cut('ff',{lt:[p.name,'contestant']});await nap(1300);if(busy())return;}}
+ const todo=P.map(p=>p.i).slice(0,alone?1:2);const done=new Set();let round=0;
+ while(done.size<todo.length&&s.alive){let win=-1;
+  if(board||round>=4)win=ff10().findIndex(x=>x.player&&!done.has(x.i));else win=await fastestFinger(round,done);if(!s.alive)return;round++;
+  const ten=ff10(),w=win>=0?ten[win]:null;
+  if(!w)continue;
+  if(!w.player){st.hot=null;const fake=hotGuest(w);P.push({...fake,i:P.length,shirt:w.shirt,body:w.body});st.hot={i:P.length-1};await guestPlays(w);P.pop();st.hot=null;continue;}
+  if(done.has(w.i)){continue;}
+  await walkOn(w.i);if(!s.alive)return;
+  const bank=await playLadder(w.i);if(!s.alive)return;done.add(w.i);scores[w.i]=bank;s.setScores(scores);hideQ();st.q=null;
+  await goodbye(w.i,bank);if(!s.alive)return;
+  if(done.size<todo.length){await commercial();if(!s.alive)return;cut('ff',{ffTimes:null});await say('next');}}
+ cut('crane',{logo:1});snd.cue('theme',{vol:.7});await say('signoff');await nap(2000);if(!s.alive)return;caption('');
+ if(alone){s.finish([scores[0]],`${s.players[0].name} banked ${money(scores[0])}.`);return;}
  s.finish(scores,`${s.players[0].name} ${money(scores[0])} · ${s.players[1].name} ${money(scores[1])}.`);
 }
 Object.assign(exports,{millionaire});
