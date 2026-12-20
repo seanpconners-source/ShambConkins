@@ -104,6 +104,7 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  stage();await SS.ready(['curtain','keyart:price-bid-off-logo','stage-row','stage-row-tall','stage-row-fold','stage-wheel','host','model','model-2',...ADS.map(a=>a[0]),'credits-bg','host-bye','family-1','family-2','family-3','family-4','stage-showcase','stage-showcase-tall','stage-showcase-fold','cr-body-1','cr-body-2','cr-body-3','cr-body-4'],5000);if(!s.alive)return;
  snd.want(['v-ep-crowd-1','v-ep-crowd-2','v-ep-crowd-3',...[4,5].flatMap(n=>['v-ep-ann-banter-'+n,'v-ep-host-banter-'+n]),'v-ep-fam-car','v-ep-fam-1','v-ep-fam-2','v-ep-fam-3','v-ep-back-row','v-ep-back-sc',...[1,2,3,4,5].map(n=>'v-ep-react-'+n),'v-ep-go-1','v-ep-go-2','v-ep-go-3','v-ep-intro-1','v-ep-first-four','v-ep-star','v-ep-welcome-1','v-ep-welcome-2','v-ep-welcome-3','v-ep-welcome-tail','v-ep-break-1','v-ep-back','v-ep-family','v-ep-signoff','v-ep-credits-1','v-ep-credits-2','v-ep-tally','v-ep-tally-win',...ADS.flatMap(a=>[1,2,3].map(n=>`v-ep-ad-${a[3]}-${n}`))]);
  // the commercials for this show, picked up front (ones this phone hasn't shown lately first) so only their voices load
+ const CMB=require("src/engines/gameshow/commercials.js"),cmR=seededRandom(`${s.seed}:cm`),cmUsed=new Set();
  const adQueue=[];{const AR=seededRandom(`${s.seed}:ads`),lately=new Set(adsLately()),sh=arr=>{for(let k=arr.length-1;k>0;k--){const j=Math.floor(AR()*(k+1));[arr[k],arr[j]]=[arr[j],arr[k]];}return arr;};adQueue.push(...sh(ADS.filter(a=>!lately.has(a[0]))),...sh(ADS.filter(a=>lately.has(a[0]))));}
  snd.want(adQueue.slice(0,4).flatMap(a=>(AD_BY[a[3]]?.[4]||[]).map((_,n)=>`v-ep-ad-${a[3]}-${n+1}`)));
  // (owner, Dec 9: "the logo pops up over the curtain, I like how it was before better"): the curtain goes up on the stage and the logo
@@ -203,7 +204,11 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
  // ---- the scenes between the parts
  async function commercial(names=[],part='row'){setScene({name:'break',host:true,draw:studio('row')});cast.cheer(1);say(R()<.5?'Stay with us! We\'ll be right back after this.':'Don\'t go away! We\'ll be right back.',2600);sfx.applause?.(2.4,.8);await wait(2600);if(!s.alive)return;
   // ONE spot per break, never the same one twice in a show (owner, Dec 9: two back to back was weird, make the one good)
-  const ads=[adQueue.shift()||ADS[0]];snd.want((AD_BY[adQueue[0]?.[3]]?.[4]||[]).map((_,n)=>`v-ep-ad-${adQueue[0][3]}-${n+1}`));
+  // the break's one spot: often our own goofy ad, sometimes a movie trailer for another ShambConkins game or a Millionaire promo
+  // (owner, Dec 20: "a mix of the trailers as well as pathetic price is right commercial images"); same pick on both phones online
+  const pick=CMB.pickSpot({airs:'tpir',rand:cmR,used:cmUsed,fresh:!s.online});
+  if(pick.spot){cmUsed.add(pick.spot.id);await CMB.playSpot(pick.spot,{setDraw:fn=>setScene({name:'ad',cast:false,draw:fn}),wait,alive:()=>s.alive});}
+  const ads=pick.spot?[]:[adQueue.shift()||ADS[0]];snd.want((AD_BY[adQueue[0]?.[3]]?.[4]||[]).map((_,n)=>`v-ep-ad-${adQueue[0][3]}-${n+1}`));
   for(const ad of ads){if(!s.alive)return;adsSeen.add(ad[0]);adSeenNow(ad[0]);setScene({name:'ad',cast:false,draw(g,W,H,t){g.fillStyle='#000';g.fillRect(0,0,W,H);const pic=SS.picture(ad[0]),z=1.02+t*.012;if(pic){// the 16:9 ad: fills a wide screen; on an upright one it sits whole in the middle over a blurred, darkened copy
    if(W>H*1.2){const k=Math.max(W/pic.width,H/pic.height)*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,(H-h)/2,w,h);}
    else{const kb=Math.max(W/pic.width,H/pic.height),bw=pic.width*kb,bh=pic.height*kb;g.save();g.filter='blur(14px) brightness(.45)';g.drawImage(pic,(W-bw)/2,(H-bh)/2,bw,bh);g.restore();const k=W/pic.width*z,w=pic.width*k,h=pic.height*k;g.drawImage(pic,(W-w)/2,H*.42-h/2,w,h);}}

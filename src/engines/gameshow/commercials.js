@@ -1,0 +1,114 @@
+// COMMERCIAL BREAKS for the game shows (owner, Dec 20): the break picks ONE spot (owner, Dec 9: one good spot per break) from
+// a mix of fake movie trailers for other ShambConkins games (src/data/commercials.js), The Price Is Right's own goofy ads
+// (src/data/tpirAds.js, shown by the show's own code) and the other show's promo. Spots seen lately come last (localStorage
+// sc-cm-seen). A trailer = letterboxed Arcade art with a slow push, black title cards, the trailer voice (cm-<id>-<n>), a synth
+// music bed in the trailer's style, the logo + tag line + a rating box at the end. Engine agnostic:
+//   const brk=CM.pickSpot({airs:'tpir'|'wm',rand,used,adOK}) -> {kind:'trailer'|'promo'|'ad', spot}
+//   await CM.playSpot(spot,{setDraw:fn=>..., wait:ms=>..., alive:()=>bool})   (fn = draw(g,W,H,t) for the show's own canvas)
+const {CM_TRAILERS,CM_PROMOS,spotById}=require("src/data/commercials.js");
+let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
+const storeRef=()=>{try{return require("src/state.js").store;}catch{return null;}};
+const soundOn=()=>{const st=storeRef();return st?!!st.profile?.settings?.sound:true;};
+const SEEN='sc-cm-seen';
+const seenList=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||'[]');}catch{return [];}};
+function markSeen(id){try{const l=seenList().filter(x=>x!==id);l.push(id);localStorage.setItem(SEEN,JSON.stringify(l.slice(-40)));}catch{}}
+// unseen first, then oldest seen; a little randomness among the unseen
+function freshest(list,rand,used=new Set()){const seen=seenList(),pool=list.filter(x=>!used.has(x.id));if(!pool.length)return list[Math.floor(rand()*list.length)];
+ const un=pool.filter(x=>!seen.includes(x.id));if(un.length)return un[Math.floor(rand()*un.length)];return pool.slice().sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id))[0];}
+// Which spot runs in this break. airs = the show we're in. adOK = that show has its own ads to offer (TPIR: tpirAds).
+// Mix (owner: "a mix ... so it's not all just trailers"): TPIR = its ad 50%, trailer 35%, Millionaire promo 15% (once a show);
+// Millionaire = trailer 50%, a TPIR ad 30%, TPIR promo 20% (once a show).
+function pickSpot({airs='tpir',rand=Math.random,used=new Set(),adOK=true,fresh=true}={}){if(globalThis.__cmForce){const f=globalThis.__cmForce;return f==='ad'?{kind:'ad'}:{kind:spotById(f)?.kind||'trailer',spot:spotById(f)};}// tests
+const r=rand(),promo=CM_PROMOS.find(p=>p.airs===airs&&!used.has(p.id));
+ const [pAd,pTr]=airs==='tpir'?[.5,.85]:[.3,.8];
+ if(r<pAd&&adOK)return {kind:'ad'};
+ if(r>=pTr&&promo)return {kind:'promo',spot:promo};
+ return {kind:'trailer',spot:fresh?freshest(CM_TRAILERS,rand,used):pickAny(CM_TRAILERS,rand,used)};}
+const pickAny=(list,rand,used)=>{const p=list.filter(x=>!used.has(x.id));const l=p.length?p:list;return l[Math.floor(rand()*l.length)];};
+// ---- pictures ----
+const IMG={};
+function pic(key){const url=USERP[key];if(!url||typeof Image==='undefined')return null;let e=IMG[key];if(!e){e=IMG[key]={img:new Image(),ok:false};e.img.onload=()=>{e.ok=true;};e.img.src=url;}return e.ok?e.img:null;}
+function want(spot){pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');}
+// ---- sound: voice lines as <audio>, beds = a recording (shows) or a small synth (trailers) ----
+let AC=null;const ctx=()=>{if(!AC&&typeof AudioContext!=='undefined'){try{AC=new AudioContext();}catch{}}if(AC?.state==='suspended')AC.resume?.();return AC;};
+function playFile(key,vol=1){if(!soundOn())return null;const url=USERP['music:'+key];if(!url||typeof Audio==='undefined')return null;const a=new Audio(url);a.volume=vol;a.play().catch(()=>{});return a;}
+function lineAudio(spot,n){return playFile(`cm-${spot.id}-${n}`,1);}
+function endOf(a,fallbackMs){return new Promise(res=>{if(!a){setTimeout(res,fallbackMs);return;}let done=false;const fin=()=>{if(!done){done=true;res();}};
+ a.addEventListener('ended',fin,{once:true});a.addEventListener('error',fin,{once:true});setTimeout(fin,15000);});}
+// synth beds: action = low pulse + taiko hits + brass swell; family = bells + soft pad (major); horror = drone + heartbeat + shriek
+function synthBed(style){const a=soundOn()?ctx():null;if(!a)return {stop(){}};const out=a.createGain();out.gain.value=0;out.connect(a.destination);const t0=a.currentTime;
+ out.gain.linearRampToValueAtTime(.22,t0+.8);const nodes=[];let alive=true;const tm=[];
+ const osc=(type,f,g0,at=0,dur=99,dest=out)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.value=g0;o.connect(g);g.connect(dest);o.start(a.currentTime+at);o.stop(a.currentTime+at+dur);nodes.push(o);return {o,g};};
+ const hit=(at,f=55,dec=.6,vol=1)=>{const {o,g}=osc('sine',f*2.2,0,at,dec+.1);const t=a.currentTime+at;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dec);o.frequency.setValueAtTime(f*2.2,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);};
+ if(style==='action'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(out);
+  [55,82.4,110].forEach((f,i)=>osc('sawtooth',f,.08-i*.02,0,99,lp));
+  const beat=()=>{if(!alive)return;for(let k=0;k<4;k++)hit(k*.5,48,.45,k===0?1:.6);tm.push(setTimeout(beat,2000));};beat();
+  const sw=osc('sawtooth',220,0,0,99,lp);sw.g.gain.linearRampToValueAtTime(.06,a.currentTime+6);}
+ else if(style==='family'){const notes=[523.3,659.3,784,1046.5,784,659.3];let k=0;
+  [261.6,329.6,392].forEach(f=>osc('triangle',f,.05));
+  const bell=()=>{if(!alive)return;const f=notes[k++%notes.length];const {g}=osc('sine',f,0,0,1.4);const t=a.currentTime;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+1.3);tm.push(setTimeout(bell,320));};bell();}
+ else{[41.2,43.7].forEach(f=>osc('sawtooth',f,.07));const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=8;bp.connect(out);
+  const n=osc('sawtooth',1800,.0,0,99,bp);n.o.frequency.linearRampToValueAtTime(2600,a.currentTime+12);n.g.gain.linearRampToValueAtTime(.05,a.currentTime+10);
+  const beat=()=>{if(!alive)return;hit(0,40,.25,.9);hit(.28,40,.25,.6);tm.push(setTimeout(beat,1300));};beat();}
+ return {stop(at=.6){alive=false;tm.forEach(clearTimeout);const t=a.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+at);setTimeout(()=>{nodes.forEach(o=>{try{o.stop();}catch{}});out.disconnect();},at*1000+80);},
+  sting(){hit(0,36,1.6,1.2);hit(.02,72,1.2,.6);}};}
+function bedFor(spot){const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
+ return synthBed(file?'family':spot.bed);}
+function fade(a){if(!a)return;const v0=a.volume;let k=0;const iv=setInterval(()=>{k++;a.volume=Math.max(0,v0*(1-k/10));if(k>=10){clearInterval(iv);a.pause();}},60);}
+// ---- drawing ----
+const BIG='"SC Bangers",Impact,sans-serif',SERIF='"Trajan Pro",Georgia,"Times New Roman",serif';
+function txt(g,str,x,y,size,col,{font='"SC Nunito",sans-serif',w=900,max=0,align='center',spacing=0}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
+ if(max){const m=g.measureText(str).width;if(m>max){g.font=`${w} ${size*max/m}px ${font}`;}}if(spacing&&'letterSpacing' in g)g.letterSpacing=spacing+'px';g.fillStyle=col;g.fillText(str,x,y);g.restore();}
+function cover(g,img,x,y,w,h,z=1,px=.5,py=.5){const k=Math.max(w/img.width,h/img.height)*z,iw=img.width*k,ih=img.height*k;g.drawImage(img,x+(w-iw)*px,y+(h-ih)*py,iw,ih);}
+function grain(g,W,H,t,k=.06){g.save();g.globalAlpha=k;for(let i=0;i<60;i++){const x=(Math.sin(i*91.7+t*37.1)*.5+.5)*W,y=(Math.sin(i*53.3+t*71.9)*.5+.5)*H;g.fillStyle=i%2?'#fff':'#000';g.fillRect(x,y,1+(i%3),1);}g.restore();
+ const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,W,H);}
+function hashHue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h;}
+// a trailer: shots (picture or card) per line, then the logo end card
+function trailerDraw(spot,st){return (g,W,H,t)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const bar=Math.max(0,(H-W/2.39)/2)*(W>H?1:.35),vh=H-bar*2,sh=st.shot,lt=t-st.at;
+ const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');
+ const fadeIn=Math.min(1,lt/.45);
+ if(sh?.type==='card'){g.globalAlpha=fadeIn;const fz=Math.min(W*.085,H*.11);txt(g,sh.text,W/2,H/2,fz,'#f4efe2',{font:SERIF,w:700,max:W*.86,spacing:fz*.12});g.globalAlpha=1;}
+ else if(sh?.type==='pic'){g.save();g.beginPath();g.rect(0,bar,W,vh);g.clip();g.globalAlpha=fadeIn;
+  if(art){const z=sh.z+lt*.035*(sh.zoomIn?1:-1);cover(g,art,0,bar,W,vh,Math.max(1.02,z),Math.min(1,Math.max(0,sh.px+sh.dx*lt*.012)),sh.py);}
+  else{const h=hashHue(spot.id),gr=g.createLinearGradient(0,bar,W,H-bar);gr.addColorStop(0,`hsl(${h},60%,30%)`);gr.addColorStop(1,`hsl(${(h+40)%360},70%,10%)`);g.fillStyle=gr;g.fillRect(0,bar,W,vh);}
+  g.globalAlpha=1;grain(g,W,H,t);g.restore();}
+ else if(sh?.type==='end'){g.globalAlpha=fadeIn;const lw=Math.min(W*.7,vh*1.3);
+  if(logo){const k=Math.min(lw/logo.width,vh*.42/logo.height),w=logo.width*k,h=logo.height*k;g.drawImage(logo,(W-w)/2,H*.42-h/2,w,h);}
+  else txt(g,(spot.lines[spot.lines.length-1][0]||'').replace(/[.!]+$/,''),W/2,H*.42,Math.min(W*.1,H*.14),'#fff',{font:BIG,w:400,max:W*.86});
+  const fs=Math.min(W*.032,H*.045);txt(g,spot.tag,W/2,H*.66,fs,'#f4efe2',{font:SERIF,w:700,max:W*.86,spacing:fs*.15});
+  if(!/ARCADE/.test(spot.tag))txt(g,'COMING SOON TO THE SHAMBCONKINS ARCADE',W/2,H*.74,fs*.7,'#c9c2ae',{max:W*.86,spacing:fs*.1});
+  // a rating box, bottom left, like the end of a real trailer
+  const [code,...rest]=(spot.rating||'RATED SC').replace(/^RATED /,'').split(' '),desc=rest.join(' '),rh=fs*2.3,bw=rh*1.1,rw=bw+fs*(desc?7.5:4),rx=W*.06,ry=H-bar-rh-fs*.8;
+  g.strokeStyle='#f4efe2';g.lineWidth=2;g.strokeRect(rx,ry,rw,rh);g.fillStyle='#f4efe2';g.fillRect(rx,ry,bw,rh);
+  txt(g,code,rx+bw/2,ry+rh/2,fs*1.25,'#000',{max:bw*.86,w:900});const tx=rx+bw+(rw-bw)/2;
+  if(desc){txt(g,'RATED',tx,ry+rh*.32,fs*.8,'#f4efe2',{w:900});txt(g,desc,tx,ry+rh*.7,fs*.55,'#f4efe2',{w:800,max:rw-bw-8});}else txt(g,'RATED',tx,ry+rh/2,fs*.9,'#f4efe2',{w:900});
+  g.globalAlpha=1;}
+ // trailers open on the green "approved for all audiences" kind of card, ours is our own
+ if(sh?.type==='open'){const fs=Math.min(W*.035,H*.05),bw=Math.min(W*.8,fs*22),bh=fs*6;g.fillStyle='#0d4d1f';g.fillRect(W/2-bw/2,H/2-bh/2,bw,bh);g.strokeStyle='#e7f5e1';g.lineWidth=2;g.strokeRect(W/2-bw/2+6,H/2-bh/2+6,bw-12,bh-12);
+  txt(g,'THE FOLLOWING PREVIEW HAS BEEN APPROVED FOR',W/2,H/2-fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});txt(g,'TWO PEOPLE ON ONE PHONE',W/2,H/2,fs*1.05,'#fff',{max:bw*.9});txt(g,'BY THE SHAMBCONKINS RATINGS BOARD',W/2,H/2+fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});}};}
+// a promo: bright TV spot; full art, logo slams in, channel tag in a lower bar
+function promoDraw(spot,st){return (g,W,H,t)=>{const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');g.fillStyle='#000';g.fillRect(0,0,W,H);
+ if(art)cover(g,art,0,0,W,H,1.04+t*.01);else{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,spot.bed==='wm'?'#0b1a6b':'#c2185b');gr.addColorStop(1,'#120428');g.fillStyle=gr;g.fillRect(0,0,W,H);}
+ g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,H);
+ const lk=Math.min(1,t/.5),bounce=1+Math.sin(Math.min(1,t/.5)*Math.PI)*.12;
+ if(logo){const k=Math.min(W*.6/logo.width,H*.36/logo.height)*bounce,w=logo.width*k,h=logo.height*k;g.globalAlpha=lk;g.drawImage(logo,(W-w)/2,H*.36-h/2,w,h);g.globalAlpha=1;}
+ else txt(g,spot.bed==='wm'?'WHO WANTS TO BE A MILLIONAIRE':'THE PRICE IS RIGHT',W/2,H*.36,Math.min(W*.08,H*.12)*bounce,'#ffd75a',{font:BIG,w:400,max:W*.9});
+ const fs=Math.min(W,H)*.055,y=H*.8;g.fillStyle=spot.bed==='wm'?'rgba(10,20,90,.88)':'rgba(120,10,60,.88)';g.fillRect(0,y-fs*1.2,W,fs*2.4);
+ txt(g,spot.tag,W/2,y,fs,'#fff',{font:BIG,w:400,max:W*.9});
+ if(st.line)txt(g,st.line,W/2,H*.62,fs*.62,'#fff',{max:W*.9});
+ g.globalAlpha=.07;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;}}
+// Plays one trailer/promo spot. setDraw(fn) hands the show a draw(g,W,H,t) (t = seconds since this spot began);
+// wait(ms) = the show's own wait (pauses with the game); alive() false = stop.
+async function playSpot(spot,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>true,now=()=>performance.now()/1000}={}){
+ if(typeof spot==='string')spot=spotById(spot);if(!spot)return;want(spot);markSeen(spot.id);const T0=now(),st={shot:null,at:0,line:''},tt=()=>now()-T0;
+ const draw=spot.kind==='promo'?promoDraw(spot,st):trailerDraw(spot,st);setDraw((g,W,H)=>draw(g,W,H,tt()));
+ const bed=bedFor(spot);let cur=null;
+ try{if(spot.kind==='trailer'){st.shot={type:'open'};st.at=tt();await wait(1700);if(!alive())return;st.shot=null;await wait(300);}
+  for(let i=0;i<spot.lines.length&&alive();i++){const [say,card]=spot.lines[i],last=i===spot.lines.length-1;
+   if(spot.kind==='trailer'){st.shot=last?{type:'end'}:card?{type:'card',text:card}:{type:'pic',px:[.5,.15,.85,.3][i%4],py:[.35,.25,.55,.7][i%4],dx:i%2?-1:1,zoomIn:i%2===0,z:[1.15,1.75,1.6,1.9][i%4]};st.at=tt();if(last)bed.sting?.();}
+   else st.line=say;
+   cur=lineAudio(spot,i+1);await endOf(cur,Math.max(1600,say.length*70));cur=null;if(!alive())return;
+   // a card line holds a beat, then the next shot; the last line holds on the logo
+   await wait(last?2200:spot.kind==='trailer'&&card?350:500);}}
+ finally{bed.stop();if(cur){try{cur.pause();}catch{}}}}
+Object.assign(exports,{pickSpot,playSpot,markSeen,wantSpot:want});

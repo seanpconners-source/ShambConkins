@@ -8,8 +8,8 @@ const browser=await launchBrowser(),page=await (await browser.newContext({viewpo
 const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('  PAGE ERROR',e.message);});page.on('console',m=>{if(m.type()==='error'||/engine failure|episode segment/i.test(m.text())){console.log('  CONSOLE',m.text().slice(0,300));if(/engine failure|episode segment/i.test(m.text()))errors.push(m.text());}});
 let bad=0;const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)bad++;};
 await page.goto((await appURL()),{timeout:180000});await page.waitForSelector('.title-screen',{timeout:60000});await page.waitForFunction(()=>!document.getElementById('boot'));
-await page.evaluate(([m,mw])=>{const S=window.ShambConkins;globalThis.__tpirAuto=true;globalThis.__tpirSharp=true;globalThis.__tpirWin=mw.endsWith('win');globalThis.__tpirScHuman=true;if(m==='2p'){S.store.profile.settings.solo={on:false,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',quick:true});}
- else{S.store.profile.settings.solo={on:true,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',solo:true,quick:true});}},[mode,modeArg]);
+await page.evaluate(([m,mw,cm])=>{const S=window.ShambConkins;globalThis.__tpirAuto=true;globalThis.__cmForce=cm;globalThis.__tpirSharp=true;globalThis.__tpirWin=mw.endsWith('win');globalThis.__tpirScHuman=true;if(m==='2p'){S.store.profile.settings.solo={on:false,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',quick:true});}
+ else{S.store.profile.settings.solo={on:true,who:0,level:'normal'};S.requestGame({id:'price-bid-off',origin:'arcade',solo:true,quick:true});}},[mode,modeArg,process.env.CM||null]);
 // a 1P Arcade launch opens on the game's title screen first (v0.99.84): press its start button
 await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.guide||document.querySelector('#dialog.sct-on'),null,{timeout:30000});
 await page.evaluate(()=>{if(!document.querySelector('#dialog.sct-on'))return;const b=[...document.querySelectorAll('#dialog[open] button')].find(b=>/vs cpu|start game|play alone/i.test(b.textContent));b?.click();});
@@ -41,6 +41,7 @@ while(Date.now()-t0<900000){const st=await page.evaluate(()=>{const S=window.Sha
   return {what,over:false};});
  if(st.over)break;if(!seen.has(st.what)){seen.add(st.what);console.log('  part:',st.what,Math.round((Date.now()-t0)/1000)+'s');}
  if(st.sub){await page.waitForTimeout(st.sub==='sc-door'?2600:900);await page.screenshot({path:screenshotPath(`tpe-${st.sub}-${tag}.png`)});console.log('  shot',st.sub);continue;}
+ if(st.what==='ep:ad'&&process.env.CM&&!shots.has('ep:ad')){shots.add('ep:ad');for(let k=0;k<8;k++){await page.waitForTimeout(1700);await page.screenshot({path:screenshotPath(`tpe-cm${k}-${tag}.png`)});}}
  if(st.what!==last&&!shots.has(st.what)){shots.add(st.what);await page.waitForTimeout(st.what==='ep:goodbye'?5200:1500);await page.screenshot({path:screenshotPath(`tpe-${st.what.replace(':','-')}-${tag}.png`)});}
  last=st.what;await page.waitForTimeout(250);
  if(st.what==='ep:tally'){await page.waitForTimeout(2500);await page.screenshot({path:screenshotPath(`tpe-tally-${tag}.png`)});const T=await page.evaluate(()=>window.ShambConkins.store.session?.debug?.tally);console.log('  tally',JSON.stringify(T));}}

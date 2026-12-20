@@ -647,7 +647,9 @@
   "src/data/regisLines.js",
   "src/data/millionaireOtdb.js",
   "src/data/regisVoice.js",
-  "src/engines/gameShowGuide.js"
+  "src/engines/gameShowGuide.js",
+  "src/data/commercials.js",
+  "src/engines/gameshow/commercials.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
