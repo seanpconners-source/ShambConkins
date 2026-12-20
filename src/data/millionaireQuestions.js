@@ -480,6 +480,7 @@ Put these "Rocky" villains in movie order, earliest first. | Apollo Creed | Club
 Put these in order of when they happen in a baseball game, earliest first. | National anthem | First pitch | Seventh-inning stretch | Final out
 Put these decades' toys in order of when they first came out, earliest first. | Slinky | Barbie | Rubik's Cube | Tamagotchi
 `;
+const {WM_OTDB}=require('src/data/millionaireOtdb.js');
 const LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
 const rows=text=>text.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>l.split('|').map(x=>x.trim()));
@@ -487,6 +488,8 @@ const rows=text=>text.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#
 const WM_QUESTIONS=Array.from({length:15},()=>[]);
 {let r=-1;for(const line of RUNGS.split('\n')){const m=line.match(/^## (\d+)/);if(m){r=+m[1]-1;continue;}if(r<0)continue;const [row]=rows(line);if(!row)continue;
  const [q,...answers]=row;WM_QUESTIONS[r].push({id:'wm'+(r+1)+'-'+hash(q),q,answers,correct:0,rung:r});}}
+// Borrowed OpenTDB questions (hand-rated): see millionaireOtdb.js.
+for(const [r,q,...answers] of WM_OTDB)WM_QUESTIONS[r-1].push({id:'wo'+r+'-'+hash(q),q,answers,correct:0,rung:r-1,src:'otdb'});
 // Fastest Finger: {id,q,order:[first..last]}
 const WM_FASTEST=rows(FASTEST).map(([q,...order])=>({id:'ff-'+hash(q),q,order}));
 Object.assign(exports,{WM_QUESTIONS,WM_FASTEST,WM_LADDER:LADDER});

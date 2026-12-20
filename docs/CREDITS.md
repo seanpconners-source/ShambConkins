@@ -7,6 +7,8 @@
 - **ENABLE** (Enhanced North American Benchmark Lexicon, public domain; the copy from github.com/dolph/dictionary): the words
   Words n' Shit accepts (`assets/wordsnshit/dict.bin.gz`, built by `tools/wns/build-dict.mjs`, slurs removed, a few modern words added).
 - **word-list** 2.0.0 by Sindre Sorhus, MIT: the five-letter words Sqwordle accepts as guesses (`src/data/sqwordleWords.js`).
+- **Open Trivia Database** (opentdb.com), CC BY-SA 4.0: 2,278 of the Millionaire questions (`src/data/millionaireOtdb.js`), picked and re-rated by hand from the public dumps kickturn/opentdb-scraper and ElLorans/OpenTriviaDBScraper on GitHub; a few spellings fixed. That file is shared under CC BY-SA 4.0 too.
+- **Who Wants To Be A Millionaire Soundboard** by Julien Muggli (liozon), MIT: the show cues `assets/music/wm-*.mp3` (see docs/MILLIONAIRE-SOUNDS.md).
 - **wordfreq** by Robyn Speer (Apache-2.0 code, CC BY-SA 4.0 data): used offline only to rank Sqwordle's answer words by
   how common they are; no wordfreq data ships beyond that ranked choice of ordinary English words.
 - **Quaternius** (quaternius.com, CC0 1.0): Universal Base Characters, Modular Character Outfits - Fantasy and Universal

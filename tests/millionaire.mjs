@@ -1,4 +1,4 @@
-// Who Wants to Be a Shambillionaire? (engines/millionaire.js): P1 climbs past the first safe haven, uses all three lifelines,
+// Who Wants to Be a Millionaire? (engines/millionaire.js): P1 climbs past the first safe haven, uses all three lifelines,
 // answers wrong and drops to $1,000; P2 takes one question and walks away with $100; the higher bank wins.
 // Usage: node tests/millionaire.mjs [WxH]   (SHAMB_URL=http://localhost:8123/ for a --pwa build); screenshots: wm-*.png
 import {launchBrowser,screenshotPath,appURL} from './lib.mjs';
@@ -11,6 +11,8 @@ const D=fn=>page.evaluate(fn);
 const asking=()=>page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.st?.phase==='ask'&&!document.querySelector('.wm-end'),null,{timeout:30000});
 const ready=()=>page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]')?.click());
 await D(()=>{window.ShambConkins.requestGame({id:'trivia-hardcore',origin:'arcade',quick:true});});
+await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.offsetParent&&(b.textContent.trim()==='Start game'||b.matches('.pass-overlay [data-ready]'))),null,{timeout:20000});
+await D(()=>[...document.querySelectorAll('button')].find(b=>b.offsetParent&&b.textContent.trim()==='Start game')?.click());
 await page.waitForSelector('.pass-overlay [data-ready]',{timeout:20000});await ready();
 for(let r=0;r<6;r++){await asking();
  if(r===0){check((await D(()=>document.querySelectorAll('.wm-a').length))===4,'four answers');check((await D(()=>document.querySelectorAll('.wm-tree li').length))===15,'a 15-rung ladder');check((await D(()=>!!document.querySelector('[data-walk]:disabled'))),'nothing to walk away with on question 1');await page.screenshot({path:screenshotPath(`wm-q1-${tag}.png`)});}
