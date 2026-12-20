@@ -68,6 +68,23 @@ function buildCarMeshes(R,atlasAt){
  const lb=W.geo();W.obox(lb,-.35,0,0,.3,.07,.17,0,[255,255,255,255]);out.lbL=W.bake(R,lb);const lb2=W.geo();W.obox(lb2,.35,0,0,.3,.07,.17,0,[255,255,255,255]);out.lbR=W.bake(R,lb2);
  return out;}
 
+// ---------------------------------------------------------------- real models (rgsdev's CC0 vehicles pack, tools/city/build-cars.py)
+// each kind picks one of its models by car id; the drawn boxes above stay as the fallback when the file is missing
+const VARIANTS={sedan:['Sedan','Sedan','SUV'],hatch:['Hatchback'],muscle:['Muscle','Muscle_2','Sports','Roadster'],pickup:['Pickup'],van:['Van'],
+ cruiser:['Police_Sedan','Police_SUV','Police_Muscle','Police_Sports'],taxi:['Taxi']};
+function parseCarLib(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);if(String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!=='CAR1')throw new Error('not a car file');
+ const jl=dv.getUint32(4,true),meta=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl))),base=8+jl,buf=u8.buffer.slice(u8.byteOffset+base,u8.byteOffset+u8.byteLength);
+ return {meta,f:new Float32Array(buf,0,meta.verts*7),c:new Uint8Array(buf,0,meta.verts*28),ib:new Uint32Array(buf,meta.ib,meta.indices)};}
+// one index range of the file -> its own compact mesh
+function rangeMesh(R,lib,[first,count]){if(!count)return null;const map=new Map(),P=[],N=[],C=[],I=new Uint32Array(count);
+ for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);}I[k]=j;}
+ return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),idx:map.size>65535?I:new Uint16Array(I)});}
+function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
+ for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),wheel:rangeMesh(R,lib,m.wheel)};}return out;}
+// which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
+function carModel(c,models){if(!models)return null;const v=VARIANTS[c.kind];if(!v)return null;const mm=models[v[c.id%v.length]];if(!mm)return null;
+ const m=mm.meta,sz=c.M.L/m.L;return {mm,sx:(c.M.Wd+.22)/m.W,sy:sz,sz};}
+
 // ---------------------------------------------------------------- physics
 let NEXT=1;
 function makeCar(kind,x,z,yaw,paint){const M=MODELS[kind];return {id:NEXT++,kind,M,x,z,y:heightAt(x,z),yaw,vx:0,vz:0,w:0,steer:0,spin:0,health:M.hp,paint:paint||PAINTS[0],
@@ -122,4 +139,4 @@ function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const c
  // local = Ry(steer) * Rx(spin) * S(w,r,r)
  const L=[cs*w,0,-ss*w,0, ss*sp*r,cp*r,cs*sp*r,0, ss*cp*r,-sp*r,cs*cp*r,0, lx,ly,lz,1];const Cm=carMatrix(car);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=Cm[k*4+j]*L[i*4+k];o[i*4+j]=s;}return o;}
-Object.assign(exports,{MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});
+Object.assign(exports,{VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});

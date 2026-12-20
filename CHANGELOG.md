@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- City game: real 3D cars instead of boxes: sedans, SUVs, hatchbacks, muscle cars, a sports car and a roadster, pickups, vans, taxis and four kinds of police car (still in random colours, wheels that spin and steer).
 - City game: a day and night cycle (a whole day in 24 minutes, the time under the radar). Buildings throw real sun shadows, sunrise and sunset turn the city gold and orange, and at night the stars come out, windows light up (office floors in the glass towers, some with the blinds down), shop windows glow, street lamps light the sidewalks and cars turn on their headlights. Walls get darker toward the ground and cars and people have soft shadows under them.
 - City game: every wall, road, sidewalk and shop-floor texture can now be swapped for a real picture (a texture kit for GPT with templates; the painted ones stay until pictures arrive). The white side wall next to the gray building no longer repeats halfway up.
 - City game: east along the Kentucky shore through Newport to Bellevue's Fairfield Ave (the real block round Slow Ride Vintage) and Dayton's riverside townhomes. Walk into Slow Ride: racks, window displays, Carlos at the counter selling outfits.
