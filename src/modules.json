@@ -646,7 +646,8 @@
   "src/data/wmSprites.js",
   "src/data/regisLines.js",
   "src/data/millionaireOtdb.js",
-  "src/data/regisVoice.js"
+  "src/data/regisVoice.js",
+  "src/engines/gameShowGuide.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

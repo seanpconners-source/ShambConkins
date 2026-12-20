@@ -44,7 +44,7 @@ const SOLO_IDS={
  'trivia-mixed':'cpu','trivia-nick90':'cpu','trivia-dbz':'cpu','trivia-hxh':'cpu','trivia-sitcom':'cpu','trivia-hardcore':'cpu',
  'trivia-lightning':'cpu','trivia-wager':'cpu','trivia-survival':'cpu',
  'blackjack':'cpu','five-card':'cpu','roulette':'cpu','bond-baccarat':'cpu','full-shambyahtzee':'cpu','cheaters-yahtzee':'cpu',
- 'shamb-uno':'cpu','traitors-guess-who':'cpu','liars-dice':'cpu','battleship-fog':'cpu','simon-faceoff':'cpu','price-bid-off':'cpu','plinko-show':'cpu','big-wheel':'cpu','cliff-hangers':'cpu','contestants-row':'cpu','range-game':'cpu','safe-crackers':'cpu','pathfinder':'cpu','ten-chances':'cpu','grocery-game':'cpu','shell-game':'cpu','lucky-seven':'cpu','bonkers':'cpu','switch-game':'cpu','squeeze-play':'cpu','hole-in-one':'cpu','three-strikes':'cpu','hi-lo':'cpu','race-game':'cpu','punch-a-bunch':'cpu','clock-game':'cpu',
+ 'shamb-uno':'cpu','traitors-guess-who':'cpu','liars-dice':'cpu','battleship-fog':'cpu','simon-faceoff':'cpu','price-bid-off':'cpu','game-show-guide':'cpu','plinko-show':'cpu','big-wheel':'cpu','cliff-hangers':'cpu','contestants-row':'cpu','range-game':'cpu','safe-crackers':'cpu','pathfinder':'cpu','ten-chances':'cpu','grocery-game':'cpu','shell-game':'cpu','lucky-seven':'cpu','bonkers':'cpu','switch-game':'cpu','squeeze-play':'cpu','hole-in-one':'cpu','three-strikes':'cpu','hi-lo':'cpu','race-game':'cpu','punch-a-bunch':'cpu','clock-game':'cpu',
  'clue-whodunit':'cpu','clue-lineup':'cpu','monopoly-speed-die':'cpu','monopoly-auction':'cpu','smb3-nspade':'cpu',
  'django-hangman-wanted':'cpu','microgame-rush':'cpu','rush-marathon':'cpu',
  // batch 5: co-op games with a take-turns version (Space Swarm plays solo) keep a CPU teammate (engine sets s.solo.coop +

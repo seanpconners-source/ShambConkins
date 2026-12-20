@@ -63,7 +63,7 @@ const COLLECTIONS=[
  ['sports','Sports','Ballparks, rinks, lanes and greens','major-league-bats',['@baseball','mcgavin-pro-tour','kingpin-bowling','league-penalties','happy-gilmore-golf','taskmaster-curling','@ducks','underdog-dodgeball','fight-night','baseketball-shootout','wind-archery','fast-quarter-mile']],
  ['paddys',"Paddy's Pub",'Beer pong, flip cup, darts, pool and the bar machine','paddys-beer-pong',['@pool','paddys-beer-pong','flipadelphia-cup','paddys-darts','megatouch-photohunt']],
  ['party','Party Games','Quick, loud and stupid','taskmaster-micro-relay',['@taskmaster','@rush','@southpark','hungry-hungry-heads','review-pancakes','kitchen-service','gopher-hunt','warehouse-shift','rainbow-rivals']],
- ['shows','Game Shows & Trivia','Quiz nights and TV game shows','trivia-hardcore',['@trivia','price-bid-off','newlywed-spirit','roast-battle','draw-it','little-buff-boys']],
+ ['shows','Game Shows & Trivia','Quiz nights and TV game shows','trivia-hardcore',['game-show-guide','@trivia','price-bid-off','newlywed-spirit','roast-battle','draw-it','little-buff-boys']],
  ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead']],
  ['@casino'],['@pinball'],['@bosses']];
 // A collection that is just one franchise ('@casino') puts that franchise on the top shelf as it is.
@@ -340,12 +340,16 @@ function tileHTML(it,i,on){const g=it.g,locked=!it.fam&&!current.partsFor(g).ope
 // The name on a tile: the family or game title, the separator dropped so it wraps cleanly on two lines.
 const tileName=it=>(it.fam?.title||it.g.arcadeTitle||it.g.title).replace(/^Boss · /,'').replace(/ · /,' ');
 // The genre line sits under the title/logo, above the chips (owner, Nov 3: above the logo it ran across the faces).
+// A collection with a hub game (owner, Dec 20: Game Shows opens The Game Show Channel): its Start button plays the hub,
+// "All games" still opens the shelf.
+const HUB={shows:'game-show-guide'};
+function hubPlay(key){const g=HUB[key]&&current?.byId.get(HUB[key]);if(!g)return '';const p=current.partsFor(g);return p.open&&/data-action="arcade-(game|solo)"/.test(p.play)?quick(p.play).replace(/>[^<>]*<\/button>\s*$/,'>Start game ▸</button>'):'';}
 function infoHTML(it){
  if(it.fam){const f=it.fam,n=it.members.length,played=it.members.filter(g=>store.profile.played.includes(g.id)).length,kids=kidItems(f.key,current.byId);
   const names=kids.map(k=>k.fam?k.fam.title:shortTitle(k.g,f));
   return `${titleHTML(f.title,logoOf(it))}<div class="arc-src">${e(f.sub)}</div><div class="arc-chips"><span>${n} ${f.key==='bosses'?'bosses':f.collection?'games':'versions'}</span>${played?`<span>${played} played</span>`:''}${f.key==='bosses'?`<span>${it.members.filter(g=>current.partsFor(g).open).length} beaten</span>`:''}</div>
    <p class="arc-rules">${e(names.slice(0,8).join(' · '))}${names.length>8?' …':''}</p>
-   <div class="arc-actions"><button class="arc-cta" data-arc-open="${e(f.key)}">Open ▸</button></div>`;}
+   <div class="arc-actions">${hubPlay(f.key)}<button class="arc-cta${HUB[f.key]&&current.byId.get(HUB[f.key])?' arc-cta-2':''}" data-arc-open="${e(f.key)}">${HUB[f.key]&&current.byId.get(HUB[f.key])?'All games ▸':'Open ▸'}</button></div>`;}
  const g=it.g,p=current.partsFor(g);
  const f=current.inGroup,ver=f&&!f.collection&&!ownLook(g)?verName(g,f):'';
  return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(g.srcLabel||g.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
