@@ -1574,3 +1574,9 @@ body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
 /* Floating heads on pass cards and result screens (owner, Dec 15): no frame or circle, just the cut-out head with a shadow */
 .pass-card .portrait,.result-portraits .portrait,.pass-card .portrait-sean,.pass-card .portrait-amber,.result-portraits .portrait-sean,.result-portraits .portrait-amber{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 .pass-card .portrait img,.result-portraits .portrait img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 100%!important;border:0!important;border-radius:0!important;background:none!important;filter:drop-shadow(0 6px 10px #000c) drop-shadow(0 0 1px #000)}
+/* Mode pick on the Arcade hero (owner, Dec 20: games with their own title screen pick DOOM II / Act 2 / a table here) */
+.arcade-console .arc-actions .arc-mode{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 34px 0 16px;border-radius:999px;background:#ffffff1a;color:#eef3ff;cursor:pointer;position:relative;box-shadow:none;border:0}
+.arcade-console .arc-actions .arc-mode small{font:800 10px/1 var(--c-text);letter-spacing:.08em;text-transform:uppercase;opacity:.7;background:none;border:0;padding:0;margin:0;box-shadow:none}
+.arcade-console .arc-actions .arc-mode select.arc-mode-select{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:800 15px/1.1 var(--c-text);padding:0;margin:0;min-height:0;height:auto;width:auto;cursor:pointer;max-width:38vw;text-overflow:ellipsis}
+.arcade-console .arc-actions .arc-mode::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;opacity:.8}
+.arcade-console .arc-actions .arc-mode select.arc-mode-select option{color:#0a1022;background:#fff}

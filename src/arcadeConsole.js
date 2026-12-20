@@ -15,6 +15,7 @@ const {tone}=require("src/audio.js");
 const {saveProfile,toggleFavorite}=require("src/profile.js");
 const {cachedTop,loadTop}=require("src/scores.js");
 const {portraitURL,setTileFamily}=require("src/assets.js");
+const {modesOf,lastMode,rememberMode}=require("src/data/gameModes.js");
 
 // Families: [key, title, subtitle, hero character, member ids]. The tile/hero uses the family; the version page lists members.
 const FAMILIES=[
@@ -349,8 +350,12 @@ function infoHTML(it){
  const g=it.g,p=current.partsFor(g);
  const f=current.inGroup,ver=f&&!f.collection&&!ownLook(g)?verName(g,f):'';
  return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(g.srcLabel||g.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
-  <p class="arc-rules">${e(g.rules||'')}</p><div class="arc-actions">${quick(p.play)}${starHTML(g)}${p.dev||''}</div>`;
+  <p class="arc-rules">${e(g.rules||'')}</p><div class="arc-actions">${quick(p.play)}${modePickHTML(g)}${starHTML(g)}${p.dev||''}</div>`;
 }
+// Games with modes (one tile per game, R81) pick the mode right on the hero: games with their own title screen
+// (DOOM, Seanic, pinball, bowling...) no longer show our title screen with its mode chips (owner, Dec 20).
+function modePickHTML(g){const m=g.modeCount&&modesOf(g.id);if(!m)return '';const cur=lastMode(m.lead);
+ return `<label class="arc-mode"><small>${e(m.word)}</small><select class="arc-mode-select" aria-label="${e(m.word)}">${m.modes.map(x=>`<option value="${e(x.id)}"${x.id===cur?' selected':''}>${e(x.label)}</option>`).join('')}</select></label>`;}
 // The ☆ next to a game's play button keeps it on the Favorites shelf.
 // The shared scoreboard (ROADMAP I13, src/scores.js): a 🏆 chip with the record and who holds it (from the last copy this phone
 // saw, refreshed when the game is focused); tapping it opens the top 10 from every phone.
@@ -487,6 +492,7 @@ if(typeof document!=='undefined')document.addEventListener('click',ev=>{
 function setFilter(id,keep=false){if(!keep)state.path=[];const b=document.createElement('button');b.dataset.action='filter';b.dataset.id=id;b.hidden=true;(document.querySelector('.arcade-console')||document.body).append(b);b.click();b.remove();}
 // a shelf pill leaves any open group (rebuilds use setFilter(...,true))
 if(typeof document!=='undefined')document.addEventListener('click',ev=>{const b=ev.target.closest?.('.arcade-console .arc-pills [data-action="filter"]');if(b)state.path=[];},true);
+if(typeof document!=='undefined')document.addEventListener('change',ev=>{const ms=ev.target.closest?.('.arcade-console .arc-mode-select');if(ms){rememberMode(ms.value);tone(660,.04,.03,'triangle');return;}})
 if(typeof document!=='undefined')document.addEventListener('change',ev=>{const sel=ev.target.closest?.('.arcade-console .arc-cat-select');if(!sel||!sel.value)return;state.focus=null;setFilter(sel.value);});
 // Swipe through the games (owner, Nov 4, M24): a sideways drag anywhere on the game's page (picture, logo, text, buttons)
 // moves the picture and text with the finger; let go past ~22% of the width (or a quick flick) and the next game (drag left)

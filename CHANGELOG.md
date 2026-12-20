@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Games that already have their own title screen (The Price Is Right, Super Mario Bros., Simon, Seanic, DOOM, pinball, bowling, Pro Mancala and others) no longer show the extra Arcade title screen: Play goes straight to the game's own, Exit goes back to the Arcade, and a finished run shows the result card. Games without one keep it.
+- Games with several versions (DOOM / DOOM II, Seanic's acts, the pinball tables, the bowling alleys...) have a pick right next to Play on the Arcade screen.
+
 ## v0.99.92
 - The Price Is Right: 5 new commercials with their own voices: Chubby Buddies magazine (Detroiters), Dan Flashes at The Shops at the Creek, the Carber Hot Dog Vac, the Darmine Doggy Door and Pacific Proposal Park (I Think You Should Leave), all with their pictures.
 - TV guide: Corncob TV is on channel 69 with Coffin Flop all morning, and The Capital Room is on channel 24. The promo window at the top left now takes turns with a Coffin Flop promo and a Capital Room promo (her "Could it be you?" bubble), both with real pictures; Coffin Flop's words sit at the top so the corncob tv logo shows. Tap their listings for a message.
