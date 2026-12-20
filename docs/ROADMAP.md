@@ -159,6 +159,20 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     city kits, animals).
   - **R106h** `[todo]` ONLINE: two players free roam + co-op missions (player 1's phone runs traffic/police).
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
+- **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
+  through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
+  - **R107a** QUESTIONS: lots and lots more, real WWTBAM-style (easy jokey $100-$1,000, real difficulty climb to $1M, four
+    believable answers), checked facts; sorted by ladder step.
+  - **R107b** HOST = Regis Philbin (owner makes the pictures; we make templates), voiced with fish.audio (owner finds the
+    voice model), "Is that your final answer?", the lifeline lines, the check presentation.
+  - **R107c** REAL SOUNDS: owner finds the show's cues (let's play, question beds per level, lock-in, right/wrong, lifelines,
+    commercial stings); wired like the TPIR soundboard (docs/SOUND-SOURCES).
+  - **R107d** THE STUDIO exactly like the show: hot seats in the round, lighting changes per level, the audience (our
+    characters, like the TPIR crowd) for Ask the Audience, the contestant's family/companion seated off to the side that
+    Regis talks to mid-show, Phone a Friend call (a roster character's face on the phone).
+  - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
+    the real show; Fastest Finger First round before it.
+  - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
