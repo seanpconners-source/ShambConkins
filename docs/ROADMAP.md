@@ -169,7 +169,9 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     other games' art kits; then lighting polish (baked ambient occlusion on walls/ground, evening/night light, window glow).
     Dec 20: texture kit DONE (34 slots in src/data/cityTextures.js: Bellevue/Slow Ride/townhome fronts, ground, downtown walls,
     Slow Ride inside; templates + PROMPTS.md in docs/art-for-gpt/city-templates, brief CITY-TEXTURES.md, import tools/city/import.py).
-    Waiting for GPT batch 1. Still to do in R106k: lighting (baked shade, sunset/night with lit windows), CC0 props/cars, phone check.
+    Waiting for GPT batch 1. Dec 20: LIGHTING done (mw/light.js: day/night cycle, sun shadow map, lit windows from masks of each texture,
+    lamps + headlights, contact shade). Still to do in R106k: texture kits for Mom & Dad's inside, cars (UV templates), outfits, props + grass
+    (owner: "really good textures for everything"), CC0 props/cars, phone check (fps with shadows).
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
 - **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
   through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.

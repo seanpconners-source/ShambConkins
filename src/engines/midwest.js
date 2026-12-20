@@ -26,10 +26,10 @@ const SI=require("src/engines/mw/shopInterior.js");
 const K=require("src/engines/mw/cars.js");
 const P=require("src/engines/mw/people.js");
 const TR=require("src/engines/mw/traffic.js");
+const LT=require("src/engines/mw/light.js");
 
 const nrm=v=>{const l=Math.hypot(...v);return v.map(a=>a/l);};
-const SUN=nrm([-.55,.62,.42]);
-const SKY={skyTop:[.26,.44,.72],skyHor:[.92,.8,.64],skyBot:[.55,.52,.5],sunCol:[1.55,1.32,1.02],sunGlow:[1,.75,.45],sky:[.55,.6,.68],ground:[.3,.27,.24],fog:[.8,.76,.7],fogNear:130,fogFar:900,hfog:0};
+const START_HOUR=15.6;// a fresh city starts mid-afternoon; the clock then runs one game hour per real minute (mw/light.js)
 const dpr=()=>Math.min(1.75,window.devicePixelRatio||1);
 const STORE='sc-mw-v1';
 function loadStore(){try{const o=JSON.parse(localStorage.getItem(STORE)||'{}');return {money:Math.max(0,o.money|0),done:Array.isArray(o.done)?o.done.filter(x=>typeof x==='string'):[],pk:Array.isArray(o.pk)?o.pk.filter(Number.isInteger):[],who:typeof o.who==='string'?o.who:'',body:o.body==='f'?'f':'m'};}catch{return {money:0,done:[],pk:[],who:'',body:'m'};}}
@@ -51,7 +51,7 @@ async function midwest(s){
  const skm=async n=>{const u=USER_PORTRAITS['trun:'+n];if(!u)throw new Error('missing trun:'+n);return S.parseSKM(await gunzip(await assetBytes(u)));};
  const pic=n=>new Promise(res=>{const u=USER_PORTRAITS[n];if(!u)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;});
  let loadMsg='Loading the city…',loadK=0;const W={phase:'load'};
- let clips,kits={},city,world,carM,traffic,adTex={},shop=null,carlos=null;
+ let clips,kits={},city,world,carM,traffic,adTex={},shop=null,carlos=null,masks={},blob=null,flatQuad=null;W.hour=START_HOUR;W.timeK=1;
  const ready=(async()=>{
   clips=S.makeClips(await skm('anims'));loadK=.15;
   kits.m=await P.loadBody(R,'citym',skm,pic);loadK=.35;kits.f=await P.loadBody(R,'cityf',skm,pic);loadK=.5;
@@ -63,6 +63,9 @@ async function midwest(s){
   loadK=.7;loadMsg='Building downtown…';await new Promise(r=>setTimeout(r,20));
   const art=await require("src/data/cityTextures.js").loadCityArt(pic);W.art=Object.keys(art);
   world=WB.buildWorld(R,city,{ads:ids.filter(id=>adTex[id]),art});loadK=.85;
+  try{masks=LT.windowMasks(R,world.src,require("src/data/cityTextures.js").SLOTS);}catch(e){console.warn('window masks',e);}
+  {const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);blob=R.texture(cv,{mips:true});
+   const q=WB.geo();WB.quad(q,[-1,0,1],[1,0,1],[1,0,-1],[-1,0,-1],[0,1,0],[[0,1],[1,1],[1,0],[0,0]]);flatQuad=WB.bake(R,q);}
   shop=SI.buildShop(R,undefined,art);carM=K.buildCarMeshes(R,world.atlas.at);traffic=TR.makeTraffic(city,rand);traffic.park();loadK=1;
  })().catch(e=>{console.error(e);loadMsg='The city failed to load: '+e.message;W.failed=true;});
 
@@ -385,6 +388,22 @@ async function midwest(s){
    const r=IN.SLOWRIDE,m=.25;let k=Math.min(cam.cd,3);cam.cd=k;for(;k>.4;k-=.1){const x=cam.tx+dx*k,y=cam.ty+dy*k,z=cam.tz+dz*k;if(x>r.x0+m&&x<r.x0+r.W-m&&z>r.z0+m&&z<r.z0+r.D-m&&y<r.H-.2)break;}
    cam.cd=k;cam.x=cam.tx+dx*k;cam.y=Math.min(r.H-.2,Math.max(.4,cam.ty+dy*k));cam.z=cam.tz+dz*k;}}
 
+ // ---------------------------------------------------------------- light: sun shadow map (static city), headlights
+ const shadowState={key:'',sun:null,frames:0};
+ function updateShadow(day,eye,tgt){if(!day.shadowK||!world.casters)return;// the square covers what the camera looks at: from just behind it to ~300 m ahead
+  let fx=tgt[0]-eye[0],fz=tgt[2]-eye[2];const fl=Math.hypot(fx,fz);if(fl<.01){fx=0;fz=0;}else{fx/=fl;fz/=fl;}const reach=Math.min(150,Math.max(60,eye[1]*1.5));
+  const cx=Math.round((eye[0]+fx*reach)/24)*24,cz=Math.round((eye[2]+fz*reach)/24)*24,sun=day.sun;
+  const turned=!shadowState.sun||(sun[0]*shadowState.sun[0]+sun[1]*shadowState.sun[1]+sun[2]*shadowState.sun[2])<.99997;
+  const key=cx+','+cz;if(key===shadowState.key&&!turned)return;shadowState.key=key;shadowState.sun=sun;shadowState.frames++;
+  const vp=LT.shadowView(cx,cz,sun);if(!R.shadowBegin(vp,LT.SH_SIZE))return;const I0=G.placeY(0,0,0,0);for(const m of world.casters)R.shadowDraw(m.m,I0);R.shadowEnd();}
+ // the car you're in (or next to) throws two headlight beams; the two nearest other moving cars one each
+ function headlights(day){if(day.lamps<=0)return [];const out=[],on=day.lamps;
+  const beams=(c2,two)=>{const f=[Math.sin(c2.yaw),0,Math.cos(c2.yaw)],r=[Math.cos(c2.yaw),0,-Math.sin(c2.yaw)],L=c2.M.L/2;
+   for(const sx of two?[-1,1]:[0])out.push({p:[c2.x+f[0]*(L+.3)+r[0]*sx*.6,(c2.y||0)+.75,c2.z+f[2]*(L+.3)+r[2]*sx*.6],c:[2.6*on,2.4*on,2*on],r:34,dir:nrm([f[0],-.12,f[2]]),cos:.86});};
+  const mine=ST.mode==='car'&&ST.car?ST.car:null;if(mine&&!mine.burnt)beams(mine,true);
+  const near=traffic.cars.filter(c2=>c2!==mine&&!c2.burnt).map(c2=>[Math.hypot(c2.x-cam.tx,c2.z-cam.tz),c2]).filter(a=>a[0]<70).sort((a,b)=>a[0]-b[0]).slice(0,2);
+  for(const [,c2] of near)beams(c2,false);return out;}
+
  // ---------------------------------------------------------------- drawing
  let lastT=0;const tmpM=new Float32Array(16);
  function draw(t){const dt=Math.min(.05,t-lastT||.016);lastT=t;
@@ -393,22 +412,31 @@ async function midwest(s){
   camera(dt);const w=Math.round(L.w*L.k*(L.k>1.4?.8:1)),h=Math.round(L.h*L.k*(L.k>1.4?.8:1));
   const sh=cam.shake>0?cam.shake*.25:0;const eye=[cam.x+(Math.random()-.5)*sh,cam.y+(Math.random()-.5)*sh,cam.z+(Math.random()-.5)*sh],tgt=[cam.tx,cam.ty,cam.tz];
   const proj=G.perspective(cam.fov,w/h,.25,900),view=G.lookAt(eye,tgt);
-  if(!R.begin({w,h,view,proj,eye,sun:SUN,...SKY,...(W.inside?{fogNear:300,fogFar:600,clear:[.15,.12,.1]}:{}),clear:W.inside?[.15,.12,.1]:SKY.fog}))return;
+  W.hour=(W.hour+dt*W.timeK*24/LT.DAY_SECS)%24;const day=LT.dayState(W.hour);W.day=day;
+  let frame;if(W.inside)frame={sun:day.sun,skyTop:day.skyTop,skyHor:day.skyHor,sky:[.55,.6,.68],ground:[.3,.27,.24],sunCol:[1.2,1.1,.95],fog:[.15,.12,.1],fogNear:300,fogFar:600,clear:[.15,.12,.1]};
+  else{updateShadow(day,eye,tgt);const lights=LT.pickLights(world.lampPos,cam.tx,cam.tz,day.lamps,headlights(day));
+   frame={sun:day.sun,skyTop:day.skyTop,skyHor:day.skyHor,skyBot:day.skyBot,sunCol:day.sunCol,sunGlow:day.sunGlow,sky:day.sky,ground:day.ground,fog:day.fog,fogNear:130,fogFar:900,hfog:0,clear:day.fog,
+    shadowK:day.shadowK,lights,stars:day.stars,moon:day.moon};frame.sunSky=day.sunSky;}
+  if(!R.begin({w,h,view,proj,eye,...frame,sun:frame.sun}))return;
   const I=G.placeY(0,0,0,0);
   if(W.inside){for(const m of shop.meshes)if(m.m)R.draw(m.m,I,{tex:m.tex,cut:m.cut??.02,unlit:.35});for(const m of shop.glow)R.draw(m.m,I,{tex:m.tex,cut:m.cut??.02,unlit:m.unlit});
    if(carlos){carlos.rig.update(dt);drawPerson(carlos,3);}if(W.phase==='play'&&ST.mode==='foot')drawPerson(player,2);drawHUD(t);return;}
-  for(const m of world.meshes)R.draw(m.m,I,{tex:m.tex,cut:m.key==='sign'?.02:.02});
-  for(const b of world.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55});
-  if(world.lamps)R.draw(world.lamps,I,{unlit:1,tint:[1,.95,.8,1]});
+  for(const m of world.meshes){const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
+  if(world.ao)R.draw(world.ao,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
+  for(const b of world.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
+  if(world.lamps)R.draw(world.lamps,I,{unlit:1,tint:day.lamps>0?[1+day.lamps*.5,.95+day.lamps*.3,.8+day.lamps*.1,1]:[.62,.62,.58,1]});
   // traffic lights
   const tt=traffic.t;for(const d of ['ns','ew']){const st=TR.light(d,tt);for(const k of ['r','y','g']){const m=world.bulbMesh[d+k];if(!m)continue;const on=st===k,col=k==='r'?[1,.12,.08,1]:k==='y'?[1,.75,.1,1]:[.2,1,.35,1];R.draw(m,I,{unlit:1,tint:on?col:[.12,.12,.12,1]});}}
   // cars
   const fx0=Math.sin(cam.yaw),fz0=Math.cos(cam.yaw);
   const vis=(x,z,r,far=420)=>{const dx=x-eye[0],dz=z-eye[2],d=Math.hypot(dx,dz);if(d<r+6)return true;if(d>far)return false;return (dx*fx0+dz*fz0)/d>-.25;};
-  for(const c2 of allCars()){if(!vis(c2.x,c2.z,4,c2.parked?150:240))continue;drawCar(c2,t);}
+  const shA=.32+.25*(day.shadowK||0);
+  for(const c2 of allCars()){if(!vis(c2.x,c2.z,4,c2.parked?150:240))continue;drawCar(c2,t,day);
+   if(flatQuad&&Math.hypot(c2.x-eye[0],c2.z-eye[2])<120)R.draw(flatQuad,boxM(c2.x,(c2.y||0)+.035,c2.z,c2.yaw,c2.M.Wd*.62,1,c2.M.L*.58),{tex:blob,tint:[0,0,0,shA],unlit:1,blend:true,noDepthWrite:true});}
   // people
   const peopleList=(player&&W.phase==='play'&&ST.mode==='foot'?[player]:[]).concat(peds,cops);
-  for(const p of peopleList){if(!vis(p.x,p.z,2,110))continue;const d=Math.hypot(p.x-eye[0],p.z-eye[2]);drawPerson(p,d);}
+  for(const p of peopleList){if(!vis(p.x,p.z,2,110))continue;const d=Math.hypot(p.x-eye[0],p.z-eye[2]);drawPerson(p,d);
+   if(flatQuad&&d<60&&!(p.ragdoll>0))R.draw(flatQuad,boxM(p.x,p.y+.03,p.z,0,.45,1,.45),{tex:blob,tint:[0,0,0,shA*.9],unlit:1,blend:true,noDepthWrite:true});}
   // pickups + markers + effects (blended)
   for(const pk of pickups){if(!vis(pk.x,pk.z,2))continue;const col=pk.kind==='cash'?[.3,1,.35,1]:pk.kind==='gun'?[1,.85,.3,1]:pk.kind==='health'?[1,.3,.3,1]:[1,.6,.2,1];
    R.draw(unitBox,boxM(pk.x,.9+Math.sin(t*3+pk.x)*.15,pk.z,t*2,.35,.35,.35),{tint:col,unlit:.7});}
@@ -428,10 +456,12 @@ async function midwest(s){
  function segM(x0,y0,z0,x1,y1,z1,r){const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz)||1,ax=[dx/l,dy/l,dz/l];let up=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];
   const b=nrm([ax[1]*up[2]-ax[2]*up[1],ax[2]*up[0]-ax[0]*up[2],ax[0]*up[1]-ax[1]*up[0]]),cc=[b[1]*ax[2]-b[2]*ax[1],b[2]*ax[0]-b[0]*ax[2],b[0]*ax[1]-b[1]*ax[0]],o=new Float32Array(16);
   o.set([b[0]*r,b[1]*r,b[2]*r,0,cc[0]*r,cc[1]*r,cc[2]*r,0,ax[0]*l/2,ax[1]*l/2,ax[2]*l/2,0,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1]);return o;}
- function drawCar(c2,t){const m=carM[c2.kind];if(!m)return;const M2=K.carMatrix(c2,tmpM).slice();const burnt=c2.burnt;
+ function drawCar(c2,t,day){const m=carM[c2.kind];if(!m)return;const M2=K.carMatrix(c2,tmpM).slice();const burnt=c2.burnt;
   R.draw(m.paint,M2,{tint:burnt?[.12,.11,.1,1]:[c2.paint[0]/255,c2.paint[1]/255,c2.paint[2]/255,1]});R.draw(m.trim,M2,{tint:burnt?[.3,.3,.3,1]:[1,1,1,1]});if(m.dec)R.draw(m.dec,M2,{tex:world.atlasTex});
   const Mm=c2.M;for(const [lx,lz,front] of [[Mm.Wd/2-.1,Mm.wb/2,1],[-Mm.Wd/2+.1,Mm.wb/2,1],[Mm.Wd/2-.1,-Mm.wb/2,0],[-Mm.Wd/2+.1,-Mm.wb/2,0]])
    R.draw(carM.wheel,K.wheelMatrix(c2,lx,Mm.wr,lz,front?c2.steer:0,c2.spin,.24,Mm.wr),{tint:burnt?[.2,.2,.2,1]:[1,1,1,1]});
+  const nt=day?day.lamps:0;if(nt>0&&!burnt){const base=K.carMatrix(c2).slice();for(const sx of [-1,1]){R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.33,.66,Mm.L/2+.01,0,.16,.06,.02)),{tint:[1.3,1.25,1.05,1],unlit:1});
+    if(!c2.brakeLit)R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.36,.7,-Mm.L/2-.01,0,.13,.05,.02)),{tint:[.55,.04,.03,1],unlit:1});}}
   if(c2.brakeLit&&!burnt)R.draw(unitBox,(()=>{const o=K.carMatrix(c2).slice();const s2=boxM(0,.68,-Mm.L/2-.02,0,Mm.Wd*.42,.05,.02);return mulM(o,s2);})(),{tint:[1,.1,.08,1],unlit:1});
   if(c2.kind==='cruiser'&&c2.siren){const on=(t*4|0)%2;const base=K.carMatrix(c2).slice();R.draw(carM.lbL,mulM(base,boxM(0,Mm.H+.1,-.1,0,1,1,1)),{tint:on?[1,.1,.1,1]:[.25,.05,.05,1],unlit:1});R.draw(carM.lbR,mulM(base,boxM(0,Mm.H+.1,-.1,0,1,1,1)),{tint:on?[.1,.2,.4,1]:[.15,.35,1,1],unlit:1});}}
  function mulM(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s2=0;for(let k=0;k<4;k++)s2+=a[k*4+j]*b[i*4+k];o[i*4+j]=s2;}return o;}
@@ -463,7 +493,9 @@ async function midwest(s){
   for(const c2 of traffic.cars)if(c2.cop)blip(c2.x,c2.z,(t*4|0)%2?'#ff3030':'#3070ff',3.5);for(const p of cops)if(!p.dead)blip(p.x,p.z,'#4060ff',2.5);
   g.restore();g.save();g.translate(rx,ry);// you (always up = camera forward)
   const pr=ST.mode==='car'?ST.car.yaw:player.yaw;g.rotate(-(pr-cam.yaw));g.fillStyle='#fff';g.beginPath();g.moveTo(0,-7);g.lineTo(5,6);g.lineTo(0,3);g.lineTo(-5,6);g.fill();g.restore();
-  g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(rx,ry,rr,0,7);g.stroke();g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('N',rx+Math.sin(-cam.yaw-Math.PI)*(rr-8),ry-Math.cos(-cam.yaw-Math.PI)*(rr-8)+3);}
+  g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(rx,ry,rr,0,7);g.stroke();g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('N',rx+Math.sin(-cam.yaw-Math.PI)*(rr-8),ry-Math.cos(-cam.yaw-Math.PI)*(rr-8)+3);
+   // the time of day under the radar
+   const tm=LT.clock(W.hour);g.font='bold 12px sans-serif';g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(tm,rx,ry+rr+15);g.fillStyle=W.day&&W.day.night>.5?'#b8c8ff':'#ffe6a8';g.fillText(tm,rx,ry+rr+15);}
   // money, health, stars, weapon (top right, under the pills)
   const top=Math.max(fb.top||44,44)+6,right=w-10;g.textAlign='right';g.font='bold 22px "Arial Narrow",Arial,sans-serif';g.lineWidth=4;g.strokeStyle='#000';g.fillStyle='#7ee07e';g.strokeText(fmt$(ST.money),right,top+18);g.fillText(fmt$(ST.money),right,top+18);
   g.fillStyle='#000a';g.fillRect(right-120,top+26,120,8);g.fillStyle=ST.hp>30?'#e84040':(t*4|0)%2?'#ff7070':'#801010';g.fillRect(right-119,top+27,118*Math.max(0,ST.hp)/100,6);
@@ -524,7 +556,7 @@ async function midwest(s){
  s.debug={get phase(){return W.phase;},get loaded(){return loadK;},pick:i=>{pickI=i;begin();},get st(){return ST;},get player(){return player;},get cam(){return cam;},
   get city(){return city;},get cars(){return allCars();},get peds(){return peds;},get cops(){return cops;},teleport:(x,z)=>{if(ST.car){ST.car.x=x;ST.car.z=z;}player.x=x;player.z=z;cam.tx=x;cam.tz=z;},
   enterNearest:()=>{const c2=nearCar();if(c2)enterCar(c2);return !!c2;},drive:(thr,steer,hb)=>{keys.clear();if(thr>0)keys.add('w');if(thr<0)keys.add('s');if(steer>0)keys.add('d');if(steer<0)keys.add('a');if(hb)keys.add(' ');},
-  art:()=>W.art||[],wanted:n=>{ST.wanted=n;},mission:id=>startMission(id),give:()=>{ST.hasGun=true;ST.ammo=99;ST.weapon=1;},attack,cash:n=>cash(n,''),err:()=>W.err,spawnCar:(kind,x,z,yaw)=>{const c2=K.makeCar(kind,x,z,yaw,K.PAINTS[Math.floor(Math.random()*K.PAINTS.length)]);c2.parked=true;traffic.parked.push(c2);return c2.id;},markers:()=>jobMarkers(),get time(){return W.time||0;},get inside(){return W.inside;},door:()=>srOutside(),enterShop:()=>enterRoom(),leaveShop:()=>leaveRoom(),buy:()=>buyOutfit(),get carlos(){return carlos;},get ms(){return [W.ms,W.msMax];},camAt:(...a)=>{cam.over=a.length?a:null;},look:(yaw,pitch)=>{cam.yaw=yaw;if(pitch!=null)cam.pitch=pitch;cam.userT=5;}};
+  art:()=>W.art||[],hour:h=>{if(h!=null)W.hour=h;return W.hour;},timeScale:k=>{W.timeK=k;},get day(){return W.day;},get shadows(){return shadowState.frames;},masks:()=>Object.keys(masks),maskImg:k=>masks[k]?.canvas.toDataURL(),texImg:k=>{const s0=world.src[k];const cv=document.createElement("canvas");cv.width=256;cv.height=Math.round(256*s0.height/s0.width);cv.getContext("2d").drawImage(s0,0,0,cv.width,cv.height);return cv.toDataURL();},wanted:n=>{ST.wanted=n;},mission:id=>startMission(id),give:()=>{ST.hasGun=true;ST.ammo=99;ST.weapon=1;},attack,cash:n=>cash(n,''),err:()=>W.err,spawnCar:(kind,x,z,yaw)=>{const c2=K.makeCar(kind,x,z,yaw,K.PAINTS[Math.floor(Math.random()*K.PAINTS.length)]);c2.parked=true;traffic.parked.push(c2);return c2.id;},markers:()=>jobMarkers(),get time(){return W.time||0;},get inside(){return W.inside;},door:()=>srOutside(),enterShop:()=>enterRoom(),leaveShop:()=>leaveRoom(),buy:()=>buyOutfit(),get carlos(){return carlos;},get ms(){return [W.ms,W.msMax];},camAt:(...a)=>{cam.over=a.length?a:null;},look:(yaw,pitch)=>{cam.yaw=yaw;if(pitch!=null)cam.pitch=pitch;cam.userT=5;}};
  await ready;
  // the session ends from Pause/Exit (cash banked as the score)
  soloProgress(s,ST.money,ST.doneM.size,`${fmt$(ST.money)} · ${ST.doneM.size} jobs`);

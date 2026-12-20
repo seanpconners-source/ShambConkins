@@ -15,9 +15,14 @@ function quad(g,a,b,c,d,n,uv=[[0,0],[1,0],[1,1],[0,1]],col=[255,255,255,255]){co
 function tri(g,a,b,c,col=[255,255,255,255],uv){const n=norm(cross(sub(b,a),sub(c,a)));const i=vtx(g,a,n,uv?uv[0]:[0,0],col),j=vtx(g,b,n,uv?uv[1]:[0,0],col),k=vtx(g,c,n,uv?uv[2]:[0,0],col);g.I.push(i,j,k);}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
 // a box's 4 walls (+ top) with texture coordinates in metres / (su,sv); faces outward
+const AO_H=1.3,AO_K=.6;
 function walls(g,x0,z0,x1,z1,y0,y1,su,sv,col,{top=false,topG=null,topS=10,v0=null}={}){
  const vb=v0!=null?v0:y0/sv,vt=vb+(y1-y0)/sv;
- const side=(ax,az,bx,bz,n)=>{const L=Math.hypot(bx-ax,bz-az)/su;quad(g,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],n,[[0,1-vb],[L,1-vb],[L,1-vt],[0,1-vt]],col);};// canvas row 0 is the top: v runs down
+ // walls standing on the ground get darker toward their foot (baked contact shade, the bottom AO metres)
+ const ao=y0<.25&&y1-y0>2.5?AO_H:0,ya=y0+ao,va=vb+ao/sv,dk=[col[0]*AO_K|0,col[1]*AO_K|0,col[2]*AO_K|0,col[3]??255];
+ const side=(ax,az,bx,bz,n)=>{const L=Math.hypot(bx-ax,bz-az)/su;// canvas row 0 is the top: v runs down
+  if(ao){const i=vtx(g,[ax,y0,az],n,[0,1-vb],dk),j=vtx(g,[bx,y0,bz],n,[L,1-vb],dk),k=vtx(g,[bx,ya,bz],n,[L,1-va],col),l=vtx(g,[ax,ya,az],n,[0,1-va],col);g.I.push(i,j,k,i,k,l);}
+  quad(g,[ax,ya,az],[bx,ya,bz],[bx,y1,bz],[ax,y1,az],n,[[0,1-va],[L,1-va],[L,1-vt],[0,1-vt]],col);};
  side(x0,z1,x1,z1,[0,0,1]);side(x1,z1,x1,z0,[1,0,0]);side(x1,z0,x0,z0,[0,0,-1]);side(x0,z0,x0,z1,[-1,0,0]);
  if(top){const t=topG||g;quad(t,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[[x0/topS,z1/topS],[x1/topS,z1/topS],[x1/topS,z0/topS],[x0/topS,z0/topS]],col);}}
 function boxP(g,x0,y0,z0,x1,y1,z1,col){walls(g,x0,z0,x1,z1,y0,y1,1,1,col,{top:true});quad(g,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],undefined,col);}
@@ -167,7 +172,8 @@ function buildWorld(R,city,{ads=[],art={}}={}){
  const rnd=seededRandom(city.seed+':dress'),B={},bk=k=>B[k]||(B[k]=geo());
  const boards=[];function addBoard(p,n,w,h,ad){if(!ad)return;boards.push({p,n,w,h,ad});}
  // a GPT picture (src/data/cityTextures.js, assets/city) replaces the painted texture of the same name
- const T={};for(const k of Object.keys(TEX))T[k]=R.texture(art[k]||TEX[k](),{repeat:true,mips:true});
+ const T={},SRC={};for(const k of Object.keys(TEX)){SRC[k]=art[k]||TEX[k]();T[k]=R.texture(SRC[k],{repeat:true,mips:true});}
+ const lampPos=[];
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
  const shopCols=['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#202020','#7a4a10','#0f5a5a','#6a1f3a'];
@@ -205,9 +211,11 @@ function buildWorld(R,city,{ads=[],art={}}={}){
   else{const x0=a.x+h,x1=b.x-h;mk(x0,a.z-.22,x1,a.z-.07,yellow);mk(x0,a.z+.07,x1,a.z+.22,yellow);
    zebra(x0,a.z-R2,x0+3,a.z+R2,false);zebra(x1-3,a.z-R2,x1,a.z+R2,false);mk(x1-3.9,a.z+.3,x1-3.4,a.z+R2-.3,white);mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z-.3,white);}}
  // ---- buildings
- const roofG=bk('roof');
+ const roofG=bk('roof'),gao=geo();
+ const aoStrip=(b,y)=>{const o=1.5,a=[0,0,0,112],z=[0,0,0,0],U=[0,1,0];const e=[[b.x0,b.z1,b.x1,b.z1,0,o],[b.x1,b.z1,b.x1,b.z0,o,0],[b.x1,b.z0,b.x0,b.z0,0,-o],[b.x0,b.z0,b.x0,b.z1,-o,0]];
+  for(const [ax,az,bx,bz,dx,dz] of e){const i=vtx(gao,[ax,y,az],U,[0,0],a),j=vtx(gao,[bx,y,bz],U,[0,0],a),k=vtx(gao,[bx+dx,y,bz+dz],U,[0,0],z),l=vtx(gao,[ax+dx,y,az+dz],U,[0,0],z);gao.I.push(i,k,j,i,l,k);}};
  for(const b of city.blds){const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
-  let base=y0;
+  let base=y0;if(y0===0)aoStrip(b,CURB+.022);
   if(b.shop&&y0===0){walls(bk('shop'),b.x0,b.z0,b.x1,b.z1,0,4.6,8,4.6,[200+rnd()*55|0,200+rnd()*55|0,200+rnd()*55|0,255],{v0:0});base=4.6;
    // a shop sign over the window on each street-facing side (random shop names)
    addShopSigns(b);}
@@ -302,7 +310,7 @@ function buildWorld(R,city,{ads=[],art={}}={}){
       quad(bulbs[dir][k],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],nrm);
       quad(bulbs[dir][k],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],nrm.map(v=>-v));}}}
    else{// street lamp arm
-    const ax=-sx*1.6,az=0;obox(Gp,x+ax/2,5.4,z,.8,.05,.05,0,gray(45));obox(lampHead,x+ax,5.25,z,.35,.08,.18,0,W);}
+    const ax=-sx*1.6,az=0;obox(Gp,x+ax/2,5.4,z,.8,.05,.05,0,gray(45));obox(lampHead,x+ax,5.25,z,.35,.08,.18,0,W);lampPos.push([x+ax,5,z]);}
    // street blades (both names) on one corner
    if(sx<0&&sz>0){const nmNS=n.streets.find(s=>C.NS.some(q=>q[0]===s)),nmEW=n.streets.find(s=>C.EW.some(q=>q[0]===s));
     if(nmNS){sign(Gs,'st:'+nmNS,[x,3.2,z],0,1,2.4,.6,[1,0,0]);sign(Gs,'st:'+nmNS,[x,3.2,z],0,-1,2.4,.6,[-1,0,0]);}
@@ -368,9 +376,11 @@ function buildWorld(R,city,{ads=[],art={}}={}){
  // ---- bake
  const meshes=[];for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const m=bake(R,g);if(m)meshes.push({m,tex:T[k]||R.white,key:k});}
  meshes.push({m:bake(R,Gp),tex:R.white,key:'plain'});meshes.push({m:bake(R,Gs),tex:atlasTex,key:'sign'});
- const lamps=bake(R,lampHead);
+ const lamps=bake(R,lampHead),ao=bake(R,gao);
+ // what casts sun shadows (the ground buckets don't)
+ const casters=meshes.filter(m=>!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
  const bulbMesh={};for(const d of ['ns','ew'])for(const k of ['r','y','g'])bulbMesh[d+k]=bake(R,bulbs[d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
- return {meshes,lamps,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE};}
+ return {meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE};}
 
 Object.assign(exports,{TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});
