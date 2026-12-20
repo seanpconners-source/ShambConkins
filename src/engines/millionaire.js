@@ -86,6 +86,9 @@ function frameCSS(){const WS=require('src/data/wmSprites.js'),u=n=>{const x=WS.u
  if(a){c+=`.wm-ui button.wm-a{clip-path:none;background:none;box-shadow:none;border-style:solid;border-width:0 clamp(30px,8vmin,42px);border-image:${a} 0 133 fill/0 clamp(30px,8vmin,42px) stretch;padding:3px 2px;text-shadow:0 1px 3px #000c}`;
   if(sel)c+=`.wm-ui button.wm-a.sel{background:none;border-image-source:${sel};color:#10062a;text-shadow:none}`;
   if(ok)c+=`.wm-ui button.wm-a.ok{background:none;border-image-source:${ok};color:#fff}`;}
+ // the money tree: GPT's panel with its oval band cut off (money-tree-rows = bottom rim flipped up as the top, rows below):
+ // its 15 painted rows are 75/72/.../52 px of 1121, so the grid tracks follow them exactly; ::before/::after = the rims
+ const mt=u('money-tree-rows');if(mt)c+=`.wm-ui .wm-tree{background:${mt} 0 0/100% 100% no-repeat;border:0;border-radius:0;padding:0 8.4%;gap:0;grid-template-rows:minmax(0,30fr) minmax(0,75fr) minmax(0,72fr) minmax(0,73fr) minmax(0,72fr) minmax(0,73fr) minmax(0,72fr) minmax(0,73fr) minmax(0,72fr) minmax(0,71fr) minmax(0,72fr) minmax(0,72fr) minmax(0,72fr) minmax(0,72fr) minmax(0,72fr) minmax(0,52fr) minmax(0,26fr);grid-auto-rows:0}.wm-ui .wm-tree::before,.wm-ui .wm-tree::after{content:''}.wm-ui .wm-tree li{border-radius:3px;margin:2% 0;padding:0 6px}.wm-ui .wm-tree li:last-child{margin:0}.wm-ui .wm-tree li.now{box-shadow:0 0 8px #ffb43a}`;
  return c;}
 
 async function millionaire(s){

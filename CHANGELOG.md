@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.99.93
+- Who Wants to Be a Millionaire is rebuilt as the real show: the crane shot over the set, Fastest Finger with the players and 8 other characters at their desks, the walk down to shake Regis's hand, the hot seats, close-ups, cuts to your family in the front row and to the audience, Regis chatting with you (your character's own quote), Phone a Friend with the friend's face and the 30-second clock, Ask the Audience with the chart, commercial breaks, the giant check and the sign-off.
+- Regis talks: real clips from the show's own game where they fit, plus free generated lines in his voice that say every character's name.
+- 2,692 questions sorted by ladder step, so $100 is easy and $1,000,000 is hard, plus a set of Fastest Finger questions.
+- All of GPT's Millionaire pictures: the studio sets for every screen shape, Regis in 24 poses, two contestant bodies that wear your face, Fastest Finger, family and audience bodies, the hot-seat chair, desks, logo, the phone and audience screens, the check, and the real question, answer and money tree frames.
+- The Game Show Channel: the TV guide is now the menu for every game show (The Price Is Right, Millionaire, Little Buff Boys, the 2-player shows; Wheel of Fortune coming soon).
+- Commercial breaks in both shows: 22 fake movie trailers for other ShambConkins games (trailer voices, real music by Kevin MacLeod, clips of the game really being played, some ironic like a Disney trailer for DOOM) mixed with the goofy Price Is Right ads, a Price Is Right promo during Millionaire and a Millionaire promo during The Price Is Right.
+
 ## v0.99.92
 - The Price Is Right: 5 new commercials with their own voices: Chubby Buddies magazine (Detroiters), Dan Flashes at The Shops at the Creek, the Carber Hot Dog Vac, the Darmine Doggy Door and Pacific Proposal Park (I Think You Should Leave), all with their pictures.
 - TV guide: Corncob TV is on channel 69 with Coffin Flop all morning, and The Capital Room is on channel 24. The promo window at the top left now takes turns with a Coffin Flop promo and a Capital Room promo (her "Could it be you?" bubble), both with real pictures; Coffin Flop's words sit at the top so the corncob tv logo shows. Tap their listings for a message.
