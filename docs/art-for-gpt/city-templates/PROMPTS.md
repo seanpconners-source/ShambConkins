@@ -174,6 +174,68 @@ Made by `node tools/city-templates.mjs` from `src/data/cityTextures.js`. Rules f
 > Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Shop ceiling seen from below: exactly 2 x 2 white painted pressed-tin ceiling tiles (60 cm squares, ornate embossed pattern, seams on the picture edges), soft even light. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
 
 ### `room-street`  Slow Ride: view out the window
-**1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the shop window.
+**1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the window.
 
 > Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: What you see out of the shop window on Fairfield Ave, Bellevue: the sidewalk, a parked car or two, the brick buildings across the street with their shop fronts, blue sky. Daytime, slightly bright as if seen from inside. Painted straight on, eye height. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+## Batch 4
+
+### `home-floor`  Mom & Dad's: oak floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Natural red-oak strip hardwood floor seen straight down, like the listing photos: honey-orange, satin finish, narrow strips (about 6 cm, so ~32 strips across the picture) running TOP TO BOTTOM, staggered butt joints, natural grain and colour variation. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-wall`  Mom & Dad's: gray wall
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Smooth painted drywall in a light warm gray (like Sherwin-Williams Repose Gray, the walls in the listing photos), eggshell finish, the faintest roller texture. Seamless both ways. Nothing on it. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-accent`  Mom & Dad's: navy accent wall
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: The same smooth painted drywall in a deep navy blue (the fireplace wall in the listing photos, like Naval / Indigo Batik). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-ceil`  Mom & Dad's: ceiling
+**1024 x 1024 px** = 1.2 m wide x 1.2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Flat white painted ceiling seen from below, very fine knock-down/orange-peel texture, even light. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-carpet`  Mom & Dad's: stair carpet
+**1024 x 1024 px** = 1 m wide x 1 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Beige-greige cut-pile carpet seen straight down (the stairs in the listing photos). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-cabinet`  Mom & Dad's: base cabinets
+**1024 x 768 px** = 1.2 m wide x 0.9 m tall. Flat and straight on, seamless left-right only (it repeats along the counter).
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 768 px, of: Kitchen base cabinets straight on, exactly TWO cabinets side by side: dark espresso-stained maple, Shaker style (flat recessed panel, square frame), a drawer across the top of each (~18 cm) and a door below, brushed-nickel bar pulls (horizontal on drawers, vertical on doors next to the middle), a dark toe-kick strip at the very bottom. Picture bottom = the floor, top = under the countertop. Seamless left-right (it repeats along the counter). Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-upper`  Mom & Dad's: wall cabinets
+**1024 x 848 px** = 1.2 m wide x 1 m tall. Flat and straight on, seamless left-right only (it repeats along the counter).
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 848 px, of: Upper kitchen wall cabinets straight on, exactly TWO doors side by side, same espresso Shaker style as the base cabinets, brushed-nickel vertical bar pulls near the bottom inside corners, a small crown moulding along the top. Seamless left-right. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-granite`  Mom & Dad's: granite countertop
+**1024 x 1024 px** = 1 m wide x 1 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Polished granite countertop seen from above, like the listing photos: Santa Cecilia / New Venetian Gold style: a tan-cream base speckled with brown, burgundy, gray and black flecks, a little gloss. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-backsplash`  Mom & Dad's: backsplash
+**1024 x 400 px** = 1.2 m wide x 0.47 m tall. Flat and straight on, seamless left-right only (it repeats along the counter).
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 400 px, of: Kitchen backsplash straight on: white glossy 3x6 inch subway tile in a running bond with light gray grout, and ONE horizontal band of small glass-and-stone mosaic squares (grays, taupe, a little silver) a third of the way down from the top, like the listing photos. Picture bottom = the countertop, top = the bottom of the wall cabinets. Seamless left-right. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-door`  Mom & Dad's: interior door
+**1024 x 2336 px** = 0.9 m wide x 2.05 m tall. One picture, used once, filling the frame edge to edge.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 2336 px, of: A white six-panel interior door straight on (closet / powder room doors in the listing photos), satin white paint, a brushed-nickel lever handle on the right at 95 cm, no frame around it (the game adds the trim). Fills the picture edge to edge. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-fireplace`  Mom & Dad's: fireplace
+**1024 x 736 px** = 1.8 m wide x 1.3 m tall. One picture, used once, filling the frame edge to edge.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 736 px, of: The gas fireplace straight on, filling the picture: a white painted wood mantel surround with a simple shelf and flat pilasters, a black glass-front gas insert with ceramic logs and a dark metal frame, a little light from the flame. Picture top = the mantel shelf, bottom = the floor. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `home-view`  Mom & Dad's: view out the back
+**1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the window.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: What you see through the sliding doors to the deck, eye height: the white deck railing across the bottom fifth, then the grassy slope down to the Ohio River, the wide brownish-green river, the wooded far shore (the Ohio side) with a few houses, an overcast-to-blue sky. Daytime, slightly bright as if seen from inside. One picture, not repeating. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.

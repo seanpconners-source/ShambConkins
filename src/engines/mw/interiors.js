@@ -27,7 +27,34 @@ const SLOWRIDE={id:'slowride',name:'Slow Ride Vintage',x0:2000,z0:0,W:7.4,D:13,H
  ],
  carlos:[1.5,11.1],// GUESS: Carlos behind the counter
  spawn:[3.7,1.7]};
-const ROOMS={slowride:SLOWRIDE};
+// MOM & DAD'S (owner's parents, Chris and Angie: the end unit of the riverside townhome row in Dayton, KY; NO address in the
+// game). Main floor made from the owner's 24 listing photos (Dec 20) of the same plan in another unit, MIRRORED (owner:
+// "like this but mirrored"): street front = lz 0 (front door + sidelights, coat closet, stairs up and down), the kitchen in
+// the middle on the party (east) wall (espresso shaker cabinets, speckled granite, white subway backsplash with a glass
+// strip, stainless range + microwave + fridge, an island with a breakfast-bar overhang and three pendants), a powder room
+// by the kitchen, and the great room at the river end (oak floor, gray walls, navy accent wall round the gas fireplace on
+// the west end wall, a picture window and sliders to the deck on the river wall). The house was empty in the photos:
+// furniture = GUESS. Upstairs (bedrooms, baths, laundry) and the walk-out basement are not built yet.
+const MOMDAD={id:'momdad',name:"Mom & Dad's",x0:2100,z0:0,W:8.1,D:14,H:2.75,
+ door:[1.2,2.15],
+ items:[
+  ['closet',3.0,0,4.45,.62,1],// coat closet (double white doors) by the entry
+  ['stairsUp',6.95,.35,8.1,4.45,1],// carpeted stairs up along the party wall
+  ['stairsDown',5.6,.35,6.95,3.4,1],// the stairs down to the walk-out basement, behind a half wall
+  ['powder',5.0,4.5,8.1,6.3,1],// powder room (door on its west side)
+  ['fridge',5.0,6.3,5.92,7.08,1],
+  ['baseNorth',5.92,6.3,7.5,6.92,1],// counter run along the powder-room wall
+  ['baseEast',7.48,6.3,8.1,9.7,1],// counter run along the party wall: range, sink, dishwasher
+  ['island',4.4,7.6,6.2,9.05,1],
+  ['sofa',3.35,10.5,4.25,13.2,1],// GUESS: sofa facing the fireplace
+  ['coffee',1.75,11.3,2.6,12.5,1],// GUESS
+  ['chair',1.0,13.0,1.9,13.85,1],// GUESS: armchair in the river corner
+  ['dining',1.2,7.7,3.0,9.3,1],// GUESS: dining table + six chairs under the pendant
+  ['hearth',0,11.05,.42,12.85,1],
+ ],
+ people:{dad:['chris-parent',1.6,10.3],mom:['angie-parent',4.0,6.9]},
+ spawn:[1.7,1.25]};
+const ROOMS={slowride:SLOWRIDE,momdad:MOMDAD};
 
 function toWorld(r,lx,lz){return [r.x0+lx,r.z0+r.D-lz];}
 // solid boxes (kind 'int': the camera's building pull-in ignores them; the game clamps the camera to the room instead)
@@ -37,4 +64,4 @@ function interiorSolids(){const out=[];
   for(const it of r.items)if(it[5])b(it[1],it[2],it[3],it[4]);}
  return out;}
 function roomAt(x,z){for(const r of Object.values(ROOMS))if(x>r.x0-1&&x<r.x0+r.W+1&&z>r.z0-1&&z<r.z0+r.D+2)return r;return null;}
-Object.assign(exports,{ROOMS,SLOWRIDE,toWorld,interiorSolids,roomAt});
+Object.assign(exports,{ROOMS,SLOWRIDE,MOMDAD,toWorld,interiorSolids,roomAt});

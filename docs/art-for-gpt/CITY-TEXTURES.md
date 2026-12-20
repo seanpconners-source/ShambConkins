@@ -27,18 +27,22 @@ open-world game, slightly stylised, never cartoon).
   keep its layout (where the windows, doors, floors and bands are), make it look real and beautiful.
 - PNG, no transparency, named `<slot>.png` (the slot is the first word in the template's name, e.g. `srupper.png`).
 
-### The four kinds
+### The kinds
 | Kind | Rule |
 |---|---|
 | **tile** (repeating wall) | One picture = **2 windows across x 2 floors tall**. It repeats in both directions all over the building, so the **left edge must continue seamlessly into the right edge and the top into the bottom** (same brick rows, same mortar lines, a window never cut by the edge). The **bottom edge is a floor line**. Keep it fairly even: anything very distinctive (one broken window, a big stain) shows up as an obvious pattern. |
 | **front** (one whole building front) | Stretched across one real building's front **once**, from where it meets the shop front below (or the ground) up to the roof line. It does not repeat: one-of-a-kind details are welcome. No cornice and no storefront in it unless the prompt asks (the game builds those). |
 | **band** (ground-floor shop front, 4.6 m tall) | Bottom edge = the sidewalk. The top 13% is the **sign band: keep it plain** (no words). `shop` and `garage` repeat left to right (seamless sideways); the others are one front each. |
+| **strip** (kitchen cabinets, backsplash) | Repeats **left to right only** (seamless sideways). The template says what the top and bottom edges touch (the floor, the countertop, the wall cabinets). |
 | **ground / room** | Seen from straight above (ground) or straight on (inside walls/floor/ceiling); seamless in both directions, the template's grid is 1 m. North is up. |
 
 ## Batches
 1. **Bellevue + Slow Ride + Mom & Dad's + the ground** (these are real places from the owner's life, and every street uses the ground): `srupper`, `srfront`, `pinkbrick`, `pinkfront`, `slate`, `slatefront`, `whitewall`, `bellevue`, `bellevue2`, `townhome`, `house`, `asphalt`, `walk`, `grass`, `roof`, `water`.
 2. **Downtown Cincinnati walls**: `brick`, `brickTan`, `ky`, `stone`, `concrete`, `deco`, `glass`, `glassGreen`, `hall`, `cac`, `cacDark`, `plaza`, `shop`, `garage`.
 3. **Inside Slow Ride Vintage**: `room-floor`, `room-wall`, `room-ceil`, `room-street`.
+4. **Inside Mom & Dad's** (the owner's parents' townhome, main floor): `home-floor`, `home-wall`, `home-accent`, `home-ceil`,
+   `home-carpet`, `home-cabinet`, `home-upper`, `home-granite`, `home-backsplash`, `home-door`, `home-fireplace`, `home-view`.
+   **Match the listing photos** in Drive *City Textures — Kit / Batch 4 — Inside Mom & Dad's / listing photos* (see below).
 
 The prompt for each one (size, metres, what it shows) is in **`city-templates/PROMPTS.md`**, made from the game's own slot list
 so it is always current. Each slot has `<slot>-template.png` (guides) and `<slot>-reference.jpg` (the game's current texture).
@@ -50,6 +54,23 @@ so it is always current. Each slot has `<slot>-template.png` (guides) and `<slot
 - The riverside townhomes are a 2000s row with green and tan vinyl siding and white trim.
 - Downtown Cincinnati: Over-the-Rhine brick, 1920s limestone, Art Deco Carew Tower, glass towers.
 - These are **textures of real kinds of buildings**, not copies of photos. No real business names or logos.
+
+## Inside Mom & Dad's: what the real house looks like (batch 4)
+The owner shared the house's real-estate listing photos; they are in the kit folder on Drive (**reference only**: paint
+textures that match them, never paste the photos in). The photos have been **flipped left to right** so they show the
+house the way the owner's parents' unit really is (the listing was the mirror-image unit). What they show:
+- **Floors**: honey-orange natural red-oak **strip** hardwood (narrow ~6 cm strips) through the whole main floor;
+  beige-greige carpet on the stairs.
+- **Walls**: light warm gray paint everywhere, white baseboards and trim, white six-panel doors with brushed-nickel levers.
+- **Fireplace wall**: the end wall of the living room is painted **deep navy**; a white mantel surround with a black
+  glass-front gas insert; a TV mount above.
+- **Kitchen**: **espresso / dark-chocolate Shaker cabinets** (base and upper), brushed-nickel bar pulls, **speckled
+  tan/brown/black granite** counters, **white subway tile backsplash with one band of gray glass mosaic**, all-stainless
+  appliances (gas range, over-the-range microwave, French-door fridge, dishwasher), a big island with a breakfast-bar
+  overhang.
+- **Out back**: white vinyl sliders and a big picture window onto a deck with a white railing, the grassy slope and the
+  Ohio River beyond; wide sky.
+- Ceilings: flat white; recessed cans, a ceiling fan in the living room, glass mini-pendants over the island.
 
 ## Hand back
 Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally

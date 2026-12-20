@@ -15,7 +15,8 @@
 //   band   the ground-floor storefront strip, 4.6 m tall, bottom edge = the sidewalk. 'shop' and 'garage' repeat left to
 //          right (seamless sideways); the others are one front each.
 //   ground flat on the ground seen from above (north = up), seamless both ways, `m` metres square per copy.
-//   room   inside the shops (floor/wall/ceiling seamless both ways; the window view is one picture).
+//   room   inside the shops and Mom & Dad's (floor/wall/ceiling seamless both ways; the window views are one picture).
+//   strip  repeats left to right only (kitchen cabinets, backsplash): bottom edge = the bottom of the piece, top = its top.
 // `px` = the template / delivery size (aspect = real proportions). `game` = the width the game keeps in memory (the
 // picture is resampled once on load; phones with little memory get half).
 const SLOTS={
@@ -90,6 +91,32 @@ const SLOTS={
   what:'Shop ceiling seen from below: exactly 2 x 2 white painted pressed-tin ceiling tiles (60 cm squares, ornate embossed pattern, seams on the picture edges), soft even light. Seamless both ways.'},
  'room-street':{kind:'room',m:[6,3],game:1024,batch:3,name:'Slow Ride: view out the window',
   what:'What you see out of the shop window on Fairfield Ave, Bellevue: the sidewalk, a parked car or two, the brick buildings across the street with their shop fronts, blue sky. Daytime, slightly bright as if seen from inside. Painted straight on, eye height.'},
+ // ---------------------------------------------------------------- batch 4: inside Mom & Dad's (from the house's listing photos;
+ // reference pictures on Drive: City Textures — Kit / Batch 4 — Inside Mom & Dad's / photos)
+ 'home-floor':{kind:'room',m:[2,2],game:1024,batch:4,name:"Mom & Dad's: oak floor",
+  what:'Natural red-oak strip hardwood floor seen straight down, like the listing photos: honey-orange, satin finish, narrow strips (about 6 cm, so ~32 strips across the picture) running TOP TO BOTTOM, staggered butt joints, natural grain and colour variation. Seamless both ways.'},
+ 'home-wall':{kind:'room',m:[2,2],game:512,batch:4,name:"Mom & Dad's: gray wall",
+  what:'Smooth painted drywall in a light warm gray (like Sherwin-Williams Repose Gray, the walls in the listing photos), eggshell finish, the faintest roller texture. Seamless both ways. Nothing on it.'},
+ 'home-accent':{kind:'room',m:[2,2],game:512,batch:4,name:"Mom & Dad's: navy accent wall",
+  what:'The same smooth painted drywall in a deep navy blue (the fireplace wall in the listing photos, like Naval / Indigo Batik). Seamless both ways.'},
+ 'home-ceil':{kind:'room',m:[1.2,1.2],game:512,batch:4,name:"Mom & Dad's: ceiling",
+  what:'Flat white painted ceiling seen from below, very fine knock-down/orange-peel texture, even light. Seamless both ways.'},
+ 'home-carpet':{kind:'room',m:[1,1],game:512,batch:4,name:"Mom & Dad's: stair carpet",
+  what:'Beige-greige cut-pile carpet seen straight down (the stairs in the listing photos). Seamless both ways.'},
+ 'home-cabinet':{kind:'strip',m:[1.2,.9],game:512,batch:4,name:"Mom & Dad's: base cabinets",
+  what:'Kitchen base cabinets straight on, exactly TWO cabinets side by side: dark espresso-stained maple, Shaker style (flat recessed panel, square frame), a drawer across the top of each (~18 cm) and a door below, brushed-nickel bar pulls (horizontal on drawers, vertical on doors next to the middle), a dark toe-kick strip at the very bottom. Picture bottom = the floor, top = under the countertop. Seamless left-right (it repeats along the counter).'},
+ 'home-upper':{kind:'strip',m:[1.2,1],game:512,batch:4,name:"Mom & Dad's: wall cabinets",
+  what:'Upper kitchen wall cabinets straight on, exactly TWO doors side by side, same espresso Shaker style as the base cabinets, brushed-nickel vertical bar pulls near the bottom inside corners, a small crown moulding along the top. Seamless left-right.'},
+ 'home-granite':{kind:'room',m:[1,1],game:512,batch:4,name:"Mom & Dad's: granite countertop",
+  what:'Polished granite countertop seen from above, like the listing photos: Santa Cecilia / New Venetian Gold style: a tan-cream base speckled with brown, burgundy, gray and black flecks, a little gloss. Seamless both ways.'},
+ 'home-backsplash':{kind:'strip',m:[1.2,.47],game:512,batch:4,name:"Mom & Dad's: backsplash",
+  what:'Kitchen backsplash straight on: white glossy 3x6 inch subway tile in a running bond with light gray grout, and ONE horizontal band of small glass-and-stone mosaic squares (grays, taupe, a little silver) a third of the way down from the top, like the listing photos. Picture bottom = the countertop, top = the bottom of the wall cabinets. Seamless left-right.'},
+ 'home-door':{kind:'front',m:[.9,2.05],game:512,batch:4,name:"Mom & Dad's: interior door",
+  what:'A white six-panel interior door straight on (closet / powder room doors in the listing photos), satin white paint, a brushed-nickel lever handle on the right at 95 cm, no frame around it (the game adds the trim). Fills the picture edge to edge.'},
+ 'home-fireplace':{kind:'front',m:[1.8,1.3],game:512,batch:4,name:"Mom & Dad's: fireplace",
+  what:'The gas fireplace straight on, filling the picture: a white painted wood mantel surround with a simple shelf and flat pilasters, a black glass-front gas insert with ceramic logs and a dark metal frame, a little light from the flame. Picture top = the mantel shelf, bottom = the floor.'},
+ 'home-view':{kind:'room',m:[6,3],game:1024,batch:4,name:"Mom & Dad's: view out the back",
+  what:'What you see through the sliding doors to the deck, eye height: the white deck railing across the bottom fifth, then the grassy slope down to the Ohio River, the wide brownish-green river, the wooded far shore (the Ohio side) with a few houses, an overcast-to-blue sky. Daytime, slightly bright as if seen from inside. One picture, not repeating.'},
 };
 // template / delivery size: 1024 wide, height from the real proportions (rounded to 16 px)
 for(const d of Object.values(SLOTS))d.px=[1024,Math.round(1024*d.m[1]/d.m[0]/16)*16];
