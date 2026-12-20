@@ -1,8 +1,9 @@
 # Changelog
 
 ## Unreleased
+- DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).
+- Games with versions (pinball tables, Seanic acts, bowling alleys...) show buttons on the Arcade screen instead of a dropdown, and the picture, logo and rules change with your pick.
 - Games that already have their own title screen (The Price Is Right, Super Mario Bros., Simon, Seanic, DOOM, pinball, bowling, Pro Mancala and others) no longer show the extra Arcade title screen: Play goes straight to the game's own, Exit goes back to the Arcade, and a finished run shows the result card. Games without one keep it.
-- Games with several versions (DOOM / DOOM II, Seanic's acts, the pinball tables, the bowling alleys...) have a pick right next to Play on the Arcade screen.
 
 ## v0.99.92
 - The Price Is Right: 5 new commercials with their own voices: Chubby Buddies magazine (Detroiters), Dan Flashes at The Shops at the Creek, the Carber Hot Dog Vac, the Darmine Doggy Door and Pacific Proposal Park (I Think You Should Leave), all with their pictures.

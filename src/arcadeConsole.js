@@ -25,7 +25,7 @@ const FAMILIES=[
  ['kart','Mario Kart','Grand Prix, time trials, battle','bowser',['rainbow-road-kart','kart-grand-prix-pass','kart-time-trial','rainbow-balloon-battle']],
  ['castlevania','Castlevania','NES and Symphony of the Night','alucard',['cv-symphony','cv-vampire-killer','cv-candle-hunt']],
  ['sonic','Seanic the Hedgehog','Green Hill Zone',null,['sonic-ring-rush','sonic-goal-dash','sonic3-zone1','sonic3-zone1-act2','sonic3-zone1-act3','sonic3-test']],
- ['doom','DOOM','DOOM and DOOM II',null,['doom','doom-2']],
+ ['doom','DOOM','DOOM and DOOM II',null,['doom']],
  ['hangman','Hangman Unchained','Quick Draw, Showdown, Wanted','dj-django',['django-hangman','django-hangman-showdown','django-hangman-wanted']],
  ['invaders','Space Invaders','Solo, versus and co-op',null,['space-swarm','space-swarm-versus','space-swarm-coop']],
  ['tarantino','Tarantino Night','Seven Tarantino games','kb-the-bride',['tarantino-crazy88','kill-bill-duel','tarantino-standoff','tarantino-twist','tarantino-adrenaline','tarantino-bounty','tarantino-chase']],
@@ -127,7 +127,9 @@ const hue=s=>((hash(norm(s))%360)+360)%360;
 const dropArt=(kind,k)=>{const u=k&&USER_PORTRAITS[kind+':'+k];return u&&(isRasterArt(u)||/^data:image\/svg|\.svg$/i.test(u))?u:null;};
 const tileArt=k=>dropArt('tile',k);
 // Key art: a big picture for the hero (assets/keyart/<game id or family key>.*), shown full-bleed behind the selected game.
-const keyArt=it=>it&&(dropArt('keyart',it.fam?.key)||dropArt('keyart',it.g?.id)||dropArt('keyart',it.g&&familyOf(it.g)));   // a version listed on its own uses its family's picture
+// a game with modes (R81) shows the picked mode's own picture/logo when it has one (owner, Dec 20)
+const artId=g=>{const m=g?.modeCount&&modesOf(g.id);return m?lastMode(m.lead):g?.id;};
+const keyArt=it=>it&&(dropArt('keyart',it.fam?.key)||dropArt('keyart',artId(it.g))||dropArt('keyart',it.g?.id)||dropArt('keyart',it.g&&familyOf(it.g)));   // a version listed on its own uses its family's picture
 // What must stay in view in each big picture: [x0,y0,x1,y1] as fractions of the picture, drawn tight round Sean's and Amber's
 // faces (owner, Nov 3: "backgrounds still cut off the faces"; check with a contact sheet of the boxes drawn on the pictures).
 // placeKey() sizes and moves the picture so this box is always fully on screen on any phone/tablet/desktop, beside the
@@ -265,7 +267,7 @@ const placeKeys=()=>{if(typeof document!=='undefined')document.querySelectorAll(
 if(typeof document!=='undefined'){document.addEventListener('load',ev=>{if(ev.target?.closest?.('.arc-keyart'))placeKey(ev.target,!!ev.target.closest('.arc-key-front'));},true);
  let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(placeKeys);});}
 // A game's own logo (assets/keyart/<game id or family key>-logo.*, transparent) replaces the plain title on the hero, the version page and the tile.
-const logoOf=it=>it&&(it.fam?.collection?dropArt('keyart',it.fam.key+'-logo'):dropArt('keyart',it.fam?.key&&it.fam.key+'-logo')||dropArt('keyart',it.g?.id&&it.g.id+'-logo')||(it.g&&familyOf(it.g)&&dropArt('keyart',familyOf(it.g)+'-logo')));
+const logoOf=it=>it&&(it.fam?.collection?dropArt('keyart',it.fam.key+'-logo'):dropArt('keyart',it.fam?.key&&it.fam.key+'-logo')||dropArt('keyart',it.g&&artId(it.g)+'-logo')||dropArt('keyart',it.g?.id&&it.g.id+'-logo')||(it.g&&familyOf(it.g)&&dropArt('keyart',familyOf(it.g)+'-logo')));
 const titleHTML=(title,logo)=>logo?`<h2 class="arc-title arc-title-logo"><span>${e(title)}</span><img src="${e(logo)}" alt="" draggable="false"></h2>`:`<h2 class="arc-title">${e(title)}</h2>`;
 function art(g,{fam=null,size=''}={}){
  const drop=tileArt(fam?.key)||tileArt(g?.id)||(g?.id&&tileArt(familyOf(g)));if(drop)return `<img class="arc-cut arc-drop${size}" src="${e(drop)}" alt="" loading="lazy" draggable="false">`;
@@ -347,15 +349,15 @@ function infoHTML(it){
   return `${titleHTML(f.title,logoOf(it))}<div class="arc-src">${e(f.sub)}</div><div class="arc-chips"><span>${n} ${f.key==='bosses'?'bosses':f.collection?'games':'versions'}</span>${played?`<span>${played} played</span>`:''}${f.key==='bosses'?`<span>${it.members.filter(g=>current.partsFor(g).open).length} beaten</span>`:''}</div>
    <p class="arc-rules">${e(names.slice(0,8).join(' · '))}${names.length>8?' …':''}</p>
    <div class="arc-actions"><button class="arc-cta" data-arc-open="${e(f.key)}">Open ▸</button></div>`;}
- const g=it.g,p=current.partsFor(g);
+ const g=it.g,p=current.partsFor(g),mid=artId(g),mg=mid!==g.id&&(current.byId.get(mid)||require("src/gameRegistry.js").gameById?.(mid))||g;   // the picked mode's own source and rules
  const f=current.inGroup,ver=f&&!f.collection&&!ownLook(g)?verName(g,f):'';
- return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(g.srcLabel||g.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
-  <p class="arc-rules">${e(g.rules||'')}</p><div class="arc-actions">${quick(p.play)}${modePickHTML(g)}${starHTML(g)}${p.dev||''}</div>`;
+ return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(mg.srcLabel||mg.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
+  <p class="arc-rules">${e(mg.rules||g.rules||'')}</p>${modePickHTML(g)}<div class="arc-actions">${quick(p.play)}${starHTML(g)}${p.dev||''}</div>`;
 }
 // Games with modes (one tile per game, R81) pick the mode right on the hero: games with their own title screen
 // (DOOM, Seanic, pinball, bowling...) no longer show our title screen with its mode chips (owner, Dec 20).
 function modePickHTML(g){const m=g.modeCount&&modesOf(g.id);if(!m)return '';const cur=lastMode(m.lead);
- return `<label class="arc-mode"><small>${e(m.word)}</small><select class="arc-mode-select" aria-label="${e(m.word)}">${m.modes.map(x=>`<option value="${e(x.id)}"${x.id===cur?' selected':''}>${e(x.label)}</option>`).join('')}</select></label>`;}
+ return `<div class="arc-modes" role="group" aria-label="${e(m.word)}"><small>${e(m.word)}</small><div>${m.modes.map(x=>`<button type="button" data-arc-mode="${e(x.id)}" class="${x.id===cur?'on':''}" aria-pressed="${x.id===cur}">${e(x.label)}</button>`).join('')}</div></div>`;}
 // The ☆ next to a game's play button keeps it on the Favorites shelf.
 // The shared scoreboard (ROADMAP I13, src/scores.js): a 🏆 chip with the record and who holds it (from the last copy this phone
 // saw, refreshed when the game is focused); tapping it opens the top 10 from every phone.
@@ -475,6 +477,8 @@ function resetArcadeConsole(){state.focus=null;state.grid=false;state.path=[];}
 if(typeof document!=='undefined')document.addEventListener('click',ev=>{
  if(ev.target.closest?.('.arcade-console .arc-scores')&&!ev.target.closest('.arc-scores-card')||ev.target.closest?.('[data-arc-scores-close]')){closeScores();return;}
  const sb=ev.target.closest?.('.arcade-console [data-arc-scores]');if(sb){openScores(sb.dataset.arcScores);return;}
+ const mb=ev.target.closest?.('.arcade-console [data-arc-mode]');if(mb){if(mb.classList.contains('on'))return;rememberMode(mb.dataset.arcMode);
+  if(store.profile?.settings.sound)tone(700,.05,.02,'triangle');const i=current?current.items.findIndex(x=>x.key===state.focus):-1;if(i>=0){state.focus=null;focusTile(i,{scroll:false});}return;}
  const t=ev.target.closest?.('[data-arc-focus],[data-arc-open],[data-arc-up],[data-arc-search],[data-arc-all],[data-arc-pick],[data-arc-grid-close],[data-arc-star]');if(!t||!t.closest('.arcade-console'))return;
  if(t.dataset.arcStar){const id=t.dataset.arcStar,on=toggleFavorite(store.profile,id);saveProfile(store.profile);
   document.querySelectorAll('.arcade-console [data-arc-star]').forEach(b=>{if(b.dataset.arcStar!==id)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Remove from favorites':'Add to favorites');b.textContent=on?'★':'☆';});
@@ -492,14 +496,13 @@ if(typeof document!=='undefined')document.addEventListener('click',ev=>{
 function setFilter(id,keep=false){if(!keep)state.path=[];const b=document.createElement('button');b.dataset.action='filter';b.dataset.id=id;b.hidden=true;(document.querySelector('.arcade-console')||document.body).append(b);b.click();b.remove();}
 // a shelf pill leaves any open group (rebuilds use setFilter(...,true))
 if(typeof document!=='undefined')document.addEventListener('click',ev=>{const b=ev.target.closest?.('.arcade-console .arc-pills [data-action="filter"]');if(b)state.path=[];},true);
-if(typeof document!=='undefined')document.addEventListener('change',ev=>{const ms=ev.target.closest?.('.arcade-console .arc-mode-select');if(ms){rememberMode(ms.value);tone(660,.04,.03,'triangle');return;}})
 if(typeof document!=='undefined')document.addEventListener('change',ev=>{const sel=ev.target.closest?.('.arcade-console .arc-cat-select');if(!sel||!sel.value)return;state.focus=null;setFilter(sel.value);});
 // Swipe through the games (owner, Nov 4, M24): a sideways drag anywhere on the game's page (picture, logo, text, buttons)
 // moves the picture and text with the finger; let go past ~22% of the width (or a quick flick) and the next game (drag left)
 // or the previous one (drag right) comes in, like the arrow keys. Rows that scroll sideways themselves (tiles, category pills,
 // player strip, search) and the version / View all pages keep their own touches. A drag that turned into a swipe doesn't
 // also count as a tap on the button it started on. Vertical moves are left alone.
-const SWIPE_SKIP='.arc-row,.arc-pills,.arc-strip,.arc-search,.arc-fam,.arc-grid-page,.arc-scores,input,select,textarea';
+const SWIPE_SKIP='.arc-row,.arc-modes,.arc-pills,.arc-strip,.arc-search,.arc-fam,.arc-grid-page,.arc-scores,input,select,textarea';
 let swipe=null,swallowClick=0;
 // While the finger moves, the game it is heading for is made ready (prepSwipe): its picture goes into the hidden background
 // slot, decoded and placed, and its text is built off the page. Its picture then fades in under the finger as the drag goes

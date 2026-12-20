@@ -9,7 +9,7 @@ await page.evaluate(()=>{window.ShambConkins.store.profile.settings.solo={on:tru
 await page.evaluate(id=>{const b=document.createElement('button');b.dataset.action='arcade-solo';b.dataset.id=id;document.body.append(b);b.click();b.remove();},id);
 await page.waitForTimeout(400);await page.click('#dialog button.primary');
 for(let i=0;i<10;i++){await page.waitForTimeout(300);await page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]:not(:disabled)')?.click());}
-for(let i=0;i<60;i++){await page.waitForTimeout(250);if(await page.evaluate(()=>!!window.ShambConkins.store.session?.debug?.app))break;}
+for(let i=0;i<60;i++){await page.waitForTimeout(250);if(await page.evaluate(()=>{const d=window.ShambConkins.store.session?.debug;if(d?.picking)d.pick(0);return !!d?.app;}))break;}
 const D=()=>page.evaluate(()=>{const s=window.ShambConkins.store.session,d=s?.debug;return d?.app?{solo:!!s.solo,two:d.app.twoPlayer,state:d.state,map:d.game.gamemap,progress:s.soloProgress,total:d.app.soloTotal,hp:d.game.players?.[0]?.health}:null;});
 let d=await D();if(!d?.solo||d.two)fail('not a solo session '+JSON.stringify(d));
 // through the real menus: New Game -> episode 1 -> Hurt me plenty

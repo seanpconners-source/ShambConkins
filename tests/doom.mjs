@@ -12,7 +12,7 @@ for(const [w,h] of sizes){
  const shot=name=>page.screenshot({path:`${out}/${tag}-${name}.png`});
  await page.evaluate(id=>{window.ShambConkins.requestGame({id,origin:'arcade'});},id);
  await page.waitForTimeout(400);await page.evaluate(()=>{const b=[...document.querySelectorAll('#dialog button')].find(b=>/start/i.test(b.textContent));b?.click();});
- const D=()=>page.evaluate(()=>{const d=window.ShambConkins.store.session?.debug;if(!d?.game)return null;const g=d.game,pl=g.players?.[0];
+ const D=()=>page.evaluate(()=>{const d=window.ShambConkins.store.session?.debug;if(d?.picking){d.pick(0);return null;}if(!d?.game)return null;const g=d.game,pl=g.players?.[0];
   return {state:d.state,map:g.gamemap,ep:g.gameepisode,menu:d.app.menu.active,hp:pl?.health,x:pl?.mo&&Math.round(pl.mo.x),y:pl?.mo&&Math.round(pl.mo.y),kills:pl?.killcount,ammo:pl?.ammo,turn:d.app.turn,scores:d.scores};});
  let d=null;for(let i=0;i<60&&!(d=await D());i++)await page.waitForTimeout(250);
  if(!d){fail(`${tag} engine never loaded`);await browser.close();continue;}

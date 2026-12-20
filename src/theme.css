@@ -1574,9 +1574,12 @@ body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
 /* Floating heads on pass cards and result screens (owner, Dec 15): no frame or circle, just the cut-out head with a shadow */
 .pass-card .portrait,.result-portraits .portrait,.pass-card .portrait-sean,.pass-card .portrait-amber,.result-portraits .portrait-sean,.result-portraits .portrait-amber{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 .pass-card .portrait img,.result-portraits .portrait img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:50% 100%!important;border:0!important;border-radius:0!important;background:none!important;filter:drop-shadow(0 6px 10px #000c) drop-shadow(0 0 1px #000)}
-/* Mode pick on the Arcade hero (owner, Dec 20: games with their own title screen pick DOOM II / Act 2 / a table here) */
-.arcade-console .arc-actions .arc-mode{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 34px 0 16px;border-radius:999px;background:#ffffff1a;color:#eef3ff;cursor:pointer;position:relative;box-shadow:none;border:0}
-.arcade-console .arc-actions .arc-mode small{font:800 10px/1 var(--c-text);letter-spacing:.08em;text-transform:uppercase;opacity:.7;background:none;border:0;padding:0;margin:0;box-shadow:none}
-.arcade-console .arc-actions .arc-mode select.arc-mode-select{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:800 15px/1.1 var(--c-text);padding:0;margin:0;min-height:0;height:auto;width:auto;cursor:pointer;max-width:38vw;text-overflow:ellipsis}
-.arcade-console .arc-actions .arc-mode::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;opacity:.8}
-.arcade-console .arc-actions .arc-mode select.arc-mode-select option{color:#0a1022;background:#fff}
+/* Mode buttons on the Arcade hero (owner, Dec 20: buttons, not a dropdown; the picture follows the pick) */
+.arcade-console .arc-modes{display:flex;flex-direction:column;gap:4px;max-width:100%;margin:2px 0 2px}
+.arcade-console .arc-modes small{font:800 9.5px/1 var(--c-text);letter-spacing:.14em;text-transform:uppercase;color:#ffffffa0}
+.arcade-console .arc-modes>div{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.arcade-console .arc-modes>div::-webkit-scrollbar{display:none}
+.arcade-console .arc-modes button{flex:0 0 auto;min-height:36px;padding:7px 14px;border-radius:999px;border:1px solid #ffffff38;background:#0a1022b8;color:#eef3ff;font:800 13px/1 var(--c-text);letter-spacing:.02em;box-shadow:none;white-space:nowrap;cursor:pointer;text-transform:none}
+.arcade-console .arc-modes button.on{background:#fff;color:#0a1022;border-color:transparent;box-shadow:0 0 16px -4px #4d8dffaa}
+@media (max-height:480px){.arcade-console .arc-modes small{display:none}.arcade-console .arc-modes{margin:0}.arcade-console .arc-modes>div{padding:1px 2px 2px;gap:5px}.arcade-console .arc-modes button{min-height:26px;padding:4px 10px;font-size:11.5px}.arcade-console .arc-info:has(.arc-modes) .arc-rules{display:none}}
+@media (max-height:480px){.arcade-console .arc-info:has(.arc-modes) .arc-src{display:none}.arcade-console .arc-info:has(.arc-modes) .arc-title-logo img{max-height:38px}}
