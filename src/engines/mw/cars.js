@@ -76,21 +76,21 @@ function makeCar(kind,x,z,yaw,paint){const M=MODELS[kind];return {id:NEXT++,kind
 const fwd=c=>[Math.sin(c.yaw),Math.cos(c.yaw)],rgt=c=>[Math.cos(c.yaw),-Math.sin(c.yaw)];
 // inp {thr -1..1, steer -1..1 (positive = right), hb}
 function stepCar(c,dt,inp){const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx*fx+c.vz*fz,vs=c.vx*rx+c.vz*rz;
+ // velocity lives in the world: the body turns under it and the tyres pull it round at `grip` per second (the handbrake
+ // lets go of the rear = the car slides out = a drift)
  const thr=c.dead?0:inp.thr||0,hb=!!inp.hb;c.brakeLit=false;
  if(thr>0){if(vf<-.6){vf=Math.min(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf+=M.acc*thr*Math.max(0,1-Math.max(0,vf)/M.top)*(vf<4?1.25:1)*dt;}
  else if(thr<0){if(vf>.6){vf=Math.max(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf=Math.max(-M.top*.3,vf+M.acc*.6*thr*dt);}
  else{const d=(.9+.0016*vf*vf)*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;}
- if(hb){const d=5*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
- // steering: less lock at speed, eased
+ if(hb){const d=4*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
+ const grip=hb?1.1:(Math.abs(vs)>5?M.grip*.5:M.grip);const kept=Math.exp(-grip*dt);vf+=Math.abs(vs)*(1-kept)*.25*Math.sign(vf||1);vs*=kept;
  // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
- const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/22);c.steer+=(target-c.steer)*Math.min(1,dt*7);
- let wT=vf*Math.tan(c.steer)/M.wb;if(hb&&Math.abs(vf)>6)wT*=1.7;
- c.w+=(wT-c.w)*Math.min(1,dt*(hb?3:9));
- const grip=hb?1.3:(Math.abs(vs)>4?M.grip*.55:M.grip);vs*=Math.exp(-grip*dt);
- c.yaw+=c.w*dt;const [nfx,nfz]=fwd(c),[nrx,nrz]=rgt(c);
- c.vx=nfx*vf+nrx*vs;c.vz=nfz*vf+nrz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&Math.abs(vf)>3?3:0);
- c.spin+=vf/M.wr*dt;const ny=heightAt(c.x,c.z);c.pitch+=((ny-c.y)/Math.max(.001,dt)/Math.max(1,Math.abs(vf))*Math.sign(vf)*.0-c.pitch)*0;c.y=ny;
- c.roll+=((-c.w*vf*.012)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.08,Math.min(.08,c.roll));
+ const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/30);c.steer+=(target-c.steer)*Math.min(1,dt*8);
+ const sp=Math.abs(vf),maxW=sp<1?9:(hb?34:20)/sp;let wT=vf*Math.tan(c.steer)/M.wb;wT=Math.max(-maxW,Math.min(maxW,wT));if(hb&&sp>6)wT*=1.6;
+ c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
+ c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
+ c.spin+=vf/M.wr*dt;c.y=heightAt(c.x,c.z);
+ c.roll+=((c.w*vf*.01)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.07,Math.min(.07,c.roll));
  if(c.hit>0)c.hit-=dt;}
 // OBB corners (for drawing debug / overlap)
 function obb(c,pad=0){const [fx,fz]=fwd(c),[rx,rz]=rgt(c),hl=c.M.L/2+pad,hw=c.M.Wd/2+pad;return {cx:c.x,cz:c.z,ax:[[fx,fz],[rx,rz]],h:[hl,hw]};}

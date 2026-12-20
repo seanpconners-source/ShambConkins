@@ -33,6 +33,29 @@ console.log('cops',await D(`${ss()}.cops.length`),'cars',await D(`${ss()}.cars.l
 for(const [i,k] of ['sedan','hatch','muscle','pickup','van','cruiser','taxi'].entries())await D(`${ss()}.spawnCar('${k}',${-40+i*7},-120,${i*.5})`);
 for(const [n,a] of Object.entries({cars:[-14,5,-110,-20,.6,-120],aerial:[-260,190,-420,40,0,60],fountain:[40,6,-5,24,4,30],carside:[76,1.4,-290,70,.6,-290],river:[200,40,480,40,10,360],gat:[200,10,40,250,60,120]})){await D(`${ss()}.camAt(${a.join(',')})`);await wait(900);await page.screenshot({path:OUT+`v-${n}-${W}x${H}.png`});}
 await D(`${ss()}.camAt()`);
-const fps=await D(`new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++;if(performance.now()-t0<2000)requestAnimationFrame(f);else r(n/2)};requestAnimationFrame(f);})`);console.log('fps',fps);
+// ---- the job flow
+const st=k=>D(`${ss()}.st.${k}`);const game=async sec=>{const t0=await D(`${ss()}.time`);for(let i=0;i<200;i++){await wait(250);if(await D(`${ss()}.time`)-t0>=sec)return;}};const ok=(c,m)=>{if(!c){errs.push('FLOW: '+m);console.log('FLOW FAIL',m);}else console.log('ok',m);};
+await D(`${ss()}.wanted(0)`);await wait(300);
+if(await st('mode')==='car')await page.keyboard.press('f');await wait(500);
+// welcome mission (started a second after START): get a car, drive to Fountain Square
+console.log('mission',await st('mission'));
+await D(`${ss()}.spawnCar('sedan',40,-120,0)`);await D(`${ss()}.teleport(37.6,-120)`);await wait(300);await D(`${ss()}.enterNearest()`);await wait(1500);
+ok(await st('mode')==='car','in a car');await wait(500);ok(await st('missionStep')>=1||(await st('doneM')).size>0,'welcome step 1 (got wheels)');
+await D(`${ss()}.teleport(24,30)`);await wait(1500);ok(await D(`${ss()}.st.doneM.has('welcome')`),'welcome passed at Fountain Square');
+await page.keyboard.press('f');await wait(600);ok(await st('mode')==='foot','out of the car');
+await D(`${ss()}.teleport(24,12)`);await wait(800);ok(await st('hasGun'),'picked up the pistol');
+// rob the Kwik-E-Mart
+const m0=await st('money');await D(`${ss()}.teleport(-40,-160)`);await D(`(()=>{const s=${ss()}.st;s.weapon=1;})()`);for(let i=0;i<6;i++){await game(1);if(process.env.DBG)console.log(JSON.stringify(await D(`(()=>{const d=${ss()};return [d.player.x.toFixed(1),d.player.z.toFixed(1),d.st.mode,d.st.weapon,d.st.rob,d.st.mission,d.markers().map(m=>m.kind+'@'+m.x+','+m.z)]})()`)));}ok(await st('money')>m0,'robbery paid');ok(await st('wanted')>=2,'robbery brought stars');
+await game(7);ok(await D(`${ss()}.cops.length`)>0,'cops came');await page.screenshot({path:OUT+`chase-${W}x${H}.png`});
+await D(`(()=>{const s=${ss()}.st;s.cuff=2;})()`);await wait(400);ok(await st('busted'),'busted');await game(4.5);ok(await st('wanted')===0&&await st('hp')===100,'back home after busted');
+// chili delivery
+await D(`${ss()}.teleport(-122,-8)`);await game(.5);ok(await st('mission')==='chili','chili mission started');
+await D(`${ss()}.spawnCar('hatch',-119,-8,0)`);await wait(200);await D(`${ss()}.enterNearest()`);await game(1);await D(`${ss()}.teleport(-122,-3)`);await game(.5);ok(await st('timer')>0,'chili picked up, clock running');
+await D(`${ss()}.teleport(180,262)`);await game(.6);ok(await D(`${ss()}.st.doneM.has('chili')`),'chili delivered');
+await page.screenshot({path:OUT+`passed-${W}x${H}.png`});
+console.log('peds with faces',await D(`${ss()}.peds.filter(q=>q.faceT).length`),'of',await D(`${ss()}.peds.length`));for(let k=0;k<2;k++){const pp=await D(`(()=>{const d=${ss()};const p=d.peds.filter(q=>!q.dead&&q.faceT)[${k}];if(!p)return null;return [p.x,p.y,p.z,p.yaw]})()`);
+ if(pp){const [x,y,z,yaw]=pp,ex=x+Math.sin(yaw)*2.2,ez=z+Math.cos(yaw)*2.2;await D(`${ss()}.camAt(${ex},${y+1.6},${ez},${x},${y+1.4},${z})`);await wait(700);await page.screenshot({path:OUT+`face${k}-${W}x${H}.png`});}}
+await D(`${ss()}.camAt()`);
+const fps=await D(`new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++;if(performance.now()-t0<2000)requestAnimationFrame(f);else r(n/2)};requestAnimationFrame(f);})`);console.log('fps',fps,'js ms/frame (avg, peak)',(await D(`${ss()}.ms`)).map(v=>v.toFixed(1)));
 console.log('err',await D(`${ss()}.err()`));console.log('errors',errs.slice(0,8));
 await b.close();process.exit(errs.length?1:0);

@@ -71,7 +71,8 @@ function turnTo(p,want,k){let d=want-p.yaw;while(d>Math.PI)d-=2*Math.PI;while(d<
 // move along the facing at p.speed, sliding along buildings
 function move(p,dt,env,soft){const vx=Math.sin(p.yaw)*p.speed,vz=Math.cos(p.yaw)*p.speed;let nx=p.x+vx*dt,nz=p.z+vz*dt;[nx,nz]=pushOut(env.city,nx,nz,.35);p.x=nx;p.z=nz;p.vx=vx;p.vz=vz;p.y=C.heightAt(p.x,p.z)+curbAt(env.city,p.x,p.z);void soft;}
 function curbAt(city,x,z){const s=C.surfaceAt(city,x,z);return s==='road'||s==='water'?0:.15;}
-function pushOut(city,x,z,r){for(const b of city.index.near(x,z,r+1)){if(b.top<-.5)continue;if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r){const dl=x-(b.x0-r),dr=(b.x1+r)-x,dt=z-(b.z0-r),db=(b.z1+r)-z,m=Math.min(dl,dr,dt,db);
+function pushOut(city,x,z,r){const yb=C.heightAt(x,z);for(const b of city.index.near(x,z,r+1)){if(b.top<-.5&&yb>.5)continue;// river walls stop you except up on the bridge
+ if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r){const dl=x-(b.x0-r),dr=(b.x1+r)-x,dt=z-(b.z0-r),db=(b.z1+r)-z,m=Math.min(dl,dr,dt,db);
   if(m===dl)x=b.x0-r;else if(m===dr)x=b.x1+r;else if(m===dt)z=b.z0-r;else z=b.z1+r;}}
  for(const c of city.solid.circ){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d<c.r+r&&d>1e-4){x=c.x+dx/d*(c.r+r);z=c.z+dz/d*(c.r+r);}}return [x,z];}
 // knocked flying by a car

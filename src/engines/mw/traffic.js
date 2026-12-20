@@ -26,7 +26,7 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
  const T={E,cars:[],parked:[],signal,t:0,light,
   // place parked cars along some curbs (stealable), once
   park(){const out=[];for(const s of city.segs){if(s.bridge||rand()<.6)continue;const A=city.nodes[s.a],B=city.nodes[s.b];const n=Math.floor(s.len/14);
-    for(let i=1;i<n;i++){if(rand()<.65)continue;const k=i/n,x=A.x+(B.x-A.x)*k,z=A.z+(B.z-A.z)*k,side=rand()<.5?-1:1,off=C.ROAD/2-1.15;
+    for(let i=1;i<n;i++){if(rand()<.65)continue;const k=i/n,x=A.x+(B.x-A.x)*k,z=A.z+(B.z-A.z)*k,side=rand()<.5?-1:1,off=C.ROAD/2-.95;
      const px=s.dir==='ns'?x+side*off:x,pz=s.dir==='ew'?z+side*off:z;if(Math.abs(k-.5)>.36)continue;
      const yaw=s.dir==='ns'?(side>0?Math.PI:0):(side>0?Math.PI/2:-Math.PI/2);
      const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],px,pz,yaw,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}}
@@ -47,17 +47,21 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
  function drive(c,dt,ctx){const a=c.ai,e=E[a.e];
   if(c.dead){c.vx*=.9;c.vz*=.9;return;}
   // what's ahead: the nearest car/person/the player in a short box in front
-  const [fx,fz]=K.fwd(c),look=6+a.v*1.6;let gap=1e9;
-  const check=(x,z,r)=>{const dx=x-c.x,dz=z-c.z,ah=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);if(ah>0&&ah<look&&side<1.3+r)gap=Math.min(gap,ah-r);};
-  for(const o of T.cars)if(o!==c)check(o.x,o.z,o.M.L/2);for(const o of T.parked)check(o.x,o.z,o.M.L/2);for(const o of ctx.obstacles)check(o.x,o.z,o.r);
+  const [fx,fz]=K.fwd(c),look=6+a.v*1.6;let gap=1e9;c.why='';
+  const check=(x,z,r,side0)=>{const dx=x-c.x,dz=z-c.z,ah=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);if(ah>0&&ah<look+r&&side<side0&&ah-r<gap){gap=ah-r;c.why='car';}};
+  const hw=c.M.Wd/2+.05;for(const o of T.cars){if(o===c)continue;if(o.ai&&(a.turn&&o.ai.turn||Math.cos(o.yaw-c.yaw)<.35&&(o.ai.turn||o.ai.v>1)))continue;check(o.x,o.z,o.M.L/2,hw+o.M.Wd/2);}for(const o of T.parked)check(o.x,o.z,o.M.L/2,hw+o.M.Wd/2);for(const o of ctx.obstacles)check(o.x,o.z,o.r,hw+o.r);
   let want=a.want;if(a.turn)want=a.turn.turn==='s'?a.want:6.5;
   // red light: stop at the line
-  if(!a.turn&&signal.has(e.to)){const st=light(e.dir,T.t);const toLine=e.stop-a.s;if(st!=='g'&&toLine>-.5&&toLine<look+12){if(!(st==='y'&&toLine<a.v*.6))gap=Math.min(gap,toLine+2.5);}}
+  if(!a.turn&&signal.has(e.to)){const st=light(e.dir,T.t);const toLine=e.stop-a.s;if(st!=='g'&&toLine>-.5&&toLine<look+12){if(!(st==='y'&&toLine<a.v*.6)&&toLine+2.5<gap){gap=toLine+2.5;c.why='light';}}}
+  // don't drive into the junction while someone crossing our way is in it (left turners also wait for oncoming cars)
+  if(!a.turn&&e.len-a.s<9&&e.len-a.s>1.5){const N=city.nodes[e.to],box=C.ROAD/2+3,myYaw=Math.atan2(e.ux,e.uz);for(const o of T.cars){if(o===c||!o.ai||!o.ai.turn)continue;if(Math.abs(o.x-N.x)>box||Math.abs(o.z-N.z)>box)continue;
+    const d=o.yaw-myYaw,sn=Math.abs(Math.sin(d)),cs=Math.cos(d);const myTurn=a.plan&&a.plan.turn;if(sn>.35||(cs<-.7&&myTurn==='l')){gap=Math.min(gap,Math.max(0,e.len-a.s-6)+2.5);c.why='junction';break;}}}
   if(gap<1e8)want=Math.min(want,Math.max(0,(gap-3)*1.1));
   a.v+=(want>a.v?Math.min(want-a.v,4*dt):Math.max(want-a.v,-11*dt));if(a.v<0)a.v=0;c.brakeLit=want<a.v-.5||a.v<.3;
   c.honk=(gap<4&&a.v<.5)?(c.honk||0)+dt:0;
   if(a.turn){a.ts+=a.v*dt;if(a.ts>=a.turn.len){a.e=a.next;a.s=0;a.turn=null;}}
-  else{a.s+=a.v*dt;if(a.s>=e.len){const o=e.out;const nx=o.length?o[Math.floor(Math.random()*o.length)]:null;if(nx==null){a.s=e.len;a.v=0;}else{a.next=nx;a.turn=turnPath(e,E[nx]);a.ts=a.s-e.len;}}}
+  else{if(a.plan==null||a.plan.e!==a.e){const o=e.out,nx=o.length?o[Math.floor(Math.random()*o.length)]:null;a.plan={e:a.e,nx,turn:nx==null?null:turnPath(e,E[nx]).turn};}
+   a.s+=a.v*dt;if(a.s>=e.len){const nx=a.plan.nx;if(nx==null){a.s=e.len;a.v=0;}else{a.next=nx;a.turn=turnPath(e,E[nx]);a.ts=a.s-e.len;a.plan=null;}}}
   place(c);c.vx=Math.sin(c.yaw)*a.v;c.vz=Math.cos(c.yaw)*a.v;c.vf=a.v;c.spin+=a.v/c.M.wr*dt;c.steer=a.turn?(a.turn.turn==='l'?.35:a.turn.turn==='r'?-.35:0):0;}
  // a car the player hit: loose physics, then back on a lane if it's near one and roughly lined up
  T.loosen=c=>{if(!c.ai)return;c.loose={t:2.6+Math.random()*2,ai:c.ai};c.ai=null;};

@@ -17,7 +17,7 @@ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[
 // a box's 4 walls (+ top) with texture coordinates in metres / (su,sv); faces outward
 function walls(g,x0,z0,x1,z1,y0,y1,su,sv,col,{top=false,topG=null,topS=10,v0=null}={}){
  const vb=v0!=null?v0:y0/sv,vt=vb+(y1-y0)/sv;
- const side=(ax,az,bx,bz,n)=>{const L=Math.hypot(bx-ax,bz-az)/su;quad(g,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],n,[[0,1-vb],[L,1-vb],[L,1-vt],[0,1-vt]],col);// canvas row 0 is the top: v runs down};
+ const side=(ax,az,bx,bz,n)=>{const L=Math.hypot(bx-ax,bz-az)/su;quad(g,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],n,[[0,1-vb],[L,1-vb],[L,1-vt],[0,1-vt]],col);};// canvas row 0 is the top: v runs down
  side(x0,z1,x1,z1,[0,0,1]);side(x1,z1,x1,z0,[1,0,0]);side(x1,z0,x0,z0,[0,0,-1]);side(x0,z0,x0,z1,[-1,0,0]);
  if(top){const t=topG||g;quad(t,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[[x0/topS,z1/topS],[x1/topS,z1/topS],[x1/topS,z0/topS],[x0/topS,z0/topS]],col);}}
 function boxP(g,x0,y0,z0,x1,y1,z1,col){walls(g,x0,z0,x1,z1,y0,y1,1,1,col,{top:true});quad(g,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],undefined,col);}

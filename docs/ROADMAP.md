@@ -138,7 +138,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   - **R106a** `[todo]` PRE-PRODUCTION: name; art look (low-poly toon, like Boulder Run; realistic won't run on a phone);
     the owner's list of places (landmarks + personal places; real home addresses are NOT used in a public build: put
     personal places in the right part of town, not at the real address); story outline; controls on a phone.
-  - **R106b** `[todo]` VERTICAL SLICE: one block of downtown Cincinnati: walk, run, jump, camera, get in/out of a car, drive,
+  - **R106b** `[verify]` (Dec 20: slice 1 built: whole downtown grid + Banks + bridge + Covington strip, see AI_STATE) VERTICAL SLICE: one block of downtown Cincinnati: walk, run, jump, camera, get in/out of a car, drive,
     crash, one gun, one cop, phone controls; framerate measured on the owner's Fold before going further.
   - **R106c** `[todo]` MAP PIPELINE: OpenStreetMap data (free with credit; Google Maps data can't be copied into a game) →
     a tool that keeps major roads, river/lake, rail, building footprints + heights, landmarks, and squashes distance

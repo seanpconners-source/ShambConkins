@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- NEW (Arcade, Console Classics): the open-world city game, first slice, working title only. Downtown Cincinnati in 3D: Fountain Square, Carew Tower, the Great American Tower, the P&G towers, City Hall, the ballpark and the blue Roebling Bridge to Covington. Play as Sean, Amber or your own character (Loki, Mylo and KC later): walk, run, jump, punch, find the pistol, steal any car (drivers get dragged out), drive with drifts on the handbrake, traffic with working lights, people with faces from the game, police with wanted stars, two jobs (a welcome call, a chili delivery to the ballpark), store robberies, hidden goetta packages and cash. The billboards show our Price Is Right commercials.
 - DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).
 - Games with versions (pinball tables, Seanic acts, bowling alleys...) show buttons on the Arcade screen instead of a dropdown, and the picture, logo and rules change with your pick.
 - Games that already have their own title screen (The Price Is Right, Super Mario Bros., Simon, Seanic, DOOM, pinball, bowling, Pro Mancala and others) no longer show the extra Arcade title screen: Play goes straight to the game's own, Exit goes back to the Arcade, and a finished run shows the result card. Games without one keep it.

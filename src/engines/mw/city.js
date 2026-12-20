@@ -7,7 +7,7 @@
 // Space: metres, X = east, Z = south (north is -Z), Y up. Ground is y 0 except the bridge deck (heightAt).
 const {seededRandom}=require("src/utils.js");
 
-const ROAD=12,WALK=4.5,LANE=3;// carriageway width, sidewalk width, lane centre offset from the street's middle
+const ROAD=12,WALK=4.5,LANE=2.75;// carriageway width, sidewalk width, lane centre offset from the street's middle
 const NS=[// [name, x, z from, z to]
  ['Central Ave',-288,-336,336],['Plum St',-216,-336,252],['Elm St',-144,-336,252],['Race St',-72,-336,252],['Vine St',0,-336,336],
  ['Walnut St',72,-336,780],['Main St',144,-336,336],['Sycamore St',216,-336,252],['Broadway',288,-336,336],
@@ -44,6 +44,11 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  for(const [x0,x1] of [[-288,0],[0,72],[72,144],[144,288]])cells.push({x0,x1,z0:252,z1:336,river:true});
  for(const [x0,x1] of [[-72,72],[72,216]])cells.push({x0,x1,z0:620,z1:780,ky:true});
  for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;}
+ // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
+ // their own sidewalk, so the city doesn't end in an empty lot
+ const H=ROAD/2,E2=[{x0:-330,x1:330,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336-H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
+ for(const e of E2){const walk={x0:e.x0,x1:e.x1,z0:e.z0,z1:e.z1},lot={...walk};if(e.side==='n')lot.z1-=WALK;if(e.side==='w')lot.x1-=WALK;if(e.side==='e')lot.x0+=WALK;
+  cells.push({...walk,walk,lot,edge:e.side,cx:(e.x0+e.x1)/2,cz:(e.z0+e.z1)/2});}
  return cells;}
 const cellAt=(cells,x0,z0)=>cells.find(c=>c.x0===x0&&c.z0===z0);
 
@@ -74,6 +79,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
  for(const c of cells){const L=c.lot,lm=lmAt.get(c.x0+','+c.z0);c.lm=lm?.id||null;
   if(lm&&special(c,lm))continue;
   if(c.ky){fillLow(c,L,'ky',8,16);continue;}
+  if(c.edge){edgeRow(c,L);continue;}
   // height by distance from the core (5th & Vine): towers in the middle, brick lowrise north of 7th (Over-the-Rhine side)
   const d=Math.hypot(c.cx-30,(c.cz-40)*1.15),otr=c.cz<-168,core=d<150,mid=d<260;
   if(otr){fillLow(c,L,R()<.5?'brick':'brickTan',11,19);continue;}
@@ -84,6 +90,8 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    blds.push({x0:L.x0+inset,x1:L.x1-inset,z0:L.z0+inset,z1:L.z1-inset,y0:14,h,style:st,roof:R()<.3?'crown':'flat'});continue;}
   const hi=core?[30,70]:mid?[16,42]:[10,26];split(L,(r)=>{const h=hi[0]+R()*(hi[1]-hi[0]);blds.push({...r,h,style:pick(mid?STYLES:['brick','brickTan','concrete','stone']),shop:R()<.7});});}
  function pick(a){return a[Math.floor(R()*a.length)];}
+ function edgeRow(c,L){const alongX=c.edge==='n',a0=alongX?L.x0:L.z0,a1=alongX?L.x1:L.z1;let a=a0;while(a<a1-2){const w=Math.min(a1-a,9+R()*12),h=c.edge==='n'?12+R()*14:14+R()*26;
+  blds.push(alongX?{x0:a,x1:a+w,z0:L.z0,z1:L.z1,h,style:pick(['brick','brickTan','brick','concrete']),shop:R()<.5,row:true}:{x0:L.x0,x1:L.x1,z0:a,z1:a+w,h,style:pick(['brick','brickTan','stone','concrete','glass']),shop:R()<.5,row:true});a+=w;}}
  function split(L,fn){const xm=L.x0+(L.x1-L.x0)*(.42+R()*.16),nz=R()<.5?2:3;
   for(const [x0,x1] of [[L.x0,xm],[xm,L.x1]]){let z=L.z0;for(let k=0;k<nz;k++){const z1=k===nz-1?L.z1:z+(L.z1-L.z0)/nz*(.8+R()*.4);fn({x0,x1,z0:z,z1});z=z1;}}}
  function fillLow(c,L,style,h0,h1){// row houses: narrow fronts along the long streets
