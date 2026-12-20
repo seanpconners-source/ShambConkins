@@ -77,13 +77,23 @@ const CSS2=`.wm-ui.hide{display:none}
  .wm-ff-slots span{min-width:2.2em;padding:6px 8px;border-radius:8px;background:#0b1660;border:1.5px solid #9fb6ff;text-align:center;color:#ffd76a}
  .wm-ff-row{display:flex;gap:8px;justify-content:center}
  .wm-ff button.wm-clr{margin:0;min-height:34px;padding:4px 14px;border:1.5px solid #9fb6ff;border-radius:999px;background:#0008;color:#fff;font:800 13px/1 "SC Nunito",sans-serif;box-shadow:none}`;
+// GPT's question/answer lozenges (wm:q-frame, a-frame, a-frame-sel, a-frame-right): drawn as border images so the pointed
+// ends and lead lines keep their shape whatever the width (slices measured on the pictures: the ends are 186/300 and 133/150
+// of the height); without them the drawn lozenges above stay
+function frameCSS(){const WS=require('src/data/wmSprites.js'),u=n=>{const x=WS.urlOf?.(n);return x?`url("${String(x).replace(/"/g,'%22')}")`:null;};
+ const q=u('q-frame'),a=u('a-frame'),sel=u('a-frame-sel'),ok=u('a-frame-right');let c='';
+ if(q)c+=`.wm-ui .wm-qt{clip-path:none;background:none;box-shadow:none;border-style:solid;border-width:0 clamp(36px,9.3vmin,57px);border-image:${q} 0 186 fill/0 clamp(36px,9.3vmin,57px) stretch;padding:8px 4px;text-shadow:0 1px 3px #000c}`;
+ if(a){c+=`.wm-ui button.wm-a{clip-path:none;background:none;box-shadow:none;border-style:solid;border-width:0 clamp(30px,8vmin,42px);border-image:${a} 0 133 fill/0 clamp(30px,8vmin,42px) stretch;padding:3px 2px;text-shadow:0 1px 3px #000c}`;
+  if(sel)c+=`.wm-ui button.wm-a.sel{background:none;border-image-source:${sel};color:#10062a;text-shadow:none}`;
+  if(ok)c+=`.wm-ui button.wm-a.ok{background:none;border-image-source:${ok};color:#fff}`;}
+ return c;}
 
 async function millionaire(s){
  const [,g]=s.canvas(680,780,{fill:true}),fb=fullBleed(s,{bg:'#02041f'});
  const net=s.online||null,me=net?net.me:0,cpu=isCpu(s),scores=s.players.map(()=>0);if(cpu)s.hotseat=true;
  const board=s.origin==='board',alone=s.players.length<2;
  const R=Math.random,snd=createWmSound(R);// sound picks never touch s.random (both phones deal the same questions online)
- const css=document.createElement('style');css.textContent=CSS+CSS2;document.head.append(css);
+ const css=document.createElement('style');css.textContent=CSS+CSS2+frameCSS();document.head.append(css);
  s.body.style.position='relative';const ui=document.createElement('div');ui.className='wm-ui hide';ui.style.setProperty('--wm-top',(fb.top||40)+6+'px');s.body.append(ui);
  const cap=document.createElement('div');cap.className='wm-cap';s.body.append(cap);
  holdMusic(6*3600);s.cleanup(()=>{css.remove();ui.remove();cap.remove();snd.stop();releaseMusic();});

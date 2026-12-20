@@ -105,8 +105,9 @@ const SLOT_NAMES=Object.keys(SLOTS);
 const imgs=new Map();
 function picture(name){const url=USER['wm:'+name];if(!url||typeof Image==='undefined')return null;let r=imgs.get(name);if(!r){const im=new Image();r={im,ok:false};im.onload=()=>{r.ok=true;};im.src=url;imgs.set(name,r);}return r.ok?r.im:null;}
 const has=name=>!!USER['wm:'+name];
+const urlOf=name=>USER['wm:'+name]||null;
 // the backdrop for this screen: its own shape first, then the nearest one
 function backdrop(base,W,H){const a=W/H,sh=a<.78?'tall':a>1.3?'wide':'fold',order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?base:`${base}-${s}`;const im=picture(n);if(im)return {im,slot:SLOTS[n],shape:s};}return {im:null,slot:SLOTS[sh==='wide'?base:`${base}-${sh}`],shape:sh};}
 function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
-Object.assign(exports,{SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,KINDS,BODIES,CROWDS,PROPS,HOST_SIT,HOST_CU,HOST_STAND,CON_SIT,CON_CU,CON_STAND,CROWD_POSES,TIER1,TIER2,tierOf,picture,has,backdrop,ready});
+Object.assign(exports,{SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,KINDS,BODIES,CROWDS,PROPS,HOST_SIT,HOST_CU,HOST_STAND,CON_SIT,CON_CU,CON_STAND,CROWD_POSES,TIER1,TIER2,tierOf,picture,has,urlOf,backdrop,ready});
