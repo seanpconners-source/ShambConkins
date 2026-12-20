@@ -25,7 +25,31 @@ function studio(g,W,H,t,{hi=0,floorY=.72,zoom=1,cx=.5}={}){const bg=g.createLine
  g.strokeStyle=hi?'rgba(200,120,255,.6)':'rgba(140,190,255,.7)';g.lineWidth=2;for(const k of [.32,.5,.66]){g.beginPath();g.ellipse(fx,fy,R*k,R*k*.28,0,0,TAU);g.stroke();}
  g.restore();if(hi){const sp=g.createRadialGradient(fx,fy-H*.15,10,fx,fy-H*.15,R*.5);sp.addColorStop(0,'rgba(255,255,255,.08)');sp.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=sp;g.fillRect(0,0,W,H);}}
 // a backdrop picture (cover) or the drawn studio; returns its spots (fractions) for placing people
-function backdrop(g,W,H,t,base,opts){const b=WS.backdrop(base,W,H);if(b.im){cover(g,b.im,0,0,W,H);return b.slot?.spots||{};}studio(g,W,H,t,opts);return null;}
+function backdrop(g,W,H,t,base,opts){const b=WS.backdrop(base,W,H);if(b.im){const z=opts?.zoomPic||1;cover(g,b.im,0,0,W,H,z);const im=b.im,k=Math.max(W/im.width,H/im.height)*z,ox=(W-im.width*k)/2,oy=(H-im.height*k)/2;
+  return {...(b.slot?.spots||{}),pic:true,shape:b.shape,k,map:(fx,fy)=>[ox+fx*im.width*k,oy+fy*im.height*k],ph:im.height*k};}studio(g,W,H,t,opts);return null;}
+// seats measured on GPT's pictures (fractions of the picture): x of each seat, and per row [seat-back top, cushion]
+const SEATS={'set-family':{wide:{x:[.2,.51,.82],rows:[[.27,.66]]},tall:{x:[.19,.5,.82],rows:[[.52,.69]]},fold:{x:[.18,.5,.83],rows:[[.46,.77]]}},
+ 'set-audience':{wide:{x:[.117,.27,.425,.578,.73,.883],rows:[[.074,.227],[.3,.458],[.537,.694],[.768,.93]]},tall:{x:[.12,.32,.51,.7,.89],rows:[[.1,.2],[.29,.39],[.487,.594],[.703,.813]]},
+  fold:{x:[.1,.216,.333,.449,.562,.678,.798,.918],rows:[[.063,.174],[.3,.42],[.557,.689],[.829,.958]]}}};
+// GPT's crowd strips: 8 poses of one waist-up person, 256 px apart; face circle at (128,110) d 92, waist at the bottom (512)
+const STRIP={ff:4,family:3,aud:4},POSE={ff:{normal:0,type:1,think:2,look:3,win:4,sad:5,clap:6,gasp:7},family:{normal:0,clap:1,nervous:2,win:3,sad:4,wave:5,think:6,point:7},
+ aud:{normal:0,think:0,clap:1,vote:2,gasp:3,laugh:4,win:5,cheer:5,nervous:6,stand:7,sad:3}};
+const hashId=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
+const stripOf=(group,id)=>WS.picture(`${group}-body-${1+hashId(id)%STRIP[group]}`);
+// one waist-up person from a strip: (x, waist y), cell height h
+// a cell cut out of the strip with its bottom faded out (the waist melts into the seat/desk instead of a hard cut)
+const cells=new Map();
+function cellCanvas(pic,cell,h,fade){const H=Math.max(8,Math.round(h)),key=pic.src.length+':'+pic.src.slice(-24)+'|'+cell+'|'+H+'|'+fade;let c=cells.get(key);if(c)return c;
+ if(cells.size>160)cells.clear();c=document.createElement('canvas');const W=Math.round(H/2);c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(pic,cell*256,0,256,512,0,0,W,H);
+ if(fade){x.globalCompositeOperation='destination-out';const gr=x.createLinearGradient(0,H*(1-fade),0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(0,H*(1-fade),W,H*fade);}
+ cells.set(key,c);return c;}
+function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16){const pic=stripOf(group,id);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
+ g.drawImage(cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);drawFaceById(g,id,mood,x,y-h+121*k,92*k*1.02,-1);return true;}
+// people seated in the picture's seats (family / audience): seat i of each row, back rows first
+function seated(g,group,base,bd,ids,{mood=()=> 'normal',pose=()=> null,t=0,fill=1}={}){const sp=SEATS[base]?.[bd.shape];if(!sp)return false;let n=0;
+ sp.rows.forEach((row,r)=>sp.x.forEach((fx,i)=>{const slot=r*sp.x.length+i;if(n>=ids.length)return;if(fill<1&&((slot*7+3)%10)/10>=fill)return;const id=ids[n],j=n++;
+  const [x,top]=bd.map(fx,row[0]),[,cush]=bd.map(fx,row[1]),y=cush+(cush-top)*.1,h=(cush-top)*(group==='aud'?1.85:1.5),bob=Math.sin(t*2+j)*h*.006;
+  stripPerson(g,group,id,x,y+bob,h,pose(j),mood(j));}));return true;}
 // ---- the hot seat (drawn): tall chrome frame, black seat, foot ring
 function chair(g,x,y,h,dir=1){const pic=WS.picture('hotseat-chair');if(pic){const k=h/pic.height;g.save();g.translate(x,y);if(dir<0)g.scale(-1,1);g.drawImage(pic,-pic.width*k/2,-740*k,pic.width*k,pic.height*k);g.restore();return;}
  g.save();g.translate(x,y);g.scale(dir,1);g.strokeStyle='#c9d3ea';g.lineWidth=h*.025;g.lineCap='round';
@@ -57,9 +81,9 @@ function face(g,x,y,s,talk,mood,t){g.save();g.translate(x,y);g.fillStyle='#e8bf9
 // ---- a contestant / family / audience person: a drawn body (or GPT's headless body) with the character's face
 const SHIRTS=['#2f6bd8','#c23b4e','#3a9a5b','#8a5ad8','#d88a2f','#2fa3b3','#6b6b78','#b3477d'];
 function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,arms='down',body=null,t=0}={}){
- const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
- if(pic){const slot=WS.SLOTS[`con-${body}-${kind}-${arms}`]||WS.SLOTS[`con-${body}-${kind}-neutral`],k=h/pic.height,f=slot.face;g.save();g.translate(x,y);g.scale(dir<0?1:-1,1);
-  g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();if(f)drawFaceById(g,id,mood,x+(dir<0?1:-1)*(f[0]-pic.width/2)*k,y-(pic.height-f[1])*k,f[2]*k*.92,dir);return;}
+ if(arms==='walk')arms='walk'+(1+Math.floor(t*4.5)%4);const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
+ if(pic){const slot=WS.SLOTS[`con-${body}-${kind}-${arms}`]||WS.SLOTS[`con-${body}-${kind}-neutral`],k=h/pic.height,f=slot.face;const fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1);g.save();g.translate(x,y);g.scale(fl,1);
+  g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();if(f)drawFaceById(g,id,mood,x+fl*(f[0]-pic.width/2)*k,y-(pic.height-f[1])*k,f[2]*k*.92,dir);return;}
  const u=h/10,c=SHIRTS[shirt%SHIRTS.length];g.save();g.translate(x,y);
  if(cu){g.fillStyle=c;g.beginPath();g.moveTo(-u*4,0);g.quadraticCurveTo(-u*3.8,-u*4.2,-u*1,-u*4.8);g.lineTo(u*1,-u*4.8);g.quadraticCurveTo(u*3.8,-u*4.2,u*4,0);g.fill();g.restore();
   drawFaceById(g,id,mood,x,y-u*7,u*4.4,dir);return;}
@@ -69,7 +93,10 @@ function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,ar
  const up=arms==='cheer'||arms==='jump';g.fillStyle=c;for(const sx of [-1,1]){g.save();g.translate(sx*u*1.1,sy-u*3.2);g.rotate(up?sx*-2.6:arms==='think'&&sx<0?-.4:sx*.12);g.beginPath();g.roundRect(-u*.32,0,u*.64,u*2.8,u*.3);g.fill();g.fillStyle='#d9a885';g.beginPath();g.arc(0,u*2.9,u*.36,0,TAU);g.fill();g.fillStyle=c;g.restore();}
  g.restore();drawFaceById(g,id,mood,x,y+sy-u*4.75,u*2.7,dir);}
 // a seated crowd row: people from the waist up behind a rail (family / audience / Fastest Finger)
-function crowd(g,ids,x0,x1,y,h,{mood=()=> 'normal',arms=()=> 'down',t=0,rail='#0d1030',desk=false}={}){const n=ids.length,step=(x1-x0)/Math.max(1,n);
+function crowd(g,ids,x0,x1,y,h,{mood=()=> 'normal',arms=()=> 'down',pose=()=> null,group=null,t=0,rail='#0d1030',desk=false}={}){const n=ids.length,step=(x1-x0)/Math.max(1,n);
+ const grp=desk?'ff':group;if(grp&&stripOf(grp,ids[0]||'x')){const dsk=WS.picture('ff-desk');
+  ids.forEach((id,i)=>{const x=x0+step*(i+.5),ch=Math.min(h,step*.86*2),bob=Math.sin(t*2+i)*ch*.006;stripPerson(g,grp,id,x,y+ch*42/512+bob,ch,pose(i),mood(i),desk?0:.16);
+   if(desk&&dsk){const w=step*1.02,k=w/dsk.width;g.drawImage(dsk,x-w/2,y-225*k,w,dsk.height*k);}});if(desk&&dsk)return;if(!desk){g.fillStyle=rail;g.fillRect(x0,y,x1-x0,h*.2);}return;}
  ids.forEach((id,i)=>{const x=x0+step*(i+.5),bob=Math.sin(t*2+i)*h*.01;person(g,id,x,y+bob,h,{seated:false,mood:mood(i),arms:arms(i),shirt:i*3+1,t:0});});
  if(desk){ids.forEach((_,i)=>{const x=x0+step*(i+.5),w=step*.8;const d=WS.picture('ff-desk');if(d){const k=w/d.width;g.drawImage(d,x-w/2,y-h*.42,w,d.height*k);}
    else{g.fillStyle='#0c1546';g.beginPath();g.roundRect(x-w/2,y-h*.42,w,h*.5,h*.06);g.fill();g.strokeStyle='#6f8dff';g.lineWidth=2;g.stroke();g.fillStyle='#173bcf';g.fillRect(x-w*.25,y-h*.38,w*.5,h*.12);}});}
@@ -104,4 +131,4 @@ function check(g,cx,cy,w,name,amount){const pic=WS.picture('check'),h=w*.42;if(p
  txt(g,name,cx-w*.1,cy-h*.18,w*.045,'#14153a',{font:'"Brush Script MT","Segoe Script",cursive',w:700,max:w*.5});
  g.fillStyle='#fff';g.strokeStyle='#2a3c8f';g.lineWidth=2;g.fillRect(cx-w*.2,cy+h*.04,w*.5,h*.26);g.strokeRect(cx-w*.2,cy+h*.04,w*.5,h*.26);txt(g,money(amount),cx+w*.05,cy+h*.17,w*.07,'#14153a',{font:'Georgia,serif',w:700,max:w*.46});
  txt(g,'Regis Philbin',cx+w*.28,cy+h*.4,w*.035,'#14153a',{font:'"Brush Script MT","Segoe Script",cursive',w:700});}
-Object.assign(exports,{studio,backdrop,chair,regis,person,crowd,logo,lowerThird,phoneScreen,audChart,check,txt,cover,money,SHIRTS});
+Object.assign(exports,{seated,stripPerson,SEATS,studio,backdrop,chair,regis,person,crowd,logo,lowerThird,phoneScreen,audChart,check,txt,cover,money,SHIRTS});
