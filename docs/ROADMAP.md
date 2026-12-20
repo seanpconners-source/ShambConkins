@@ -173,6 +173,14 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
     the real show; Fastest Finger First round before it.
   - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
+- **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,
+  Halo, all the space soldier stuff... super fun, references galore"). A 30-minute level (the current nights are shorter).
+  New weapons (pulse rifle with the ammo counter, smart gun, BFG, plasma, flamethrower, Morita, needler/energy sword
+  style), new playable characters (space marines from those films/games), new enemies (bugs: warriors, tankers, plasma bugs;
+  xenomorphs + facehuggers + the queen; imps/cacodemons; elite/grunt-style aliens), bosses. Mid-level MISSIONS in the
+  Among Us style: walk to a spot on the map and do a little task while the horde keeps coming (restore power, reroute the
+  reactor, motion-tracker sweep, hold the dropship pad, sentry guns like Aliens' director's cut). GPT templates for every
+  picture (characters, enemies, weapons, effects, ground, props, icons).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
