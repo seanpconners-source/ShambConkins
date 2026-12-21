@@ -177,7 +177,7 @@ async function wheelOfFortune(s){
   list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,pose=c.pose||'stand';
    PEOPLE.contestant(g,s,c.who,x,fy+(focus>=0?h*.28:0),h,{body:c.body,pose,mood:c.mood||'normal',t:time,dir:x<(F.x0+F.x1)/2?1:-1,art:{img:WS.picture('body-'+(1+c.body%4)),D:WS.bodyDef(1+c.body%4)},tag:c.short.toUpperCase()});
    const pw=h*.5,phh=h*.44,py=fy-h*.47+(focus>=0?h*.28:0);const pp=WS.picture('podium-'+SEAT[i].name);
-   if(pp){const S=WS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w;g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.round),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
+   if(pp){const S=WS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w,wn0=S.win;{const wx=x-pw/2+(wn0[0]-6)*k2,wy=py+(wn0[1]-6)*k2,ww=(wn0[2]+12)*k2,wh=(wn0[3]+12)*k2,gr=g.createLinearGradient(0,wy,0,wy+wh);gr.addColorStop(0,'#1a1f3a');gr.addColorStop(1,'#05070f');g.fillStyle=gr;g.fillRect(wx,wy,ww,wh);}/* the score window is see-through in the picture: a dark display behind it */g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.round),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
    else{const gr=g.createLinearGradient(0,py,0,py+phh);gr.addColorStop(0,SEAT[i].col);gr.addColorStop(1,SEAT[i].dark);g.fillStyle=gr;g.beginPath();g.roundRect(x-pw/2,py,pw,phh*1.1,pw*.06);g.fill();
     g.fillStyle='#0a0a2a';g.beginPath();g.roundRect(x-pw*.38,py+phh*.12,pw*.76,phh*.34,pw*.03);g.fill();txt(money(c.round),x,py+phh*.29,phh*.24,'#ffe680',{max:pw*.7,font:'"Helvetica Neue",Arial,sans-serif'});
     txt(c.short.toUpperCase(),x,py+phh*.68,phh*.17,'#fff',{max:pw*.86});}

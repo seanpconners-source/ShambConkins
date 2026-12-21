@@ -155,7 +155,7 @@ async function megaMoneyQuiz(s){
   list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,fy2=fy+(focus>=0?h*.28:0);
    PEOPLE.contestant(g,s,c.who,x,fy2,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:i?-1:1,art:{img:DS.picture('body-'+(1+c.body%4)),D:DS.bodyDef(1+c.body%4)}});
    const pw=h*.5,py=fy2-h*.47,phh=h*.47,pp=DS.picture('podium-'+SEAT[i].name);
-   if(pp){const S=DS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w;g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.score),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
+   if(pp){const S=DS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w,wn0=S.win;{const wx=x-pw/2+(wn0[0]-6)*k2,wy=py+(wn0[1]-6)*k2,ww=(wn0[2]+12)*k2,wh=(wn0[3]+12)*k2,gr=g.createLinearGradient(0,wy,0,wy+wh);gr.addColorStop(0,'#14262a');gr.addColorStop(1,'#04090b');g.fillStyle=gr;g.fillRect(wx,wy,ww,wh);}/* the score window is see-through in the picture: a dark display behind it */g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.score),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
    else{g.save();g.translate(x,py);g.transform(1,i?-.06:.06,0,1,0,0);g.fillStyle=SEAT[i].col;g.beginPath();g.roundRect(-pw/2,0,pw,phh,pw*.05);g.fill();g.fillStyle=SEAT[i].stripe;g.fillRect(-pw/2,phh*.62,pw,phh*.1);
     g.fillStyle='#08081a';g.beginPath();g.roundRect(-pw*.38,phh*.1,pw*.76,phh*.3,pw*.03);g.fill();txt(money(c.score),0,phh*.25,phh*.2,'#ffe680',{max:pw*.7,font:'"Helvetica Neue",Arial,sans-serif'});
     txt(c.short.toUpperCase(),0,phh*.5,phh*.13,i?'#3a2a00':'#fff',{max:pw*.86});g.restore();}

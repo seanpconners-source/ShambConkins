@@ -16,6 +16,14 @@ const SPIN_FALLBACK={reach:'cheer',grab:'cheer',pull1:'clap',pull2:'clap',follow
 // a show's own contestant sheets (art = {img, D}: Wheel of Fortune / Mega Money Quiz, Dec 21) draw first; their extra poses fall
 // back to the nearest Price Is Right pose while the show's pictures are missing
 const POSE_FALLBACK={wave:'cheer',think:'stand',point:'stand',buzz:'clap',spin1:'clap',spin2:'stand',shrug:'sad',nervous:'stand'};
+// Price Is Right bodies: neck top 116 px, face centre 85 + FACE_DROP*480 = 100.4 px in a unit-480 sheet: the face centre sits .0325 of the
+// standing height above the painted neck top
+const NECK_UP=.0325,NECKS=new WeakMap();
+function neckTop(img,fi,fw,sp,D){let a=NECKS.get(img);if(!a){a=[];NECKS.set(img,a);}if(a[fi]!==undefined)return a[fi];a[fi]=null;
+ try{const ch=img.height,c=document.createElement('canvas');c.width=Math.ceil(fw);c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,fi*fw,0,fw,ch,0,0,fw,ch);
+  const bw=Math.max(2,Math.round(fw*.04)),x0=Math.max(0,Math.round(sp[0]-bw)),d=x.getImageData(x0,0,bw*2,ch).data,W=bw*2;
+  for(let y=Math.max(0,Math.round(sp[1]));y<Math.min(ch,D.feet[1]);y++){let n=0;for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>128)n++;if(n>=Math.min(3,W)){a[fi]=y;break;}}}catch(e){}
+ return a[fi];}
 function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null,art=null,tag=''}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
  if(art&&art.img){D=art.D;img=art.img;if(!D.frames.includes(pose))pose=POSE_FALLBACK[pose]&&D.frames.includes(POSE_FALLBACK[pose])?POSE_FALLBACK[pose]:'stand';}
  else{if(POSE_FALLBACK[pose])pose=POSE_FALLBACK[pose];
@@ -33,7 +41,10 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
   if(m){const nx=fx+(m[0]-D.feet[0])*k,ny=fy+(D.neckY-D.feet[1])*k,a=Math.atan2(m[0]-m[1],265-D.neckY)*.55,up=(sp[1]-D.neckY)*k+h*AUD.FACE_DROP;
    if(out){out.hand=[fx+(m[2]-D.feet[0])*k,fy+(m[3]-D.feet[1])*k];out.neck=[nx,ny];}
    if(!noFace){g.save();g.translate(nx,ny);g.rotate(a);face(g,s,who,0,up,D.faceW*h,mood,dir);g.restore();}return;}
-  if(!noFace)face(g,s,who,fx+(sp[0]-D.feet[0])*k,fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
+  // a show's own sheets: the face sits on the neck GPT actually painted, the same way as the Price Is Right bodies (face centre NECK_UP
+  // above the neck top), measured from the picture, so a new body never leaves the head floating (Dec 21, owner)
+  const ny=art&&art.img?neckTop(img,fi,fw,sp,D):null;
+  if(!noFace)face(g,s,who,fx+(sp[0]-D.feet[0])*k,ny!=null?fy+(ny-D.feet[1])*k-NECK_UP*h:fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
  AUD.drawnBody(g,['#e63946','#3a86ff','#ffbe0b','#06d6a0'][body%4],fx,fy,h,pose==='stand'?'stand':pose,t);if(!noFace)face(g,s,who,fx,fy-D.face[1]*h,D.faceW*h,mood,dir);}
 // a family member: sheet family-1..4 (8 poses: run1-4 jump hug cheer wave), the kid's face sits lower (template: +60 px)
 function family(g,s,who,n,fx,fy,h,pose,t,dir=1,mood='win'){const F=SS.FAMILY,img=SS.picture('family-'+n),fi=Math.max(0,F.frames.indexOf(pose)),k=h/F.h;
