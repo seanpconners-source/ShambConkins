@@ -2,6 +2,10 @@
 // clips wm-regis-<key> (src/data/regisLines.js) where one fits the moment (src/data/regisVoice.js REAL), else the fish.audio
 // lines wm-v-<key>-<n> (REGIS_VOICE_LINES, random take) and names wm-v-nm-<slug>. Everything is <audio> from the build's
 // files; with sound off (or a file missing) say() still waits about as long as the line would take, so the pacing stays.
+// THREE CHANNELS (owner, Dec 20: "sounds on top of sounds... one background song stops when another starts, the voice
+// doesn't talk over itself"): MUSIC = the theme, the question beds, the stings (final answer, correct, wrong, lifelines):
+// a new one fades the old one out first; CROWD = the applause; VOICE = Regis (lines and names): a new line stops the old one, and the music
+// ducks under him.
 const {store}=require('src/state.js');
 const {REGIS_VOICE_LINES,REGIS_REAL}=require('src/data/regisVoice.js');
 const {REGIS_LINES}=require('src/data/regisLines.js');
@@ -11,33 +15,53 @@ const LINE=Object.fromEntries(REGIS_VOICE_LINES.map(l=>[l[0],l]));
 const REALT=Object.fromEntries(REGIS_LINES.map(l=>[l[0],l]));
 // question beds by rung (the show changes the music as the money climbs)
 const BED=r=>r<5?'bed-100':r<10?'bed-2000':r===10?'bed-64000':r<13?'bed-125000':r===13?'bed-500000':'bed-1000000';
+const DUCK=.32;
 function createWmSound(rand=Math.random){
  const on=()=>!!store.profile?.settings?.sound,mus=()=>!!store.profile?.settings?.music||on();
- let bed=null,bedName='',voice=null,alive=true,hush=null;const live=new Set();
+ let alive=true;const live=new Set();
+ // music: {a, name, vol, end(res)} ; voice: {a, done()}
+ let music=null,voice=null,ducked=false,crowdA=null;
  const url=k=>USERP['music:'+k];
- function play(k,vol=1,loop=false){if(!alive||!url(k)||typeof Audio==='undefined')return null;const a=new Audio(url(k));a.volume=vol;a.loop=loop;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});return a;}
- const ended=(a,ms)=>new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;clearTimeout(t);res();}};const t=setTimeout(fin,ms);
-  hush=fin;if(a){a.addEventListener('ended',fin,{once:true});a.addEventListener('error',fin,{once:true});}});
- function fade(a,s=.6){if(!a)return;const v0=a.volume;let k=0;const n=Math.max(1,Math.round(s*16));const iv=setInterval(()=>{k++;a.volume=Math.max(0,v0*(1-k/n));if(k>=n){clearInterval(iv);a.pause();live.delete(a);}},1000/16);}
+ function make(k,vol,loop){if(!alive||!url(k)||typeof Audio==='undefined')return null;const a=new Audio(url(k));a.volume=vol;a.loop=loop;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});return a;}
+ function fadeOut(a,s=.25){if(!a)return;const v0=a.volume;let k=0;const n=Math.max(1,Math.round(s*30));const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*(1-k/n));}catch{}if(k>=n){clearInterval(iv);a.pause();live.delete(a);}},1000/30);}
+ const level=m=>m?m.vol*(ducked?DUCK:1):0;
+ function setLevel(){if(music?.a)try{music.a.volume=level(music);}catch{}}
+ // start a music cue on the music channel (whatever was playing fades out first); resolves when it ends (or is replaced)
+ function playMusic(name,vol,loop,fade=.25){const old=music;music=null;if(old){fadeOut(old.a,fade);old.end?.();}
+  const m={name,vol,a:null,end:null};m.a=mus()?make('wm-'+name,vol*(ducked?DUCK:1),loop):null;music=m;
+  m.done=new Promise(res=>{let fin=false;m.end=()=>{if(!fin){fin=true;res();}};if(m.a){m.a.addEventListener('ended',()=>{if(music===m)music=null;m.end();},{once:true});m.a.addEventListener('error',()=>m.end(),{once:true});}else setTimeout(m.end,200);});
+  return m;}
+ function stopMusic(s=.25){const old=music;music=null;if(old){fadeOut(old.a,s);old.end?.();}}
+ function stopVoice(){const v=voice;voice=null;if(v){try{v.a?.pause();}catch{}live.delete(v.a);v.done();}if(ducked){ducked=false;setLevel();}}
+ // one voice at a time: resolves when it ends, is cut by the next line, or skipped
+ function speak(clip,ms){stopVoice();const a=on()&&clip?make(clip,1,false):null;const v={a,done:null};
+  const p=new Promise(res=>{let fin=false;const t=setTimeout(()=>v.done(),a?ms:Math.max(200,ms));v.done=()=>{if(fin)return;fin=true;clearTimeout(t);if(voice===v){voice=null;if(ducked){ducked=false;setLevel();}}res();};
+   if(a){a.addEventListener('ended',()=>v.done(),{once:true});a.addEventListener('error',()=>v.done(),{once:true});}});
+  voice=v;if(a){ducked=true;setLevel();}return p;}
+ let bedName='';
  return {
-  // a cue (one shot). wait=true resolves when it ends
-  cue(name,{vol=.8,wait=false,max=12}={}){const a=mus()?play('wm-'+name,vol):null;return wait?ended(a,a?max*1000:200):Promise.resolve();},
-  // the question bed for rung r (kept running between questions of the same tier)
-  bed(r){const n=r==null?'':BED(r);if(n===bedName&&bed)return;if(bed)fade(bed,.8);bed=null;bedName=n;if(n&&mus())bed=play('wm-'+n,.42,true);},
-  bedOff(s=.8){if(bed)fade(bed,s);bed=null;bedName='';},
-  duck(k=.35){if(bed)bed.volume=.42*k;},unduck(){if(bed)bed.volume=.42;},
-  // Regis says a line: a real clip for `moment` when there is one (half the time when a generated one exists too), else
-  // the generated line `key`. Resolves when he's done. text = what to show as the caption (returned as .text)
+  // a music cue: replaces whatever music is playing. wait=true resolves when it ends (max seconds)
+  cue(name,{vol=.8,wait=false,max=12,fade=.25}={}){bedName='';const m=playMusic(name,vol,false,fade);
+   return wait?Promise.race([m.done,new Promise(r=>setTimeout(r,(m.a?max:.2)*1000))]):Promise.resolve();},
+  // the question bed for rung r (kept running between questions of the same tier); null = stop
+  bed(r){const n=r==null?'':BED(r);if(n&&n===bedName&&music?.name===n)return;bedName=n;if(!n){stopMusic(.6);return;}playMusic(n,.42,true,.4);},
+  bedOff(s=.6){bedName='';stopMusic(s);},
+  musicOff(s=.3){bedName='';stopMusic(s);},
+  // the studio crowd (applause): its own channel, one at a time, under the music and Regis
+  crowd(vol=.42){if(crowdA)fadeOut(crowdA,.2);crowdA=mus()?make('wm-applause',vol,false):null;},
+  crowdOff(s=.6){if(crowdA)fadeOut(crowdA,s);crowdA=null;},
+  get musicName(){return music?.name||'';},
+  duck(){},unduck(){},
+  // Regis says a line: a real clip for `moment` when there is one (60% of the time when a generated one exists too), else
+  // the generated line `key`. Resolves when he's done. p.text = what to show as the caption
   say(key,{moment=key,real=.6,extra=0}={}){const L=LINE[key],reals=(REGIS_REAL[moment]||[]).filter(k=>url('wm-regis-'+k));
    let clip=null,text=L?L[2]:'';
    if(reals.length&&(!L||rand()<real)){const k=reals[Math.floor(rand()*reals.length)];clip='wm-regis-'+k;text=REALT[k]?.[2]||text;}
    else if(L){clip=`wm-v-${key}-${1+Math.floor(rand()*L[3])}`;}
-   if(voice)voice.pause();const a=on()&&clip?play(clip,1):null;voice=a;
-   const ms=(a?20000:Math.max(1200,text.length*62))+extra;if(a)this.duck(.4);
-   const p=ended(a,ms).then(()=>{if(voice===a)voice=null;this.unduck();});p.text=text;return p;},
-  // a contestant's name, said like "<name>," (wm-v-nm-<slug>)
-  name(n){const k='wm-v-'+nameKey(n),a=on()?play(k,1):null;return ended(a,a?4000:600);},
-  skip(){if(voice){voice.pause();voice=null;}hush?.();},
-  get talking(){return !!voice;},
-  stop(){alive=false;for(const a of live)try{a.pause();}catch{}live.clear();bed=null;voice=null;}};}
+   const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1200,text.length*62))+extra);p.text=text;return p;},
+  // a contestant's name, said like "<name>," (wm-v-nm-<slug>), on the voice channel
+  name(n){const k='wm-v-'+nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:600);},
+  skip(){stopVoice();},
+  get talking(){return !!voice?.a;},
+  stop(){alive=false;stopVoice();stopMusic(0);crowdA=null;for(const a of live)try{a.pause();}catch{}live.clear();}};}
 Object.assign(exports,{createWmSound,WM_BED:BED});

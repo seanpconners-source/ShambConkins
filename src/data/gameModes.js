@@ -9,7 +9,7 @@ const MODE_SETS=[
  ['kart','Mario Kart','Cup',[['rainbow-road-kart','Grand Prix'],['kart-grand-prix-pass','GP Pass & Play'],['kart-time-trial','Time Trials'],['rainbow-balloon-battle','Balloon Battle']]],
  ['doom','DOOM','Game',[['doom','DOOM'],['doom-2','DOOM II']]],
  ['seanic','Seanic the Hedgehog','Act',[['sonic3-zone1','Act 1'],['sonic3-zone1-act2','Act 2'],['sonic3-zone1-act3','Act 3']]],
- ['trivia','Trivia Night','Show',[['trivia-mixed','Reference Roulette'],['trivia-hardcore','Millionaire'],['trivia-lightning','Lightning'],['trivia-wager','Risk & Reward'],['trivia-survival','Three Strikes'],['trivia-sitcom','Sitcoms'],['trivia-nick90','Slime Time'],['trivia-dbz','World Tournament'],['trivia-hxh','Written Exam']]],
+ ['trivia','Trivia Night','Show',[['trivia-mixed','Reference Roulette'],['trivia-lightning','Lightning'],['trivia-wager','Risk & Reward'],['trivia-survival','Three Strikes'],['trivia-sitcom','Sitcoms'],['trivia-nick90','Slime Time'],['trivia-dbz','World Tournament'],['trivia-hxh','Written Exam']]],
  ['casino','Casino Night','Table',[['blackjack','Blackjack'],['five-card','Poker'],['roulette','Roulette'],['bond-baccarat','Baccarat'],['liars-dice',"Liar's Dice"]]],
  ['rush','Microgame Rush','Mode',[['microgame-rush','Rush'],['rush-marathon','Marathon']]],
  ['hyrule','The Legend of Zelda','Mode',[['hyrule-rupee-rush','Rupee Rush'],['hyrule-sword-duel','Sword Duel']]],
