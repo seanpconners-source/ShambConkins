@@ -26,6 +26,10 @@ while(Date.now()-t0<600000){
   if(keys.length){const on=keys.filter(k=>!k.disabled&&k.textContent.length===1);const good=on.find(k=>st.text.includes(k.textContent)&&!st.called.has(k.textContent));(good||on[0])?.click();out.did='letter';return out;}
   const by=t=>btns.find(b=>b.textContent.startsWith(t));
   if(by('BUZZ')){const total=st.lay.cells.filter(c=>/[A-Z]/.test(c.ch)).length,up=st.lay.cells.filter(c=>st.turned.has(c.r*16+c.c)).length;if(up/total>.45){by('BUZZ').click();out.did='buzz';}return out;}
+  // the new wedges' questions: Mystery flip, the Express, Free Play
+  if(by('FLIP IT')){(Math.random()<.5?by('FLIP IT'):by('NO THANKS')).click();out.did='mystery';return out;}
+  if(by('ALL ABOARD')){(Math.random()<.5?by('ALL ABOARD'):by('NO, SPIN')).click();out.did='express';return out;}
+  if(by('CONSONANT')&&!by('BUY A VOWEL')){(by('CONSONANT')||by('FREE VOWEL')).click();out.did='freeplay';return out;}
   if(by('SPIN THE BONUS')){by('SPIN THE BONUS').click();out.did='bonus-spin';return out;}
   if(by('SOLVE')&&btns.length===1){by('SOLVE').click();out.did='speed-solve';return out;}
   const left=st.lay?st.lay.cells.filter(c=>/[A-Z]/.test(c.ch)&&!st.turned.has(c.r*16+c.c)).length:9;
