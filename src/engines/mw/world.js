@@ -205,7 +205,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // ---- sidewalks (raised .15 slabs with curbs) and lots
  const gk=bk('walk'),CURB=.15;
  for(const c of city.cells){const Wk=c.walk;flat(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,CURB,4);walls(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,0,CURB,4,4,gray(150));}
- for(const p of city.plazas){if(p.kind==='circleDrive'||p.kind==='ussyard'||p.kind==='pool'||p.kind==='woods'||p.kind==='ussfield'||p.kind==='trailer')continue;const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
+ for(const p of city.plazas){if(p.kind==='circleDrive'||p.kind==='ussyard'||p.kind==='pool'||p.kind==='woods'||p.kind==='ussfield'||p.kind==='trailer'||p.kind==='sign'||p.kind==='pool2'||p.kind==='apron'||p.kind==='walkway')continue;const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
  for(const l of city.lots){flat(ga,l.x0,l.z0,l.x1,l.z1,CURB+.01,8,gray(235));// parking stripes
   for(let x=l.x0+2;x<l.x1-1;x+=3)quad(Gp,[x,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+6],[x,CURB+.03,l.z0+6],[0,1,0],undefined,[230,230,220,255]);}
  // ---- lane markings, stop lines, crosswalks (plain bucket, a hair above the asphalt)
@@ -243,13 +243,13 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   for(const d of b.extDoors||[]){const alongX=d.side==='s'||d.side==='n',a0=alongX?b.x0:b.z0,a1=alongX?b.x1:b.z1,m=d.at==='mid'?(a0+a1)/2:d.at<0?a1+d.at:a0+d.at,f={s:b.z1,n:b.z0,e:b.x1,w:b.x0}[d.side],o=d.side==='s'||d.side==='e'?1:-1;
    const bx=(u0,u1,y0,y1,t0,t1,col)=>alongX?boxP(Gp,u0,y0,Math.min(f+o*t0,f+o*t1),u1,y1,Math.max(f+o*t0,f+o*t1),col):boxP(Gp,Math.min(f+o*t0,f+o*t1),y0,u0,Math.max(f+o*t0,f+o*t1),y1,u1,col);
    const wh=[244,243,238,255];bx(m-d.w/2-.1,m+d.w/2+.1,0,d.h+.1,0,.05,wh);
-   if(d.kind==='garage'){for(let i=0;i<4;i++)bx(m-d.w/2,m+d.w/2,i*d.h/4+.02,(i+1)*d.h/4-.03,.05,.09,[234,233,228,255]);}
+   if(d.kind==='garage'){for(let i=0;i<4;i++)bx(m-d.w/2,m+d.w/2,i*d.h/4+.02,(i+1)*d.h/4-.03,.05,.09,d.col||[234,233,228,255]);}
    else{bx(m-d.w/2,m+d.w/2,0,d.h,.05,.1,[62,36,26,255]);bx(m-.15,m+.15,d.h*.72,d.h*.9,.1,.11,[150,170,185,255]);bx(m-d.w/2-.4,m+d.w/2+.4,0,.18,0,1.3,[170,166,160,255]);bx(m+d.w/2+.2,m+d.w/2+.32,d.h+.05,d.h+.35,.05,.18,[40,40,40,255]);}}
   // roof + parapet + rooftop kit
   if(b.roof==='pyramid'||b.roof==='pghat'){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,hh=b.roof==='pghat'?16:14,top=[cx,y1+hh,cz],col=b.roof==='pghat'?[150,160,150,255]:[90,110,100,255];
    const e=b.roof==='pghat'?2:0;const c4=[[b.x0-e,b.z1+e],[b.x1+e,b.z1+e],[b.x1+e,b.z0-e],[b.x0-e,b.z0-e]];for(let i=0;i<4;i++){const p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],y1,p[1]],[q[0],y1,q[1]],top,col);}
    if(b.lm==='carew')cyl(Gp,cx,y1+hh,cz,.25,.05,8,6,gray(60));}
-  else if(b.roof==='hip'||b.roof==='gable'||b.roof==='barrel'){}// drawn by indyWorld.js
+  else if(b.roof==='hip'||b.roof==='gable'||b.roof==='barrel'||b.roof==='lcgable'){}// drawn by indyWorld.js
   else{flat(roofG,b.x0,b.z0,b.x1,b.z1,y1,10);if(!b.row||rnd()<.5){const p=.5,ph=.9;const col=[150,140,130,255];for(const [x0,z0,x1,z1] of [[b.x0,b.z0,b.x1,b.z0+p],[b.x0,b.z1-p,b.x1,b.z1],[b.x0,b.z0,b.x0+p,b.z1],[b.x1-p,b.z0,b.x1,b.z1]])boxP(Gp,x0,y1,z0,x1,y1+ph,z1,col);}
    const big=(b.x1-b.x0)*(b.z1-b.z0);for(let k=0;k<Math.min(4,big/200);k++){const w=1.5+rnd()*2.5,x=b.x0+2+rnd()*(b.x1-b.x0-4-w),z=b.z0+2+rnd()*(b.z1-b.z0-4-w);boxP(Gp,x,y1,z,x+w,y1+1+rnd()*1.5,z+w*.7,gray(150+rnd()*40|0));}
    if(b.roof==='crown'){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,w=(b.x1-b.x0)*.35,d=(b.z1-b.z0)*.35;walls(bk(b.style),cx-w,cz-d,cx+w,cz+d,y1,y1+8,su,sv,tint,{top:true,topG:roofG});cyl(Gp,cx,y1+8,cz,.4,.05,16,6,gray(200));}

@@ -397,6 +397,38 @@ Made by `node tools/city-templates.mjs` from `src/data/cityTextures.js`. Rules f
 
 > Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Light gray-white crushed limestone gravel seen from straight above, mixed stone sizes, a few darker stones. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
 
+## Batch 7
+
+### `solbrick`  Solana: red-brick bay (entry tower)
+**1024 x 2384 px** = 4.2 m wide x 9.8 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 2384 px, of: One narrow bay of a newer (2000s) three-storey apartment building at Solana at the Crossings, Indianapolis, straight on, from the ground to the flat roof line: running-bond medium red brick full height. Ground floor: a recessed open entry about 1.6 m wide and 2.6 m tall with a cream cast-stone surround, dark inside (the game puts a door in it). Second and third floor: one white-framed double-hung window each, cream cast-stone header and sill. A thin cream band at the very top. Nothing else. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `solsiding`  Solana: sage siding bay with windows
+**1024 x 1360 px** = 7.4 m wide x 9.8 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1360 px, of: One wide bay of the same Solana building, straight on, ground to roof line: the ground floor (bottom third) is red brick with two white-framed windows with cream headers; above a white trim band, the second and third floors are muted sage / gray-green horizontal vinyl lap siding with two white-framed double-hung windows per floor (white trim, no shutters). A white fascia band at the top. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `solsidingG`  Solana: sage siding bay over a garage
+**1024 x 2512 px** = 4 m wide x 9.8 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 2512 px, of: One narrow garage bay of the same Solana building, straight on, ground to roof line: the bottom third is plain red brick (NO door or window: the game puts a white garage door on it), a white trim band, then muted sage / gray-green lap siding with ONE white-framed double-hung window centred on each of the two upper floors, a white fascia at the top. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `lcbrick`  Lake Clearwater: brick corner tower bay
+**1024 x 2384 px** = 4 m wide x 9.3 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 2384 px, of: One narrow bay of a three-storey apartment building at Lake Clearwater, Indianapolis (on the White River), straight on, from the ground to the eaves: running-bond red brick full height (slightly orange-red with some darker bricks). Ground floor plain brick (the game adds a door). Second and third floor: one white-framed window each with white trim and a cream sill. A thin white frieze board at the very top under the eaves. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `lcsiding`  Lake Clearwater: gray siding bay over garages
+**1024 x 960 px** = 10 m wide x 9.3 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 960 px, of: One wide bay of the same Lake Clearwater building, straight on, ground to eaves: the bottom third is red brick with NO openings (the game puts three tan garage doors on it), a white trim band, then the second and third floors in medium cool-gray horizontal vinyl lap siding with THREE white-framed double-hung windows per floor (white trim, no shutters), a white frieze board at the top under the eaves. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `lcgarage`  Lake Clearwater: detached garage row
+**1024 x 160 px** = 20 m wide x 3 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 160 px, of: The long side of a detached one-storey garage row in the parking lot of Lake Clearwater, straight on, ground to eaves (20 m wide, 3 m tall): medium cool-gray horizontal vinyl lap siding with white corner trim and a white fascia at the top. No doors (the game adds six tan garage doors). Seamless left-right. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
 ## Batch 6
 
 ### `fabric-denim`  Clothes: blue denim

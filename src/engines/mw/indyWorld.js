@@ -8,6 +8,12 @@ const IND=require("src/engines/mw/indy.js");
 function cv(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];}
 function speck(g,w,h,n,a,sz=2){for(let i=0;i<n;i++){const v=(Math.random()-.5)*a;g.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(Math.random()*w,Math.random()*h,sz,sz);}}
 function win(g,x,y,w,h,frame='#f2f1ec',glass='#29323b'){g.fillStyle=frame;g.fillRect(x-5,y-5,w+10,h+10);g.fillStyle=glass;g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x,y,w*.45,h);g.fillStyle=frame;g.fillRect(x,y+h/2-3,w,6);}
+function siding(g,w,h,col){g.fillStyle=col;g.fillRect(0,0,w,h);for(let y=0;y<h;y+=9){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,y+7,w,2);g.fillStyle='rgba(255,255,255,.09)';g.fillRect(0,y,w,1);}speck(g,w,h,(w*h/90)|0,.04);}
+function brickFill(g,w,h,col,y0=0){g.fillStyle=col;g.fillRect(0,y0,w,h);for(let y=0;y<h;y+=8)for(let x=((y/8)%2)*11;x<w;x+=22){const v=(Math.random()-.5)*.18;g.fillStyle=v>0?`rgba(255,220,200,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(x,y0+y,21,7);}
+ g.fillStyle='rgba(220,210,200,.35)';for(let y=7;y<h;y+=8)g.fillRect(0,y0+y,w,1);}
+// a siding bay over a brick ground floor: n windows per floor upstairs, ground floor windows only if `low`
+function sidingBay(w,h,n,col,low){const [c,g]=cv(w,h),fl=h/3;siding(g,w,fl*2,col);brickFill(g,w,fl,'#8e3b2c',fl*2);g.fillStyle='#efeae0';g.fillRect(0,fl*2-6,w,10);g.fillRect(0,0,w,10);
+ const ww=Math.min(120,w/n*.46);for(let k=0;k<(low?3:2);k++)for(let i=0;i<n;i++){const x=w/n*(i+.5)-ww/2,y=k*fl+fl*.2;if(k===2){g.fillStyle='#ddd6c4';g.fillRect(x-6,y-10,ww+12,10);}win(g,x,y,ww,fl*.52);}return c;}
 const TEX={
  // Home: blue-gray lap siding, white-trimmed double-hung windows (one copy = 7 m x 6.6 m = two floors)
  bluesiding(){const [c,g]=cv(512,484);g.fillStyle='#7d8b99';g.fillRect(0,0,512,484);for(let y=0;y<484;y+=11){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,y+9,512,2);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(0,y,512,1);}
@@ -24,13 +30,29 @@ const TEX={
  // farm country seen from the road: corn rows (summer green), soybeans, a mown verge
  corn(){const [c,g]=cv(512);g.fillStyle='#5b6e2c';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=16){g.fillStyle='#3f5a1e';g.fillRect(x,0,7,512);g.fillStyle='rgba(180,200,90,.25)';g.fillRect(x+8,0,2,512);}speck(g,512,512,12000,.16,3);return c;},
  beans(){const [c,g]=cv(512);g.fillStyle='#6e8a3a';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=12){g.fillStyle='#55702a';g.fillRect(x,0,5,512);}speck(g,512,512,10000,.14,3);return c;},
+ // Solana at the Crossings (Street View): red-brick bays, sage-gray lap siding bays over a brick ground floor, white trim,
+ // one floor = 3.27 m (three floors to the flat roof)
+ solbrick(){const [c,g]=cv(256,597);brickFill(g,256,597,'#8e3b2c');const fl=597/3;
+  g.fillStyle='#2a2420';g.fillRect(64,fl*2+18,128,fl-18);g.fillStyle='#e8e2d2';g.fillRect(56,fl*2+10,144,10);g.fillRect(56,fl*2+10,8,fl-10);g.fillRect(192,fl*2+10,8,fl-10);// the recessed entry
+  for(let k=0;k<2;k++){const y=k*fl+44;g.fillStyle='#ddd6c4';g.fillRect(70,y-12,116,12);g.fillRect(74,y+fl*.56,108,8);win(g,82,y,92,fl*.56-4);}
+  g.fillStyle='#efeae0';g.fillRect(0,0,256,10);return c;},
+ solsiding(){return sidingBay(512,678,2,'#8f9a8c',true);},
+ solsidingG(){return sidingBay(256,627,1,'#8f9a8c',false);},
+ // Lake Clearwater (Street View): red-brick ground floor (tuck-under garages) + brick corner towers, gray lap siding on the
+ // two floors above, white trim; 9.3 m to the eaves
+ lcsiding(){const [c,g]=cv(512,476);const fl=476/3;siding(g,512,fl*2,'#8a8f93');
+  brickFill(g,512,fl,'#904232',fl*2);g.fillStyle='#f1efe8';g.fillRect(0,fl*2-6,512,10);g.fillRect(0,0,512,8);
+  for(let k=0;k<2;k++)for(const x of [52,214,376])win(g,x,k*fl+28,84,fl*.6);return c;},
+ lcbrick(){const [c,g]=cv(256,595);brickFill(g,256,595,'#8a3e30');const fl=595/3;for(let k=0;k<2;k++){const y=k*fl+40;g.fillStyle='#e9e4d8';g.fillRect(72,y-10,112,10);g.fillRect(76,y+fl*.6,104,8);win(g,84,y,88,fl*.6-4);}
+  g.fillStyle='#f1efe8';g.fillRect(0,0,256,8);return c;},
+ lcgarage(){const [c,g]=cv(512,77);siding(g,512,77,'#8a8f93');g.fillStyle='#f1efe8';g.fillRect(0,0,512,4);return c;},
  gravel(){const [c,g]=cv(256);g.fillStyle='#c9c4ba';g.fillRect(0,0,256,256);for(let i=0;i<5000;i++){g.fillStyle=['#e8e4dc','#a8a298','#8e887e','#f4f1ea'][i%4];g.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*3,2+Math.random()*3);}return c;},
 };
-const FACADE={bluesiding:[7,6.6],ussmetal:[8,9.5],warehouse:[12,11],glassBlue:[7,8],corn:[8,8],beans:[8,8],gravel:[4,4]};
+const FACADE={solbrick:[4.2,9.8],solsiding:[7.4,9.8],solsidingG:[4,9.8],lcsiding:[10,9.3],lcbrick:[4,9.3],lcgarage:[20,3],bluesiding:[7,6.6],ussmetal:[8,9.5],warehouse:[12,11],glassBlue:[7,8],corn:[8,8],beans:[8,8],gravel:[4,4]};
 // sign labels (text atlas in world.js): [key, text, background, ink]
 const LABELS=[['lm:uss','unlimited SAVORY SYSTEMS','#141a16','#e9dfc4'],['lm:indy','INDIANAPOLIS','#1c3e7a','#ffffff'],['lm:circle','MONUMENT CIRCLE','#22302a','#e8dcb8'],
  ['lm:fieldhouse','FIELDHOUSE','#7a1f1f','#ffe9a8'],['lm:union','UNION STATION','#3a2018','#f0e0c0'],['lm:statehouse','INDIANA STATEHOUSE','#22302a','#ffffff'],['lm:lucas','STADIUM','#1d3f7a','#ffffff'],
- ['lm:whitestown','WHITESTOWN BUSINESS PARK','#1d5a2f','#ffffff'],['lm:cincy','CINCINNATI  20','#1d6b3a','#ffffff'],['lm:home','HOME','#3a2a20','#ffd27a'],
+ ['lm:whitestown','WHITESTOWN BUSINESS PARK','#1d5a2f','#ffffff'],['lm:cincy','CINCINNATI  20','#1d6b3a','#ffffff'],['lm:home','HOME','#3a2a20','#ffd27a'],['lm:solana','SOLANA','#3a2a24','#f3ead6'],['lm:lakeclear','LAKE CLEARWATER','#22323a','#f1efe8'],
  ...IND.EXITS.map(([,t],i)=>['hw:'+i,t,'#1d6b3a','#ffffff'])];
 
 // ---------------------------------------------------------------- the dressing
@@ -101,7 +123,7 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
    if(cxm<-1900&&rnd()<.6){walls(bk('warehouse'),x0+8,z0+10,x1-8,z1-10,0,11,12,11,W,{top:true,topG:bk('roof')});flat(ga,x0+2,z0+2,x1-2,z1-2,.005,8);continue;}
    for(let k=0;k<3;k++)tree(x0+rnd()*72,z0+rnd()*84,0);}}
  // ---- Monument Circle: the ring road round it, the plaza, the Soldiers' and Sailors' Monument with its fountain pools
- for(const p of city.plazas){if(p.kind==='circle')circle(p);if(p.kind==='circleDrive')circleDrive(p);if(p.kind==='ussyard')flat(ga,p.x0,p.z0,p.x1,p.z1,CURB+.012,8);if(p.kind==='pool')pool(p);if(p.kind==='woods')woods(p);if(p.kind==='ussfield')ussField(p);if(p.kind==='trailer')trailer(p);}
+ for(const p of city.plazas){if(p.kind==='circle')circle(p);if(p.kind==='circleDrive')circleDrive(p);if(p.kind==='ussyard')flat(ga,p.x0,p.z0,p.x1,p.z1,CURB+.012,8);if(p.kind==='pool')pool(p);if(p.kind==='woods')woods(p);if(p.kind==='ussfield')ussField(p);if(p.kind==='trailer')trailer(p);if(p.kind==='apron'||p.kind==='walkway')flat(bk('walk'),p.x0,p.z0,p.x1,p.z1,CURB+.014,4);if(p.kind==='pool2')pool2(p);if(p.kind==='sign')boxSign(p);}
  function ring(g,cx,cz,r0,r1,y,col=W,n=48,s=8){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,P=(r,t)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r];const p=[P(r1,a),P(r1,b),P(r0,b),P(r0,a)];quad(g,p[0],p[1],p[2],p[3],[0,1,0],p.map(q=>[q[0]/s,q[2]/s]),col);}}
  function circle(p){const y=CURB+.012,cx=p.x,cz=p.z;ring(ga,cx,cz,p.r,p.ring,y);ring(bk('plaza'),cx,cz,0,p.r,y+.01,W,48,6);
   // Market St and Meridian St run into the ring through the buildings
@@ -123,8 +145,15 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
    quad(Gp,P(a,1.04,y+h),P(b,1.04,y+h),P(b,.97,y+h+.06),P(a,.97,y+h+.06),[0,1,0],undefined,wh);
    quad(bk('water'),P(a,.97,y+h-.15),P(b,.97,y+h-.15),[p.x,y+h-.15,p.z],[p.x,y+h-.15,p.z],[0,1,0],[[0,0],[1,0],[.5,1],[.5,1]],W);}
   const lx=p.x-p.rx*.2,lz=p.z+p.rz;for(const dx of [-.3,.3])boxP(Gp,lx+dx-.03,y,lz-.1,lx+dx+.03,y+h+.6,lz+.5,wh);for(let k=1;k<4;k++)boxP(Gp,lx-.3,y+k*.38,lz+.3,lx+.3,y+k*.38+.04,lz+.42,wh);}
+ // Lake Clearwater's pool: concrete deck, the water, white coping, black aluminium fence round the deck, loungers
+ function pool2(p){const y=CURB+.016;flat(bk('plaza'),p.x0,p.z0,p.x1,p.z1,y,4);boxP(Gp,p.px0-.3,y,p.pz0-.3,p.px1+.3,y+.06,p.pz1+.3,[236,236,230,255]);flat(bk('water'),p.px0,p.pz0,p.px1,p.pz1,y+.07,6);
+  const bk2=[30,30,32,255];for(const [x0,z0,x1,z1] of [[p.x0,p.z0,p.x1,p.z0],[p.x0,p.z1,p.x1,p.z1],[p.x0,p.z0,p.x0,p.z1],[p.x1,p.z0,p.x1,p.z1]]){boxP(Gp,Math.min(x0,x1)-.03,y+1.1,Math.min(z0,z1)-.03,Math.max(x0,x1)+.03,y+1.16,Math.max(z0,z1)+.03,bk2);
+   const len=Math.hypot(x1-x0,z1-z0);for(let t=0;t<=len;t+=.3){const x=x0+(x1-x0)*t/len,z=z0+(z1-z0)*t/len;boxP(Gp,x-.02,y,z-.02,x+.02,y+1.1,z+.02,bk2);}}
+  for(let i=0;i<5;i++)boxP(Gp,p.x0+1+i*2.2,y,p.z1-2.4,p.x0+2.6+i*2.2,y+.35,p.z1-.6,[250,250,248,255]);}
+ // a low monument sign at a complex entrance (both faces)
+ function boxSign(p){boxP(Gp,p.x-p.w/2-.2,0,p.z-.3,p.x+p.w/2+.2,1.5,p.z+.3,[96,72,60,255]);for(const s of [1,-1])sign(Gs,p.key,[p.x,.3,p.z+s*.31],s,0,p.w,.9,[0,0,s]);}
  // woods behind Home down to the river: tall trees, a few kept clear (the pool, the shed, the back of the house)
- function woods(p){const R=(a,b)=>a+rnd()*(b-a);for(let i=0;i<70;i++){const x=R(p.x0+2,p.x1-2),z=R(p.z0+2,p.z1-2);if(p.keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;
+ function woods(p){const R=(a,b)=>a+rnd()*(b-a),n=p.dense?Math.min(320,Math.max(40,(p.x1-p.x0)*(p.z1-p.z0)/32)):70;for(let i=0;i<n;i++){const x=R(p.x0+2,p.x1-2),z=R(p.z0+2,p.z1-2);if(p.keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;
   const y=CURB,ht=6+rnd()*5,g=[52+rnd()*28|0,92+rnd()*40|0,40+rnd()*20|0,255];cyl(Gp,x,y,z,.28,.2,ht,5,[78,62,48,255],{cap:false});blob(Gp,x,y+ht+.8,z,2.2+rnd()*1.2,g,1.2);blob(Gp,x+.8,y+ht+1.8,z-.5,1.6,g);}}
  // the field behind the plant (mown, darker strips), the trailers along the driveway
  function ussField(p){for(let z=p.z0;z<p.z1-1;z+=6)flat(gG,p.x0,z,p.x1,Math.min(z+3,p.z1),CURB+.016,10);}
@@ -142,9 +171,23 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
     else quad(Gp,[cx+o0,y1+h0,b.z1],[cx+o0,y1+h0,b.z0],[cx+o1,y1+h1,b.z0],[cx+o1,y1+h1,b.z1],[-Math.cos((a0+a1)/2),.8,0],undefined,col);}
    if(b.lm==='fieldhouse')sign(Gs,'lm:fieldhouse',[cx,12,b.z1+.08],1,0,16,2.4,[0,0,1]);if(b.lm==='lucas')sign(Gs,'lm:lucas',[cx,22,b.z0-.08],-1,0,20,3,[0,0,-1]);}
   if(b.roof==='masts')for(const dx of [-3,3])cyl(Gp,cx+dx,y1,cz,.5,.2,26,6,gray(220));
-  if(b.roof==='hip'){const o=.5,top=b.lm==='indyhome'?2.6:b.lm==='indyhome-wing'?1.6:2.2,col=b.lm&&b.lm.startsWith('indyhome')?[62,64,68,255]:[78,66,60,255];hip(b.x0-o,b.z0-o,b.x1+o,b.z1+o,y1,top,col);}
-  if(b.roof==='gable')gable(b.x0-.3,b.z0-.3,b.x1+.3,b.z1+.3,y1,1.8,[62,64,68,255],true);
+  if(b.roof==='hip'){const o=.5,top=b.lm==='indyhome'?2.6:b.lm==='indyhome-wing'?1.6:2.2,col=b.roofCol||(b.lm&&b.lm.startsWith('indyhome')?[62,64,68,255]:[78,66,60,255]);hip(b.x0-o,b.z0-o,b.x1+o,b.z1+o,y1,top,col);}
+  if(b.roof==='gable')gable(b.x0-.3,b.z0-.3,b.x1+.3,b.z1+.3,y1,1.8,b.roofCol||[62,64,68,255],true);
+   if(b.roof==='lcgable')lcRoof(b,y1);if(b.bay&&b.lm&&/^(solana|lake)/.test(b.lm))balconies(b);if(b.club)club(b,y1);
   if(b.porch)porch(b);if(b.lm==='indyhome-wing')wingDeck(b);if(b.lm==='uss')ussKit(b);}
+ // Lake Clearwater: every bay its own roof = the cross gables seen from the air (brick towers hipped, siding bays gabled
+ // to the front and back), brown shingles
+ function lcRoof(b,y){const col=b.roofCol;if(b.bay==='b')hip(b.x0-.3,b.z0-.4,b.x1+.3,b.z1+.4,y,2.9,col);else gable(b.x0-.1,b.z0-.5,b.x1+.1,b.z1+.5,y,3.4,col,false);}
+ // back balconies on the siding bays (Solana: over the woods; Lake Clearwater: over the river): floors 2 and 3
+ function balconies(b){if(b.bay==='b')return;const back=b.front==='s'?'n':'s',fz=back==='n'?b.z0:b.z1,o=back==='n'?-1:1,d=1.7,wh=[244,243,238,255],fl=b.h/3;
+  const n=b.x1-b.x0>6?2:1;for(let k=1;k<3;k++)for(let i=0;i<n;i++){const w=(b.x1-b.x0)/n,x0=b.x0+i*w+.4,x1=b.x0+(i+1)*w-.4,y=k*fl;
+   const z0=Math.min(fz,fz+o*d),z1=Math.max(fz,fz+o*d);boxP(Gp,x0,y-.18,z0,x1,y,z1,[200,196,188,255]);const zr=fz+o*d;
+   boxP(Gp,x0,y+1,Math.min(zr,zr-o*.06),x1,y+1.06,Math.max(zr,zr-o*.06),wh);for(let x=x0;x<=x1;x+=.15)boxP(Gp,x,y,zr-.03,x+.04,y+1,zr+.03,wh);for(const x of [x0,x1-.06])boxP(Gp,x,y,z0,x+.06,y+1.06,z1,wh);}}
+ // Solana's clubhouse: the two-storey white-columned porch on the front, the cupola on the hip roof
+ function club(b,y1){const z=b.z0,wh=[246,245,240,255],cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,d=3;boxP(Gp,cx-5,0,z-d,cx+5,.3,z,[200,196,188,255]);
+  for(const x of [cx-4.8,cx-1.7,cx+1.4,cx+4.4])cyl(Gp,x+.2,.3,z-d+.3,.22,.22,6.4,10,wh);boxP(Gp,cx-5.2,3.4,z-d,cx+5.2,3.7,z,wh);
+  for(let x=cx-4.6;x<cx+4.6;x+=.16)boxP(Gp,x,3.7,z-d+.02,x+.05,4.6,z-d+.08,wh);boxP(Gp,cx-5.4,6.7,z-d-.2,cx+5.4,7.1,z,wh);
+  const yr=y1+2.2;boxP(Gp,cx-1.1,yr-.6,cz-1.1,cx+1.1,yr+1.2,cz+1.1,wh);hip(cx-1.4,cz-1.4,cx+1.4,cz+1.4,yr+1.2,1.1,b.roofCol);}
  function hip(x0,z0,x1,z1,y,h,col){const ins=Math.min(x1-x0,z1-z0)/2,r0=[x0+ins,z0+ins],r1=[x1-ins,z1-ins],t=(p)=>[p[0],y+h,p[1]];
   quad(Gp,[x0,y,z1],[x1,y,z1],t([r1[0],r1[1]]),t([r0[0],r1[1]]),[0,.7,.7],undefined,col);quad(Gp,[x1,y,z0],[x0,y,z0],t([r0[0],r0[1]]),t([r1[0],r0[1]]),[0,.7,-.7],undefined,col);
   quad(Gp,[x1,y,z1],[x1,y,z0],t([r1[0],r0[1]]),t([r1[0],r1[1]]),[.7,.7,0],undefined,col);quad(Gp,[x0,y,z0],[x0,y,z1],t([r0[0],r1[1]]),t([r0[0],r0[1]]),[-.7,.7,0],undefined,col);}

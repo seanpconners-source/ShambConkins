@@ -183,6 +183,23 @@ const SLOTS={
  gravel:{kind:'ground',m:[4,4],game:512,batch:5,name:'Gravel (drive island, farm lanes)',
   what:'Light gray-white crushed limestone gravel seen from straight above, mixed stone sizes, a few darker stones. Seamless both ways.'},
 
+ // ---------------------------------------------------------------- batch 7: the owner's two Indianapolis apartments
+ // (Dec 21, from his map/aerial screenshots + Street View; reference crops on Drive, no addresses). Each picture = ONE
+ // BAY of a three-storey building, from the ground (bottom edge) to the roof line / eaves (top edge); the game stands the
+ // bays side by side (brick bay, siding bay, brick bay, garage bays...) and adds the doors, garage doors, balconies and
+ // roofs as 3D. Left edge must continue the right edge (a bay also repeats along the building's ends).
+ solbrick:{kind:'front',m:[4.2,9.8],game:512,batch:7,name:'Solana: red-brick bay (entry tower)',
+  what:'One narrow bay of a newer (2000s) three-storey apartment building at Solana at the Crossings, Indianapolis, straight on, from the ground to the flat roof line: running-bond medium red brick full height. Ground floor: a recessed open entry about 1.6 m wide and 2.6 m tall with a cream cast-stone surround, dark inside (the game puts a door in it). Second and third floor: one white-framed double-hung window each, cream cast-stone header and sill. A thin cream band at the very top. Nothing else.'},
+ solsiding:{kind:'front',m:[7.4,9.8],game:1024,batch:7,name:'Solana: sage siding bay with windows',
+  what:'One wide bay of the same Solana building, straight on, ground to roof line: the ground floor (bottom third) is red brick with two white-framed windows with cream headers; above a white trim band, the second and third floors are muted sage / gray-green horizontal vinyl lap siding with two white-framed double-hung windows per floor (white trim, no shutters). A white fascia band at the top.'},
+ solsidingG:{kind:'front',m:[4,9.8],game:512,batch:7,name:'Solana: sage siding bay over a garage',
+  what:'One narrow garage bay of the same Solana building, straight on, ground to roof line: the bottom third is plain red brick (NO door or window: the game puts a white garage door on it), a white trim band, then muted sage / gray-green lap siding with ONE white-framed double-hung window centred on each of the two upper floors, a white fascia at the top.'},
+ lcbrick:{kind:'front',m:[4,9.3],game:512,batch:7,name:'Lake Clearwater: brick corner tower bay',
+  what:'One narrow bay of a three-storey apartment building at Lake Clearwater, Indianapolis (on the White River), straight on, from the ground to the eaves: running-bond red brick full height (slightly orange-red with some darker bricks). Ground floor plain brick (the game adds a door). Second and third floor: one white-framed window each with white trim and a cream sill. A thin white frieze board at the very top under the eaves.'},
+ lcsiding:{kind:'front',m:[10,9.3],game:1024,batch:7,name:'Lake Clearwater: gray siding bay over garages',
+  what:'One wide bay of the same Lake Clearwater building, straight on, ground to eaves: the bottom third is red brick with NO openings (the game puts three tan garage doors on it), a white trim band, then the second and third floors in medium cool-gray horizontal vinyl lap siding with THREE white-framed double-hung windows per floor (white trim, no shutters), a white frieze board at the top under the eaves.'},
+ lcgarage:{kind:'front',m:[20,3],game:512,batch:7,name:'Lake Clearwater: detached garage row',
+  what:'The long side of a detached one-storey garage row in the parking lot of Lake Clearwater, straight on, ground to eaves (20 m wide, 3 m tall): medium cool-gray horizontal vinyl lap siding with white corner trim and a white fascia at the top. No doors (the game adds six tan garage doors). Seamless left-right.'},
  // ---------------------------------------------------------------- batch 6: clothes for the city people (tool slots)
  // `tool` slots are NOT loaded by the game: tools/city/import.py puts them in assets/originals/city/fabrics and
  // python3 -I tools/trun/build-chars.py --only citym,cityf --no-anims --tex 1024 paints them onto the outfits (by the

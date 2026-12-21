@@ -104,6 +104,18 @@ never write an address into a picture). Use them for colours and materials only;
 - `uss-logo` is the one picture **with words**: only "unlimited SAVORY SYSTEMS", no other logo or symbol.
 - **The drive**: flat Indiana farm country (corn and soybean fields), business-park warehouses, downtown Indy's blue glass.
 
+## Batch 7: Solana and Lake Clearwater (the owner's last and current Indianapolis apartments)
+Reference crops are in Drive *City Textures — Kit / Batch 7* (Street View + aerial, the phone's address bar cut off; never
+write an address or unit number into a picture). Each slot is **one bay** of a three-storey building, ground (bottom edge)
+to roof line (top edge); the game stands the bays side by side and adds doors, garage doors, balconies and roofs in 3D.
+- **Solana at the Crossings** (`solbrick`, `solsiding`, `solsidingG`): newer flat-roofed three-storey rows. **Medium red
+  running-bond brick bays** with recessed entries and cream cast-stone headers/sills alternate with **muted sage / gray-green
+  lap-siding bays** over a **red-brick ground floor**; white-framed double-hung windows, white trim bands, white garage doors
+  (3D). Woods behind with white-railed balconies.
+- **Lake Clearwater** (`lcbrick`, `lcsiding`, `lcgarage`): three-storey buildings on the White River with a **red-brick ground
+  floor** (tuck-under garages with tan doors, 3D) and **brick corner towers**, **cool medium-gray lap siding** on the two
+  upper floors, white windows and trim, brown shingle roofs full of cross gables (3D); detached gray garage rows in the lot.
+
 ## Hand back
 Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally
 (one line per file), or the owner puts them in **`art-inbox/city/`** on GitHub. Then tell Claude **"import the city textures"**.

@@ -25,4 +25,5 @@ if(await D(`${ss}.inside`)){await D(`${ss}.leaveShop()`);await wait(1500);}
 const shot=async(n,p,a)=>{await D(`${ss}.teleport(${p[0]},${p[1]})`);await wait(700);await D(`${ss}.camAt(${a.join(',')})`);await wait(1100);await page.screenshot({path:OUT+`indy-${n}-${W}x${H}.png`});await D(`${ss}.camAt()`);};
 await shot('i74',[-596,-1700],[-610,4,-1610,-596,4,-1720]);await shot('circle',[-600,-4560],[-600,30,-4560,-600,20,-4636]);
 await shot('home',[-912,-5805],[-905,6,-5815,-918,3,-5860]);await shot('uss',[-2262,-5180],[-2268,5,-5168,-2226,4,-5250]);await shot('home-back',[-900,-5858],[-934,10,-5852,-910,0,-5878]);
+await shot('solana',[-300,-5803],[-318,3.5,-5796,-296,5,-5826]);await shot('lakeclearwater',[-95,-5850],[-108,4,-5848,-90,5,-5868]);await shot('lakeclearwater-air',[-90,-5803],[-30,55,-5790,-100,0,-5870]);
 console.log('rooms',ids.length,'errors',errs);await b.close();if(errs.length||fails.length){console.log('FAIL',fails);process.exit(1);}console.log('midwest-rooms OK');

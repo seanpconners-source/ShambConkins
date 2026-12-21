@@ -199,7 +199,8 @@ function solids(city){const box=[],circ=[];
  // Indy: the monument (Monument Circle), the White River behind the homes
  for(const p of city.plazas)if(p.kind==='circle')circ.push({x:p.x,z:p.z,r:9,top:6,kind:'monument'});
  // Home's above-ground pool, the trailers parked along the plant's driveway
- for(const p of city.plazas){if(p.kind==='pool')circ.push({x:p.x,z:p.z,r:(p.rx+p.rz)/2+.3,top:1.3,kind:'pool'});if(p.kind==='trailer')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:4,kind:'trailer'});}
+ for(const p of city.plazas){if(p.kind==='pool')circ.push({x:p.x,z:p.z,r:(p.rx+p.rz)/2+.3,top:1.3,kind:'pool'});if(p.kind==='trailer')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:4,kind:'trailer'});
+  if(p.kind==='pool2')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:1.2,kind:'fence'});if(p.kind==='sign')box.push({x0:p.x-p.w/2-.2,x1:p.x+p.w/2+.2,z0:p.z-.3,z1:p.z+.3,top:1.5,kind:'sign'});}
  box.push({x0:W.x0,x1:W.x1,z0:IND.RIVER_W.z0,z1:IND.RIVER_W.z1,top:-1,kind:'river'});
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
  box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:330,x1:W.x1,z0:W.z0-40,z1:r.z0-6,top:9,kind:'edge'});
