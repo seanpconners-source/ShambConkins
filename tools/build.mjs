@@ -225,6 +225,12 @@ for (const [dir, pre] of [['assets/wof', 'wof:'], ['assets/megaquiz', 'dv:']]) {
     if (m) drop(pre + m[1].toLowerCase(), MIME[ext], ext, path.join(d, f));
   }
 }
+// Deal or No Deal art: assets/deal/<slot>.(webp|png) -> deal:<slot> (slots in src/data/dealSprites.js).
+const dealDir = path.join(root, 'assets/deal');
+if (fs.existsSync(dealDir)) for (const f of fs.readdirSync(dealDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('deal:' + m[1].toLowerCase(), MIME[ext], ext, path.join(dealDir, f));
+}
 // Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
 const trapDir = path.join(root, 'assets/entrapment');
 if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {

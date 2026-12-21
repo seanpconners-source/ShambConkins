@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New on the Game Show Channel: Deal or No Deal. 26 models, 26 cases, the Banker on the phone, the red button under the glass lid, your friends yelling from the bench. Play alone, against the computer or two players, a whole game each.
+- Its commercial runs on the other game shows.
+
 ## v0.99.99
 - Dev mode only: more polish on the unfinished Test Game (real signs, a fixed door). Still hidden and not ready for play.
 

@@ -676,7 +676,13 @@
   "src/engines/wheelOfFortune.js",
   "src/data/dvLines.js",
   "src/data/dvSprites.js",
-  "src/engines/megaMoneyQuiz.js"
+  "src/engines/megaMoneyQuiz.js",
+  "src/data/dealLines.js",
+  "src/data/dealSprites.js",
+  "src/engines/deal/rules.js",
+  "src/engines/deal/sfx.js",
+  "src/engines/deal/draw.js",
+  "src/engines/dealOrNoDeal.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

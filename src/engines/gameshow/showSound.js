@@ -12,7 +12,7 @@ const {audioContext}=require('src/audio.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const DUCK=.3;
 // lines = [[key,text,takes,who]]
-function createShowSound(prefix,lines=[],rand=Math.random){
+function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
  const on=()=>!!store.profile?.settings?.sound,mus=()=>!!store.profile?.settings?.music||on();
  const LINE=Object.fromEntries(lines.map(l=>[l[0],l]));
  let alive=true;const live=new Set();let music=null,voice=null,ducked=false,crowdA=null,synthStop=null;
@@ -37,6 +37,7 @@ function createShowSound(prefix,lines=[],rand=Math.random){
   sting:{bpm:150,notes:[[7,.5],[12,.5],[16,1.5]]},
   think:{bpm:120,notes:[[0,.5],[7,.5],[12,.5],[7,.5]],loop:true,soft:true},
   chunky:{bpm:110,notes:[[0,.75],[3,.25],[5,.75],[6,.25],[7,1],[5,1],[3,.5],[0,1.5]],low:true}};
+ if(cues)Object.assign(SYN,cues);// a show's own synth cues (Deal or No Deal)
  function synthCue(name,vol){const a=ctx(),c=SYN[name];if(!a||!c||!mus())return null;const g=a.createGain();g.gain.value=vol*.5*(ducked?DUCK:1);g.connect(a.destination);
   const beat=60/c.bpm,len=c.notes.reduce((s,n)=>s+n[1],0)*beat;let stopped=false,timer=null;const start=a.currentTime+.05;
   const play=t0=>{let t=t0;for(const [st,b] of c.notes){const f=220*Math.pow(2,(st+(c.low?-12:0))/12),d=b*beat;
