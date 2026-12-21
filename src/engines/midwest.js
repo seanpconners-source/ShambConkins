@@ -573,12 +573,12 @@ async function midwest(s){
   g.fillStyle='#fff';g.font=`bold ${Math.round(r*.36)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(label,x,y+1);g.textBaseline='alphabetic';g.globalAlpha=1;btnRects.push({id,x,y,r});}
  function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
  function wrap(g,text,w){const out=[];let line='';for(const word of String(text).split(' ')){const t2=line?line+' '+word:word;if(g.measureText(t2).width>w&&line){out.push(line);line=word;}else line=t2;}if(line)out.push(line);return out;}
- function drawLoading(){const g=hx,w=L.w,h=L.h;g.fillStyle='#101418';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#ffd23a';g.font='900 34px "Arial Black",Impact,sans-serif';g.fillText('CINCINNATI',w/2,h*.42);
+ function drawLoading(){const g=hx,w=L.w,h=L.h;g.fillStyle='#101418';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#ffd23a';g.font='900 34px "Arial Black",Impact,sans-serif';g.fillText('TEST GAME',w/2,h*.42);
   g.fillStyle='#fff';g.font='14px sans-serif';g.fillText(loadMsg,w/2,h*.42+30);g.fillStyle='#fff3';g.fillRect(w*.2,h*.42+44,w*.6,6);g.fillStyle='#ffd23a';g.fillRect(w*.2,h*.42+44,w*.6*loadK,6);}
  function drawPick(t){const g=hx,w=L.w,h=L.h,sm=Math.min(w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0008');gr.addColorStop(.5,'#0002');gr.addColorStop(1,'#000c');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  g.textAlign='center';const ty=Math.max(fb.top||44,44)+Math.min(70,h*.11);let fs=64;g.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;while(fs>20&&g.measureText('CINCINNATI').width>w-40){fs-=2;g.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;}g.lineWidth=8;g.strokeStyle='#000';g.strokeText('CINCINNATI',w/2,ty);
-  const tg=g.createLinearGradient(0,ty-fs,0,ty);tg.addColorStop(0,'#ffe58a');tg.addColorStop(1,'#e0861a');g.fillStyle=tg;g.fillText('CINCINNATI',w/2,ty);
-  g.font=`bold ${Math.round(fs*.26)}px sans-serif`;g.fillStyle='#fff';g.fillText('MIDWEST OPEN WORLD · WORKING TITLE',w/2,ty+fs*.42);
+  g.textAlign='center';const ty=Math.max(fb.top||44,44)+Math.min(70,h*.11);let fs=64;g.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;while(fs>20&&g.measureText('TEST GAME').width>w-40){fs-=2;g.font=`900 ${fs}px "Arial Black",Impact,sans-serif`;}g.lineWidth=8;g.strokeStyle='#000';g.strokeText('TEST GAME',w/2,ty);
+  const tg=g.createLinearGradient(0,ty-fs,0,ty);tg.addColorStop(0,'#ffe58a');tg.addColorStop(1,'#e0861a');g.fillStyle=tg;g.fillText('TEST GAME',w/2,ty);
+  g.font=`bold ${Math.round(fs*.26)}px sans-serif`;g.fillStyle='#fff';g.fillText('OPEN-WORLD CITY · WORK IN PROGRESS',w/2,ty+fs*.42);
   g.font=`italic ${Math.round(fs*.24)}px Georgia,serif`;g.fillStyle='#ffe7a8';g.fillText('Chapter 1: The Queen City',w/2,ty+fs*.78);
   // cards
   const sy=h-Math.max(92,h*.12),all=CHOICES.concat(LATER),n=all.length,room=(sy-30)-(ty+fs*.95)-(h<480?10:40);let cw=Math.min(118,(w-30)/n-8);if(cw*1.35>room)cw=Math.max(54,room/1.35);const ch=cw*1.35,y0=sy-30-ch-(h<480?6:Math.min(60,room-ch)),x0=(w-(n*(cw+8)-8))/2;
