@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.100
+- Wheel of Fortune has the real 2010s wheel: the show's wedges and colours round by round, with a flipper for each player (red, yellow and blue), and the wheel seen tilted from behind the contestants.
+- New wedges, played like the show: Free Play, the Mystery wedges (flip one over for $10,000, or BANKRUPT), the Express (ride it for $1,000 letters until you miss), the Million Dollar wedge (between two BANKRUPT slivers), the Gift Tag, and two halves of a car (win a round holding both and the car is yours). FREE SPIN is gone, like on the show.
+- Vanna walks along the board's step to every lit letter and puts her hand on it before it turns, on every screen shape.
+- The crowd chants "WHEEL... OF... FORTUNE!" at the start of the show.
+
 ## v0.99.99
 - Dev mode only: more polish on the unfinished Test Game (real signs, a fixed door). Still hidden and not ready for play.
 
