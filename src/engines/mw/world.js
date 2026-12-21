@@ -6,6 +6,7 @@
 // Price Is Right show (show:ad-<id> pictures, shrunk). Street-name blades, shop signs and landmark signs come from one
 // text atlas.
 const C=require("src/engines/mw/city.js");
+const IW=require("src/engines/mw/indyWorld.js");
 const {seededRandom}=require("src/utils.js");
 
 // ---------------------------------------------------------------- geometry buckets
@@ -142,6 +143,7 @@ const TEX={
   g.fillStyle='#1b1b1b';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('GARAGE',128,32);return c;},
 };
 const FACADE={siding:[3,3],bellevue:[8,7.4],bellevue2:[8,7.4],srupper:[7.6,8.4],srfront:[7.6,4.6],pinkbrick:[8.2,9],pinkfront:[8.2,4.6],slate:[7.2,4.8],slatefront:[7.2,4.6],whitewall:[6,6],townhome:[7,10],house:[8,7],brick:[8,7.2],brickTan:[8,7.2],ky:[8,6.8],glass:[7,8],glassGreen:[7,8],stone:[8,8],concrete:[9,8],deco:[8,7.6],cac:[6,6],cacDark:[6,6],hall:[9,9],chili:[9,9]};
+Object.assign(TEX,IW.TEX);Object.assign(FACADE,IW.FACADE);
 function brickTex(base,dark,tan){const [c,g]=canvas(512);noiseFill(g,512,512,base,.1,4000,2);
  for(let y=0;y<512;y+=12){const off=(y/12%2)*18;for(let x=-36;x<512;x+=36){g.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},0,.05)`;g.fillRect(x+off,y,34,10);}g.fillStyle='rgba(225,215,200,.28)';g.fillRect(0,y+10,512,2);}
  for(let b=0;b<2;b++)for(let f=0;f<2;f++){const x=b*256+68,y=f*256+52;g.fillStyle=tan?'#e7dcc3':'#d9ccb1';g.fillRect(x-10,y-16,140,14);g.fillRect(x-8,y+176,136,10);// lintel + sill
@@ -169,11 +171,12 @@ function atlas(names){const SW=256,SH=64,cols=8,rows=Math.ceil(names.length/cols
  return {canvas:c,at};}
 
 // ---------------------------------------------------------------- the city
-function buildWorld(R,city,{ads=[],art={}}={}){
- const rnd=seededRandom(city.seed+':dress'),B={},bk=k=>B[k]||(B[k]=geo());
+function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
+ // zone 'c' = Cincinnati (the old map), 'n' = the road north + Indianapolis (mw/indyWorld.js); `share` = the first world, whose textures and sign atlas are reused
+ const Zc=zone!=='n',rnd=seededRandom(city.seed+':dress'+zone),B={},bk=k=>B[k]||(B[k]=geo());
  const boards=[];function addBoard(p,n,w,h,ad){if(!ad)return;boards.push({p,n,w,h,ad});}
  // a GPT picture (src/data/cityTextures.js, assets/city) replaces the painted texture of the same name
- const T={},SRC={};for(const k of Object.keys(TEX)){SRC[k]=art[k]||TEX[k]();T[k]=R.texture(SRC[k],{repeat:true,mips:true});}
+ const T=share?share.tex:{},SRC=share?share.src:{};if(!share)for(const k of Object.keys(TEX)){SRC[k]=art[k]||TEX[k]();T[k]=R.texture(SRC[k],{repeat:true,mips:true});}
  const lampPos=[];
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
@@ -181,32 +184,35 @@ function buildWorld(R,city,{ads=[],art={}}={}){
  const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
   ['lm:ballpark','THE BALLPARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
-  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff']];
- const A=atlas(labels),atlasTex=R.texture(A.canvas,{mips:true});
+  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS];
+ const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
  const sign=(g,key,p,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
  const Gs=bk('sign'),Gp=bk('plain');
  const W=[255,255,255,255],gray=v=>[v,v,v,255];
  // ground: one asphalt sheet under the city (north bank) and Kentucky
  const ga=bk('asphalt');const flat=(g,x0,z0,x1,z1,y,s,col=W)=>quad(g,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[x0/s,z1/s],[x1/s,z1/s],[x1/s,z0/s],[x0/s,z0/s]],col);
+ const gG=bk('grass'),gw=bk('water'),gc=bk('walk');
+ if(Zc){
  flat(ga,-330,-380,330,346,0,8);flat(ga,-90,610,330,800,0,8);flat(ga,360,610,1090,800,0,8);
  // outside the playable box: more town (dark fill streets) and hills, so the edge isn't a cliff
- const gG=bk('grass');flat(ga,-1400,-1400,1400,-380,-.02,8,gray(200));flat(ga,-1400,-380,-330,346,-.02,8,gray(200));flat(ga,330,-380,1400,346,-.02,8,gray(200));
+ flat(ga,-1400,-1000,-640,-380,-.02,8,gray(200));flat(ga,-560,-1000,1400,-380,-.02,8,gray(200));flat(ga,-1400,-380,-330,346,-.02,8,gray(200));flat(ga,330,-380,1400,346,-.02,8,gray(200));
  flat(gG,-1400,610,-90,1600,-.02,10,gray(220));flat(gG,1090,610,1400,1600,-.02,10,gray(220));flat(gG,-90,800,1090,1600,-.02,10,gray(220));
  // river + banks
- const gw=bk('water');flat(gw,-1400,C.RIVER.z0-6,1400,C.RIVER.z1+6,C.RIVER.y+1.2,30);
- const gc=bk('walk');for(const [z,f] of [[346,1],[610,-1]])quad(gc,[-1400,0,z],[1400,0,z],[1400,C.RIVER.y,z],[-1400,C.RIVER.y,z],[0,0,f],[[0,0],[700,0],[700,1.5],[0,1.5]],gray(170));
+ flat(gw,-1400,C.RIVER.z0-6,1400,C.RIVER.z1+6,C.RIVER.y+1.2,30);
+ for(const [z,f] of [[346,1],[610,-1]])quad(gc,[-1400,0,z],[1400,0,z],[1400,C.RIVER.y,z],[-1400,C.RIVER.y,z],[0,0,f],[[0,0],[700,0],[700,1.5],[0,1.5]],gray(170));
+ }
  // ---- sidewalks (raised .15 slabs with curbs) and lots
  const gk=bk('walk'),CURB=.15;
  for(const c of city.cells){const Wk=c.walk;flat(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,CURB,4);walls(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,0,CURB,4,4,gray(150));}
- for(const p of city.plazas){const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
+ for(const p of city.plazas){if(p.kind==='circleDrive'||p.kind==='ussyard')continue;const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
  for(const l of city.lots){flat(ga,l.x0,l.z0,l.x1,l.z1,CURB+.01,8,gray(235));// parking stripes
   for(let x=l.x0+2;x<l.x1-1;x+=3)quad(Gp,[x,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+6],[x,CURB+.03,l.z0+6],[0,1,0],undefined,[230,230,220,255]);}
  // ---- lane markings, stop lines, crosswalks (plain bucket, a hair above the asphalt)
  const Y=.02,mk=(x0,z0,x1,z1,col)=>quad(Gp,[x0,Y,z1],[x1,Y,z1],[x1,Y,z0],[x0,Y,z0],[0,1,0],undefined,col);
  const yellow=[230,190,40,255],white=[236,236,230,255];
  const zebra=(x0,z0,x1,z1,alongX)=>{if(alongX)for(let x=x0+.4;x<x1-.4;x+=1.2)mk(x,z0,x+.6,z1,white);else for(let z=z0+.4;z<z1-.4;z+=1.2)mk(x0,z,x1,z+.6,white);};
- for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],h=C.ROAD/2+.5,R2=C.ROAD/2;if(s.bridge)continue;
+ for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],h=C.ROAD/2+.5,R2=C.ROAD/2;if(s.bridge||s.hwy)continue;
   if(s.dir==='ns'){const z0=a.z+h,z1=b.z-h;mk(a.x-.22,z0,a.x-.07,z1,yellow);mk(a.x+.07,z0,a.x+.22,z1,yellow);
    zebra(a.x-R2,z0,a.x+R2,z0+3,true);zebra(a.x-R2,z1-3,a.x+R2,z1,true);mk(a.x+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);mk(a.x-R2+.3,z1-3.9,a.x-.3,z1-3.4,white);}
   else{const x0=a.x+h,x1=b.x-h;mk(x0,a.z-.22,x1,a.z-.07,yellow);mk(x0,a.z+.07,x1,a.z+.22,yellow);
@@ -243,6 +249,7 @@ function buildWorld(R,city,{ads=[],art={}}={}){
   if(b.roof==='pyramid'||b.roof==='pghat'){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,hh=b.roof==='pghat'?16:14,top=[cx,y1+hh,cz],col=b.roof==='pghat'?[150,160,150,255]:[90,110,100,255];
    const e=b.roof==='pghat'?2:0;const c4=[[b.x0-e,b.z1+e],[b.x1+e,b.z1+e],[b.x1+e,b.z0-e],[b.x0-e,b.z0-e]];for(let i=0;i<4;i++){const p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],y1,p[1]],[q[0],y1,q[1]],top,col);}
    if(b.lm==='carew')cyl(Gp,cx,y1+hh,cz,.25,.05,8,6,gray(60));}
+  else if(b.roof==='hip'||b.roof==='gable'||b.roof==='barrel'){}// drawn by indyWorld.js
   else{flat(roofG,b.x0,b.z0,b.x1,b.z1,y1,10);if(!b.row||rnd()<.5){const p=.5,ph=.9;const col=[150,140,130,255];for(const [x0,z0,x1,z1] of [[b.x0,b.z0,b.x1,b.z0+p],[b.x0,b.z1-p,b.x1,b.z1],[b.x0,b.z0,b.x0+p,b.z1],[b.x1-p,b.z0,b.x1,b.z1]])boxP(Gp,x0,y1,z0,x1,y1+ph,z1,col);}
    const big=(b.x1-b.x0)*(b.z1-b.z0);for(let k=0;k<Math.min(4,big/200);k++){const w=1.5+rnd()*2.5,x=b.x0+2+rnd()*(b.x1-b.x0-4-w),z=b.z0+2+rnd()*(b.z1-b.z0-4-w);boxP(Gp,x,y1,z,x+w,y1+1+rnd()*1.5,z+w*.7,gray(150+rnd()*40|0));}
    if(b.roof==='crown'){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,w=(b.x1-b.x0)*.35,d=(b.z1-b.z0)*.35;walls(bk(b.style),cx-w,cz-d,cx+w,cz+d,y1,y1+8,su,sv,tint,{top:true,topG:roofG});cyl(Gp,cx,y1+8,cz,.4,.05,16,6,gray(200));}
@@ -303,7 +310,7 @@ function buildWorld(R,city,{ads=[],art={}}={}){
  // ---- streetlamps, traffic lights, street-name blades, hydrants, trash cans at the corners
  const lampHead=geo();// bulbs grouped by colour and by which street they face
  const bulbs={ns:{r:geo(),y:geo(),g:geo()},ew:{r:geo(),y:geo(),g:geo()}};
- for(const n of city.nodes){const nl=n.links.length,h=C.ROAD/2+C.WALK*.55;
+ for(const n of city.nodes){if(city.nodeOk&&!city.nodeOk(n))continue;const nl=n.links.length,h=C.ROAD/2+C.WALK*.55;
   for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=n.x+sx*h,z=n.z+sz*h;
    if(C.surfaceAt(city,x,z)!=='walk')continue;
    // pole
@@ -324,6 +331,7 @@ function buildWorld(R,city,{ads=[],art={}}={}){
     if(nmEW){sign(Gs,'st:'+nmEW,[x,3.85,z],1,0,2.4,.6,[0,0,-1]);sign(Gs,'st:'+nmEW,[x,3.85,z],-1,0,2.4,.6,[0,0,1]);}}
    if(rnd()<.3)cyl(Gp,x+sx*1.4,CURB,z-sz*.3,.2,.18,.7,6,[200,40,30,255]);// hydrant
    if(rnd()<.25)cyl(Gp,x-sx*.2,CURB,z-sz*1.6,.3,.3,.9,8,[40,70,50,255]);}}
+ if(Zc){
  // ---- the Roebling bridge: deck, stone towers with twin arches, blue main cables and suspenders, railings
  roebling();
  function roebling(){const Bd=C.BRIDGE,x=Bd.x,hw=Bd.w/2,blue=[52,104,180,255],stone=[176,150,118,255],n=48;
@@ -342,6 +350,8 @@ function buildWorld(R,city,{ads=[],art={}}={}){
     obox(Gp,cx,my,mz,.22,.22,len/2,0,blue);// slanted? approximate by stacking short boxes
     if(z>Bd.z0&&z<Bd.z1)obox(Gp,cx,(y+C.heightAt(x,z))/2,z,.05,(y-C.heightAt(x,z))/2,.05,0,blue);pz=z;py=y;}}
   sign(Gs,'lm:roebling',[x,C.heightAt(x,Bd.towers[0])+30,Bd.towers[0]-3.05],-1,0,10,1.4,[0,0,-1]);sign(Gs,'lm:covington',[x+hw+3,2.2,616],-1,0,9,1.5,[0,0,-1]);}
+ }
+ if(Zc){
  // ---- the Licking River (Covington | Newport) with Riverside Dr's little bridge, and the towns' welcome signs
  { const Lk=C.LICKING;flat(gw,Lk.x0,604,Lk.x1,1600,C.RIVER.y+1.2,30);
   for(const x of [Lk.x0,Lk.x1])quad(gc,[x,0,1600],[x,0,Lk.bz1],[x,C.RIVER.y,Lk.bz1],[x,C.RIVER.y,1600],[x===Lk.x0?1:-1,0,0],[[0,0],[300,0],[300,1.5],[0,1.5]],gray(170));
@@ -349,9 +359,11 @@ function buildWorld(R,city,{ads=[],art={}}={}){
   quad(Gp,[Lk.x0,-.01,Lk.bz0],[Lk.x1,-.01,Lk.bz0],[Lk.x1,-1.2,Lk.bz0],[Lk.x0,-1.2,Lk.bz0],[0,0,-1],undefined,gray(90));
   const town=(key,x,z,n)=>{cyl(Gp,x-2,0,z,.08,.08,2.4,5,gray(80),{cap:false});cyl(Gp,x+2,0,z,.08,.08,2.4,5,gray(80),{cap:false});sign(Gs,key,[x,1.3,z],1,0,5,1.1,n);sign(Gs,key,[x,1.3,z+.02],1,0,5,1.1,n.map(v=>-v));};
   town('lm:newport',366,628,[-1,0,0].map((v,i)=>i===0?-1:0));town('lm:bellevue',396,628,[-1,0,0]);town('lm:dayton',804,628,[-1,0,0]);}
+ }
  // the Marianne Theatre's marquee and the Slow Ride sign blade over the sidewalk
  for(const b of city.blds){if(b.lm==='marianne'){const z=b.z1+.1,x=(b.x0+b.x1)/2;boxP(Gp,x-6,6,z,x+6,7.6,z+2.6,[40,30,30,255]);sign(Gs,'lm:marianne',[x,6.05,z+2.62],1,0,11,1.5,[0,0,1]);boxP(Gp,x-1.2,7.6,z+.1,x+1.2,14,z+1,[160,30,30,255]);sign(Gs,'lm:marianne',[x+1.21,8.5,z+.55],0,1,5,1,[1,0,0]);}
   if(b.lm==='slowride'){const z=b.z1,x=b.x1-.8;boxP(Gp,x-.05,3.4,z,x+.05,4.9,z+1.6,[40,40,40,255]);sign(Gs,'lm:slowride',[x+.06,3.5,z+.8],0,1,1.5,1.3,[1,0,0]);sign(Gs,'lm:slowride',[x-.06,3.5,z+.8],0,1,1.5,1.3,[-1,0,0]);}}
+ if(!Zc)IW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE});
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls
  { let k=1;const cands=city.blds.filter(b=>!b.y0&&b.h>12&&b.h<34&&(b.x1-b.x0)>14&&!b.lm);for(let i=cands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]];}
   for(const b of cands.slice(0,Math.min(22,ads.length*2))){const side=rnd()<.5?'n':'e',w=Math.min(14,(side==='n'?b.x1-b.x0:b.z1-b.z0)-2),h=w*9/16;
@@ -363,10 +375,11 @@ function buildWorld(R,city,{ads=[],art={}}={}){
   const a=[x-dx*bd.w/2,y,z-dz*bd.w/2],b2=[x+dx*bd.w/2,y,z+dz*bd.w/2];quad(g,a,b2,[b2[0],y+bd.h,b2[2]],[a[0],y+bd.h,a[2]],bd.n,[[0,1],[1,1],[1,0],[0,0]]);
   // frame + back
   obox(Gp,x-bd.n[0]*.15,y+bd.h/2,z-bd.n[2]*.15,Math.abs(dx)*bd.w/2+.25+Math.abs(bd.n[0])*.1,bd.h/2+.25,Math.abs(dz)*bd.w/2+.25+Math.abs(bd.n[2])*.1,0,gray(55));}
+ if(Zc){
  // ---- beyond the edge: more city (plain boxes, no shops), Kentucky houses, and the hills round the river valley
  { const st=['brick','brickTan','concrete','stone','glass','brick'];
   for(let gx=-9;gx<=9;gx++)for(let gz=-11;gz<=4;gz++){const x0=gx*72-36,z0=gz*84-42+0,x1=x0+72,z1=z0+84;
-   if(x1>-340&&x0<340&&z1>-390&&z0<350)continue;if(z1>340)continue;const d=Math.hypot((x0+x1)/2,(z0+z1)/2);if(d>820)continue;
+   if(x1>-340&&x0<340&&z1>-390&&z0<350)continue;if(x1>-700&&x0<-500||z1>-380&&z0<-300&&x0<-300)continue;if(z1>340)continue;const d=Math.hypot((x0+x1)/2,(z0+z1)/2);if(d>820)continue;
    const L={x0:x0+10.5,x1:x1-10.5,z0:z0+10.5,z1:z1-10.5};const tall=d<450?(rnd()<.25?40+rnd()*50:10+rnd()*24):8+rnd()*14;
    const xm=(L.x0+L.x1)/2;for(const [a,b2] of [[L.x0,xm],[xm,L.x1]]){const h=tall*(.6+rnd()*.6),style=st[Math.floor(rnd()*st.length)],[su,sv]=FACADE[style];
     walls(bk(style),a,L.z0,b2,L.z1,0,h,su,sv,[230+rnd()*25|0,225+rnd()*30|0,220+rnd()*35|0,255],{top:true,topG:roofG});}
@@ -378,7 +391,8 @@ function buildWorld(R,city,{ads=[],art={}}={}){
   for(let x=-84;x<1080;x+=14)for(const z of [800,820]){if(x>320&&x<370)continue;if(rnd()<.3)continue;const h=7+rnd()*8;walls(bk('ky'),x,z+2,x+12,z+16,0,h,8,6.8,W,{top:true,topG:roofG});}
   // hills: a rough ring of green ridges round the whole valley (fogged into the sky)
   const hill=(cx,cz,r,h,col)=>{const n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b2=(i+1)/n*Math.PI*2;tri(Gp,[cx+Math.cos(a)*r,-1,cz+Math.sin(a)*r],[cx,h,cz],[cx+Math.cos(b2)*r,-1,cz+Math.sin(b2)*r],col);}};
-  for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=900+rnd()*260;hill(Math.cos(a)*r,300+Math.sin(a)*r*1.1,180+rnd()*140,70+rnd()*90,[70+rnd()*25|0,95+rnd()*30|0,60+rnd()*20|0,255]);}}
+  for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=900+rnd()*260;if(Math.cos(a)<-.1&&Math.sin(a)<-.2)continue;hill(Math.cos(a)*r,300+Math.sin(a)*r*1.1,180+rnd()*140,70+rnd()*90,[70+rnd()*25|0,95+rnd()*30|0,60+rnd()*20|0,255]);}}
+ }
  // ---- Covington: a little Kentucky waterfront
  // ---- bake
  const meshes=[];for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const m=bake(R,g);if(m)meshes.push({m,tex:T[k]||R.white,key:k});}

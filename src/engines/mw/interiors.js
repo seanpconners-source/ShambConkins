@@ -62,14 +62,14 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",hud:["MOM & DAD'S",'Dayton, KY · f
  frontDoor:[.45,1.35],// on the lx 0 (east) wall, lz from the street corner
  garageDoor:[4.5,5.4],// on the street wall
  links:[
-  {box:[0,.4,.55,1.4],to:'out',exit:'momdad'},
+  {box:[0,.4,.3,1.4],to:'out',exit:'momdad'},
   {box:[1.25,.35,2.45,1.25],to:'momdad-up',at:[1.85,5.1],face:[0,1],say:'Upstairs'},
   {box:[2.55,.35,3.75,1.25],to:'momdad-down',at:[3.15,5.2],face:[0,1],say:'Downstairs'},
-  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[3.15,5.4],face:[0,-1],say:'The garage'},
-  {box:[4.0,13.55,7.6,14],to:'momdad-deck',at:[5.8,1.0],face:[0,1],say:'The deck'},
+  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[3.15,4.6],face:[0,-1],say:'The garage'},
+  {box:[4.0,13.55,7.6,14],to:'momdad-deck',at:[5.8,1.3],face:[0,1],say:'The deck'},
  ],
  people:{dad:['chris-parent',1.6,10.3,{kit:'m',outfit:5,hair:3,yaw:-Math.PI/2}],mom:['angie-parent',4.0,6.9,{kit:'f',outfit:2,hair:2,yaw:Math.PI*.75}]},
- spawn:[.85,.9],face:[1,0]};
+ spawn:[.95,1.9],face:[0,1]};
 // The rest of the house (Dec 21): nobody has photos of these floors yet, so all of it is a GUESS after the usual plan of
 // these three-storey riverside townhomes. Same mirrored listing coordinates as the main floor.
 const WALL='home-wall',CEIL='home-ceil';
@@ -94,7 +94,7 @@ const MD_UP={id:'momdad-up',name:"Mom & Dad's · upstairs",hud:["MOM & DAD'S",'U
   ['bed',6.4,1.0,8.1,2.6,1,{head:'r',col:[180,196,214]}],['nightstand',7.6,.4,8.1,.95,1],['desk',2.7,.1,4.0,.65,1],['chair',3.1,.7,3.6,1.2,0],['dresser',4.8,4.1,6.3,4.6,1],
   ['bookcase',0,5.0,.4,6.2,1],['art',0,6.8,.05,7.6,0,{y:1.5}],['plant',4.6,5.0,5.0,5.4,1],
  ],
- links:[{box:[1.3,3.7,2.4,4.45],to:'momdad',at:[.8,1.05],face:[0,1],say:'Downstairs'}],
+ links:[{box:[1.3,3.7,2.4,4.45],to:'momdad',at:[.95,1.9],face:[0,1],say:'Downstairs'}],
  spawn:[1.85,5.1],face:[0,1]};
 const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S",'Walk-out basement · sliders to the patio','#ff8ad8'],x0:2140,z0:0,W:8.1,D:14,H:2.45,mirror:true,
  tex:{floor:'md-lvp',wall:WALL,ceil:CEIL},
@@ -119,24 +119,100 @@ const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S
 const MD_GARAGE={id:'momdad-garage',name:"Mom & Dad's · garage",hud:["MOM & DAD'S",'The garage · the big door goes out to the street','#ff8ad8'],x0:2100,z0:30,W:3.9,D:6.2,H:2.7,
  tex:{floor:'md-garagefloor',wall:'md-drywall',ceil:'md-drywall'},
  openings:[['f',.3,3.6,0,2.3,'garage'],['b',2.7,3.6,0,2.05,'door']],
- items:[['car',.5,.8,2.4,5.4,1,{paint:[150,24,30]}],['wbench',3.1,1.2,3.9,3.2,1],['shelf',3.4,3.3,3.9,5.0,1],['fridge2',0,5.4,.6,6.0,1],['bins',0,.3,.4,1.2,1],['bike',0,1.6,.3,3.0,1]],
- links:[{box:[2.7,5.7,3.6,6.2],to:'momdad',at:[4.95,1.0],face:[0,1],say:'Into the house'},{box:[.3,0,3.6,.35],to:'out',exit:'momdad-garage'}],
- spawn:[3.15,5.3],face:[0,-1]};
+ items:[['car',.5,.8,2.4,5.4,1,{paint:[150,24,30]}],['wbench',3.1,.6,3.9,2.4,1],['shelf',3.4,2.6,3.9,4.0,1],['fridge2',0,5.4,.6,6.0,1],['bins',0,.3,.4,1.2,1],['bike',0,1.6,.3,3.0,1]],
+ links:[{box:[2.7,5.7,3.6,6.2],to:'momdad',at:[4.95,1.3],face:[0,1],say:'Into the house'},{box:[.3,0,3.6,.35],to:'out',exit:'momdad-garage'}],
+ spawn:[3.15,4.6],face:[0,-1]};
 // the deck off the great room (the real house has one on the river side: you can see it from the street map)
 const MD_DECK={id:'momdad-deck',name:"Mom & Dad's · deck",hud:["MOM & DAD'S",'The deck over the river · the sliders go back in','#ff8ad8'],x0:2160,z0:0,W:8.1,D:3.4,H:3,mirror:true,outdoor:true,
  tex:{floor:'md-deck',wall:'md-siding'},edges:{f:'house',b:'rail',l:'rail',r:'none'},backdrop:'home-view',
  openings:[['f',4.0,7.6,0,2.15,'slider'],['f',.5,3.1,.55,2.2,'win']],
  items:[['grill',.3,.3,1.1,.9,1],['patioTable',1.6,1.4,2.6,2.4,1],['patioChair',1.3,1.0,1.7,1.4,0],['patioChair',2.5,2.4,2.9,2.8,0],['planter',7.4,2.7,7.9,3.2,1],['planter',.3,2.7,.8,3.2,1]],
- links:[{box:[4.0,0,7.6,.4],to:'momdad',at:[5.8,13.1],face:[0,-1],say:'Back inside'}],
- spawn:[5.8,1.0],face:[0,1]};
-const ROOMS={slowride:SLOWRIDE,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK};
+ links:[{box:[4.0,0,7.6,.4],to:'momdad',at:[5.8,12.8],face:[0,-1],say:'Back inside'}],
+ spawn:[5.8,1.3],face:[0,1]};
+// HOME (the owner's house in Indianapolis; NO address in the game). Made from the owner's floor plan + Street View (Dec 21),
+// the plan turned so its left side faces the street (the parking pad at the plan's top = the driveway on the left of the
+// house from the street; the deck and porch on the plan's left = the front). Not mirrored: lx 0 = the west wall, lz 0 =
+// the front. The big living room with the stone fireplace, the open kitchen with the bar stools, the studio with the DJ
+// decks, the sunroom at the back, laundry, a half bath, the mud room by the back door. GUESS: which side faces the street
+// (to check with the owner), most furniture apart from what the plan shows.
+const HOMEI={id:'indyhome',name:'Home',hud:['HOME','Indianapolis · front door, back door by the laundry, sunroom','#7fd0ff'],x0:2200,z0:0,W:13.55,D:13.55,H:2.6,view:'ih-view',
+ tex:{floor:'ih-wood',wall:'ih-wall',ceil:CEIL},
+ floors:[[0,6.9,2.8,8.9,'md-tile'],[2.8,8.0,8.1,10.1,'md-tile'],[8.1,8.9,13.55,13.55,'ih-darkwood'],[7.6,0,13.55,4.5,'ih-carpet'],[0,8.9,8.1,13.55,'md-concrete']],
+ openings:[['f',.45,1.65,0,2.05,'door'],['f',3.0,6.4,.75,2.1,'win'],['f',9.0,12.6,.75,2.1,'win'],['l',1.0,2.5,.9,2.05,'win'],['r',1.0,3.6,.9,2.05,'win'],['r',9.4,13.2,.5,2.2,'win'],['b',8.6,13.2,.5,2.2,'win'],['b',10.2,11.0,0,2.05,'door']],
+ parts:[[0,6.8,4.7,6.9],[2.8,6.9,2.9,8.0,[[7.15,7.85]]],[2.8,7.95,8.1,8.05,[[3.0,3.8],[5.6,6.4]]],[2.8,8.05,2.9,10.1],[5.35,8.05,5.45,10.1,[[8.4,9.2]]],[2.8,10.05,8.1,10.15,[[6.2,7.2]]],[8.05,10.1,8.15,13.55],[0,8.85,2.8,8.95],
+  [7.55,0,7.65,4.5,[[2.9,4.0]]],[7.6,4.45,13.55,4.55],[7.6,5.65,12.3,5.75],[8.1,8.85,13.55,8.95,[[8.3,9.1],[11.7,12.8]]]],
+ items:[
+  // living room: the stone fireplace on the west wall, the sectional, coffee table, the armchair, the dining table by the front windows
+  ['fireplaceStone',0,2.9,.45,6.7,1],['tvWall',0,3.9,.06,5.7,0,{y:1.85}],['sectional',1.6,5.6,4.5,6.75,1,{back:'b',col:[46,44,42]}],['sofa',3.65,3.5,4.5,5.6,1,{back:'r',col:[46,44,42]}],
+  ['coffee',2.4,4.3,3.0,5.3,1],['armchair',3.0,2.3,3.8,3.2,1,{back:'f',col:[52,50,48]}],['rug',1.5,3.0,4.5,6.0,0,{col:[120,96,80]}],['table',3.7,.5,5.2,2.0,1],['lamp',.3,.3,.6,.6,1],
+  // the pantry closet between the living room and the studio, the hall bookcase
+  ['closetBox',6.7,2.7,7.55,4.4,1],['bookcase',7.7,4.55,9.6,4.95,1],
+  // kitchen: the peninsula with four stools, the counters, range, sink, fridge, the little dining table by the sunroom doors
+  ['counter',7.0,6.85,7.4,8.8,1],['stool',6.45,7.0,6.85,7.4,0],['stool',6.45,7.5,6.85,7.9,0],['stool',6.45,8.0,6.85,8.4,0],['stool',6.45,8.45,6.85,8.8,0],
+  ['counter',7.4,8.3,10.7,8.85,1,{sink:8.6}],['counter',7.5,5.75,11.0,6.35,1,{range:9.7}],['fridgeSS',11.0,5.75,12.2,6.45,1],['rug',8.2,6.6,11.0,7.9,0,{col:[96,104,120]}],['table',12.1,7.0,13.3,8.3,1],
+  // the studio: DJ decks on the east wall, the desk + gaming chair in the front corner, sofa, rug, speakers
+  ['djBooth',12.85,1.6,13.55,3.6,1],['desk',11.8,.15,13.4,.9,1],['chair',12.3,.95,12.9,1.5,0],['sofa',9.7,3.6,11.4,4.45,1,{back:'b',col:[110,60,40]}],['rug',9.0,1.0,12.5,3.4,0,{col:[150,140,124]}],['speaker',13.1,.95,13.5,1.4,1],['speaker',13.1,3.75,13.5,4.2,1],
+  // half bath, laundry, mud room
+  ['toilet',.3,8.4,.85,8.85,1],['vanity',1.9,8.3,2.75,8.85,1],['washer',4.7,8.1,5.3,8.7,1],['dryer',4.7,8.7,5.3,9.3,1],['shelf',3.0,9.5,5.3,10.0,1],['bench',6.0,8.15,7.6,8.55,1],
+  // sunroom: rockers, a table, plants
+  ['patioChair',9.3,10.0,9.8,10.5,0],['patioChair',12.4,10.0,12.9,10.5,0],['patioTable',10.4,10.8,11.4,11.8,1],['plant',8.4,13.0,8.8,13.4,1],['plant',13.0,13.0,13.4,13.4,1],['armchair',12.4,11.8,13.4,12.8,1,{back:'r',col:[160,150,130]}],
+ ],
+ links:[{box:[.45,0,1.65,.5],to:'out',exit:'indyhome'},{box:[6.2,9.65,7.2,10.1],to:'out',exit:'indyhome-back'},{box:[10.2,13.1,11.0,13.55],to:'out',exit:'indyhome-back'}],
+ spawn:[1.05,1.5],face:[0,1]};
+// UNLIMITED SAVORY SYSTEMS (the owner's work, Whitestown IN). The office block from the owner's office plan (Dec 21),
+// simplified: lobby with the curved reception desk, a conference room, a row of private offices on the front, the break
+// room, restrooms, the server room and the R&D test kitchen; a door at the far end into the plant (blending, packing,
+// pallet racks, the docks). Coworkers who are already in the game (Savory Lab cast) are at work.
+const USSO={id:'uss-office',name:'Unlimited Savory Systems',hud:['UNLIMITED SAVORY SYSTEMS','Whitestown, IN · the office (the plant is through the far door)','#c9e86b'],x0:2240,z0:0,W:34,D:14,H:2.8,view:'uss-view',
+ tex:{floor:'uss-carpet',wall:'uss-wall',ceil:'uss-ceil'},
+ floors:[[9,8,17,14,'uss-lvt'],[23.5,8,34,14,'uss-lvt'],[0,0,9,9,'uss-lvt']],
+ openings:[['f',.6,2.6,.8,2.2,'win'],['f',3.0,5.0,0,2.2,'slider'],['f',5.4,8.6,.8,2.2,'win'],['f',10,13.5,1.0,2.1,'win'],['f',15.5,19,1.0,2.1,'win'],['f',21,24.5,1.0,2.1,'win'],['f',26.5,30,1.0,2.1,'win'],['r',6.2,7.8,0,2.1,'door'],['l',10.5,13,1,2.1,'win']],
+ parts:[[0,9,9,9.1,[[6.8,7.8]]],[9,0,9.1,6],[9,6,34,6.1,[[11,11.9],[16.5,17.4],[22,22.9],[27.5,28.4],[31.5,32.4]]],[14.5,0,14.6,6],[20,0,20.1,6],[25.5,0,25.6,6],[31,0,31.1,6],
+  [9,8,34,8.1,[[12.5,13.5],[17.6,18.4],[19.6,20.4],[21.9,22.7],[26,27.6]]],[9,8.1,9.1,14],[17,8.1,17.1,14],[19,8.1,19.1,14],[21,8.1,21.1,14],[23.5,8.1,23.6,14]],
+ items:[
+  // lobby + conference room
+  ['reception',2.2,5.8,6.6,7.2,1],['logoWall',0,1,.06,8,0,{y:1.7,along:'l'}],['chair',.4,1.0,.9,1.5,0],['chair',.4,2.0,.9,2.5,0],['plant',8.3,.3,8.8,.8,1],['plant',.3,8.3,.8,8.8,1],
+  ['confTable',2.0,10.6,7.4,12.4,1],['tvWall',8.9,10.8,9.0,12.4,0,{y:1.4}],
+  // private offices on the front
+  ['officeDesk',10.0,1.0,12.6,1.8,1],['officeDesk',15.5,1.0,18.1,1.8,1],['officeDesk',21.0,1.0,23.6,1.8,1],['officeDesk',26.5,1.0,29.1,1.8,1],['officeDesk',31.8,1.0,33.6,1.8,1],
+  ['bookcase',13.9,3.6,14.4,5.4,1],['bookcase',19.4,3.6,19.9,5.4,1],['bookcase',24.9,3.6,25.4,5.4,1],['plant',30.3,.3,30.8,.8,1],
+  // break room, restrooms, server room
+  ['counter',9.2,13.4,14.5,14,1,{sink:11.5}],['fridgeSS',14.6,13.3,15.5,14,1],['table',10.3,10.0,11.5,11.2,1],['table',13.0,10.0,14.2,11.2,1],['chair',10.6,9.5,11.1,9.9,0],['chair',13.3,9.5,13.8,9.9,0],['vending',16.0,8.2,16.9,9.0,1],
+  ['toilet',17.6,13.2,18.2,13.8,1],['toilet',19.6,13.2,20.2,13.8,1],['vanity',18.4,13.4,18.9,14,1],['vanity',20.4,13.4,20.9,14,1],['serverRack',21.3,12.4,22.0,13.9,1],['serverRack',22.3,12.4,23.0,13.9,1],
+  // the R&D test kitchen: stainless benches, two ranges, the spice wall, a tasting table
+  ['steelTable',24.5,9.8,29.5,10.8,1],['steelTable',24.5,12.0,29.5,13.0,1],['range',30.0,13.2,31.2,14,1],['range',31.6,13.2,32.8,14,1],['spiceRack',33.5,8.5,34,13.5,1],['counter',30.0,8.2,33.4,8.8,1,{sink:31.5}],
+ ],
+ people:{zach:['uss-zach',27.0,11.4,{kit:'m',outfit:3,hair:1,yaw:Math.PI/2}],lydia:['uss-lydia',30.5,11.0,{kit:'f',outfit:2,hair:2,yaw:-Math.PI/2}],hannah:['uss-hannah',4.4,8.0,{kit:'f',outfit:4,hair:0,yaw:Math.PI}],carson:['uss-carson',11.3,2.4,{kit:'m',outfit:5,hair:3,yaw:0}]},
+ lines:{zach:['Zach: Taste this. Too salty? Be honest.','Zach: New batch of the smoky one is on the bench.','Zach: Did you see the order that came in this morning?'],
+  lydia:['Lydia: Careful, the range is still hot.','Lydia: I\'m writing up the spec sheet for that one now.','Lydia: Grab a spoon, we need a second opinion.'],
+  hannah:['Hannah: Morning! Sign in at the front.','Hannah: Your package came, it\'s behind the desk.','Hannah: Conference room is booked at two.'],
+  carson:['Carson: Coffee\'s fresh in the break room.','Carson: You see the game last night?','Carson: Plant\'s running both lines today.']},
+ links:[{box:[3.0,0,5.0,.5],to:'out',exit:'uss'},{box:[33.55,6.1,34,8],to:'uss-plant',at:[1.6,17],face:[1,0],say:'The plant'}],
+ spawn:[4,1.6],face:[0,1]};
+const USSP={id:'uss-plant',name:'Unlimited Savory Systems · the plant',hud:['UNLIMITED SAVORY SYSTEMS','The plant · blending, packing, the docks','#c9e86b'],x0:2290,z0:0,W:48,D:36,H:8.5,
+ tex:{floor:'uss-concrete',wall:'uss-panel',ceil:'uss-roofdeck'},
+ openings:[['r',4,8.2,0,4.4,'garage'],['r',12,15,0,3,'garage'],['r',18,21,0,3,'garage'],['r',24,27,0,3,'garage'],['l',16.1,18,0,2.1,'door']],
+ items:[
+  ...[6,18,30,42].flatMap(x=>[8,20,30].map(z=>['column',x,z,x+.35,z+.35,1])),
+  ...[3,7].map(z=>['palletRack',2,z,22,z+1.2,1]),['palletRack',2,11,22,12.2,1],
+  ['tank',26,4,29,7,1],['tank',30.5,4,33.5,7,1],['tank',35,4,38,7,1],['mezzanine',25,2,40,9,1],
+  ['conveyor',26,14,44,15,1],['tote',26,17,27.2,18.2,1],['tote',27.6,17,28.8,18.2,1],['tote',29.2,17,30.4,18.2,1],['palletStack',36,17,37.2,18.2,1],['palletStack',38,17,39.2,18.2,1],
+  ['forklift',14,18,15.4,20.6,1],['palletStack',4,28,5.2,29.2,1],['palletStack',6,28,7.2,29.2,1],['palletStack',8,28,9.2,29.2,1],['palletStack',4,31,5.2,32.2,1],
+  ['steelTable',30,26,36,27,1],['steelTable',30,30,36,31,1],['bagger',40,24,44,28,1],
+ ],
+ links:[{box:[0,16.1,.45,18],to:'uss-office',at:[32.6,7],face:[-1,0],say:'The office'}],
+ spawn:[1.6,17],face:[1,0]};
+const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK};
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[
  {id:'slowride',lm:'slowride',side:'front',along:'mid',room:'slowride'},
  {id:'momdad',lm:'momdad',side:'e',along:-1.0,room:'momdad'},// the end wall, 1 m back from the street corner
  {id:'momdad-garage',lm:'momdad-garage',side:'s',along:'mid',room:'momdad-garage'},
- {id:'momdad-patio',lm:'momdad',side:'n',along:2.8,room:'momdad-down',at:[5.8,13.1],face:[0,-1]},
+ {id:'momdad-patio',lm:'momdad',side:'n',along:2.8,room:'momdad-down',at:[5.8,12.8],face:[0,-1]},
+ {id:'indyhome',lm:'indyhome-wing',side:'s',along:1.05,room:'indyhome'},// the front door (plan: left end of the front)
+ {id:'indyhome-back',lm:'indyhome',side:'n',along:2,room:'indyhome',at:[6.7,9.2],face:[0,-1]},
+ {id:'uss',lm:'uss',side:'w',along:-28,room:'uss-office'},// the office door under the canopy, on the parking side
 ];
 // world spot (x,z) of an entrance next to its building b, the yaw that faces out, and the outward normal
 function entranceSpot(e,b){const side=e.side==='front'?(b.front==='n'?'n':'s'):e.side;
@@ -164,5 +240,6 @@ function interiorSolids(){const out=[];
  return out;}
 function roomAt(x,z){for(const r of Object.values(ROOMS))if(x>r.x0-1&&x<r.x0+r.W+1&&z>r.z0-1&&z<r.z0+r.D+2)return r;return null;}
 // the link whose box the point is in
-function linkAt(r,x,z){const [lx,lz]=toLocal(r,x,z);for(const L of r.links||[]){const [a,b,c,d]=L.box;if(lx>=a&&lx<=c&&lz>=b&&lz<=d)return L;}return null;}
+// (a box against an outer wall reaches .35 m further in: the walls keep you that far off them)
+function linkAt(r,x,z){const [lx,lz]=toLocal(r,x,z);for(const L of r.links||[]){let [a,b,c,d]=L.box;if(b<=0)d+=.35;if(d>=r.D)b-=.35;if(a<=0)c+=.35;if(c>=r.W)a-=.35;if(lx>=a&&lx<=c&&lz>=b&&lz<=d)return L;}return null;}
 Object.assign(exports,{ROOMS,ENTRANCES,SLOWRIDE,MOMDAD,toWorld,toLocal,yawOf,partPieces,interiorSolids,roomAt,linkAt,entranceSpot});

@@ -53,7 +53,7 @@ async function midwest(s){
  const skm=async n=>{const u=USER_PORTRAITS['trun:'+n];if(!u)throw new Error('missing trun:'+n);return S.parseSKM(await gunzip(await assetBytes(u)));};
  const pic=n=>new Promise(res=>{const u=USER_PORTRAITS[n];if(!u)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;});
  let loadMsg='Loading the city…',loadK=0;const W={phase:'load'};
- let clips,kits={},city,world,carM,traffic,adTex={},shop=null,house=null,carlos=null,homeFolks=null,roomMesh={},folks={},cityArt={},masks={},blob=null,flatQuad=null;W.hour=START_HOUR;W.timeK=1;
+ let clips,kits={},city,world,worldN,worlds=[],carM,traffic,adTex={},shop=null,house=null,carlos=null,homeFolks=null,roomMesh={},folks={},cityArt={},masks={},blob=null,flatQuad=null;W.hour=START_HOUR;W.timeK=1;
  const ready=(async()=>{
   clips=S.makeClips(await skm('anims'));loadK=.15;
   kits.m=await P.loadBody(R,'citym',skm,pic);loadK=.35;kits.f=await P.loadBody(R,'cityf',skm,pic);loadK=.5;
@@ -64,7 +64,9 @@ async function midwest(s){
   await Promise.all(ids.map(async id=>{const im=await pic('show:ad-'+id);if(!im)return;const cv=document.createElement('canvas');cv.width=512;cv.height=288;cv.getContext('2d').drawImage(im,0,0,512,288);adTex[id]=R.texture(cv,{mips:true});}));
   loadK=.7;loadMsg='Building downtown…';await new Promise(r=>setTimeout(r,20));
   const art=await require("src/data/cityTextures.js").loadCityArt(pic);W.art=Object.keys(art);
-  world=WB.buildWorld(R,city,{ads:ids.filter(id=>adTex[id]),art});loadK=.85;
+  {const ads=ids.filter(id=>adTex[id]);world=WB.buildWorld(R,CITY.cityPart(city,'c'),{ads,art,zone:'c'});loadK=.8;loadMsg='Building the road to Indianapolis…';await new Promise(r=>setTimeout(r,20));
+   worldN=WB.buildWorld(R,CITY.cityPart(city,'n'),{ads,art,zone:'n',share:world});
+   world.box={x0:-1500,x1:1500,z0:-1000,z1:1700};worldN.box={x0:-3800,x1:600,z0:-6900,z1:-300};worlds=[world,worldN];}loadK=.85;
   try{masks=LT.windowMasks(R,world.src,require("src/data/cityTextures.js").SLOTS);}catch(e){console.warn('window masks',e);}
   {const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);blob=R.texture(cv,{mips:true});
    const q=WB.geo();WB.quad(q,[-1,0,1],[1,0,1],[1,0,-1],[-1,0,-1],[0,1,0],[[0,1],[1,1],[1,0],[0,0]]);flatQuad=WB.bake(R,q);}
@@ -314,6 +316,7 @@ async function midwest(s){
  function mdOutside(){return entSpot('momdad');}
  const OUTFIT_COST=150,OUTFITS=[0,2,3,4,5];
  const CARLOS_LINES=['Welcome to Slow Ride! Everything on the wall is one of a kind.','Those Levi\'s just came in this morning.','Crystal found that jacket at an estate sale in Fort Thomas.',"If it doesn't fit, it's vintage. That's the look.",'Jeans are sorted by waist on the middle rack.','Check the window — new boots.'];
+ const HOME_LINES=['Hey! You\'re home early.','The dogs already ate, don\'t let them tell you otherwise.','Want to order pizza tonight?','Did you see the Colts score?','Shoes off, I just vacuumed.'];
  const FOLKS_LINES={dad:['Dad: Hey bud! Grab a pop from the fridge.','Dad: Bengals are on later. You staying?','Dad: Wipe your feet, your mother just did the floors.','Dad: Did you see the river today? Barge traffic all morning.','Dad: You hungry? There\'s Skyline in the freezer.'],
   mom:['Mom: Hi honey! Are you hungry?','Mom: Take your shoes off, the floors are new.','Mom: Call your grandma back, she asked about you.','Mom: There\'s goetta in the fridge if you want breakfast.','Mom: Did you bring the dogs? Bring the dogs next time.']};
  const roomOf=id=>IN.ROOMS[id];
@@ -325,12 +328,14 @@ async function midwest(s){
   const r=roomOf(W.inside),L=IN.linkAt(r,player.x,player.z);
   if(L){if(L.to==='out'){leaveRoom(L.exit);return;}enterRoom(L.to,L.at,L.face,true);if(L.say)say(L.say,1.6);return;}
   if(W.inside==='slowride'&&carlos){const n=Math.hypot(player.x-carlos.x,player.z-carlos.z);ST.nearCarlos=n<2.6;if(ST.nearCarlos&&!ST.carlosHi){ST.carlosHi=true;say('Carlos: '+CARLOS_LINES[Math.floor(rand()*CARLOS_LINES.length)],4);P.play(carlos,'talk');}if(!ST.nearCarlos&&ST.carlosHi&&n>4){ST.carlosHi=false;P.play(carlos,'idle');}}
-  for(const f of folks[W.inside]||[]){const n=Math.hypot(player.x-f.x,player.z-f.z),L2=FOLKS_LINES[f.who]||r.lines&&r.lines[f.who];if(n<2.4&&!f.hi){f.hi=true;if(L2)say(L2[Math.floor(rand()*L2.length)],4);P.play(f,'talk');f.yaw=Math.atan2(player.x-f.x,player.z-f.z);}
+  for(const f of folks[W.inside]||[]){const n=Math.hypot(player.x-f.x,player.z-f.z),L2=f.who==='partner'?HOME_LINES.map(t=>(store.who==='amber'?'Sean: ':'Amber: ')+t):FOLKS_LINES[f.who]||r.lines&&r.lines[f.who];if(n<2.4&&!f.hi){f.hi=true;if(L2)say(L2[Math.floor(rand()*L2.length)],4);P.play(f,'talk');f.yaw=Math.atan2(player.x-f.x,player.z-f.z);}
    if(n>4&&f.hi){f.hi=false;P.play(f,'idle');}}}
  function enterRoom(id='slowride',at,face,within){const r=roomOf(id);meshOf(id);W.inside=id;const [x,z]=IN.toWorld(r,...(at||r.spawn));const yaw=IN.yawOf(r,face||r.face||[0,1]);
   player.x=x;player.z=z;player.y=.15;player.yaw=yaw;cam.yaw=yaw;cam.pitch=.22;cam.tx=x;cam.tz=z;cam.cd=null;ST.doorCD=.9;
   if(id==='slowride'&&!carlos){const [cx,cz]=IN.toWorld(SR,...SR.carlos);carlos=P.makePerson(kits.m,clips,{x:cx,z:cz,yaw:Math.PI,face:'carlos-valle',outfit:3,hair:1,role:'shop'});carlos.faceT=faceFor('carlos-valle');carlos.y=.15;P.play(carlos,'idle');}
-  if(r.people&&!folks[id]){folks[id]=Object.entries(r.people).map(([who,[face,lx,lz,o={}]])=>{const [px,pz]=IN.toWorld(r,lx,lz);const f=P.makePerson(o.kit==='f'?kits.f:kits.m,clips,{x:px,z:pz,yaw:o.yaw??0,face,outfit:o.outfit??2,hair:o.hair??1,role:'home'});
+  // at Home, whoever you didn't pick is there (Sean or Amber)
+  const people=id==='indyhome'?{partner:[store.who==='amber'?'sean':'amber',5.6,7.4,{kit:store.who==='amber'?'m':'f',outfit:2,hair:store.who==='amber'?1:2,yaw:Math.PI}]}:r.people;
+  if(people&&!folks[id]){folks[id]=Object.entries(people).map(([who,[face,lx,lz,o={}]])=>{const [px,pz]=IN.toWorld(r,lx,lz);const f=P.makePerson(o.kit==='f'?kits.f:kits.m,clips,{x:px,z:pz,yaw:o.yaw??0,face,outfit:o.outfit??2,hair:o.hair??1,role:'home'});
     f.faceT=faceFor(face);f.y=.15;f.who=who;P.play(f,'idle');return f;});if(id==='momdad')homeFolks=folks[id];}
   SFX.pick();if(!within)big(r.hud[0],r.hud[2],2);}
  function leaveRoom(exit){const d=entSpot(exit||IN.ENTRANCES.find(e=>e.room===W.inside)?.id);W.inside=null;if(!d)return;player.x=d.x+d.n[0]*.6;player.z=d.z+d.n[1]*.6;player.yaw=d.yaw;cam.yaw=d.yaw;cam.cd=null;cam.tx=player.x;cam.tz=player.z;ST.doorCD=1.2;ST.noEnter=true;ST.carlosHi=false;ST.nearCarlos=false;for(const k in folks)for(const f of folks[k])f.hi=false;}
@@ -408,12 +413,14 @@ async function midwest(s){
 
  // ---------------------------------------------------------------- light: sun shadow map (static city), headlights
  const shadowState={key:'',sun:null,frames:0};
- function updateShadow(day,eye,tgt){if(!day.shadowK||!world.casters)return;// the square covers what the camera looks at: from just behind it to ~300 m ahead
+ // only the half of the map you can see from here (Cincinnati | the road north + Indy) is drawn
+ function nearWorlds(x,z,m=1000){return worlds.filter(w=>x>w.box.x0-m&&x<w.box.x1+m&&z>w.box.z0-m&&z<w.box.z1+m);}
+ function updateShadow(day,eye,tgt){if(!day.shadowK||!worlds.length)return;// the square covers what the camera looks at: from just behind it to ~300 m ahead
   let fx=tgt[0]-eye[0],fz=tgt[2]-eye[2];const fl=Math.hypot(fx,fz);if(fl<.01){fx=0;fz=0;}else{fx/=fl;fz/=fl;}const reach=Math.min(150,Math.max(60,eye[1]*1.5));
   const cx=Math.round((eye[0]+fx*reach)/24)*24,cz=Math.round((eye[2]+fz*reach)/24)*24,sun=day.sun;
   const turned=!shadowState.sun||(sun[0]*shadowState.sun[0]+sun[1]*shadowState.sun[1]+sun[2]*shadowState.sun[2])<.99997;
   const key=cx+','+cz;if(key===shadowState.key&&!turned)return;shadowState.key=key;shadowState.sun=sun;shadowState.frames++;
-  const vp=LT.shadowView(cx,cz,sun);if(!R.shadowBegin(vp,LT.SH_SIZE))return;const I0=G.placeY(0,0,0,0);for(const m of world.casters)R.shadowDraw(m.m,I0);R.shadowEnd();}
+  const vp=LT.shadowView(cx,cz,sun);if(!R.shadowBegin(vp,LT.SH_SIZE))return;const I0=G.placeY(0,0,0,0);for(const wd of nearWorlds(cam.tx,cam.tz,500))for(const m of wd.casters)R.shadowDraw(m.m,I0);R.shadowEnd();}
  // the car you're in (or next to) throws two headlight beams; the two nearest other moving cars one each
  function headlights(day){if(day.lamps<=0)return [];const out=[],on=day.lamps;
   const beams=(c2,two)=>{const f=[Math.sin(c2.yaw),0,Math.cos(c2.yaw)],r=[Math.cos(c2.yaw),0,-Math.sin(c2.yaw)],L=c2.M.L/2;
@@ -432,7 +439,7 @@ async function midwest(s){
   const proj=G.perspective(cam.fov,w/h,.25,900),view=G.lookAt(eye,tgt);
   W.hour=(W.hour+dt*W.timeK*24/LT.DAY_SECS)%24;const day=LT.dayState(W.hour);W.day=day;
   let frame;if(W.inside&&IN.ROOMS[W.inside].outdoor)frame={sun:day.sun,skyTop:day.skyTop,skyHor:day.skyHor,sky:day.sky,ground:day.ground,sunCol:day.sunCol,fog:day.fog,fogNear:300,fogFar:900,clear:day.skyHor||day.fog,stars:day.stars,moon:day.moon};else if(W.inside)frame={sun:day.sun,skyTop:day.skyTop,skyHor:day.skyHor,sky:[.55,.6,.68],ground:[.3,.27,.24],sunCol:[1.2,1.1,.95],fog:[.15,.12,.1],fogNear:300,fogFar:600,clear:[.15,.12,.1]};
-  else{updateShadow(day,eye,tgt);const lights=LT.pickLights(world.lampPos,cam.tx,cam.tz,day.lamps,headlights(day));
+  else{updateShadow(day,eye,tgt);const NW=nearWorlds(cam.tx,cam.tz),lights=LT.pickLights(NW.length===1?NW[0].lampPos:NW.flatMap(w=>w.lampPos),cam.tx,cam.tz,day.lamps,headlights(day));
    frame={sun:day.sun,skyTop:day.skyTop,skyHor:day.skyHor,skyBot:day.skyBot,sunCol:day.sunCol,sunGlow:day.sunGlow,sky:day.sky,ground:day.ground,fog:day.fog,fogNear:130,fogFar:900,hfog:0,clear:day.fog,
     shadowK:day.shadowK,lights,stars:day.stars,moon:day.moon};frame.sunSky=day.sunSky;}
   if(!R.begin({w,h,view,proj,eye,...frame,sun:frame.sun}))return;
@@ -441,12 +448,13 @@ async function midwest(s){
    // (faces are painted once their picture has loaded: keep asking, like the street people)
    if(W.inside==='slowride'&&carlos){carlos.rig.update(dt);if(carlos.faceT)carlos.faceT.tick();drawPerson(carlos,3);}
    for(const f of folks[W.inside]||[]){f.rig.update(dt);if(f.faceT)f.faceT.tick();drawPerson(f,3);}if(W.phase==='play'&&ST.mode==='foot')drawPerson(player,2);drawHUD(t);return;}
-  for(const m of world.meshes){const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
-  if(world.ao)R.draw(world.ao,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
-  for(const b of world.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
-  if(world.lamps)R.draw(world.lamps,I,{unlit:1,tint:day.lamps>0?[1+day.lamps*.5,.95+day.lamps*.3,.8+day.lamps*.1,1]:[.62,.62,.58,1]});
+  for(const wd of nearWorlds(cam.tx,cam.tz)){
+  for(const m of wd.meshes){const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
+  if(wd.ao)R.draw(wd.ao,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
+  for(const b of wd.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
+  if(wd.lamps)R.draw(wd.lamps,I,{unlit:1,tint:day.lamps>0?[1+day.lamps*.5,.95+day.lamps*.3,.8+day.lamps*.1,1]:[.62,.62,.58,1]});
   // traffic lights
-  const tt=traffic.t;for(const d of ['ns','ew']){const st=TR.light(d,tt);for(const k of ['r','y','g']){const m=world.bulbMesh[d+k];if(!m)continue;const on=st===k,col=k==='r'?[1,.12,.08,1]:k==='y'?[1,.75,.1,1]:[.2,1,.35,1];R.draw(m,I,{unlit:1,tint:on?col:[.12,.12,.12,1]});}}
+  const tt=traffic.t;for(const d of ['ns','ew']){const st=TR.light(d,tt);for(const k of ['r','y','g']){const m=wd.bulbMesh[d+k];if(!m)continue;const on=st===k,col=k==='r'?[1,.12,.08,1]:k==='y'?[1,.75,.1,1]:[.2,1,.35,1];R.draw(m,I,{unlit:1,tint:on?col:[.12,.12,.12,1]});}}}
   // cars
   const fx0=Math.sin(cam.yaw),fz0=Math.cos(cam.yaw);
   const vis=(x,z,r,far=420)=>{const dx=x-eye[0],dz=z-eye[2],d=Math.hypot(dx,dz);if(d<r+6)return true;if(d>far)return false;return (dx*fx0+dz*fz0)/d>-.25;};
@@ -500,19 +508,24 @@ async function midwest(s){
 
  // ---------------------------------------------------------------- HUD
  let radarCv=null;
- function radarMap(){if(radarCv)return radarCv;const k=.75,W0=CITY.WORLD,cv=document.createElement('canvas');cv.width=Math.ceil((W0.x1-W0.x0)*k);cv.height=Math.ceil((W0.z1-W0.z0)*k);const g=cv.getContext('2d');
-  const X=x=>(x-W0.x0)*k,Z=z=>(z-W0.z0)*k;g.fillStyle='#3b3f45';g.fillRect(0,0,cv.width,cv.height);
-  g.fillStyle='#2a5f8a';g.fillRect(0,Z(CITY.RIVER.z0),cv.width,Z(CITY.RIVER.z1)-Z(CITY.RIVER.z0));
-  for(const c2 of city.cells){g.fillStyle=c2.lm==='park'?'#3d6b33':c2.lm==='ballpark'?'#4f7f3d':'#6d6f73';g.fillRect(X(c2.walk.x0),Z(c2.walk.z0),(c2.walk.x1-c2.walk.x0)*k,(c2.walk.z1-c2.walk.z0)*k);}
-  for(const b of city.blds){if(b.y0)continue;g.fillStyle='#8c8f94';g.fillRect(X(b.x0),Z(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k);}
-  g.fillStyle='#3b3f45';g.fillRect(X(CITY.BRIDGE.x-6),Z(CITY.BRIDGE.z0),12*k,(CITY.BRIDGE.z1-CITY.BRIDGE.z0)*k);return radarCv=cv;}
+ // the radar map is drawn in 400 m squares, each made the first time it comes near (the whole map is ~3.7 x 6.8 km)
+ const RCH=400,RMK=.75,rChunks=new Map();
+ function radarChunk(i,j){const key=i+','+j;let cv=rChunks.get(key);if(cv)return cv;cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(RCH*RMK);const g=cv.getContext('2d'),ox=i*RCH,oz=j*RCH,k=RMK;
+  const X=x=>(x-ox)*k,Z=z=>(z-oz)*k,R2=(x0,z0,x1,z1)=>{if(x1<ox||x0>ox+RCH||z1<oz||z0>oz+RCH)return;g.fillRect(X(x0),Z(z0),(x1-x0)*k,(z1-z0)*k);};
+  g.fillStyle='#34452e';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#3b3f45';const C0=CITY.CINCY;R2(C0.x0,C0.z0,C0.x1,C0.z1);const I0=CITY.IND;R2(I0.IX0-22,I0.IZ0-22,I0.IX1+22,-4150);
+  for(const sg of city.segs){const a=city.nodes[sg.a],b=city.nodes[sg.b],hw=sg.hwy?9:6.5;R2(Math.min(a.x,b.x)-hw,Math.min(a.z,b.z)-hw,Math.max(a.x,b.x)+hw,Math.max(a.z,b.z)+hw);}
+  g.fillStyle='#2a5f8a';R2(-3000,CITY.RIVER.z0,3000,CITY.RIVER.z1);R2(-3000,I0.RIVER_W.z0,1000,I0.RIVER_W.z1);
+  for(const c2 of city.cells){g.fillStyle=c2.lm==='park'?'#3d6b33':c2.lm==='ballpark'?'#4f7f3d':c2.town==='river'||c2.town==='burbs'||c2.town==='park'?'#4a6640':'#6d6f73';R2(c2.walk.x0,c2.walk.z0,c2.walk.x1,c2.walk.z1);}
+  g.fillStyle='#8c8f94';for(const b of city.blds){if(b.y0)continue;R2(b.x0,b.z0,b.x1,b.z1);}
+  g.fillStyle='#3b3f45';R2(CITY.BRIDGE.x-6,CITY.BRIDGE.z0,CITY.BRIDGE.x+6,CITY.BRIDGE.z1);rChunks.set(key,cv);return cv;}
+ function drawRadarMap(g,px,pz,reach){for(let i=Math.floor((px-reach)/RCH);i<=Math.floor((px+reach)/RCH);i++)for(let j=Math.floor((pz-reach)/RCH);j<=Math.floor((pz+reach)/RCH);j++)g.drawImage(radarChunk(i,j),(i*RCH-px)*RMK,(j*RCH-pz)*RMK);}
  function drawHUD(t){const g=hx,w=L.w,h=L.h,sm=Math.min(w,h);btnRects=[];
   if(W.phase==='pick'){drawPick(t);return;}if(W.phase!=='play')return;
   // radar
   const rr=Math.min(78,sm*.19),rx=10+rr,ry=10+rr+4;
-  if(W.inside){g.fillStyle='#000a';roundRect(g,10,14,190,46,10);g.fill();const hd=roomOf(W.inside).hud;g.fillStyle=hd[2];g.font='bold 17px "Arial Black",sans-serif';g.textAlign='left';g.fillText(hd[0],20,36);g.fillStyle='#fff3d6';g.font='11px sans-serif';g.fillText(hd[1],20,52);}
-  else{g.save();g.beginPath();g.arc(rx,ry,rr,0,7);g.fillStyle='#1b1d22';g.fill();g.clip();const k=.75,mp=radarMap(),W0=CITY.WORLD;
-  g.translate(rx,ry);g.rotate(cam.yaw+Math.PI);const scale=1.25;g.scale(scale,scale);g.drawImage(mp,-(player.x-W0.x0)*k,-(player.z-W0.z0)*k);
+  if(W.inside){const hd=roomOf(W.inside).hud;g.font='11px sans-serif';const hw=Math.max(190,g.measureText(hd[1]).width+22);g.fillStyle='#000a';roundRect(g,10,14,hw,46,10);g.fill();g.fillStyle=hd[2];g.font='bold 17px "Arial Black",sans-serif';g.textAlign='left';g.fillText(hd[0],20,36);g.fillStyle='#fff3d6';g.font='11px sans-serif';g.fillText(hd[1],20,52);}
+  else{g.save();g.beginPath();g.arc(rx,ry,rr,0,7);g.fillStyle='#1b1d22';g.fill();g.clip();const k=RMK;
+  g.translate(rx,ry);g.rotate(cam.yaw+Math.PI);const scale=1.25;g.scale(scale,scale);drawRadarMap(g,player.x,player.z,rr/1.25/k+60);
   const blip=(x,z,col,sz=4,sq)=>{let bx=(x-player.x)*k,bz=(z-player.z)*k;const l=Math.hypot(bx,bz),max=rr/scale-4;if(l>max){bx*=max/l;bz*=max/l;}g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=1;g.beginPath();if(sq)g.rect(bx-sz,bz-sz,sz*2,sz*2);else g.arc(bx,bz,sz,0,7);g.fill();g.stroke();};
   for(const m of jobMarkers())blip(m.x,m.z,m.kind.startsWith('rob')?'#4cff6a':'#ffd23a',m.kind==='mission'?5:4,true);
   {const seen=new Set();for(const e of IN.ENTRANCES){if(seen.has(e.room.split('-')[0]))continue;const d=entSpot(e.id);if(!d)continue;seen.add(e.room.split('-')[0]);blip(d.x,d.z,roomOf(e.room).hud[2],4.5);}}
@@ -552,7 +565,7 @@ async function midwest(s){
   // location name
   const where=placeName(player.x,player.z);if(where!==W.where){W.where=where;W.whereT=3;}if(W.whereT>0){W.whereT-=1/60;g.globalAlpha=Math.min(1,W.whereT);g.textAlign='left';g.font='italic bold 20px Georgia,serif';g.fillStyle='#ffe7a8';g.strokeStyle='#000';g.lineWidth=4;const wy2=ST.mode==='car'?h-76:h-50;g.strokeText(where,14,wy2);g.fillText(where,14,wy2);g.globalAlpha=1;}
   if(W.err){g.fillStyle='#f66';g.font='11px monospace';g.textAlign='left';g.fillText(W.err.slice(0,90),8,h-4);}}
- function placeName(x,z){if(W.inside)return roomOf(W.inside).name;if(x>330&&z>600){if(x<360)return 'Licking River';if(x<400)return 'Newport, KY';if(x<840)return z<705?'Bellevue · Fairfield Ave':'Bellevue, KY';return 'Dayton, KY';}if(z>CITY.RIVER.z0&&z<CITY.RIVER.z1)return 'Roebling Bridge';if(z>=CITY.KY.z0)return 'Covington, KY';
+ function placeName(x,z){if(W.inside)return roomOf(W.inside).name;{const n=CITY.IND.placeName(x,z);if(n)return n;}if(x>330&&z>600){if(x<360)return 'Licking River';if(x<400)return 'Newport, KY';if(x<840)return z<705?'Bellevue · Fairfield Ave':'Bellevue, KY';return 'Dayton, KY';}if(z>CITY.RIVER.z0&&z<CITY.RIVER.z1)return 'Roebling Bridge';if(z>=CITY.KY.z0)return 'Covington, KY';
   for(const c2 of city.cells){if(x>=c2.x0&&x<=c2.x1&&z>=c2.z0&&z<=c2.z1&&c2.lm){const l=CITY.LANDMARKS.find(q=>q.id===c2.lm);if(l&&l.id!=='home')return l.name;}}
   if(z<-168)return 'Over-the-Rhine';if(z>252)return 'The Banks';return 'Downtown';}
  function star(g,x,y,r,col){g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();g.stroke();}

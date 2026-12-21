@@ -10,6 +10,7 @@ const K=require("src/engines/mw/cars.js");
 const CYCLE=24;// ns green 0-9, ns yellow 9-11.5, all red .5, ew green 12-21, ew yellow 21-23.5, all red .5
 function light(dir,t){const k=((t%CYCLE)+CYCLE)%CYCLE;if(dir==='ns')return k<9?'g':k<11.5?'y':'r';return k>=12&&k<21?'g':k>=12&&k<23.5?'y':'r';}
 
+function segDist(e,x,z){const s=Math.max(0,Math.min(e.len,(x-e.x0)*e.ux+(z-e.z0)*e.uz));return Math.hypot(e.x0+e.ux*s-x,e.z0+e.uz*s-z);}
 function buildLanes(city){const E=[];const nodes=city.nodes;
  for(const s of city.segs)for(const [from,to] of [[s.a,s.b],[s.b,s.a]]){const A=nodes[from],B=nodes[to],dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,rx=-uz,rz=ux;
   const h=C.ROAD/2+1.2,hs=C.ROAD/2+4.2;// leave the box (h) / stop line (hs: behind the crosswalk)
@@ -22,20 +23,23 @@ function turnPath(e,f){const ax=e.x1,az=e.z1,bx=f.x0,bz=f.z0;let cx,cz;const den
  const L=Math.hypot(cx-ax,cz-az)+Math.hypot(bx-cx,bz-cz);return {ax,az,cx,cz,bx,bz,len:Math.max(1,L*.92),turn:Math.abs(den)>.5?(den>0?'l':'r'):'s'};}
 function bez(p,t){const u=1-t;return [u*u*p.ax+2*u*t*p.cx+t*t*p.bx,u*u*p.az+2*u*t*p.cz+t*t*p.bz,2*u*(p.cx-p.ax)+2*t*(p.bx-p.cx),2*u*(p.cz-p.az)+2*t*(p.bz-p.cz)];}
 
+// highway lanes are faster (I-74, I-65: the road to Indianapolis)
+const wantOn=e=>e.seg.hwy?26+Math.random()*6:10+Math.random()*3;
 function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nodes.filter(n=>n.links.length>=3).map(n=>n.id));
  const T={E,cars:[],parked:[],signal,t:0,light,
   // place parked cars along some curbs (stealable), once
-  park(){const out=[];for(const s of city.segs){if(s.bridge||rand()<.6)continue;const A=city.nodes[s.a],B=city.nodes[s.b];const n=Math.floor(s.len/14);
+  park(){const out=[];for(const s of city.segs){if(s.bridge||s.hwy||rand()<.6)continue;const A=city.nodes[s.a],B=city.nodes[s.b];const n=Math.floor(s.len/14);
     for(let i=1;i<n;i++){if(rand()<.65)continue;const k=i/n,x=A.x+(B.x-A.x)*k,z=A.z+(B.z-A.z)*k,side=rand()<.5?-1:1,off=C.ROAD/2-.95;
      const px=s.dir==='ns'?x+side*off:x,pz=s.dir==='ew'?z+side*off:z;if(Math.abs(k-.5)>.36)continue;
      const yaw=s.dir==='ns'?(side>0?Math.PI:0):(side>0?Math.PI/2:-Math.PI/2);
      const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],px,pz,yaw,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}}
    for(const l of city.lots)if(l.cars)for(let x=l.x0+2.5;x<l.x1-2;x+=3)if(rand()<.45){const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],x+.2,l.z0+3.6,0,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}
    T.parked=out;return out;},
-  spawnOn(e,s,kind,paint){const c=K.makeCar(kind,0,0,0,paint);c.ai={e:e.id,s,turn:null,ts:0,v:9,want:10+rand()*3,wait:0};c.driver={face:null};place(c);T.cars.push(c);return c;},
+  spawnOn(e,s,kind,paint){const c=K.makeCar(kind,0,0,0,paint);c.ai={e:e.id,s,turn:null,ts:0,v:e.seg.hwy?24:9,want:wantOn(e),wait:0};c.driver={face:null};place(c);T.cars.push(c);return c;},
   // keep the ring full round (px,pz)
   maintain(px,pz,n,avoid){for(let i=T.cars.length-1;i>=0;i--){const c=T.cars[i];if(Math.hypot(c.x-px,c.z-pz)>260&&!c.keep){T.cars.splice(i,1);c.gone=true;}}
-   let tries=0;while(T.cars.filter(c=>c.ai).length<n&&tries++<30){const e=E[Math.floor(rand()*E.length)],s=rand()*Math.max(1,e.len),x=e.x0+e.ux*s,z=e.z0+e.uz*s,d=Math.hypot(x-px,z-pz);
+   const nearE=E.filter(e=>segDist(e,px,pz)<215);if(!nearE.length)return;
+   let tries=0;while(T.cars.filter(c=>c.ai).length<n&&tries++<30){const e=nearE[Math.floor(rand()*nearE.length)],pj=(px-e.x0)*e.ux+(pz-e.z0)*e.uz,s=e.len>500?Math.max(0,Math.min(e.len,pj+(rand()-.5)*420)):rand()*Math.max(1,e.len),x=e.x0+e.ux*s,z=e.z0+e.uz*s,d=Math.hypot(x-px,z-pz);
     if(d<95||d>210||e.seg.bridge&&rand()<.5)continue;if(avoid&&avoid(x,z))continue;if(T.cars.some(c=>Math.hypot(c.x-x,c.z-z)<12))continue;
     {const kind=K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)];T.spawnOn(e,s,kind,kind==='taxi'?[242,194,29]:K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);}}},
   step(dt,ctx){T.t+=dt;for(const c of T.cars){if(c.ai)drive(c,dt,ctx);}},
@@ -59,7 +63,7 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
   if(gap<1e8)want=Math.min(want,Math.max(0,(gap-3)*1.1));
   a.v+=(want>a.v?Math.min(want-a.v,4*dt):Math.max(want-a.v,-11*dt));if(a.v<0)a.v=0;c.brakeLit=want<a.v-.5||a.v<.3;
   c.honk=(gap<4&&a.v<.5)?(c.honk||0)+dt:0;
-  if(a.turn){a.ts+=a.v*dt;if(a.ts>=a.turn.len){a.e=a.next;a.s=0;a.turn=null;}}
+  if(a.turn){a.ts+=a.v*dt;if(a.ts>=a.turn.len){a.e=a.next;a.s=0;a.turn=null;a.want=wantOn(E[a.e]);}}
   else{if(a.plan==null||a.plan.e!==a.e){const o=e.out,nx=o.length?o[Math.floor(Math.random()*o.length)]:null;a.plan={e:a.e,nx,turn:nx==null?null:turnPath(e,E[nx]).turn};}
    a.s+=a.v*dt;if(a.s>=e.len){const nx=a.plan.nx;if(nx==null){a.s=e.len;a.v=0;}else{a.next=nx;a.turn=turnPath(e,E[nx]);a.ts=a.s-e.len;a.plan=null;}}}
   place(c);c.vx=Math.sin(c.yaw)*a.v;c.vz=Math.cos(c.yaw)*a.v;c.vf=a.v;c.spin+=a.v/c.M.wr*dt;c.steer=a.turn?(a.turn.turn==='l'?.35:a.turn.turn==='r'?-.35:0):0;}
