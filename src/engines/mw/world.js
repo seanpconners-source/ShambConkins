@@ -178,6 +178,8 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const boards=[];function addBoard(p,n,w,h,ad){if(!ad)return;boards.push({p,n,w,h,ad});}
  // a GPT picture (src/data/cityTextures.js, assets/city) replaces the painted texture of the same name
  const T=share?share.tex:{},SRC=share?share.src:{};if(!share)for(const k of Object.keys(TEX)){SRC[k]=art[k]||TEX[k]();T[k]=R.texture(SRC[k],{repeat:true,mips:true});}
+ // owner's real logos (Dec 21): Slow Ride Vintage's round logo (blade sign), Unlimited Savory Systems' roadside sign face
+ for(const k of ['srlogo','ussign'])if(!share&&art[k]){SRC[k]=art[k];T[k]=R.texture(art[k],{mips:true});}
  const lampPos=[];
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
@@ -372,9 +374,17 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  }
  // the Marianne Theatre's marquee and the Slow Ride sign blade over the sidewalk
  for(const b of city.blds){if(b.lm==='marianne'){const z=b.z1+.1,x=(b.x0+b.x1)/2;boxP(Gp,x-6,6,z,x+6,7.6,z+2.6,[40,30,30,255]);sign(Gs,'lm:marianne',[x,6.05,z+2.62],1,0,11,1.5,[0,0,1]);boxP(Gp,x-1.2,7.6,z+.1,x+1.2,14,z+1,[160,30,30,255]);sign(Gs,'lm:marianne',[x+1.21,8.5,z+.55],0,1,5,1,[1,0,0]);}
-  if(b.lm==='slowride'){const z=b.z1,x=b.x1-.8;boxP(Gp,x-.05,3.4,z,x+.05,4.9,z+1.6,[40,40,40,255]);sign(Gs,'lm:slowride',[x+.06,3.5,z+.8],0,1,1.5,1.3,[1,0,0]);sign(Gs,'lm:slowride',[x-.06,3.5,z+.8],0,1,1.5,1.3,[-1,0,0]);}}
- if(!Zc)IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE});
- else IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE});
+  if(b.lm==='slowride'){const z=b.z1,x=b.x1-.8;
+   // the real round Slow Ride Vintage logo as a disc sign on a bracket (both faces), else the drawn board
+   if(T.srlogo){const r=.72,cy=4.05,cz=z+.95,N=28,G=bk('srlogo');boxP(Gp,x-.03,cy+r+.02,z,x+.03,cy+r+.1,cz+.1,[40,40,40,255]);
+    boxP(Gp,x-.03,cy+r-.02,cz-.02,x+.03,cy+r+.06,cz+.02,[40,40,40,255]);
+    // u runs along the viewer's right: z goes -cos for the +x face, +cos for the -x face; winding picked so the normal faces out
+    for(const sd of [1,-1])for(let i=0;i<N;i++){const a0=i/N*2*Math.PI,a1=(i+1)/N*2*Math.PI,P=a=>[x+sd*.06,cy+Math.sin(a)*r,cz-sd*Math.cos(a)*r],U=a=>[.5+Math.cos(a)*.5,.5-Math.sin(a)*.5];
+     const c=[x+sd*.06,cy,cz],p0=P(a0),p1=P(a1),nx=(p0[1]-cy)*(p1[2]-cz)-(p0[2]-cz)*(p1[1]-cy),ok=Math.sign(nx)===sd;
+     tri(G,c,ok?p0:p1,ok?p1:p0,[255,255,255,255],[[.5,.5],ok?U(a0):U(a1),ok?U(a1):U(a0)]);}}
+   else{boxP(Gp,x-.05,3.4,z,x+.05,4.9,z+1.6,[40,40,40,255]);sign(Gs,'lm:slowride',[x+.06,3.5,z+.8],0,1,1.5,1.3,[1,0,0]);sign(Gs,'lm:slowride',[x-.06,3.5,z+.8],0,1,1.5,1.3,[-1,0,0]);}}}
+ if(!Zc)IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});
+ else IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls
  { let k=1;const cands=city.blds.filter(b=>!b.y0&&!b.rot&&b.h>12&&b.h<34&&(b.x1-b.x0)>14&&!b.lm);for(let i=cands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]];}
   for(const b of cands.slice(0,Math.min(22,ads.length*2))){const side=rnd()<.5?'n':'e',w=Math.min(14,(side==='n'?b.x1-b.x0:b.z1-b.z0)-2),h=w*9/16;

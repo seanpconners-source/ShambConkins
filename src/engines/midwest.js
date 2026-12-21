@@ -64,6 +64,9 @@ async function midwest(s){
   await Promise.all(ids.map(async id=>{const im=await pic('show:ad-'+id);if(!im)return;const cv=document.createElement('canvas');cv.width=512;cv.height=288;cv.getContext('2d').drawImage(im,0,0,512,288);adTex[id]=R.texture(cv,{mips:true});}));
   loadK=.7;loadMsg='Building downtown…';await new Promise(r=>setTimeout(r,20));
   const art=await require("src/data/cityTextures.js").loadCityArt(pic);W.art=Object.keys(art);
+  // the owner's real logos (Dec 21): Slow Ride Vintage's round logo (blade sign), Unlimited Savory Systems' monument sign face;
+  // missing = the drawn signs
+  for(const k of ['srlogo','ussign']){const lg=await pic('city:'+k);if(lg)art[k]=lg;}
   {const ads=ids.filter(id=>adTex[id]);world=WB.buildWorld(R,CITY.cityPart(city,'c'),{ads,art,zone:'c'});loadK=.8;loadMsg='Building the road to Indianapolis…';await new Promise(r=>setTimeout(r,20));
    worldN=WB.buildWorld(R,CITY.cityPart(city,'n'),{ads,art,zone:'n',share:world});
    world.box={x0:-1500,x1:1500,z0:-1000,z1:1700};worldN.box={x0:-3800,x1:600,z0:-6900,z1:-300};worlds=[world,worldN];}loadK=.85;

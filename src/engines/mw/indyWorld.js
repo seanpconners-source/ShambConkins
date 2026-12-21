@@ -67,7 +67,7 @@ function earcut(P){const n=P.length,idx=[...Array(n).keys()],out=[];if(area(P)<0
   if(cr(a,b,c)<=0)continue;if(idx.some(q=>q!==a&&q!==b&&q!==c&&inT(q,a,b,c)))continue;out.push([a,b,c]);idx.splice(i,1);cut=true;break;}if(!cut)break;}
  if(idx.length===3)out.push(idx.slice());return out;}
 // ---------------------------------------------------------------- the dressing
-function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
+function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,T={}}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
  const ga=bk('asphalt'),gG=bk('grass');
  // ---- ground: grass everywhere north of Cincinnati's outskirts, asphalt under downtown Indy and every road out here
  grassAround(-3800,1600,-6900,-1000);flat(gG,-3800,-1000,-1400,1600,-.03,10,gray(225));
@@ -156,7 +156,7 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  dressSites(x);}
 // what stands on the landmark sites (both map zones): plazas (drives, woods, pools, signs...) and the extras of the
 // buildings (roofs, porches, balconies, the plant's kit). Kentucky's Riverpointe uses it too.
-function dressSites(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
+function dressSites(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,T={}}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
  const ga=bk('asphalt'),gG=bk('grass');
  function gable(x0,z0,x1,z1,y,h,col,alongX){if(alongX){const zm=(z0+z1)/2;quad(Gp,[x0,y,z1],[x1,y,z1],[x1,y+h,zm],[x0,y+h,zm],[0,.7,.7],undefined,col);quad(Gp,[x1,y,z0],[x0,y,z0],[x0,y+h,zm],[x1,y+h,zm],[0,.7,-.7],undefined,col);tri(Gp,[x0,y,z0],[x0,y,z1],[x0,y+h,zm],col);tri(Gp,[x1,y,z1],[x1,y,z0],[x1,y+h,zm],col);}
   else{const xm=(x0+x1)/2;quad(Gp,[x1,y,z0],[x1,y,z1],[xm,y+h,z1],[xm,y+h,z0],[.7,.7,0],undefined,col);quad(Gp,[x0,y,z1],[x0,y,z0],[xm,y+h,z0],[xm,y+h,z1],[-.7,.7,0],undefined,col);tri(Gp,[x0,y,z1],[x1,y,z1],[xm,y+h,z1],col);tri(Gp,[x1,y,z0],[x0,y,z0],[xm,y+h,z0],col);}}
@@ -263,7 +263,12 @@ function dressSites(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,
  function ussKit(b){const blue=[40,90,170,255],wh=[236,238,238,255],dk=[40,44,48,255];
   const dz=b.z1-28;boxP(Gp,b.x0-3,0,dz-3.5,b.x0,.15,dz+3.5,gray(200));boxP(Gp,b.x0-3.2,3.0,dz-3.6,b.x0,3.3,dz+3.6,wh);boxP(Gp,b.x0-3.25,2.85,dz-3.65,b.x0,3.0,dz+3.65,blue);for(const zz of [dz-1.1,dz+1.1])boxP(Gp,b.x0-.12,0,zz-.03,b.x0-.06,2.3,zz+.03,gray(160));
   boxP(Gp,b.x0-.1,.1,dz-.9,b.x0-.04,2.25,dz+.9,[90,120,140,255]);
-  const sx=b.x0-16,sz=b.z1+20;flat(bk('plaza'),b.x0-2.6,dz-3.5,b.x0-.2,b.z1+3,CURB+.03,4);boxP(Gp,sx-.4,0,sz-2.2,sx+.4,1.7,sz+2.2,[22,26,24,255]);sign(Gs,'lm:uss',[sx-.41,.35,sz],0,1,4.2,1.2,[-1,0,0]);sign(Gs,'lm:uss',[sx+.41,.35,sz],0,-1,4.2,1.2,[1,0,0]);
+  const sx=b.x0-16,sz=b.z1+20;flat(bk('plaza'),b.x0-2.6,dz-3.5,b.x0-.2,b.z1+3,CURB+.03,4);
+  // the monument sign like the owner's photo: a black box, the real logo on both faces (else the drawn name)
+  if(T.ussign){const G=bk('ussign'),y0=.15,y1=2,hw=1.3,t=.25;boxP(Gp,sx-t-.06,0,sz-hw-.06,sx+t+.06,y0,sz+hw+.06,[30,30,30,255]);boxP(Gp,sx-t,y0,sz-hw,sx+t,y1,sz+hw,[16,16,17,255]);
+   for(const sd of [-1,1]){const x=sx+sd*(t+.005),dz=-sd;quad(G,[x,y0,sz-dz*hw],[x,y0,sz+dz*hw],[x,y1,sz+dz*hw],[x,y1,sz-dz*hw],[sd,0,0],[[0,1],[1,1],[1,0],[0,0]]);}}
+  else{boxP(Gp,sx-.4,0,sz-2.2,sx+.4,1.7,sz+2.2,[22,26,24,255]);sign(Gs,'lm:uss',[sx-.41,.35,sz],0,1,4.2,1.2,[-1,0,0]);sign(Gs,'lm:uss',[sx+.41,.35,sz],0,-1,4.2,1.2,[1,0,0]);}
+  
   const cx2=(b.x0+b.x1)/2,nz=b.z0;boxP(Gp,cx2-5,0,nz-6,cx2-1,4.5,nz-2,blue);cyl(Gp,cx2-3,4.5,nz-4,1,1,2.5,10,gray(210));for(const dx of [1.5,3.5]){cyl(Gp,cx2+dx,1.2,nz-4,.9,.9,4.5,12,gray(215));cyl(Gp,cx2+dx,0,nz-4,.3,.9,1.2,12,gray(200));}
   boxP(Gp,cx2-1,5.6,nz-4.3,cx2+6,6.1,nz-3.7,gray(200));boxP(Gp,cx2+5.5,5.6,nz-4.3,cx2+6,9.2,nz,gray(200));
   cyl(Gp,cx2+12,0,nz-5,2.4,2.4,7,14,blue);blob(Gp,cx2+12,7,nz-5,2.4,blue,.5);
