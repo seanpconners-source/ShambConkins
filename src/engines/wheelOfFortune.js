@@ -68,7 +68,7 @@ async function wheelOfFortune(s){
  const st={tossNo:0,shot:'logo',t0:0,cat:'',lay:null,text:'',called:new Set(),lit:new Set(),turned:new Set(),cur:-1,fill:null,vanna:{x:.9,to:.9,pose:'stand'},lt:null,banner:null,
   wheel:RU.wheelFor(0),wo:{},angle:0,spin:null,pointer:-1,round:0,tossup:false,bonus:false,env:null,speed:false};
  let time=0,hurry=false,adDraw=null;
- const cut=(shot,o={})=>{Object.assign(st,{lt:null,...o,shot,t0:time});};
+ let held=false;const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
  function caption(html){cap.innerHTML=html||'';}
  async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Pat'}:</b> ${e(o.text??p.text)}`);await Promise.race([p,new Promise(r=>{const f=()=>{if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);if(FAST>1)snd.skip();}
@@ -137,8 +137,8 @@ async function wheelOfFortune(s){
    g.beginPath();g.ellipse(0,-u*80,u*5.5,u*7,0,0,TAU);g.fill();g.fillStyle='#f3d27a';g.beginPath();g.ellipse(0,-u*84,u*7,u*7,0,Math.PI*.9,TAU*1.05);g.fill();g.fillRect(-u*7,-u*84,u*3,u*14);g.fillRect(u*4,-u*84,u*3,u*14);}
   g.restore();}
  // ---- the board: 4 rows x 14 (corners out), tiles 3:4
- function boardGeom(F,maxW,maxH){const cols=14,rows=4,gap=.08,tw=Math.min(maxW/(cols+(cols-1)*gap+.9),maxH/((rows+(rows-1)*gap)*4/3+.9)),th=tw*4/3;const w=tw*(cols+(cols-1)*gap),h=th*(rows+(rows-1)*gap);return {tw,th,gap:tw*gap,w,h};}
- function drawBoard(cx,cy,maxW,maxH){const G=boardGeom(null,maxW,maxH),x0=cx-G.w/2,y0=cy-G.h/2,pad=G.tw*.45;
+ function boardGeom(F,maxW,maxH,ar=4/3){const cols=14,rows=4,gap=.08,tw=Math.min(maxW/(cols+(cols-1)*gap+.9),maxH/((rows+(rows-1)*gap)*ar+.9)),th=tw*ar;const w=tw*(cols+(cols-1)*gap),h=th*(rows+(rows-1)*gap);return {tw,th,gap:tw*gap,w,h};}
+ function drawBoard(cx,cy,maxW,maxH,ar=4/3){const G=boardGeom(null,maxW,maxH,ar),x0=cx-G.w/2,y0=cy-G.h/2,pad=G.tw*.45;
   const frame=WS.picture('board-frame');
   if(frame){const S=WS.SLOTS['board-frame'],wn=S.win,k=G.w/ (wn[2]-0)*1;g.drawImage(frame,x0-wn[0]*G.w/wn[2],y0-wn[1]*G.h/wn[3],frame.width*G.w/wn[2],frame.height*G.h/wn[3]);}
   else{g.save();const fr=g.createLinearGradient(0,y0-pad,0,y0+G.h+pad);fr.addColorStop(0,'#fff1b0');fr.addColorStop(.5,'#c99a2a');fr.addColorStop(1,'#fff1b0');g.fillStyle=fr;g.beginPath();g.roundRect(x0-pad,y0-pad,G.w+pad*2,G.h+pad*2,pad*.6);g.fill();
@@ -153,11 +153,11 @@ async function wheelOfFortune(s){
    if(pic)g.drawImage(pic,x,y,G.tw,G.th);else{g.fillStyle=kind==='empty'?'#1d8a4b':kind==='lit'?'#2f7cf0':'#fbfaf4';g.fillRect(x,y,G.tw,G.th);
     if(kind==='empty'){g.fillStyle='#ffffff18';g.fillRect(x+G.tw*.1,y+G.th*.08,G.tw*.8,G.th*.06);}else{g.fillStyle='#00000018';g.fillRect(x,y+G.th*.9,G.tw,G.th*.1);}
     if(kind==='lit'){g.save();g.globalAlpha=.4+.3*Math.sin(time*10);g.fillStyle='#9fd0ff';g.fillRect(x,y,G.tw,G.th);g.restore();}}
-   if(kind==='letter'||kind==='fill')txt(ch,x+G.tw/2,y+G.th*.54,G.th*.72,kind==='fill'?'#3a5bd8':'#111',{font:'"Helvetica Neue",Arial,sans-serif'});}
+   if(kind==='letter'||kind==='fill')txt(ch,x+G.tw/2,y+G.th*.54,Math.min(G.th*.72,G.tw*1.05),kind==='fill'?'#3a5bd8':'#111',{font:'"Helvetica Neue",Arial,sans-serif'});}
   // the category strip under the board
   if(st.cat){const cw=Math.min(G.w*.7,G.tw*10),ch=G.th*.62,cy2=y0+G.h+pad+ch*.65;const cp=WS.picture('category');
    if(cp)g.drawImage(cp,cx-cw/2,cy2-ch/2,cw,ch);else{g.fillStyle='#16107a';g.beginPath();g.roundRect(cx-cw/2,cy2-ch/2,cw,ch,ch*.2);g.fill();g.strokeStyle='#cfd6ff';g.lineWidth=2;g.stroke();}
-   txt(st.cat,cx,cy2,ch*.56,'#fff',{max:cw*.9});}
+   txt(st.cat,cx,cy2,Math.min(ch*.56,G.tw*.7),'#fff',{max:cw*.9});}
   return {x0,y0,G};}
  // tile -> screen x (for Vanna walking to it)
  let lastBoard=null;
@@ -172,11 +172,11 @@ async function wheelOfFortune(s){
  function lowerThird(F,name,sub){const w=Math.min((F.x1-F.x0)*.74,520),h=clamp((F.y1-F.y0)*.12,40,70),x=F.x0+12,y=F.y1-h-8;g.save();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#3b1aa8');gr.addColorStop(1,'rgba(20,10,80,0)');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='#ffd54a';g.fillRect(x,y,4,h);
   txt(name,x+16,y+h*.36,h*.42,'#fff',{align:'left',max:w*.9});if(sub)txt(sub,x+16,y+h*.76,h*.24,'#e3d8ff',{align:'left',w:700,max:w*.9});g.restore();}
  // the three contestants behind their podiums
- function podiums(F,{focus=-1}={}){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1;const ph=Math.min(Hh*.8,W*(wide?.3:.42)),fy=F.y1-Hh*.04;
+ function podiums(F,{focus=-1}={}){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1;const ph=Math.min(Hh*.92,W*(wide?.34:.46)),fy=F.y1-Hh*.02;
   const xs=focus>=0?[.5]:[.2,.5,.8];const list=focus>=0?[focus]:[0,1,2];
   list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,pose=c.pose||'stand';
    PEOPLE.contestant(g,s,c.who,x,fy+(focus>=0?h*.28:0),h,{body:c.body,pose,mood:c.mood||'normal',t:time,dir:x<(F.x0+F.x1)/2?1:-1});
-   const pw=h*.56,phh=h*.3,py=fy-phh*.95+(focus>=0?h*.28:0);const pp=WS.picture('podium-'+SEAT[i].name);
+   const pw=h*.5,phh=h*.44,py=fy-h*.47+(focus>=0?h*.28:0);const pp=WS.picture('podium-'+SEAT[i].name);
    if(pp){const S=WS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w;g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.round),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
    else{const gr=g.createLinearGradient(0,py,0,py+phh);gr.addColorStop(0,SEAT[i].col);gr.addColorStop(1,SEAT[i].dark);g.fillStyle=gr;g.beginPath();g.roundRect(x-pw/2,py,pw,phh*1.1,pw*.06);g.fill();
     g.fillStyle='#0a0a2a';g.beginPath();g.roundRect(x-pw*.38,py+phh*.12,pw*.76,phh*.34,pw*.03);g.fill();txt(money(c.round),x,py+phh*.29,phh*.24,'#ffe680',{max:pw*.7,font:'"Helvetica Neue",Arial,sans-serif'});
@@ -201,13 +201,13 @@ async function wheelOfFortune(s){
   if(st.shot==='podiums'||st.shot==='player'){studio(W,H,'set-podiums');podiums(F,{focus:st.shot==='player'?st.focus:-1});if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   // board shot (+ Vanna, the scores)
   studio(W,H,st.bonus?'set-bonus':'set-board');const bot=scoreStrip(F);const wide=(F.x1-F.x0)>(bot-F.y0)*1.35;const top=F.y0+4;
-  const bw=wide?(F.x1-F.x0)*.8:(F.x1-F.x0)*.96,bh=(bot-top)*(wide?.8:.62);const cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=top+bh/2+4;
-  lastBoard=drawBoard(cx,cy,bw,bh);lastBoard.cx=cx;
+  const tall=(F.x1-F.x0)<(bot-F.y0)*.8,ar=tall?1.75:4/3;const bw=wide?(F.x1-F.x0)*.8:(F.x1-F.x0)*.96,bh=(bot-top)*(wide?.8:tall?.5:.62);const cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=top+bh/2+(tall?(bot-top)*.06:4);
+  lastBoard=drawBoard(cx,cy,bw,bh,ar);lastBoard.cx=cx;
   // Vanna stands beside the board on wide screens, in front of it (smaller) on tall ones, walks to the tile she turns
   const vh=wide?Math.min(bot-top,(bot-top)*.95):Math.min((bot-cy)*.9,(F.x1-F.x0)*.5);st.vanna.x+=(st.vanna.to-st.vanna.x)*Math.min(1,(1/60)*5);
   const vx=wide?F.x0+(F.x1-F.x0)*st.vanna.x:F.x0+(F.x1-F.x0)*st.vanna.x;const vfy=wide?bot-6:bot-6;if(vh>40)standIn('vanna',vx,vfy,vh,st.vanna.pose);
   if(st.tossup)txt('TOSS-UP',cx,top+Math.max(12,(cy-bh/2-top))*.5+4,clamp(W*.04,14,26),'#ffd54a',{stroke:'#2a0a5a'});
-  if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(W*.07,22,56);g.fillStyle='rgba(10,4,40,.8)';g.fillRect(0,cy-fs,W,fs*2);txt(b.text,W/2,cy,fs,b.col||'#ffe680',{stroke:'#000',max:W*.94});g.restore();}}}
+  if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(10,4,40,.82)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffe680',{stroke:'#000',max:W*.94});g.restore();}}}
  s.frame((dt,t)=>{if(!s.alive)return;time=t;stepSpin(dt);const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});
  const banner=(text,col,secs=1.6)=>{st.banner={text,col,t:time,until:time+secs};};
  // ================= THE WHEEL =================
@@ -364,7 +364,7 @@ async function wheelOfFortune(s){
   if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
   adDraw=null;if(busy())return;cut('logo');snd.cue('back',{vol:.55});snd.crowd('applause',.35);await nap(1400);await say('back');}
  // ================= THE SHOW =================
- s.debug={get st(){return st;},C,cut,skip(){hurry=true;},get phase(){return st.shot;},solve(){showAll();}};
+ s.debug={get st(){return st;},C,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},get phase(){return st.shot;},solve(){showAll();}};
  await WS.ready(['logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand'],2500);
  // the open
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1500);if(busy())return;await say('ann-open');
