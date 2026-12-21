@@ -99,16 +99,23 @@ async function megaMoneyQuiz(s){
  function txt(str,x,y,size,col,{w=900,align='center',max=0,font='"SC Nunito",sans-serif',stroke=null}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
   if(max){const m=g.measureText(str).width;if(m>max)g.font=`${w} ${size*max/m}px ${font}`;}if(stroke){g.lineWidth=size*.18;g.strokeStyle=stroke;g.lineJoin='round';g.strokeText(str,x,y);}g.fillStyle=col;g.fillText(str,x,y);g.restore();}
  const stars=[...Array(140)].map((_,i)=>[(Math.sin(i*12.9898)*43758.5453)%1,(Math.sin(i*78.233)*12345.678)%1,.6+((i*37)%10)/10]).map(([a,b,c])=>[Math.abs(a),Math.abs(b),c]);
+ // set-board pictures: the painted board flat (fractions of the picture: x0,y0 top, x1, y1 = top of the orange base), measured
+ const PANEL={wide:[.168,.26,.793,.76],tall:[.098,.307,.893,.523],fold:[.028,.325,.967,.666]};
+ function boardBackdrop(W,H,fr){const bd=DS.backdrop('set-board',W,H),P=bd.im&&PANEL[bd.shape];if(!P)return backdrop(W,H,'set-board');
+  const iw=bd.im.width,ih=bd.im.height,k=Math.max(W/iw,H/ih,fr[3]*1.04/((P[3]-P[1])*ih)),w=iw*k,h=ih*k;
+  const ox=clamp(fr[0]+fr[2]/2-(P[0]+P[2])/2*w,W-w,0),oy=clamp(fr[1]+fr[3]-P[3]*h+fr[3]*.02,H-h,0);g.drawImage(bd.im,ox,oy,w,h);}
  function backdrop(W,H,base){const bd=DS.backdrop(base,W,H);if(bd.im){const k=Math.max(W/bd.im.width,H/bd.im.height),w=bd.im.width*k,h=bd.im.height*k;g.drawImage(bd.im,(W-w)/2,(H-h)/2,w,h);return;}
   g.fillStyle='#04040a';g.fillRect(0,0,W,H);for(const [x,y,k] of stars){const tw=.55+.45*Math.sin(time*2+x*40);g.fillStyle=`rgba(255,255,255,${.35+.5*tw})`;g.beginPath();g.arc(x*W,y*H,1.1*k*Math.max(1,W/700),0,TAU);g.fill();}
   const fl=g.createLinearGradient(0,H*.86,0,H);fl.addColorStop(0,'#1a1a28');fl.addColorStop(1,'#0a0a10');g.fillStyle=fl;g.fillRect(0,H*.86,W,H*.14);}
  function bulbs(x,y,w,h,n,on,off,r,ph=0){for(let i=0;i<n;i++){const t=i/n,per=2*(w+h),d=t*per;let px,py;if(d<w){px=x+d;py=y;}else if(d<w+h){px=x+w;py=y+d-w;}else if(d<2*w+h){px=x+w-(d-w-h);py=y+h;}else{px=x;py=y+h-(d-2*w-h);}
   const lit=(Math.floor(time*6+ph)+i)%3!==0;g.fillStyle=lit?on:off;g.beginPath();g.arc(px,py,r,0,TAU);g.fill();}}
  // the board: TROSPER CO. header, orange bulb border, 5 x 4 light-blue squares with yellow dividers
- function drawBoard(cx,cy,maxW,maxH){const ar=maxW<maxH*1.05?1.02:1.36,cw0=Math.min(maxW/(COLS+.9),maxH*.84/(ROWS+.6)*ar),ch0=cw0/ar,gw=cw0*COLS,gh=ch0*ROWS,head=ch0*.7,pad=cw0*.22;
-  const x0=cx-gw/2,y0=cy-(gh+head)/2+head;rects=[];
-  const frame=DS.picture('board-frame');
-  if(frame){const S=DS.SLOTS['board-frame'],wn=S.win,k=gw/wn[2];g.drawImage(frame,x0-wn[0]*k,y0-wn[1]*k,S.w*k,S.h*k);}
+ function drawBoard(cx,cy,maxW,maxH,measure){const S0=DS.SLOTS['board-frame'].win,ar=DS.picture('board-frame')?(S0[2]/COLS)/(S0[3]/ROWS):maxW<maxH*1.05?1.02:1.36,cw0=Math.min(maxW/(COLS+.9),maxH*.84/(ROWS+.6)*ar),ch0=cw0/ar,gw=cw0*COLS,gh=ch0*ROWS,head=ch0*.7,pad=cw0*.22;
+  const x0=cx-gw/2,y0=cy-(gh+head)/2+head;
+  const frame=DS.picture('board-frame'),S=DS.SLOTS['board-frame'],wn=S.win,fk=gw/wn[2],fr=frame?[x0-wn[0]*fk,y0-wn[1]*fk,S.w*fk,S.h*fk]:[x0-pad*2,y0-head-pad*2.2,gw+pad*4,gh+head+pad*4.2];
+  if(measure)return {x0,y0,gw,gh,head,frame:fr};
+  rects=[];
+  if(frame)g.drawImage(frame,...fr);
   else{g.fillStyle='#d8d8e0';g.beginPath();g.roundRect(x0-pad*2,y0-head-pad*2.2,gw+pad*4,gh+head+pad*4.2,pad);g.fill();
    bulbs(x0-pad*1.6,y0-head-pad*1.8,gw+pad*3.2,gh+head+pad*3.4,48,'#fffbe6','#9a9aa6',pad*.16,1);
    g.fillStyle='#e8741c';g.beginPath();g.roundRect(x0-pad*1.1,y0-head-pad*1.2,gw+pad*2.2,gh+head+pad*2.3,pad*.6);g.fill();
@@ -155,6 +162,7 @@ async function megaMoneyQuiz(s){
    if(st.cur===i&&focus<0){g.fillStyle='#ffd23a';const ay=py-h*.62+Math.sin(time*5)*4;g.beginPath();g.moveTo(x-10,ay-14);g.lineTo(x+10,ay-14);g.lineTo(x,ay);g.fill();}});}
  function lowerThird(F,name,sub){const w=Math.min((F.x1-F.x0)*.74,520),h=clamp((F.y1-F.y0)*.12,40,70),x=F.x0+12,y=F.y1-h-8;g.save();g.fillStyle='#e8741c';g.fillRect(x,y,w,h);g.fillStyle='#ffd23a';g.fillRect(x,y,6,h);
   txt(name,x+16,y+h*.36,h*.42,'#fff',{align:'left',max:w*.9});if(sub)txt(sub,x+16,y+h*.76,h*.24,'#fff3d6',{align:'left',w:700,max:w*.9});g.restore();}
+ function chipsBottom(F){return F.y1-clamp((F.y1-F.y0)*.09,28,46);}
  function scoreChips(F){const h=clamp((F.y1-F.y0)*.09,28,46),w=Math.min((F.x1-F.x0)/2-10,220),y=F.y1-h;
   C.forEach((c,i)=>{const x=(F.x0+F.x1)/2+(i?6:-6-w);g.save();if(st.cur===i){g.shadowColor='#fff3a0';g.shadowBlur=14;}g.fillStyle=SEAT[i].col;g.beginPath();g.roundRect(x,y,w,h,h*.2);g.fill();g.restore();
    txt(`${c.short.toUpperCase()}  ${money(c.score)}`,x+w/2,y+h/2,h*.42,i?'#2a1a00':'#fff',{max:w*.9});});return y;}
@@ -171,9 +179,10 @@ async function megaMoneyQuiz(s){
   if(st.shot==='chunky'){backdrop(W,H,'set-host');const sw=Math.min(W*.8,(F.y1-F.y0)*.5);chunkySign(W/2,F.y0+sw*.28,sw);const h=Math.min((F.y1-F.y0)-sw*.6,W*.9);chunky(W*.58,F.y1-4,h,st.chunky);dan(W*.18,F.y1-4,h*.86,'shrug');return;}
   if(st.shot==='podiums'||st.shot==='player'){backdrop(W,H,'set-podiums');podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   // the board
-  backdrop(W,H,'set-board');const bot=scoreChips(F),wide=(F.x1-F.x0)>(bot-F.y0)*1.3;
-  const bw=wide?(F.x1-F.x0)*.74:(F.x1-F.x0)*.96,bh=(bot-F.y0)*.94,cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2;
-  const B=drawBoard(cx,F.y0+(bot-F.y0)/2,bw,bh);
+  const bot=chipsBottom(F),wide=(F.x1-F.x0)>(bot-F.y0)*1.3;
+  const bw=wide?(F.x1-F.x0)*.74:(F.x1-F.x0)*.96,bh=(bot-F.y0)*.94,cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=F.y0+(bot-F.y0)/2;
+  boardBackdrop(W,H,drawBoard(cx,cy,bw,bh,true).frame);scoreChips(F);
+  const B=drawBoard(cx,cy,bw,bh);
   if(wide){dan(F.x0+(F.x1-F.x0)*.88,bot-4,Math.min(bot-F.y0,(F.x1-F.x0)*.3)*.95,st.danPose);}
   if(st.mega)txt('MEGA MONEY ROUND',cx,B.y0+B.gh+ (bot-B.y0-B.gh)/2,clamp(W*.04,14,26),'#ffd23a',{stroke:'#000'});
   if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(5,5,20,.85)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffd23a',{stroke:'#000',max:W*.94});g.restore();}}}
@@ -222,7 +231,7 @@ async function megaMoneyQuiz(s){
   for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
  const humansBoth=C.filter(c=>c.human).length>1;
  s.debug={get st(){return st;},C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
- await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand'],2500);
+ await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand'],6000);
  // ---- the show
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
  cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('open-1');if(busy())return;await say('open-2');
