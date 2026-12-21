@@ -1,11 +1,112 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Nov 11 2026 (late): v0.95.0 released from the laptop. Read "START HERE" first. Written for the next Claude session,
-which may run on a different account with none of the earlier conversation or memory. Everything needed is in the repo:
-this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md` (technical
-state, newest at the top).
+Last updated Dec 21 2026: v0.99.99 released. The owner is switching accounts. Read "START HERE" first. Written for the next
+Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
+in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
+(technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
-## START HERE (Nov 11, late): v0.95.0 = Seanic Zone 1 complete; owner switching accounts
+## START HERE (Dec 21): the open-world city game ("Test Game"), v0.99.99
+
+**Where the code is:** `main` = v0.99.99 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
+branch from main. Nothing city-related is uncommitted or waiting on another branch.
+
+**Two sessions, split by area.** A different session owns the GAME SHOWS (Wheel of Fortune, Mega Money Quiz, The Price Is
+Right, Millionaire, Buff Boys, the Game Show Channel). The owner's words: "Dont touch wheel at all. Just doing city stuff
+here." Ask which area the new session is for before touching either. GPT's Wheel of Fortune body-1..4 sheets
+(UPLOADS-GPT-2026-12-21-2036) are for the game-shows session.
+
+**What the city game is:** roadmap R106, game id `midwest`, pack `src/packs/cityPack.js`. Since v0.99.95 it is hidden from
+players: shown as "Test Game", `devOnly` + `secret`, listed only with dev mode on. `requestGame({id:'midwest'})` still
+opens it (the tests use that). Its name is NOT picked yet ("Flyover Country" was only a placeholder). The CHANGELOG is
+public, so it only ever says "an unfinished Test Game".
+
+**What's in it (all released):**
+- Condensed downtown Cincinnati, the Roebling Bridge and Covington.
+- Newport / Bellevue / Dayton KY:
+  - the Fairfield Ave strip with Slow Ride Vintage: walk-in shop, Carlos, buy outfits;
+  - Riverpointe with Mom & Dad's: inside, upstairs, basement, deck, garage; Mom and Dad talk.
+- The highway to Indianapolis, downtown Indy (Monument Circle).
+- Home (the owner's house, walk-in, partner spawns) and USS = Unlimited Savory Systems (office + plant, coworkers
+  Zach, Lydia, Hannah, Carson; Steve's photo faces).
+- Solana at the Crossings and Lake Clearwater (outside only).
+- Every personal place is laid out at TRUE scale from the owner's aerials (AI_STATE "CITY PLACES MATCHED").
+- Real cars (CC0), traffic, people with photo faces, police / wanted level, two missions, robberies, pickups.
+- Day/night lighting with shadows and lit windows.
+- All 83 GPT city textures (batches 1-7) and fabric outfits.
+- The owner's real logos: Slow Ride Vintage blade sign; USS monument sign + lobby wall.
+- A 0.9 m Slow Ride door (GPT painted 0.53 m).
+
+**Where things live:**
+
+| Path | What |
+|---|---|
+| `src/engines/midwest.js` | Game flow, input, HUD, rooms, missions, police. `s.debug` = teleport, camAt, hour, goRoom, entrance, enterHome, wanted, spawnCar… |
+| `src/engines/mw/city.js` | Cincinnati/KY map data + Riverpointe |
+| `src/engines/mw/indy.js` | Indy map data: Home, USS, Solana, Lake Clearwater |
+| `src/engines/mw/world.js` | Meshes, textures, signs |
+| `src/engines/mw/indyWorld.js` | Indy dressing, `ussKit` |
+| `src/engines/mw/interiors.js` | Room data, links, ENTRANCES |
+| `roomKit.js`, `houseInterior.js`, `shopInterior.js` (in `mw/`) | Room builders |
+| `cars.js`, `traffic.js`, `people.js`, `light.js` (in `mw/`) | Cars, traffic, people, lighting |
+| `src/data/cityTextures.js` | 90 texture slots; `assets/city/<slot>.webp` loads as `city:<slot>`. Originals in `assets/originals/city/`. |
+
+Tools:
+- `python3 -I tools/city/import.py <files> [--crop|--stretch] [--fixseam]`: GPT textures in.
+- `node tools/city-templates.mjs [--only re]`: GPT templates.
+- `tools/city/srfront-door.py`: the door fix.
+- `tools/city/uss-logo.py`: the USS pictures.
+- `tools/city/build-cars.py`: car models.
+- `tools/trun/build-chars.py --only citym,cityf --no-anims`: fabrics onto outfits.
+
+GPT kit: `docs/art-for-gpt/CITY-TEXTURES.md` + `city-templates/`. Drive folders "City Textures — Kit / Batch N" (all
+imported; the Art Tally note TALLY-CLAUDE-2026-12-21-2200-CITY-ALL-IN says the city batch folders can be deleted).
+
+**Tests** (serve a `--pwa` build with `node tools/serve-static.mjs <dir> 8141`, then `SHAMB_URL=http://localhost:8141/`):
+- `tests/midwest-sim.mjs` (Node, map/physics/traffic)
+- `tests/midwest.mjs`
+- `tests/midwest-places.mjs` (Bellevue, Slow Ride, Mom & Dad's, art 83/83 loaded)
+- `tests/midwest-rooms.mjs` (every room link/entrance + Indy shots)
+- `tests/midwest-light.mjs`
+
+Screenshots go to `local-test-reports/mw/`. To look at one spot, use `debug.teleport(x,z)` + `debug.camAt(eyeX,eyeY,eyeZ,
+lookX,lookY,lookZ)`; a 10-line throwaway copy of the top of midwest-rooms.mjs works.
+Example spots:
+- Slow Ride blade sign: stand at 520,694, look at 517.5,4.05,690.45.
+- USS sign: stand at -2302,-5176, look at -2294,1.1,-5182.
+
+**PRIVACY RULES (the repo is PUBLIC; the owner set these):**
+- Real street names are fine.
+- NO house numbers, unit numbers or full addresses of the owner's or his parents' homes anywhere (code, docs, pictures,
+  commit messages). Use "Home", "Mom & Dad's", "Solana at the Crossings", "Lake Clearwater", "Riverpointe".
+- The owner's screenshots, aerials, listing photos and sign photos are reference only: never commit them.
+- Strip EXIF/GPS from any photo that is kept.
+- Ask before adding Sam's, Carlos's or Crystal's places or likeness.
+
+**Waiting on the owner:**
+- Apartment photos / floor plans for Solana and Lake Clearwater, and which floor the Lake Clearwater unit is on.
+  Neither has an inside yet.
+- Who the man in the beanie is in `assets/originals/portraits/uss-steve.png` (an old file, unused; Steve's real faces are
+  the `.dec21` ones).
+- Whether the distance shortcuts are OK:
+  - Lake Clearwater sits just over an 82nd St bridge (really ~2.5 km NE);
+  - Bellevue's blocks are about half their real length;
+  - the KY side and the highway to Indy are squashed.
+- A name for the game.
+- Whether it plays OK on the Fold: two map halves, shadows and lights, fps never measured on a phone.
+
+**Next ideas (offer 2-4 when the owner says "continue"):**
+- Apartment interiors once photos come.
+- Downtown Indy / Cincinnati matched to real aerials (not done: no aerials sent).
+- More missions + a story (R106e).
+- Garages / safehouse saves (R106f).
+- Radio stations with our own music.
+- Dog bodies for Loki/Mylo/KC (R106g).
+- Trees with real models (now vertex-coloured blobs; idea: Quaternius CC0 trees from the trun props).
+- GPT car paint sheets.
+- A 2D art round (logo, loading screen, map).
+- Online free roam (R106h).
+
+## Earlier (Nov 11, late): v0.95.0 = Seanic Zone 1 complete; owner switching accounts
 
 Everything is on `main` (v0.95.0): Seanic Acts 1-3, the Act 2 mini-boss and Act 3 zone boss, new runners (Knux, Shade,
 Seanic & Tails with a CPU fox, no repeats on screen), loop/tube/camera fixes, per-device scale + 🔍 zoom, the SotN sword

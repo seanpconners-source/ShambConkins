@@ -129,7 +129,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
   (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
   or a release: they stay on each phone via Options.
-- **R106** `[todo]` OPEN-WORLD MIDWEST CRIME GAME (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
+- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 21: see docs/HANDOFF.md START HERE for what's built + what's next; hidden as 'Test Game' in dev mode) (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
   Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
   Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no
   Rockstar names, logos, characters, music or map. Name ideas: Grand Theft Ope, Flyover Country, Midwest Mayhem, Rust Belt
@@ -164,6 +164,9 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     next) are in. TODO: Slow Ride v2 from more inside photos (west wall, counter, back), Crystal (photo -> character),
     Mom & Dad's interior (mirrored layout: entry + stairs, espresso kitchen + island, navy fireplace wall, glass wall to
     the deck, walkout basement), Coney Island, the childhood neighbourhood ("Home"), Sam's place + dirt-bike land (ask Sam).
+    Dec 21: DONE Slow Ride v2 + real logo + 0.9 m door, Mom & Dad's whole inside + deck + garage (Riverpointe), Home (walk-in), USS (office,
+    plant, coworkers, real sign), Solana + Lake Clearwater outside; every personal place at true scale from the owner's aerials.
+    STILL TODO: Solana/Lake Clearwater apartment interiors (owner's photos), Crystal, Coney Island, Sam's place.
   - **R106k** `[doing]` LOOK UPGRADE: GPT texture kit (facade sheets per building at fixed pixel sizes with window grids,
     seamless ground/road/sidewalk tiles, interior wall/floor sheets, sign art) + templates + import tool, like the
     other games' art kits; then lighting polish (baked ambient occlusion on walls/ground, evening/night light, window glow).
@@ -173,6 +176,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     lamps + headlights, contact shade). Still to do in R106k: texture kits for Mom & Dad's inside, cars (UV templates), outfits, props + grass
     (owner: "really good textures for everything"), CC0 props, phone check (fps with shadows). Cars: DONE Dec 20 = real CC0 models
     (rgsdev pack, flat colours; their UVs exist if GPT car sheets are wanted later); ambulance/bus/fire truck/limo/box truck not used yet.
+    Dec 21: ALL 83 GPT city textures in (batches 1-7, v0.99.98) + fabric outfits. Left: trees (blobs), car paint sheets, phone fps check.
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
 - **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
   through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
