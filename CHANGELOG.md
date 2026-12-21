@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.98
+- Dev mode only: more work on the unfinished Test Game (new painted textures, more places). Still hidden and not ready for play.
+
 ## v0.99.97
 - Wheel of Fortune: Pat Sajak's real voice clips from the Wii game in the show, and every other Pat line remade from his real voice.
 - Wheel of Fortune and Dan Vega's Mega Money Quiz have their full painted art: the sets, Pat and Vanna, Dan Vega and Chunky, the board, the wheel, the podiums, the prize shots and the logos.
