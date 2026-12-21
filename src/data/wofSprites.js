@@ -18,7 +18,7 @@ const BACKDROPS={
  'set-wheel':{desc:'THE OVERHEAD WHEEL SHOT: looking down at the wheel at an angle from above the contestants, the wheel itself NOT painted (the game paints the wedges), only the stage floor round it and the three contestant podiums at the far side, lights',
   wide:{wheel:[.5,.6,.62],podiums:.24},tall:{wheel:[.5,.62,1.0],podiums:.28},fold:{wheel:[.5,.6,.86],podiums:.26}},
  'set-podiums':{desc:'THE CONTESTANTS: the three contestant spots behind the wheel seen from across it (red on the LEFT, yellow in the middle, blue on the RIGHT), the near edge of the wheel along the bottom, the backdrop and lights behind; the podiums themselves are separate pictures, no people',
-  wide:{x:[.25,.5,.75],floor:.86,wheelTop:.8},tall:{x:[.2,.5,.8],floor:.62,wheelTop:.58},fold:{x:[.2,.5,.8],floor:.7,wheelTop:.66}},
+  wide:{x:[.25,.5,.75],floor:.86,wheelTop:.8,desk:.76},tall:{x:[.2,.5,.8],floor:.62,wheelTop:.58,desk:.58},fold:{x:[.2,.5,.8],floor:.7,wheelTop:.66,desk:.62}},
  'set-bonus':{desc:'THE BONUS ROUND: the front of the stage where the winner and Pat stand by the puzzle board, the board NOT painted (the game draws it), the bonus prizes area dark behind, spotlight',
   wide:{board:[.5,.38,.62],floor:.94},tall:{board:[.5,.32,.94],floor:.9},fold:{board:[.5,.34,.84],floor:.92}},
  'title-bg':{desc:'the title screen: the empty studio from high above in the dark, the wheel lit from above, the logo light on the floor (calm middle: the logo sits on top)',wide:{},tall:{},fold:{}}};

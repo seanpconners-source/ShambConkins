@@ -62,17 +62,20 @@ function led(g,str,x,y,h,{col='#eaf4ff',glow='#9fd0ff',align='center',bg=null}={
 // ---- the contestants' desk ---------------------------------------------------------------------------------------------------
 // seen from across the wheel. x0..x1 = its ends on screen, top = the y of its top surface (where hands rest), h = its height;
 // xs = the three contestants' x; scores = [str,str,str]; active = the seat to light; patX = where Pat's end of the desk is
-function desk(g,x0,x1,top,h,xs,scores,{active=-1,t=0,bow=.06}={}){const w=x1-x0,curve=x=>top+Math.pow((x-(x0+x1)/2)/(w/2),2)*h*bow*-1+h*bow;
+function desk(g,x0,x1,top,h,xs,scores,{active=-1,t=0,bow=.06,pw:PW=0}={}){const w=x1-x0,curve=x=>top+Math.pow((x-(x0+x1)/2)/(w/2),2)*h*bow*-1+h*bow;
  g.save();
  // the body under the top: dark navy with the three coloured panels
  const by=top+h*.1;g.beginPath();g.moveTo(x0,curve(x0)+h*.08);for(let x=x0;x<=x1;x+=w/40)g.lineTo(x,curve(x)+h*.08);g.lineTo(x1,top+h*1.2);g.lineTo(x0,top+h*1.2);g.closePath();
  const bg=g.createLinearGradient(0,by,0,top+h);bg.addColorStop(0,'#1a2a6a');bg.addColorStop(1,'#070c2a');g.fillStyle=bg;g.fill();
  // blue light line under the top
  g.shadowColor='#3fb0ff';g.shadowBlur=h*.2;g.strokeStyle='#6fd0ff';g.lineWidth=Math.max(2,h*.035);g.beginPath();for(let x=x0;x<=x1;x+=w/40){const y=curve(x)+h*.12;x===x0?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();g.shadowBlur=0;
- const pw=Math.min(w/3.4,(xs[1]-xs[0])*.92);
+ const pw=PW||Math.min(w/3.4,(xs[1]-xs[0])*.92);
  xs.forEach((x,i)=>{const s=SEAT[i],py=curve(x)+h*.2,ph=h*.85;const pg=g.createLinearGradient(0,py,0,py+ph);pg.addColorStop(0,s.col);pg.addColorStop(1,s.dark);g.fillStyle=pg;g.fillRect(x-pw/2,py,pw,ph);
   // texture: the panels have a speckled finish
   g.globalAlpha=.12;g.fillStyle='#fff';for(let k=0;k<40;k++){g.fillRect(x-pw/2+((k*37)%100)/100*pw,py+((k*61)%100)/100*ph,2,2);}g.globalAlpha=1;
+  // a chrome frame round the panel (like the set picture's desk)
+  {const cg=g.createLinearGradient(0,py,0,py+ph);cg.addColorStop(0,'#fff6d8');cg.addColorStop(.5,'#9a8a62');cg.addColorStop(1,'#e8dcb8');g.strokeStyle=cg;g.lineWidth=Math.max(1.5,pw*.035);g.strokeRect(x-pw/2,py,pw,ph);
+   const sh=g.createLinearGradient(0,py,0,py+ph*.45);sh.addColorStop(0,'rgba(255,255,255,.28)');sh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(x-pw/2,py,pw,ph*.45);}
   // the LED score window
   const lh=Math.min(ph*.3,pw*.16),ly=py+ph*.26;g.fillStyle='#05081a';g.beginPath();g.roundRect(x-pw*.38,ly-lh*.75,pw*.76,lh*1.5,lh*.15);g.fill();g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;g.stroke();
   if(scores&&scores[i]!=null)led(g,scores[i],x,ly,lh,{});

@@ -16,7 +16,7 @@ await D(()=>{window.ShambConkins.requestGame({id:'wheel-of-fortune',origin:'arca
 await page.waitForFunction(()=>window.ShambConkins.store.session?.debug||[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim())),null,{timeout:20000});
 await D(()=>[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim()))?.click());
 const shots=new Set(),did=new Set();const snap=new Set();const t0=Date.now();
-while(Date.now()-t0<600000){
+while(Date.now()-t0<900000){
  const r=await D(()=>{const s=window.ShambConkins.store.session,d=s?.debug;if(!d){return {gone:true,dlg:document.getElementById('dialog').open};}
   const rd=document.querySelector('.pass-overlay [data-ready]');if(rd){rd.click();return {pass:true};}
   const st=d.st,out={shot:st.shot,round:st.round,bonus:st.bonus,toss:st.tossup};
@@ -43,7 +43,7 @@ while(Date.now()-t0<600000){
  await page.waitForTimeout(150);}
 const end=await D(()=>document.getElementById('dialog').innerText?.slice(0,300)||'');
 check(/\$/.test(end),'the result card shows the totals: '+end.replace(/\s+/g,' ').slice(0,140));
-for(const n of ['logo','host','player','board','wheel','ad'])check(shots.has(n),'the show used the '+n+' shot');
+for(const n of ['logo','host','player','board','wheel','ad','split','podiums','chat'])check(shots.has(n),'the show used the '+n+' shot');
 if(process.env.MODE!=='auto')for(const n of ['letter','spin','solve'])check(did.has(n),'a human '+n);
 console.log('  shots:',[...shots].join(' '),' did:',[...did].join(' '));
 check(!errors.length,'no page errors '+errors.slice(0,3).join(' | '));
