@@ -14,14 +14,15 @@ const NS=[// [name, x, z from, z to]
  ['Walnut St',72,-336,780],['Main St',144,-336,336],['Sycamore St',216,-336,252],['Broadway',288,-336,336],
  ['Madison Ave',-72,620,780],['Scott St',216,620,780],
  // east along the Kentucky shore (owner, Dec 20): Newport, Bellevue's Fairfield Avenue strip, Dayton. Bellevue's cross
- // streets are real names, their order and spacing approximate (to check with the owner)
- ['Taylor Ave',400,620,780],['Lafayette Ave',480,620,780],['Berry Ave',560,620,780],['Van Voast Ave',640,620,780],['Ward Ave',720,620,780],["O'Fallon Ave",800,620,780],
- ['Dayton Ave',900,620,700],['River Rd',1000,620,700],
+ // streets in their real order from the owner's map (Dec 21: Lafayette, Taylor, Washington, Foote, Ward; Slow Ride just
+ // north-east of the Taylor corner), blocks about half their real ~140 m
+ ['Lafayette Ave',400,620,780],['Taylor Ave',480,620,780],['Washington Ave',560,620,780],['Foote Ave',640,620,780],['Ward Ave',720,620,780],["O'Fallon Ave",800,620,780],
+ ['Dayton Ave',900,620,876],['',1078,620,620],
  ...IND.NS];
 const EW=[// [name, z, x from, x to]
  ['9th St',-336,-600,288],['8th St',-252,-288,288],['7th St',-168,-288,288],['6th St',-84,-288,288],['5th St',0,-288,288],
  ['4th St',84,-288,288],['3rd St',168,-288,288],['2nd St',252,-288,288],['Mehring Way',336,-288,288],
- ['Riverside Dr',620,-72,1000],['4th St (KY)',780,-72,216],['Fairfield Ave',700,400,1000],['Center St',780,400,800],
+ ['Riverside Dr',620,-72,1078],['4th St (KY)',780,-72,216],['Fairfield Ave',700,400,900],['Prospect St',780,400,800],
  ...IND.EW];
 // the river and the bridge (Walnut St crosses on the Roebling)
 const RIVER={z0:352,z1:604,y:-5};
@@ -54,9 +55,11 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  for(const [x0,x1] of [[-72,72],[72,216]])cells.push({x0,x1,z0:620,z1:780,ky:true,town:'covington'});
  cells.push({x0:216,x1:330,z0:620,z1:780,ky:true,town:'covington'},{x0:360,x1:400,z0:620,z1:780,ky:true,town:'newport'});
  for(const [x0,x1] of [[400,480],[480,560],[560,640],[640,720],[720,800]])for(const [z0,z1] of [[620,700],[700,780]])cells.push({x0,x1,z0,z1,ky:true,town:'bellevue',fairfield:z0===620?'s':'n'});
- cells.push({x0:800,x1:900,z0:620,z1:700,ky:true,town:'dayton'},{x0:900,x1:1000,z0:620,z1:700,ky:true,town:'dayton'},{x0:800,x1:1000,z0:700,z1:792,ky:true,town:'dayton'},{x0:1000,x1:1084,z0:620,z1:700,ky:true,town:'dayton'});
+ cells.push({x0:800,x1:900,z0:620,z1:700,ky:true,town:'dayton'},{x0:800,x1:900,z0:700,z1:792,ky:true,town:'dayton'});
+ // Riverpointe (Mom & Dad's complex) at its real size: one open cell east of Dayton Ave (drives, no sidewalk slab)
+ cells.push({x0:900,x1:1300,z0:620,z1:1010,ky:true,town:'riverpointe',noSlab:true});
  cells.push(...IND.cells());
- for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;}
+ for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
  // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
  // their own sidewalk, so the city doesn't end in an empty lot
  const H=ROAD/2,E2=[{x0:-330,x1:330,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
@@ -86,7 +89,7 @@ const LANDMARKS=[
  {id:'taft',name:'Taft Theatre',x0:144,z0:-84},
  {id:'slowride',name:'Slow Ride Vintage',x0:480,z0:620},
  {id:'marianne',name:'Marianne Theatre',x0:720,z0:620},
- {id:'momdad',name:"Mom & Dad's",x0:1000,z0:620},
+ {id:'momdad',name:"Mom & Dad's",x0:900,z0:620},
  ...IND.LANDMARKS];
 
 // buildings: {x0,z0,x1,z1,h,style,shop?,set?:{in,h} upper setback, roof:'flat'|'pyramid'|'deco'|'tiara', lm}
@@ -94,6 +97,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
  const lmAt=new Map(LANDMARKS.map(l=>[l.x0+','+l.z0,l]));
  for(const c of cells){const L=c.lot,lm=lmAt.get(c.x0+','+c.z0);c.lm=lm?.id||null;
   if(lm&&(special(c,lm)||IND.special(c,lm,{blds,parks,lots,plazas,R,pick,split})))continue;
+  if(c.town==='north')continue;// the true-layout north side: only its landmark cells hold anything
   if(c.town==='river'||c.town==='burbs'){houses(c,L);continue;}
   if(c.town==='park'){warehouses(c,L);continue;}
   if(c.town==='bellevue'){fairfieldRow(c,L);continue;}
@@ -108,6 +112,43 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    blds.push({...L,h:14,style:'stone',shop:true});const inset=6+R()*5;
    blds.push({x0:L.x0+inset,x1:L.x1-inset,z0:L.z0+inset,z1:L.z1-inset,y0:14,h,style:st,roof:R()<.3?'crown':'flat'});continue;}
   const hi=core?[30,70]:mid?[16,42]:[10,26];split(L,(r)=>{const h=hi[0]+R()*(hi[1]-hi[0]);blds.push({...r,h,style:pick(mid?STYLES:['brick','brickTan','concrete','stone']),shop:R()<.7});});}
+ // RIVERPOINTE, Dayton KY (Mom & Dad's complex; owner's aerials Dec 21, no address in the game). Laid out from the wide aerial:
+ // display px -> metres (K, scale from cars, the clubhouse lot and the close-up's row length), turned TH like the rest of
+ // the Kentucky side (Fairfield Ave runs east-west in the game, really ~46 degrees off), centred on O. Mom & Dad's =
+ // the NORTH end unit of the south row of five west of the loop, garages and drives on its east side, decks west over the field.
+ function riverpointe(){const K=.3,TH=.8,O=[1080,860],c=Math.cos(TH),sn=Math.sin(TH);
+  const P=(dx,dy)=>{const lx=(dx-605)*K,lz=(dy-560)*K;return [O[0]+lx*c-lz*sn,O[1]+lx*sn+lz*c];},PS=a=>a.map(([x,y])=>P(x,y)),rotOf=a=>TH-a*Math.PI/180;
+  // a townhome building of n units along its length (a = angle of the length from east on the aerial, + = toward the top)
+  const row=(dx,dy,lpx,dpx,a,o={})=>{const [cx,cz]=P(dx,dy),rot=rotOf(a),len=lpx*K,dep=Math.min(18,dpx*K*.9),n=o.n||Math.max(2,Math.round(len/8)),w=len/n,x0=cx-len/2;
+   for(let k=0;k<n;k++)blds.push({x0:x0+k*w,x1:x0+(k+1)*w-.3,z0:cz-dep/2,z1:cz+dep/2,h:10.4,style:'townhome',su:w-.3,sv:10.4,row:true,rot,rp:[cx,cz],...(o.unit?o.unit(k,n):{})});
+   return {cx,cz,rot,x0,w,dep};};
+  // Mom & Dad's row (5 units of ~8 m: the inside is 8.1 wide), the end unit is local +x = north on the aerial
+  const md=row(606,628,133,40,90,{n:5,unit:(k,n)=>k===n-1?{lm:'momdad',deck:'n',extDoors:[{side:'e',at:-1.0,w:.95,h:2.1,kind:'door'}]}:{deck:'n'}});
+  {const x=md.x0+4*md.w;blds.push({x0:x,x1:x+6.6,z0:md.cz+md.dep/2,z1:md.cz+md.dep/2+6.6,h:3.3,style:'siding',lm:'momdad-garage',row:true,rot:md.rot,rp:[md.cx,md.cz],extDoors:[{side:'s',at:'mid',w:4.9,h:2.15,kind:'garage'}]});
+   plazas.push({kind:'apron',x0:md.x0,x1:md.x0+5*md.w,z0:md.cz+md.dep/2,z1:md.cz+md.dep/2+8,rot:md.rot,rp:[md.cx,md.cz]});}
+  row(612,483,125,40,85,{n:5,unit:()=>({deck:'n'})});// the row just north of theirs
+  // the other buildings round the loop [aerial x, y, length px, depth px, angle]
+  for(const [x,y,l,d,a] of [[725,715,100,62,0],[835,715,100,62,0],[982,678,112,60,-55],[942,575,106,60,-55],[892,475,106,60,-60],[680,360,121,62,35],[807,307,121,62,10],
+   [975,147,121,62,90],[828,105,121,62,5],[692,130,121,62,20],[567,180,128,62,30],[465,275,121,62,55],[412,410,121,62,75]])row(x,y,l,d,a);
+  // the clubhouse, its pool and parking lot
+  {const [x,z]=P(442,645),r=rotOf(60);blds.push({x0:x-12,x1:x+12,z0:z-8,z1:z+8,h:7.2,style:'siding',lm:'rpclub',rot:r});
+   const [px,pz]=P(398,622);plazas.push({kind:'pool2',x0:px-9,x1:px+9,z0:pz-6.5,z1:pz+6.5,px0:px-6,px1:px+4,pz0:pz-4,pz1:pz+3,rot:r});
+   const [lx,lz]=P(497,640);lots.push({x0:lx-28,x1:lx+28,z0:lz-7,z1:lz+7,cars:true,rot:rotOf(82)});}
+  // the little garage buildings inside the loop
+  for(const [x,y,l,d,a] of [[708,465,30,20,60],[800,540,25,20,0],[830,632,30,15,0],[855,588,25,18,0]]){const [gx,gz]=P(x,y);blds.push({x0:gx-l*K/2,x1:gx+l*K/2,z0:gz-d*K/2,z1:gz+d*K/2,h:3.3,style:'siding',rot:rotOf(a)});}
+  // Riverpointe Dr: in at the south-west, up the west side, round the top and down the east side; the inner loop past
+  // Mom & Dad's front; the branch to the east rows. Dayton Pike runs along the west side to Riverside Dr.
+  const loop=PS([[410,1015],[430,950],[370,860],[320,740],[330,640],[380,570],[455,530],[480,460],[500,380],[540,290],[600,230],[690,205],[800,190],[900,185],[935,215],[950,290],[940,370],[900,400],[820,415],[730,425],[688,452],[662,490],[650,530],[648,580],[660,628],[700,652],[800,655],[880,652],[935,662],[975,730],[990,800],[995,900]]);
+  plazas.push({kind:'drive',pts:loop,w:8,stalls:[{a:P(880,520),b:P(880,620),side:1,d:5},{a:P(760,430),b:P(860,418),side:-1,d:5}]});
+  plazas.push({kind:'drive',pts:PS([[650,522],[720,505],[820,500],[862,522],[885,580],[880,652]]),w:7});
+  plazas.push({kind:'drive',pts:PS([[20,0],[40,100],[65,250],[80,400],[85,550],[95,650],[120,720],[160,800],[210,955],[231,1020]]).concat([[900,876]]),w:10});
+  plazas.push({kind:'drive',pts:[P(410,1015),P(300,1030),P(231,1020)],w:8});
+  {const [x,z]=P(452,930);plazas.push({kind:'sign',key:'lm:riverpointe',x,z,w:4.4});}
+  // woods round the edges (the aerial's tree lines), kept off the drives
+  const avoid=[loop,PS([[20,0],[85,550],[120,720],[231,1020]])];
+  for(const w of [[[100,40],[360,40],[330,150],[290,330],[270,480],[270,640],[230,700],[140,700],[100,560]],[[0,150],[40,150],[55,500],[60,700],[0,700]],
+   [[380,-40],[1180,-40],[1180,55],[380,55]],[[1060,60],[1180,60],[1180,1000],[1010,1000],[1010,780],[1060,700],[1050,300]],[[560,860],[1000,800],[1010,1000],[500,1000]],
+   [[0,730],[110,730],[150,810],[185,960],[0,960]]])plazas.push({kind:'woods',poly:PS(w),avoid,keep:[],dense:true});}
  function pick(a){return a[Math.floor(R()*a.length)];}
  // Indy's north side: houses with yards along the street(s) of the block; Whitestown: big tan warehouses
  function houses(c,L){const sides=c.town==='river'?['s']:['n','s'];for(const sd of sides){let x=L.x0+2;while(x<L.x1-12){const w=10+R()*4,d=9+R()*3,z0=sd==='s'?L.z1-d-8-R()*6:L.z0+8+R()*6;
@@ -172,12 +213,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'taft':blds.push({x0:L.x0,x1:L.x0+26,z0:L.z0,z1:L.z0+30,h:20,style:'brickTan',lm:'taft',sign:'TAFT THEATRE'});
    split({x0:L.x0,x1:L.x1,z0:L.z0+31,z1:L.z1},r=>blds.push({...r,h:16+R()*20,style:pick(STYLES),shop:true}));blds.push({x0:L.x0+27,x1:L.x1,z0:L.z0,z1:L.z0+30,h:30,style:'stone',shop:true});return true;
   case 'slowride':case 'marianne':fairfieldRow(c,L);return true;
-  case 'momdad':// a row of riverside townhomes, decks over the river side; Mom & Dad's is the EAST end unit (the listing photos were the west end's mirror image, Dec 20; no address in the game)
-   {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===5?'momdad':undefined,row:true,
-      extDoors:k===5?[{side:'e',at:-1.0,w:.95,h:2.1,kind:'door'}]:undefined});
-     // owner (Dec 21): the front door is round the side, a two-car garage in front (the west part of the unit)
-     if(k===5)blds.push({x0:x,x1:x+6.6,z0:L.z0+20,z1:L.z0+26.6,h:3.3,style:'siding',lm:'momdad-garage',row:true,extDoors:[{side:'s',at:'mid',w:4.9,h:2.15,kind:'garage'}]});x+=w;}
-    lots.push({x0:L.x0+2,x1:L.x1-2,z0:L.z0+28,z1:L.z1-2,cars:true});}return true;
+  case 'momdad':riverpointe();return true;
   case 'park':parks.push({...c.walk,kind:'park'});return true;
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
@@ -186,7 +222,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
 
 // ---------------------------------------------------------------- collision: axis-aligned boxes in XZ (+ height) and circles
 function solids(city){const box=[],circ=[];
- for(const b of city.blds)if(!b.y0||b.y0<2)box.push({x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,top:(b.y0||0)+b.h,kind:'bldg'});
+ for(const b of city.blds)if(!b.y0||b.y0<2){if(b.rot)box.push(...IND.polyStrips(IND.rectPts(b),1.2,{top:(b.y0||0)+b.h,kind:'bldg'}));else box.push({x0:b.x0,x1:b.x1,z0:b.z0,z1:b.z1,top:(b.y0||0)+b.h,kind:'bldg'});}
  // upper parts that hang out past their base (CAC boxes) still block a car at street level? no: only bases block
  for(const p of city.plazas)if(p.kind==='fountain')circ.push({x:p.fx,z:p.fz,r:7.5,top:1,kind:'fountain'});
  for(const p of city.parks)if(p.kind==='ballpark'){const w=p;box.push({x0:w.x0+6,x1:w.x1-6,z0:w.z0+8,z1:w.z1-4,top:26,kind:'stadium'});}
@@ -200,10 +236,15 @@ function solids(city){const box=[],circ=[];
  for(const p of city.plazas)if(p.kind==='circle')circ.push({x:p.x,z:p.z,r:9,top:6,kind:'monument'});
  // Home's above-ground pool, the trailers parked along the plant's driveway
  for(const p of city.plazas){if(p.kind==='pool')circ.push({x:p.x,z:p.z,r:(p.rx+p.rz)/2+.3,top:1.3,kind:'pool'});if(p.kind==='trailer')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:4,kind:'trailer'});
-  if(p.kind==='pool2')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:1.2,kind:'fence'});if(p.kind==='sign')box.push({x0:p.x-p.w/2-.2,x1:p.x+p.w/2+.2,z0:p.z-.3,z1:p.z+.3,top:1.5,kind:'sign'});}
- box.push({x0:W.x0,x1:W.x1,z0:IND.RIVER_W.z0,z1:IND.RIVER_W.z1,top:-1,kind:'river'});
+  if(p.kind==='pool2'&&!p.rot)box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:1.2,kind:'fence'});if(p.kind==='sign')box.push({x0:p.x-p.w/2-.2,x1:p.x+p.w/2+.2,z0:p.z-.3,z1:p.z+.3,top:1.5,kind:'sign'});}
+ // Indy's rivers and lakes (polygons): water walls in 3 m strips, cut where a bridge crosses; bridge railings
+ for(const w of IND.WATER)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.cutBridges(q));
+ for(const br of IND.BRIDGES){const alongX=br.x1-br.x0>br.z1-br.z0;if(alongX)box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.1,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.1,kind:'fence'});
+  else box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.1,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.1,kind:'fence'});}
+ // rotated plazas that stand up (a fenced pool)
+ for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
- box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:330,x1:W.x1,z0:W.z0-40,z1:r.z0-6,top:9,kind:'edge'});
+ box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:330,x1:W.x1,z0:-420,z1:r.z0-6,top:9,kind:'edge'});
  return {box,circ};}
 
 // a coarse grid over the boxes so a lookup only tests nearby ones
@@ -211,14 +252,17 @@ function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
  for(const b of S.box){for(let i=Math.floor(b.x0/cell);i<=Math.floor(b.x1/cell);i++)for(let j=Math.floor(b.z0/cell);j<=Math.floor(b.z1/cell);j++){const kk=k(i,j);let a=g.get(kk);if(!a)g.set(kk,a=[]);a.push(b);}}
  return {near(x,z,r=4){const out=new Set();for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)for(let j=Math.floor((z-r)/cell);j<=Math.floor((z+r)/cell);j++){const a=g.get(k(i,j));if(a)for(const b of a)out.add(b);}return out;}};}
 
+// on a street of the map (Cincinnati/KY + Indy)
+const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)||EW.some(([,sz,x0,x1])=>Math.abs(z-sz)<m&&x>x0-m&&x<x1+m);
 // where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
-function surfaceAt(city,x,z){if(z>IND.RIVER_W.z0&&z<IND.RIVER_W.z1)return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
- for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
+function surfaceAt(city,x,z){if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
+ for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
+ if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
  return 'road';}
 
 // the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy
 function cityPart(city,zone){const inC=(x,z)=>IND.inCincy(x,z)===(zone==='c');const mid=o=>inC((o.x0+o.x1)/2,(o.z0+o.z1)/2);
  return {...city,zone,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
-  parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
+  parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):p.pts?inC(...p.pts[0]):p.poly?inC(...p.poly[0]):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
 function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.solid.box.push(...require("src/engines/mw/interiors.js").interiorSolids());city.index=solidIndex(city.solid);return city;}
 Object.assign(exports,{makeCity,cityPart,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});

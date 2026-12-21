@@ -7,7 +7,7 @@ let bad=0;const fail=m=>{bad++;console.log('FAIL',m);};
 const city=C.makeCity('cincy');
 console.log('city:',city.nodes.length,'intersections',city.segs.length,'segments',city.blds.length,'buildings');
 // buildings stay on their lots (never on a road or a sidewalk)
-for(const b of city.blds){if(b.y0)continue;for(const [x,z] of [[b.x0+.5,b.z0+.5],[b.x1-.5,b.z1-.5]]){const s=C.surfaceAt(city,x,z);if(s!=='lot'&&s!=='park'){fail(`building ${b.style} at ${x|0},${z|0} stands on ${s}`);break;}}}
+const IND0=req('src/engines/mw/indy.js');for(const b of city.blds){if(b.y0)continue;const pts=b.rot?IND0.rectPts(b).map(([x,z])=>{const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,P=IND0.rectPts({...b,x0:cx,x1:cx,z0:cz,z1:cz})[0];return [x+(P[0]-x)*.05,z+(P[1]-z)*.05];}):[[b.x0+.5,b.z0+.5],[b.x1-.5,b.z1-.5]];for(const [x,z] of pts){const s=C.surfaceAt(city,x,z);if(s!=='lot'&&s!=='park'){fail(`building ${b.style} at ${x|0},${z|0} stands on ${s}`);break;}}}
 // every road segment's middle is road and has nothing solid on it
 for(const s of city.segs){const A=city.nodes[s.a],B=city.nodes[s.b],x=(A.x+B.x)/2,z=(A.z+B.z)/2;if(C.surfaceAt(city,x,z)!=='road'&&!s.bridge)fail(`segment ${s.name} middle is ${C.surfaceAt(city,x,z)}`);
  for(const b of city.index.near(x,z,1))if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.top>-.5)fail(`segment ${s.name} blocked by ${b.kind}`);}

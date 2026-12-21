@@ -33,7 +33,9 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
      const px=s.dir==='ns'?x+side*off:x,pz=s.dir==='ew'?z+side*off:z;if(Math.abs(k-.5)>.36)continue;
      const yaw=s.dir==='ns'?(side>0?Math.PI:0):(side>0?Math.PI/2:-Math.PI/2);
      const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],px,pz,yaw,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}}
-   for(const l of city.lots)if(l.cars)for(let x=l.x0+2.5;x<l.x1-2;x+=3)if(rand()<.45){const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],x+.2,l.z0+3.6,0,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}
+   for(const l of city.lots)if(l.cars)for(let x=l.x0+2.5;x<l.x1-2;x+=3)if(rand()<.45){let px=x+.2,pz=l.z0+3.6,yaw=0;
+    if(l.rot){const [cx,cz]=l.rp||[(l.x0+l.x1)/2,(l.z0+l.z1)/2],c=Math.cos(l.rot),sn=Math.sin(l.rot),dx=px-cx,dz=pz-cz;px=cx+dx*c-dz*sn;pz=cz+dx*sn+dz*c;yaw=-l.rot;}// a turned lot
+    const c=K.makeCar(K.TRAFFIC[Math.floor(rand()*K.TRAFFIC.length)],px,pz,yaw,K.PAINTS[Math.floor(rand()*K.PAINTS.length)]);c.parked=true;out.push(c);}
    T.parked=out;return out;},
   spawnOn(e,s,kind,paint){const c=K.makeCar(kind,0,0,0,paint);c.ai={e:e.id,s,turn:null,ts:0,v:e.seg.hwy?24:9,want:wantOn(e),wait:0};c.driver={face:null};place(c);T.cars.push(c);return c;},
   // keep the ring full round (px,pz)

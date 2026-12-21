@@ -33,9 +33,9 @@ await wait(600);await page.screenshot({path:OUT+`bv-carlos-${W}x${H}.png`});
 await D(`${ss}.leaveShop()`);await wait(1200);console.log('inside after leave',await D(`${ss}.inside`));await page.screenshot({path:OUT+`bv-out-${W}x${H}.png`});
 const fails=[];const outside=await D(`${ss}.inside`);if(outside)fails.push('still inside after leaving');
 // Mom & Dad's: walk up to the front door, in, every part of the main floor, Mom and Dad there, out again
-const hd=await D(`${ss}.homeDoor()`);console.log('home door',hd);await D(`${ss}.teleport(${hd.x},${hd.z+5})`);await wait(600);
-await shot('home-door',[hd.x-4,2.2,hd.z+9,hd.x,2.4,hd.z-1.4]);await D(`${ss}.camAt()`);
-await D(`${ss}.teleport(${hd.x},${hd.z+.2})`);await wait(1500);const hin=await D(`${ss}.inside`);console.log('home inside',hin);if(hin!=='momdad')fails.push('did not go into the house');
+const hd=await D(`${ss}.homeDoor()`);console.log('home door',hd);const hn=hd.n||[0,1];await D(`${ss}.teleport(${hd.x+hn[0]*5},${hd.z+hn[1]*5})`);await wait(600);
+await shot('home-door',[hd.x+hn[0]*9-hn[1]*4,2.2,hd.z+hn[1]*9+hn[0]*4,hd.x-hn[0]*1.4,2.4,hd.z-hn[1]*1.4]);await D(`${ss}.camAt()`);
+await D(`${ss}.teleport(${hd.x+hn[0]*.2},${hd.z+hn[1]*.2})`);await wait(1500);const hin=await D(`${ss}.inside`);console.log('home inside',hin);if(hin!=='momdad')fails.push('did not go into the house');
 const folks=await D(`(${ss}.folks||[]).map(f=>f.who)`);console.log('folks',folks);if(folks.length!==2)fails.push('Mom and Dad missing');
 const L=(lx,y,lz)=>[2100+8.1-lx,y,14-lz];// the house is built mirrored (lx from the east wall)
 for(const [n,e,t] of [['entry',L(1.7,1.7,1.0),L(4,1.2,9)],['fireplace',L(6.5,1.7,10),L(0,1.1,12)],['kitchen',L(2.5,1.7,12.8),L(7,1.1,7.5)],['river',L(4,1.7,6.5),L(4,1.2,14)],['island',L(3,1.7,8.3),L(8,1,8)],['front',L(4,1.7,6),L(4,1.1,0)]])

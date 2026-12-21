@@ -217,7 +217,10 @@ const ENTRANCES=[
  {id:'uss',lm:'uss',side:'w',along:-28,room:'uss-office'},// the office door under the canopy, on the parking side
 ];
 // world spot (x,z) of an entrance next to its building b, the yaw that faces out, and the outward normal
-function entranceSpot(e,b){const side=e.side==='front'?(b.front==='n'?'n':'s'):e.side;
+function entranceSpot(e,b){const o=entranceSpot0(e,b);if(!b.rot)return o;// a rotated building: turn the spot round its pivot
+ const c=Math.cos(b.rot),sn=Math.sin(b.rot),[px,pz]=b.rp||[(b.x0+b.x1)/2,(b.z0+b.z1)/2],x=o.x-px,z=o.z-pz;
+ return {x:px+x*c-z*sn,z:pz+x*sn+z*c,yaw:o.yaw-b.rot,n:[o.n[0]*c-o.n[1]*sn,o.n[0]*sn+o.n[1]*c]};}
+function entranceSpot0(e,b){const side=e.side==='front'?(b.front==='n'?'n':'s'):e.side;
  const along=(a0,a1)=>e.along==='mid'?(a0+a1)/2:e.along<0?a1+e.along:a0+e.along;
  if(side==='s')return {x:along(b.x0,b.x1),z:b.z1+1.4,yaw:0,n:[0,1]};
  if(side==='n')return {x:along(b.x0,b.x1),z:b.z0-1.4,yaw:Math.PI,n:[0,-1]};
