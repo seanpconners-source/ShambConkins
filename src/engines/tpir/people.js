@@ -13,11 +13,21 @@ function face(g,s,who,cx,cy,fw,mood='normal',dir=1){
 // a contestant (body sheet cr-body-1..4) standing with feet at (fx,fy), h tall; pose = a CR_BODY frame name
 // the Big Wheel spin poses (SS.CR_SPIN: reach grab pull1 pull2 follow watch) come from cr-spin-N when it's in, else the nearest body pose
 const SPIN_FALLBACK={reach:'cheer',grab:'cheer',pull1:'clap',pull2:'clap',follow:'stand',watch:'clap'};
-function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
+// a show's own contestant sheets (art = {img, D}: Wheel of Fortune / Mega Money Quiz, Dec 21) draw first; their extra poses fall
+// back to the nearest Price Is Right pose while the show's pictures are missing
+const POSE_FALLBACK={wave:'cheer',think:'stand',point:'stand',buzz:'clap',spin1:'clap',spin2:'stand',shrug:'sad',nervous:'stand'};
+function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null,art=null,tag=''}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
+ if(art&&art.img){D=art.D;img=art.img;if(!D.frames.includes(pose))pose=POSE_FALLBACK[pose]&&D.frames.includes(POSE_FALLBACK[pose])?POSE_FALLBACK[pose]:'stand';}
+ else{if(POSE_FALLBACK[pose])pose=POSE_FALLBACK[pose];
  if(SPIN_FALLBACK[pose]){const sp=SS.picture('cr-spin-'+(1+body%4));if(sp){D=SS.CR_SPIN;img=sp;spin=true;}else pose=SPIN_FALLBACK[pose];}
+}
  let jump=pose==='jump'?Math.abs(Math.sin(t*7))*.12*h:0;fy-=jump;
  if(img){const nf=Math.max(1,Math.round(img.width/D.w)),fi=Math.max(0,D.frames.slice(0,nf).indexOf(pose)),fw=img.width/nf,k=h/D.unit,sp=(D.spots&&D.spots[fi])||D.spot;
   if(alpha>0){if(alpha<1){g.save();g.globalAlpha*=alpha;}g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);if(alpha<1)g.restore();}
+  // the name tag on the chest (a show sheet's measured tag box per pose: D.tags[i] = [x,y,w,h] in sheet px), the name in marker
+  const tb=tag&&D.tags&&D.tags[fi];if(tb&&alpha>0){const tx=fx+(tb[0]+tb[2]/2-D.feet[0])*k,ty=fy+(tb[1]+tb[3]/2-D.feet[1])*k;let fs=tb[3]*k*.62;
+   g.save();g.font=`700 ${fs}px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif`;const tw=g.measureText(tag).width,mw=tb[2]*k*.86;if(tw>mw){fs*=mw/tw;g.font=`700 ${fs}px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif`;}
+   g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(tag,tx,ty+fs*.04);g.restore();}
   // the spin poses crouch and lean: the face sits on that frame's own neck (Dec 14, owner: "the heads don't follow") and tilts with the body
   const m=spin&&D.m&&D.m[1+body%4]&&D.m[1+body%4][fi];
   if(m){const nx=fx+(m[0]-D.feet[0])*k,ny=fy+(D.neckY-D.feet[1])*k,a=Math.atan2(m[0]-m[1],265-D.neckY)*.55,up=(sp[1]-D.neckY)*k+h*AUD.FACE_DROP;

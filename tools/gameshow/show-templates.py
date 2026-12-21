@@ -56,13 +56,26 @@ for name, s in G['SLOTS'].items():
         if s.get('feet'): d.line([0, s['feet'], w, s['feet']], fill=BLUE, width=3); label(d, 'FEET HERE', 10, s['feet'] - px - 10, px, BLUE)
         if s.get('head'):
             cx, cy, dd = s['head']; d.ellipse([cx - dd / 2, cy - dd / 2, cx + dd / 2, cy + dd / 2], outline=PINK, width=5); label(d, 'FACE (empty)', cx - dd / 2, cy - dd / 2 - px - 12, px)
+    if t == 'sheet':  # one row of poses: cell lines, pose names, the FACE circle and the FEET line in every cell, the name TAG box
+        B = s['sheet']; cw, ch = B['w'], B['h']; fx, fy = B['feet']; sx, sy = B['spot']; fd = B['faceW'] * B['unit'] * 1.25
+        for i, pose in enumerate(B['frames']):
+            x0 = i * cw
+            if i: d.line([x0, 0, x0, h], fill=BLUE, width=3)
+            d.line([x0 + 20, fy, x0 + cw - 20, fy], fill=BLUE, width=3); d.ellipse([x0 + fx - 9, fy - 9, x0 + fx + 9, fy + 9], fill=BLUE)
+            d.ellipse([x0 + sx - fd / 2, sy - fd * .62, x0 + sx + fd / 2, sy + fd * .62], outline=PINK, width=5)
+            d.line([x0 + sx, sy + fd * .62, x0 + sx, sy + fd * .62 + 22], fill=PINK, width=4)
+            if B.get('tag'): tx, ty, tw, th = B['tag']; d.rectangle([x0 + tx, ty, x0 + tx + tw, ty + th], outline=BLUE, width=3)
+            label(d, f'{i + 1}. {pose.upper()}', x0 + 12, 10, px)
+        label(d, 'FACE (empty: the neck ends at the pink tick)', sx - fd / 2, sy + fd * .62 + 28, max(14, px - 6))
+        if B.get('tag'): label(d, 'NAME TAG (blank)', B['tag'][0] - 60, B['tag'][1] + B['tag'][3] + 8, max(14, px - 6), BLUE)
+        label(d, 'FEET ON THE LINE', 12, fy - px - 14, px, BLUE)
     if s.get('win'):
         x, y, ww, hh = s['win']; d.rectangle([x, y, x + ww, y + hh], outline=PINK, width=4); label(d, 'EMPTY WINDOW (the game fills it)', x + 8, y + 8, px)
     y = h - (px + 14) * 4
     for ln in wrap(f"{name}  {w}x{h}  {'opaque' if t == 'bg' else 'transparent PNG'}", max(20, w // (px // 1.6 + 1)))[:3]:
         label(d, ln, 10, y, px); y += px + 14
     im.save(os.path.join(OUT, f'{name}-template.png'))
-    rows.append(f"| {G['tiers'][name]} | `{name}` | {w}x{h} | {'opaque' if t == 'bg' else 'transparent'} | {(s.get('who') + ': ' if s.get('who') else '') + s.get('desc', '')} |")
+    rows.append(f"| {G['tiers'][name]} | `{name}` | {w}x{h} | {'opaque' if t == 'bg' else 'transparent'} | {(s.get('who') + ': ' if s.get('who') else '') + s.get('desc', '') + (' POSES, left to right: ' + '; '.join(f"{i + 1}. {k.upper()}: {v}" for i, (k, v) in enumerate(s['poses'].items())) if s.get('poses') else '')} |")
 rows.sort(key=lambda r: r.split('|')[1])
 open(os.path.join(OUT, 'LIST.md'), 'w').write(f"# Slots ({len(rows)})\n\nLook: {G['LOOK']}\n\n| Tier | Slot | Size | Kind | What to paint |\n|---|---|---|---|---|\n" + '\n'.join(rows) + '\n')
 print(len(rows), 'templates in', OUT)

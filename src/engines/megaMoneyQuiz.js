@@ -153,7 +153,7 @@ async function megaMoneyQuiz(s){
  function podiums(F,focus=-1){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1,ph=Math.min(Hh*.92,W*(wide?.36:.5)),fy=F.y1-Hh*.02;
   const list=focus>=0?[focus]:[0,1],xs=focus>=0?[.5]:[.28,.72];
   list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,fy2=fy+(focus>=0?h*.28:0);
-   PEOPLE.contestant(g,s,c.who,x,fy2,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:i?-1:1});
+   PEOPLE.contestant(g,s,c.who,x,fy2,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:i?-1:1,art:{img:DS.picture('body-'+(1+c.body%4)),D:DS.bodyDef(1+c.body%4)}});
    const pw=h*.5,py=fy2-h*.47,phh=h*.47,pp=DS.picture('podium-'+SEAT[i].name);
    if(pp){const S=DS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w;g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.score),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
    else{g.save();g.translate(x,py);g.transform(1,i?-.06:.06,0,1,0,0);g.fillStyle=SEAT[i].col;g.beginPath();g.roundRect(-pw/2,0,pw,phh,pw*.05);g.fill();g.fillStyle=SEAT[i].stripe;g.fillRect(-pw/2,phh*.62,pw,phh*.1);
@@ -188,34 +188,35 @@ async function megaMoneyQuiz(s){
   if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(5,5,20,.85)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffd23a',{stroke:'#000',max:W*.94});g.restore();}}}
  s.frame((dt,t)=>{if(!s.alive)return;time=t;const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});
  // ================= PLAY =================
- async function pickSquare(c){const left=sq.filter(q=>!q.gone);cut('board');
+ const poseAll=(p='stand')=>{for(const o of C)o.pose=p;};
+ async function pickSquare(c){const left=sq.filter(q=>!q.gone);cut('board');poseAll();c.pose='point';
   if(c.human&&!AUTO()){caption(`<b>${e(c.short)}</b>, call a square.`);hint.textContent='Tap a square on the board';const k=await new Promise(res=>{pickWait=res;});hint.textContent='';return k;}
   await nap(800+R()*700);// the computer goes for the money (lower rows first when it's less sure)
   const want=left.slice().sort((a,b)=>(c.skill>.6?b.v-a.v:a.v-b.v)+(R()-.5)*250)[0];return want.k;}
  // one question: the caller answers, wrong -> the other can steal. Returns who got it (-1 none)
  async function question(caller,value){const q=st.q;let gotIt=-1;
-  const answer=async(c,secs)=>{if(c.human&&!AUTO()){return await showQ(q,`${c.short} · ${money(value)}`,secs);}
+  const answer=async(c,secs)=>{c.pose='think';if(c.human&&!AUTO()){return await showQ(q,`${c.short} · ${money(value)}`,secs);}
    showQ(q,`${c.short} · ${money(value)}`,secs);await nap(1600+R()*2200);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));
    const pick=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(pick);return pick;};
   cut('host',{danPose:'card'});await say('q');
   const a=await answer(C[caller],15);markQ(q,a);
-  if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';await say(R()<.7?'right':'right-2');await nap(900);hideQ();C[caller].mood='normal';return caller;}
-  snd.sfx.buzz();await say(a<0?'time':'wrong');hideQ();
+  if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say(R()<.7?'right':'right-2');await nap(900);hideQ();C[caller].mood='normal';return caller;}
+  C[caller].pose='sad';snd.sfx.buzz();await say(a<0?'time':'wrong');hideQ();
   const o=1-caller;cut('podiums');await say('steal');
   // the other player: steal? (a human chooses; the computer tries when it's fairly sure)
   let go;if(C[o].human&&!AUTO())go=await ask([[`STEAL IT · ${C[o].short.toUpperCase()}`,1,'gold'],['PASS',0]],'Steal for the money?');else{await nap(700);go=R()<.45+C[o].skill*.4;}
-  if(go){cut('host',{danPose:'card'});const b=await answer(C[o],10);markQ(q,b);
-   if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;await say('right');await nap(900);hideQ();gotIt=o;return gotIt;}
+  if(go){C[o].pose='buzz';cut('podiums');await nap(600);cut('host',{danPose:'card'});const b=await answer(C[o],10);markQ(q,b);
+   if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;C[o].pose='cheer';await say('right');await nap(900);hideQ();gotIt=o;return gotIt;}
    snd.sfx.buzz();await say('wrong');}
-  hideQ();await say('nobody');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1500);return -1;}
+  if(go)C[o].pose='sad';hideQ();await say('nobody');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1500);return -1;}
  // Chunky comes out and does... something. Returns who calls next
- async function chunkyTime(caller,value){cut('chunky',{chunky:'wave'});snd.cue('chunky',{vol:.5});snd.crowd('cheer',.4);await say('chunky-1');
+ async function chunkyTime(caller,value){poseAll('nervous');cut('chunky',{chunky:'wave'});snd.cue('chunky',{vol:.5});snd.crowd('cheer',.4);await say('chunky-1');
   const roll=R(),c=C[caller],o=C[1-caller];let line;
   if(roll<.3){st.chunky='stand';line=R()<.5?'chunky-2':'chunky-3';await say(line);await say('chunky-4');}
   else if(roll<.55){st.chunky='dance';c.score+=value;banner(`${c.short.toUpperCase()} +${money(value)}`,'#7dff5a');await say('chunky-5');}
   else if(roll<.8){st.chunky='point';c.score-=value;banner(`${c.short.toUpperCase()} −${money(value)}`,'#ff8a8a');snd.crowd('aww',.4);await say('chunky-6');}
   else{st.chunky='dance';[c.score,o.score]=[o.score,c.score];banner('SCORES SWITCHED','#ffd23a');snd.crowd('ooh',.45);await say('chunky-7');}
-  st.chunky='wave';await say('chunky-8');snd.musicOff(.3);return 1-caller;}
+  poseAll('shrug');st.chunky='wave';await say('chunky-8');snd.musicOff(.3);return 1-caller;}
  async function commercial(){if(board)return;cut('logo');await say('break');snd.musicOff(.3);
   const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'dv',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
   if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
@@ -228,15 +229,15 @@ async function megaMoneyQuiz(s){
    let a;if(c.human&&!AUTO())a=await showQ(q,`${c.short} · final question`,20);else{showQ(q,`${c.short} · final question`,20);await nap(1800);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));a=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(a);}
    answers[c.i]=a;hideQ();}
   cut('podiums');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1200);
-  for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
+  for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
  const humansBoth=C.filter(c=>c.human).length>1;
  s.debug={get st(){return st;},C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
- await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand'],6000);
+ await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','body-1','body-2','body-3','body-4'],6000);
  // ---- the show
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
  cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('open-1');if(busy())return;await say('open-2');
- for(const c of C){cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:'Studio contestant']});await nap(900);
-  if(c.player<0){const q=quoteOf(c.id,R);if(q){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));await say(`react-${1+Math.floor(R()*3)}`);}}else await nap(700);if(busy())return;}
+ for(const c of C){c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:'Studio contestant']});await nap(900);
+  if(c.player<0){const q=quoteOf(c.id,R);if(q){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));await say(`react-${1+Math.floor(R()*3)}`);}}else await nap(700);c.pose='stand';if(busy())return;}
  snd.musicOff(.4);
  let cur=0,turns=0;const total=board?8:sq.length;
  while(s.alive&&sq.some(q=>!q.gone)&&turns<total){st.cur=cur;
