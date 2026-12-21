@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.96
+- Steve from Unlimited Savory Systems has his own picture now (normal, smiling and thinking).
+
 ## v0.99.95
 - Dev mode only: an unfinished Test Game (Arcade, Console Classics). It stays hidden until you turn on game testing in the Arcade; not ready for play yet.
 - DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).
