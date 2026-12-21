@@ -14,33 +14,52 @@ const XS=[['West St',-888],['Senate Ave',-816],['Capitol Ave',-744],['Illinois S
 const ZS=[['North St',-4972],['Michigan St',-4888],['New York St',-4804],['Ohio St',-4720],['Market St',-4636],['Washington St',-4552],['Maryland St',-4468],['Georgia St',-4384],['South St',-4300]];
 const IX0=-888,IX1=-312,IZ0=-4972,IZ1=-4300;
 const CIRCLE={x:MER,z:-4636,r:30,ring:44};// Monument Circle: the monument's plaza (r) inside the ring road (ring)
-const HOME_Z=-5800,RIVER_W={z0:-5965,z1:-5905};// the homes' street (a made-up name in the game) + the White River north of them
-const PERRY=-2300;// the plant's street (made-up name in the game), Whitestown
+const PERRY=-2300;// Fieldstone Dr (Whitestown), the plant's side street
+// THE NORTH SIDE, laid out from the owner's map + aerial screenshots (Dec 21, "line up to the aerials... as close to real
+// life as possible"): true north, real metres. Keystone Ave (x = MER, it carries on from Meridian St north of downtown),
+// E 80th St (z = Z80) east to White River Dr; Home on the east side of White River Dr facing west, woods behind it down
+// to the White River (here ~200 m wide, flowing north); the side streets, Beach Ave and E 78th St to the south; Solana
+// at the Crossings 900 m south off Solana Dr (Solana Way and Solana Pl, the lake, the woods down to the river); Union
+// Chapel Rd and the ball fields north of 80th. Lake Clearwater is ~2.5 km away for real (across the river off 82nd St):
+// here E 82nd St is the first street north and crosses the river on a bridge, so the trip is shorter, but the complex
+// itself is laid out to its aerial (buildings at their real angles, the lane, the pool, the river behind it).
+const Z80=-6000,X_=xr=>MER+xr,Z_=zr=>Z80+zr;
+const WRD=X_(290),Z82=Z_(-250),ZA=Z_(100),ZB=Z_(205),ZBEACH=Z_(306),Z78=Z_(420),ZSPL=Z_(802),ZSWAY=Z_(900);
+const XUCR=X_(85),XSIDE=X_(172),XTEMPLE=X_(180),XN250=X_(250),XSOLDR=X_(85),XSTUB=X_(44),XE205=X_(360),XSPL_E=X_(210),XSWAY_E=X_(212);
+const LC_O=[X_(999),Z_(-490)],XCL=LC_O[0]-27.2,ZCL_N=LC_O[1]+62.9;// Lake Clearwater's origin (where its lane meets Clearwater Ln)
 
 const NS=[
  ['I-74',MER,IZ1,-336],
  ...XS.filter(([n])=>n!=='Meridian St').map(([n,x])=>[n,x,IZ0,IZ1]),
- ['Meridian St',MER,-4552,IZ1],['Meridian St',MER,HOME_Z,-4720],
- ['River Rd',-1300,HOME_Z,-5700],
- ['Commerce Dr',PERRY,-5400,-4888],['Park Dr',-2080,-5400,-5160]];
+ ['Meridian St',MER,-4552,IZ1],['Meridian St',MER,IZ0,-4720],['Keystone Ave',MER,Z82,IZ0],
+ ['Union Chapel Rd',XUCR,Z82,Z80],['White River Dr',WRD,Z80,Z78],['',XSIDE,Z80,ZA],['N Temple Ave',XTEMPLE,ZB,Z78],['',XN250,ZBEACH,Z78],
+ ['Solana Dr',XSOLDR,Z78,ZSWAY],['Clearwater Ln',XCL,Z82,ZCL_N],
+ // dead ends (one node each, no segment): the side streets stop short of Keystone, Solana Pl / Solana Way curve away
+ ['',XSTUB,ZA,ZA],['',XSTUB,ZB,ZB],['',XSTUB,ZBEACH,ZBEACH],['',XE205,ZB,ZB],['',XSPL_E,ZSPL,ZSPL],['',XSWAY_E,ZSWAY,ZSWAY],['',XCL+120,Z82,Z82],
+ ['Fieldstone Dr',PERRY,-5400,-4888],['Park Dr',-2080,-5400,-5160]];
 const EW=[
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
  ['Market St',-4636,IX0,-672],['Market St',-4636,-528,IX1],
  ['I-65',-4888,PERRY,IX0],
- ['86th St',-5700,-1300,MER],['Riverbend Ln',HOME_Z,-1300,MER],
- ['Whitestown Pkwy',-5400,PERRY,-2080],['Industrial Pkwy',-5160,PERRY,-2080]];
+ ['E 82nd St',Z82,MER,XCL+120],['E 80th St',Z80,MER,WRD],['',ZA,XSTUB,WRD],['',ZB,XSTUB,XE205],['Beach Ave',ZBEACH,XSTUB,WRD],['E 78th St',Z78,MER,WRD],
+ ['Solana Pl',ZSPL,XSOLDR,XSPL_E],['Solana Way',ZSWAY,XSOLDR,XSWAY_E],
+ ['Whitestown Pkwy',-5400,PERRY,-2080],['Perry Blvd',-5160,PERRY,-2080]];
 const HWY=new Set(['I-74','I-65']);
 
 // where you can be (the edge walls fill everything else in WORLD)
-const REGIONS=[CINCY,
+// Riverpointe (Mom & Dad's complex, Dayton KY) at its real size, south of the river past the old box's east end
+const RIVERPOINTE={x0:880,x1:1300,z0:612,z1:1012,name:'Riverpointe'};
+const REGIONS=[CINCY,RIVERPOINTE,
  {x0:-640,x1:-320,z0:-362,z1:-310,name:'9th St'},
  {x0:-690,x1:-510,z0:-4320,z1:-320,name:'I-74',hwy:true},
  {x0:-980,x1:-240,z0:-5060,z1:-4150,name:'Downtown Indianapolis'},
- {x0:-690,x1:-510,z0:-5700,z1:-5040,name:'Meridian St'},
- {x0:-1360,x1:-510,z0:-5975,z1:-5640,name:'White River'},
+ {x0:-660,x1:600,z0:-6700,z1:-6200,name:'Keystone at the Crossing'},
+ {x0:-660,x1:180,z0:-6200,z1:-5800,name:'White River'},
+ {x0:-660,x1:60,z0:-5800,z1:-5300,name:'White River'},
+ {x0:-660,x1:-20,z0:-5300,z1:-5040,name:'Solana'},
  {x0:-2340,x1:-880,z0:-4960,z1:-4820,name:'I-65',hwy:true},
  {x0:-2580,x1:-2040,z0:-5470,z1:-4820,name:'Whitestown'}];
-const WORLD={x0:-2640,x1:1100,z0:-6010,z1:810};
+const WORLD={x0:-2640,x1:1310,z0:-6760,z1:1022};
 
 // Indy blocks. The four blocks round Meridian & Market are one: Monument Circle.
 function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
@@ -49,9 +68,12 @@ function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  out.push({x0:-672,x1:-528,z0:-4720,z1:-4552,town:'indy'});// the circle
  out.push({x0:-888,x1:-672,z0:-4300,z1:-4170,town:'indy'});// the stadium, south of South St
  out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the blue hotel, west of West St
- // north side: the riverside street (homes on the river side, Home among them) and the houses between 86th and the drive
- for(const [x0,x1] of [[-1300,-960],[-960,-860],[-860,-600]])out.push({x0,x1,z0:-5905,z1:HOME_Z,town:'river',noWalkN:true});
- for(const [x0,x1] of [[-1300,-950],[-950,-600]])out.push({x0,x1,z0:HOME_Z,z1:-5700,town:'burbs'});
+ // the north side (true layout): houses on the blocks west of White River Dr; the landmark cells have no sidewalk slab
+ const nb=(x0,x1,z0,z1)=>out.push({x0,x1,z0,z1,town:'burbs'});
+ nb(MER,XSIDE,Z80,ZA);nb(XSIDE,WRD,Z80,ZA);nb(MER,WRD,ZA,ZB);nb(MER,XTEMPLE,ZB,ZBEACH);nb(XTEMPLE,WRD,ZB,ZBEACH);nb(MER,XTEMPLE,ZBEACH,Z78);nb(XTEMPLE,XN250,ZBEACH,Z78);nb(XN250,WRD,ZBEACH,Z78);
+ const lm=(x0,x1,z0,z1)=>out.push({x0,x1,z0,z1,town:'north',noSlab:true});
+ lm(WRD,-170,Z80,-5880);lm(WRD,-170,-5880,ZB);lm(WRD,-170,ZB,Z78);lm(XUCR,-170,Z82,Z80);lm(MER,-90,-6680,Z82);
+ lm(XSOLDR,-200,Z78,ZSPL);lm(MER,XSOLDR,Z78,ZSWAY);lm(XSOLDR,-260,ZSWAY,-5040);lm(XSOLDR,-260,ZSPL,ZSWAY);lm(LC_O[0]-200,XCL,LC_O[1]-50,Z82);
  // Whitestown business park along the plant's street
  out.push({x0:-2540,x1:PERRY,z0:-5420,z1:-4888,town:'park'},{x0:PERRY,x1:-2080,z0:-5400,z1:-5160,town:'park'},{x0:PERRY,x1:-2080,z0:-5160,z1:-4888,town:'park'});
  return out;}
@@ -63,8 +85,15 @@ const LANDMARKS=[
  {id:'fieldhouse',name:'Gainbridge Fieldhouse',x0:-528,z0:-4384},
  {id:'lucas',name:'Lucas Oil Stadium',x0:-888,z0:-4300},
  {id:'jw',name:'JW Marriott',x0:-976,z0:-4720},
- {id:'indyhome',name:'Home',x0:-960,z0:-5905},
+ {id:'indyhome',name:'Home',x0:WRD,z0:Z80},
+ {id:'wrdeast',name:'White River Dr',x0:WRD,z0:-5880},
+ {id:'unionchapel',name:'Union Chapel Park',x0:XUCR,z0:Z82},
  {id:'uss',name:'Unlimited Savory Systems',x0:PERRY,z0:-5400},
+ {id:'solana',name:'Solana at the Crossings',x0:XSOLDR,z0:ZSWAY},
+ {id:'solananorth',name:'Solana at the Crossings',x0:XSOLDR,z0:Z78},
+ {id:'solanawest',name:'Solana at the Crossings',x0:MER,z0:Z78},
+ {id:'lakeclear',name:'Lake Clearwater',x0:LC_O[0]-200,z0:LC_O[1]-50},
+ {id:'crossing',name:'Keystone at the Crossing',x0:MER,z0:-6680},
 ];
 // what stands on the Indy cells that are landmarks. ctx = {blds,parks,lots,plazas,R,pick,split}
 function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
@@ -83,37 +112,181 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=
  case 'lucas':blds.push({x0:L.x0+10,x1:L.x1-10,z0:L.z0+8,z1:L.z1-10,h:32,style:'brickTan',lm:'lucas',roof:'barrel'});return true;
  case 'jw':blds.push({x0:L.x0+4,x1:L.x1-2,z0:L.z0+20,z1:L.z1-20,h:100,style:'glassBlue',lm:'jw'});return true;
  case 'indyhome':home(c,ctx);return true;
- case 'uss':uss(c,ctx);return true;}
+ case 'uss':uss(c,ctx);return true;
+ case 'solana':solana(c,ctx);return true;
+ case 'solananorth':solanaNorth(c,ctx);return true;
+ case 'lakeclear':lakeClear(c,ctx);return true;
+ case 'crossing':crossing(c,ctx);return true;
+ case 'solanawest':solanaWest(c,ctx);return true;
+ case 'wrdeast':wrdEast(c,ctx);return true;
+ case 'unionchapel':unionChapel(c,ctx);return true;}
  return false;}
-// HOME (owner's Street View + floor plan + map/aerial shots, Dec 21): a two-storey blue-gray lap-siding box with a hip
-// roof on the right, a one-storey wing on the left with a white-railed deck, a covered front porch on white square
-// columns, a detached two-door garage back on the left, a big circle drive with a gravel island edged in rocks and
-// railroad ties, tall trees everywhere. Faces the street, the above-ground pool behind it on the right (the plan's
-// pool), a shed further back, then woods down to the river. In the game the street is south and the river north.
-const HOME={x0:-925,z0:-5866,w:13.6,d:13.6};// the house's footprint (the floor plan's 44'6" square)
-const HOME_POOL={x:-913,z:-5876,rx:5.4,rz:3.2};// the above-ground pool (oval) behind the house
-function home(c,{blds,lots,plazas}){const h=HOME,x0=h.x0,z1=h.z0+h.d;
- blds.push({x0:x0+5.2,x1:x0+h.w,z0:h.z0,z1,h:6.6,style:'bluesiding',lm:'indyhome',roof:'hip',porch:'s'});// two storeys on the right
- blds.push({x0,x1:x0+5.2,z0:h.z0+1.5,z1,h:3.3,style:'bluesiding',lm:'indyhome-wing',roof:'hip'});// the one-storey wing
- blds.push({x0:x0-16,x1:x0-8,z0:h.z0-4,z1:h.z0+3.5,h:3.2,style:'bluesiding',lm:'indyhome-garage',roof:'gable',extDoors:[{side:'s',at:1.1+1.25,w:2.5,h:2.2,kind:'garage'},{side:'s',at:-1.25-.6,w:2.5,h:2.2,kind:'garage'}]});
- blds.push({x0:x0+19,x1:x0+27,z0:h.z0-25,z1:h.z0-17,h:3,style:'siding',lm:'indyhome-shed',roof:'gable'});// the outbuilding back by the woods
- plazas.push({kind:'circleDrive',x:x0+4,z:z1+11,r:12,ri:7,x0:x0-18,x1:x0+h.w+6,z0:h.z0-6,z1:c.lot.z1});
+// HOME (owner's Street View + floor plan + aerial, Dec 21): a two-storey blue-gray lap-siding house with a hip roof, a
+// one-storey wing on its left with a white-railed deck, a covered front porch on white square columns, a detached garage
+// on the left (north), the circle drive with its gravel island in front, the above-ground pool behind on the right, a
+// big outbuilding further back, the neighbour's house to the north by the 80th St lane, woods all round down to the
+// river. Aerial (10 m scale bar): the house face 13 m back from the road, the pool ~6 x 10 m east-southeast of it.
+// Built facing south, then the whole house turned to face WEST (rot = 90 deg) round its middle, as it stands.
+const HOME={cx:X_(320.3),cz:Z_(35.6),w:13.6,d:13.6,rot:Math.PI/2};
+const HOME_POOL={x:X_(335),z:Z_(42.3),rx:3,rz:5,y:.01};
+function home(c,{blds,lots,plazas}){const h=HOME,x0=h.cx-h.w/2,z0=h.cz-h.d/2,z1=z0+h.d,r={rot:h.rot,rp:[h.cx,h.cz]};
+ blds.push({x0:x0+5.2,x1:x0+h.w,z0,z1,h:6.6,style:'bluesiding',lm:'indyhome',roof:'hip',porch:'s',...r});// two storeys on the right
+ blds.push({x0,x1:x0+5.2,z0:z0+1.5,z1,h:3.3,style:'bluesiding',lm:'indyhome-wing',roof:'hip',...r});// the one-storey wing
+ blds.push({x0:x0-12.2,x1:x0-5.2,z0:z0+3.6,z1:z0+9.6,h:3.2,style:'bluesiding',lm:'indyhome-garage',roof:'gable',...r,extDoors:[{side:'s',at:1.85,w:2.4,h:2.2,kind:'garage'},{side:'s',at:5.15,w:2.4,h:2.2,kind:'garage'}]});
+ blds.push({x0:X_(345.3),x1:X_(354.3),z0:Z_(27.3),z1:Z_(37.3),h:3.4,style:'siding',lm:'indyhome-shed',roof:'gable'});// the outbuilding out back
+ blds.push({x0:X_(327),x1:X_(345),z0:Z_(1.5),z1:Z_(12.3),h:6,style:'house',roof:'hip',row:true});// the neighbour to the north
+ plazas.push({kind:'circleDrive',x:X_(303.5),z:Z_(33),rx:6.2,rz:9,ix:1.7,iz:5,y:.012,x0:X_(297),x1:X_(310),z0:Z_(24),z1:Z_(42)});
+ plazas.push({kind:'drive',pts:[[WRD+6,Z_(25.8)],[X_(334),Z_(25.8)]],w:4.4});// the driveway past the garage to the back
+ plazas.push({kind:'drive',pts:[[WRD,Z80],[X_(310),Z_(-2.5)],[X_(336),Z_(-3)]],w:5});// E 80th St's lane on past White River Dr
  plazas.push({kind:'pool',...HOME_POOL});
- plazas.push({kind:'woods',x0:c.lot.x0,x1:c.lot.x1,z0:c.lot.z0,z1:h.z0-6,keep:[[HOME_POOL.x,HOME_POOL.z,8],[x0+23,h.z0-21,7],[x0+6,h.z0-6,9]]});
- lots.push({x0:x0-17,x1:x0-7,z0:h.z0+3.5,z1:z1+2,cars:false,gravel:true});}
+ plazas.push({kind:'woods',x0:X_(312),x1:-172,z0:Z80+6,z1:-5882,dense:true,keep:[[HOME_POOL.x,HOME_POOL.z,8],[X_(349.8),Z_(32.3),8],[h.cx,h.cz,11],[X_(336),Z_(7),10],[X_(316),Z_(20),6],[X_(325),Z_(25.8),4]]});}
 // UNLIMITED SAVORY SYSTEMS (owner's Street View + office plan + aerial, Dec 21): a long white ribbed-metal plant with a
-// blue stripe over a white split-face block base. A corner lot: the short end faces the main street (Industrial Pkwy in
-// the game) with the parking in front of it; the side street (Commerce Dr) runs along the left long side behind a strip
+// blue stripe over a white split-face block base. A corner lot: the short end faces Perry Blvd with the parking in front
+// of it; Fieldstone Dr runs along the left long side behind a strip
 // of grass with the office door, the picnic tables and the landscaping; the driveway runs up the right side past
 // parked trailers to the docks at the back; a field behind; the black monument sign at the corner; the blue dust
 // collector + silo at the back end. Street names in the game are made up.
-const USS={x0:-2262,z0:-5296,w:72,d:94};
+// Aerial (20 m scale bar, Dec 21): the plant is ~35 x 52 m, its long side 22 m from Fieldstone Dr's middle, its short end
+// 42 m from Perry Blvd's middle (the lot between); Bliss Home Market's warehouse + lot past the driveway, Holemaker beyond.
+// The two streets cross at a slant in real life; here the whole corner is turned so they run with the map's grid.
+const USS={x0:PERRY+22,z0:-5254,w:35,d:52};
 function uss(c,{blds,lots,plazas}){const u=USS,x1=u.x0+u.w,z1=u.z0+u.d,L=c.lot;
  blds.push({x0:u.x0,x1,z0:u.z0,z1,h:9.5,style:'ussmetal',lm:'uss',extDoors:[{side:'w',at:-28,w:1.9,h:2.3,kind:'door'},{side:'e',at:30,w:4.2,h:4.4,kind:'garage'},{side:'e',at:42,w:3,h:3,kind:'garage'},{side:'e',at:50,w:3,h:3,kind:'garage'}]});
  lots.push({x0:u.x0+2,x1:x1-4,z0:z1+3,z1:L.z1-2,cars:true});// the parking in front of the short end, on the main street
  plazas.push({kind:'ussyard',x0:x1,x1:x1+18,z0:u.z0-8,z1:L.z1});// the driveway up the right side to the docks
- for(let i=0;i<3;i++){const tz=u.z0+8+i*17;plazas.push({kind:'trailer',x0:x1+14.6,x1:x1+17.2,z0:tz,z1:tz+14.6});}// trailers along the driveway
- plazas.push({kind:'ussfield',x0:L.x0,x1:L.x1,z0:L.z0,z1:u.z0-10});}// the field behind
+ for(let i=0;i<3;i++){const tz=u.z0+4+i*16;plazas.push({kind:'trailer',x0:x1+14.6,x1:x1+17.2,z0:tz,z1:tz+14.6});}// trailers along the driveway
+ plazas.push({kind:'ussfield',x0:L.x0,x1:L.x1,z0:L.z0,z1:u.z0-10});
+ // the neighbours: Bliss Home Market (warehouse + its concrete lot), Holemaker Technology further along Perry Blvd
+ blds.push({x0:-2219,x1:-2174,z0:-5256,z1:-5221,h:9,style:'warehouse',lm:'bliss'});lots.push({x0:-2214,x1:-2179,z0:-5218,z1:-5172,cars:true});
+ blds.push({x0:-2160,x1:-2112,z0:-5300,z1:-5250,h:10,style:'warehouse',lm:'holemaker'});lots.push({x0:-2160,x1:-2112,z0:-5245,z1:-5180,cars:true});}// the field behind
+// White River Dr's east side south of Home: houses facing the road, woods behind them to the river
+function wrdEast(c,{blds,plazas,R,pick}){for(let zr=62;zr<392;zr+=30+R()*10){if(Math.abs(zr-205)<14)continue;const w=9+R()*4,d=10+R()*3;
+  blds.push({x0:WRD+11+R()*4,x1:0,z0:Z_(zr),z1:Z_(zr)+w,h:5.5+R()*3,style:pick(['house','bluesiding','ky','brickTan']),roof:'hip',row:true});const b=blds[blds.length-1];b.x1=b.x0+d;}
+ plazas.push({kind:'woods',x0:WRD+30,x1:X_(385),z0:-5876,z1:Z78-4,dense:true,keep:[]});}
+// north of 80th: Union Chapel Park (two ball diamonds, a pavilion), the church by 82nd St with its lot, woods along Keystone
+// and down to the river
+function unionChapel(c,{blds,lots,plazas}){
+ blds.push({x0:X_(150),x1:X_(230),z0:Z_(-238),z1:Z_(-188),h:8,style:'brickTan',lm:'church',roof:'gable',roofCol:[70,64,62,255]});
+ blds.push({x0:X_(150),x1:X_(162),z0:Z_(-200),z1:Z_(-188),y0:0,h:22,style:'brickTan',lm:'church-steeple'});
+ lots.push({x0:XUCR+8,x1:X_(144),z0:Z_(-238),z1:Z_(-176),cars:true,y:.01});
+ for(const [xr,zr] of [[140,-95],[240,-95]])plazas.push({kind:'infield',x:X_(xr),z:Z_(zr),r:28,y:.01});
+ blds.push({x0:X_(300),x1:X_(312),z0:Z_(-120),z1:Z_(-110),h:3.2,style:'siding',roof:'gable',lm:'pavilion'});
+ plazas.push({kind:'woods',x0:MER+8,x1:XUCR-8,z0:Z82+8,z1:Z80-8,dense:true,keep:[]});
+ plazas.push({kind:'woods',x0:X_(320),x1:-178,z0:Z82+8,z1:Z80-10,dense:true,keep:[]});}
+// north of 82nd St, west of the river: Keystone at the Crossing (the mall, offices, a hotel, big lots), woods by the river
+function crossing(c,{blds,lots,plazas}){
+ blds.push({x0:-560,x1:-390,z0:-6560,z1:-6430,h:12,style:'brickTan',shop:true,lm:'mall'});lots.push({x0:-585,x1:-380,z0:-6425,z1:-6275,cars:true,y:.01});
+ blds.push({x0:-340,x1:-268,z0:-6620,z1:-6560,h:34,style:'glassBlue'});blds.push({x0:-360,x1:-250,z0:-6440,z1:-6360,h:16,style:'concrete',shop:true});
+ lots.push({x0:-360,x1:-250,z0:-6545,z1:-6450,cars:true,y:.01});lots.push({x0:-240,x1:-160,z0:-6440,z1:-6300,cars:true,y:.01});
+ plazas.push({kind:'woods',x0:-150,x1:-95,z0:-6670,z1:-6262,dense:true,keep:[]});}
+// a three-storey apartment row made of bays side by side along x (front = 's' street side or 'n'). pattern = list of
+// [kind,width]: 'b' = a red-brick bay (an entry at the bottom), 'g' = a siding bay over a brick garage level (garage doors on
+// the front), 'w' = a siding bay over brick with windows (no garage). Bays stand .35 m proud of the siding ones if brick.
+// rot/rp: the whole row turned (radians, clockwise on the map) round rp.
+function bayRow(blds,{x0,z0,z1,front='s',h,lm,brick,side,doors=2,garage=true,pattern,gcol=[240,240,236,255],sideG,rot,rp}){let x=x0;const out=[];
+ for(const [k,w,nd] of pattern){const pr=k==='b'?.35:0,f=front==='s'?{z0,z1:z1+pr}:{z0:z0-pr,z1};
+  const b={x0:x,x1:x+w,...f,h,style:k==='b'?brick:k==='g'&&sideG?sideG:side,su:w,sv:h,lm,bay:k,front,row:true};if(rot){b.rot=rot;b.rp=rp;}
+  if(k==='b')b.extDoors=[{side:front,at:'mid',w:1.1,h:2.2,kind:'door'}];
+  else if(k==='g'&&garage){const n=nd||doors;b.extDoors=Array.from({length:n},(_,i)=>({side:front,at:w*(i+.5)/n,w:Math.min(2.7,w/n-.9),h:2.3,kind:'garage',col:gcol}));}
+  blds.push(b);out.push(b);x+=w;}
+ return out;}
+// a bay row centred on (cx,cz), `len` long along its axis, turned by rot
+function rowAt(blds,{cx,cz,len,d,rot=0,...o}){return bayRow(blds,{...o,x0:cx-len/2,z0:cz-d/2,z1:cz+d/2,rot,rp:[cx,cz]});}
+// SOLANA AT THE CROSSINGS (owner's map/aerial + Street View, Dec 21; his last apartment = a top-floor unit of the
+// building on the south side of Solana Way): long flat-roofed three-storey rows, red-brick bays (recessed entries) and
+// sage-gray lap-siding bays over brick with white garage doors, white-railed balconies on the back over the woods that
+// run down to the river. Aerial (10 m bar): his building 52 m x 20 m, 12 m back from Solana Way's middle, a 4 m walkway
+// to the next building west (also 52 m), parking stalls both sides of the street, the north building across it, a
+// parking drive up between that and the north-east building, Solana Way curving north-east past a lot at the east end.
+const SOL_MOD=[['b',4.2],['w',7.4],['b',4.2],['g',4,1],['g',4,1]],SOL_PAT=[...SOL_MOD,...SOL_MOD,['b',4.2]];
+const solRow=(blds,o)=>rowAt(blds,{h:9.8,brick:'solbrick',side:'solsiding',sideG:'solsidingG',pattern:SOL_PAT,len:52,d:20,...o});
+function solana(c,{blds,lots,plazas}){const f=ZSWAY+15;// the south buildings' front, 15 m south of the street's middle
+ const mine=solRow(blds,{cx:X_(197),cz:f+10,front:'n',lm:'solana'});solRow(blds,{cx:X_(141),cz:f+10,front:'n',lm:'solana2'});
+ mine.filter(b=>b.bay==='b')[3].home=true;// the stair up to the owner's old unit
+ solRow(blds,{cx:X_(150),cz:Z_(875.1),d:17.2,front:'s',lm:'solana3'});// across the street
+ blds.push({x0:X_(199.6),x1:X_(217.3),z0:Z_(845),z1:Z_(875.9),h:9.8,style:'solsiding',lm:'solana4'});// the north-east building
+ lots.push({x0:X_(132.6),x1:X_(184),z0:ZSWAY-17,z1:ZSWAY-6.5,cars:true,y:.01},{x0:X_(195),x1:X_(211.4),z0:ZSWAY-17,z1:ZSWAY-6.5,cars:true,y:.01});
+ lots.push({x0:X_(115),x1:X_(207.5),z0:ZSWAY+6,z1:f-.5,cars:true,y:.01});
+ plazas.push({kind:'drive',pts:[[X_(189.5),ZSWAY],[X_(189.5),Z_(845)]],w:11,stalls:[{a:[X_(184),ZSWAY-8],b:[X_(184),Z_(848)],side:1,d:5},{a:[X_(195),Z_(848)],b:[X_(195),ZSWAY-8],side:1,d:5}]});
+ plazas.push({kind:'drive',pts:[[XSWAY_E,ZSWAY],[X_(228),Z_(897)],[X_(242),Z_(882)],[X_(256),Z_(866)],[X_(268),Z_(852)]],w:8});// Solana Way curving NE
+ plazas.push({kind:'drive',pts:[[XSPL_E,ZSPL],[X_(232),Z_(808)],[X_(246),Z_(830)],[X_(252),Z_(860)]],w:7});// Solana Pl curving SE
+ lots.push({x0:X_(225),x1:X_(245),z0:ZSWAY+2,z1:Z_(924),cars:true,y:.01});// the lot at the east end
+ plazas.push({kind:'walkway',x0:X_(167),x1:X_(171),z0:f,z1:f+20,y:.01});
+ plazas.push({kind:'woods',x0:X_(110),x1:X_(320),z0:f+24,z1:-5042,keep:[],dense:true});
+ plazas.push({kind:'woods',x0:X_(250),x1:X_(320),z0:Z_(870),z1:f+24,keep:[],dense:true});
+ plazas.push({kind:'sign',key:'lm:solana',x:XSOLDR+12,z:ZSWAY-9,w:3.6});}
+// Solana between E 78th St and Solana Pl: the clubhouse by the roundabout at the entrance (brick, white two-storey porch,
+// cupola), two rows on the strip between Solana Dr and the lake, the lake, Traditions at Solana's garden homes past it
+function solanaNorth(c,{blds,lots,plazas}){
+ blds.push({x0:X_(115),x1:X_(133),z0:Z_(455),z1:Z_(469),h:7,style:'solbrick',su:4.4,sv:9.8,lm:'solanaclub',roof:'hip',roofCol:[70,64,62,255],club:true,extDoors:[{side:'n',at:'mid',w:1.8,h:2.4,kind:'door'}]});
+ plazas.push({kind:'circleDrive',x:XSOLDR+8,z:Z_(472),rx:10,rz:10,ix:4,iz:4,y:.012,grass:true});
+ lots.push({x0:X_(137),x1:X_(170),z0:Z_(450),z1:Z_(478),cars:true,y:.01});
+ for(const [zr,lm] of [[540,'solana5'],[650,'solana6']])solRow(blds,{cx:X_(108),cz:Z_(zr),len:52,d:19,rot:Math.PI/2,front:'s',lm});
+ for(let i=0;i<2;i++){const x=X_(318+i*21);blds.push({x0:x,x1:x+17,z0:Z_(500),z1:Z_(514),h:4.4,style:'solsiding',roof:'hip',roofCol:[92,84,80,255],row:true});}
+ plazas.push({kind:'sign',key:'lm:solana',x:XSOLDR+16,z:Z78+9,w:3.6});}
+// Solana west of Solana Dr: two more rows facing the drive
+function solanaWest(c,{blds,plazas}){for(const [zr,lm] of [[530,'solana7'],[640,'solana8']])solRow(blds,{cx:X_(42),cz:Z_(zr),len:52,d:19,rot:-Math.PI/2,front:'s',lm});
+ plazas.push({kind:'woods',x0:MER+10,x1:XSOLDR-8,z0:Z_(700),z1:ZSWAY-8,keep:[],dense:true});}
+// LAKE CLEARWATER (owner's map/aerial + Street View, Dec 21; his apartment = the building the pin is on, on the river):
+// three-storey buildings with red-brick ground floors (tuck-under garages, tan doors) and brick corner towers, gray lap
+// siding above, brown roofs full of cross gables. From the aerial: buildings at their real angles along Lake Clearwater
+// Ln, which comes in from Clearwater Ln, runs round a parking loop (a garage row in the middle) and on south-west; the
+// river ~60 m wide behind the north row; the pool between the buildings south of the lane; 82 Flats across Clearwater Ln.
+// Positions are local metres (x east, z south) from LC_O.
+const LCL=(lx,lz)=>[LC_O[0]+lx,LC_O[1]+lz];
+const lcPat=w=>{const out=[['b',4]];let x=4;while(x+10+4<=w+.01){out.push(['g',10],['b',4]);x+=14;}if(w-x>.5)out.splice(out.length-1,0,['g',w-x]);return out;};
+function lcRow(blds,lx,lz,len,d,rot,front,lm){const [cx,cz]=LCL(lx,lz);const bs=rowAt(blds,{cx,cz,len,d,rot,front,h:9.3,lm,brick:'lcbrick',side:'lcsiding',doors:3,pattern:lcPat(len),gcol:[214,198,170,255]});
+ bs.forEach(b=>{b.roof='lcgable';b.roofCol=[104,80,66,255];});return bs;}
+const LCD=pts=>pts.map(([x,z])=>LCL(x,z));
+function lakeClear(c,{blds,lots,plazas}){
+ const mine=lcRow(blds,-74.4,-30,42,18,-.263,'s','lakeclear');mine.filter(b=>b.bay==='b')[2].home=true;
+ lcRow(blds,-25.7,-30.5,46,18,.306,'s','lake2');lcRow(blds,-128.3,4.1,41,18,-.634,'s','lake2');lcRow(blds,-171.6,39.6,41,18,-.634,'s','lake2');
+ lcRow(blds,-91.3,35.2,27,16,-.675,'n','lake3');lcRow(blds,-43.6,34,30,18,-.155,'n','lake3');lcRow(blds,-69.7,18.4,16,11,-.5,'n','lake3');lcRow(blds,-115.6,54.4,30,16,-.65,'n','lake3');
+ const gar=(lx,lz,len,rot)=>{const [cx,cz]=LCL(lx,lz),n=Math.floor(len/3.3);blds.push({x0:cx-len/2,x1:cx+len/2,z0:cz-3.5,z1:cz+3.5,h:3,style:'lcgarage',su:len,sv:3,lm:'lakegarage',roof:'gable',roofCol:[104,80,66,255],rot,
+  extDoors:Array.from({length:n},(_,i)=>({side:'n',at:len/n*(i+.5),w:2.6,h:2.2,kind:'garage',col:[214,198,170,255]}))});};
+ gar(-30.6,4,22,.245);gar(-80,10.5,12,-.6);
+ // Clearwater Ln's last stretch + River Terrace, Lake Clearwater Ln, the parking aisle south of the garage row
+ plazas.push({kind:'drive',pts:LCD([[-27.2,62.9],[-10.2,22.1],[1.7,-3.4],[8.5,-8.8],[17,-5.1],[31.1,8.5],[52,30]]),w:10});
+ plazas.push({kind:'drive',pts:LCD([[1.7,-3.4],[-18.7,-5.1],[-49.3,-7.7],[-76.5,-2.6],[-91,8.5],[-117.3,34],[-142.8,51],[-168.3,70.6],[-205,98]]),w:8,
+  stalls:[{a:LCL(-57,-12),b:LCL(-28,-13),side:-1,d:5},{a:LCL(-112,26),b:LCL(-95,10),side:-1,d:5},{a:LCL(-138,44),b:LCL(-120,30),side:1,d:5}]});
+ plazas.push({kind:'drive',pts:LCD([[-56,13],[-15.3,22.1],[-10.7,25]]),w:10,stalls:[{a:LCL(-54,18),b:LCL(-20,26),side:1,d:5}]});
+ {const [x,z]=LCL(-67,54);plazas.push({kind:'pool2',x0:x-11,x1:x+11,z0:z-8,z1:z+8,px0:x-7,px1:x+5,pz0:z-5,pz1:z+3,rot:-.3});}
+ // 82 Flats across Clearwater Ln (a newer complex: big gray blocks)
+ for(const [lx,lz,l,d] of [[12.3,48.8,55,40],[24,-22,26,20]]){const [cx,cz]=LCL(lx,lz);blds.push({x0:cx-l/2,x1:cx+l/2,z0:cz-d/2,z1:cz+d/2,h:13,style:'lcsiding',lm:'flats82',rot:-1.159});}
+ {const [x,z]=LCL(-14,7);plazas.push({kind:'sign',key:'lm:lakeclear',x,z,w:4.8});}
+ {const [x0,z0]=LCL(-200,-60),[x1,z1]=LCL(10,-48);plazas.push({kind:'woods',x0,x1,z0,z1,keep:[],dense:true,thin:true});}
+ plazas.push({kind:'woods',x0:230,x1:595,z0:-6698,z1:-6645,keep:[],dense:true});
+ plazas.push({kind:'woods',x0:60,x1:175,z0:-6195,z1:-5805,keep:[],dense:true});}
+// THE WHITE RIVER (from the aerials): ~200 m wide flowing north past Home and Solana, narrowing toward 82nd St (bridge),
+// then bending north-east past Lake Clearwater (~60 m wide there). Solana's lake between Solana Dr and the river.
+// Polygons in world x/z; inWater/onBridge for the surface + collision (city.js), drawn by indyWorld.js.
+const RV=(a)=>a.map(([xr,zr])=>[X_(xr),Z_(zr)]),LCR=a=>a.map(([x,z])=>[X_(999)+x,Z_(-490)+z]);
+const WATER=[
+ {name:'White River',pts:[...RV([[520,1100],[420,1000],[340,940],[330,900],[340,700],[350,600],[376,420],[395,306],[445,0],[526,-250],[560,-380],[600,-480],[650,-540],[720,-566]]),
+  ...LCR([[-199,-70.7],[-158,-83],[-117,-97.2],[-86.7,-112.5],[-56,-120.7],[-15.3,-125.8],[31.3,-129.9],[200,-160],[300,-175],[300,-110],[200,-95],[31.3,-62.6],[-15.3,-69.7],[-56,-64.6],[-97,-58.5],[-117,-48],[-158,-25.8],[-199,.7]]),
+  ...RV([[760,-470],[715,-420],[680,-340],[650,-250],[650,0],[620,306],[600,420],[570,600],[560,900],[570,960],[640,1000],[700,1100]])]},
+ {name:'Solana lake',pts:RV([[131,508],[212,486],[307,508],[314,595],[409,646],[416,705],[372,770],[314,785],[212,770],[146,741],[131,632]])}];
+const BRIDGES=[{x0:X_(518),x1:X_(658),z0:Z82-7,z1:Z82+7,name:'E 82nd St'}];
+function inPoly(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
+const WBOX=WATER.map(w=>({x0:Math.min(...w.pts.map(p=>p[0])),x1:Math.max(...w.pts.map(p=>p[0])),z0:Math.min(...w.pts.map(p=>p[1])),z1:Math.max(...w.pts.map(p=>p[1]))}));
+function waterAt(x,z){for(let i=0;i<WATER.length;i++){const b=WBOX[i];if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;if(inPoly(WATER[i].pts,x,z))return WATER[i];}return null;}
+const inWater=(x,z)=>!!waterAt(x,z);
+const onBridge=(x,z)=>BRIDGES.some(b=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1);
+function onRoad(x,z,m=7){for(const [,sx,z0,z1] of NS)if(Math.abs(x-sx)<m&&z>z0-m&&z<z1+m&&z1>z0)return true;for(const [,sz,x0,x1] of EW)if(Math.abs(z-sz)<m&&x>x0-m&&x<x1+m&&x1>x0)return true;return false;}
+// x-intervals where the horizontal line z crosses polygon P
+function scan(P,z){const xs=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z))xs.push(xi+(xj-xi)*(z-zi)/(zj-zi));}xs.sort((a,b)=>a-b);const out=[];for(let i=0;i+1<xs.length;i+=2)out.push([xs[i],xs[i+1]]);return out;}
+// a polygon as axis-aligned boxes in `step` m bands (collision for rotated buildings / water); props copied onto each
+function polyStrips(P,step,props){const z0=Math.min(...P.map(p=>p[1])),z1=Math.max(...P.map(p=>p[1])),out=[];
+ for(let z=z0;z<z1;z+=step){const zb=Math.min(z1,z+step);const iv=[...scan(P,z+.01),...scan(P,(z+zb)/2),...scan(P,zb-.01)];if(!iv.length)continue;
+  // merge overlapping intervals of the three sample lines
+  iv.sort((a,b)=>a[0]-b[0]);let cur=[...iv[0]];for(const q of iv.slice(1)){if(q[0]<=cur[1]+.01)cur[1]=Math.max(cur[1],q[1]);else{out.push({x0:cur[0],x1:cur[1],z0:z,z1:zb,...props});cur=[...q];}}out.push({x0:cur[0],x1:cur[1],z0:z,z1:zb,...props});}
+ return out;}
+// the four corners of a (maybe rotated) box {x0,x1,z0,z1,rot,rp}
+function rectPts(b){const c=Math.cos(b.rot||0),s=Math.sin(b.rot||0),[px,pz]=b.rp||[(b.x0+b.x1)/2,(b.z0+b.z1)/2];
+ return [[b.x0,b.z0],[b.x1,b.z0],[b.x1,b.z1],[b.x0,b.z1]].map(([x,z])=>{const dx=x-px,dz=z-pz;return [px+dx*c-dz*s,pz+dx*s+dz*c];});}
+// a water box minus the bridges that cross it
+function cutBridges(q){let parts=[q];for(const b of BRIDGES){const nx=[];for(const p of parts){if(p.z1<=b.z0||p.z0>=b.z1||p.x1<=b.x0||p.x0>=b.x1){nx.push(p);continue;}
+  if(p.x0<b.x0)nx.push({...p,x1:b.x0});if(p.x1>b.x1)nx.push({...p,x0:b.x1});}parts=nx;}return parts;}
 // the rural stretch: town signs and exits along I-74 (z from Cincinnati north), farm spots either side
 const EXITS=[[-700,'WELCOME TO INDIANA'],[-1300,'BATESVILLE 1 MI'],[-2100,'GREENSBURG EXIT 134'],[-3000,'SHELBYVILLE 1 MI'],[-3700,'INDIANAPOLIS 7']];
 const OVERPASSES=[-1650,-2650,-3450];
@@ -126,11 +299,19 @@ function edgeBoxes(top=9){const xs=[...new Set([WORLD.x0,WORLD.x1,...REGIONS.fla
  out.push({x0:WORLD.x0-40,x1:WORLD.x0,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},{x0:WORLD.x1,x1:WORLD.x1+40,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},
   {x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z0-40,z1:WORLD.z0,top,kind:'edge'},{x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z1,z1:WORLD.z1+40,top,kind:'edge'});
  return out;}
-const inCincy=(x,z)=>x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1;
+const inCincy=(x,z)=>x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
 // a place name for the HUD
-function placeName(x,z){if(z>RIVER_W.z0&&z<RIVER_W.z1)return 'White River';
- if(x<-2000)return 'Whitestown, IN';if(z<-5650)return x>-990&&x<-860&&z>-5905?'Home':'White River';if(z<-5060)return 'Meridian St · Indianapolis';
+function placeName(x,z){
+ if(x<-2000)return 'Whitestown, IN';
+ if(z<-5040&&x>-700){const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;
+  if(x>LC_O[0]-230&&x<LC_O[0]+80&&z>LC_O[1]-80&&z<LC_O[1]+110)return x>XCL+4&&z>LC_O[1]-40?'82 Flats':'Lake Clearwater';
+  if(z<Z82+20)return 'Keystone at the Crossing';
+  if(x>WRD-4&&x<-240&&z>Z80-6&&z<Z80+70)return 'Home';
+  if(z>Z78+20&&x<-180)return 'Solana at the Crossings';
+  if(z<Z80&&x>XUCR&&x<-170)return 'Union Chapel Park';
+  if(x<MER+12)return 'Keystone Ave · Indianapolis';return 'White River';}
+ if(z<-4150&&z>-5060&&x>MER-12&&x<MER+12&&z<-4972)return 'Keystone Ave · Indianapolis';
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
  if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:l.id==='jw'?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}
-Object.assign(exports,{CINCY,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,RIVER_W,HOME,HOME_POOL,USS,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,HOME_Z,IX0,IX1,IZ0,IZ1});
+Object.assign(exports,{CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});
