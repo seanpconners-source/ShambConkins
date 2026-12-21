@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.99.97
+- Wheel of Fortune: Pat Sajak's real voice clips from the Wii game in the show, and every other Pat line remade from his real voice.
+- Wheel of Fortune and Dan Vega's Mega Money Quiz have their full painted art: the sets, Pat and Vanna, Dan Vega and Chunky, the board, the wheel, the podiums, the prize shots and the logos.
+- The contestants act through both shows: they wave when they're introduced, think, point at letters and squares, buzz in, spin the wheel, cheer, clap for each other and slump on BANKRUPT or a wrong answer; Mega Money Quiz adds nerves before Chunky and a shrug after.
+
 ## v0.99.96
 - Steve from Unlimited Savory Systems has his own picture now (normal, smiling and thinking).
 

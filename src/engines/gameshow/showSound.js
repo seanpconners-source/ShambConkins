@@ -85,7 +85,10 @@ function createShowSound(prefix,lines=[],rand=Math.random){
   crowd(kind='applause',vol=.45){if(crowdA)fadeOut(crowdA,.2);crowdA=mus()?make(`${prefix}-${kind}`,vol,false):null;},
   crowdOff(s=.6){if(crowdA)fadeOut(crowdA,s);crowdA=null;},
   // the host (or announcer) says line `key` (random take); p.text = the caption
-  say(key,{extra=0,text=null}={}){const L=LINE[key];const t=text??(L?L[1]:'');const clip=L?`${prefix}-v-${key}-${1+Math.floor(rand()*L[2])}`:null;
+  // a line can also list REAL recordings (L[4] = [[asset key, their words]..]): played most of the time when the build has them
+  say(key,{extra=0,text=null}={}){const L=LINE[key];const real=text==null&&L&&L[4]?L[4].filter(r=>url(r[0])):[];
+   const useReal=real.length&&(!(L[2]>0)||rand()<.65),r=useReal?real[Math.floor(rand()*real.length)]:null;
+   const t=r?r[1]:text??(L?L[1]:'');const clip=r?r[0]:L&&L[2]>0?`${prefix}-v-${key}-${1+Math.floor(rand()*L[2])}`:null;
    const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1100,t.length*60))+extra);p.text=t;p.who=L?L[3]:'host';return p;},
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},

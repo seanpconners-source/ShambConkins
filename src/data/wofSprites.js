@@ -2,7 +2,8 @@
 // like the real show"). Every picture is optional: assets/wof/<slot>.webp|png -> USER_PORTRAITS['wof:<slot>'] (tools/build.mjs);
 // a missing one is drawn by the game. Brief docs/art-for-gpt/WHEEL-OF-FORTUNE-ART.md, templates:
 // python3 tools/gameshow/show-templates.py src/data/wofSprites.js docs/art-for-gpt/wof-templates
-// The contestants are the Price Is Right contestant bodies (show:cr-body-N, cr-spin-N for the spin) with our characters' faces.
+// The contestants: the show's own headless contestant sheets body-1..4 (BODY; owner Dec 21: "new bodies for the contestants, match the
+// aesthetic of the show exactly") with our characters' faces; until they're in, the Price Is Right bodies (show:cr-body-N) stand in.
 // The game draws the wheel's wedges and values and the puzzle board's letters itself (they change every round); the pictures
 // are the set, the people, the frames and the props round them.
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
@@ -34,6 +35,28 @@ for(const [k,b] of Object.entries(BACKDROPS))for(const sh of Object.keys(SHAPES)
 for(const [p,d] of Object.entries(PAT))SLOTS['pat-'+p]={type:'person',w:640,h:1280,feet:1250,who:'Pat Sajak (early 2000s: dark suit, tie, neat brown hair, early fifties)',desc:d};
 for(const [p,d] of Object.entries(PAT_CU))SLOTS['pat-cu-'+p]={type:'person',w:1024,h:1024,feet:null,who:'Pat Sajak close-up, chest up',desc:d};
 for(const [p,d] of Object.entries(VANNA))SLOTS['vanna-'+p]={type:'person',w:640,h:1280,feet:1250,who:'Vanna White (early 2000s: a sparkling evening gown, blonde hair up or down)',desc:d};
+// THE CONTESTANTS: headless sheets, one row of poses (cells BODY.w x BODY.h, feet on BODY.feet, the face goes on the circle at BODY.spot).
+// BODY.tags = each pose's blank name tag box [x,y,w,h] in cell px (measured on import; the game writes the name on it).
+const BODY={w:384,h:768,frames:['stand','wave','clap','think','point','buzz','spin1','spin2','cheer','sad'],feet:[192,750],spot:[192,128],unit:720,face:[0,.865],faceW:.14,tag:[224,292,76,32]};
+// per sheet, measured on import (python3 -I tools/gameshow/measure-bodies.py assets/wof/body-N.webp 384 --tag): spots = each pose's face
+// centre (from where the painted neck ends), tags = the blank name tag box
+const BODY_FIT={};
+const bodyDef=n=>BODY_FIT['body-'+n]?{...BODY,...BODY_FIT['body-'+n]}:BODY;
+const BODY_POSES={stand:'standing at the wheel, hands lightly together in front at the waist, smiling posture, facing us',
+ wave:'one hand up waving hello ("Hi Pat!"), the other at the side',clap:'clapping, hands together in front of the chest',
+ think:'one hand on the chin (on the jaw line just under the face circle), the other arm across the waist, weight on one leg: deciding on a letter',
+ point:'one arm up high pointing at the puzzle board off to OUR LEFT, the other at the side: calling a letter',
+ buzz:'slapping a hand flat down on a big buzzer button at waist height in front (the button is NOT painted), leaning in',
+ spin1:'leaning forward, right hand gripping a handle on the wheel\'s rim LOW in front at waist height, left hand on the rim too (the wheel itself is NOT painted): about to spin',
+ spin2:'the follow-through: arms swept across to OUR LEFT after shoving the wheel, body turned, letting go',
+ cheer:'both fists up high, up on the toes: just solved the puzzle',sad:'shoulders slumped, arms hanging, one hand on the hip: just hit BANKRUPT'};
+const BODY_WHO=['a man in his thirties: a navy blazer over a light-blue dress shirt, a solid red tie, khaki slacks, brown shoes',
+ 'a woman in her forties: a solid jewel-tone purple twin-set (shell and cardigan), black slacks, low black heels, a simple necklace',
+ 'a man in his fifties: a solid forest-green crew-neck sweater over a white collared shirt (collar showing), grey slacks, black shoes',
+ 'a woman in her twenties: a solid royal-blue blouse under a short cropped jacket, a knee-length dark skirt, low heels'];
+BODY_WHO.forEach((who,i)=>{SLOTS['body-'+(i+1)]={type:'sheet',w:BODY.w*BODY.frames.length,h:BODY.h,sheet:BODY,poses:BODY_POSES,
+ who:`contestant ${i+1}, ${who}; a plain WHITE name tag on the chest on the TAG box, left BLANK (the game writes the name)`,
+ desc:'an early 2000s Wheel of Fortune contestant WITHOUT a head (the game puts our characters\' faces on the circle): dressed in the show\'s "Sunday best" (solid bright colours, no white shirts on their own, no black outfits, no busy patterns or logos), photoreal, lit like the studio (warm key light from the front, purple/blue rim light)'};});
 const PROPS={
  'board-frame':{w:1800,h:760,win:[96,104,1608,560],desc:'the PUZZLE BOARD: the 2000s board frame (gold/chrome rim with running lights) round the letter area; the WINDOW (the grey box) is left EMPTY, the game draws the 52 letter spaces (rows of 12, 14, 14, 12) in it'},
  'tile-blank':{w:120,h:160,desc:'one letter space that is IN the puzzle but not turned yet: plain WHITE lit panel (the classic board), slight bevel'},
@@ -53,7 +76,7 @@ const PROPS={
  'tossup-sign':{w:1400,h:300,desc:'the TOSS-UP graphic: the word TOSS-UP in the show\'s gold lettering on a blue banner'}};
 for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
 const TIER1=['set-board','set-board-tall','set-board-fold','set-wheel','set-wheel-tall','set-wheel-fold','pat-welcome','pat-talk','pat-hands','vanna-stand','vanna-touch','board-frame','tile-blank','tile-empty','tile-lit','category','logo'];
-const TIER2=['set-podiums','set-podiums-tall','set-podiums-fold','podium-red','podium-yellow','podium-blue','wheel-hub','wheel-pointer','wheel-rim','pat-point','pat-laugh','pat-clap','pat-sorry','pat-spin','vanna-high','vanna-low','vanna-clap','vanna-walk1','vanna-walk2','set-wide','set-wide-tall','set-wide-fold','title-bg','title-bg-tall','title-bg-fold'];
+const TIER2=['body-1','body-2','body-3','body-4','set-podiums','set-podiums-tall','set-podiums-fold','podium-red','podium-yellow','podium-blue','wheel-hub','wheel-pointer','wheel-rim','pat-point','pat-laugh','pat-clap','pat-sorry','pat-spin','vanna-high','vanna-low','vanna-clap','vanna-walk1','vanna-walk2','set-wide','set-wide-tall','set-wide-fold','title-bg','title-bg-tall','title-bg-fold'];
 const tierOf=n=>TIER1.includes(n)?1:TIER2.includes(n)?2:3;
 const SLOT_NAMES=Object.keys(SLOTS);
 const imgs=new Map();
@@ -62,4 +85,4 @@ const has=name=>!!USER['wof:'+name];
 function backdrop(base,W,H){const a=W/H,sh=a<.78?'tall':a>1.3?'wide':'fold',order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?base:`${base}-${s}`;const im=picture(n);if(im)return {im,slot:SLOTS[n],shape:s};}return {im:null,slot:SLOTS[sh==='wide'?base:`${base}-${sh}`],shape:sh};}
 function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
-Object.assign(exports,{SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,ready,PREFIX:'wof'});
+Object.assign(exports,{BODY,BODY_FIT,bodyDef,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,ready,PREFIX:'wof'});
