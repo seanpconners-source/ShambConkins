@@ -70,10 +70,10 @@ RECIPES = {
         parts=[('hair/Hair_SimpleParted.gltf', ['Hair'], [])],
         cloth={}, colors={}, paint='city', hair=(25, .45, .26),
         hair_alts=[(30, .25, .12), (35, .55, .55), (0, .0, .55)],
-        outfits=[dict(top=(38, 52, 84), sleeve='short', bottom=(52, 74, 110), shoes=(236, 236, 230), logo=(220, 70, 50)),
-                 dict(top=(32, 32, 36), sleeve='long', hood=True, bottom=(60, 62, 66), denim=False, shoes=(30, 30, 30)),
-                 dict(top=(168, 40, 36), sleeve='long', bottom=(70, 90, 130), shoes=(120, 80, 50), stripe=(30, 24, 22)),
-                 dict(top=(230, 228, 220), sleeve='short', bottom=(150, 130, 98), denim=False, leg='shorts', shoes=(40, 90, 180)),
+        outfits=[dict(top=(38, 52, 84), sleeve='short', bottom=(52, 74, 110), shoes=(236, 236, 230), logo=(220, 70, 50), botFab='denim'),
+                 dict(top=(32, 32, 36), sleeve='long', hood=True, bottom=(60, 62, 66), denim=False, shoes=(30, 30, 30), topFab='fleece', topTint=True, botFab='darkdenim'),
+                 dict(top=(168, 40, 36), sleeve='long', bottom=(70, 90, 130), shoes=(120, 80, 50), stripe=(30, 24, 22), topFab='flannel', botFab='denim'),
+                 dict(top=(230, 228, 220), sleeve='short', bottom=(150, 130, 98), denim=False, leg='shorts', shoes=(40, 90, 180), topFab='jersey', botFab='khaki'),
                  dict(top=(60, 110, 70), sleeve='short', bottom=(40, 44, 60), shoes=(230, 230, 230), stripe=(240, 240, 240)),
                  dict(top=(214, 120, 36), sleeve='short', bottom=(28, 34, 52), shoes=(30, 30, 30), logo=(20, 20, 20))],
     ),
@@ -82,12 +82,12 @@ RECIPES = {
         parts=[('hair/Hair_Long.gltf', ['Hair'], [])],
         cloth={}, colors={}, paint='city', hair=(28, .5, .32),
         hair_alts=[(20, .3, .12), (42, .6, .62), (8, .65, .38)],
-        outfits=[dict(top=(24, 24, 28), sleeve='short', bottom=(56, 80, 120), shoes=(236, 236, 230)),
-                 dict(top=(196, 80, 120), sleeve='none', bottom=(40, 40, 44), denim=False, leg='skirt', shoes=(30, 30, 30)),
-                 dict(top=(90, 140, 170), sleeve='long', bottom=(60, 70, 100), shoes=(230, 230, 230)),
-                 dict(top=(240, 236, 226), sleeve='short', bottom=(110, 150, 190), leg='shorts', shoes=(200, 60, 70)),
-                 dict(top=(110, 40, 60), sleeve='long', hood=True, bottom=(30, 30, 34), denim=False, shoes=(220, 220, 220)),
-                 dict(top=(230, 190, 60), sleeve='none', bottom=(52, 74, 110), shoes=(240, 240, 240))],
+        outfits=[dict(top=(24, 24, 28), sleeve='short', bottom=(56, 80, 120), shoes=(236, 236, 230), botFab='denim'),
+                 dict(top=(196, 80, 120), sleeve='none', bottom=(40, 40, 44), denim=False, leg='skirt', shoes=(30, 30, 30), botFab='floral'),
+                 dict(top=(90, 140, 170), sleeve='long', bottom=(60, 70, 100), shoes=(230, 230, 230), botFab='darkdenim'),
+                 dict(top=(240, 236, 226), sleeve='short', bottom=(110, 150, 190), leg='shorts', shoes=(200, 60, 70), topFab='jersey', botFab='denim'),
+                 dict(top=(110, 40, 60), sleeve='long', hood=True, bottom=(30, 30, 34), denim=False, shoes=(220, 220, 220), topFab='fleece', topTint=True),
+                 dict(top=(230, 190, 60), sleeve='none', bottom=(52, 74, 110), shoes=(240, 240, 240), botFab='denim')],
     ),
 }
 
@@ -332,6 +332,21 @@ def paint_hovitos(skin_img, body, size):
 
 
 # ---------------------------------------------------------------- city clothes (the open-world game): several outfits per body
+# GPT fabric swatches fabric-<name>.webp|png (cityTextures.js batch 6): kept with the originals, NOT shipped in the app
+# (the game only gets the outfit atlases this tool paints). CITY_FABRICS=<dir> to try other ones.
+FAB = os.environ.get('CITY_FABRICS') or os.path.join(ROOT, 'assets/originals/city/fabrics')
+FAB_M = .5  # metres per swatch copy (the slot's m)
+
+
+def fabric(name):
+    """A fabric swatch as float RGB, or None when it isn't delivered yet (then the flat painted colour is used)."""
+    for ext in ('webp', 'png', 'jpg'):
+        f = os.path.join(FAB, 'fabric-%s.%s' % (name, ext))
+        if os.path.exists(f):
+            return np.asarray(Image.open(f).convert('RGB').resize((512, 512), Image.LANCZOS)).astype(np.float32)
+    return None
+
+
 def paint_city(skin_img, body, size, outfits):
     """Modern street clothes painted on the skin texture: a top (tee/hoodie/tank), trousers (jeans/shorts/skirt)
     and shoes. outfits = [dict(top=rgb, sleeve='short'|'long'|'none', bottom=rgb, leg='long'|'shorts'|'skirt',
@@ -364,6 +379,23 @@ def paint_city(skin_img, body, size, outfits):
     noise = rng.normal(0, 1, (size, size, 1)).astype(np.float32)
     twill = (1 + .07 * np.sin((x + y) * 2200 / s)[..., None] + .05 * noise)
     knit = (1 + .03 * noise)
+    # fabric pictures are laid in atlas space (the islands keep the cloth roughly undistorted; up on the swatch = up
+    # the atlas), scaled by the atlas's own metres per pixel (median step between neighbouring body texels)
+    dpos = np.sqrt(((M[1:, :, :3] - M[:-1, :, :3]) ** 2).sum(-1))
+    both = mask[1:, :] & mask[:-1, :]
+    mpp = float(np.median(dpos[both & (dpos < np.percentile(dpos[both], 90))])) / s * 1.75
+    rr, cc = np.mgrid[0:size, 0:size]
+    fu = ((cc * mpp / FAB_M) % 1 * 511).astype(np.int32)
+    fv = ((rr * mpp / FAB_M) % 1 * 511).astype(np.int32)
+
+    def cloth(region, o, part, colour, tex_):
+        f = fabric(o[part + 'Fab']) if o.get(part + 'Fab') else None
+        if f is None:
+            return (colour * np.clip(rel[region] * 1.05, .4, 1.3) * tex_[region]).clip(0, 255)
+        px = f[fv[region], fu[region]]
+        if o.get(part + 'Tint'):  # a neutral swatch (fleece) coloured by the outfit colour
+            px = px / max(1., float(f.mean())) * colour
+        return (px * np.clip(rel[region], .55, 1.25)).clip(0, 255)
     yw, ya = 1.0 * s, 1.415 * s
     torso = mask & (A < .45) & (y > yw - .02 * s) & (N < .55)
     crew = (z > .02 * s) & (y > ya + .01 * s) & (np.abs(x) < .06 * s)
@@ -382,8 +414,8 @@ def paint_city(skin_img, body, size, outfits):
             strap = (np.abs(np.abs(x) - .07 * s) < .03 * s)
             top &= (y < ya) | strap
         t = np.array(o['top'], np.float32)
-        out[top] = (t * np.clip(rel[top] * 1.05, .4, 1.3) * knit[top]).clip(0, 255)
-        if o.get('stripe') is not None:
+        out[top] = cloth(top, o, 'top', t, knit)
+        if o.get('stripe') is not None and not (o.get('topFab') and fabric(o['topFab']) is not None):
             band = top & (np.abs(y - 1.30 * s) < .025 * s)
             out[band] = np.array(o['stripe'], np.float32) * np.clip(rel[band], .5, 1.2)
         if o.get('logo') is not None:
@@ -398,7 +430,7 @@ def paint_city(skin_img, body, size, outfits):
             bot = hips & (y > .70 * s)
         b = np.array(o['bottom'], np.float32)
         tex_ = twill if o.get('denim', True) else knit
-        out[bot] = (b * np.clip(rel[bot] * 1.05, .4, 1.3) * tex_[bot]).clip(0, 255)
+        out[bot] = cloth(bot, o, 'bot', b, tex_)
         belt = mask & (np.abs(y - (yw - .005 * s)) < .012 * s) & (A < .4)
         out[belt] = np.array(o.get('belt', (40, 30, 24)), np.float32) * np.clip(rel[belt], .6, 1.2)
         hem = bot & (np.abs(y - (bot.any() and y[bot].min())) < .008 * s)

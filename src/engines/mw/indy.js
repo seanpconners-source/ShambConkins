@@ -14,20 +14,20 @@ const XS=[['West St',-888],['Senate Ave',-816],['Capitol Ave',-744],['Illinois S
 const ZS=[['North St',-4972],['Michigan St',-4888],['New York St',-4804],['Ohio St',-4720],['Market St',-4636],['Washington St',-4552],['Maryland St',-4468],['Georgia St',-4384],['South St',-4300]];
 const IX0=-888,IX1=-312,IZ0=-4972,IZ1=-4300;
 const CIRCLE={x:MER,z:-4636,r:30,ring:44};// Monument Circle: the monument's plaza (r) inside the ring road (ring)
-const HOME_Z=-5800,RIVER_W={z0:-5965,z1:-5905};// White River Dr + the White River north of the homes
-const PERRY=-2300;// Perry Blvd, Whitestown
+const HOME_Z=-5800,RIVER_W={z0:-5965,z1:-5905};// the homes' street (a made-up name in the game) + the White River north of them
+const PERRY=-2300;// the plant's street (made-up name in the game), Whitestown
 
 const NS=[
  ['I-74',MER,IZ1,-336],
  ...XS.filter(([n])=>n!=='Meridian St').map(([n,x])=>[n,x,IZ0,IZ1]),
  ['Meridian St',MER,-4552,IZ1],['Meridian St',MER,HOME_Z,-4720],
  ['River Rd',-1300,HOME_Z,-5700],
- ['Perry Blvd',PERRY,-5400,-4888]];
+ ['Commerce Dr',PERRY,-5400,-4888]];
 const EW=[
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
  ['Market St',-4636,IX0,-672],['Market St',-4636,-528,IX1],
  ['I-65',-4888,PERRY,IX0],
- ['86th St',-5700,-1300,MER],['White River Dr',HOME_Z,-1300,MER],
+ ['86th St',-5700,-1300,MER],['Riverbend Ln',HOME_Z,-1300,MER],
  ['Whitestown Pkwy',-5400,-2400,-2200]];
 const HWY=new Set(['I-74','I-65']);
 
@@ -49,10 +49,10 @@ function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  out.push({x0:-672,x1:-528,z0:-4720,z1:-4552,town:'indy'});// the circle
  out.push({x0:-888,x1:-672,z0:-4300,z1:-4170,town:'indy'});// the stadium, south of South St
  out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the blue hotel, west of West St
- // north side: White River Dr (homes on the river side, Home among them) and the houses between 86th and the drive
+ // north side: the riverside street (homes on the river side, Home among them) and the houses between 86th and the drive
  for(const [x0,x1] of [[-1300,-960],[-960,-860],[-860,-600]])out.push({x0,x1,z0:-5905,z1:HOME_Z,town:'river',noWalkN:true});
  for(const [x0,x1] of [[-1300,-950],[-950,-600]])out.push({x0,x1,z0:HOME_Z,z1:-5700,town:'burbs'});
- // Whitestown business park along Perry Blvd
+ // Whitestown business park along the plant's street
  out.push({x0:-2540,x1:PERRY,z0:-5420,z1:-4888,town:'park'},{x0:PERRY,x1:-2080,z0:-5420,z1:-5160,town:'park'},{x0:PERRY,x1:-2080,z0:-5160,z1:-4888,town:'park'});
  return out;}
 const LANDMARKS=[
@@ -88,7 +88,7 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=
 // HOME (owner's Street View + floor plan, Dec 21): a two-storey blue-gray lap-siding box with a hip roof on the right, a
 // one-storey wing on the left with a white-railed deck, a covered front porch on white square columns, a detached
 // two-door garage back on the left, a big circle drive with a gravel island edged in rocks and railroad ties, tall
-// trees everywhere. Faces the street (south) on White River Dr, the river behind it.
+// trees everywhere. Faces the street (south), the river behind it.
 const HOME={x0:-925,z0:-5866,w:13.6,d:13.6};// the house's footprint (the floor plan's 44'6" square)
 function home(c,{blds,lots,plazas}){const h=HOME,x0=h.x0,z1=h.z0+h.d;
  blds.push({x0:x0+5.2,x1:x0+h.w,z0:h.z0,z1,h:6.6,style:'bluesiding',lm:'indyhome',roof:'hip',porch:'s'});// two storeys on the right
@@ -119,7 +119,7 @@ function edgeBoxes(top=9){const xs=[...new Set([WORLD.x0,WORLD.x1,...REGIONS.fla
 const inCincy=(x,z)=>x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1;
 // a place name for the HUD
 function placeName(x,z){if(z>RIVER_W.z0&&z<RIVER_W.z1)return 'White River';
- if(x<-2000)return 'Whitestown, IN';if(z<-5650)return x>-990&&x<-860&&z>-5905?'Home':'White River Dr';if(z<-5060)return 'Meridian St · Indianapolis';
+ if(x<-2000)return 'Whitestown, IN';if(z<-5650)return x>-990&&x<-860&&z>-5905?'Home':'White River';if(z<-5060)return 'Meridian St · Indianapolis';
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
  if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:l.id==='jw'?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}

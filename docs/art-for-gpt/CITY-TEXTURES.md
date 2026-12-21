@@ -43,6 +43,16 @@ open-world game, slightly stylised, never cartoon).
 4. **Inside Mom & Dad's** (the owner's parents' townhome, main floor): `home-floor`, `home-wall`, `home-accent`, `home-ceil`,
    `home-carpet`, `home-cabinet`, `home-upper`, `home-granite`, `home-backsplash`, `home-door`, `home-fireplace`, `home-view`.
    **Match the listing photos** in Drive *City Textures — Kit / Batch 4 — Inside Mom & Dad's / listing photos* (see below).
+5. **The rest of Mom & Dad's, Home, Unlimited Savory Systems and the drive to Indianapolis**: Mom & Dad's upstairs, basement,
+   garage and deck (`md-carpet`, `md-tile`, `md-lvp`, `md-concrete`, `md-garagefloor`, `md-drywall`, `md-deck`,
+   `md-siding`, `siding`); Home = the owner's own house north of Indianapolis (`ih-wood`, `ih-wall`, `ih-darkwood`,
+   `ih-carpet`, `ih-stone`, `ih-view`, outside `bluesiding`); Unlimited Savory Systems = the owner's workplace, a food plant
+   with offices (`uss-carpet`, `uss-wall`, `uss-ceil`, `uss-lvt`, `uss-concrete`, `uss-panel`, `uss-roofdeck`, `uss-logo`,
+   `uss-view`, outside `ussmetal`); the drive (`warehouse`, `glassBlue`, `corn`, `beans`, `gravel`). See *Batch 5* below.
+6. **Clothes for the city people**: seven cloth close-ups (`fabric-denim`, `fabric-darkdenim`, `fabric-khaki`,
+   `fabric-fleece`, `fabric-flannel`, `fabric-jersey`, `fabric-floral`), 50 cm of cloth per picture, seamless both ways.
+   The game wraps them round every pedestrian's jeans, shirts, hoodies and skirts (fleece is tinted per hoodie, so keep it
+   neutral gray).
 
 The prompt for each one (size, metres, what it shows) is in **`city-templates/PROMPTS.md`**, made from the game's own slot list
 so it is always current. Each slot has `<slot>-template.png` (guides) and `<slot>-reference.jpg` (the game's current texture).
@@ -79,6 +89,21 @@ house the way the owner's parents' unit really is (the listing was the mirror-im
   sliders + windows out back with vertical blinds and a white deck railing. Furniture and decor in them belong to another
   family: textures only (floor, walls, cabinets, granite, backsplash, view), no furniture.
 
+## Batch 5: Home and Unlimited Savory Systems (the owner's house and work)
+Reference photos are in Drive *City Textures — Kit / Batch 5 — references* (Street View crops with the address cut off:
+never write an address into a picture). Use them for colours and materials only; the textures are not copies of photos.
+- **Home (outside)**: a two-storey part in **blue-gray lap siding with white trim and white windows**, a one-storey wing with
+  a white-railed deck, a covered porch with white square columns, a detached two-car garage, a circle drive with a gravel
+  island, big mature trees all round.
+- **Home (inside)**: guesses from the floor plan (no inside photos yet): honey oak floors, warm light neutral walls, a big
+  stacked-stone fireplace, dark wood kitchen, a pool in the back yard. Keep them believable and lived-in.
+- **Unlimited Savory Systems (outside)**: a long **white ribbed-metal building with a thin bright blue stripe above a white
+  split-face block base**, loading docks, a dust collector, a dark monument sign. Inside: plain modern offices (carpet
+  tiles, drop ceilings, gray walls) and a clean food-plant floor (sealed gray concrete, white liner panels, white roof deck
+  with bar joists).
+- `uss-logo` is the one picture **with words**: only "unlimited SAVORY SYSTEMS", no other logo or symbol.
+- **The drive**: flat Indiana farm country (corn and soybean fields), business-park warehouses, downtown Indy's blue glass.
+
 ## Hand back
 Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally
 (one line per file), or the owner puts them in **`art-inbox/city/`** on GitHub. Then tell Claude **"import the city textures"**.
@@ -89,5 +114,8 @@ Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPL
 the edges, fine for ground and plaster, can ghost windows on facades: better ask again), writes lossless
 `assets/city/<slot>.webp` + the original to `assets/originals/city/`, and a 2x2 tiled preview to
 `local-test-reports/city-import/`. Look at every preview, build, `node tests/midwest-places.mjs` (prints which city textures
-loaded) and look at the screenshots. Templates are remade with `node tools/city-templates.mjs` (also rewrites PROMPTS.md;
+loaded) and look at the screenshots. Fabric slots (`tool`, batch 6) go to `assets/originals/city/fabrics/` (not shipped); then
+`python3 -I tools/trun/build-chars.py --only citym,cityf --no-anims --tex 1024` repaints the outfit atlases
+`assets/trun/city{m,f}-skin.webp` + `-skin-1..5.webp` with them (check people in play; `git checkout` the `.skm.gz` files, only the gzip
+time changes). Templates are remade with `node tools/city-templates.mjs` (also rewrites PROMPTS.md;
 `--standin <dir>` writes the templates as stand-ins to check the mapping in a private build).

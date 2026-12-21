@@ -117,6 +117,90 @@ const SLOTS={
   what:'The gas fireplace straight on, filling the picture: a white painted wood mantel surround with a simple shelf and flat pilasters, a black glass-front gas insert with ceramic logs and a dark metal frame, a little light from the flame. Picture top = the mantel shelf, bottom = the floor.'},
  'home-view':{kind:'room',m:[6,3],game:1024,batch:4,name:"Mom & Dad's: view out the back",
   what:'What you see through the sliding doors to the deck, eye height: the white deck railing across the bottom fifth, then the grassy slope down to the Ohio River, the wide brownish-green river, the wooded far shore (the Ohio side) with a few houses, an overcast-to-blue sky. Daytime, slightly bright as if seen from inside. One picture, not repeating.'},
+ // ---------------------------------------------------------------- batch 5: the rest of Mom & Dad's, Home, Unlimited Savory
+ // Systems and the drive to Indianapolis. Rooms use the same rules as batch 4 (flat, straight on, seamless). `view` = one
+ // picture seen through windows; `once` = one picture filling the frame; `single` = a one-storey wall (bottom = the ground).
+ 'md-carpet':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: bedroom carpet",
+  what:'Upstairs bedroom carpet seen straight down: soft light greige cut-pile, very fine flecks, no pattern. Seamless both ways.'},
+ 'md-tile':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: bathroom floor tile",
+  what:'Bathroom and laundry floor seen straight down: 12x24 inch matte porcelain tiles in a warm light gray stone look, offset by a third, thin light gray grout lines. Seamless both ways.'},
+ 'md-lvp':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: basement plank floor",
+  what:'Finished walk-out basement floor seen straight down: luxury vinyl planks in a mid-brown weathered oak look, planks about 18 cm wide and 120 cm long, staggered ends, faint bevel lines. Seamless both ways.'},
+ 'md-concrete':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: unfinished basement floor",
+  what:'Bare poured concrete floor of an unfinished storage/furnace room seen straight down: light gray, soft trowel swirls, a couple of hairline cracks and faint old stains. Seamless both ways.'},
+ 'md-garagefloor':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: garage floor",
+  what:'Attached one-car garage floor seen straight down: medium gray broom-finished concrete with faint tyre marks and an oil drip or two (keep them small so it can repeat). Seamless both ways.'},
+ 'md-drywall':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: plain white walls",
+  what:'Plain off-white painted drywall (garage, laundry, closets), flat finish, the faintest roller texture. Seamless both ways.'},
+ 'md-deck':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: back deck boards",
+  what:'The back deck seen straight down: brown composite / stained wood deck boards running up and down (as in the template), about 14 cm wide with 5 mm dark gaps, subtle grain, a few screw heads in rows. Seamless both ways.'},
+ 'md-siding':{kind:'room',m:[2,2],game:512,batch:5,name:"Mom & Dad's: back wall siding",
+  what:'The back of the townhome seen from the deck, straight on: horizontal vinyl lap siding in a muted sage/olive green, boards about 12 cm tall with a soft shadow under each lap. Seamless both ways.'},
+ siding:{kind:'tile',m:[3,3],game:512,batch:5,plain:true,name:"Mom & Dad's: garage siding (outside)",
+  what:'Outside wall of the one-car garage, straight on: the same muted sage/olive horizontal vinyl lap siding as the townhomes, boards about 12 cm tall. No windows or doors (the game adds the garage door). Seamless both ways.'},
+ 'ih-wood':{kind:'room',m:[2,2],game:1024,batch:5,name:'Home: wood floor',
+  what:'Home floor seen straight down: honey-toned site-finished oak strip flooring, boards about 8 cm wide in random lengths, satin finish with soft light streaks, a lived-in look. Seamless both ways.'},
+ 'ih-wall':{kind:'room',m:[2,2],game:512,batch:5,name:'Home: painted walls',
+  what:'Smooth painted interior wall in a warm light neutral (soft beige/greige), eggshell finish, very faint roller texture. Seamless both ways.'},
+ 'ih-darkwood':{kind:'room',m:[2,2],game:512,batch:5,name:'Home: dark wood (trim, cabinets, beams)',
+  what:'Dark walnut-stained wood seen straight on, grain running left to right, satin finish (used for the kitchen cabinets, the DJ booth and trim). Seamless both ways.'},
+ 'ih-carpet':{kind:'room',m:[2,2],game:512,batch:5,name:'Home: bedroom carpet',
+  what:'Bedroom carpet seen straight down: medium beige-brown frieze/twist carpet with a slightly flecked look. Seamless both ways.'},
+ 'ih-stone':{kind:'room',m:[2,2],game:1024,batch:5,name:'Home: fireplace stone',
+  what:'A floor-to-ceiling stacked fieldstone fireplace wall straight on: irregular flat stones in tans, grays and rust browns, tight dry-stack joints with dark shadow gaps. Seamless both ways.'},
+ 'ih-view':{kind:'room',m:[6,3],game:1024,batch:5,view:true,name:'Home: view out the back windows',
+  what:'What you see out of the back windows of Home (a house on the north side of Indianapolis), eye height: a back yard with an in-ground swimming pool and its concrete deck in the lower third, tall mature trees (oaks, maples) all round, a bit of a neighbour\'s roof through the trees, summer afternoon light.'},
+ 'uss-carpet':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: office carpet tiles',
+  what:'Commercial office carpet tiles seen straight down: 50 cm squares laid in a quarter-turn pattern, charcoal with a subtle linear stripe and faint blue fleck. Seamless both ways.'},
+ 'uss-wall':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: office walls',
+  what:'Office drywall painted a cool light gray, eggshell, very faint roller texture. Seamless both ways.'},
+ 'uss-ceil':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: drop ceiling',
+  what:'Suspended office ceiling seen from below: 2x4 ft white fissured acoustic tiles in a thin white metal grid (grid lines left-right every 0.6 m and up-down every 1.2 m). Seamless both ways.'},
+ 'uss-lvt':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: break room / lobby floor',
+  what:'Commercial luxury vinyl tile seen straight down: cool gray wood-look planks about 18 cm x 120 cm, staggered. Seamless both ways.'},
+ 'uss-concrete':{kind:'room',m:[2,2],game:1024,batch:5,name:'Savory Systems: plant floor',
+  what:'Food-plant warehouse floor seen straight down: sealed light gray polished concrete with a faint sheen, saw-cut control joints, a few faint scuffs and yellow forklift tyre marks (small, so it can repeat). Seamless both ways.'},
+ 'uss-panel':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: plant walls (inside)',
+  what:'The inside of the plant\'s exterior walls straight on: white ribbed steel liner panels, the ribs running up and down about every 30 cm. Seamless both ways.'},
+ 'uss-roofdeck':{kind:'room',m:[2,2],game:512,batch:5,name:'Savory Systems: plant ceiling',
+  what:'Looking straight up at the plant roof: white-painted corrugated steel roof deck with steel bar joists (thin open web trusses) running left to right, a strip of white vinyl-faced insulation between them. Seamless both ways.'},
+ 'uss-logo':{kind:'front',m:[4.2,1.05],game:1024,batch:5,once:true,text:'unlimited SAVORY SYSTEMS',name:'Savory Systems: lobby logo wall',
+  what:'The company sign on the lobby wall, straight on, filling the picture: a dark charcoal brushed panel with the words "unlimited SAVORY SYSTEMS" in raised cream letters ("unlimited" small and lowercase on top, "SAVORY SYSTEMS" big below), soft halo light behind the letters. Only these words, no other logo or symbol.'},
+ 'uss-view':{kind:'room',m:[6,3],game:1024,batch:5,view:true,name:'Savory Systems: view out the office windows',
+  what:'What you see out of the office windows of a business-park plant in the flat farm country north-west of Indianapolis, eye height: the front parking lot with a few cars, a young tree or two in a mulch island, a two-lane road, flat cornfields to the horizon with a tree line, a big summer sky.'},
+ bluesiding:{kind:'tile',m:[7,6.6],game:1024,batch:5,name:'Home: blue-gray siding (outside)',
+  what:'The outside of Home, a two-storey part of the house: blue-gray horizontal lap siding, white trim, TWO white double-hung windows per floor (one in each bay) with white trim, no shutters. Seamless both ways (2 bays x 2 floors).'},
+ ussmetal:{kind:'tile',m:[8,9.5],game:1024,batch:5,single:true,name:'Savory Systems: plant wall (outside)',
+  what:'The outside of the food plant, straight on, one storey 9.5 m tall: white ribbed metal wall panels (vertical ribs) over the top 70%, a thin bright blue horizontal stripe, and a base of white split-face concrete block (about the bottom 2.5 m). No doors or windows (the game adds docks and the office). Seamless left-right; bottom edge = the ground, top edge = the roof line.'},
+ warehouse:{kind:'tile',m:[12,11],game:1024,batch:5,single:true,name:'Business park warehouses (outside)',
+  what:'A big distribution warehouse wall straight on, one storey 11 m tall: tan/beige tilt-up concrete panels about 6 m wide with thin vertical joints, a darker painted band near the top and a thin cap at the roof line, a little rain staining. No doors. Seamless left-right; bottom edge = the ground.'},
+ glassBlue:{kind:'tile',m:[7,8],game:1024,batch:5,name:'Downtown Indy: blue glass tower',
+  what:'Curtain-wall glass of a downtown Indianapolis office tower straight on: deep blue reflective glass with silver mullions, 2 bays wide and 2 floors tall, thin spandrel bands at each floor line, sky reflections. Seamless both ways.'},
+ corn:{kind:'ground',m:[8,8],game:512,batch:5,name:'Cornfield from above',
+  what:'A midsummer Indiana cornfield seen from straight above: dense green corn rows running up and down (north-south) about 76 cm apart, leaves overlapping, dark soil only in the gaps. Seamless both ways.'},
+ beans:{kind:'ground',m:[8,8],game:512,batch:5,name:'Soybean field from above',
+  what:'A soybean field seen from straight above: lower, rounder lighter-green plants in rows running up and down, more brown soil showing between the rows. Seamless both ways.'},
+ gravel:{kind:'ground',m:[4,4],game:512,batch:5,name:'Gravel (drive island, farm lanes)',
+  what:'Light gray-white crushed limestone gravel seen from straight above, mixed stone sizes, a few darker stones. Seamless both ways.'},
+
+ // ---------------------------------------------------------------- batch 6: clothes for the city people (tool slots)
+ // `tool` slots are NOT loaded by the game: tools/city/import.py puts them in assets/originals/city/fabrics and
+ // python3 -I tools/trun/build-chars.py --only citym,cityf --no-anims --tex 1024 paints them onto the outfits (by the
+ // body's own UV islands, 50 cm of cloth per copy). `col` = the plain colour the template shows.
+ 'fabric-denim':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#3c5580',name:'Clothes: blue denim',
+  what:'Close-up of mid-blue washed denim jeans fabric, straight on, the diagonal twill weave visible, slight fading and a few soft whiskers of lighter wear, no seams or pockets. Seamless both ways.'},
+ 'fabric-darkdenim':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#2a3044',name:'Clothes: dark denim',
+  what:'Close-up of dark indigo / charcoal raw denim, straight on, fine diagonal twill, very little fading, no seams. Seamless both ways.'},
+ 'fabric-khaki':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#96825f',name:'Clothes: khaki chino',
+  what:'Close-up of khaki/tan cotton chino twill (shorts and trousers), straight on, fine weave, a few soft creases, no seams. Seamless both ways.'},
+ 'fabric-fleece':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#b4b4b4',name:'Clothes: hoodie fleece (neutral)',
+  what:'Close-up of soft cotton sweatshirt fleece in a NEUTRAL MID-LIGHT GRAY (the game tints it to each hoodie\'s colour), straight on, gentle knit texture and a few soft folds, no seams, no prints. Seamless both ways.'},
+ 'fabric-flannel':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#962222',name:'Clothes: red plaid flannel',
+  what:'Close-up of a classic red-and-black buffalo / tartan plaid flannel shirt fabric with thin cream lines, straight on, brushed soft texture, the checks square to the edges and about 12 cm across, no seams or buttons. Seamless both ways.'},
+ 'fabric-jersey':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#ebe8e0',name:'Clothes: white tee jersey',
+  what:'Close-up of an off-white cotton T-shirt jersey knit, straight on, fine knit texture and a few soft wrinkles, no seams, no print. Seamless both ways.'},
+ 'fabric-floral':{kind:'room',m:[.5,.5],game:512,batch:6,tool:true,col:'#2a2a30',name:'Clothes: floral skirt print',
+  what:'Close-up of a black rayon skirt fabric with a small scattered floral print (pink and white flowers, green leaves, each flower 2-3 cm), straight on, slight drape, no seams. Seamless both ways.'},
 };
 // template / delivery size: 1024 wide, height from the real proportions (rounded to 16 px)
 for(const d of Object.values(SLOTS))d.px=[1024,Math.round(1024*d.m[1]/d.m[0]/16)*16];
@@ -126,7 +210,7 @@ const has=slot=>!!USER['city:'+slot];
 // Load every city picture that is in the build (waits at most `ms`) and resample each ONCE to its game size.
 // Returns {slot: canvas}. `pic(key)` = the engine's loader (key -> Image or null).
 async function loadCityArt(pic,ms=8000){
- const out={};const ids=SLOT_IDS.filter(has);if(!ids.length||typeof document==='undefined')return out;
+ const out={};const ids=SLOT_IDS.filter(k=>has(k)&&!SLOTS[k].tool);if(!ids.length||typeof document==='undefined')return out;
  const low=typeof navigator!=='undefined'&&navigator.deviceMemory&&navigator.deviceMemory<=3;
  const work=Promise.all(ids.map(async id=>{const im=await pic('city:'+id);if(!im)return;const d=SLOTS[id];
   let w=Math.min(im.naturalWidth||im.width,d.game*(low?.5:1)),h=Math.round(w*(im.naturalHeight||im.height)/(im.naturalWidth||im.width));

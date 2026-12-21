@@ -95,11 +95,13 @@ def main():
             t.thumbnail((1400, 1400)); t.save(os.path.join(prev, slot + '-tiled.jpg'), quality=88)
         else: out.save(os.path.join(prev, slot + '.jpg'), quality=88)
         if not opt['--dry']:
-            out.save(os.path.join(dst, slot + '.webp'), lossless=True, method=6)
-            for old in os.listdir(dst):
-                if old.lower().startswith(slot.lower() + '.') and old != slot + '.webp': os.remove(os.path.join(dst, old))
-            shutil.copyfile(f, os.path.join(orig, slot + os.path.splitext(f)[1].lower()))
-        kb = os.path.getsize(os.path.join(dst, slot + '.webp')) // 1024 if not opt['--dry'] else 0
+            # tool slots (fabric swatches) are not shipped: they go with the originals for tools/trun/build-chars.py
+            to = os.path.join(orig, 'fabrics') if d.get('tool') else dst; os.makedirs(to, exist_ok=True)
+            out.save(os.path.join(to, slot + '.webp'), lossless=True, method=6)
+            for old in os.listdir(to):
+                if old.lower().startswith(slot.lower() + '.') and old != slot + '.webp': os.remove(os.path.join(to, old))
+            shutil.copyfile(f, os.path.join(orig, slot + '-gpt' + os.path.splitext(f)[1].lower()) if d.get('tool') else os.path.join(orig, slot + os.path.splitext(f)[1].lower()))
+        kb = os.path.getsize(os.path.join(os.path.join(orig, 'fabrics') if d.get('tool') else dst, slot + '.webp')) // 1024 if not opt['--dry'] else 0
         print(f'ok {slot:12s} {w}x{h} -> {W}x{H} {" ".join(note + flags)}' + (f'  {kb} KB' if kb else ''))
     print(f'previews in {os.path.relpath(prev, ROOT)}' + (f'; {bad} not imported' if bad else ''))
     sys.exit(1 if bad else 0)

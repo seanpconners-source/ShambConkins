@@ -239,3 +239,197 @@ Made by `node tools/city-templates.mjs` from `src/data/cityTextures.js`. Rules f
 **1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the window.
 
 > Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: What you see through the sliding doors to the deck, eye height: the white deck railing across the bottom fifth, then the grassy slope down to the Ohio River, the wide brownish-green river, the wooded far shore (the Ohio side) with a few houses, an overcast-to-blue sky. Daytime, slightly bright as if seen from inside. One picture, not repeating. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+## Batch 5
+
+### `md-carpet`  Mom & Dad's: bedroom carpet
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Upstairs bedroom carpet seen straight down: soft light greige cut-pile, very fine flecks, no pattern. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-tile`  Mom & Dad's: bathroom floor tile
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Bathroom and laundry floor seen straight down: 12x24 inch matte porcelain tiles in a warm light gray stone look, offset by a third, thin light gray grout lines. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-lvp`  Mom & Dad's: basement plank floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Finished walk-out basement floor seen straight down: luxury vinyl planks in a mid-brown weathered oak look, planks about 18 cm wide and 120 cm long, staggered ends, faint bevel lines. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-concrete`  Mom & Dad's: unfinished basement floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Bare poured concrete floor of an unfinished storage/furnace room seen straight down: light gray, soft trowel swirls, a couple of hairline cracks and faint old stains. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-garagefloor`  Mom & Dad's: garage floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Attached one-car garage floor seen straight down: medium gray broom-finished concrete with faint tyre marks and an oil drip or two (keep them small so it can repeat). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-drywall`  Mom & Dad's: plain white walls
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Plain off-white painted drywall (garage, laundry, closets), flat finish, the faintest roller texture. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-deck`  Mom & Dad's: back deck boards
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: The back deck seen straight down: brown composite / stained wood deck boards running up and down (as in the template), about 14 cm wide with 5 mm dark gaps, subtle grain, a few screw heads in rows. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `md-siding`  Mom & Dad's: back wall siding
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: The back of the townhome seen from the deck, straight on: horizontal vinyl lap siding in a muted sage/olive green, boards about 12 cm tall with a soft shadow under each lap. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `siding`  Mom & Dad's: garage siding (outside)
+**1024 x 1024 px** = 3 m wide x 3 m tall. Plain wall surface: seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Outside wall of the one-car garage, straight on: the same muted sage/olive horizontal vinyl lap siding as the townhomes, boards about 12 cm tall. No windows or doors (the game adds the garage door). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-wood`  Home: wood floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Home floor seen straight down: honey-toned site-finished oak strip flooring, boards about 8 cm wide in random lengths, satin finish with soft light streaks, a lived-in look. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-wall`  Home: painted walls
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Smooth painted interior wall in a warm light neutral (soft beige/greige), eggshell finish, very faint roller texture. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-darkwood`  Home: dark wood (trim, cabinets, beams)
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Dark walnut-stained wood seen straight on, grain running left to right, satin finish (used for the kitchen cabinets, the DJ booth and trim). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-carpet`  Home: bedroom carpet
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Bedroom carpet seen straight down: medium beige-brown frieze/twist carpet with a slightly flecked look. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-stone`  Home: fireplace stone
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: A floor-to-ceiling stacked fieldstone fireplace wall straight on: irregular flat stones in tans, grays and rust browns, tight dry-stack joints with dark shadow gaps. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ih-view`  Home: view out the back windows
+**1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the window.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: What you see out of the back windows of Home (a house on the north side of Indianapolis), eye height: a back yard with an in-ground swimming pool and its concrete deck in the lower third, tall mature trees (oaks, maples) all round, a bit of a neighbour's roof through the trees, summer afternoon light. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-carpet`  Savory Systems: office carpet tiles
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Commercial office carpet tiles seen straight down: 50 cm squares laid in a quarter-turn pattern, charcoal with a subtle linear stripe and faint blue fleck. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-wall`  Savory Systems: office walls
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Office drywall painted a cool light gray, eggshell, very faint roller texture. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-ceil`  Savory Systems: drop ceiling
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Suspended office ceiling seen from below: 2x4 ft white fissured acoustic tiles in a thin white metal grid (grid lines left-right every 0.6 m and up-down every 1.2 m). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-lvt`  Savory Systems: break room / lobby floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Commercial luxury vinyl tile seen straight down: cool gray wood-look planks about 18 cm x 120 cm, staggered. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-concrete`  Savory Systems: plant floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Food-plant warehouse floor seen straight down: sealed light gray polished concrete with a faint sheen, saw-cut control joints, a few faint scuffs and yellow forklift tyre marks (small, so it can repeat). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-panel`  Savory Systems: plant walls (inside)
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: The inside of the plant's exterior walls straight on: white ribbed steel liner panels, the ribs running up and down about every 30 cm. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-roofdeck`  Savory Systems: plant ceiling
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Looking straight up at the plant roof: white-painted corrugated steel roof deck with steel bar joists (thin open web trusses) running left to right, a strip of white vinyl-faced insulation between them. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-logo`  Savory Systems: lobby logo wall
+**1024 x 256 px** = 4.2 m wide x 1.05 m tall. One picture, used once, filling the frame edge to edge.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 256 px, of: The company sign on the lobby wall, straight on, filling the picture: a dark charcoal brushed panel with the words "unlimited SAVORY SYSTEMS" in raised cream letters ("unlimited" small and lowercase on top, "SAVORY SYSTEMS" big below), soft halo light behind the letters. Only these words, no other logo or symbol. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky; the only words are "unlimited SAVORY SYSTEMS", no other logo. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `uss-view`  Savory Systems: view out the office windows
+**1024 x 512 px** = 6 m wide x 3 m tall. One picture (not repeating), seen at eye height through the window.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: What you see out of the office windows of a business-park plant in the flat farm country north-west of Indianapolis, eye height: the front parking lot with a few cars, a young tree or two in a mulch island, a two-lane road, flat cornfields to the horizon with a tree line, a big summer sky. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `bluesiding`  Home: blue-gray siding (outside)
+**1024 x 960 px** = 7 m wide x 6.6 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 960 px, of: The outside of Home, a two-storey part of the house: blue-gray horizontal lap siding, white trim, TWO white double-hung windows per floor (one in each bay) with white trim, no shutters. Seamless both ways (2 bays x 2 floors). Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ussmetal`  Savory Systems: plant wall (outside)
+**1024 x 1216 px** = 8 m wide x 9.5 m tall. One-storey wall: seamless left-right only; bottom edge = the ground, top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1216 px, of: The outside of the food plant, straight on, one storey 9.5 m tall: white ribbed metal wall panels (vertical ribs) over the top 70%, a thin bright blue horizontal stripe, and a base of white split-face concrete block (about the bottom 2.5 m). No doors or windows (the game adds docks and the office). Seamless left-right; bottom edge = the ground, top edge = the roof line. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `warehouse`  Business park warehouses (outside)
+**1024 x 944 px** = 12 m wide x 11 m tall. One-storey wall: seamless left-right only; bottom edge = the ground, top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 944 px, of: A big distribution warehouse wall straight on, one storey 11 m tall: tan/beige tilt-up concrete panels about 6 m wide with thin vertical joints, a darker painted band near the top and a thin cap at the roof line, a little rain staining. No doors. Seamless left-right; bottom edge = the ground. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `glassBlue`  Downtown Indy: blue glass tower
+**1024 x 1168 px** = 7 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1168 px, of: Curtain-wall glass of a downtown Indianapolis office tower straight on: deep blue reflective glass with silver mullions, 2 bays wide and 2 floors tall, thin spandrel bands at each floor line, sky reflections. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `corn`  Cornfield from above
+**1024 x 1024 px** = 8 m wide x 8 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: A midsummer Indiana cornfield seen from straight above: dense green corn rows running up and down (north-south) about 76 cm apart, leaves overlapping, dark soil only in the gaps. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `beans`  Soybean field from above
+**1024 x 1024 px** = 8 m wide x 8 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: A soybean field seen from straight above: lower, rounder lighter-green plants in rows running up and down, more brown soil showing between the rows. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `gravel`  Gravel (drive island, farm lanes)
+**1024 x 1024 px** = 4 m wide x 4 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Light gray-white crushed limestone gravel seen from straight above, mixed stone sizes, a few darker stones. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+## Batch 6
+
+### `fabric-denim`  Clothes: blue denim
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of mid-blue washed denim jeans fabric, straight on, the diagonal twill weave visible, slight fading and a few soft whiskers of lighter wear, no seams or pockets. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-darkdenim`  Clothes: dark denim
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of dark indigo / charcoal raw denim, straight on, fine diagonal twill, very little fading, no seams. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-khaki`  Clothes: khaki chino
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of khaki/tan cotton chino twill (shorts and trousers), straight on, fine weave, a few soft creases, no seams. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-fleece`  Clothes: hoodie fleece (neutral)
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of soft cotton sweatshirt fleece in a NEUTRAL MID-LIGHT GRAY (the game tints it to each hoodie's colour), straight on, gentle knit texture and a few soft folds, no seams, no prints. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-flannel`  Clothes: red plaid flannel
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of a classic red-and-black buffalo / tartan plaid flannel shirt fabric with thin cream lines, straight on, brushed soft texture, the checks square to the edges and about 12 cm across, no seams or buttons. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-jersey`  Clothes: white tee jersey
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of an off-white cotton T-shirt jersey knit, straight on, fine knit texture and a few soft wrinkles, no seams, no print. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `fabric-floral`  Clothes: floral skirt print
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of a black rayon skirt fabric with a small scattered floral print (pink and white flowers, green leaves, each flower 2-3 cm), straight on, slight drape, no seams. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.

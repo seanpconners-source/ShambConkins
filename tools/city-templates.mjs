@@ -14,7 +14,7 @@ const oi = args.indexOf('--only'), only = oi >= 0 ? new RegExp(args.splice(oi, 2
 const outDir = path.resolve(args[0] || path.join(root, 'docs/art-for-gpt/city-templates'));
 fs.mkdirSync(outDir, {recursive: true}); if (standin) fs.mkdirSync(standin, {recursive: true});
 const mods = {'src/data/userPortraits.js': 'exports.USER_PORTRAITS={};'};
-for (const f of ['src/utils.js', 'src/engines/mw/city.js', 'src/engines/mw/interiors.js', 'src/engines/mw/world.js', 'src/engines/mw/shopInterior.js', 'src/engines/mw/houseInterior.js', 'src/data/cityTextures.js'])
+for (const f of ['src/utils.js', 'src/engines/mw/indy.js', 'src/engines/mw/city.js', 'src/engines/mw/interiors.js', 'src/engines/mw/indyWorld.js', 'src/engines/mw/world.js', 'src/engines/mw/shopInterior.js', 'src/engines/mw/houseInterior.js', 'src/engines/mw/roomKit.js', 'src/data/cityTextures.js'])
  mods[f] = fs.readFileSync(path.join(root, f), 'utf8');
 const browser = await chromium.launch(browserLaunchOptions());
 const page = await browser.newPage();
@@ -29,7 +29,9 @@ for (const slot of slots.filter(k => !only || only.test(k))) for (const mode of 
   const room = {'room-floor': SI.woodTex, 'room-wall': SI.plasterTex, 'room-ceil': SI.ceilTex, 'room-street': SI.streetTex,
    'home-floor': HP.oakTex, 'home-wall': HP.wallTex, 'home-accent': HP.accentTex, 'home-ceil': HP.ceilTex, 'home-carpet': HP.carpetTex, 'home-cabinet': HP.cabTex(true),
    'home-upper': HP.cabTex(false), 'home-granite': HP.graniteTex, 'home-backsplash': HP.backsplashTex, 'home-door': HP.doorTex, 'home-fireplace': HP.fireplaceTex, 'home-view': HP.viewTex}[slot];
-  const painted = room ? room() : WB.TEX[slot]();
+  const RP = require('src/engines/mw/roomKit.js').PAINTERS;
+  const swatch = col => {const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 256, 256); return c;};
+  const painted = d.tool ? swatch(d.col) : room ? room() : RP[slot] ? RP[slot]() : WB.TEX[slot]();
   const [w, h] = d.px, c = document.getElementById('c'); c.width = w; c.height = h; const x = c.getContext('2d');
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.globalAlpha = mode === 'template' ? .32 : 1; x.drawImage(painted, 0, 0, w, h); x.globalAlpha = 1;
   if (mode === 'reference') return c.toDataURL('image/jpeg', .9);
@@ -42,20 +44,22 @@ for (const slot of slots.filter(k => !only || only.test(k))) for (const mode of 
   // metre ticks along the bottom and the left edge
   for (let m = 1; m < d.m[0]; m++) line(m * mx, h, m * mx, h - (m % 5 ? 10 : 22));
   for (let m = 1; m < d.m[1]; m++) line(0, h - m * my, m % 5 ? 10 : 22, h - m * my);
-  const view = slot === 'room-street' || slot === 'home-view', k = d.kind, wrapX = k === 'tile' || k === 'ground' || k === 'strip' || (k === 'room' && !view) || d.tileX, wrapY = k === 'tile' || k === 'ground' || (k === 'room' && !view);
-  if (k === 'tile') {line(w / 2, 0, w / 2, h, [10, 8]); line(0, h / 2, w, h / 2, [10, 8]);
+  const view = d.view || slot === 'room-street' || slot === 'home-view', once = d.once || (d.kind === 'front' && slot.startsWith('home-')), k = d.kind, wrapX = k === 'tile' || k === 'ground' || k === 'strip' || (k === 'room' && !view) || d.tileX, wrapY = (k === 'tile' && !d.single) || k === 'ground' || (k === 'room' && !view);
+  if (k === 'tile' && d.single) {label('ROOF LINE (top edge)', w / 2, 22, 'center'); label('BOTTOM EDGE = the ground', w / 2, h - 24, 'center');
+   label(`one storey, ${d.m[0]} m wide x ${d.m[1]} m tall; repeats left-right`, w / 2, h / 2, 'center', 18);}
+  else if (k === 'tile' && !d.plain) {line(w / 2, 0, w / 2, h, [10, 8]); line(0, h / 2, w, h / 2, [10, 8]);
    label('BAY 1', w / 4, h * .06, 'center'); label('BAY 2', w * .75, h * .06, 'center');
    label('FLOOR 2', 30, h * .25); label('FLOOR 1', 30, h * .75); label('floor line', w - 12, h - 18, 'right', 16);}
-  if (k === 'front' && slot.startsWith('home-')) label(`fills the picture: ${d.m[0]} m wide x ${d.m[1]} m tall, used once`, w / 2, h / 2, 'center', 18);
+  if (once) label(`fills the picture: ${d.m[0]} m wide x ${d.m[1]} m tall, used once`, w / 2, h / 2, 'center', 18);
   else if (k === 'front') {label('ROOF LINE (top edge)', w / 2, 22, 'center');
    label(d.what.includes('storefront') || d.what.includes('No cornice') ? 'BOTTOM EDGE = top of the shop front' : 'BOTTOM EDGE = the ground', w / 2, h - 24, 'center');
    label(`one whole front, ${d.m[0]} m wide x ${d.m[1]} m tall, used once`, w / 2, h / 2, 'center', 18);}
   if (k === 'band') {const sb = h * .13; x.fillStyle = 'rgba(255,42,106,.12)'; x.fillRect(0, 0, w, sb); line(0, sb, w, sb, [10, 8]);
    label('SIGN BAND: keep plain, no words', w / 2, sb / 2, 'center', 18); label('BOTTOM EDGE = the sidewalk', w / 2, h - 22, 'center');
    if (d.tileX) line(w / 2, sb, w / 2, h, [10, 8]);}
-  if (k === 'ground' || (k === 'room' && wrapY)) {for (let m = 1; m < d.m[0]; m++) line(m * mx, 0, m * mx, h, [4, 10]); for (let m = 1; m < d.m[1]; m++) line(0, m * my, w, m * my, [4, 10]);
-   label(k === 'ground' ? 'SEEN FROM STRAIGHT ABOVE   grid = 1 m' : 'FLAT, STRAIGHT ON   grid = 1 m', w / 2, h / 2, 'center', 18);}
-  if (view) {label(slot === 'home-view' ? 'VIEW OUT THE BACK SLIDERS (eye height in the middle)' : 'VIEW OUT THE SHOP WINDOW (eye height in the middle)', w / 2, h / 2, 'center', 18); line(0, h / 2, w, h / 2, [10, 8]);}
+  if (k === 'ground' || (k === 'room' && wrapY) || d.plain) {for (let m = 1; m < d.m[0]; m++) line(m * mx, 0, m * mx, h, [4, 10]); for (let m = 1; m < d.m[1]; m++) line(0, m * my, w, m * my, [4, 10]);
+   label(d.tool ? 'CLOTH CLOSE-UP, 50 cm across' : k === 'ground' ? 'SEEN FROM STRAIGHT ABOVE   grid = 1 m' : 'FLAT, STRAIGHT ON   grid = 1 m', w / 2, h / 2, 'center', 18);}
+  if (view) {label(slot === 'home-view' ? 'VIEW OUT THE BACK SLIDERS (eye height in the middle)' : view && slot !== 'room-street' ? 'VIEW OUT THE WINDOWS (eye height in the middle)' : 'VIEW OUT THE SHOP WINDOW (eye height in the middle)', w / 2, h / 2, 'center', 18); line(0, h / 2, w, h / 2, [10, 8]);}
   if (k === 'strip') {label('TOP EDGE = ' + (slot === 'home-backsplash' ? 'under the wall cabinets' : slot === 'home-cabinet' ? 'under the countertop' : 'the ceiling side'), w / 2, 22, 'center');
    label('BOTTOM EDGE = ' + (slot === 'home-backsplash' ? 'the countertop' : slot === 'home-cabinet' ? 'the floor' : 'the bottom of the cabinets'), w / 2, h - 22, 'center'); line(w / 2, 0, w / 2, h, [10, 8]);
    if (slot !== 'home-backsplash') {label('CABINET 1', w / 4, h / 2, 'center', 18); label('CABINET 2', w * .75, h / 2, 'center', 18);}}
@@ -75,11 +79,11 @@ for (const slot of slots.filter(k => !only || only.test(k))) for (const mode of 
  let batch = 0;
  for (const [k, d] of all) {
   if (d.batch !== batch) {batch = d.batch; md += `\n## Batch ${batch}\n`;}
-  const rule = k === 'room-street' || k === 'home-view' ? 'One picture (not repeating), seen at eye height through the window.' : d.kind === 'front' && k.startsWith('home-') ? 'One picture, used once, filling the frame edge to edge.' : d.tileX ? RULE.band + ' Also seamless left-right (it repeats along the street).' : RULE[d.kind];
+  const rule = d.view || k === 'room-street' || k === 'home-view' ? 'One picture (not repeating), seen at eye height through the window.' : d.plain ? 'Plain wall surface: seamless left-right AND top-bottom.' : d.single ? 'One-storey wall: seamless left-right only; bottom edge = the ground, top edge = the roof line.' : d.once || (d.kind === 'front' && k.startsWith('home-')) ? 'One picture, used once, filling the frame edge to edge.' : d.tileX ? RULE.band + ' Also seamless left-right (it repeats along the street).' : RULE[d.kind];
   md += `\n### \`${k}\`  ${d.name}\n**${d.px[0]} x ${d.px[1]} px** = ${d.m[0]} m wide x ${d.m[1]} m tall. ${rule}\n\n`
    + `> Make a photo-real game texture for a modern open-world game, ${d.px[0]} x ${d.px[1]} px, of: ${d.what} `
    + 'Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). '
-   + 'Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.\n';}
+   + (d.text ? `Nothing in front of the surface, no sky; the only words are "${d.text}", no other logo. ` : 'Nothing in front of the surface, no sky, no text, no logos. ') + 'Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.\n';}
  fs.writeFileSync(path.join(outDir, 'PROMPTS.md'), md);}
 await browser.close();
 console.log(`${slots.length * 2} pictures in ${path.relative(root, outDir)}${standin ? ', stand-ins in ' + standin : ''}`);
