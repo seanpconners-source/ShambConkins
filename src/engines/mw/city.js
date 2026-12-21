@@ -163,8 +163,11 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    split({x0:L.x0,x1:L.x1,z0:L.z0+31,z1:L.z1},r=>blds.push({...r,h:16+R()*20,style:pick(STYLES),shop:true}));blds.push({x0:L.x0+27,x1:L.x1,z0:L.z0,z1:L.z0+30,h:30,style:'stone',shop:true});return true;
   case 'slowride':case 'marianne':fairfieldRow(c,L);return true;
   case 'momdad':// a row of riverside townhomes, decks over the river side; Mom & Dad's is the EAST end unit (the listing photos were the west end's mirror image, Dec 20; no address in the game)
-   {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===5?'momdad':undefined,row:true});x+=w;}
-    lots.push({x0:L.x0+2,x1:L.x1-2,z0:L.z0+24,z1:L.z1-2,cars:true});}return true;
+   {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===5?'momdad':undefined,row:true,
+      extDoors:k===5?[{side:'e',at:-1.0,w:.95,h:2.1,kind:'door'}]:undefined});
+     // owner (Dec 21): the front door is round the side, a garage in front (GUESS: one car, the west half)
+     if(k===5)blds.push({x0:x,x1:x+4.6,z0:L.z0+20,z1:L.z0+26.2,h:3.3,style:'siding',lm:'momdad-garage',row:true,extDoors:[{side:'s',at:'mid',w:2.9,h:2.3,kind:'garage'}]});x+=w;}
+    lots.push({x0:L.x0+2,x1:L.x1-2,z0:L.z0+28,z1:L.z1-2,cars:true});}return true;
   case 'park':parks.push({...c.walk,kind:'park'});return true;
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}

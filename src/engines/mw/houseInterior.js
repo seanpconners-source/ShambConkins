@@ -79,8 +79,8 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  face('accent',.004,H/2,11.95,2.6,H,N.west,true);
  // river (back) wall, lx along (from the east corner so it faces in): picture window + sliders
  wallRun('wall',(t,y)=>[X(W-t),y,Z(D)],W,[[W-3.1,W-.5,.55,2.2],[W-7.6,W-4.0,0,2.15]],N.back);
- // street (front) wall: the front door with two sidelights + a transom
- wallRun('wall',(t,y)=>[X(t),y,Z(0)],W,[[r.door[0]-.4,r.door[1]+.4,0,2.45]],N.front);
+ // street (front) wall: solid (the front door is on the end wall, the garage door is a door picture on it)
+ wallRun('wall',(t,y)=>[X(t),y,Z(0)],W,[],N.front);
  // east (party) wall
  wallRun('wall',(t,y)=>[X(W),y,Z(D-t)],D,[],N.east);
  // ---- glass: the view out back, through the dining window and the front sidelights
@@ -88,7 +88,6 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  const bz=Z(D)+.03;vq([X(.5),.55,bz],[X(3.1),.55,bz],[X(3.1),2.2,bz],[X(.5),2.2,bz],N.back,.02,.3,.15,.95);
  vq([X(4.0),0,bz],[X(7.6),0,bz],[X(7.6),2.15,bz],[X(4.0),2.15,bz],N.back,.38,.98,.05,1);
  vq([X(-.03),.9,Z(9.2)],[X(-.03),.9,Z(7.6)],[X(-.03),2.15,Z(7.6)],[X(-.03),2.15,Z(9.2)],N.west,.6,.8,.2,.75);
- const fz=Z(0)-.03;for(const [a,b] of [[r.door[0]-.38,r.door[0]-.06],[r.door[1]+.06,r.door[1]+.38]])vq([X(a),.1,fz],[X(b),.1,fz],[X(b),2.05,fz],[X(a),2.05,fz],N.front,.1,.14,.2,.9);
  // window/slider frames + grids (white), the shade over the picture window (beige, a quarter down)
  const wh=col(244,243,239),trim=col(236,235,230);
  const frameBack=(a,b,y0,y1,splits,grid)=>{const z0=D-.06,z1=D;box(a-.05,y0-.05,z0,b+.05,y0,z1,wh);box(a-.05,y1,z0,b+.05,y1+.06,z1,wh);box(a-.06,y0,z0,a,y1,z1,wh);box(b,y0,z0,b+.06,y1,z1,wh);
@@ -98,21 +97,21 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  box(-0,.85,7.55,.06,.9,9.25,wh);box(0,2.15,7.55,.06,2.21,9.25,wh);box(0,.9,7.55,.06,2.15,7.61,wh);box(0,.9,9.19,.06,2.15,9.25,wh);
  // ---- skirting all round (white)
  for(const [a,b,c2,d] of [[0,0,.02,D],[W-.02,0,W,D],[0,D-.02,W,D],[0,0,W,.02]])box(a,0,b,c2,.11,d,trim);
- // ---- front door: dark stained wood with a little arched light, sidelights framed white, transom over all three
- const dz=.02;box(r.door[0],0,0,r.door[1],2.05,dz+.03,col(62,36,26));box(r.door[0]+.25,1.55,dz+.03,r.door[1]-.25,1.9,dz+.035,col(150,170,185));box(r.door[1]-.14,1.0,dz+.03,r.door[1]-.1,1.08,dz+.09,col(40,40,42));
- for(const x of [r.door[0]-.42,r.door[0]-.06,r.door[1]+.02,r.door[1]+.38])box(x,0,0,x+.06,2.45,.05,wh);box(r.door[0]-.42,2.05,0,r.door[1]+.42,2.11,.05,wh);box(r.door[0]-.42,2.39,0,r.door[1]+.42,2.45,.05,wh);
- box(r.door[0]-.36,2.11,0,r.door[1]+.36,2.39,.02,col(160,180,195));
- // ---- coat closet: two white doors on its north face; the closet box itself is wall
- tbox('wall',3.0,0,0,4.45,H,.62);face('door',3.38,1.03,.625,.72,2.05,N.back);face('door',4.08,1.03,.625,.72,2.05,N.back);
- // ---- stairs up (carpet, white risers, oak handrail on white balusters) and the stairwell down behind a half wall
+ // ---- front door (owner, Dec 21: on the end wall, just back from the street corner by the stairs): dark stained wood with
+ // a little light, white trim; the garage door on the street wall right of the stairs; the coat closet right of that
+ {const [d0,d1]=r.frontDoor;box(0,0,d0,.05,2.05,d1,col(62,36,26));box(.05,1.55,d0+.25,.055,1.9,d1-.25,col(150,170,185));box(.05,1.0,d1-.14,.11,1.08,d1-.1,col(40,40,42));
+  box(0,0,d0-.06,.06,2.11,d0,wh);box(0,0,d1,.06,2.11,d1+.06,wh);box(0,2.05,d0-.06,.06,2.11,d1+.06,wh);}
+ {const [g0,g1]=r.garageDoor;face('door',(g0+g1)/2,1.03,.012,g1-g0,2.05,N.front);box(g0-.06,0,0,g0,2.11,.06,wh);box(g1,0,0,g1+.06,2.11,.06,wh);box(g0-.06,2.05,0,g1+.06,2.11,.06,wh);}
+ tbox('wall',6.0,0,0,7.5,H,.62);face('door',6.38,1.03,.625,.72,2.05,N.back);face('door',7.08,1.03,.625,.72,2.05,N.back);
+ // ---- the two flights side by side against the street wall: UP on the left (you step on from the entry by the front
+ // door, it climbs toward the river), DOWN on the right (a dark well you step into from the front hall)
  const steps=13,run=(4.45-.35)/steps,rise=H/steps;
- for(let i=0;i<steps;i++){const lz0=.35+i*run;tbox('carpet',6.95,0,lz0,8.1,rise*(i+1),lz0+run,{top:'carpet'});box(6.95,rise*i,lz0-.005,8.1,rise*(i+1),lz0,wh);}
- for(let i=0;i<=steps;i+=1){const lz=.4+i*run,y=rise*i;box(6.9,y,lz-.02,6.94,y+.9,lz+.02,wh);}
- {const a=[X(6.92),.92,Z(.35)],b=[X(6.92),H+.9-.2,Z(4.45)];const L=Math.hypot(b[1]-a[1],b[2]-a[2]),ang=Math.atan2(b[1]-a[1],-(b[2]-a[2]));void L;void ang;
-  for(let i=0;i<24;i++){const t0=i/24,t1=(i+1)/24,za=Z(.35+(4.1)*t0),zb2=Z(.35+4.1*t1),ya=.92+(H-.2)*t0,yb=.92+(H-.2)*t1;boxP(g('plain'),lo(6.88,6.96),Math.min(ya,yb),Math.min(za,zb2),hi(6.88,6.96),Math.max(ya,yb)+.05,Math.max(za,zb2),col(150,98,58));}}
- tbox('wall',5.55,0,.35,5.65,1.0,3.4);box(5.5,1.0,.3,5.7,1.05,3.45,trim);tbox('wall',5.55,0,3.35,6.95,1.0,3.45);box(5.5,1.0,3.3,6.95,1.05,3.5,trim);
- box(5.65,-.02,.35,6.95,.002,3.35,col(46,40,36));// the dark well going down
- for(let i=1;i<5;i++)box(5.65,-.01,.35+i*.6,6.95,.004,.35+i*.6+.05,col(70,62,56));
+ for(let i=0;i<steps;i++){const lz0=.35+i*run;tbox('carpet',1.25,0,lz0,2.45,rise*(i+1),lz0+run,{top:'carpet'});box(1.25,rise*i,lz0-.005,2.45,rise*(i+1),lz0,wh);}
+ for(let i=2;i<=steps;i++){const lz=.4+i*run,y=rise*i;box(1.2,y,lz-.02,1.24,y+.9,lz+.02,wh);}
+ for(let i=0;i<24;i++){const t0=i/24,t1=(i+1)/24,za=.35+4.1*t0,zb2=.35+4.1*t1,ya=.92+(H-.2)*t0,yb=.92+(H-.2)*t1;box(1.18,Math.min(ya,yb),za,1.26,Math.max(ya,yb)+.05,zb2,col(150,98,58));}
+ tbox('wall',2.45,0,.35,2.55,1.0,4.45);box(2.42,1.0,.3,2.58,1.05,4.5,trim);
+ tbox('wall',3.75,0,1.3,3.85,1.0,4.55);box(3.72,1.0,1.28,3.88,1.05,4.58,trim);tbox('wall',2.45,0,4.45,3.85,1.0,4.55);box(2.42,1.0,4.42,3.88,1.05,4.58,trim);
+ box(2.55,-.02,.35,3.75,.002,4.45,col(46,40,36));for(let i=1;i<7;i++)box(2.55,-.01,.35+i*.6,3.75,.004,.35+i*.6+.05,col(70,62,56));
  // ---- powder room (a wall box) with its door facing the hall, a light switch
  tbox('wall',5.0,0,4.5,8.1,H,6.3);face('door',4.995,1.03,5.4,.8,2.05,[-1,0,0]);box(4.98,1.2,6.0,5.0,1.3,6.08,wh);
  // ---- kitchen: soffit over it, base cabinets + granite, uppers, backsplash, appliances, island, stools, pendants

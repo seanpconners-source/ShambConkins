@@ -137,10 +137,11 @@ const TEX={
    for(let k=0;k<5;k++){g.fillStyle=`hsl(${Math.random()*360},45%,45%)`;g.fillRect(x+30+k*26,150+Math.random()*30,18,74-Math.random()*30);}
    g.fillStyle='#4a3324';g.fillRect(x+180,72,56,178);g.fillStyle='#8fb3cf';g.fillRect(x+188,82,40,80);g.fillStyle='#c9a86a';g.fillRect(x+222,170,6,6);}
   g.fillStyle='#6a645c';g.fillRect(0,250,512,6);return c;},
+ siding(){const [c,g]=canvas(256);g.fillStyle='#5f6e4e';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,y+13,256,3);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(0,y,256,1.5);}return c;},
  garage(){const [c,g]=canvas(256);g.fillStyle='#8e3f2c';g.fillRect(0,0,256,256);g.fillStyle='#c9c4b8';g.fillRect(30,40,196,216);g.fillStyle='#9a958c';for(let y=48;y<256;y+=22)g.fillRect(36,y,184,3);
   g.fillStyle='#1b1b1b';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('GARAGE',128,32);return c;},
 };
-const FACADE={bellevue:[8,7.4],bellevue2:[8,7.4],srupper:[7.6,8.4],srfront:[7.6,4.6],pinkbrick:[8.2,9],pinkfront:[8.2,4.6],slate:[7.2,4.8],slatefront:[7.2,4.6],whitewall:[6,6],townhome:[7,10],house:[8,7],brick:[8,7.2],brickTan:[8,7.2],ky:[8,6.8],glass:[7,8],glassGreen:[7,8],stone:[8,8],concrete:[9,8],deco:[8,7.6],cac:[6,6],cacDark:[6,6],hall:[9,9],chili:[9,9]};
+const FACADE={siding:[3,3],bellevue:[8,7.4],bellevue2:[8,7.4],srupper:[7.6,8.4],srfront:[7.6,4.6],pinkbrick:[8.2,9],pinkfront:[8.2,4.6],slate:[7.2,4.8],slatefront:[7.2,4.6],whitewall:[6,6],townhome:[7,10],house:[8,7],brick:[8,7.2],brickTan:[8,7.2],ky:[8,6.8],glass:[7,8],glassGreen:[7,8],stone:[8,8],concrete:[9,8],deco:[8,7.6],cac:[6,6],cacDark:[6,6],hall:[9,9],chili:[9,9]};
 function brickTex(base,dark,tan){const [c,g]=canvas(512);noiseFill(g,512,512,base,.1,4000,2);
  for(let y=0;y<512;y+=12){const off=(y/12%2)*18;for(let x=-36;x<512;x+=36){g.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},0,.05)`;g.fillRect(x+off,y,34,10);}g.fillStyle='rgba(225,215,200,.28)';g.fillRect(0,y+10,512,2);}
  for(let b=0;b<2;b++)for(let f=0;f<2;f++){const x=b*256+68,y=f*256+52;g.fillStyle=tan?'#e7dcc3':'#d9ccb1';g.fillRect(x-10,y-16,140,14);g.fillRect(x-8,y+176,136,10);// lintel + sill
@@ -232,6 +233,12 @@ function buildWorld(R,city,{ads=[],art={}}={}){
    boxP(Gp,b.x0+.6,yd-.25,za,b.x1-.6,yd,zc,[120,105,90,255]);for(const x of [b.x0+.8,b.x1-.9])boxP(Gp,x,0,zb+d-.15*Math.sign(d)-.12,x+.25,yd,zb+d-.15*Math.sign(d)+.12,wh);
    const zr=zb+d;boxP(Gp,b.x0+.6,yd+.95,Math.min(zr,zr-.08),b.x1-.6,yd+1.05,Math.max(zr,zr-.08),wh);for(let x=b.x0+.7;x<b.x1-.6;x+=.18)boxP(Gp,x,yd,zr-.05,x+.05,yd+.95,zr+.02,wh);
    for(const x of [b.x0+.6,b.x1-.65])boxP(Gp,x,yd+.95,za,x+.06,yd+1.05,zc,wh);}
+  // doors drawn on a face (Mom & Dad's side door, a garage door): {side s|n|e|w, at 'mid' | m from the west/north end (<0 = from the other end), w, h, kind}
+  for(const d of b.extDoors||[]){const alongX=d.side==='s'||d.side==='n',a0=alongX?b.x0:b.z0,a1=alongX?b.x1:b.z1,m=d.at==='mid'?(a0+a1)/2:d.at<0?a1+d.at:a0+d.at,f={s:b.z1,n:b.z0,e:b.x1,w:b.x0}[d.side],o=d.side==='s'||d.side==='e'?1:-1;
+   const bx=(u0,u1,y0,y1,t0,t1,col)=>alongX?boxP(Gp,u0,y0,Math.min(f+o*t0,f+o*t1),u1,y1,Math.max(f+o*t0,f+o*t1),col):boxP(Gp,Math.min(f+o*t0,f+o*t1),y0,u0,Math.max(f+o*t0,f+o*t1),y1,u1,col);
+   const wh=[244,243,238,255];bx(m-d.w/2-.1,m+d.w/2+.1,0,d.h+.1,0,.05,wh);
+   if(d.kind==='garage'){for(let i=0;i<4;i++)bx(m-d.w/2,m+d.w/2,i*d.h/4+.02,(i+1)*d.h/4-.03,.05,.09,[234,233,228,255]);}
+   else{bx(m-d.w/2,m+d.w/2,0,d.h,.05,.1,[62,36,26,255]);bx(m-.15,m+.15,d.h*.72,d.h*.9,.1,.11,[150,170,185,255]);bx(m-d.w/2-.4,m+d.w/2+.4,0,.18,0,1.3,[170,166,160,255]);bx(m+d.w/2+.2,m+d.w/2+.32,d.h+.05,d.h+.35,.05,.18,[40,40,40,255]);}}
   // roof + parapet + rooftop kit
   if(b.roof==='pyramid'||b.roof==='pghat'){const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2,hh=b.roof==='pghat'?16:14,top=[cx,y1+hh,cz],col=b.roof==='pghat'?[150,160,150,255]:[90,110,100,255];
    const e=b.roof==='pghat'?2:0;const c4=[[b.x0-e,b.z1+e],[b.x1+e,b.z1+e],[b.x1+e,b.z0-e],[b.x0-e,b.z0-e]];for(let i=0;i<4;i++){const p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],y1,p[1]],[q[0],y1,q[1]],top,col);}
