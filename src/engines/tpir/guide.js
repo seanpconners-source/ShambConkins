@@ -22,6 +22,7 @@ const ROWS=[
  // owner (Dec 17): Corncob TV with Coffin Flop, and The Capital Room (both I Think You Should Leave)
  ['69','CORN',[['COFFIN FLOP',1,'corncob'],['COFFIN FLOP',1,'corncob'],['LITTLE BUFF BOYS',2,'buff']]],
  ['5','KTLA',[['MARRIED... WITH CHILDREN',1],['CHEERS',1],['THE PRICE IS RIGHT',2,'tpir']]],
+ ['47','TRSP',[['DAN VEGA\'S MEGA MONEY QUIZ',2,'dv'],['TROSPER CO. INFOMERCIAL',2]]],
  ['24','FNN',[['THE CAPITAL ROOM',2,'capital'],['THE CAPITAL ROOM',2,'capital']]],
  ['11','KTTV',[['THE OFFICE',1],['THE OFFICE',1],['IT\'S ALWAYS SUNNY',1],['IT\'S ALWAYS SUNNY',1]]],
  ['13','KCOP',[['THE NEWLYWED GAME',2,'newly'],['QUANTUM LEAP',2]]],
@@ -42,6 +43,7 @@ const SHOWS={
  menu:{title:'THE PRICE IS RIGHT: PICK A GAME',slot:'ALL MORNING  ·  CH 3',ch:'CH 03',game:'price-bid-off',guide:{pick:'menu'}},
  wm:{title:'WHO WANTS TO BE A MILLIONAIRE',slot:'9:00 AM  ·  CH 7  ·  KABC',ch:'CH 07',game:'trivia-hardcore',alone:['Just you and Regis','A computer contestant plays too']},
  wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune',alone:['You and two studio contestants','A computer contestant plays too']},
+ dv:{title:'MEGA MONEY QUIZ',slot:'7:00 PM  ·  CH 47  ·  TRSP',ch:'CH 47',game:'mega-money-quiz',alone:['You and a studio contestant','A computer contestant plays too']},
  buff:{title:'LITTLE BUFF BOYS',slot:'10:00 AM  ·  CH 69  ·  CORN',ch:'CH 69',game:'little-buff-boys'},
  newly:{title:'THE NEWLYWED GAME',slot:'9:00 AM  ·  CH 13  ·  KCOP',ch:'CH 13',game:'newlywed-spirit',two:true},
  roast:{title:'ROAST BATTLE',slot:'10:00 AM  ·  CH 56  ·  COMEDY',ch:'CH 56',game:'roast-battle',two:true},
