@@ -38,8 +38,8 @@ await page.click('[data-life="tel"]');await page.waitForTimeout(600);await D(()=
 await toQuestion();check((await D(()=>/sure it/.test(document.querySelector('.wm-host').textContent))),'Phone a Friend gives an answer');
 check((await D(()=>document.querySelectorAll('[data-life]:disabled').length))===3,'each lifeline works once');
 const over=await D(()=>{const pills=document.querySelector('.game-actions')?.getBoundingClientRect(),tree=document.querySelector('.wm-tree').getBoundingClientRect(),top=document.querySelector('.wm-top').getBoundingClientRect(),q=document.querySelector('.wm-q').getBoundingClientRect();
- return {sideways:document.documentElement.scrollWidth>innerWidth+1,off:q.bottom>innerHeight+1,under:!!pills&&pills.bottom>top.top+2&&pills.left<top.right,row:tree.height/15};});
-check(!over.sideways&&!over.off,'the screen fits '+tag+' '+JSON.stringify(over));check(over.row>=13,'ladder rows are readable '+Math.round(over.row)+' px');
+ return {sideways:document.documentElement.scrollWidth>innerWidth+1,off:q.bottom>innerHeight+1,under:!!pills&&pills.bottom>top.top+2&&pills.left<top.right,row:tree.height/15,chip:!!document.querySelector('.wm-chip')?.offsetParent};});
+check(!over.sideways&&!over.off,'the screen fits '+tag+' '+JSON.stringify(over));if(over.row)check(over.row>=13,'ladder rows are readable '+Math.round(over.row)+' px');else check(over.chip,'upright phone: the money tree steps aside for the question and the Q# / money chip shows');
 // wrong answer: back to the last safe haven
 await D(()=>{const S=window.ShambConkins.store.session.debug.st,w=S.order.find(i=>i!==S.q.correct&&!S.gone.has(i));document.querySelector(`[data-a="${w}"]`).click();});
 await page.waitForTimeout(100);check((await D(()=>/final answer/.test(document.querySelector('.wm-host').textContent))),'the host asks "is that your final answer?"');await page.screenshot({path:screenshotPath(`wm-final-${tag}.png`)});

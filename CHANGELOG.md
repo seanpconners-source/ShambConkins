@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.99.94
+- One **Game Shows** tile in the Arcade: it opens the TV guide, and the guide is the only place to start The Price Is Right, Millionaire, Little Buff Boys, Wheel of Fortune, Mega Money Quiz and the 2-player shows. Trivia Night has its own tile again.
+- **Wheel of Fortune** (channel 9), the early 2000s show with Pat and Vanna:
+  - The show: the announcer's open, meet the three contestants (you plus studio guests, faces on the show bodies), toss-ups with buzzers, three rounds on the big wheel (flick it to spin), BANKRUPT, LOSE A TURN, FREE SPIN, the Wild Card and the trip, buying vowels, solving by tapping letters into the blanks, Vanna turning the letters, the house minimum, a commercial break, the bell and Pat's final spin, and the Bonus Round with R S T L N E, ten seconds and the envelope.
+  - 243 puzzles plus 30 for the Bonus Round, and Pat's voice (96 generated lines).
+  - The real show theme "Changing Keys", the show's prize cues and the real wheel, ding, buzzer and BANKRUPT sounds.
+- **Dan Vega's Mega Money Quiz** (channel 47), from I Think You Should Leave:
+  - The TROSPER CO. board: call a square, then either answer a trivia question (the other player can steal it) or meet CHUNKY, who does... something. Then the Mega Money Round and a final question with a wager.
+  - Uses the Millionaire question bank.
+- Who Wants to Be a Millionaire:
+  - Regis comes out to open the show.
+  - Everyone stands and sits where they do on the real set, and the faces are sized and placed on each body.
+  - The camera always frames people in the part of the screen the question and the money tree leave free, on every screen shape.
+  - The cuts follow the show's pacing.
+  - Banter after right answers.
+  - One piece of music at a time, and Regis never talks over himself.
+- New promos in the commercial breaks: Wheel of Fortune, and each show now promos the others.
+
 ## v0.99.93
 - Who Wants to Be a Millionaire is rebuilt as the real show: the crane shot over the set, Fastest Finger with the players and 8 other characters at their desks, the walk down to shake Regis's hand, the hot seats, close-ups, cuts to your family in the front row and to the audience, Regis chatting with you (your character's own quote), Phone a Friend with the friend's face and the 30-second clock, Ask the Audience with the chart, commercial breaks, the giant check and the sign-off.
 - Regis talks: real clips from the show's own game where they fit, plus free generated lines in his voice that say every character's name.
