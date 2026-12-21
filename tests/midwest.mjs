@@ -39,7 +39,7 @@ await D(`${ss()}.wanted(0)`);await wait(300);
 if(await st('mode')==='car')await page.keyboard.press('f');await wait(500);
 // welcome mission (started a second after START): get a car, drive to Fountain Square
 console.log('mission',await st('mission'));
-await D(`${ss()}.spawnCar('sedan',40,-120,0)`);await D(`${ss()}.teleport(37.6,-120)`);await wait(300);await D(`${ss()}.enterNearest()`);await wait(1500);
+await D(`${ss()}.spawnCar('sedan',40,-120,0)`);await D(`${ss()}.teleport(37.6,-120)`);await wait(300);await D(`${ss()}.enterNearest()`);for(let i=0;i<16&&await st('mode')!=='car';i++)await wait(250);// getting in (and dragging a driver out) takes a moment
 ok(await st('mode')==='car','in a car');await wait(500);ok(await st('missionStep')>=1||(await st('doneM')).size>0,'welcome step 1 (got wheels)');
 await D(`${ss()}.teleport(24,30)`);await wait(1500);ok(await D(`${ss()}.st.doneM.has('welcome')`),'welcome passed at Fountain Square');
 await page.keyboard.press('f');await wait(600);ok(await st('mode')==='foot','out of the car');

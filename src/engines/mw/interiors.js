@@ -35,7 +35,8 @@ const SLOWRIDE={id:'slowride',name:'Slow Ride Vintage',x0:2000,z0:0,W:7.4,D:13,H
 // by the kitchen, and the great room at the river end (oak floor, gray walls, navy accent wall round the gas fireplace on
 // the west end wall, a picture window and sliders to the deck on the river wall). The house was empty in the photos:
 // furniture = GUESS. Upstairs (bedrooms, baths, laundry) and the walk-out basement are not built yet.
-const MOMDAD={id:'momdad',name:"Mom & Dad's",x0:2100,z0:0,W:8.1,D:14,H:2.75,
+// mirror: the listing was the other end unit; the real house is its mirror image (lx below = listing coordinates)
+const MOMDAD={id:'momdad',name:"Mom & Dad's",x0:2100,z0:0,W:8.1,D:14,H:2.75,mirror:true,
  door:[1.2,2.15],
  items:[
   ['closet',3.0,0,4.45,.62,1],// coat closet (double white doors) by the entry
@@ -46,6 +47,7 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",x0:2100,z0:0,W:8.1,D:14,H:2.75,
   ['baseNorth',5.92,6.3,7.5,6.92,1],// counter run along the powder-room wall
   ['baseEast',7.48,6.3,8.1,9.7,1],// counter run along the party wall: range, sink, dishwasher
   ['island',4.4,7.6,6.2,9.05,1],
+  ['column',3.95,9.75,4.3,10.1,1],// square column at the kitchen corner (owner's photos of the same model unit)
   ['sofa',3.35,10.5,4.25,13.2,1],// GUESS: sofa facing the fireplace
   ['coffee',1.75,11.3,2.6,12.5,1],// GUESS
   ['chair',1.0,13.0,1.9,13.85,1],// GUESS: armchair in the river corner
@@ -56,12 +58,14 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",x0:2100,z0:0,W:8.1,D:14,H:2.75,
  spawn:[1.7,1.25]};
 const ROOMS={slowride:SLOWRIDE,momdad:MOMDAD};
 
-function toWorld(r,lx,lz){return [r.x0+lx,r.z0+r.D-lz];}
+// a mirrored room (r.mirror) runs lx from its EAST wall
+function toWorld(r,lx,lz){return [r.x0+(r.mirror?r.W-lx:lx),r.z0+r.D-lz];}
+function toLocal(r,x,z){const lx=x-r.x0;return [r.mirror?r.W-lx:lx,r.z0+r.D-z];}
 // solid boxes (kind 'int': the camera's building pull-in ignores them; the game clamps the camera to the room instead)
 function interiorSolids(){const out=[];
- for(const r of Object.values(ROOMS)){const t=.3,W=r.W,D=r.D,H=r.H,b=(lx0,lz0,lx1,lz1)=>{const [xa,za]=toWorld(r,lx0,lz1),[xb,zb]=toWorld(r,lx1,lz0);out.push({x0:xa,x1:xb,z0:za,z1:zb,top:H,kind:'int'});};
+ for(const r of Object.values(ROOMS)){const t=.3,W=r.W,D=r.D,H=r.H,b=(lx0,lz0,lx1,lz1)=>{const [xa,za]=toWorld(r,lx0,lz1),[xb,zb]=toWorld(r,lx1,lz0);out.push({x0:Math.min(xa,xb),x1:Math.max(xa,xb),z0:za,z1:zb,top:H,kind:'int'});};
   b(-t,-t,0,D+t);b(W,-t,W+t,D+t);b(-t,D,W+t,D+t);b(-t,-t,r.door[0],0);b(r.door[1],-t,W+t,0);b(r.door[0],-t-1,r.door[1],-t);
   for(const it of r.items)if(it[5])b(it[1],it[2],it[3],it[4]);}
  return out;}
 function roomAt(x,z){for(const r of Object.values(ROOMS))if(x>r.x0-1&&x<r.x0+r.W+1&&z>r.z0-1&&z<r.z0+r.D+2)return r;return null;}
-Object.assign(exports,{ROOMS,SLOWRIDE,MOMDAD,toWorld,interiorSolids,roomAt});
+Object.assign(exports,{ROOMS,SLOWRIDE,MOMDAD,toWorld,toLocal,interiorSolids,roomAt});

@@ -51,16 +51,18 @@ function viewTex(){const [c,g]=canvas(1024,512);const sky=g.createLinearGradient
 function buildHouse(R,room=IN.MOMDAD,art={}){
  const SL=require("src/data/cityTextures.js").SLOTS,per=k=>SL['home-'+k]?SL['home-'+k].m:[1,1];
  const r=room,W=r.W,D=r.D,H=r.H;
- const X=lx=>r.x0+lx,Z=lz=>r.z0+D-lz;
+ // r.mirror: the room is built side to side reversed (lx 0 = the EAST wall in the world). Mom & Dad's: the listing photos
+ // were the other end unit; the real house is their mirror image (owner, Dec 20-21).
+ const MIR=!!r.mirror,X=lx=>r.x0+(MIR?W-lx:lx),Z=lz=>r.z0+D-lz,mn=n=>MIR?[-n[0],n[1],n[2]]:n,lo=(a,b)=>Math.min(X(a),X(b)),hi=(a,b)=>Math.max(X(a),X(b));
  const G={};const g=k=>G[k]||(G[k]=geo());
  const col=(r0,g0,b0)=>[r0,g0,b0,255];
  // plain box in local coords
- const box=(lx0,y0,lz0,lx1,y1,lz1,c)=>boxP(g('plain'),X(lx0),y0,Z(lz1),X(lx1),y1,Z(lz0),c);
+ const box=(lx0,y0,lz0,lx1,y1,lz1,c)=>boxP(g('plain'),lo(lx0,lx1),y0,Z(lz1),hi(lx0,lx1),y1,Z(lz0),c);
  // textured box: its sides at the slot's metres per copy, its top in another texture (or plain)
- const tbox=(k,lx0,y0,lz0,lx1,y1,lz1,{top=null,v0=0}={})=>{const [su,sv]=per(k);walls(g(k),X(lx0),Z(lz1),X(lx1),Z(lz0),y0,y1,su,sv,[255,255,255,255],{v0});
-  if(top){const [tu,tv]=per(top);const T=g(top),x0=X(lx0),x1=X(lx1),z0=Z(lz1),z1=Z(lz0);quad(T,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[[x0/tu,z1/tv],[x1/tu,z1/tv],[x1/tu,z0/tv],[x0/tu,z0/tv]]);}};
+ const tbox=(k,lx0,y0,lz0,lx1,y1,lz1,{top=null,v0=0}={})=>{const [su,sv]=per(k);walls(g(k),lo(lx0,lx1),Z(lz1),hi(lx0,lx1),Z(lz0),y0,y1,su,sv,[255,255,255,255],{v0});
+  if(top){const [tu,tv]=per(top);const T=g(top),x0=lo(lx0,lx1),x1=hi(lx0,lx1),z0=Z(lz1),z1=Z(lz0);quad(T,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],[[x0/tu,z1/tv],[x1/tu,z1/tv],[x1/tu,z0/tv],[x0/tu,z0/tv]]);}};
  // a flat picture on a wall: n = the inward normal (world), centred (lx,y,lz), w x h, uv one copy (or tiled by metres)
- const face=(k,lx,y,lz,w,h,n,tile=false)=>{const p=[X(lx),y,Z(lz)],dx=n[2],dz=-n[0],[su,sv]=per(k),u=tile?w/su:1,v=tile?h/sv:1;
+ const face=(k,lx,y,lz,w,h,n0,tile=false)=>{const n=mn(n0),p=[X(lx),y,Z(lz)],dx=n[2],dz=-n[0],[su,sv]=per(k),u=tile?w/su:1,v=tile?h/sv:1;
   quad(g(k),[p[0]-dx*w/2,p[1]-h/2,p[2]-dz*w/2],[p[0]+dx*w/2,p[1]-h/2,p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h/2,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h/2,p[2]-dz*w/2],n,[[0,v],[u,v],[u,0],[0,0]]);};
  const N={west:[1,0,0],east:[-1,0,0],front:[0,0,-1],back:[0,0,1]};// inward normals (front wall = street, world z0+D)
  // ---- floor (oak; carpet on the stairs), ceiling
@@ -70,7 +72,7 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  // ---- walls with openings: a wall is cut into pieces round its holes [a,b,y0,y1] (a,b along the wall in local metres)
  const [wu,wv]=per('wall');
  const wallRun=(k,along,len,holes,n)=>{// along(t,y) -> world point; pieces between holes, below and above each
-  const piece=(t0,t1,y0,y1)=>{if(t1-t0<.001||y1-y0<.001)return;const a=along(t0,y0),b=along(t1,y0),c2=along(t1,y1),d=along(t0,y1);quad(g(k),a,b,c2,d,n,[[t0/wu,1-y0/wv],[t1/wu,1-y0/wv],[t1/wu,1-y1/wv],[t0/wu,1-y1/wv]]);};
+  const piece=(t0,t1,y0,y1)=>{if(t1-t0<.001||y1-y0<.001)return;const a=along(t0,y0),b=along(t1,y0),c2=along(t1,y1),d=along(t0,y1);quad(g(k),a,b,c2,d,mn(n),[[t0/wu,1-y0/wv],[t1/wu,1-y0/wv],[t1/wu,1-y1/wv],[t0/wu,1-y1/wv]]);};
   const hs=holes.slice().sort((p,q)=>p[0]-q[0]);let t=0;for(const [a,b,y0,y1] of hs){piece(t,a,0,H);piece(a,b,0,y0);piece(a,b,y1,H);t=b;}piece(t,len,0,H);};
  // west (end) wall, lz along: the dining window + the navy accent section round the fireplace (drawn over it)
  wallRun('wall',(t,y)=>[X(0),y,Z(t)],D,[[7.6,9.2,.9,2.15]],N.west);
@@ -82,7 +84,7 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  // east (party) wall
  wallRun('wall',(t,y)=>[X(W),y,Z(D-t)],D,[],N.east);
  // ---- glass: the view out back, through the dining window and the front sidelights
- const V=g('view');const vq=(a,b,c2,d,n,u0,u1,v0=0,v1=1)=>quad(V,a,b,c2,d,n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);
+ const V=g('view');const vq=(a,b,c2,d,n,u0,u1,v0=0,v1=1)=>quad(V,a,b,c2,d,mn(n),[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);
  const bz=Z(D)+.03;vq([X(.5),.55,bz],[X(3.1),.55,bz],[X(3.1),2.2,bz],[X(.5),2.2,bz],N.back,.02,.3,.15,.95);
  vq([X(4.0),0,bz],[X(7.6),0,bz],[X(7.6),2.15,bz],[X(4.0),2.15,bz],N.back,.38,.98,.05,1);
  vq([X(-.03),.9,Z(9.2)],[X(-.03),.9,Z(7.6)],[X(-.03),2.15,Z(7.6)],[X(-.03),2.15,Z(9.2)],N.west,.6,.8,.2,.75);
@@ -107,7 +109,7 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  for(let i=0;i<steps;i++){const lz0=.35+i*run;tbox('carpet',6.95,0,lz0,8.1,rise*(i+1),lz0+run,{top:'carpet'});box(6.95,rise*i,lz0-.005,8.1,rise*(i+1),lz0,wh);}
  for(let i=0;i<=steps;i+=1){const lz=.4+i*run,y=rise*i;box(6.9,y,lz-.02,6.94,y+.9,lz+.02,wh);}
  {const a=[X(6.92),.92,Z(.35)],b=[X(6.92),H+.9-.2,Z(4.45)];const L=Math.hypot(b[1]-a[1],b[2]-a[2]),ang=Math.atan2(b[1]-a[1],-(b[2]-a[2]));void L;void ang;
-  for(let i=0;i<24;i++){const t0=i/24,t1=(i+1)/24,za=Z(.35+(4.1)*t0),zb2=Z(.35+4.1*t1),ya=.92+(H-.2)*t0,yb=.92+(H-.2)*t1;boxP(g('plain'),X(6.88),Math.min(ya,yb),Math.min(za,zb2),X(6.96),Math.max(ya,yb)+.05,Math.max(za,zb2),col(150,98,58));}}
+  for(let i=0;i<24;i++){const t0=i/24,t1=(i+1)/24,za=Z(.35+(4.1)*t0),zb2=Z(.35+4.1*t1),ya=.92+(H-.2)*t0,yb=.92+(H-.2)*t1;boxP(g('plain'),lo(6.88,6.96),Math.min(ya,yb),Math.min(za,zb2),hi(6.88,6.96),Math.max(ya,yb)+.05,Math.max(za,zb2),col(150,98,58));}}
  tbox('wall',5.55,0,.35,5.65,1.0,3.4);box(5.5,1.0,.3,5.7,1.05,3.45,trim);tbox('wall',5.55,0,3.35,6.95,1.0,3.45);box(5.5,1.0,3.3,6.95,1.05,3.5,trim);
  box(5.65,-.02,.35,6.95,.002,3.35,col(46,40,36));// the dark well going down
  for(let i=1;i<5;i++)box(5.65,-.01,.35+i*.6,6.95,.004,.35+i*.6+.05,col(70,62,56));
@@ -137,7 +139,12 @@ function buildHouse(R,room=IN.MOMDAD,art={}){
  // pendants (3 over the island, glass shades) + the bowl pendant over the dining table + recessed cans
  const lightsG=g('glow');
  for(const lz of [7.85,8.35,8.85]){box(5.44,1.95,lz-.005,5.46,2.45,lz+.005,blk);cyl(lightsG,X(5.45),1.75,Z(lz),.09,.05,.2,8,col(255,244,220));}
- box(2.09,2.1,8.49,2.11,H,8.51,col(130,120,90));cyl(lightsG,X(2.1),1.95,Z(8.5),.35,.12,.17,12,col(245,225,180));
+ // drum shade over the dining table (owner's photos of the same model unit: a tan fabric drum on a long rod)
+ box(2.09,2.12,8.49,2.11,H,8.51,col(130,120,90));cyl(g('plain'),X(2.1),1.88,Z(8.5),.34,.34,.26,16,col(214,184,138),{cap:false});cyl(lightsG,X(2.1),1.9,Z(8.5),.32,.32,.01,16,col(255,236,200));
+ // the square column at the kitchen's corner + the drop beam from it to the river-side soffit edge (owner's photos)
+ tbox('wall',3.95,0,9.75,4.3,H,10.1);box(3.95,2.45,9.75,4.3,H,10.1,col(240,239,235));box(4.2,2.45,9.75,8.1,H,9.95,col(240,239,235));
+ // vertical blinds on the sliders, pulled to both sides (white slats + a head rail)
+ for(const [a,b] of [[4.0,4.55],[7.05,7.6]])for(let x=a;x<b;x+=.085)box(x,.04,D-.2,x+.075,2.2,D-.19,col(238,236,230));box(3.95,2.2,D-.22,7.65,2.27,D-.16,wh);
  for(const [lx,lz] of [[1.7,1.6],[4.6,1.7],[2.2,5.2],[6.0,8.0],[6.8,9.2],[1.5,12],[6.0,11.5],[6.2,13.2]])cyl(lightsG,X(lx),H-.01,Z(lz),.08,.08,.01,10,col(255,248,232),{cap:true});
  // ceiling fan over the great room
  {const fx=4.3,fzl=11.9;box(fx-.02,2.35,fzl-.02,fx+.02,H,fzl+.02,col(60,60,62));cyl(g('plain'),X(fx),2.25,Z(fzl),.14,.12,.12,10,col(70,70,72));

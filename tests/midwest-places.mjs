@@ -37,9 +37,9 @@ const hd=await D(`${ss}.homeDoor()`);console.log('home door',hd);await D(`${ss}.
 await shot('home-door',[hd.x-4,2.2,hd.z+9,hd.x,2.4,hd.z-1.4]);await D(`${ss}.camAt()`);
 await D(`${ss}.teleport(${hd.x},${hd.z+.2})`);await wait(1500);const hin=await D(`${ss}.inside`);console.log('home inside',hin);if(hin!=='momdad')fails.push('did not go into the house');
 const folks=await D(`(${ss}.folks||[]).map(f=>f.who)`);console.log('folks',folks);if(folks.length!==2)fails.push('Mom and Dad missing');
-const L=(lx,y,lz)=>[2100+lx,y,14-lz];
+const L=(lx,y,lz)=>[2100+8.1-lx,y,14-lz];// the house is built mirrored (lx from the east wall)
 for(const [n,e,t] of [['entry',L(1.7,1.7,1.0),L(4,1.2,9)],['fireplace',L(6.5,1.7,10),L(0,1.1,12)],['kitchen',L(2.5,1.7,12.8),L(7,1.1,7.5)],['river',L(4,1.7,6.5),L(4,1.2,14)],['island',L(3,1.7,8.3),L(8,1,8)],['front',L(4,1.7,6),L(4,1.1,0)]])
  await shot('home-'+n,[...e,...t]);
-await D(`${ss}.camAt()`);await D(`${ss}.teleport(2101.7,13.8)`);await wait(1500);console.log('home after leave',await D(`${ss}.inside`));if(await D(`${ss}.inside`))fails.push('still in the house after the door');
+await D(`${ss}.camAt()`);await D(`${ss}.teleport(2106.4,13.8)`);await wait(1500);console.log('home after leave',await D(`${ss}.inside`));if(await D(`${ss}.inside`))fails.push('still in the house after the door');
 if(await D(`${ss}.player.outfit`)===o0)fails.push('outfit did not change');if(await D(`${ss}.st.money`)!==850)fails.push('outfit cost wrong');
 console.log('errors',errs,await D(`${ss}.err()`));await b.close();if(errs.length||fails.length){console.log('FAIL',fails);process.exit(1);}console.log('midwest-places OK');

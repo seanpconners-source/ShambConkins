@@ -71,6 +71,13 @@ house the way the owner's parents' unit really is (the listing was the mirror-im
 - **Out back**: white vinyl sliders and a big picture window onto a deck with a white railing, the grassy slope and the
   Ohio River beyond; wide sky.
 - Ceilings: flat white; recessed cans, a ceiling fan in the living room, glass mini-pendants over the island.
+- **More photos (Dec 21)**: three photos of the same model of unit, already the RIGHT way round (do not flip them):
+  `ref-kitchen-straight-on`, `ref-kitchen-column-living-river`, `ref-dining-to-sliders-and-fireplace`. They show the
+  espresso Shaker cabinets with a white soffit over the kitchen, a stainless fridge at the end of the cabinet run, light
+  speckled granite, a light tile backsplash, two glass teardrop pendants over the island, the square white column with
+  its ceiling beam between the kitchen and the living room, honey-brown hardwood, warm light-gray walls, white trim, and
+  sliders + windows out back with vertical blinds and a white deck railing. Furniture and decor in them belong to another
+  family: textures only (floor, walls, cabinets, granite, backsplash, view), no furniture.
 
 ## Hand back
 Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally

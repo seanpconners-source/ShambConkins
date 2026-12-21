@@ -162,8 +162,8 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'taft':blds.push({x0:L.x0,x1:L.x0+26,z0:L.z0,z1:L.z0+30,h:20,style:'brickTan',lm:'taft',sign:'TAFT THEATRE'});
    split({x0:L.x0,x1:L.x1,z0:L.z0+31,z1:L.z1},r=>blds.push({...r,h:16+R()*20,style:pick(STYLES),shop:true}));blds.push({x0:L.x0+27,x1:L.x1,z0:L.z0,z1:L.z0+30,h:30,style:'stone',shop:true});return true;
   case 'slowride':case 'marianne':fairfieldRow(c,L);return true;
-  case 'momdad':// a row of riverside townhomes, decks over the river side; Mom & Dad's is the end unit (owner's listing photos, Dec 20; no address in the game)
-   {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===0?'momdad':undefined,row:true});x+=w;}
+  case 'momdad':// a row of riverside townhomes, decks over the river side; Mom & Dad's is the EAST end unit (the listing photos were the west end's mirror image, Dec 20; no address in the game)
+   {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===5?'momdad':undefined,row:true});x+=w;}
     lots.push({x0:L.x0+2,x1:L.x1-2,z0:L.z0+24,z1:L.z1-2,cars:true});}return true;
   case 'park':parks.push({...c.walk,kind:'park'});return true;
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;

@@ -6,29 +6,48 @@
 // corners, stop to chat, and run screaming from gunfire and from a car on the sidewalk.
 const S=require("src/engines/trun/skel.js");
 const PR=require("src/engines/trun/props.js");
-const {drawFaceById}=require("src/headFacts.js");
+const {drawFaceById,faceHeight}=require("src/headFacts.js");
 const C=require("src/engines/mw/city.js");
 
-const FACE_FIT={k:.72,cy:144,sx:1.14,sy:1.1,ay0:-1.6};
+// a head frame for faces made before a body is loaded (both city bodies have about this head)
+let DEF_FRAME={rx:.1,ry:.12,Xr:.098,Yt:.103+1.6,Yb:-.125+1.6,cyy:1.6};
 const TUCK=.9;
 function tuckFace(M,F){const h=F.head,j=F.jointIndex('Head'),f=new Float32Array(M.blob,M.vb,M.verts*7),u8=new Uint8Array(M.blob,M.vb,M.verts*28);
  const rx=h.r[0]*1.07,ry=h.r[1]*1.02,rz=h.r[2]*1.06,cx=h.c[0],cy=h.c[1]-h.r[1]*.08,cz=h.c[2];
  for(let i=0;i<M.verts;i++){const o=i*28;let w=0;for(let k=0;k<4;k++)if(u8[o+20+k]===j)w+=u8[o+24+k];if(w<20)continue;
   const dx=(f[i*7]-cx)/rx,dy=(f[i*7+1]-cy)/ry,dz=(f[i*7+2]-cz)/rz;if(dz<=.02)continue;const e=Math.hypot(dx,dy,dz),th=Math.atan2(dx,dz),ph=Math.asin(Math.max(-1,Math.min(1,dy/e)));
   if(Math.abs(th)>1.25||ph>.8||ph<-1.45||e<=TUCK)continue;const k=1-(1-TUCK/e)*Math.min(1,w/200);f[i*7]=cx+dx*k*rx;f[i*7+1]=cy+dy*k*ry;f[i*7+2]=cz+dz*k*rz;}}
-function facePatch(R,F){const h=F.head,j=F.jointIndex('Head'),P=[],N=[],U=[],J=[],I=[],NX=14,NY=14,ax=2.9,ay0=FACE_FIT.ay0,ay1=1.05,rx=h.r[0]*1.07,ry=h.r[1]*1.02,rz=h.r[2]*1.06,cyy=h.c[1]-h.r[1]*.08;
- for(let yi=0;yi<=NY;yi++)for(let xi=0;xi<=NX;xi++){const u=xi/NX,v=yi/NY,th=(u-.5)*ax,ph=ay1-(ay1-ay0)*v;
-  const nx=Math.sin(th)*Math.cos(ph*.85),ny=Math.sin(ph*.85),nz=Math.cos(th)*Math.cos(ph*.85),bump=1+.1*Math.exp(-((th/.55)**2)-((ph+.4)/.5)**2);
-  P.push(h.c[0]+nx*rx,cyy+ny*ry,h.c[2]+nz*rz*bump);N.push(nx,ny,nz);U.push(u,v);J.push(j);}
+// The face is a MASK: the photo is projected straight on (like the photo itself was taken) onto a patch over the front of
+// the head, not wrapped round it by angle (that bent the photo's edges round the sides: owner, Dec 20 "why are the faces
+// so spherical"). Only the face oval of the photo is used (headFacts' measured face box: brows to chin, cheek to cheek),
+// with a soft edge, so the photo's own hair, ears and background never land on the model's hair.
+// FACE_MAP in head units (rx/ry = the head's radii): x = patch half-width, top/bot = patch top/bottom from the head centre,
+// fw = face box width as a share of the head's width, fc = where the face box centre sits, mask = the oval's reach round the
+// face box (up = toward the hairline, down = past the chin, side), edge = soft part of the oval.
+const FACE_MAP={x:.86,top:.8,bot:-1.0,fw:.68,fc:-.22,up:.6,down:.55,side:.52,edge:.22};
+function headFrame(F){const h=F.head,rx=h.r[0]*1.03,ry=h.r[1]*1.0,rz=h.r[2]*1.04,cyy=h.c[1]-h.r[1]*.08,M=FACE_MAP,Xr=M.x*rx,Yt=cyy+M.top*ry,Yb=cyy+M.bot*ry;return {h,rx,ry,rz,cyy,Xr,Yt,Yb};}
+function facePatch(R,F){const j=F.jointIndex('Head'),{h,rx,ry,rz,cyy,Xr,Yt,Yb}=headFrame(F),P=[],N=[],U=[],J=[],I=[],NX=18,NY=20;
+ for(let yi=0;yi<=NY;yi++)for(let xi=0;xi<=NX;xi++){const u=xi/NX,v=yi/NY,x=(u-.5)*2*Xr,y=Yt-v*(Yt-Yb),dx=x/rx,dy=(y-cyy)/ry,s0=1-dx*dx-dy*dy,sz=Math.sqrt(Math.max(.015,s0));
+  const bump=1+.07*Math.exp(-((dx/.3)**2)-((dy+.3)/.38)**2);// a little nose
+  const n=[dx,dy,sz],nl=Math.hypot(...n);P.push(h.c[0]+x,y,h.c[2]+rz*sz*bump);N.push(n[0]/nl,n[1]/nl,n[2]/nl);U.push(u,v);J.push(j);}
  for(let yi=0;yi<NY;yi++)for(let xi=0;xi<NX;xi++){const a=yi*(NX+1)+xi,b=a+NX+1;I.push(a,b,a+1,a+1,b,b+1);}
- return R.skinnedProp({pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),joint:new Uint8Array(J),idx:new Uint32Array(I)});}
-function feather(cv){const g=cv.getContext('2d');if(!('filter' in g))return;const c2=document.createElement('canvas');c2.width=c2.height=256;const g2=c2.getContext('2d');
- g2.filter='blur(2.5px)';g2.drawImage(cv,0,0);g.globalCompositeOperation='destination-in';g.drawImage(c2,0,0);g.drawImage(c2,0,0);g.globalCompositeOperation='source-over';}
+ const pr=R.skinnedProp({pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),joint:new Uint8Array(J),idx:new Uint32Array(I)});pr.frame={rx,ry,Xr,Yt,Yb,cyy};return pr;}
+// where the face goes in the 256 texture, for a patch frame: centre (px), face width (px), vertical squash
+function faceSpot(fr){const M=FACE_MAP,pxh=256/(2*fr.Xr),pxv=256/(fr.Yt-fr.Yb);return {cx:128,cy:(fr.Yt-(fr.cyy+M.fc*fr.ry))*pxv,fw:M.fw*2*fr.rx*pxh,k:pxv/pxh};}
+// cut the painted picture to the face oval with a soft edge (headFacts' face box); without facts: a centred oval
+function ovalCut(g,fr,id){const M=FACE_MAP,sp=faceSpot(fr);let fw=sp.fw,fh=fw*1.25;try{fh=faceHeight(id,'normal',sp.fw);}catch{}
+ const cx=sp.cx,cy=Math.round(sp.cy),rxm=fw*M.side,ryU=fh*M.up*sp.k,ryD=fh*M.down*sp.k;
+ const c2=document.createElement('canvas');c2.width=c2.height=256;const m=c2.getContext('2d');
+ // two half ellipses (more reach up to the hairline than down past the chin), each a radial fade
+ for(const [ry,y0,y1] of [[ryU,0,cy+1],[ryD,cy,256]]){m.save();m.beginPath();m.rect(0,y0,256,y1-y0);m.clip();m.translate(cx,cy);m.scale(1,ry/rxm);
+  const gr=m.createRadialGradient(0,0,0,0,0,rxm);gr.addColorStop(0,'#000');gr.addColorStop(1-M.edge,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.beginPath();m.arc(0,0,rxm,0,7);m.fill();m.restore();}
+ g.globalCompositeOperation='destination-in';g.drawImage(c2,0,0);g.globalCompositeOperation='source-over';}
 // a face texture for character id (repaints until the portrait has loaded); returns {tex, ready()}
-function faceTexture(R,id,paintOverride){const cv=document.createElement('canvas');cv.width=cv.height=256;const t=R.texture(cv,{mips:true});let done=false,tries=0;
- const paint=()=>{const g=cv.getContext('2d'),q=FACE_FIT;g.clearRect(0,0,256,256);g.save();g.translate(128,q.cy);g.scale(q.sx,q.sy);let ok=false;
-  try{ok=paintOverride?paintOverride(g,256*q.k):drawFaceById(g,id,'normal',0,0,256*q.k,1);}catch{}g.restore();if(ok){try{feather(cv);}catch{}}R.retexture(t,cv);return ok;};
- const F={tex:t,id,tick(){if(done||tries>40)return;tries++;done=paint();}};F.tick();return F;}
+// fr = the face patch's frame (kit.face.frame); the face is painted at the face spot, squashed to the patch's proportions
+function faceTexture(R,id,paintOverride,fr=DEF_FRAME){const cv=document.createElement('canvas');cv.width=cv.height=256;const t=R.texture(cv,{mips:true});let done=false,tries=0;
+ const paint=()=>{const g=cv.getContext('2d'),sp=faceSpot(fr);g.clearRect(0,0,256,256);g.save();g.translate(sp.cx,sp.cy);g.scale(1,sp.k);let ok=false;
+  try{ok=paintOverride?paintOverride(g,sp.fw):drawFaceById(g,id,'normal',0,0,sp.fw,1);}catch{}g.restore();if(ok){try{ovalCut(g,fr,id);}catch{}}R.retexture(t,cv);return ok;};
+ const F={tex:t,cv,id,tick(){if(done||tries>40)return;tries++;done=paint();}};F.tick();return F;}
 
 // ---------------------------------------------------------------- body kit (loaded once per body)
 async function loadBody(R,name,skm,pic){const M=await skm(name);const F=PR.bindFacts(M);tuckFace(M,F);
@@ -37,7 +56,7 @@ async function loadBody(R,name,skm,pic){const M=await skm(name);const F=PR.bindF
  const outfits=[skin?ch.groups.find(g=>g.mat==='skin').t:null],hairs=[hair?ch.groups.find(g=>g.mat==='hair').t:null];
  for(let k=1;k<6;k++){const im=await pic(`trun:${name}-skin-${k}`);outfits.push(im?R.texture(im,{mips:true}):outfits[0]);}
  for(let k=1;k<4;k++){const im=await pic(`trun:${name}-hair-${k}`);hairs.push(im?R.texture(im,{mips:true}):hairs[0]);}
- return {name,M,F,ch,outfits,hairs,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:facePatch(R,F),hand:'hand_r'};}
+ return {name,M,F,ch,outfits,hairs,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:(()=>{const fp=facePatch(R,F);DEF_FRAME=fp.frame;return fp;})(),hand:'hand_r'};}
 
 // ---------------------------------------------------------------- people
 let PID=1;
@@ -80,4 +99,4 @@ function fly(p,dt,env){p.ragdoll-=dt;p.vy-=22*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=
  if(p.y<g){p.y=g;if(p.vy<-3){p.vy*=-.25;p.vx*=.5;p.vz*=.5;}else{p.vy=0;p.vx*=.8;p.vz*=.8;}}[p.x,p.z]=pushOut(env.city,p.x,p.z,.3);}
 function knock(p,vx,vz,up){p.ragdoll=1.2;p.vx=vx;p.vz=vz;p.vy=up;p.hitT=1.2;play(p,'hit',{fade:.05,restart:true});}
 
-Object.assign(exports,{loadBody,faceTexture,makePerson,play,stepPed,ringOf,ringLen,ringPos,turnTo,move,pushOut,curbAt,knock,nearestT,FACE_FIT});
+Object.assign(exports,{loadBody,faceTexture,makePerson,play,stepPed,ringOf,ringLen,ringPos,turnTo,move,pushOut,curbAt,knock,nearestT,FACE_MAP,faceSpot});
