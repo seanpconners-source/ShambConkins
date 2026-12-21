@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- City: Home's back yard (pool, shed, woods to the river) and Unlimited Savory Systems' lot laid out like the real ones from the owner's maps (parking at the front end on the main street, driveway and trailers up the side, field behind); Mom & Dad's garage is a two-car garage.
 - City game: the drive north to Indianapolis. A long I-74 through Indiana farm country (corn and bean fields, barns and silos, overpasses, exit signs, billboards with our own TV ads, a water tower) into downtown Indy: Monument Circle, the Statehouse, Union Station, the fieldhouse, the stadium and a blue glass hotel. On the north side by the White River is Home (built from the owner's floor plan: living room with the stone fireplace, kitchen, studio with the DJ booth, sunroom) where your partner hangs out, and out west by I-65 is Unlimited Savory Systems: the office (lobby, conference room, offices, break room, test kitchen, with Zach, Lydia, Hannah and Carson at work) and the plant floor through the back door.
 - City game: Mom & Dad's front is fixed from the owner's notes (stairs up on the left, down on the right, the garage door beside them, the front door on the end wall), and the rest of the house is in: the garage, the upstairs, the walk-out basement and the back deck.
 - City game: the people on the street can wear real cloth (denim, flannel, hoodie fleece and more) once those pictures arrive; texture kit batches 5 and 6 for GPT.

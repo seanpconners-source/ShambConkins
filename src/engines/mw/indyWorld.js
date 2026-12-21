@@ -44,7 +44,7 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
   if(s.dir==='ns')flat(ga,a.x-hw,Math.min(a.z,b.z)-hw,a.x+hw,Math.max(a.z,b.z)+hw,0,8);else flat(ga,Math.min(a.x,b.x)-hw,a.z-hw,Math.max(a.x,b.x)+hw,a.z+hw,0,8);
   if(s.hwy)hwyDress(s,a,b);}
  // lots of the suburban / park cells are lawn, not pavement
- for(const c of city.cells)if(c.town==='river'||c.town==='burbs'||c.town==='park')flat(gG,c.lot.x0,c.lot.z0,c.lot.x1,c.lot.z1,CURB+.012,10);
+ for(const c of city.cells)if(c.town==='river'||c.town==='burbs'||c.town==='park')flat(gG,c.lot.x0,c.lot.z0,c.lot.x1,c.lot.z1,CURB+.006,10);
  // the White River behind the homes (and its wooded far bank)
  {const r=IND.RIVER_W;flat(bk('water'),-3000,r.z0,1000,r.z1,-1.2,30);for(const z of [r.z0,r.z1])quad(bk('walk'),[-3000,0,z],[1000,0,z],[1000,-1.5,z],[-3000,-1.5,z],[0,0,z===r.z0?1:-1],[[0,0],[400,0],[400,1],[0,1]],gray(120));
   for(let xx=-1500;xx<-300;xx+=9+rnd()*6)tree(xx,r.z0-6-rnd()*30,0);}
@@ -101,7 +101,7 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
    if(cxm<-1900&&rnd()<.6){walls(bk('warehouse'),x0+8,z0+10,x1-8,z1-10,0,11,12,11,W,{top:true,topG:bk('roof')});flat(ga,x0+2,z0+2,x1-2,z1-2,.005,8);continue;}
    for(let k=0;k<3;k++)tree(x0+rnd()*72,z0+rnd()*84,0);}}
  // ---- Monument Circle: the ring road round it, the plaza, the Soldiers' and Sailors' Monument with its fountain pools
- for(const p of city.plazas){if(p.kind==='circle')circle(p);if(p.kind==='circleDrive')circleDrive(p);if(p.kind==='ussyard')flat(ga,p.x0,p.z0,p.x1,p.z1,CURB+.012,8);}
+ for(const p of city.plazas){if(p.kind==='circle')circle(p);if(p.kind==='circleDrive')circleDrive(p);if(p.kind==='ussyard')flat(ga,p.x0,p.z0,p.x1,p.z1,CURB+.012,8);if(p.kind==='pool')pool(p);if(p.kind==='woods')woods(p);if(p.kind==='ussfield')ussField(p);if(p.kind==='trailer')trailer(p);}
  function ring(g,cx,cz,r0,r1,y,col=W,n=48,s=8){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,P=(r,t)=>[cx+Math.cos(t)*r,y,cz+Math.sin(t)*r];const p=[P(r1,a),P(r1,b),P(r0,b),P(r0,a)];quad(g,p[0],p[1],p[2],p[3],[0,1,0],p.map(q=>[q[0]/s,q[2]/s]),col);}}
  function circle(p){const y=CURB+.012,cx=p.x,cz=p.z;ring(ga,cx,cz,p.r,p.ring,y);ring(bk('plaza'),cx,cz,0,p.r,y+.01,W,48,6);
   // Market St and Meridian St run into the ring through the buildings
@@ -116,6 +116,19 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
  function circleDrive(p){const y=CURB+.02;ring(ga,p.x,p.z,p.ri,p.r,y);ring(bk('gravel'),p.x,p.z,0,p.ri,y+.02,W,24,4);
   for(let i=0;i<22;i++){const a=i/22*Math.PI*2;obox(Gp,p.x+Math.cos(a)*p.ri,y+.15,p.z+Math.sin(a)*p.ri,.35,.2,.25,a,[178,172,160,255]);}
   boxP(Gp,p.x-p.r,y,p.z+p.r-.3,p.x+p.r,y+.25,p.z+p.r+.1,[70,58,46,255]);}
+ // Home's above-ground pool (blue oval wall, white top rail, water, a ladder)
+ function pool(p){const n=28,y=CURB,h=1.25,P=(t,k,yy)=>[p.x+Math.cos(t)*p.rx*k,yy,p.z+Math.sin(t)*p.rz*k],blue=[70,130,190,255],wh=[236,240,240,255];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2,m=(a+b)/2,nn=[Math.cos(m)/p.rx,0,Math.sin(m)/p.rz],l=Math.hypot(nn[0],nn[2]),N=[nn[0]/l,0,nn[2]/l];
+   quad(Gp,P(a,1,y),P(b,1,y),P(b,1,y+h),P(a,1,y+h),N,undefined,blue);
+   quad(Gp,P(a,1.04,y+h),P(b,1.04,y+h),P(b,.97,y+h+.06),P(a,.97,y+h+.06),[0,1,0],undefined,wh);
+   quad(bk('water'),P(a,.97,y+h-.15),P(b,.97,y+h-.15),[p.x,y+h-.15,p.z],[p.x,y+h-.15,p.z],[0,1,0],[[0,0],[1,0],[.5,1],[.5,1]],W);}
+  const lx=p.x-p.rx*.2,lz=p.z+p.rz;for(const dx of [-.3,.3])boxP(Gp,lx+dx-.03,y,lz-.1,lx+dx+.03,y+h+.6,lz+.5,wh);for(let k=1;k<4;k++)boxP(Gp,lx-.3,y+k*.38,lz+.3,lx+.3,y+k*.38+.04,lz+.42,wh);}
+ // woods behind Home down to the river: tall trees, a few kept clear (the pool, the shed, the back of the house)
+ function woods(p){const R=(a,b)=>a+rnd()*(b-a);for(let i=0;i<70;i++){const x=R(p.x0+2,p.x1-2),z=R(p.z0+2,p.z1-2);if(p.keep.some(([kx,kz,r])=>Math.hypot(x-kx,z-kz)<r))continue;
+  const y=CURB,ht=6+rnd()*5,g=[52+rnd()*28|0,92+rnd()*40|0,40+rnd()*20|0,255];cyl(Gp,x,y,z,.28,.2,ht,5,[78,62,48,255],{cap:false});blob(Gp,x,y+ht+.8,z,2.2+rnd()*1.2,g,1.2);blob(Gp,x+.8,y+ht+1.8,z-.5,1.6,g);}}
+ // the field behind the plant (mown, darker strips), the trailers along the driveway
+ function ussField(p){for(let z=p.z0;z<p.z1-1;z+=6)flat(gG,p.x0,z,p.x1,Math.min(z+3,p.z1),CURB+.016,10);}
+ function trailer(p){const wh=[232,234,232,255],dk=[46,48,50,255];boxP(Gp,p.x0,1.25,p.z0,p.x1,4,p.z1,wh);boxP(Gp,p.x0+.05,.35,p.z1-3.6,p.x1-.05,1.25,p.z1-.6,dk);boxP(Gp,p.x0+.2,0,p.z0+1.2,p.x0+.4,1.25,p.z0+1.5,dk);boxP(Gp,p.x1-.4,0,p.z0+1.2,p.x1-.2,1.25,p.z0+1.5,dk);}
  // ---- landmark extras (by building)
  for(const b of city.blds){const y1=(b.y0||0)+b.h,cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;
   if(b.lm==='statehouse'&&b.roof==='dome'){const cop=[96,150,124,255];cyl(Gp,cx,y1,cz,9,9,6,24,[214,206,190,255]);for(let i=0;i<8;i++){const a0=i/8*Math.PI/2,a1=(i+1)/8*Math.PI/2;cyl(Gp,cx,y1+6+Math.sin(a0)*10,cz,9*Math.cos(a0),9*Math.cos(a1),(Math.sin(a1)-Math.sin(a0))*10,24,cop,{cap:false});}
@@ -146,7 +159,7 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,ad
  function ussKit(b){const blue=[40,90,170,255],wh=[236,238,238,255],dk=[40,44,48,255];
   const dz=b.z1-28;boxP(Gp,b.x0-3,0,dz-3.5,b.x0,.15,dz+3.5,gray(200));boxP(Gp,b.x0-3.2,3.0,dz-3.6,b.x0,3.3,dz+3.6,wh);boxP(Gp,b.x0-3.25,2.85,dz-3.65,b.x0,3.0,dz+3.65,blue);for(const zz of [dz-1.1,dz+1.1])boxP(Gp,b.x0-.12,0,zz-.03,b.x0-.06,2.3,zz+.03,gray(160));
   boxP(Gp,b.x0-.1,.1,dz-.9,b.x0-.04,2.25,dz+.9,[90,120,140,255]);
-  const sx=b.x0-26,sz=b.z1-6;boxP(Gp,sx-.4,0,sz-2.2,sx+.4,1.7,sz+2.2,[22,26,24,255]);sign(Gs,'lm:uss',[sx-.41,.35,sz],0,1,4.2,1.2,[-1,0,0]);sign(Gs,'lm:uss',[sx+.41,.35,sz],0,-1,4.2,1.2,[1,0,0]);
+  const sx=b.x0-16,sz=b.z1+20;flat(bk('plaza'),b.x0-2.6,dz-3.5,b.x0-.2,b.z1+3,CURB+.03,4);boxP(Gp,sx-.4,0,sz-2.2,sx+.4,1.7,sz+2.2,[22,26,24,255]);sign(Gs,'lm:uss',[sx-.41,.35,sz],0,1,4.2,1.2,[-1,0,0]);sign(Gs,'lm:uss',[sx+.41,.35,sz],0,-1,4.2,1.2,[1,0,0]);
   const cx2=(b.x0+b.x1)/2,nz=b.z0;boxP(Gp,cx2-5,0,nz-6,cx2-1,4.5,nz-2,blue);cyl(Gp,cx2-3,4.5,nz-4,1,1,2.5,10,gray(210));for(const dx of [1.5,3.5]){cyl(Gp,cx2+dx,1.2,nz-4,.9,.9,4.5,12,gray(215));cyl(Gp,cx2+dx,0,nz-4,.3,.9,1.2,12,gray(200));}
   boxP(Gp,cx2-1,5.6,nz-4.3,cx2+6,6.1,nz-3.7,gray(200));boxP(Gp,cx2+5.5,5.6,nz-4.3,cx2+6,9.2,nz,gray(200));
   cyl(Gp,cx2+12,0,nz-5,2.4,2.4,7,14,blue);blob(Gp,cx2+12,7,nz-5,2.4,blue,.5);

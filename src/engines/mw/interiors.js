@@ -35,8 +35,8 @@ const SLOWRIDE={id:'slowride',name:'Slow Ride Vintage',hud:['SLOW RIDE','Vintage
 // (east, end) wall just back from that corner. The kitchen in the middle on the party wall (espresso shaker cabinets,
 // speckled granite, white subway backsplash, stainless appliances, an island with three pendants), a powder room by the
 // kitchen, the great room at the river end (navy accent wall round the gas fireplace, a picture window and sliders to the
-// deck). Furniture = GUESS (the house was empty in the photos). GUESS too: the garage size (a one-car garage in front of the
-// west half of the unit). The other floors (momdad-up, -down), the garage and the deck are rooms of their own (below),
+// deck). Furniture = GUESS (the house was empty in the photos). The garage is a two-car garage (owner, Dec 21) in front
+// of the west part of the unit. The other floors (momdad-up, -down), the garage and the deck are rooms of their own (below),
 // joined by `links`: walk into a link's box and you are taken to the other room (stairs, doors) or out to the street.
 // mirror: the listing was the other end unit; the real house is its mirror image (lx below = listing coordinates;
 // lx 0 = the EAST end wall = on your left when you face the street wall from inside)
@@ -65,7 +65,7 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",hud:["MOM & DAD'S",'Dayton, KY · f
   {box:[0,.4,.3,1.4],to:'out',exit:'momdad'},
   {box:[1.25,.35,2.45,1.25],to:'momdad-up',at:[1.85,5.1],face:[0,1],say:'Upstairs'},
   {box:[2.55,.35,3.75,1.25],to:'momdad-down',at:[3.15,5.2],face:[0,1],say:'Downstairs'},
-  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[3.15,4.6],face:[0,-1],say:'The garage'},
+  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[5.35,4.9],face:[0,-1],say:'The garage'},
   {box:[4.0,13.55,7.6,14],to:'momdad-deck',at:[5.8,1.3],face:[0,1],say:'The deck'},
  ],
  people:{dad:['chris-parent',1.6,10.3,{kit:'m',outfit:5,hair:3,yaw:-Math.PI/2}],mom:['angie-parent',4.0,6.9,{kit:'f',outfit:2,hair:2,yaw:Math.PI*.75}]},
@@ -114,14 +114,16 @@ const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S
  ],
  links:[{box:[2.6,3.7,3.7,4.45],to:'momdad',at:[4.4,.95],face:[1,0],say:'Upstairs'},{box:[4.0,13.55,7.6,14],to:'out',exit:'momdad-patio'}],
  spawn:[3.15,5.2],face:[0,1]};
-// the garage (GUESS: one car, in front of the west half of the unit). Not mirrored: lx 0 = its west wall, lz 0 = the
+// the two-car garage (owner, Dec 21: "2 car garage"; the aerial: garages + driveways on the street side, decks on the
+// back over the grass), in front of the west part of the unit. Not mirrored: lx 0 = its west wall, lz 0 = the
 // overhead door on the street, lz D = the wall it shares with the house.
-const MD_GARAGE={id:'momdad-garage',name:"Mom & Dad's · garage",hud:["MOM & DAD'S",'The garage · the big door goes out to the street','#ff8ad8'],x0:2100,z0:30,W:3.9,D:6.2,H:2.7,
+const MD_GARAGE={id:'momdad-garage',name:"Mom & Dad's · garage",hud:["MOM & DAD'S",'The two-car garage · the big door goes out to the street','#ff8ad8'],x0:2100,z0:30,W:6.2,D:6.4,H:2.7,
  tex:{floor:'md-garagefloor',wall:'md-drywall',ceil:'md-drywall'},
- openings:[['f',.3,3.6,0,2.3,'garage'],['b',2.7,3.6,0,2.05,'door']],
- items:[['car',.5,.8,2.4,5.4,1,{paint:[150,24,30]}],['wbench',3.1,.6,3.9,2.4,1],['shelf',3.4,2.6,3.9,4.0,1],['fridge2',0,5.4,.6,6.0,1],['bins',0,.3,.4,1.2,1],['bike',0,1.6,.3,3.0,1]],
- links:[{box:[2.7,5.7,3.6,6.2],to:'momdad',at:[4.95,1.3],face:[0,1],say:'Into the house'},{box:[.3,0,3.6,.35],to:'out',exit:'momdad-garage'}],
- spawn:[3.15,4.6],face:[0,-1]};
+ openings:[['f',.65,5.55,0,2.15,'garage'],['b',4.9,5.8,0,2.05,'door']],
+ items:[['car',.4,.7,2.3,5.3,1,{paint:[150,24,30]}],['car',3.0,.7,4.9,5.3,1,{paint:[196,198,202]}],['wbench',.1,5.75,2.4,6.4,1],['bins',2.5,5.95,3.4,6.4,1],
+  ['shelf',5.75,.8,6.2,3.4,1],['fridge2',3.6,5.8,4.2,6.4,1]],
+ links:[{box:[4.9,5.9,5.8,6.4],to:'momdad',at:[4.95,1.3],face:[0,1],say:'Into the house'},{box:[.65,0,5.55,.35],to:'out',exit:'momdad-garage'}],
+ spawn:[5.35,4.9],face:[0,-1]};
 // the deck off the great room (the real house has one on the river side: you can see it from the street map)
 const MD_DECK={id:'momdad-deck',name:"Mom & Dad's · deck",hud:["MOM & DAD'S",'The deck over the river · the sliders go back in','#ff8ad8'],x0:2160,z0:0,W:8.1,D:3.4,H:3,mirror:true,outdoor:true,
  tex:{floor:'md-deck',wall:'md-siding'},edges:{f:'house',b:'rail',l:'rail',r:'none'},backdrop:'home-view',

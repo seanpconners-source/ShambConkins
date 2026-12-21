@@ -175,8 +175,8 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'momdad':// a row of riverside townhomes, decks over the river side; Mom & Dad's is the EAST end unit (the listing photos were the west end's mirror image, Dec 20; no address in the game)
    {let x=L.x0;for(let k=0;k<6;k++){const w=(L.x1-L.x0)/6;blds.push({x0:x,x1:x+w-.4,z0:L.z0+6,z1:L.z0+20,h:10.4,style:'townhome',su:w-.4,sv:10.4,deck:'n',lm:k===5?'momdad':undefined,row:true,
       extDoors:k===5?[{side:'e',at:-1.0,w:.95,h:2.1,kind:'door'}]:undefined});
-     // owner (Dec 21): the front door is round the side, a garage in front (GUESS: one car, the west half)
-     if(k===5)blds.push({x0:x,x1:x+4.6,z0:L.z0+20,z1:L.z0+26.2,h:3.3,style:'siding',lm:'momdad-garage',row:true,extDoors:[{side:'s',at:'mid',w:2.9,h:2.3,kind:'garage'}]});x+=w;}
+     // owner (Dec 21): the front door is round the side, a two-car garage in front (the west part of the unit)
+     if(k===5)blds.push({x0:x,x1:x+6.6,z0:L.z0+20,z1:L.z0+26.6,h:3.3,style:'siding',lm:'momdad-garage',row:true,extDoors:[{side:'s',at:'mid',w:4.9,h:2.15,kind:'garage'}]});x+=w;}
     lots.push({x0:L.x0+2,x1:L.x1-2,z0:L.z0+28,z1:L.z1-2,cars:true});}return true;
   case 'park':parks.push({...c.walk,kind:'park'});return true;
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
@@ -198,6 +198,8 @@ function solids(city){const box=[],circ=[];
  const W=WORLD;box.push(...IND.edgeBoxes(9));
  // Indy: the monument (Monument Circle), the White River behind the homes
  for(const p of city.plazas)if(p.kind==='circle')circ.push({x:p.x,z:p.z,r:9,top:6,kind:'monument'});
+ // Home's above-ground pool, the trailers parked along the plant's driveway
+ for(const p of city.plazas){if(p.kind==='pool')circ.push({x:p.x,z:p.z,r:(p.rx+p.rz)/2+.3,top:1.3,kind:'pool'});if(p.kind==='trailer')box.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,top:4,kind:'trailer'});}
  box.push({x0:W.x0,x1:W.x1,z0:IND.RIVER_W.z0,z1:IND.RIVER_W.z1,top:-1,kind:'river'});
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
  box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:330,x1:W.x1,z0:W.z0-40,z1:r.z0-6,top:9,kind:'edge'});

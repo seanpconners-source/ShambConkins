@@ -205,7 +205,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // ---- sidewalks (raised .15 slabs with curbs) and lots
  const gk=bk('walk'),CURB=.15;
  for(const c of city.cells){const Wk=c.walk;flat(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,CURB,4);walls(gk,Wk.x0,Wk.z0,Wk.x1,Wk.z1,0,CURB,4,4,gray(150));}
- for(const p of city.plazas){if(p.kind==='circleDrive'||p.kind==='ussyard')continue;const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
+ for(const p of city.plazas){if(p.kind==='circleDrive'||p.kind==='ussyard'||p.kind==='pool'||p.kind==='woods'||p.kind==='ussfield'||p.kind==='trailer')continue;const g=p.kind==='lawn'?gG:bk('plaza');flat(g,p.x0,p.z0,p.x1,p.z1,CURB+.01,p.kind==='lawn'?10:6);}
  for(const l of city.lots){flat(ga,l.x0,l.z0,l.x1,l.z1,CURB+.01,8,gray(235));// parking stripes
   for(let x=l.x0+2;x<l.x1-1;x+=3)quad(Gp,[x,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+1],[x+.15,CURB+.03,l.z0+6],[x,CURB+.03,l.z0+6],[0,1,0],undefined,[230,230,220,255]);}
  // ---- lane markings, stop lines, crosswalks (plain bucket, a hair above the asphalt)
