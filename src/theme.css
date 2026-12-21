@@ -477,6 +477,10 @@ body.reduced-motion.frank-melt main{animation:none}
    ========================================================================== */
 @font-face{font-family:"SC Bangers";src:url(@@asset:assets/fonts/bangers-latin.woff2@@) format("woff2");font-display:swap}
 @font-face{font-family:"SC Nunito";src:url(@@asset:assets/fonts/nunito-latin.woff2@@) format("woff2");font-weight:400 900;font-display:swap}
+/* Wheel of Fortune lettering (Dec 21): the wheel's Clarendon-style slab digits, the board's condensed letters, the category strip (all OFL) */
+@font-face{font-family:"WOF Slab";src:url(@@asset:assets/fonts/alfaslab-latin.woff2@@) format("woff2");font-display:swap}
+@font-face{font-family:"WOF Cond";src:url(@@asset:assets/fonts/robotocond-latin.woff2@@) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"WOF Gothic";src:url(@@asset:assets/fonts/montserrat-latin.woff2@@) format("woff2");font-weight:800;font-display:swap}
 body{--c-display:"SC Bangers","Bangers",Impact,"Arial Black",sans-serif;--c-text:"SC Nunito","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--c-blue:#4d8dff;--c-ice:#9cc4ff;--c-navy:#0a1022;
  --c-neon:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 7px var(--c-blue));--c-neon-big:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 16px var(--c-blue)) drop-shadow(0 10px 24px #000a)}
 body[data-theme="home"]{--t-bg0:#060a17;--t-bg1:#0c1530;--t-glow:#1d3c8c;--t-glow2:#2d5fd0;--t-s1:#18233f;--t-s2:#0f1830;--t-s3:#22305a;--t-well:#070c1c;

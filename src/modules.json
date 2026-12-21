@@ -676,7 +676,9 @@
   "src/engines/wheelOfFortune.js",
   "src/data/dvLines.js",
   "src/data/dvSprites.js",
-  "src/engines/megaMoneyQuiz.js"
+  "src/engines/megaMoneyQuiz.js",
+  "src/engines/wof/wheelArt.js",
+  "src/engines/wof/setArt.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
