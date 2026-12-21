@@ -31,7 +31,7 @@ for(const vp of sizes){
    overX:document.documentElement.scrollWidth>innerWidth+1,overY:r.scrollHeight>r.clientHeight+2,title:r.querySelector('.arc-title')?.textContent,
    rowBottom:r.querySelector('.arc-row').getBoundingClientRect().bottom,h:innerHeight};});
  console.log(tag,JSON.stringify(info));
- if(info.tiles<10)fail(tag+' too few tiles '+info.tiles);if(info.fams<10)fail(tag+' groups missing');// All games = the collections (owner, Nov 11)if(info.overX)fail(tag+' arcade scrolls sideways');
+ if(info.tiles<10)fail(tag+' too few tiles '+info.tiles);if(info.fams<9)fail(tag+' groups missing');// All games = the collections (owner, Nov 11); Game Shows is one tile (the TV guide, no count) since Dec 21if(info.overX)fail(tag+' arcade scrolls sideways');
  if(info.rowBottom>info.h+1)fail(tag+' tile row off screen');
  await page.screenshot({path:screenshotPath(`ac-arcade-${tag}.png`)});
  // focus the 6th tile, then a group tile twice (second tap opens it: the same Arcade screen with the group's own tiles)

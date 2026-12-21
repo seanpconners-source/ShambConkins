@@ -210,6 +210,21 @@ if (fs.existsSync(buffDir)) for (const f of fs.readdirSync(buffDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('buff:' + m[1].toLowerCase(), MIME[ext], ext, path.join(buffDir, f));
 }
+// Who Wants to Be a Millionaire art: assets/millionaire/<slot>.(webp|png) -> wm:<slot> (slots in src/data/wmSprites.js).
+const wmDir = path.join(root, 'assets/millionaire');
+if (fs.existsSync(wmDir)) for (const f of fs.readdirSync(wmDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+  if (m) drop('wm:' + m[1].toLowerCase(), MIME[ext], ext, path.join(wmDir, f));
+}
+// Wheel of Fortune and Dan Vega's Mega Money Quiz art: assets/wof/<slot> -> wof:<slot> (src/data/wofSprites.js),
+// assets/megaquiz/<slot> -> dv:<slot> (src/data/dvSprites.js).
+for (const [dir, pre] of [['assets/wof', 'wof:'], ['assets/megaquiz', 'dv:']]) {
+  const d = path.join(root, dir);
+  if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) {
+    const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+    if (m) drop(pre + m[1].toLowerCase(), MIME[ext], ext, path.join(d, f));
+  }
+}
 // Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
 const trapDir = path.join(root, 'assets/entrapment');
 if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {
@@ -264,6 +279,12 @@ const musicDir = path.join(root, 'assets/music');
 if (fs.existsSync(musicDir)) for (const f of fs.readdirSync(musicDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(mp3|ogg|m4a|wav|flac)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('music:' + m[1].toLowerCase(), AUDIO[ext], ext, path.join(musicDir, f));
+}
+// Gameplay clips for the game shows' trailers: assets/clips/<name>.webm (tools/gameshow/record-clips.mjs) -> USER_PORTRAITS['clip:<name>'].
+const clipDir = path.join(root, 'assets/clips');
+if (fs.existsSync(clipDir)) for (const f of fs.readdirSync(clipDir)) {
+  const m = f.match(/^([a-z0-9-]+)\.webm$/i);
+  if (m) drop('clip:' + m[1].toLowerCase(), 'video/webm', 'webm', path.join(clipDir, f));
 }
 // Words n' Shit dictionary: assets/wordsnshit/dict.bin.gz (tools/wns/build-dict.mjs) -> USER_PORTRAITS['wns:dict'] (.bin in the app folder, like Doom's pack).
 const wnsDir = path.join(root, 'assets/wordsnshit');
@@ -372,7 +393,7 @@ async function game(e){const c=await caches.open(CACHE),saved=await c.match('ind
  if(res.status===200&&res.body){const h=new Headers(res.headers),[a,b]=res.body.tee();e.waitUntil(save(c,new Response(b,{status:200,headers:h})));return new Response(counted(a,e.resultingClientId||e.clientId,'page',+h.get('content-length')||0),{status:200,headers:h});}
  return saved||res;}
 // ---- pictures and sounds: a/<content hash>.<type>, cache ART for every release
-const ART='sc-assets',KEEP=2,TYPES={webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',bin:'application/octet-stream',js:'text/javascript'};
+const ART='sc-assets',KEEP=2,TYPES={webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',webm:'video/webm',bin:'application/octet-stream',js:'text/javascript'};
 const at=n=>new URL('a/'+n,self.registration.scope).href,LISTS=()=>at('lists.json');
 const typed=(blob,name)=>new Response(blob,{headers:{'content-type':TYPES[name.split('.').pop()]||'application/octet-stream'}});
 const tell=m=>self.clients.matchAll({includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage(m)));

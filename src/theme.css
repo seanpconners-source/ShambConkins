@@ -553,6 +553,7 @@ body .title-screen .ts-dock-icon{color:#dbe5ff}
 .arc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:3px}
 .arcade-console .arc-actions button{border:0;border-radius:999px;padding:12px 22px;min-height:46px;font:400 20px/1 var(--c-display);letter-spacing:.06em;background:#fff;color:#0a1022;box-shadow:0 6px 18px #4d8dff55;text-transform:none}
 .arcade-console .arc-actions button:active{transform:translateY(2px)}
+.arcade-console .arc-actions button.arc-cta-2{background:#ffffff1a;color:#eef3ff;box-shadow:none;font-size:17px}
 .arcade-console .arc-actions button.dev-button{font:800 11.5px var(--c-text);letter-spacing:.02em;min-height:34px;padding:8px 12px;background:#ffffff1a;color:#dbe5ff;box-shadow:none}
 .arcade-console .arc-actions button.arc-star{width:46px;padding:0;font:400 24px/1 var(--c-text);background:#ffffff1a;color:#eef3ff;box-shadow:none;transition:background .2s,color .2s,transform .15s}
 .arcade-console .arc-actions button.arc-star.on{color:#ffd34d;background:#ffd34d22}

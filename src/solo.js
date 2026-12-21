@@ -35,7 +35,7 @@ const SOLO_IDS={
  'league-penalties':'cpu','brawndo-fruit-merge':'cpu','terminator-scan':'cpu','review-pancakes':'cpu','tarantino-standoff':'cpu',
  'tarantino-twist':'cpu','tarantino-adrenaline':'cpu','tarantino-crazy88':'cpu','tarantino-bounty':'cpu','tarantino-chase':'cpu',
  'hungry-hungry-heads':'cpu','snowball-fight':'cpu','disc-duel':'cpu','arrow-arena':'cpu','driller-duel':'levels','bubble-battle':'cpu',
- 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','little-buff-boys':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
+ 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','little-buff-boys':'cpu','wheel-of-fortune':'cpu','mega-money-quiz':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
  'hyrule-rupee-rush':'cpu','hyrule-sword-duel':'cpu','chutes-ladder-rush':'cpu','candy-gumdrop-catch':'cpu','candy-color-dash':'cpu',
  'derezzed-cycles':'cpu','bomber-duel':'cpu','pac-maze-duel':'cpu','block-battle':'cpu','shred-hero':'cpu','underdog-dodgeball':'cpu','fight-night':'levels',
  'color-of-money':'cpu','paddys-eight-ball':'cpu','task-tallest-thing':'cpu','bug-artillery':'cpu','taskmaster-curling':'cpu','happy-gilmore-golf':'cpu','space-swarm-versus':'cpu',
@@ -44,7 +44,7 @@ const SOLO_IDS={
  'trivia-mixed':'cpu','trivia-nick90':'cpu','trivia-dbz':'cpu','trivia-hxh':'cpu','trivia-sitcom':'cpu','trivia-hardcore':'cpu',
  'trivia-lightning':'cpu','trivia-wager':'cpu','trivia-survival':'cpu',
  'blackjack':'cpu','five-card':'cpu','roulette':'cpu','bond-baccarat':'cpu','full-shambyahtzee':'cpu','cheaters-yahtzee':'cpu',
- 'shamb-uno':'cpu','traitors-guess-who':'cpu','liars-dice':'cpu','battleship-fog':'cpu','simon-faceoff':'cpu','price-bid-off':'cpu','plinko-show':'cpu','big-wheel':'cpu','cliff-hangers':'cpu','contestants-row':'cpu','range-game':'cpu','safe-crackers':'cpu','pathfinder':'cpu','ten-chances':'cpu','grocery-game':'cpu','shell-game':'cpu','lucky-seven':'cpu','bonkers':'cpu','switch-game':'cpu','squeeze-play':'cpu','hole-in-one':'cpu','three-strikes':'cpu','hi-lo':'cpu','race-game':'cpu','punch-a-bunch':'cpu','clock-game':'cpu',
+ 'shamb-uno':'cpu','traitors-guess-who':'cpu','liars-dice':'cpu','battleship-fog':'cpu','simon-faceoff':'cpu','price-bid-off':'cpu','game-show-guide':'cpu','plinko-show':'cpu','big-wheel':'cpu','cliff-hangers':'cpu','contestants-row':'cpu','range-game':'cpu','safe-crackers':'cpu','pathfinder':'cpu','ten-chances':'cpu','grocery-game':'cpu','shell-game':'cpu','lucky-seven':'cpu','bonkers':'cpu','switch-game':'cpu','squeeze-play':'cpu','hole-in-one':'cpu','three-strikes':'cpu','hi-lo':'cpu','race-game':'cpu','punch-a-bunch':'cpu','clock-game':'cpu',
  'clue-whodunit':'cpu','clue-lineup':'cpu','monopoly-speed-die':'cpu','monopoly-auction':'cpu','smb3-nspade':'cpu',
  'django-hangman-wanted':'cpu','microgame-rush':'cpu','rush-marathon':'cpu',
  // batch 5: co-op games with a take-turns version (Space Swarm plays solo) keep a CPU teammate (engine sets s.solo.coop +
@@ -74,7 +74,7 @@ function soloProgress(s,score,level,label=''){if(s?.solo)s.soloProgress={score:M
 // End a solo run: scores [player, 0]; won = cleared at least one level (or beat the CPU).
 // 1P 'cpu' games that also make sense on your own (owner, Nov 23): the launcher asks Play alone / Vs CPU. Alone = one player,
 // kind 'game', the engine plays a whole game for one; won = a new personal best.
-const SOLO_ALONE_ENGINES=new Set(['bowling','trivia','millionaire','fruitmerge','pacmaze','entrapment']);
+const SOLO_ALONE_ENGINES=new Set(['bowling','trivia','millionaire','wheel','megaquiz','fruitmerge','pacmaze','entrapment']);
 const soloAloneOK=g=>!!g&&soloKind(g)==='cpu'&&SOLO_ALONE_ENGINES.has(g.engine);
 function soloFinish(s,score,level,label,won=level>0){if(!s?.solo||!s.alive)return;soloProgress(s,score,level,label);s.solo.won=!!won;s.finish([Math.max(0,Math.floor(score)||0),0],label);}
 // Between levels: a card with the run so far. Resolves true to keep going (Exit on the card banks the run).

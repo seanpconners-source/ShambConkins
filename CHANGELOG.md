@@ -1,10 +1,36 @@
 # Changelog
 
-## v0.99.93
+## v0.99.95
 - Dev mode only: an unfinished Test Game (Arcade, Console Classics). It stays hidden until you turn on game testing in the Arcade; not ready for play yet.
 - DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).
 - Games with versions (pinball tables, Seanic acts, bowling alleys...) show buttons on the Arcade screen instead of a dropdown, and the picture, logo and rules change with your pick.
 - Games that already have their own title screen (The Price Is Right, Super Mario Bros., Simon, Seanic, DOOM, pinball, bowling, Pro Mancala and others) no longer show the extra Arcade title screen: Play goes straight to the game's own, Exit goes back to the Arcade, and a finished run shows the result card. Games without one keep it.
+
+## v0.99.94
+- One **Game Shows** tile in the Arcade: it opens the TV guide, and the guide is the only place to start The Price Is Right, Millionaire, Little Buff Boys, Wheel of Fortune, Mega Money Quiz and the 2-player shows. Trivia Night has its own tile again.
+- **Wheel of Fortune** (channel 9), the early 2000s show with Pat and Vanna:
+  - The show: the announcer's open, meet the three contestants (you plus studio guests, faces on the show bodies), toss-ups with buzzers, three rounds on the big wheel (flick it to spin), BANKRUPT, LOSE A TURN, FREE SPIN, the Wild Card and the trip, buying vowels, solving by tapping letters into the blanks, Vanna turning the letters, the house minimum, a commercial break, the bell and Pat's final spin, and the Bonus Round with R S T L N E, ten seconds and the envelope.
+  - 243 puzzles plus 30 for the Bonus Round, and Pat's voice (96 generated lines).
+  - The real show theme "Changing Keys", the show's prize cues and the real wheel, ding, buzzer and BANKRUPT sounds.
+- **Dan Vega's Mega Money Quiz** (channel 47), from I Think You Should Leave:
+  - The TROSPER CO. board: call a square, then either answer a trivia question (the other player can steal it) or meet CHUNKY, who does... something. Then the Mega Money Round and a final question with a wager.
+  - Uses the Millionaire question bank.
+- Who Wants to Be a Millionaire:
+  - Regis comes out to open the show.
+  - Everyone stands and sits where they do on the real set, and the faces are sized and placed on each body.
+  - The camera always frames people in the part of the screen the question and the money tree leave free, on every screen shape.
+  - The cuts follow the show's pacing.
+  - Banter after right answers.
+  - One piece of music at a time, and Regis never talks over himself.
+- New promos in the commercial breaks: Wheel of Fortune, and each show now promos the others.
+
+## v0.99.93
+- Who Wants to Be a Millionaire is rebuilt as the real show: the crane shot over the set, Fastest Finger with the players and 8 other characters at their desks, the walk down to shake Regis's hand, the hot seats, close-ups, cuts to your family in the front row and to the audience, Regis chatting with you (your character's own quote), Phone a Friend with the friend's face and the 30-second clock, Ask the Audience with the chart, commercial breaks, the giant check and the sign-off.
+- Regis talks: real clips from the show's own game where they fit, plus free generated lines in his voice that say every character's name.
+- 2,692 questions sorted by ladder step, so $100 is easy and $1,000,000 is hard, plus a set of Fastest Finger questions.
+- All of GPT's Millionaire pictures: the studio sets for every screen shape, Regis in 24 poses, two contestant bodies that wear your face, Fastest Finger, family and audience bodies, the hot-seat chair, desks, logo, the phone and audience screens, the check, and the real question, answer and money tree frames.
+- The Game Show Channel: the TV guide is now the menu for every game show (The Price Is Right, Millionaire, Little Buff Boys, the 2-player shows; Wheel of Fortune coming soon).
+- Commercial breaks in both shows: 22 fake movie trailers for other ShambConkins games (trailer voices, real music by Kevin MacLeod, clips of the game really being played, some ironic like a Disney trailer for DOOM) mixed with the goofy Price Is Right ads, a Price Is Right promo during Millionaire and a Millionaire promo during The Price Is Right.
 
 ## v0.99.92
 - The Price Is Right: 5 new commercials with their own voices: Chubby Buddies magazine (Detroiters), Dan Flashes at The Shops at the Creek, the Carber Hot Dog Vac, the Darmine Doggy Door and Pacific Proposal Park (I Think You Should Leave), all with their pictures.

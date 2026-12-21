@@ -1196,7 +1196,8 @@ async function marioBros(s){
 
  // ---------------- main loop
  const LIVE=['play','turn-end','end','stage-wait','net-wait','net-end'];
- if(net)s.debug.bot=()=>{if(!bot){bot={t:0,stuck:0,hold:0};return 'drive';}return '';};
+ // the autopilot (online tests; offline too: the game shows' trailers film it playing)
+ s.debug.bot=()=>{if(!bot){bot={t:0,stuck:0,hold:0};return 'drive';}return '';};
  worlds[0]=makeWorld(STAGES[0]);
  s.frame((dt)=>{
   if(!s.alive)return;

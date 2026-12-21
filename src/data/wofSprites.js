@@ -1,0 +1,65 @@
+// WHEEL OF FORTUNE art slots (wheel-of-fortune, owner Dec 21: the early 2000s show, Pat Sajak and Vanna White, "look exactly
+// like the real show"). Every picture is optional: assets/wof/<slot>.webp|png -> USER_PORTRAITS['wof:<slot>'] (tools/build.mjs);
+// a missing one is drawn by the game. Brief docs/art-for-gpt/WHEEL-OF-FORTUNE-ART.md, templates:
+// python3 tools/gameshow/show-templates.py src/data/wofSprites.js docs/art-for-gpt/wof-templates
+// The contestants are the Price Is Right contestant bodies (show:cr-body-N, cr-spin-N for the spin) with our characters' faces.
+// The game draws the wheel's wedges and values and the puzzle board's letters itself (they change every round); the pictures
+// are the set, the people, the frames and the props round them.
+let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
+const SHAPES={wide:[1920,1080],tall:[1080,1920],fold:[1504,1670]};
+const LOOK='Photoreal, like a still from the early 2000s broadcast (Sony Pictures studio, Culver City): the round stage with the giant wheel in the middle, the puzzle board on its own lit wall, purple/blue/gold lights, the studio audience in the dark';
+// backdrops (opaque). spots = fractions of the picture the game puts things on
+const BACKDROPS={
+ 'set-wide':{desc:'THE WIDE SHOT: the whole set from the audience, the big wheel lying flat in the middle (EMPTY: no wedges, the game paints them, just its dark base and chrome rim), the puzzle board wall on the LEFT (board EMPTY: the game draws the letters), three contestant spots behind the wheel, the WHEEL OF FORTUNE sign high in the middle, lights',
+  wide:{wheel:[.5,.72,.5],board:[.2,.36,.3]},tall:{wheel:[.5,.72,.9],board:[.5,.3,.8]},fold:{wheel:[.5,.72,.7],board:[.5,.3,.62]}},
+ 'set-board':{desc:'THE PUZZLE BOARD WALL: the wall the board hangs on seen straight on, the board itself NOT painted (the game draws the frame and the 52 letter spaces in the middle), lights and the purple/blue panels round it, floor at the bottom where Vanna stands (she stands to the RIGHT of the board)',
+  wide:{board:[.44,.42,.62],floor:.94,vanna:.85},tall:{board:[.5,.34,.94],floor:.9,vanna:.82},fold:{board:[.5,.36,.84],floor:.92,vanna:.84}},
+ 'set-wheel':{desc:'THE OVERHEAD WHEEL SHOT: looking down at the wheel at an angle from above the contestants, the wheel itself NOT painted (the game paints the wedges), only the stage floor round it and the three contestant podiums at the far side, lights',
+  wide:{wheel:[.5,.6,.62],podiums:.24},tall:{wheel:[.5,.62,1.0],podiums:.28},fold:{wheel:[.5,.6,.86],podiums:.26}},
+ 'set-podiums':{desc:'THE CONTESTANTS: the three contestant spots behind the wheel seen from across it (red on the LEFT, yellow in the middle, blue on the RIGHT), the near edge of the wheel along the bottom, the backdrop and lights behind; the podiums themselves are separate pictures, no people',
+  wide:{x:[.25,.5,.75],floor:.86,wheelTop:.8},tall:{x:[.2,.5,.8],floor:.62,wheelTop:.58},fold:{x:[.2,.5,.8],floor:.7,wheelTop:.66}},
+ 'set-bonus':{desc:'THE BONUS ROUND: the front of the stage where the winner and Pat stand by the puzzle board, the board NOT painted (the game draws it), the bonus prizes area dark behind, spotlight',
+  wide:{board:[.5,.38,.62],floor:.94},tall:{board:[.5,.32,.94],floor:.9},fold:{board:[.5,.34,.84],floor:.92}},
+ 'title-bg':{desc:'the title screen: the empty studio from high above in the dark, the wheel lit from above, the logo light on the floor (calm middle: the logo sits on top)',wide:{},tall:{},fold:{}}};
+// people (transparent around them). feet = the y of the soles; Pat and Vanna keep their own painted faces
+const PAT={welcome:'arms open, welcoming the audience, facing the camera, smiling',talk:'talking to the camera, one hand out',point:'pointing at the puzzle board (to his LEFT)',
+ laugh:'laughing, a hand on his stomach',clap:'clapping',hands:'hands together in front, listening to a contestant',spin:'leaning over and spinning the wheel with his right hand (the speed-up)',
+ bye:'waving goodbye, the other arm round an invisible contestant',sorry:'a sympathetic wince: "Ooh, sorry"'};
+const PAT_CU={smile:'warm smile, looking at the camera',talk:'mid-sentence, eyebrows up',wince:'sympathetic wince',laugh:'laughing'};
+const VANNA={stand:'standing beside the board in an evening gown, smiling, hands together',touch:'reaching up to her RIGHT to touch a letter at shoulder height (the hand flat, the famous touch)',
+ high:'reaching up high to touch a letter on the top row',low:'touching a letter low on the bottom row',clap:'clapping, delighted',walk1:'walking to the LEFT along the board, gown flowing',
+ walk2:'walking to the LEFT, the other step',wave:'waving to the camera'};
+const SLOTS={};
+for(const [k,b] of Object.entries(BACKDROPS))for(const sh of Object.keys(SHAPES)){const n=sh==='wide'?k:`${k}-${sh}`;SLOTS[n]={type:'bg',w:SHAPES[sh][0],h:SHAPES[sh][1],shape:sh,base:k,spots:b[sh],desc:b.desc};}
+for(const [p,d] of Object.entries(PAT))SLOTS['pat-'+p]={type:'person',w:640,h:1280,feet:1250,who:'Pat Sajak (early 2000s: dark suit, tie, neat brown hair, early fifties)',desc:d};
+for(const [p,d] of Object.entries(PAT_CU))SLOTS['pat-cu-'+p]={type:'person',w:1024,h:1024,feet:null,who:'Pat Sajak close-up, chest up',desc:d};
+for(const [p,d] of Object.entries(VANNA))SLOTS['vanna-'+p]={type:'person',w:640,h:1280,feet:1250,who:'Vanna White (early 2000s: a sparkling evening gown, blonde hair up or down)',desc:d};
+const PROPS={
+ 'board-frame':{w:1800,h:760,win:[96,104,1608,560],desc:'the PUZZLE BOARD: the 2000s board frame (gold/chrome rim with running lights) round the letter area; the WINDOW (the grey box) is left EMPTY, the game draws the 52 letter spaces (rows of 12, 14, 14, 12) in it'},
+ 'tile-blank':{w:120,h:160,desc:'one letter space that is IN the puzzle but not turned yet: plain WHITE lit panel (the classic board), slight bevel'},
+ 'tile-empty':{w:120,h:160,desc:'one letter space NOT used by the puzzle: the green panel (classic green with a subtle pattern)'},
+ 'tile-lit':{w:120,h:160,desc:'one letter space LIGHTING UP blue (a called letter about to be touched), no letter (the game writes it)'},
+ 'category':{w:1400,h:150,win:[80,20,1240,110],desc:'the CATEGORY strip under the board: a dark blue bar with chrome ends, EMPTY (the game writes PHRASE, THING...)'},
+ 'wheel-hub':{w:600,h:600,desc:'the wheel\'s CENTER seen straight from above: the round chrome hub with the WHEEL OF FORTUNE badge'},
+ 'wheel-pointer':{w:200,h:260,desc:'one contestant\'s FLIPPER/pointer at the wheel\'s rim: the leather flapper on its post, seen from above, tip pointing DOWN'},
+ 'wheel-rim':{w:1600,h:1600,desc:'the wheel\'s outer RIM seen straight from above: the chrome ring with the pegs all round, the middle TRANSPARENT (the game paints the wedges inside the ring)'},
+ 'podium-red':{w:600,h:520,win:[110,70,380,120],desc:'the RED contestant podium front, with the score display window (EMPTY, the game writes the dollars) at the top'},
+ 'podium-yellow':{w:600,h:520,win:[110,70,380,120],desc:'the YELLOW contestant podium front, score window EMPTY'},
+ 'podium-blue':{w:600,h:520,win:[110,70,380,120],desc:'the BLUE contestant podium front, score window EMPTY'},
+ logo:{w:1400,h:900,desc:'the WHEEL OF FORTUNE logo of the early 2000s (the wheel badge with the gold lettering)'},
+ 'bonus-envelope':{w:600,h:400,desc:'the gold BONUS ROUND envelope (the prize card inside is the game\'s), sealed'},
+ 'prize-trip':{w:1280,h:720,desc:'the PRIZE wedge trip: a postcard photo of a tropical beach resort, "A TRIP TO" lettering left plain'},
+ 'bonus-car':{w:1280,h:720,desc:'the BONUS ROUND car on the turntable, studio lights, early 2000s convertible'},
+ 'tossup-sign':{w:1400,h:300,desc:'the TOSS-UP graphic: the word TOSS-UP in the show\'s gold lettering on a blue banner'}};
+for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
+const TIER1=['set-board','set-board-tall','set-board-fold','set-wheel','set-wheel-tall','set-wheel-fold','pat-welcome','pat-talk','pat-hands','vanna-stand','vanna-touch','board-frame','tile-blank','tile-empty','tile-lit','category','logo'];
+const TIER2=['set-podiums','set-podiums-tall','set-podiums-fold','podium-red','podium-yellow','podium-blue','wheel-hub','wheel-pointer','wheel-rim','pat-point','pat-laugh','pat-clap','pat-sorry','pat-spin','vanna-high','vanna-low','vanna-clap','vanna-walk1','vanna-walk2','set-wide','set-wide-tall','set-wide-fold','title-bg','title-bg-tall','title-bg-fold'];
+const tierOf=n=>TIER1.includes(n)?1:TIER2.includes(n)?2:3;
+const SLOT_NAMES=Object.keys(SLOTS);
+const imgs=new Map();
+function picture(name){const url=USER['wof:'+name];if(!url||typeof Image==='undefined')return null;let r=imgs.get(name);if(!r){const im=new Image();r={im,ok:false};im.onload=()=>{r.ok=true;};im.src=url;imgs.set(name,r);}return r.ok?r.im:null;}
+const has=name=>!!USER['wof:'+name];
+function backdrop(base,W,H){const a=W/H,sh=a<.78?'tall':a>1.3?'wide':'fold',order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
+ for(const s of order){const n=s==='wide'?base:`${base}-${s}`;const im=picture(n);if(im)return {im,slot:SLOTS[n],shape:s};}return {im:null,slot:SLOTS[sh==='wide'?base:`${base}-${sh}`],shape:sh};}
+function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+Object.assign(exports,{SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,ready,PREFIX:'wof'});

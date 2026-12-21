@@ -33,7 +33,7 @@ const FAMILIES=[
  ['bond','007 Missions','GoldenEye and the Bond lair',null,['bond-facility','bond-laser-vault','bond-golden-gun','bond-goldfinger-bomb']],
  ['paddys',"Paddy's Pub",'Beer pong, flip cup, darts','charlie',['paddys-beer-pong','flipadelphia-cup','paddys-darts']],
  ['casino','Casino Night','Cards, wheels and dice',null,['blackjack','five-card','roulette','bond-baccarat','liars-dice']],
- ['trivia','Trivia Night','Nine quiz shows',null,['trivia-mixed','trivia-hardcore','trivia-lightning','trivia-wager','trivia-survival','trivia-sitcom','trivia-nick90','trivia-dbz','trivia-hxh']],
+ ['trivia','Trivia Night','Eight quiz nights',null,['trivia-mixed','trivia-lightning','trivia-wager','trivia-survival','trivia-sitcom','trivia-nick90','trivia-dbz','trivia-hxh']],
  ['taskmaster','Taskmaster','Three tasks',null,['taskmaster-micro-relay','taskmaster-sumo','tm-cones']],
  ['trek','Star Trek Game Night','Chess and Tri-D chess',null,['ten-forward-chess','trek-mini-chess']],// Strategema (Reversi) and Four Lights (Connect 4) have their own tiles (owner, Nov 10: R20)
  ['rush','Microgame Rush','Rush and Marathon',null,['microgame-rush','rush-marathon']],
@@ -50,6 +50,7 @@ const FAMILIES=[
  ['pokemon','Pokémon Battles','Wild and trainer battles','pikachu',['pkmn-wild','pkmn-trainer']]];
 const FAMILY=new Map(FAMILIES.map(([key,title,sub,hero,ids])=>[key,{key,title,sub,hero,ids}]));
 const FAMILY_OF=new Map();for(const f of FAMILY.values())for(const id of f.ids||[])FAMILY_OF.set(id,f.key);
+FAMILY_OF.set('game-show-guide','shows');// the Game Shows tile keeps the old collection's picture, logo and icon (picker-locked as 'shows')
 const familyOf=g=>g.bossId?'bosses':FAMILY_OF.get(g.id)||null;
 // COLLECTIONS (owner, Nov 11): the top shelves of the Arcade. Each holds games and franchise groups (FAMILIES, '@key'), so
 // Console Classics › Seanic the Hedgehog › Act 1/2/3. Every game sits in exactly one place (tests/arcade-groups.mjs). A group
@@ -64,7 +65,9 @@ const COLLECTIONS=[
  ['sports','Sports','Ballparks, rinks, lanes and greens','major-league-bats',['@baseball','mcgavin-pro-tour','kingpin-bowling','league-penalties','happy-gilmore-golf','taskmaster-curling','@ducks','underdog-dodgeball','fight-night','baseketball-shootout','wind-archery','fast-quarter-mile']],
  ['paddys',"Paddy's Pub",'Beer pong, flip cup, darts, pool and the bar machine','paddys-beer-pong',['@pool','paddys-beer-pong','flipadelphia-cup','paddys-darts','megatouch-photohunt']],
  ['party','Party Games','Quick, loud and stupid','taskmaster-micro-relay',['@taskmaster','@rush','@southpark','hungry-hungry-heads','review-pancakes','kitchen-service','gopher-hunt','warehouse-shift','rainbow-rivals']],
- ['shows','Game Shows & Trivia','Quiz nights and TV game shows','trivia-hardcore',['@trivia','price-bid-off','newlywed-spirit','roast-battle','draw-it','little-buff-boys']],
+ // GAME SHOWS (owner, Dec 21): ONE tile, the Game Show Channel (the TV guide) = the only way into The Price Is Right,
+ // Millionaire, Little Buff Boys and the rest (their games are guideOnly in gameRegistry); Trivia Night is its own tile
+ ['!game-show-guide'],['@trivia'],
  ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead']],
  ['@casino'],['@pinball'],['@bosses']];
 // A collection that is just one franchise ('@casino') puts that franchise on the top shelf as it is.
@@ -72,6 +75,7 @@ const GROUP=new Map();// key -> {key,title,sub,hero,cover,kids:[{f:key}|{id}],co
 for(const f of FAMILIES)GROUP.set(f[0],{key:f[0],title:f[1],sub:f[2],hero:f[3],cover:f[4]?.[0]||null,kids:(f[4]||[]).map(id=>({id}))});
 const TOP=[],PARENT=new Map(),GAME_GROUP=new Map();// group -> parent group; game id -> its nearest group
 for(const [key,title,sub,cover,kids] of COLLECTIONS){
+ if(key[0]==='!'){TOP.push(key);continue;}// one game on the top shelf as it is
  if(!title){TOP.push(key.slice(1));continue;}
  GROUP.set(key,{key,title,sub,hero:null,cover,collection:true,kids:kids.map(k=>k[0]==='@'?{f:k.slice(1)}:{id:k})});TOP.push(key);
  for(const k of kids)if(k[0]==='@')PARENT.set(k.slice(1),key);}
@@ -291,7 +295,7 @@ function arcadeConsoleHTML(opts){
  let items;
  if(state.path.length)items=kidItems(state.path.at(-1),byId);
  else if(query||['boss','pokemon','variants'].includes(filter))items=list.map(g=>({key:'g:'+g.id,g}));// a search and these lists show the games themselves
- else if(filter==='all'){items=TOP.map(k=>groupItem(k,byId)).filter(Boolean);for(const g of list)if(!pathTo(g).length)items.push({key:'g:'+g.id,g});}
+ else if(filter==='all'){items=TOP.map(k=>k[0]==='!'?byId.get(k.slice(1))&&{key:'g:'+k.slice(1),g:byId.get(k.slice(1))}:groupItem(k,byId)).filter(Boolean);for(const g of list)if(!pathTo(g).length&&!TOP.includes('!'+g.id))items.push({key:'g:'+g.id,g});}
  else{items=[];const seen=new Set();// Home, Favorites, categories: a franchise is one tile (its group), anything else the game
   for(const g of list){const k=groupOf(g),it=k&&!GROUP.get(k).collection?groupItem(k,byId):{key:'g:'+g.id,g};if(it&&!seen.has(it.key)){seen.add(it.key);items.push(it);}}}
  const inGroup=state.path.length?GROUP.get(state.path.at(-1)):null;
@@ -343,12 +347,16 @@ function tileHTML(it,i,on){const g=it.g,locked=!it.fam&&!current.partsFor(g).ope
 // The name on a tile: the family or game title, the separator dropped so it wraps cleanly on two lines.
 const tileName=it=>(it.fam?.title||it.g.arcadeTitle||it.g.title).replace(/^Boss · /,'').replace(/ · /,' ');
 // The genre line sits under the title/logo, above the chips (owner, Nov 3: above the logo it ran across the faces).
+// A collection with a hub game (owner, Dec 20: Game Shows opens The Game Show Channel): its Start button plays the hub,
+// "All games" still opens the shelf.
+const HUB={shows:'game-show-guide'};
+function hubPlay(key){const g=HUB[key]&&current?.byId.get(HUB[key]);if(!g)return '';const p=current.partsFor(g);return p.open&&/data-action="arcade-(game|solo)"/.test(p.play)?quick(p.play).replace(/>[^<>]*<\/button>\s*$/,'>Start game ▸</button>'):'';}
 function infoHTML(it){
  if(it.fam){const f=it.fam,n=it.members.length,played=it.members.filter(g=>store.profile.played.includes(g.id)).length,kids=kidItems(f.key,current.byId);
   const names=kids.map(k=>k.fam?k.fam.title:shortTitle(k.g,f));
   return `${titleHTML(f.title,logoOf(it))}<div class="arc-src">${e(f.sub)}</div><div class="arc-chips"><span>${n} ${f.key==='bosses'?'bosses':f.collection?'games':'versions'}</span>${played?`<span>${played} played</span>`:''}${f.key==='bosses'?`<span>${it.members.filter(g=>current.partsFor(g).open).length} beaten</span>`:''}</div>
    <p class="arc-rules">${e(names.slice(0,8).join(' · '))}${names.length>8?' …':''}</p>
-   <div class="arc-actions"><button class="arc-cta" data-arc-open="${e(f.key)}">Open ▸</button></div>`;}
+   <div class="arc-actions">${hubPlay(f.key)}<button class="arc-cta${HUB[f.key]&&current.byId.get(HUB[f.key])?' arc-cta-2':''}" data-arc-open="${e(f.key)}">${HUB[f.key]&&current.byId.get(HUB[f.key])?'All games ▸':'Open ▸'}</button></div>`;}
  const g=it.g,p=current.partsFor(g),mid=artId(g),mg=mid!==g.id&&(current.byId.get(mid)||require("src/gameRegistry.js").gameById?.(mid))||g;   // the picked mode's own source and rules
  const f=current.inGroup,ver=f&&!f.collection&&!ownLook(g)?verName(g,f):'';
  return `${titleHTML(g.arcadeTitle||g.title,logoOf(it))}<div class="arc-src">${ver?`<b class="arc-ver-name">${e(ver)}</b> · `:''}${e(mg.srcLabel||mg.source)} · ${e(catName(g))}</div><div class="arc-chips">${p.chips.map(c=>`<span>${c}</span>`).join('')}${g.modeCount?`<span>${g.modeCount} MODES</span>`:''}${recordHTML(g.id)}</div>
