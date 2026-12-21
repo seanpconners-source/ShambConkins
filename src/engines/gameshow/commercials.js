@@ -19,7 +19,7 @@ function freshest(list,rand,used=new Set()){const seen=seenList(),pool=list.filt
 // Mix (owner: "a mix ... so it's not all just trailers"): TPIR = its ad 50%, trailer 35%, Millionaire promo 15% (once a show);
 // Millionaire = trailer 50%, a TPIR ad 30%, TPIR promo 20% (once a show).
 function pickSpot({airs='tpir',rand=Math.random,used=new Set(),adOK=true,fresh=true}={}){if(globalThis.__cmForce){const f=globalThis.__cmForce;return f==='ad'?{kind:'ad'}:{kind:spotById(f)?.kind||'trailer',spot:spotById(f)};}// tests
-const r=rand(),promo=CM_PROMOS.find(p=>p.airs===airs&&!used.has(p.id));
+const r=rand(),airsOn=p=>Array.isArray(p.airs)?p.airs.includes(airs):p.airs===airs,promos=CM_PROMOS.filter(p=>airsOn(p)&&!used.has(p.id)),promo=promos.length?promos[Math.floor(rand()*promos.length)]:null;
  const [pAd,pTr]=airs==='tpir'?[.5,.85]:[.3,.8];
  if(r<pAd&&adOK)return {kind:'ad'};
  if(r>=pTr&&promo)return {kind:'promo',spot:promo};
@@ -66,7 +66,7 @@ function bedFor(spot){if(spot.music&&USERP['music:'+spot.music]){const a=playFil
  const beds=[1,2,3,4,5,6,7,8].filter(n=>USERP[`music:cm-bed-${spot.bed}-${n}`]&&!pinned.has(spot.bed+'-'+n));
  if(spot.pin&&USERP[`music:cm-bed-${spot.pin[0]}-${spot.pin[1]}`]){const [st,n]=spot.pin,a=playFile(`cm-bed-${st}-${n}`,.55);return {credit:bedCredit(st,n),stop(){fade(a);},sting(){}};}
  if(beds.length){let h=0;for(const c of spot.id)h=(h*31+c.charCodeAt(0))>>>0;const n=beds[h%beds.length],a=playFile(`cm-bed-${spot.bed}-${n}`,.55);return {credit:bedCredit(spot.bed,n),stop(){fade(a);},sting(){}};}
- const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
+ const file={tpir:['tpir-theme',.35],wm:['wm-theme',.4],wof:['wof-theme',.4]}[spot.bed];if(file&&USERP['music:'+file[0]]){const a=playFile(...file);return {stop(){fade(a);},sting(){}};}
  return synthBed(file?'family':spot.bed);}
 function fade(a){if(!a)return;const v0=a.volume;let k=0;const iv=setInterval(()=>{k++;a.volume=Math.max(0,v0*(1-k/10));if(k>=10){clearInterval(iv);a.pause();}},60);}
 // ---- drawing ----
@@ -106,11 +106,11 @@ function trailerDraw(spot,st){return (g,W,H,t)=>{g.fillStyle='#000';g.fillRect(0
   txt(g,'THE FOLLOWING PREVIEW HAS BEEN APPROVED FOR',W/2,H/2-fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});txt(g,'TWO PEOPLE ON ONE PHONE',W/2,H/2,fs*1.05,'#fff',{max:bw*.9});txt(g,'BY THE SHAMBCONKINS RATINGS BOARD',W/2,H/2+fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});}};}
 // a promo: bright TV spot; full art, logo slams in, channel tag in a lower bar
 function promoDraw(spot,st){return (g,W,H,t)=>{const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');g.fillStyle='#000';g.fillRect(0,0,W,H);
- if(art)cover(g,art,0,0,W,H,1.04+t*.01);else{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,spot.bed==='wm'?'#0b1a6b':'#c2185b');gr.addColorStop(1,'#120428');g.fillStyle=gr;g.fillRect(0,0,W,H);}
+ if(art)cover(g,art,0,0,W,H,1.04+t*.01);else{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,spot.bed==='wm'?'#0b1a6b':spot.bed==='wof'?'#3a1aa8':'#c2185b');gr.addColorStop(1,'#120428');g.fillStyle=gr;g.fillRect(0,0,W,H);}
  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,H);
  const lk=Math.min(1,t/.5),bounce=1+Math.sin(Math.min(1,t/.5)*Math.PI)*.12;
  if(logo){const k=Math.min(W*.6/logo.width,H*.36/logo.height)*bounce,w=logo.width*k,h=logo.height*k;g.globalAlpha=lk;g.drawImage(logo,(W-w)/2,H*.36-h/2,w,h);g.globalAlpha=1;}
- else txt(g,spot.bed==='wm'?'WHO WANTS TO BE A MILLIONAIRE':'THE PRICE IS RIGHT',W/2,H*.36,Math.min(W*.08,H*.12)*bounce,'#ffd75a',{font:BIG,w:400,max:W*.9});
+ else txt(g,spot.title||(spot.bed==='wm'?'WHO WANTS TO BE A MILLIONAIRE':'THE PRICE IS RIGHT'),W/2,H*.36,Math.min(W*.08,H*.12)*bounce,'#ffd75a',{font:BIG,w:400,max:W*.9});
  const fs=Math.min(W,H)*.055,y=H*.8;g.fillStyle=spot.bed==='wm'?'rgba(10,20,90,.88)':'rgba(120,10,60,.88)';g.fillRect(0,y-fs*1.2,W,fs*2.4);
  txt(g,spot.tag,W/2,y,fs,'#fff',{font:BIG,w:400,max:W*.9});
  if(st.line)txt(g,st.line,W/2,H*.62,fs*.62,'#fff',{max:W*.9});

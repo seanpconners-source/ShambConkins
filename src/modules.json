@@ -657,7 +657,8 @@
   "src/engines/wof/rules.js",
   "src/data/wofSprites.js",
   "src/data/patVoice.js",
-  "src/engines/gameshow/showSound.js"
+  "src/engines/gameshow/showSound.js",
+  "src/engines/wheelOfFortune.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

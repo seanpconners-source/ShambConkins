@@ -36,11 +36,12 @@ const ROWS=[
  ['64','SCI',[['MOVIE: TERMINATOR 2 (1991)',4,'movie']]]];
 // THE GAME SHOW CHANNEL (owner, Dec 20): the guide is the main screen for every game show. A lit listing = a show you can watch:
 // game = the Arcade game it starts, guide = what that game is told (The Price Is Right: the episode or the pick-a-game menu),
-// alone = 1 player gets PLAY ALONE / VS CPU first, two = needs two players. 'wheel' is coming soon (a note, not a show yet).
+// alone = 1 player gets PLAY ALONE / VS CPU first, two = needs two players.
 const SHOWS={
  tpir:{title:'THE PRICE IS RIGHT',slot:'9:00 AM  ·  CH 2  ·  KCBS',ch:'CH 02',game:'price-bid-off',guide:{pick:'episode'},alone:['You and the studio audience','A computer contestant on the row']},
  menu:{title:'THE PRICE IS RIGHT: PICK A GAME',slot:'ALL MORNING  ·  CH 3',ch:'CH 03',game:'price-bid-off',guide:{pick:'menu'}},
  wm:{title:'WHO WANTS TO BE A MILLIONAIRE',slot:'9:00 AM  ·  CH 7  ·  KABC',ch:'CH 07',game:'trivia-hardcore',alone:['Just you and Regis','A computer contestant plays too']},
+ wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune',alone:['You and two studio contestants','A computer contestant plays too']},
  buff:{title:'LITTLE BUFF BOYS',slot:'10:00 AM  ·  CH 69  ·  CORN',ch:'CH 69',game:'little-buff-boys'},
  newly:{title:'THE NEWLYWED GAME',slot:'9:00 AM  ·  CH 13  ·  KCOP',ch:'CH 13',game:'newlywed-spirit',two:true},
  roast:{title:'ROAST BATTLE',slot:'10:00 AM  ·  CH 56  ·  COMEDY',ch:'CH 56',game:'roast-battle',two:true},
@@ -100,7 +101,7 @@ function makeGuide(ADS=pickAds(),onePlayer=false){const cv=document.createElemen
   else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire')||SS.picture('keyart:trivia-hardcore');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
   else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys')||SS.picture('keyart:little-buff-boys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
   else if(EXTRA_PROMOS[kind]){const [slot,key,L]=EXTRA_PROMOS[kind],pic=SS.picture(slot)||SS.picture(key);if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.45);lines=L[n%L.length];}
-  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','COMING SOON · CHANNEL 9'];}
+  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
   else{let pic=slots.length?SS.picture(slots[tk%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
    else{const logo=SS.picture('keyart:price-bid-off-logo');const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#2a0a5a');gr.addColorStop(1,'#c8102e');g.fillStyle=gr;g.fillRect(x,y,w,h);if(logo){const kk=Math.min(w*.8/logo.width,h*.6/logo.height);g.drawImage(logo,x+w/2-logo.width*kk/2,y+h*.42-logo.height*kk/2,logo.width*kk,logo.height*kk);}}
@@ -192,7 +193,7 @@ function makeGuide(ADS=pickAds(),onePlayer=false){const cv=document.createElemen
    let sx=0;for(const [title,len,kind] of row[2]){const x=CHW+4+sx*SLOT,w=len*SLOT;sx+=len;
     const show=SHOWS[kind],need2=show?.two&&onePlayer,lit=!!show&&!need2,pulse=.5+.5*Math.sin(t*4);
     if(kind==='movie')box(x,y+1,w,ROW_H-2,'#8a1e3a','#4a0c1e','#d87a98');else if(kind==='corncob')box(x,y+1,w,ROW_H-2,'#d8a018','#7a5008','#ffe27a');else if(lit)box(x,y+1,w,ROW_H-2,`rgb(${120+40*pulse},${200+30*pulse},255)`,'#3a8ad8','#ffffff');else box(x,y+1,w,ROW_H-2,'#2a44c8','#132290','#7a96ff');
-    const tag=kind==='wheel'?'SOON':need2?'2P':'';label(title,x+8,y+ROW_H/2,19,lit||kind==='corncob'?'#06124a':'#fff',{max:w-14-(tag?44:0)});if(tag)label(tag,x+w-8,y+ROW_H/2,13,'#fff23a',{align:'right'});
+    const tag=need2?'2P':'';label(title,x+8,y+ROW_H/2,19,lit||kind==='corncob'?'#06124a':'#fff',{max:w-14-(tag?44:0)});if(tag)label(tag,x+w-8,y+ROW_H/2,13,'#fff23a',{align:'right'});
     if(need2)hits.push({x,y,w,h:ROW_H,note:'two'});else if(NOTES[kind])hits.push({x,y,w,h:ROW_H,note:kind});if(lit)hits.push({x,y,w,h:ROW_H,pick:kind==='tpir'?'episode':kind});}}
   g.restore();}
  // 1 PLAYER (owner, Nov 26: "the TV guide should just scroll down a bit after you've selected and have these options on that screen"):

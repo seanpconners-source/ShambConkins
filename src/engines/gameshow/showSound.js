@@ -65,9 +65,16 @@ function createShowSound(prefix,lines=[],rand=Math.random){
   buzzer(){blip(880,.12,.09,'square');blip(1320,.18,.07,'square',.1);},
   tick(){blip(1200,.03,.05,'square');},
   bell(){for(let i=0;i<6;i++)blip(2400,.08,.06,'triangle',i*.07);},
+  chime(){[1047,1319,1568,2093].forEach((f,i)=>blip(f,.5,.06,'sine',i*.09));},
+  spin(){for(let i=0;i<30;i++)blip(1800,.02,.04,'square',i*(.05+i*.006));},
   pop(){blip(660,.08,.08,'triangle',0,1.6);},
   whoosh(){noise(.35,.08,600);},
   thud(){blip(70,.25,.18,'sine',0,.5);}};
+ // the real recordings win: <prefix>-sfx-<name>(-2...) when the build has them (random take), else the synth blip
+ const takesOf=n=>{const out=[];for(const k of [`${prefix}-sfx-${n}`,`${prefix}-sfx-${n}-2`,`${prefix}-sfx-${n}-3`])if(url(k))out.push(k);return out;};
+ const fileSfx={};for(const n of Object.keys(sfx)){const takes=takesOf(n);if(!takes.length)continue;const synth=sfx[n];
+  sfx[n]=(...a)=>{if(!on())return;const a2=make(takes[Math.floor(rand()*takes.length)],.9,false);if(!a2)synth(...a);fileSfx[n]=a2;};}
+ sfx.stop=n=>{const a=fileSfx[n];if(a){fadeOut(a,.15);fileSfx[n]=null;}};
  let bedName='';
  return {
   cue(name,{vol=.75,wait=false,max=12,fade=.25,loop=false}={}){bedName='';const m=playMusic(name,vol,loop,fade);
