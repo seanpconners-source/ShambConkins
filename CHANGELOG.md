@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.99.96
+- Steve from Unlimited Savory Systems has his own picture now (normal, smiling and thinking).
+
+## v0.99.95
+- Dev mode only: an unfinished Test Game (Arcade, Console Classics). It stays hidden until you turn on game testing in the Arcade; not ready for play yet.
+- DOOM and DOOM II are one DOOM tile: pick the game on a CHOOSE YOUR DOOM screen with both games' pictures (it remembers your last pick).
+- Games with versions (pinball tables, Seanic acts, bowling alleys...) show buttons on the Arcade screen instead of a dropdown, and the picture, logo and rules change with your pick.
+- Games that already have their own title screen (The Price Is Right, Super Mario Bros., Simon, Seanic, DOOM, pinball, bowling, Pro Mancala and others) no longer show the extra Arcade title screen: Play goes straight to the game's own, Exit goes back to the Arcade, and a finished run shows the result card. Games without one keep it.
+
 ## v0.99.94
 - One **Game Shows** tile in the Arcade: it opens the TV guide, and the guide is the only place to start The Price Is Right, Millionaire, Little Buff Boys, Wheel of Fortune, Mega Money Quiz and the 2-player shows. Trivia Night has its own tile again.
 - **Wheel of Fortune** (channel 9), the early 2000s show with Pat and Vanna:

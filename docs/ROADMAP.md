@@ -58,6 +58,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   Arcade doesn't look like it has more games than it does.
 - **R82** `[verify]` Every game has a title screen in 1P Arcade and stays there after a game (play again / options / Exit game),
   instead of dropping back to the Arcade.
+  Dec 20 (owner): NOT for games that already have their own title screen (TPIR, SMB, Simon, Seanic, DOOM, pinball...): they start
+  straight on theirs, Exit = back to the Arcade, result = plain card; their mode pick moved onto the Arcade hero. `[verify]`
 - **R83** `[idea]` Starter characters instead of Sean and Amber: the game starts, asks your name, then a Prof. Oak-style scene offers
   3 RANDOM characters from the game; the one you pick is your first character. Photo works like now. Existing saves: not decided
   (Claude's suggestion: keep them exactly as they are; the scene runs only on a new save / New player).
@@ -104,6 +106,96 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   Connery's James Bond).
 - **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
   built around all the minigames. Then it can be the menu headline again (R80).
+
+### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
+- **R96** `[todo]` SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
+  + boss, music and GPT art kit (same whole-sheet style).
+- **R97** `[todo]` HOLE.IT: lots more levels, accurate to the real game (from owner videos/screenshots like Levels 2-6 and 30-34:
+  measured layouts, exact goal cards, real props, clocks).
+- **R98** `[todo]` BRICKS BREAKER QUEST: lots more stages accurate to the real game (from owner screenshots/videos like 20/75/120/1043/1050).
+- **R99** `[todo]` SITABOUT MINI GOLF (putt-putt): lots more courses, FUN first: real courses + better references, cool shots and
+  set-piece ideas (loops, jumps, ramps, moving obstacles, trick holes).
+- **R100** `[todo]` SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
+- **R101** `[todo]` PADDY'S POOL CAMPAIGN MODE: the owner has notes and ideas; get them before planning.
+- **R102** `[todo]` NEW GAME: a Golf Story knockoff (top-down golf RPG: walk around, talk, quests, golf battles); our own world,
+  characters and art (no copy of Golf Story's world, names or art).
+- **R103** `[todo]` MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
+- **R104** `[todo]` LITTLE BUFF BOYS: lots of fixes (owner to list).
+- **R105** `[todo]` DOOM ONLINE, REAL-TIME (owner, Dec 20: "see and fight each other like a deathmatch or co-op through the
+  campaign, smooth and fun, no sacrifice"). Today = lockstep co-op on one level with 0.1-0.35 s input delay. Plan, each step
+  playable on its own: (a) DEATHMATCH (DM starts, frags, item respawn, weapons stay, frag/time limit, altdeath option);
+  (b) CAMPAIGN CO-OP (level after level, keep weapons/ammo, either exit ends the level); (c) ROLLBACK instead of waiting
+  (your input acts at once, partner's guessed and corrected by rewinding a few tics; needs fast game-state snapshots);
+  (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
+  (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
+  or a release: they stay on each phone via Options.
+- **R106** `[todo]` OPEN-WORLD MIDWEST CRIME GAME (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
+  Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
+  Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no
+  Rockstar names, logos, characters, music or map. Name ideas: Grand Theft Ope, Flyover Country, Midwest Mayhem, Rust Belt
+  Stories, Three Rivers & a Lake. Built on the Boulder Run 3D renderer (trun: skinned characters, face decals, fog) +
+  cannon-es (has a raycast vehicle). PLAN (plan each phase with the owner before starting it):
+  - **R106a** `[todo]` PRE-PRODUCTION: name; art look (low-poly toon, like Boulder Run; realistic won't run on a phone);
+    the owner's list of places (landmarks + personal places; real home addresses are NOT used in a public build: put
+    personal places in the right part of town, not at the real address); story outline; controls on a phone.
+  - **R106b** `[verify]` (Dec 20: slice 1 built: whole downtown grid + Banks + bridge + Covington strip, see AI_STATE) VERTICAL SLICE: one block of downtown Cincinnati: walk, run, jump, camera, get in/out of a car, drive,
+    crash, one gun, one cop, phone controls; framerate measured on the owner's Fold before going further.
+  - **R106c** `[todo]` MAP PIPELINE: OpenStreetMap data (free with credit; Google Maps data can't be copied into a game) →
+    a tool that keeps major roads, river/lake, rail, building footprints + heights, landmarks, and squashes distance
+    (downtowns close to real scale, suburbs and the I-74 / I-65 drives shrunk) → our own map file; streamed in chunks
+    with fog. Cincinnati (Ohio River, Roebling Bridge, the ballparks, Fountain Square, Over-the-Rhine, Mt. Adams),
+    Indianapolis (Monument Circle, Mass Ave, canal, the Speedway for races), Chicago (the Loop, Sears/Willis Tower, the
+    Bean, Navy Pier, Wrigley, the L, Lake Shore Drive). Landmarks hand-built low-poly. Needs the OSM servers allowed in the
+    cloud environment.
+  - **R106d** `[todo]` LIFE ON THE STREETS: traffic on the road graph, pedestrians, wanted level + police (cars, roadblocks,
+    helicopter), guns (pistol, shotgun, SMG, rifle, melee, thrown), auto-aim, health/armor, hospital/jail respawn.
+  - **R106e** `[todo]` STORY: missions per city (drive, chase, heist, escort, races, bosses = roster characters), cutscenes
+    in the comm-box/talk style, voiced lines with fish.audio, unlocks into the roster like the rest of the game.
+  - **R106f** `[todo]` WORLD STUFF: safehouses (save), garages (keep cars), money, shops (guns, clothes/outfits), robberies
+    (stores, gas stations, a bank heist), side jobs (taxi, pizza delivery, ambulance, firetruck, vigilante), parody brand
+    stores/billboards, collectibles, rampages, our own radio stations (own music + DJ voices; no real songs).
+  - **R106g** `[todo]` PLAYABLE CHARACTERS: Sean, Amber, your chosen character (human body + face decal like Boulder
+    Run), Loki/Mylo/KC (dog body: bites, runs, still drives); models from CC0 packs (Quaternius / Kenney: people, cars,
+    city kits, animals).
+  - **R106h** `[todo]` ONLINE: two players free roam + co-op missions (player 1's phone runs traffic/police).
+  - **R106j** `[verify]` PERSONAL PLACES (owner, Dec 20: "like the real places, GTA-scaled"; NO street addresses in the game,
+    code or docs: the game is public): Bellevue Fairfield Ave strip + Slow Ride Vintage (Carlos & Crystal's shop) walk-in
+    interior v1 + riverside townhome row with Mom & Dad's end unit (exterior; interior from the owner's listing photos =
+    next) are in. TODO: Slow Ride v2 from more inside photos (west wall, counter, back), Crystal (photo -> character),
+    Mom & Dad's interior (mirrored layout: entry + stairs, espresso kitchen + island, navy fireplace wall, glass wall to
+    the deck, walkout basement), Coney Island, the childhood neighbourhood ("Home"), Sam's place + dirt-bike land (ask Sam).
+  - **R106k** `[doing]` LOOK UPGRADE: GPT texture kit (facade sheets per building at fixed pixel sizes with window grids,
+    seamless ground/road/sidewalk tiles, interior wall/floor sheets, sign art) + templates + import tool, like the
+    other games' art kits; then lighting polish (baked ambient occlusion on walls/ground, evening/night light, window glow).
+    Dec 20: texture kit DONE (34 slots in src/data/cityTextures.js: Bellevue/Slow Ride/townhome fronts, ground, downtown walls,
+    Slow Ride inside; templates + PROMPTS.md in docs/art-for-gpt/city-templates, brief CITY-TEXTURES.md, import tools/city/import.py).
+    Waiting for GPT batch 1. Dec 20: LIGHTING done (mw/light.js: day/night cycle, sun shadow map, lit windows from masks of each texture,
+    lamps + headlights, contact shade). Still to do in R106k: texture kits for Mom & Dad's inside, cars (UV templates), outfits, props + grass
+    (owner: "really good textures for everything"), CC0 props, phone check (fps with shadows). Cars: DONE Dec 20 = real CC0 models
+    (rgsdev pack, flat colours; their UVs exist if GPT car sheets are wanted later); ambulance/bus/fire truck/limo/box truck not used yet.
+  - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
+- **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
+  through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
+  - **R107a** QUESTIONS: lots and lots more, real WWTBAM-style (easy jokey $100-$1,000, real difficulty climb to $1M, four
+    believable answers), checked facts; sorted by ladder step.
+  - **R107b** HOST = Regis Philbin (owner makes the pictures; we make templates), voiced with fish.audio (owner finds the
+    voice model), "Is that your final answer?", the lifeline lines, the check presentation.
+  - **R107c** REAL SOUNDS: owner finds the show's cues (let's play, question beds per level, lock-in, right/wrong, lifelines,
+    commercial stings); wired like the TPIR soundboard (docs/SOUND-SOURCES).
+  - **R107d** THE STUDIO exactly like the show: hot seats in the round, lighting changes per level, the audience (our
+    characters, like the TPIR crowd) for Ask the Audience, the contestant's family/companion seated off to the side that
+    Regis talks to mid-show, Phone a Friend call (a roster character's face on the phone).
+  - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
+    the real show; Fastest Finger First round before it.
+  - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
+- **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,
+  Halo, all the space soldier stuff... super fun, references galore"). A 30-minute level (the current nights are shorter).
+  New weapons (pulse rifle with the ammo counter, smart gun, BFG, plasma, flamethrower, Morita, needler/energy sword
+  style), new playable characters (space marines from those films/games), new enemies (bugs: warriors, tankers, plasma bugs;
+  xenomorphs + facehuggers + the queen; imps/cacodemons; elite/grunt-style aliens), bosses. Mid-level MISSIONS in the
+  Among Us style: walk to a spot on the map and do a little task while the horde keeps coming (restore power, reroute the
+  reactor, motion-tracker sweep, hold the dropship pad, sentry guns like Aliens' director's cut). GPT templates for every
+  picture (characters, enemies, weapons, effects, ground, props, icons).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
 - **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates

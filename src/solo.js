@@ -49,7 +49,7 @@ const SOLO_IDS={
  'django-hangman-wanted':'cpu','microgame-rush':'cpu','rush-marathon':'cpu',
  // batch 5: co-op games with a take-turns version (Space Swarm plays solo) keep a CPU teammate (engine sets s.solo.coop +
  // s.solo.won); co-op games without one are played alone. Rainbow Rivals runs leg after leg, Balloon Battle is vs a CPU kart
- 'living-dead-horde':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
+ 'living-dead-horde':'alone','midwest':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
 };
 // Purely social games (they need two real people) are hidden from the 1P Arcade list.
 const SOLO_HIDDEN=new Set(['newlywed-spirit','roast-battle','draw-it']);

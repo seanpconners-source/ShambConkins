@@ -21,6 +21,7 @@ const DELAY=4; // online: ticcmds run this many tics (~0.11 s) after they are ma
 const {store}=require("src/state.js");
 const {soloProgress,soloFinish}=require("src/solo.js");
 const audio=require("src/audio.js");
+const {USER_PORTRAITS,isRasterArt}=require("src/data/userPortraits.js");
 const W=require("src/engines/doom/wad.js"),I=require("src/engines/doom/info.js"),{Gfx}=require("src/engines/doom/gfx.js");
 const {Renderer}=require("src/engines/doom/render.js"),{Game,WP}=require("src/engines/doom/game.js");
 const {Video,Melt}=require("src/engines/doom/video.js"),{Hud}=require("src/engines/doom/hud.js"),{Automap}=require("src/engines/doom/automap.js");
@@ -33,25 +34,75 @@ const OPTKEY='shambconkins-doom-options';
 function loadOptions(){let o={};try{o=JSON.parse(localStorage.getItem(OPTKEY)||'{}')||{};}catch{}return {messages:o.messages!==false,detail:o.detail===1?1:0,screenblocks:o.screenblocks===11?11:10,sens:Number.isFinite(o.sens)?o.sens:5,sfx:Number.isFinite(o.sfx)?o.sfx:10,music:Number.isFinite(o.music)?o.music:8,alwaysRun:o.alwaysRun!==false};}
 
 async function doom(s){
- const kind=s.game.doomGame==='doom2'?'doom2':'doom1';
  const [c,x]=s.canvas(960,600,{fill:true});s.body.classList.add('drag-arena-body');const FB=fullBleed(s,{bg:'#000'});
  c.style.imageRendering='pixelated';
  const shell=s.body.closest('.game-shell'),fsBtn=shell?.querySelector('.fb-fs');if(fsBtn){fsBtn.style.top='max(6px,var(--sa-t))';fsBtn.style.bottom='auto';fsBtn.style.left='auto';fsBtn.style.right='150px';fsBtn.style.transform='none';}
  s.hint('Left thumb: move. Right side: drag to turn. FIRE and USE buttons (drag on FIRE to turn too). Tap the arms numbers to switch weapon. MAP shows the automap; ☰ is the Doom menu.');
  const loadingText=t=>{x.fillStyle='#000';x.fillRect(0,0,s.W,s.H);x.fillStyle='#b00';x.font='bold 22px monospace';x.textAlign='center';x.fillText(t,s.W/2,s.H/2);};
+ // one DOOM tile: the 'doom' id asks which game (online: player 1's phone asks, the other waits for {pick})
+ let nf=null,app=null,theirs=null,got=null,pickMsg=null,gotPick=null;const early=[];
+ if(s.online)nf=netField(s,{pack:()=>({}),unpack:()=>{},onEvent:e=>{if(e&&typeof e==='object'&&e.wad!==undefined){theirs=e.wad;got?.();}
+  else if(e&&typeof e==='object'&&e.pick!==undefined){pickMsg=e.pick;gotPick?.();}else if(app)app.onNet(e);else early.push(e);}});
+ let kind=s.game.doomGame==='doom2'?'doom2':'doom1';
+ if(s.game.id==='doom'&&s.origin!=='board'){
+  if(!s.online||s.online.me===0){kind=await pickGame(s,c,x,FB.top);if(!s.alive)return;if(nf)nf.event({pick:kind});}
+  else{loadingText((s.players[1-s.online.me]?.name||'YOUR PARTNER').toUpperCase()+' IS PICKING THE GAME…');if(pickMsg===null)await new Promise(r=>{gotPick=r;s.cleanup(r);});if(!s.alive)return;kind=pickMsg==='doom2'?'doom2':'doom1';}}
+ if(kind==='doom2'&&s.game.id!=='doom-2')s.scoreAs='doom-2';
  loadingText('LOADING…');
  let wad;try{wad=await W.loadWad(kind);}catch(e){loadingText('No Doom data in this build.');await s.wait(2500);s.finish([0,0],'Doom could not load.');return;}
  if(!s.alive)return;
  // online: one channel for the whole game; both phones must run the same WAD (else both fall back to Freedoom)
- let nf=null,app=null;const early=[];
- if(s.online){let theirs=null,got=null;const mine=wadId(wad);
-  nf=netField(s,{pack:()=>({}),unpack:()=>{},onEvent:e=>{if(e&&typeof e==='object'&&e.wad!==undefined){theirs=e.wad;got?.();}else if(app)app.onNet(e);else early.push(e);}});
+ if(s.online){const mine=wadId(wad);
   loadingText('WAITING FOR '+(s.players[1-s.online.me]?.name||'YOUR PARTNER').toUpperCase()+'…');nf.event({wad:mine});
   if(theirs===null)await new Promise(r=>{got=r;s.cleanup(r);});if(!s.alive)return;
   if(theirs!==mine){try{wad=await W.loadWad(kind,{freedoom:true});}catch{}}if(!s.alive)return;}
  app=new DoomApp(s,wad,kind,c,x,FB,nf);s.debug=app.debugApi();for(const e of early.splice(0))app.onNet(e);
  app.start();
 }
+
+// The DOOM / DOOM II pick: two cards with each game's Arcade picture and logo; tap one (or 1/2, arrows + Enter).
+// The last pick is remembered (localStorage sc-doom-game) and lit.
+const PICKS=[{kind:'doom1',slot:'doom',name:'DOOM',sub:'Knee-Deep in the Dead · The Shores of Hell · Inferno'},{kind:'doom2',slot:'doom-2',name:'DOOM II',sub:'Hell on Earth'}];
+function pickGame(s,c,x,top){
+ return new Promise(done=>{
+  let sel=0,mem=null;try{mem=localStorage.getItem('sc-doom-game');sel=mem==='doom2'?1:0;}catch{}
+  const img=u=>{if(!u||!isRasterArt(u))return null;const i=new Image();i.decoding='async';i.src=u;return i;};
+  const art=PICKS.map(p=>({bg:img(USER_PORTRAITS['keyart:'+p.slot]),logo:img(USER_PORTRAITS['keyart:'+p.slot+'-logo'])}));
+  let rects=[],press=-1,pressT=0,over=false,t0=performance.now();
+  const ok=i=>i&&i.complete&&i.naturalWidth>0;
+  const lay=()=>{const W=s.W,H=s.H,m=Math.max(10,Math.min(W,H)*.03),y0=Math.max(top,64)+m*1.6,wide=W>=H*1.05,n=2;
+   if(wide){const cw=Math.min((W-m*3)/2,(H-y0-m)*1.78),ch=Math.min(H-y0-m,cw/1.25),x0=(W-cw*2-m)/2;return [0,1].map(i=>({x:x0+i*(cw+m),y:y0+(H-y0-m-ch)/2,w:cw,h:ch}));}
+   const cw=W-m*2,ch=Math.min((H-y0-m*2)/n,cw*.8);const yy=y0+(H-y0-m-ch*2-m)/2;return [0,1].map(i=>({x:m,y:yy+i*(ch+m),w:cw,h:ch}));};
+  const rr=(r,k)=>{x.beginPath();x.roundRect?x.roundRect(r.x,r.y,r.w,r.h,k):x.rect(r.x,r.y,r.w,r.h);};
+  const draw=()=>{if(over||!s.alive)return;requestAnimationFrame(draw);if(s.paused)return;
+   const W=s.W,H=s.H,t=(performance.now()-t0)/1000;x.save();x.setTransform(c.width/W,0,0,c.height/H,0,0);x.imageSmoothingEnabled=true;
+   x.fillStyle='#000';x.fillRect(0,0,W,H);const g=x.createRadialGradient(W/2,H,10,W/2,H,Math.max(W,H));g.addColorStop(0,'#3a0600');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H);
+   rects=lay();const fs=Math.max(15,Math.min(30,W/22));x.textAlign='center';x.textBaseline='middle';x.font=`bold ${fs}px monospace`;x.fillStyle='#d01010';x.shadowColor='#f00';x.shadowBlur=8;
+   x.fillText('CHOOSE YOUR DOOM',W/2,Math.max(top,64)*.55+fs*.3);x.shadowBlur=0;
+   rects.forEach((r,i)=>{const p=PICKS[i],a=art[i],on=i===sel,k=Math.min(18,r.w*.04),pk=press===i?Math.max(0,1-(performance.now()-pressT)/180):0;
+    x.save();const sc=1+(on?.015+.01*Math.sin(t*3):0)-pk*.03;x.translate(r.x+r.w/2,r.y+r.h/2);x.scale(sc,sc);x.translate(-(r.x+r.w/2),-(r.y+r.h/2));
+    rr(r,k);x.save();x.clip();x.fillStyle=i?'#2a0a00':'#1a0a0a';x.fillRect(r.x,r.y,r.w,r.h);
+    if(ok(a.bg)){const iw=a.bg.naturalWidth,ih=a.bg.naturalHeight,z=Math.max(r.w/iw,r.h/ih);x.drawImage(a.bg,r.x+(r.w-iw*z)*.6,r.y+(r.h-ih*z)*.35,iw*z,ih*z);}
+    const sh=x.createLinearGradient(0,r.y+r.h*.35,0,r.y+r.h);sh.addColorStop(0,'#0000');sh.addColorStop(1,'#000e');x.fillStyle=sh;x.fillRect(r.x,r.y,r.w,r.h);
+    if(!on){x.fillStyle='#0007';x.fillRect(r.x,r.y,r.w,r.h);}
+    const lw=r.w*.62,lh=r.h*.32,ly=r.y+r.h*.86-lh;
+    if(ok(a.logo)){const iw=a.logo.naturalWidth,ih=a.logo.naturalHeight,z=Math.min(lw/iw,lh/ih);x.drawImage(a.logo,r.x+r.w*.04,ly+lh-ih*z,iw*z,ih*z);}
+    else{x.textAlign='left';x.font=`bold ${Math.min(lh*.8,r.w/7)}px monospace`;x.fillStyle='#e02020';x.fillText(p.name,r.x+r.w*.05,ly+lh*.6);}
+    x.textAlign='left';x.font=`${Math.max(10,Math.min(15,r.w/34))}px monospace`;x.fillStyle='#ddd';x.fillText(p.sub,r.x+r.w*.05,r.y+r.h*.93,r.w*.9);
+    if(on&&mem){x.font=`bold ${Math.max(10,Math.min(14,r.w/30))}px monospace`;const tx='LAST PLAYED',tw=x.measureText(tx).width+16;x.fillStyle='#c00';x.fillRect(r.x+r.w-tw-10,r.y+10,tw,22);x.fillStyle='#fff';x.textAlign='center';x.fillText(tx,r.x+r.w-tw/2-10,r.y+21);}
+    x.restore();rr(r,k);x.lineWidth=on?4:2;x.strokeStyle=on?`hsl(0,100%,${45+10*Math.sin(t*4)}%)`:'#511';x.stroke();
+    if(pk){x.fillStyle=`rgba(255,40,20,${pk*.35})`;rr(r,k);x.fill();}x.restore();});
+   x.restore();};
+  const choose=i=>{if(over)return;over=true;sel=i;press=i;pressT=performance.now();try{localStorage.setItem('sc-doom-game',PICKS[i].kind);}catch{}
+   if(store.profile?.settings?.sound!==false)try{audio.tone(110,.12,.05,'sawtooth');}catch{}
+   c.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);done(PICKS[i].kind);};
+  const hit=e=>{const b=c.getBoundingClientRect(),px=(e.clientX-b.left)*s.W/b.width,py=(e.clientY-b.top)*s.H/b.height;return rects.findIndex(r=>px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h);};
+  const onDown=e=>{if(s.paused)return;const i=hit(e);if(i>=0){e.preventDefault();choose(i);}};
+  const onKey=e=>{if(s.paused||over)return;const k=e.key;if(k==='1'||k==='2'){e.preventDefault();choose(+k-1);}else if(/Arrow(Left|Right|Up|Down)/.test(k)){e.preventDefault();sel=1-sel;}else if(k==='Enter'||k===' '){e.preventDefault();choose(sel);}};
+  c.addEventListener('pointerdown',onDown);window.addEventListener('keydown',onKey,true);
+  s.cleanup(()=>{over=true;c.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);done('doom1');});
+  s.debug={pick:i=>choose(i),picking:true,rects:()=>rects};
+  draw();});}
 
 // the same data on both phones: name, game mode and the whole lump directory
 function wadId(w){let h=w.dir.length;for(const l of w.dir)h=(Math.imul(h,31)+l.size+l.name.charCodeAt(0))|0;return `${w.label}|${w.mode}|${h>>>0}`;}

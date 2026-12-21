@@ -18,9 +18,11 @@ const AC=()=>require("src/arcadeConsole.js");
 const {modesOf}=require("src/data/gameModes.js");
 
 // Engines that open on their own title/menu screen (Seanic, SMB, Sean of a Gun, The Price Is Right guide, the Pool Hall...):
-// the game starts straight there instead, and comes back to OUR screen after a game with the result and Play again.
-const OWN_TITLE=new Set(['broforce','sonic3','marioBros','sotn','sundown','boxing','chase','brawler','partyPrice','arcadegolf',
- 'crappycrush','bricksQuest','doom','strands','pinball','minigolf','pool','bowling','headlaunch','hole','penalty','partySimon','blocks']);
+// our title screen is never shown for them (owner, Dec 20): Play starts straight on theirs, Exit goes back to the Arcade
+// and a finished run shows the plain result card (gameLauncher). Their mode is picked on the Arcade hero.
+const OWN_TITLE=new Set(['midwest','broforce','sonic3','marioBros','sotn','sundown','boxing','chase','brawler','partyPrice','arcadegolf',
+ 'crappycrush','bricksQuest','doom','strands','pinball','minigolf','pool','bowling','headlaunch','hole','penalty','partySimon','blocks',
+ 'mancala','castlevania','stickdot']);
 const ownTitle=g=>!!g&&OWN_TITLE.has(g.engine);
 
 function hash(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h);}

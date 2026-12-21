@@ -8,7 +8,7 @@ for(const [id,ep,map] of [['doom',1,8],['doom-2',1,30]]){
  await page.evaluate(()=>{window.ShambConkins.store.profile.settings.solo={on:true,who:0,level:'normal'};});await act('arcade');await page.waitForTimeout(300);
  await page.evaluate(id=>{const b=document.createElement('button');b.dataset.action='arcade-solo';b.dataset.id=id;document.body.append(b);b.click();b.remove();},id);
  await page.waitForTimeout(400);await page.click('#dialog button.primary');
- for(let i=0;i<40;i++){await page.waitForTimeout(300);await page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]:not(:disabled)')?.click());if(await page.evaluate(()=>!!window.ShambConkins.store.session?.debug?.app))break;}
+ for(let i=0;i<40;i++){await page.waitForTimeout(300);await page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]:not(:disabled)')?.click());if(await page.evaluate(()=>{const d=window.ShambConkins.store.session?.debug;if(d?.picking)d.pick(0);return !!d?.app;}))break;}
  const D=()=>page.evaluate(()=>{const d=window.ShambConkins.store.session?.debug;return d?.app?{state:d.state,map:d.game.gamemap,fin:d.finale}:{gone:true};});
  await page.evaluate(([ep,map])=>window.ShambConkins.store.session.debug.warp(ep,map),[ep,map]);await page.waitForTimeout(1500);
  await page.evaluate(()=>window.ShambConkins.store.session.debug.exit());
