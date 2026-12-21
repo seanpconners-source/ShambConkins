@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.99
+- Dev mode only: more polish on the unfinished Test Game (real signs, a fixed door). Still hidden and not ready for play.
+
 ## v0.99.98
 - Dev mode only: more work on the unfinished Test Game (new painted textures, more places). Still hidden and not ready for play.
 
