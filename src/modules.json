@@ -652,7 +652,11 @@
   "src/engines/gameshow/commercials.js",
   "src/engines/wm/sound.js",
   "src/engines/wm/stage.js",
-  "src/data/wmNecks.js"
+  "src/data/wmNecks.js",
+  "src/data/wofPuzzles.js",
+  "src/engines/wof/rules.js",
+  "src/data/wofSprites.js",
+  "src/data/patVoice.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

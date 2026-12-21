@@ -216,6 +216,15 @@ if (fs.existsSync(wmDir)) for (const f of fs.readdirSync(wmDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('wm:' + m[1].toLowerCase(), MIME[ext], ext, path.join(wmDir, f));
 }
+// Wheel of Fortune and Dan Vega's Mega Money Quiz art: assets/wof/<slot> -> wof:<slot> (src/data/wofSprites.js),
+// assets/megaquiz/<slot> -> dv:<slot> (src/data/dvSprites.js).
+for (const [dir, pre] of [['assets/wof', 'wof:'], ['assets/megaquiz', 'dv:']]) {
+  const d = path.join(root, dir);
+  if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) {
+    const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
+    if (m) drop(pre + m[1].toLowerCase(), MIME[ext], ext, path.join(d, f));
+  }
+}
 // Entrapment art: assets/entrapment/<slot>.(webp|png) -> trap:<slot> (slots in src/data/trapSprites.js).
 const trapDir = path.join(root, 'assets/entrapment');
 if (fs.existsSync(trapDir)) for (const f of fs.readdirSync(trapDir)) {
