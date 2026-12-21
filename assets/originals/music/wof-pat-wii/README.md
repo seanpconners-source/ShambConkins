@@ -14,7 +14,7 @@ and-it-s-turned-to-star.mp3	And it s turned to star
 and-our-first-spinner-will-be.mp3	And our first spinner will be
 before-and-after.mp3	Before and after
 choose-a-letter-in-the-puzzle-to-pick-up-that-wild-card.mp3	Choose a letter in the puzzle to pick up that wild card
-congratulations-you-ve-won-some-prizes-and-all-that-cash-as-.mp3	Congratulations you ve won some prizes and all that cash as well
+congratulations-you-ve-won-some-prizes-and-all-that-cash-as-well.mp3	Congratulations you ve won some prizes and all that cash as well
 easy.mp3	Easy
 good-night-everybody.mp3	Good night everybody
 got-the-2000-and-they-ll-be-spinning-shortly-charlie.mp3	Got the 2000 and they ll be spinning shortly Charlie

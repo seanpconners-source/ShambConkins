@@ -251,7 +251,7 @@ async function wheelOfFortune(s){
   await nap(900);const ok=await cpuSolveRight(c);caption(`<b>${e(c.short)}:</b> ${e(ok?st.text:wrongGuess())}`);await nap(1500);return ok;}
  function wrongGuess(){const w=st.text.split(' ');const i=Math.floor(R()*w.length);w[i]=w[i].split('').reverse().join('');return w.join(' ');}
  // money for a correct consonant
- async function wonLetter(c,n,value){const gain=value*n;c.round+=gain;if(gain)snd.sfx.ding();await say(n>=4?'yes-4':n===3?'yes-3':n===2?'yes-2':'yes-1');}
+ async function wonLetter(c,n,value){const gain=value*n;c.round+=gain;if(gain)snd.sfx.ding();await say(n>=4?'yes-4':n===3?'yes-3':n===2?'yes-2':'yes-1');if(R()<.22)await say('keep');}
  // the result of one turn: 'keep' | 'next' | 'won'
  async function takeTurn(c){st.cur=c.i;
   while(s.alive){const canSpin=anyCon()&&consLeft()!==false&&[...RU.CONSONANTS].some(ch=>!st.called.has(ch)),canVowel=c.round>=250&&[...RU.VOWELS].some(v=>!st.called.has(v));
@@ -288,7 +288,7 @@ async function wheelOfFortune(s){
   const ok=forced?true:await solveAttempt(c);if(ok===null)return 'keep';
   if(ok){showAll();return 'won';}snd.sfx.buzz();await say('wrong');return 'next';}
  async function roundWon(c){snd.sfx.chime();snd.cue('solve',{vol:.8});snd.crowd('applause',.5);c.mood='win';cut('player',{focus:c.i,lt:[c.short.toUpperCase(),'solves the puzzle!']});
-  let amt=Math.max(1000,c.round);const min=c.round<1000;if(c.prize){amt+=c.prize.v;}await say(R()<.5?'right':'right-2');if(min)await say('house-min');
+  let amt=Math.max(1000,c.round);const min=c.round<1000;if(c.prize){amt+=c.prize.v;c.wonPrize=true;}await say(R()<.5?'right':'right-2');if(min)await say('house-min');
   c.bank+=amt;if(c.prize)await line(`And you win ${c.prize.name.toLowerCase().replace('a trip','a trip')}!`,2000);banner(`${c.short.toUpperCase()} WINS ${money(amt)}`,'#7dff5a',2.2);
   for(const o of C){o.round=0;o.prize=null;o.mood='normal';}c.mood='normal';await nap(1400);}
  // ================= TOSS-UP =================
@@ -314,7 +314,7 @@ async function wheelOfFortune(s){
  function setPuzzle(p){st.cat=p.cat;st.text=p.text;st.lay=RU.layout(p.text)||RU.layout('WHEEL OF FORTUNE');st.called=new Set();st.lit.clear();st.turned=new Set();st.fill=null;}
  // ================= A ROUND =================
  async function playRound(r,starter,{speedAt=0}={}){st.round=r;st.wheel=RU.wheelFor(r);st.wo={};wheelCache.key=null;const p=nextPuzzle();setPuzzle(p);
-  st.cur=starter;cut('board');snd.cue('sting',{vol:.6});await say(r===1?'round-2':r===2?'round-3':'round');caption(`<b>${e(p.cat)}</b>`);await nap(800);
+  st.cur=starter;cut('board');snd.cue('sting',{vol:.6});if(r===0)await say('vanna-trip');await say(r===1?'round-2':r===2?'round-3':'round');caption(`<b>${e(p.cat)}</b>`);if(/^BEFORE/.test(p.cat))await say('cat-ba');await nap(800);
   let cur=starter,turns=0;
   while(s.alive){if(speedAt&&turns>=speedAt){return await speedUp(cur);}
    const res=await takeTurn(C[cur]);if(busy())return -1;
@@ -334,6 +334,7 @@ async function wheelOfFortune(s){
    if(st.called.has(ch)){snd.sfx.buzz();cur=(cur+1)%3;continue;}
    const n=await reveal(ch,{quick:true});const vow=RU.VOWELS.includes(ch);if(n&&!vow)c.round+=value*n;
    if(!n){snd.sfx.buzz();await say('no');cur=(cur+1)%3;continue;}
+   if(vow&&!st.saidVowel){st.saidVowel=true;await say('speed-vowel');}
    if(solvedNow()){await roundWon(c);return cur;}
    // three seconds to solve
    let go=false;if(c.human&&!AUTO()){go=await ask({buttons:[['SOLVE','y',false,'red']],timer:3,hintText:'Three seconds!'})==='y';}
@@ -368,7 +369,7 @@ async function wheelOfFortune(s){
  await WS.ready(['logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand'],2500);
  // the open
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1500);if(busy())return;await say('ann-open');
- cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('open-1');if(busy())return;
+ cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;
  // meet the players
  await say('meet-1');for(const c of C){cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});
   if(c.player<0){const q=quoteOf(c.id,R);await nap(1100);if(q&&R()<.7){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));await say(`react-${1+Math.floor(R()*4)}`);}else await nap(800);}else await nap(1500);
@@ -382,7 +383,9 @@ async function wheelOfFortune(s){
   s.setScores?.(s.players.map((_,i)=>C[i].bank));}
  if(busy())return;
  // the champion
- const top=C.reduce((a,b)=>b.bank>a.bank?b:a,C[0]);cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'today\'s champion, '+money(top.bank)]});snd.cue('win',{vol:.75});snd.crowd('cheer',.5);await say('total');
+ const top=C.reduce((a,b)=>b.bank>a.bank?b:a,C[0]);cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'today\'s champion, '+money(top.bank)]});snd.cue('win',{vol:.75});snd.crowd('cheer',.5);await say(top.wonPrize?'total-prizes':'total');
+ {const rest=C.filter(c=>c!==top).sort((a,b)=>b.bank-a.bank);for(const [k,c] of rest.entries()){if(busy())return;if(k===0&&!c.bank)continue;
+  cut('player',{focus:c.i,lt:[c.short.toUpperCase(),money(c.bank)]});await say(k===0?'second':'thanks');}}
  if(!board&&top.player>=0&&s.alive)await bonusRound(top);
  if(busy())return;cut('host',{patPose:'bye'});snd.cue('theme',{vol:.6});snd.crowd('applause',.45);await say('bye');await nap(800);
  const scores=s.players.map((_,i)=>C[i].bank);
