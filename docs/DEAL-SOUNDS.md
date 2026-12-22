@@ -73,3 +73,30 @@ One clip per file, just him saying it. Close wording is fine: tell Claude the ex
 | `deal-howie-one-million-dollars.mp3` | One! Million! Dollars! |
 | `deal-howie-congratulations.mp3` | What a night! Congratulations! |
 | `deal-howie-good-night.mp3` | Thanks for watching Deal or No Deal. Good night, everybody! |
+
+## Where the real ones are (owner's links, Dec 22)
+
+All of these ask for a human check before a download, so the owner downloads them and Claude imports them. Use the best-quality copy.
+
+| Source | What it has |
+|---|---|
+| sounds.spriters-resource.com/wii/dealornodeal | the Wii game's sounds, voices included (contents not seen yet): first choice |
+| downloads.khinsider.com, album deal-or-no-deal-arcade-gamerip-2007 | the arcade game's music (track list not seen yet) |
+| 101soundboards.com boards 35203 and 28512 | not seen yet |
+| soundboard.com/sb/Deal_Or_No_Deal_sounds | 17 tracks, mapped below by title (not heard yet) |
+
+| soundboard.com track | File |
+|---|---|
+| Theme Song (or its alternate) | `deal-theme` |
+| Continue music | `deal-nodeal` |
+| Thinking music / alternate / Big money thinking cue | `deal-bed` / `deal-bed-mid` / `deal-bed-high` |
+| The banker is calling - phone | `deal-sfx-ring` |
+| Bank made a large offer / small offer | `deal-sfx-offer` (large; the small one needs its own slot) |
+| Case is being opened | `deal-sfx-latch` |
+| Small case opened | `deal-sfx-good` |
+| Big amount gone / Thud when big amount is revealed | `deal-sfx-million` / `deal-sfx-bad` |
+| Board at first when all money is there | `deal-stairs` or a new board cue, by ear |
+| Case picked cue | `deal-sfx-pick` |
+| Deal! player takes banks offer / Deal cue | `deal-deal` / `deal-sfx-button` |
+
+The host's voice: only his real recorded clips go in. No generated lines in his voice.
