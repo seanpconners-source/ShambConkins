@@ -3,7 +3,7 @@
 #   python3 tools/gameshow/guide-promo-templates.py [slot ...]
 import sys,os
 from PIL import Image,ImageDraw,ImageFont
-SLOTS=sys.argv[1:] or ['guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-newlywed','guide-promo-roast','guide-promo-pictionary']
+SLOTS=sys.argv[1:] or ['guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel']
 OUT='docs/art-for-gpt/guide-promo-templates';os.makedirs(OUT,exist_ok=True)
 def font(px):
     for f in ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','DejaVuSans-Bold.ttf']:

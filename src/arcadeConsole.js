@@ -64,7 +64,7 @@ const COLLECTIONS=[
  ['mobile','Mobile Hits','The games everyone had on their phone','paddys-hole',['crappy-crush','sqwordle','words-n-shit','taskmaster-fruit-ninja','flappy-disaster','crossy-chaos','paddys-hole','bricks-breaker-quest','brawndo-fruit-merge','angry-heads','snake-run','snake-v-snake','home-alone-paint-can']],
  ['sports','Sports','Ballparks, rinks, lanes and greens','major-league-bats',['@baseball','mcgavin-pro-tour','kingpin-bowling','league-penalties','happy-gilmore-golf','taskmaster-curling','@ducks','underdog-dodgeball','fight-night','baseketball-shootout','wind-archery','fast-quarter-mile']],
  ['paddys',"Paddy's Pub",'Beer pong, flip cup, darts, pool and the bar machine','paddys-beer-pong',['@pool','paddys-beer-pong','flipadelphia-cup','paddys-darts','megatouch-photohunt']],
- ['party','Party Games','Quick, loud and stupid','taskmaster-micro-relay',['@taskmaster','@rush','@southpark','hungry-hungry-heads','review-pancakes','kitchen-service','gopher-hunt','warehouse-shift','rainbow-rivals']],
+ ['party','Party Games','Quick, loud and stupid','taskmaster-micro-relay',['@taskmaster','@rush','@southpark','hungry-hungry-heads','review-pancakes','newlywed-spirit','roast-battle','draw-it','kitchen-service','gopher-hunt','warehouse-shift','rainbow-rivals']],
  // GAME SHOWS (owner, Dec 21): ONE tile, the Game Show Channel (the TV guide) = the only way into The Price Is Right,
  // Millionaire, Little Buff Boys and the rest (their games are guideOnly in gameRegistry); Trivia Night is its own tile
  ['!game-show-guide'],['@trivia'],

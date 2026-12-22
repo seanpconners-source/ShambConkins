@@ -192,6 +192,14 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
     the real show; Fastest Finger First round before it.
   - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
+- **R109** `[todo]` THE NEWLYWED GAME, FINISHED (owner, Dec 22: "isnt even finished... lets at least finish it if its going to be here").
+  Off the TV guide until then (it plays from Party Games, 2 players: src/engines/partyNewlywed.js = plain question cards). To
+  finish it like the other shows: the 70s set, the host at his podium, couples side by side, the "wives leave the stage" round and
+  the swap, answer cards held up on the match, banter, the bonus question, theme + crowd, GPT art kit, guide card + promo;
+  then a SHOWS row in src/engines/tpir/guide.js. Ask the owner first: which era/host, and solo vs a CPU couple.
+- **R110** `[doing]` DEAL OR NO DEAL (owner, Dec 21): the whole show is built, held back in v0.99.102 (dev mode shows it on the guide)
+  until GPT's models, cases and first contestants are in (19 of 83 pictures so far). To open it: drop secret/devOnly/randomEligible
+  from its row in src/packs/partyPack.js and the promo-deal check in src/engines/gameshow/commercials.js.
 - **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,
   Halo, all the space soldier stuff... super fun, references galore"). A 30-minute level (the current nights are shorter).
   New weapons (pulse rifle with the ammo counter, smart gun, BFG, plasma, flamethrower, Morita, needler/energy sword

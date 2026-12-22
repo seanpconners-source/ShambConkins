@@ -3,11 +3,18 @@
 // round with the glowing glass floor and light rig, Regis in his monochrome suit, the chrome hot seats, our characters' faces
 // on the contestants, the family, the audience, the Fastest Finger riser, the phone screen, the check.
 const WS=require('src/data/wmSprites.js');
-const {drawFaceById,faceHeight}=require('src/headFacts.js');
+const {drawFaceById,faceHeight,faceGeom,drawNeck}=require('src/headFacts.js');
+const {lookOf}=require('src/data/castLooks.js');
+const {onePerson}=require('src/engines/gameshow/bodies.js');
 const {NECKS}=require('src/data/wmNecks.js');
-// Faces on GPT's headless bodies: the chin sits on the measured neck and the face (cheek to cheek) is as wide as that body
-// wants (src/data/wmNecks.js: measured against Regis's own pictures, the same scale). Owner, Dec 20: heads all over the place.
-function chinOn(g,id,mood,nx,ny,faceW,dir){const fh=faceHeight(id,mood,faceW);drawFaceById(g,id,mood,nx,ny-fh*.46,faceW,dir);}
+// Faces on GPT's headless bodies: the bottom of the face goes on a spot placed by eye on every body, down in the collar like the
+// Price Is Right audience, and the face is as wide as that body wants (src/data/wmNecks.js). Owner, Dec 22: "the heads in
+// millionaire all float and sizes arent right". wear(): the neck in the collar's gap, the body, the head, and a fist or hands
+// that belong in front of the face again on top. `body(x0,y0,x1,y1)` draws the body picture (or that part of it, picture px).
+function wear(g,id,mood,nk,at,k,dir,body,cap=false){const [x,y]=at(nk[0],nk[1]);let w=nk[2]*k;if(cap)w*=headCap(id);drawNeck(g,id,x,y,nk[2]*k);body();
+ drawFaceById(g,id,mood,x,y-faceHeight(id,mood,w)*.5,w,dir);if(nk[3]){const [a,b]=[at(nk[3][0],nk[3][1]),at(nk[3][2],nk[3][3])];g.save();g.beginPath();g.rect(Math.min(a[0],b[0]),a[1],Math.abs(b[0]-a[0]),b[1]-a[1]);g.clip();body();g.restore();}}
+// in a row of people, a head much wider than its face (a big hat, a cartoon skull) is shrunk so it doesn't dwarf the row
+const CAPS=new Map();function headCap(id){if(CAPS.has(id))return CAPS.get(id);let k=1;try{const o=faceGeom(id,'normal',100,0,0,false),r=o?Math.max(o.head.w,o.head.h*.8)/100:1;if(r>1.45)k=1.45/r;}catch{}CAPS.set(id,k);return k;}
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=n=>'$'+n.toLocaleString('en-US');
 function txt(g,str,x,y,size,col,{font='"SC Nunito",sans-serif',w=900,max=0,align='center'}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
@@ -41,8 +48,8 @@ function backdrop(g,W,H,t,base,opts={}){const b=WS.backdrop(base,W,H);if(!b.im){
   // people taller than the free band: keep their heads (the top of the focus) in it, the graphics cover the rest
   if((y1-y0)*ih*k>rh){cy=y0;ry=r.y0+rh*.06;}}
  let ox=rx-cx*iw*k,oy=ry-cy*ih*k;ox=clamp(ox,W-iw*k,0);oy=clamp(oy,H-ih*k,0);
- const e=opts.ease;if(e){if(e.id===opts.id&&e.base===base&&e.W===W&&e.H===H){const a=1-Math.exp(-(opts.dt||1/60)*2.2);e.k+=(k-e.k)*a;e.ox+=(ox-e.ox)*a;e.oy+=(oy-e.oy)*a;
-  k=e.k;ox=clamp(e.ox,W-iw*k,0);oy=clamp(e.oy,H-ih*k,0);}else Object.assign(e,{id:opts.id,base,W,H,k,ox,oy});}
+ const e=opts.ease;if(e){if(e.id===opts.id&&e.base===base&&e.iw===iw&&e.W===W&&e.H===H){const a=1-Math.exp(-(opts.dt||1/60)*2.2);e.k+=(k-e.k)*a;e.ox+=(ox-e.ox)*a;e.oy+=(oy-e.oy)*a;
+  k=e.k;ox=clamp(e.ox,W-iw*k,0);oy=clamp(e.oy,H-ih*k,0);}else Object.assign(e,{id:opts.id,base,iw,W,H,k,ox,oy});}
  g.drawImage(im,ox,oy,iw*k,ih*k);
  return {...(b.slot?.spots||{}),pic:true,shape:b.shape,k,iw,ih,map:(fx,fy)=>[ox+fx*iw*k,oy+fy*ih*k],ph:ih*k,pw:iw*k};}
 // where people go on each set, picture fractions per shape (measured on GPT's pictures, Dec 20): the hot seats right by the
@@ -62,17 +69,20 @@ const SEATS={'set-family':{wide:{x:[.2,.51,.82],rows:[[.27,.66]]},tall:{x:[.19,.
 const STRIP={ff:4,family:3,aud:4},POSE={ff:{normal:0,type:1,think:2,look:3,win:4,sad:5,clap:6,gasp:7},family:{normal:0,clap:1,nervous:2,win:3,sad:4,wave:5,think:6,point:7},
  aud:{normal:0,think:0,clap:1,vote:2,gasp:3,laugh:4,win:5,cheer:5,nervous:6,stand:7,sad:3}};
 const hashId=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
-const stripOf=(group,id)=>WS.picture(`${group}-body-${1+hashId(id)%STRIP[group]}`);
+// a woman's body for a woman, a man's for a man (castLooks.js); creatures and robots any
+const WOMEN={ff:[2,4],family:[1],aud:[2,4]},MEN={ff:[1,3],family:[2,3],aud:[1,3]};
+const stripN=(group,id)=>{const b=lookOf(id).build,l=b==='f'?WOMEN[group]:b==='m'?MEN[group]:null;return l?l[hashId(id)%l.length]:1+hashId(id)%STRIP[group];};
+const stripOf=(group,id)=>WS.picture(`${group}-body-${stripN(group,id)}`);
 // one waist-up person from a strip: (x, waist y), cell height h
 // a cell cut out of the strip with its bottom faded out (the waist melts into the seat/desk instead of a hard cut)
 const cells=new Map();
 function cellCanvas(pic,cell,h,fade){const H=Math.max(8,Math.round(h)),key=pic.src.length+':'+pic.src.slice(-24)+'|'+cell+'|'+H+'|'+fade;let c=cells.get(key);if(c)return c;
- if(cells.size>160)cells.clear();c=document.createElement('canvas');const W=Math.round(H/2);c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(pic,cell*256,0,256,512,0,0,W,H);
+ if(cells.size>160)cells.clear();c=document.createElement('canvas');const W=Math.round(H/2);c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(pic,cell*256,0,256,512,0,0,W,H);onePerson(x,W,H);
  if(fade){x.globalCompositeOperation='destination-out';const gr=x.createLinearGradient(0,H*(1-fade),0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(0,H*(1-fade),W,H*fade);}
  cells.set(key,c);return c;}
-function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16){const n=1+hashId(id)%STRIP[group],pic=WS.picture(`${group}-body-${n}`);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
- g.drawImage(cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);const nk=NECKS[`${group}-body-${n}`]?.[cell];
- if(nk)chinOn(g,id,mood,x+(nk[0]-128)*k,y-h+nk[1]*k,nk[2]*k,-1);else drawFaceById(g,id,mood,x,y-h+121*k,60*k,-1);return true;}
+function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16){const n=stripN(group,id),pic=WS.picture(`${group}-body-${n}`);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
+ const nk=NECKS[`${group}-body-${n}`][cell],body=()=>g.drawImage(cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);
+ wear(g,id,mood,nk,(px,py)=>[x+(px-128)*k,y-h+py*k],k,-1,body,true);return true;}
 // the camera focus for a seated group: the heads of row 0 (family) or all rows, picture fractions
 function seatFocus(base,shape,n=99){const sp=SEATS[base]?.[shape];if(!sp)return null;const rows=sp.rows.slice(0,Math.max(1,Math.ceil(n/sp.x.length)));
  const t=rows[0][0],c=rows[rows.length-1][1],d=rows[0][1]-rows[0][0];return [Math.max(0,sp.x[0]-.14),Math.max(0,t-d*.55),Math.min(1,sp.x[sp.x.length-1]+.14),c];}
@@ -91,6 +101,7 @@ function chair(g,x,y,h,dir=1){const pic=WS.picture('hotseat-chair');if(pic){cons
 const SUIT=['#1d2433','#2b2533','#1f2a2a'];
 function regis(g,x,y,h,{seated=true,cu=false,talk=0,mood='neutral',dir=1,t=0,suit=0}={}){
  const pic=cu?WS.picture('host-cu-'+(REGIS_MOOD.cu[mood]||mood))||WS.picture('host-cu-neutral'):seated?WS.picture('host-sit-'+(REGIS_MOOD.sit[mood]||mood))||WS.picture('host-sit-neutral'):WS.picture('host-stand-'+mood)||WS.picture('host-stand-'+({shake:'shake',walk1:'walk1',walk2:'walk2'}[mood]||'welcome'));
+ if(!cu&&!seated&&mood==='shake')dir=-dir;// GPT drew the handshake facing left, every other standing picture faces right
  if(pic){const k=h/pic.height;g.save();g.translate(x,y);if(dir<0)g.scale(-1,1);g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();return;}
  const c=SUIT[suit%3];g.save();g.translate(x,y);g.scale(dir,1);const u=h/10;
  if(cu){// chest up
@@ -110,13 +121,13 @@ function face(g,x,y,s,talk,mood,t){g.save();g.translate(x,y);g.fillStyle='#e8bf9
  const open=talk?(.25+.75*Math.abs(Math.sin(t*13)))*s*.07:0;g.fillStyle='#7a2c30';g.beginPath();
  if(mood==='sad'){g.ellipse(0,s*.22,s*.1,s*.03,0,Math.PI,TAU);}else g.ellipse(0,s*.2,s*.12,s*.025+open,0,0,TAU);g.fill();g.restore();}
 // ---- a contestant / family / audience person: a drawn body (or GPT's headless body) with the character's face
+const CON_K=1.06;// GPT drew the contestants a little smaller than Regis
 const SHIRTS=['#2f6bd8','#c23b4e','#3a9a5b','#8a5ad8','#d88a2f','#2fa3b3','#6b6b78','#b3477d'];
 function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,arms='down',body=null,t=0}={}){
  if(arms==='walk')arms='walk'+(1+Math.floor(t*4.5)%4);const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
- if(pic){const slot=WS.SLOTS[`con-${body}-${kind}-${arms}`]||WS.SLOTS[`con-${body}-${kind}-neutral`],k=h/pic.height,f=slot.face;const fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1);g.save();g.translate(x,y);g.scale(fl,1);
-  g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();
+ if(pic){const slot=WS.SLOTS[`con-${body}-${kind}-${arms}`]||WS.SLOTS[`con-${body}-${kind}-neutral`],k=h*CON_K/pic.height,f=slot.face;const fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1),body2=()=>{g.save();g.translate(x,y);g.scale(fl,1);g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();};
   const nm=WS.picture(`con-${body}-${kind}-${arms}`)?`con-${body}-${kind}-${arms}`:`con-${body}-${kind}-neutral`,nk=NECKS[nm];
-  if(nk)chinOn(g,id,mood,x+fl*(nk[0]-pic.width/2)*k,y-(pic.height-nk[1])*k,nk[2]*k,dir);else if(f)drawFaceById(g,id,mood,x+fl*(f[0]-pic.width/2)*k,y-(pic.height-f[1])*k,f[2]*k*.6,dir);return;}
+  if(nk)wear(g,id,mood,nk,(px,py)=>[x+fl*(px-pic.width/2)*k,y-(pic.height-py)*k],k,dir,body2);else{body2();if(f)drawFaceById(g,id,mood,x+fl*(f[0]-pic.width/2)*k,y-(pic.height-f[1])*k,f[2]*k*.6,dir);}return;}
  const u=h/10,c=SHIRTS[shirt%SHIRTS.length];g.save();g.translate(x,y);
  if(cu){g.fillStyle=c;g.beginPath();g.moveTo(-u*4,0);g.quadraticCurveTo(-u*3.8,-u*4.2,-u*1,-u*4.8);g.lineTo(u*1,-u*4.8);g.quadraticCurveTo(u*3.8,-u*4.2,u*4,0);g.fill();g.restore();
   drawFaceById(g,id,mood,x,y-u*7,u*4.4,dir);return;}
@@ -143,7 +154,7 @@ const REGIS_FACE={cu:{w:330,chin:610,x:{_:575}},sit:{w:120,chin:230,x:{chin:326,
 const REGIS_MOOD={cu:{final:'final',laugh:'laugh',neutral:'neutral',sad:'sad',shout:'shout',smile:'smile',stare:'stare'},
  sit:{chin:'chin',clap:'clap',laugh:'laugh',lean:'lean',neutral:'neutral',point:'point',sad:'sad',smile:'smile',stare:'stare',final:'lean',shout:'clap'}};
 // the two-shot: Regis (left) and the contestant (right) in the hot seats by the monitors. Returns the camera focus to use
-function twoShotFocus(base,shape){const L=LAY[base]?.[shape];if(!L)return null;return [L.seats[0]-L.h*.42,L.floor-L.h*1.02,L.seats[1]+L.h*.42,L.floor+L.h*.06];}
+function twoShotFocus(base,shape,iw=16,ih=9){const L=LAY[base]?.[shape];if(!L)return null;const hw=Math.max(L.h*.42,L.h*.46*ih/iw);/* half a seated person, as a part of the picture's WIDTH */return [L.seats[0]-hw,L.floor-L.h*1.02,L.seats[1]+hw,L.floor+L.h*.06];}
 function twoShot(g,bd,base,c,{mood='normal',arms='neutral',regMood='neutral',talk=false,t=0}={}){const L=layOf(base,bd);if(!bd||!L)return false;
  const hp=L.h*bd.ph,[rx,fy]=bd.map(L.seats[0],L.floor),[cx]=bd.map(L.seats[1],L.floor);
  chair(g,rx,fy,hp*.95,1);chair(g,cx,fy,hp*.95,-1);
@@ -178,9 +189,9 @@ function closeUp(g,W,H,rect,{who='regis',id=null,body='a',mood='normal',regMood=
    if(kind==='cu'&&chinY+(pic.height-R.chin)*k<H-1)continue;const fxp=R.x[m]??R.x._;g.drawImage(pic,fx-fxp*k,chinY-R.chin*k,pic.width*k,pic.height*k);return true;}
   regis(g,fx,H,Math.min(H*.95,W*.9),{cu:true,talk,t,mood:regMood,dir:1});return true;}
  for(const kind of ['cu','sit']){const nm=`con-${body}-${kind}-${kind==='cu'?(['happy','nervous','sad','shock','think'].includes(mood)?mood:mood==='win'?'happy':'neutral'):(mood==='win'?'happy':mood==='sad'?'sad':mood==='think'?'think':'neutral')}`,pic=WS.picture(nm)||WS.picture(`con-${body}-${kind}-neutral`);
-  if(!pic)continue;const nk=NECKS[WS.picture(nm)?nm:`con-${body}-${kind}-neutral`];if(!nk)continue;const k=F/nk[2],neckY=chinY+F*.04;
-  if(kind==='cu'&&neckY+(pic.height-nk[1])*k<H-1)continue;const fl=dir<0?1:-1;g.save();g.translate(fx,neckY);g.scale(fl,1);g.drawImage(pic,-nk[0]*k,-nk[1]*k,pic.width*k,pic.height*k);g.restore();
-  chinOn(g,id,mood==='win'?'win':mood,fx,neckY,F,dir);return true;}
+  if(!pic)continue;const nk=NECKS[WS.picture(nm)?nm:`con-${body}-${kind}-neutral`];if(!nk)continue;const k=F/nk[2],neckY=chinY;
+  if(kind==='cu'&&neckY+(pic.height-nk[1])*k<H-1)continue;const fl=dir<0?1:-1,body3=()=>{g.save();g.translate(fx,neckY);g.scale(fl,1);g.drawImage(pic,-nk[0]*k,-nk[1]*k,pic.width*k,pic.height*k);g.restore();};
+  wear(g,id,mood,nk,(px,py)=>[fx+fl*(px-nk[0])*k,neckY+(py-nk[1])*k],k,dir,body3);return true;}
  person(g,id,fx,H,Math.min(H*.95,W*.9),{cu:true,mood,dir});return true;}
 // ---- the logo (drawn badge until wm:logo)
 function logo(g,cx,cy,r,t=0){const pic=WS.picture('logo')||null;if(pic){const k=r*2/pic.width;g.drawImage(pic,cx-r,cy-pic.height*k/2,r*2,pic.height*k);return;}

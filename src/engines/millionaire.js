@@ -19,6 +19,9 @@ const {isCpu,cpuSkill,cpuTriviaPick,cpuThinkTime}=require('src/engines/cpuKit.js
 const {fullBleed}=require('src/engines/fullBleed.js');
 const {createWmSound,WM_BED}=require('src/engines/wm/sound.js');
 const ST=require('src/engines/wm/stage.js');
+const {lookOf}=require('src/data/castLooks.js');
+// GPT's two contestant bodies: a = the man's blue shirt, b = the woman's burgundy blouse (creatures: either)
+const bodyFor=(id,i)=>({f:'b',m:'a'})[lookOf(id).build]||(i%2?'b':'a');
 const {guestDeck}=require('src/engines/gameshow/guests.js');
 const {quoteOf}=require('src/data/characterQuotes.js');
 
@@ -110,8 +113,8 @@ async function millionaire(s){
  const st={player:net?me:0,rung:0,q:null,order:[],sel:null,phase:'show',life:{fifty:true,aud:true,tel:true},gone:new Set(),hot:null};
  let theirBank=null,theirRung=0,wake=null,hurry=false,breaks=0;
  // ---- the cast: the players, nine Fastest Finger guests, each player's family/friend in the audience, the audience
- const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:i%2?'b':'a'}));
- const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:k%2?'b':'a'});}
+ const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:bodyFor(p.character,i)}));
+ const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:bodyFor(d.id,k)});}
  const rosterOf=p=>(store.profile.rosters?.[p.owner]||[]).filter(id=>id!==p.id&&!P.some(q=>q.id===id));
  const pickFrom=(l,n)=>shuffle(l.slice(),R).slice(0,n);
  for(const p of P){const mine=rosterOf(p),fill=guests.slice(9).map(x=>x.id);p.family=[...pickFrom(mine.length?mine:fill,3)];while(p.family.length<3)p.family.push(fill[p.family.length%fill.length]||P[0].id);
@@ -155,7 +158,7 @@ async function millionaire(s){
     label:i=>{const tm=sh.ffTimes?.[i];return tm?{text:tm.ok?tm.time.toFixed(2):'✗',col:tm.ok?'#7dff8a':'#ff6a5a'}:{text:(ten[i].short||ten[i].name).toUpperCase()};}});
    if(sh.ffBoard)ffBoard(W,H,ten,sh.ffTimes,sh.ffWin,R0,k);lt();break;}
   case 'walk':{const p=Math.min(1,k/2.6),bd=cam('set-walk',(sh2)=>ST.walkFocus('set-walk',sh2),W,H);ST.walkShot(g,bd,'set-walk',c,p,{t,talk:talking,regMood:p<1?'welcome':'shake'});lt();break;}
-  case 'two':{const base=hi?'set-hotseat-hi':'set-hotseat',bd=cam(base,(sh2)=>ST.twoShotFocus(base,sh2),W,H);
+  case 'two':{const base=hi?'set-hotseat-hi':'set-hotseat',bd=cam(base,(sh2,iw,ih)=>ST.twoShotFocus(base,sh2,iw,ih),W,H);
    if(!ST.twoShot(g,bd,base,c,{mood:sh.mood,arms:sh.arms||'neutral',regMood:sh.regMood,talk:talking,t})){const fy=H*.9,h=Math.min(H*.6,W*.34);ST.chair(g,W*.28,fy,h*.95,1);ST.chair(g,W*.72,fy,h*.95,-1);ST.regis(g,W*.28,fy,h,{dir:1,talk:talking,t,mood:sh.regMood});ST.person(g,c.id,W*.72,fy,h,{mood:sh.mood,shirt:c.shirt,body:c.body,dir:-1});}
    lt();break;}
   case 'regis':{ST.backdrop(g,W,H,t,'cu-host-bg',{hi,floorY:.95,zoom:1.6,cx:.7});ST.closeUp(g,W,H,R0,{who:'regis',regMood:sh.regMood,talk:talking,t,side:.46,size:1+Math.min(.06,k*.012)});lt();break;}

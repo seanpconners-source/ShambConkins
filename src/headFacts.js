@@ -103,4 +103,13 @@ function faceSprite(id,mood,faceW,dir){
  if(SPR.size>400)SPR.clear();SPR.set(key,e);return e;
 }
 
-Object.assign(exports,{headFacts,lookDir,flipFor,faceFit,drawFace,faceGeom,faceHeight,drawFaceById,faceSprite,facesLoading});
+// The neck behind an open collar (headless bodies have a hole there): a shaded column in the face's own colour under a face whose
+// bottom is at (x,y), w wide. Draw it before the body and the head: only the gap between the two shows it.
+const TONES=new Map();
+function skinOf(id){if(TONES.has(id))return TONES.get(id);const sp=faceSprite(id,'normal',40,1);if(!sp)return [150,108,86];let c=[150,108,86];
+ try{const g=sp.cv.getContext('2d'),r=[],pick=(fx,fy)=>{const X=Math.round(-sp.x+fx*40),Y=Math.round(-sp.y+fy*40);if(X<0||Y<0||X>=sp.cv.width||Y>=sp.cv.height)return;const d=g.getImageData(X,Y,1,1).data;if(d[3]>200)r.push([d[0],d[1],d[2]]);};
+  for(const fx of [-.3,-.25,-.2,.2,.25,.3])for(const fy of [.02,.08,.14,.2])pick(fx,fy);
+  if(r.length>4){r.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);c=r[r.length>>1];}}catch{}
+ TONES.set(id,c);return c;}
+function drawNeck(g,id,x,y,w){const c=skinOf(id),s=k=>`rgb(${c.map(v=>Math.round(v*k)).join(',')})`,gr=g.createLinearGradient(0,y-w*.2,0,y+w*.3);gr.addColorStop(0,s(.42));gr.addColorStop(1,s(.74));g.fillStyle=gr;g.beginPath();g.roundRect(x-w*.36,y-w*.45,w*.72,w*.85,w*.3);g.fill();}
+Object.assign(exports,{drawNeck,headFacts,lookDir,flipFor,faceFit,drawFace,faceGeom,faceHeight,drawFaceById,faceSprite,facesLoading});

@@ -287,7 +287,7 @@ for(const g of [...GAMES,...EVENT_GAMES])if(REMAKE_META[g.id])Object.assign(g,RE
 {const {modesOf}=require("src/data/gameModes.js");for(const g of GAMES){const m=modesOf(g.id);if(!m)continue;if(m.lead===g.id){g.arcadeTitle=m.title;g.modeCount=m.modes.length;}else if(!g.arcadeAs)g.arcadeAs=m.lead;}}
 // GAME SHOWS (owner, Dec 21): these play only from the Game Show Channel (the TV guide, game-show-guide = the Arcade's one
 // Game Shows tile): guideOnly keeps them and their pricing games off the Arcade's menus (the board still deals them)
-const GUIDE_ONLY=new Set(['price-bid-off','little-buff-boys','trivia-hardcore','newlywed-spirit','roast-battle','draw-it','wheel-of-fortune','mega-money-quiz','deal-or-no-deal']);
+const GUIDE_ONLY=new Set(['price-bid-off','little-buff-boys','trivia-hardcore','wheel-of-fortune','mega-money-quiz','deal-or-no-deal']);
 for(const g of GAMES)if(GUIDE_ONLY.has(g.id)||GUIDE_ONLY.has(g.arcadeAs))g.guideOnly=true;
 {const gd=GAMES.find(g=>g.id==='game-show-guide');if(gd)gd.arcadeTitle='Game Shows';}
 for(const g of [...GAMES,...EVENT_GAMES]){const r=REMAKES[g.engine];if(r){g.duration=r[0];g.rules=r[1];}if(g.id==='alien-sonar-grid')g.title='Alien · Motion Tracker';if(g.id==='wopr-grid')Object.assign(g,{title:'WarGames · Vanishing Tic-Tac-Toe',source:'WarGames',icon:'❌'});}

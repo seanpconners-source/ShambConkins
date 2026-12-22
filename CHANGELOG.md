@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased
-- New on the Game Show Channel: Deal or No Deal. 26 models, 26 cases, the Banker on the phone, the red button under the glass lid, your friends yelling from the bench. Play alone, against the computer or two players, a whole game each.
-- Deal or No Deal has the real music, crowd and sound effects, and Howie's own recorded lines.
-- Its commercial runs on the other game shows.
-- A full studio crowd of different people, and contestants who don't all share the same few bodies.
-- Mega Money Quiz has its own contestants.
+## v0.99.102
+- Who Wants to Be a Millionaire: heads sit in the collar on every body and every pose (contestants, Fastest Finger, family, audience), at a size that matches Regis. Necks show inside open collars, a fist on the chin is in front of the chin, and women and men get bodies that suit them.
+- Millionaire: Regis turns to you for the handshake, and the hot-seat shot is centred on both of you from the first moment.
 - Wheel of Fortune has a photoreal wheel with real-looking wedges and prize tags, and Vanna reaches for the letter she turns.
+- Mega Money Quiz has its own contestants.
+- TV guide: only game shows you can watch light up. The Capital Room listing does nothing when you tap it, and The Newlywed Game, Roast Battle and Pictionary moved back to Party Games (2 players).
 
 ## v0.99.101
 - Wheel of Fortune runs like a real episode: the chant and theme, the announcer introduces each contestant, Pat and Vanna come out, the $1,000 toss-up, Pat chats with each player (they answer with their character's own quote), the $2,000 toss-up, Round 1, a commercial break, the Mystery Round, the Prize Puzzle (the solver wins a trip) with the Express on the wheel, the $3,000 toss-up, and Round 4 into the speed-up.

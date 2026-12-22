@@ -14,9 +14,6 @@ Templates (grey, with the bottom quarter marked): `guide-promo-templates/<slot>-
 | guide-promo-millionaire | WHO WANTS TO BE A MILLIONAIRE (Regis era, 1999): the dark studio in the round, purple-blue light beams sweeping, the host in a dark monochrome suit with a matching dark shirt and tie on the tall chrome hot-seat chair, a contestant facing him. |
 | guide-promo-buffboys | LITTLE BUFF BOYS on Corncob TV (I Think You Should Leave): a corporate ballroom stage, little boys in fake-muscle padded suits and gold shorts flexing in a row, the host in a gold sequin blazer with a microphone; cheap cable look. |
 | guide-promo-wheel | WHEEL OF FORTUNE (coming soon): the giant colourful prize wheel on a glittering 90s game-show stage, the puzzle board of white tiles behind; no people. |
-| guide-promo-newlywed | THE NEWLYWED GAME: a 70s/90s set in pinks and oranges, a married couple side by side holding up answer cards and laughing, the host at a podium. |
-| guide-promo-roast | ROAST BATTLE: a dark comedy club stage, two comedians face to face at the mic, the crowd going OHHH in the dark, a neon ROAST sign. |
-| guide-promo-pictionary | PICTIONARY (the 1997 TV game show): a bright set, a contestant drawing on a big white easel pad while teammates shout guesses. |
 
 Hand back: upload to Drive (ShambConkins Art) and post an UPLOADS-GPT note in Art Tally listing the file names. Claude puts them
 in `assets/gameshow/<slot>.webp` (lossless; the PNGs go to `assets/originals/gameshow/`).
