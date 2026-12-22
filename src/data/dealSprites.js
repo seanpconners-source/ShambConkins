@@ -36,9 +36,41 @@ const BODY_FIT={};
 const bodyDef=n=>BODY_FIT['body-'+n]?{...BODY,...BODY_FIT['body-'+n]}:BODY;
 const BODY_POSES={stand:'standing, arms loose, excited',wave:'waving to the crowd',clap:'clapping',think:'a hand on the chin (just under the face circle): what do I do?',point:'an arm out pointing up at the steps (to OUR right): that case!',
  cheer:'both fists in the air, up on the toes',sad:'bent forward a little, hands on the knees: a big amount is gone',nervous:'both hands clasped in front of the chest, shoulders up',nodeal:'both arms crossing and sweeping apart in front: NO DEAL!',press:'one arm forward and down, the palm pressing a button at waist height (the button is NOT painted)'};
-const BODY_WHO=['a man in his thirties: a football jersey (no team, no number) over jeans','a woman in her thirties: a bright red blouse and dark jeans','a big man in his fifties: an untucked bowling-style shirt and khakis','a woman in her fifties: a sparkly purple cardigan, black slacks',
- 'a man in his twenties: a tight grey polo and jeans','a woman in her twenties: a yellow top, white jeans'];
-BODY_WHO.forEach((who,i)=>{SLOTS['body-'+(i+1)]={type:'sheet',w:BODY.w*BODY.frames.length,h:BODY.h,sheet:BODY,poses:BODY_POSES,who:`contestant / supporter ${i+1}, ${who}`,desc:'WITHOUT a head (the game puts our characters\' faces on the circle): the loud, happy, ordinary people the show picked, 2005-2009 clothes, photoreal, lit like the set pictures'};});
+// Thirty people (owner, Dec 22: way more of them): [woman's or man's body, how dark the hands are 0-3, top, trousers, cut and width of
+// the drawn stand-in, who]. 1-6 = the first kit, 7-30 = the PEOPLE PACK. The same sheets are the contestants, the supporters and
+// (cut at the waist) the studio crowd: src/engines/gameshow/bodies.js.
+const PEOPLE=[
+ ['m',0,'#c8242c','#33496e','jersey',1,"a man in his thirties, medium build: a red football jersey (no team, no number) over jeans"],
+ ['f',0,'#e0243f','#26344f','blouse',1,"a woman in her thirties, medium build: a bright red blouse and dark jeans"],
+ ['m',1,'#1f8a86','#b59a6c','bowling',1.2,"a big heavy man in his fifties: an untucked teal bowling-style shirt with cream stripes and khakis"],
+ ['f',0,'#8a45c0','#1b1b24','cardigan',1.05,"a woman in her fifties, a little heavy: a sparkly purple cardigan, black slacks"],
+ ['m',0,'#7d8796','#3a527c','polo',0.95,"a man in his twenties, athletic: a tight grey polo and jeans"],
+ ['f',1,'#f5c52a','#eef0f4','blouse',0.95,"a woman in her twenties, slim: a yellow top, white jeans"],
+ ['m',3,'#2f6fd6','#c9b48a','polo',1.1,"a Black man in his forties, broad shoulders: a royal blue polo tucked into khakis"],
+ ['f',3,'#ff8a2a','#22283c','blouse',1.1,"a Black woman in her thirties, curvy: an orange wrap top and dark jeans"],
+ ['m',3,'#f0ede4','#1d2030','tee',0.95,"a Black man in his twenties, slim: a white crew-neck tee under an open black track jacket, dark jeans"],
+ ['f',3,'#1fa37a','#14141c','cardigan',1.2,"a Black woman in her sixties, heavy: an emerald church-lady blazer with a big brooch, black skirt suit trousers"],
+ ['m',2,'#7a1f3a','#2b3a5c','bowling',1,"a Latino man in his thirties, medium build: a short-sleeve burgundy button-up, open collar, dark jeans"],
+ ['f',2,'#e23a8c','#2c3f66','tee',0.95,"a Latina woman in her twenties, slim: a hot pink fitted tee and jeans"],
+ ['m',2,'#e8a21c','#4b3a28','polo',1.25,"a very big Latino man in his forties: an oversized mustard polo, brown trousers"],
+ ['f',2,'#3aa0d8','#f0e9dc','blouse',1.15,"a Latina woman in her fifties, heavy: a flowing sky-blue blouse with a print, cream trousers"],
+ ['m',1,'#2b8a3e','#30343f','bowling',0.92,"an East Asian man in his thirties, slim: a green gingham button-up with rolled sleeves, charcoal chinos"],
+ ['f',1,'#c43a3a','#1d2233','cardigan',0.9,"an East Asian woman in her forties, petite: a red knit cardigan over a white blouse, navy trousers"],
+ ['m',2,'#d8602a','#5a6270','polo',1.08,"a South Asian man in his fifties, round belly: a burnt orange polo, grey slacks"],
+ ['f',2,'#7a3fc8','#7a3fc8','blouse',1,"a South Asian woman in her thirties, medium build: a violet tunic with gold trim over matching trousers"],
+ ['m',0,'#b03030','#2f4470','bowling',1.15,"a rancher type in his sixties, big: a red plaid western shirt with snaps, a large belt buckle, jeans, boots"],
+ ['f',0,'#35b0b8','#f2f2ee','tee',1.25,"a very heavy woman in her forties: a loose turquoise tee, white capri trousers, sandals"],
+ ['m',0,'#f2f2f2','#6e7c5a','tee',1,"a retired man in his seventies, thin arms, small belly: a white polo with a light yellow zip jacket, olive slacks"],
+ ['f',0,'#f08ab0','#cfd6e2','cardigan',0.95,"a grandmother in her seventies, small: a pink cardigan set with pearls, light grey slacks"],
+ ['m',0,'#28324e','#28324e','jersey',1.05,"a firefighter in his thirties, muscular: a navy station T-shirt (no badge, no words) and navy work trousers"],
+ ['f',1,'#3f8ae0','#3f8ae0','tee',1,"a nurse in her thirties, medium build: sky-blue hospital scrubs, white sneakers"],
+ ['m',1,'#5b7a2a','#7a6a4c','jersey',1.18,"a huge college football player in his twenties: a tight olive athletic tee and grey sweatpants"],
+ ['f',0,'#ffd23a','#3a4d78','jersey',1,"a cheerful teacher in her forties, medium build: a yellow sweater vest over a checked shirt, jeans"],
+ ['m',0,'#6a2fa0','#23252f','bowling',0.98,"a man in his forties, medium build: a loud purple Hawaiian shirt with big flowers, dark shorts and sneakers"],
+ ['f',1,'#181820','#181820','blouse',1,"a woman in her thirties, tall: a black sequin party top and black trousers"],
+ ['m',3,'#c02a2a','#c02a2a','tee',1.15,"a Black man in his fifties, big: a bright red tracksuit with white side stripes"],
+ ['f',3,'#f6f0e2','#8a5a34','blouse',0.95,"a Black woman in her twenties, tall and slim: a cream off-the-shoulder top, rust corduroy trousers"]].map(([build,tone,top,leg,kind,wide,who])=>({build,tone,top,leg,kind,wide,who}));
+PEOPLE.forEach((p,i)=>{SLOTS['body-'+(i+1)]={type:'sheet',w:BODY.w*BODY.frames.length,h:BODY.h,sheet:BODY,poses:BODY_POSES,who:`contestant / supporter / crowd ${i+1}, ${p.who}`,desc:'WITHOUT a head (the game puts our characters\' faces on the circle): the loud, happy, ordinary people the show picked, 2005-2009 clothes, no logos and no words on them, photoreal, lit like the set pictures'};});
 const PROPS={
  'case-closed':{w:800,h:600,win:[290,250,220,130],desc:'ONE CASE close up, straight on: brushed silver metal briefcase, closed, handle on top; the number plate in the middle EMPTY'},
  'case-open':{w:800,h:900,win:[110,90,580,300],desc:'THE SAME case OPEN toward us: the lid up, the inside of the lid a deep RED panel in the window (EMPTY: the game writes the money in white), the red-lined bottom below'},
@@ -55,7 +87,8 @@ for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
 const base=n=>n.replace(/-(tall|fold)$/,'');
 const T1=['set-stairs','set-podium','logo','case-closed','case-open','button-open','button-closed','banker','host-talk','host-arms','host-phone','model-1','model-2','model-3','model-4'];
 const T2=['set-podium-call','set-booth','set-bench','podium','offer-frame','host-point','host-hangup','host-wince','host-laugh','model-5','model-6','model-7','model-8','body-1','body-2','body-3','body-4','body-5','body-6'];
-const tierOf=n=>T1.includes(base(n))?1:T2.includes(base(n))?2:3;
+const isPack=n=>/^body-/.test(n)&&+n.slice(5)>6;
+const tierOf=n=>T1.includes(base(n))?1:T2.includes(base(n))?2:isPack(n)?4:3;
 const SLOT_NAMES=Object.keys(SLOTS);
 const imgs=new Map();
 function picture(name){const url=USER['deal:'+name];if(!url||typeof Image==='undefined')return null;let r=imgs.get(name);if(!r){const im=new Image();r={im,ok:false};im.onload=()=>{r.ok=true;};im.onerror=()=>{r.bad=true;};im.src=url;imgs.set(name,r);}return r.ok?r.im:null;}
@@ -64,4 +97,4 @@ const shapeOf=(W,H)=>{const a=W/Math.max(1,H);return a<.78?'tall':a>1.3?'wide':'
 function backdrop(b,W,H){const sh=shapeOf(W,H),order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?b:`${b}-${s}`,im=picture(n);if(im)return {im,shape:s};}return {im:null,shape:sh};}
 function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok||imgs.get(n)?.bad)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
-Object.assign(exports,{MODEL,NM,BODY,BODY_FIT,bodyDef,STEPS,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,shapeOf,ready,PREFIX:'deal'});
+Object.assign(exports,{PEOPLE,isPack,MODEL,NM,BODY,BODY_FIT,bodyDef,STEPS,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,shapeOf,ready,PREFIX:'deal'});

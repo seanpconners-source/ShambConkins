@@ -11,6 +11,7 @@ const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
 const {isCpu,cpuSkill}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
 const {createShowSound}=require('src/engines/gameshow/showSound.js');
+const HOUSE=require('src/engines/gameshow/bodies.js');
 const {guestDeck,facePool}=require('src/engines/gameshow/guests.js');
 const {quoteOf}=require('src/data/characterQuotes.js');
 const {DEAL_LINES,MODELS,CON}=require('src/data/dealLines.js');
@@ -36,9 +37,9 @@ async function dealOrNoDeal(s){
  s.body.style.position='relative';const ui=document.createElement('div');ui.className='dl-ui';const bar=document.createElement('div');bar.className='dl-bar';const cap=document.createElement('div');cap.className='dl-cap';ui.append(bar,cap);s.body.append(ui);
  holdMusic(6*3600);s.cleanup(()=>{css.remove();ui.remove();snd.stop();fx.stop();releaseMusic();});
  // ---- the contestants (the players) and everybody's supporters
- const deck=guestDeck(s.seed,s.players.map(p=>p.character),'deal-guests'),guest=(body)=>{const d=deck()||{id:s.players[0].character,short:'Friend',name:'Friend'};return {who:{id:d.id},id:d.id,short:d.short,name:d.name,body,nerve:.15+rnd()*.8,pose:'stand',mood:'normal'};};
- const P=s.players.slice(0,2).map((p,i)=>({i,who:{p:i},id:p.character,name:p.name,short:p.name,human:!(cpu&&i===1),body:i,nerve:cpu&&i===1?.35+.5*cpuSkill(s)*rnd()+.1:.5,pose:'stand',mood:'normal',won:0,own:0,had:0,deal:false}));
- const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l.slice(0,30);})();
+ const deck=guestDeck(s.seed,s.players.map(p=>p.character),'deal-guests'),usedBodies=new Map(),guest=()=>{const d=deck()||{id:s.players[0].character,short:'Friend',name:'Friend'};return {who:{id:d.id},id:d.id,short:d.short,name:d.name,body:HOUSE.contestantBody(d.id,usedBodies),nerve:.15+rnd()*.8,pose:'stand',mood:'normal'};};
+ const P=s.players.slice(0,2).map((p,i)=>({i,who:{p:i},id:p.character,name:p.name,short:p.name,human:!(cpu&&i===1),body:HOUSE.contestantBody(p.character,usedBodies),nerve:cpu&&i===1?.35+.5*cpuSkill(s)*rnd()+.1:.5,pose:'stand',mood:'normal',won:0,own:0,had:0,deal:false}));
+ const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
  // ---- what the shots draw
  const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
  let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,decWait=null,readyAt=0,asking=null;
@@ -66,7 +67,7 @@ async function dealOrNoDeal(s){
  function speech(text,x,y,maxW,fs){g.save();g.font=`900 ${fs}px "SC Nunito",sans-serif`;const words=text.split(' '),lines=[];let ln='';for(const w of words){if(ln&&g.measureText(ln+' '+w).width>maxW-fs*1.4){lines.push(ln);ln=w;}else ln=ln?ln+' '+w:w;}lines.push(ln);
   const w=Math.min(maxW,Math.max(...lines.map(l=>g.measureText(l).width))+fs*1.4),h=lines.length*fs*1.15+fs*.8;x=clamp(x,w/2+6,s.W-w/2-6);g.fillStyle='#fff';g.strokeStyle='#10134a';g.lineWidth=3;g.beginPath();g.roundRect(x-w/2,y,w,h,fs*.7);g.fill();g.stroke();lines.forEach((l,i)=>D.txt(g,l,x,y+fs*.98+i*fs*1.15,fs,'#10134a'));g.restore();return h;}
  function crowd(W,H){const WM=require('src/engines/wm/stage.js'),bd=WM.backdrop(g,W,H,time,'set-audience',{});const m=st.mood||'win',ps=m==='win'?'cheer':m==='sad'?'gasp':'clap';
-  if(bd)WM.seated(g,'aud','set-audience',bd,crowdIds,{t:time,mood:()=>m,pose:i=>i%3===2&&ps==='cheer'?'clap':ps});else WM.crowd(g,crowdIds.slice(0,W>H?9:5),0,W,H*.92,H*.5,{t:time,mood:()=>m,arms:()=>m==='win'?'cheer':'down'});}
+  if(bd)HOUSE.house(g,crowdIds,WM.SEATS['set-audience'][bd.shape],bd,st.call?'tense':m==='win'?'win':m==='sad'?'sad':'good',time);else WM.crowd(g,crowdIds.slice(0,W>H?9:5).map(c=>c.id),0,W,H*.92,H*.5,{t:time,mood:()=>m,arms:()=>m==='win'?'cheer':'down'});}
  function stage(B){const W=B.W,H=B.sh,t=time,lt=t-st.t0,cx=(B.x0+B.x1)/2,span=B.x1-B.x0,c=st.c,fs=clamp(Math.min(span*.05,H*.07),14,44);
   switch(st.shot){
   case 'title':D.backdrop(g,W,H,t,'title-bg');D.logo(g,W/2,H*.52,Math.min(W*.84,H*1.05)*(1+.02*Math.min(lt,4)),t);break;
@@ -153,8 +154,8 @@ async function dealOrNoDeal(s){
  async function reveal(c,n){const v=st.at[n];st.reveal=null;st.board=false;snd.bed('final',.4);fx.heart(100);cut('own');await nap(1700);if(gone())return v;fx.heartOff();snd.musicOff(.1);fx.latch();st.reveal={n,v,k:0,good:true};caption(`Case <b>${n}</b>: <b>${money(v)}</b>`);await nap(1700);return v;}
  // ---- one contestant's whole game
  async function playFor(c,idx){const fast=quick||!c.human,first=idx===0&&!quick;
-  const other=P.find(p=>p!==c);st.c=c;st.bench=[0,1,2].map(i=>i===1&&other?{who:{p:other.i},id:other.id,short:other.short,name:other.name,body:other.i,nerve:.5,pose:'stand',mood:'normal'}:guest(2+(i+idx*2)%4));
-  Object.assign(st,{gone:new Set(),left:VALUES.slice(),own:0,at:RU.dealCases(rnd),board:false,hot:0,reveal:null,call:false,hypo:false,turbo:1,two:null,podium:false,votes:false});if(!c.human)skipButton();
+  const other=P.find(p=>p!==c);st.c=c;st.bench=[0,1,2].map(i=>i===1&&other?{who:{p:other.i},id:other.id,short:other.short,name:other.name,body:other.body,nerve:.5,pose:'stand',mood:'normal'}:guest());
+  void DS.ready(st.bench.map(p=>'body-'+p.body),4000);Object.assign(st,{gone:new Set(),left:VALUES.slice(),own:0,at:RU.dealCases(rnd),board:false,hot:0,reveal:null,call:false,hypo:false,turbo:1,two:null,podium:false,votes:false});if(!c.human)skipButton();
   c.pose='wave';c.mood='win';snd.cue('theme',{vol:.5});snd.crowd('applause',.5);
   // the host calls a name and they come out of the audience, like the show
   cut('crowd',{mood:'win'});caption(`<b>Howie:</b> ${e(c.name)}, come on up here!`);await nap(fast?900:1700);if(gone())return;
@@ -176,8 +177,8 @@ async function dealOrNoDeal(s){
    if(c.won===1000000)snd.cue('win',{vol:.8});else snd.cue(big?'win':'lose',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
   if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';snd.cue(nice?'win':'lose',{vol:.6});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?1700:3000);bar.innerHTML='';st.turbo=1;}
  s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
- const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold','aud-body-1','aud-body-2','aud-body-3','aud-body-4'],3000);
- await DS.ready(DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3),6000);if(gone())return;
+ const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);
+ await DS.ready([...DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3&&!n.startsWith('body-')),...P.map(c=>'body-'+c.body)],6000);if(gone())return;
  // ---- the open
  cut('title');snd.cue('theme',{vol:.7,loop:true});snd.crowd('applause',.4);await nap(900);await say('ann-open');if(gone())return;
  if(!quick){cut('wide');snd.crowd('applause',.5);await nap(2400);await say('welcome');if(gone())return;await say('tease');if(gone())return;

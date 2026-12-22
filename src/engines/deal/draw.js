@@ -1,6 +1,7 @@
 // DEAL OR NO DEAL: everything that's drawn. Each piece uses GPT's picture (src/data/dealSprites.js) when it's in and a drawn
 // stand-in when not. A shot is drawn into a box 0,0..W,H (the engine moves and clips it), t = seconds.
 const DS=require('src/data/dealSprites.js');
+const {lookOf}=require('src/data/castLooks.js');
 const PEOPLE=require('src/engines/tpir/people.js');
 const {money}=require('src/engines/deal/rules.js');
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),UI='"SC Nunito",sans-serif',LED='"Helvetica Neue",Arial,sans-serif';
@@ -60,15 +61,14 @@ function host(g,x,fy,h,pose='talk',t=0,talk=false){const p=DS.picture('host-'+po
  g.fillStyle='#e6b48e';g.fillRect(-u*3,-u*86,u*6,u*7);g.beginPath();g.ellipse(0,-u*91,u*6.4,u*8.4,0,0,TAU);g.fill();for(const s of [-1,1]){g.beginPath();g.ellipse(s*u*6.4,-u*90.5,u*1.2,u*2,0,0,TAU);g.fill();}
  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(-u*2,-u*96.4,u*2.4,u*1.3,-.4,0,TAU);g.fill();g.fillStyle='#231712';for(const s of [-1,1]){g.beginPath();g.ellipse(s*u*2.5,-u*92,u*.8,pose==='laugh'?u*.35:u,0,0,TAU);g.fill();g.fillRect(s*u*2.5-u*1.6,-u*(pose==='wince'?94.4:94.8),u*3.2,u*.6);}
  g.fillStyle='#6b1e22';g.beginPath();const op=pose==='laugh'?1.9:talk?.4+1.1*Math.abs(Math.sin(t*12)):.35;g.ellipse(0,-u*86.8,u*2.4,u*op,0,0,TAU);g.fill();g.fillStyle='#231712';rr(g,-u*.9,-u*85.1,u*1.8,u*1.7,u*.4);g.fill();g.restore();}
-// ---- a contestant or supporter: the show's own headless sheets (body-1..6), else our own drawn Deal contestants in the same six
-// outfits (never another show's people: owner, Dec 21), with our characters' faces
-const OUTFIT=[{top:'#c8242c',top2:'#7f1016',leg:'#33496e',shoe:'#f2f2f4',kind:'jersey'},{top:'#e0243f',top2:'#95102a',leg:'#26344f',shoe:'#1a1a20',kind:'blouse'},{top:'#1f8a86',top2:'#0f4f50',leg:'#b59a6c',shoe:'#5a3a22',kind:'bowling',wide:1.2},
- {top:'#8a45c0',top2:'#4c1f78',leg:'#1b1b24',shoe:'#0e0e14',kind:'cardigan'},{top:'#7d8796',top2:'#4c5462',leg:'#3a527c',shoe:'#e8e8ec',kind:'polo'},{top:'#f5c52a',top2:'#b88508',leg:'#eef0f4',shoe:'#d8a878',kind:'blouse'}];
-const TONE=['#e2ab84','#d99f78','#e6b48e','#c98d66','#dca27a','#e8b894'];
+// ---- a contestant or supporter: the show's own headless sheets (body-1..30), else our own drawn Deal contestants in the same
+// outfits (never another show's people: owner, Dec 21), with our characters' faces and hands to match
+const shade=(c,k)=>'#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');
+const OUTFIT=DS.PEOPLE.map((p,i)=>({...p,top2:shade(p.top,.55),shoe:['#f2f2f4','#1a1a20','#5a3a22','#0e0e14','#e8e8ec'][i%5]})),TONE=['#e2ab84','#cf9468','#a06a42','#6b4329'];
 // arms per pose: [left elbow, left hand, right elbow, right hand] in hundredths of the height from the feet's middle
 const ARMS={stand:[-15,-60,-13,-44,15,-60,13,-44],wave:[-15,-60,-13,-44,19,-76,23,-94],clap:[-15,-61,-2,-64,15,-61,2,-64],think:[-14,-60,2,-56,15,-60,5,-76],point:[-15,-60,-13,-44,19,-77,31,-86],cheer:[-19,-78,-17,-97,19,-78,17,-97],
  sad:[-15,-59,-9,-41,15,-59,9,-41],nervous:[-14,-60,-1.5,-67,14,-60,1.5,-67],nodeal:[-18,-66,-27,-56,18,-66,27,-56],press:[-15,-60,-13,-44,16,-58,20,-42]};
-function body(g,i,x,fy,h,pose,t){const O=OUTFIT[i%6],u=h/100,w=O.wide||1,skin=TONE[i%6],a=(ARMS[pose]||ARMS.stand).slice(),bob=pose==='cheer'?Math.abs(Math.sin(t*7+i))*2.2:0;
+function body(g,i,x,fy,h,pose,t,tone=0){const O=OUTFIT[(i-1+30)%30],u=h/100,w=O.wide||1,skin=TONE[tone],a=(ARMS[pose]||ARMS.stand).slice(),bob=pose==='cheer'?Math.abs(Math.sin(t*7+i))*2.2:0;
  if(pose==='wave')a[6]+=Math.sin(t*9)*4;if(pose==='clap'){const q=Math.abs(Math.sin(t*10+i))*4;a[2]-=q;a[6]+=q;}if(pose==='nodeal'){const q=Math.sin(t*8+i)*9;a[2]+=q+8;a[6]-=q+8;}
  g.save();g.translate(x,fy);g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(0,0,u*15*w,u*2.4,0,0,TAU);g.fill();g.translate(0,-bob*u);g.lineCap='round';g.lineJoin='round';
  for(const s of [-1,1]){g.fillStyle=O.shoe;rr(g,s*u*5.4*w-u*3.6+s*u*.8,-u*3,u*7.2,u*3.2,u*1.4);g.fill();
@@ -81,6 +81,7 @@ function body(g,i,x,fy,h,pose,t){const O=OUTFIT[i%6],u=h/100,w=O.wide||1,skin=TO
  else if(O.kind==='bowling'){g.fillStyle='#f4e7c4';g.fillRect(-u*9,-u*82,u*4,u*42);g.fillRect(u*5,-u*82,u*4,u*42);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(-u*.4,-u*78,u*.8,u*40);}
  else if(O.kind==='cardigan'){g.fillStyle='#f1ecf6';g.beginPath();g.moveTo(-u*3.4,-u*80);g.lineTo(u*3.4,-u*80);g.lineTo(u*2.6,-u*40);g.lineTo(-u*2.6,-u*40);g.fill();for(let k=0;k<34;k++){g.fillStyle=`rgba(255,240,255,${.25+.6*Math.abs(Math.sin(t*2.4+k*1.9))})`;g.beginPath();g.arc(((k*47)%23-11.5)*u,-u*(43+(k*31)%35),u*.35,0,TAU);g.fill();}}
  else if(O.kind==='polo'){g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-u*.9,-u*80,u*1.8,u*10);}
+ else if(O.kind==='tee'){g.strokeStyle=O.top2;g.beginPath();g.arc(0,-u*81.5,u*4.4,.25,Math.PI-.25);g.stroke();}
  else{g.fillStyle=skin;g.beginPath();g.moveTo(-u*4,-u*80);g.lineTo(u*4,-u*80);g.lineTo(0,-u*70.5);g.fill();}
  const sh=g.createLinearGradient(-u*12*w,0,u*12*w,0);sh.addColorStop(0,'rgba(0,0,0,.28)');sh.addColorStop(.3,'rgba(255,255,255,.12)');sh.addColorStop(1,'rgba(0,0,0,.34)');g.fillStyle=sh;g.fillRect(-u*16,-u*82,u*32,u*44);g.restore();
  if(O.kind==='polo'||O.kind==='bowling'){g.fillStyle=O.top2;for(const s of [-1,1]){g.beginPath();g.moveTo(0,-u*76.5);g.lineTo(s*u*4.6,-u*80.4);g.lineTo(s*u*5.4,-u*76.8);g.closePath();g.fill();}}
@@ -88,9 +89,9 @@ function body(g,i,x,fy,h,pose,t){const O=OUTFIT[i%6],u=h/100,w=O.wide||1,skin=TO
  const long=O.kind==='cardigan'||O.kind==='blouse';[[-1,a[0],a[1],a[2],a[3]],[1,a[4],a[5],a[6],a[7]]].forEach(([s,ex,ey,hx,hy])=>{const X=ex*w*u,Y=ey*u,HX=hx*u*(Math.abs(hx)>8?w:1),HY=hy*u,sx=s*u*10*w,sy=-u*75;
   g.strokeStyle=long?O.top:skin;g.lineWidth=u*(long?4.6:4);g.beginPath();g.moveTo(X,Y);g.lineTo(HX,HY);g.stroke();g.strokeStyle=O.top;g.lineWidth=u*5.6*(w>1?1.12:1);g.beginPath();g.moveTo(sx,sy);g.lineTo(long?X:sx+(X-sx)*.72,long?Y:sy+(Y-sy)*.72);g.stroke();if(!long){g.strokeStyle=skin;g.lineWidth=u*4;g.beginPath();g.moveTo(sx+(X-sx)*.78,sy+(Y-sy)*.78);g.lineTo(X,Y);g.stroke();}
   g.fillStyle=skin;g.beginPath();g.arc(HX,HY,u*2.7,0,TAU);g.fill();});g.restore();return bob*u;}
-function person(g,s,c,x,fy,h,o={}){const n=1+c.body%6,img=DS.picture('body-'+n),pose=o.pose||c.pose||'stand',mood=o.mood||c.mood||'normal',dir=o.dir||1,t=o.t||0;
+function person(g,s,c,x,fy,h,o={}){const n=c.body,img=DS.picture('body-'+n),pose=o.pose||c.pose||'stand',mood=o.mood||c.mood||'normal',dir=o.dir||1,t=o.t||0;
  if(img){PEOPLE.contestant(g,s,c.who,x,fy,h,{body:c.body,pose,mood,dir,t,art:{img,D:DS.bodyDef(n)}});return;}
- const up=body(g,c.body,x,fy,h,pose,t);PEOPLE.face(g,s,c.who,x,fy-h*.885-up,h*.145,mood,dir);}
+ const up=body(g,c.body,x,fy,h,pose,t,lookOf(c.id).tone);PEOPLE.face(g,s,c.who,x,fy-h*.885-up,h*.145,mood,dir);}
 function podium(g,x,fy,w,n){const p=DS.picture('podium'),h=w*.72;if(p){const ph=w*p.height/p.width;g.drawImage(p,x-w/2,fy-ph,w,ph);if(n)caseClosed(g,x,fy-ph-w*.12,w*.36,n);return;}
  g.save();g.fillStyle=vgrad(g,fy-h,fy,'#2a2c44','#0b0c18');g.beginPath();g.moveTo(x-w*.5,fy-h);g.lineTo(x+w*.5,fy-h);g.lineTo(x+w*.38,fy);g.lineTo(x-w*.38,fy);g.fill();g.strokeStyle='#ffcf6a';g.lineWidth=Math.max(2,w*.018);g.shadowColor='#ffb52e';g.shadowBlur=w*.06;g.beginPath();g.moveTo(x-w*.5,fy-h);g.lineTo(x+w*.5,fy-h);g.stroke();g.restore();if(n)caseClosed(g,x,fy-h-w*.125,w*.36,n);}
 // ---- the Banker in his booth: a silhouette, never a face
