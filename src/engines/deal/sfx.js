@@ -1,5 +1,5 @@
 // DEAL OR NO DEAL's effects: small original WebAudio sounds (the Banker's phone, the heartbeat, case latches, the money board
-// going dark, the glass lid, the button). A recording assets/music/deal-sfx-<name>.mp3 wins over the synth one when it's in.
+// going dark, the glass lid, the button). A recording assets/music/deal-sfx-<name>.mp3 wins over the synth one (all in since Dec 22: the Wii game's and the show's own).
 const {store}=require('src/state.js');
 const {audioContext}=require('src/audio.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
@@ -21,8 +21,12 @@ function createDealSfx(){let alive=true,beat=null;const live=new Set(),on=()=>al
   offer(){[110,165,220,330].forEach((f,i)=>tone(f,1.3,.07,{type:'sawtooth',at:i*.03}));tone(48,1.2,.2);},
   lid(){hiss(.05,.3,{hp:1800});tone(300,.12,.14,{to:120});tone(2400,.18,.03,{at:.01});},
   button(){tone(90,.35,.3,{to:45});[392,523,659,784,1047].forEach((f,i)=>tone(f,.9,.06,{type:'sawtooth',at:.1+i*.05}));},
+  board(){for(let i=0;i<8;i++)tone(330+i*60,.09,.05,{type:'square',at:i*.05});},
+  'offer-low'(){tone(147,.9,.1,{type:'sawtooth',to:110});tone(48,1,.18);},
   step(){hiss(.03,.05,{hp:2500});}};
- const out={};for(const n of Object.keys(synth))out[n]=()=>{if(!on())return;const url=USERP['music:deal-sfx-'+n];if(!url||typeof Audio==='undefined')return synth[n]();
+ // the real recording(s): deal-sfx-<name>.mp3, more takes as -2, -3...
+ const takes=n=>['','-2','-3','-4','-5'].map(k=>USERP['music:deal-sfx-'+n+k]).filter(Boolean);
+ const out={};for(const n of Object.keys(synth))out[n]=()=>{if(!on())return;const urls=takes(n),url=urls[Math.floor(Math.random()*urls.length)];if(!url||typeof Audio==='undefined')return synth[n]();
   const a=new Audio(url);a.volume=.9;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});};
  // the heartbeat under a decision, faster as the money gets bigger (bpm)
  out.heart=(bpm=66)=>{out.heartOff();const go=()=>{if(!alive)return;tone(58,.16,.3,{to:38});tone(52,.2,.22,{to:34,at:.24});beat=setTimeout(go,60000/bpm);};go();};
@@ -39,6 +43,9 @@ const DEAL_CUES={
  offer:{bpm:110,notes:[[0,.5],[3,.5],[7,.5],[12,2.5]]},
  nodeal:{bpm:140,notes:[[0,.5],[7,.5],[5,.5],[7,1.5]]},
  deal:{bpm:140,notes:[[7,.5],[12,.5],[16,.5],[19,.5],[24,1],[19,.5],[24,3]]},
+ entrance:{bpm:138,loop:true,notes:[[0,1],[3,1],[7,1],[12,1],[10,1],[7,1],[8,2]]},
+ bumper:{bpm:150,notes:[[0,.5],[7,.5],[12,.5],[15,2]]},
+ picked:{bpm:84,loop:true,notes:[[0,1],[3,1],[7,1],[3,1]],low:true,soft:true},
  final:{bpm:72,loop:true,notes:[[0,1],[3,1],[6,1],[7,1],[6,1],[3,1],[1,1],[-1,1]],low:true},
  win:{bpm:144,notes:[[12,.5],[16,.5],[19,.5],[24,1],[19,.5],[24,.5],[28,1],[31,4]]},
  lose:{bpm:84,notes:[[7,1],[5,1],[3,1],[2,1],[0,3]],low:true}};

@@ -83,7 +83,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   bed(name='bed',vol=.36){if(name===bedName&&music?.name===name)return;bedName=name;playMusic(name,vol,true,.4);},
   musicOff(s=.3){bedName='';stopMusic(s);},
   get musicName(){return music?.name||'';},
-  crowd(kind='applause',vol=.45){if(crowdA)fadeOut(crowdA,.2);crowdA=mus()?make(`${prefix}-${kind}`,vol,false):null;},
+  crowd(kind='applause',vol=.45){if(crowdA)fadeOut(crowdA,.2);const l=['','-2','-3','-4'].map(k=>`${prefix}-${kind}${k}`).filter(url);crowdA=mus()&&l.length?make(l[Math.floor(Math.random()*l.length)],vol,false):null;},
   crowdOff(s=.6){if(crowdA)fadeOut(crowdA,s);crowdA=null;},
   // the host (or announcer) says line `key` (random take); p.text = the caption
   // a line can also list REAL recordings (L[4] = [[asset key, their words]..]): played most of the time when the build has them

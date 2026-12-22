@@ -2,6 +2,7 @@
 
 ## Unreleased
 - New on the Game Show Channel: Deal or No Deal. 26 models, 26 cases, the Banker on the phone, the red button under the glass lid, your friends yelling from the bench. Play alone, against the computer or two players, a whole game each.
+- Deal or No Deal has the real music, crowd and sound effects, and Howie's own recorded lines.
 - Its commercial runs on the other game shows.
 - A full studio crowd of different people, and contestants who don't all share the same few bodies.
 - Mega Money Quiz has its own contestants.

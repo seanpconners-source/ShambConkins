@@ -16,5 +16,9 @@ for(let g=0;g<N;g++){const at=R.dealCases(rand);if(at.length!==27||[...at.slice(
 ok(perm,'every deal holds each amount exactly once');ok(inRange,'every offer is whole dollars, at least $1 and never more than the best case left');
 ok(deals.low>deals.high,`a careful contestant deals more often (${deals.low} vs ${deals.high} of ${N})`);
 console.log('  average winnings: careful $'+Math.round(won.low/N).toLocaleString()+', fearless $'+Math.round(won.high/N).toLocaleString());
+// every recording named in the lines, and every line the show asks for, is there
+const fs=await import('node:fs'),noFile=L.REAL_KEYS.filter(k=>!fs.existsSync('assets/music/'+k[0]+'.mp3')).map(k=>k[0]),src=fs.readFileSync('src/engines/dealOrNoDeal.js','utf8'),keys=new Set(L.DEAL_LINES.map(l=>l[0]));
+ok(L.REAL_KEYS.length>80&&!noFile.length,`${L.REAL_KEYS.length} real recordings, all in assets/music ${noFile.slice(0,4).join(' ')}`);
+const asked=[...src.matchAll(/say\(([^;]*?)\);/g)].flatMap(m=>[...m[1].matchAll(/'([a-z][a-z0-9-]*)'/g)].map(x=>x[1])).filter(k=>!['good','bad'].includes(k)),lost=asked.filter(k=>k.endsWith('-')?![...keys].some(x=>x.startsWith(k)):!keys.has(k));ok(!lost.length,`${new Set(asked).size} lines asked for by name, none missing ${lost.join(' ')}`);
 ok(R.money(.01)==='$.01'&&R.money(1000000)==='$1,000,000','money reads like the board');
 console.log(bad?bad+' problem(s)':'DEAL RULES OK');process.exit(bad?1:0);

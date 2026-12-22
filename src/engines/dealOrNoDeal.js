@@ -100,34 +100,35 @@ async function dealOrNoDeal(s){
  // one case: she opens it, the amount goes dark on the board, everybody reacts
  async function openCase(c,n,{fast=false,mute=false}={}){const v=st.at[n],good=v<1000,awful=v>=100000,name=MODELS[n-1];st.hot=n;
   if(fast){caption(`<b>${e(c.short)}:</b> ${e(fillIn(pick(CON.pick),n))}`);await nap(mute?120:420);}
-  else{c.pose='point';c.mood='normal';cut('con');const line=fillIn(pick(CON.pick),n);shout(line);caption(`<b>${e(c.short)}:</b> ${e(line)}`);await nap(1050);if(gone())return;cut('model',{hot:n,lt:[name,'Case '+n]});await say(pick(['open','open-2','open-3']));if(gone())return;await nap(v>=200000||st.left.length<9?900:300);}
+  else{c.pose='point';c.mood='normal';cut('con');const line=fillIn(pick(CON.pick),n);shout(line);caption(`<b>${e(c.short)}:</b> ${e(line)}`);await nap(1050);if(gone())return;cut('model',{hot:n,lt:[name,'Case '+n]});await say('open');if(gone())return;await nap(v>=200000||st.left.length<9?900:300);}
   if(gone())return;fx.latch();st.reveal={n,v,k:0,good};await nap(fast?(mute?260:620):650);if(gone())return;
   st.left=st.left.filter(x=>x!==v);st.flash={vs:[v],t0:time,until:time+1.1};fx.dark();caption(`Case <b>${n}</b>: <b>${money(v)}</b>`);
   if(v===1000000)fx.million();else if(awful)fx.bad();else if(good)fx.good();if(!mute)snd.crowd(awful?'aww':good?'cheer':'applause',.4);
   await nap(fast?(mute?200:560):900);st.gone.add(n);if(gone())return;
   if(!fast){const m=awful?'sad':good?'win':'normal';st.mood=m;const roll=R();
    if(awful||good){if(roll<.55){c.pose=awful?'sad':'cheer';c.mood=m;cut('con');const w=pick(awful?CON.high:CON.low);shout(w);caption(`<b>${e(c.short)}:</b> ${e(w)}`);}else if(roll<.8){poses(st.bench,awful?'nervous':'cheer',m);cut('bench',{votes:false});}else cut('crowd');await nap(1000);if(gone())return;}
-   if(v===1000000){cut('host',{hp:'wince'});await say('million');}else if(R()<.42||awful){cut('host',{hp:awful?'wince':good?'laugh':'talk'});await say(awful?pick(['high-1','high-2','high-3']):good?pick(['low-1','low-2','low-3']):pick(['mid-1','mid-2']));}
+   if(v===1000000){cut('host',{hp:'wince'});await say('million');}else if(R()<.42||awful){cut('host',{hp:awful?'wince':good?'laugh':'talk'});await say(awful?pick(['high-1','high-2','high-3']):good?'low':pick(['mid-1','mid-2']));}
    c.pose='stand';c.mood='normal';poses(st.bench,'stand');}
   st.reveal=null;st.hot=0;}
- async function commercial(){st.board=false;cut('center',{call:true,hp:'arms'});await say('break');if(gone())return;snd.musicOff(.3);fx.heartOff();caption('');cut('title');snd.crowd('applause',.4);await nap(1500);if(gone())return;
+ async function commercial(){st.board=false;cut('center',{call:true,hp:'arms'});await say('break');if(gone())return;snd.musicOff(.3);fx.heartOff();caption('');cut('title');snd.cue('bumper',{vol:.6});snd.crowd('applause',.4);await nap(2400);if(gone())return;
   const CM=require('src/engines/gameshow/commercials.js'),{CM_PROMOS}=require('src/data/commercials.js'),o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};
   // a trailer, one of the goofy ads, or another show on the channel (any show's promo but our own)
   const k=R(),others=CM_PROMOS.filter(p=>p.id!=='promo-deal'),b=globalThis.__cmForce?CM.pickSpot({airs:'deal',rand:R}):null;
   if(b?.spot)await CM.playSpot(b.spot,o);else if(k<.4)await CM.playSpot(pick(others),o);else if(k<.7)await CM.playSpot(CM.pickSpot({airs:'deal',rand:R,adOK:false}).spot,o);else await CM.playTpirAd(CM.nextTpirAd(R),o);
-  adDraw=null;if(gone())return;cut('title');snd.cue('theme',{vol:.5});await nap(1200);if(gone())return;cut('host',{hp:'talk',call:true});await say('back');snd.bed('call',.4);}
+  adDraw=null;if(gone())return;cut('title');snd.cue('bumper',{vol:.6});await nap(2400);if(gone())return;cut('host',{hp:'talk',call:true});await say('back');snd.bed('call',.4);}
  // the phone, the booth, the offer
  async function theCall(c,r,before,{fast=false}={}){const sw=RU.swing(before,st.left);st.offer=RU.offerFor(st.left,r,rnd);st.round=r;st.lid=st.lidTo=0;st.press=0;st.label=st.hypo?'THE OFFER WOULD HAVE BEEN':"THE BANKER'S OFFER";
   if(st.hypo){cut('offer',{board:false});fx.offer();caption(`The offer would have been <b>${money(st.offer)}</b>`);await nap(1300);return;}
   st.board=false;fx.lights();snd.bed('call',.4);c.pose='nervous';cut('center',{call:true,hp:'talk'});fx.ring();
-  if(!fast){await say('ring');if(gone())return;await nap(500);cut('host',{call:true,hp:'phone'});await say(pick(['hello','hello-2']));if(gone())return;cut('booth');caption('');await nap(1900);if(gone())return;cut('host',{call:true,hp:'phone'});await nap(900);if(gone())return;
-   cut('center',{call:true,hp:'hangup'});await say(r>=6?'bank-late':sw==='good'?pick(['bank-good','bank-good-2']):sw==='bad'?pick(['bank-bad','bank-bad-2']):pick(['bank-even','bank-even-2']));if(gone())return;await say('offer');}
+  if(!fast){if(r===0&&!st.met){st.met=true;cut('booth');await say('banker-2');if(gone())return;cut('center',{call:true,hp:'talk'});fx.ring();}await say('ring');if(gone())return;await nap(500);cut('host',{call:true,hp:'phone'});await say('hello');if(gone())return;await nap(500);await say('mm-hm');if(gone())return;cut('booth');caption('');await nap(1700);if(gone())return;cut('host',{call:true,hp:'phone'});await say('mm-hm');if(gone())return;await nap(300);if(gone())return;
+   cut('center',{call:true,hp:'hangup'});await say(r>=6?'bank-late':sw==='good'?pick(['bank-good','bank-good-2','bank-spite']):sw==='bad'?pick(['bank-bad','bank-bad-2']):pick(['bank-even','bank-even-2']));if(gone())return;if(R()<.4){await say('think-happens');if(gone())return;}await say('offer');}
   else{await nap(700);cut('booth');await nap(700);}
-  if(gone())return;cut('offer');snd.crowd('ooh',.4);await nap(450);fx.offer();caption(`<b>The Banker offers ${money(st.offer)}</b>`);await nap(fast?1000:1500);}
+  if(gone())return;const avg=st.left.reduce((a,b)=>a+b,0)/st.left.length,big=st.offer>=100000||st.offer>=avg*.85;cut('offer');await nap(450);big?fx.offer():fx['offer-low']();snd.crowd(big?'cheer':'aww',.4);const c1=`<b>The Banker offers ${money(st.offer)}</b>`;caption(c1);await nap(fast?1000:1300);if(gone())return;
+  if(!fast){await say(!st.prev?'offer-first':big&&R()<.5?'offer-great':st.offer>st.prev?'offer-up':'offer-down');caption(c1);}st.prev=st.offer;}
  async function decide(c,r,{fast=false,breakNow=false}={}){
   if(breakNow){await commercial();if(gone())return 0;}
-  if(!fast){cut('center',{call:true,hp:'arms'});c.pose='think';c.mood='think';await say('deal-q');if(gone())return 0;
-   st.bench.forEach(p=>{p.vote=RU.advice(st.left,st.offer,r,p.nerve)+'!';p.pose=p.vote==='DEAL!'?'cheer':'nodeal';});if(r%2===0||r>4){await say('ask-them');if(gone())return 0;}cut('bench',{call:true,votes:true});snd.crowd('cheer',.35);caption(st.bench.map(p=>`<b>${e(p.short)}:</b> ${p.vote}`).join('  '));await nap(2100);if(gone())return 0;}
+  if(!fast){cut('center',{call:true,hp:'arms'});c.pose='think';c.mood='think';if(r%3===1){await say('decision');if(gone())return 0;}await say('deal-q');if(gone())return 0;
+   st.bench.forEach(p=>{p.vote=RU.advice(st.left,st.offer,r,p.nerve)+'!';p.pose=p.vote==='DEAL!'?'cheer':'nodeal';});if(r%2===0||r>4){await say('ask-them');if(gone())return 0;}cut('bench',{call:true,votes:true});snd.crowd('shout',.5);caption(st.bench.map(p=>`<b>${e(p.short)}:</b> ${p.vote}`).join('  '));await nap(2100);if(gone())return 0;}
   fx.heart(clamp(62+r*6+(st.offer>100000?14:0),60,130));st.lid=st.lidTo=0;st.press=0;btn=null;
   let v;if(c.human&&!AUTO()){cut('decision',{board:true});caption(`<b>${money(st.offer)}</b> · ${st.left.length} amounts left · Deal, or no deal?`);readyAt=time+.7;
    // Speed Deal: 20 seconds, and running out is NO DEAL
@@ -146,8 +147,9 @@ async function dealOrNoDeal(s){
   st.left=st.left.filter(v=>!vs.includes(v));const top=Math.max(...vs);st.flash={vs,t0:time,until:time+1.1};fx.dark();top>=100000?fx.bad():fx.good();snd.crowd(top>=100000?'aww':'cheer',.4);caption(picked.map(n=>`<b>${money(st.at[n])}</b>`).join(' · '));await nap(1500);picked.forEach(n=>st.gone.add(n));st.reveal=null;st.picked=new Set();}
  async function rounds(c,from,{fast,auto=false,first=false}){
   for(let r=from;r<ROUNDS.length;r++){const before=st.left.slice(),need=ROUNDS[r];snd.bed(r>4?'bed-high':r>2?'bed-mid':'bed',.34);st.board=true;st.call=false;
+   if(r>0&&!fast&&!auto){cut('host',{hp:'point'});await say('round-'+Math.min(r,5));if(gone())return false;if(st.left.includes(1000000)&&r>=3&&R()<.5){await say('still-in');if(gone())return false;}}
    if(quick){await speedRound(c,need);if(gone())return false;}else for(let k=need;k>0;k--){if(gone())return false;const n=await choose(c,k===1?(st.hypo?'':'PICK ONE MORE CASE'):`PICK ${k} CASES TO OPEN`,auto);if(gone())return false;
-    await openCase(c,n,{fast:fast||auto,mute:auto});if(gone())return false;st.board=true;if(k===2&&!fast&&!auto){cut('host',{hp:'point'});await say('one-more');if(gone())return false;}}
+    await openCase(c,n,{fast:fast||auto,mute:auto});if(gone())return false;st.board=true;if(k===2&&!fast&&!auto){cut('host',{hp:'point'});await say(r===0?'one-more-long':'one-more');if(gone())return false;}}
    await theCall(c,r,before,{fast});if(gone())return false;if(st.hypo)continue;
    if(await decide(c,r,{fast,breakNow:first&&r===3})){c.deal=true;c.won=st.offer;return r+1;}if(gone())return false;}
   return true;}
@@ -155,16 +157,16 @@ async function dealOrNoDeal(s){
  // ---- one contestant's whole game
  async function playFor(c,idx){const fast=quick||!c.human,first=idx===0&&!quick;
   const other=P.find(p=>p!==c);st.c=c;st.bench=[0,1,2].map(i=>i===1&&other?{who:{p:other.i},id:other.id,short:other.short,name:other.name,body:other.body,nerve:.5,pose:'stand',mood:'normal'}:guest());
-  void DS.ready(st.bench.map(p=>'body-'+p.body),4000);Object.assign(st,{gone:new Set(),left:VALUES.slice(),own:0,at:RU.dealCases(rnd),board:false,hot:0,reveal:null,call:false,hypo:false,turbo:1,two:null,podium:false,votes:false});if(!c.human)skipButton();
-  c.pose='wave';c.mood='win';snd.cue('theme',{vol:.5});snd.crowd('applause',.5);
-  // the host calls a name and they come out of the audience, like the show
-  cut('crowd',{mood:'win'});caption(`<b>Howie:</b> ${e(c.name)}, come on up here!`);await nap(fast?900:1700);if(gone())return;
+  void DS.ready(st.bench.map(p=>'body-'+p.body),4000);Object.assign(st,{gone:new Set(),left:VALUES.slice(),own:0,at:RU.dealCases(rnd),board:false,hot:0,reveal:null,call:false,hypo:false,turbo:1,two:null,podium:false,votes:false,prev:0});if(!c.human)skipButton();
+  c.pose='wave';c.mood='win';
+  // the host brings them out of the audience, like the show; the name comes up on the screen while he says it
+  cut('host',{hp:'point',call:false,board:false});await say('come-out');if(gone())return;snd.cue('entrance',{vol:.5});snd.crowd('applause',.5);cut('crowd',{mood:'win'});banner(c.name.toUpperCase(),'#ffd76a',2);caption(`<b>${e(c.name)}</b>!`);await nap(fast?900:1700);if(gone())return;
   cut('center',{hp:'clap',walk:1,lt:[c.name,c.human?`Contestant ${idx+1}`:'The computer\'s turn']});await nap(fast?1200:2200);if(gone())return;
   if(!fast){cut('center',{hp:'fist',walk:0});await say('fist');if(gone())return;const m=1+Math.floor(R()*3);await say('meet-'+m);if(gone())return;cut('con');c.pose='cheer';const q=m===3?pick(CON.want):quoteOf(c.id,R)||pick(CON.want);shout(q);caption(`<b>${e(c.short)}:</b> ${e(q)}`);await nap(1300+q.length*32);if(gone())return;cut('host',{hp:'laugh'});await say('react-'+(1+Math.floor(R()*3)));if(gone())return;
-   await say('supporters');if(gone())return;poses(st.bench,'wave','win');cut('bench',{lt:[st.bench.map(p=>p.short).join(', '),`Here for ${c.short}`]});snd.crowd('applause',.4);caption('');await nap(1900);poses(st.bench,'stand');if(gone())return;}
+   await say('supporters');if(gone())return;poses(st.bench,'wave','win');cut('bench',{lt:[st.bench.map(p=>p.short).join(', '),`Here for ${c.short}`]});snd.crowd('applause',.4);caption('');await nap(1900);poses(st.bench,'stand');if(gone())return;cut('center',{hp:'talk',walk:0});await say('chance');if(gone())return;await say('ready-to-play');if(gone())return;}
   // the case that stays
-  snd.bed('stairs',.34);cut('host',{hp:'point'});await say('pick-own');if(gone())return;const own=await choose(c,'PICK YOUR CASE');if(gone())return;st.hot=own;const l=fillIn(pick(CON.own),own);caption(`<b>${e(c.short)}:</b> ${e(l)}`);fx.pick();await nap(fast?500:1000);
-  cut('model',{hot:own,lt:[MODELS[own-1],'Case '+own]});st.carry=true;caption(`${e(MODELS[own-1])} brings case <b>${own}</b> down.`);await nap(fast?700:1700);st.carry=false;if(gone())return;st.own=c.own=own;st.hot=0;cut('center',{hp:'talk',walk:0});if(!fast)await say('own-1');if(gone())return;st.board=true;cut('host',{hp:'point'});await say('first');if(gone())return;if(!fast){await say('not-yours');if(gone())return;}
+  snd.bed('stairs',.34);cut('host',{hp:'point'});await say(fast?'pick-own-2':'pick-own');if(gone())return;const own=await choose(c,'PICK YOUR CASE');if(gone())return;st.hot=own;const l=fillIn(pick(CON.own),own);caption(`<b>${e(c.short)}:</b> ${e(l)}`);fx.pick();snd.cue('picked',{vol:.45});await nap(fast?500:1000);
+  cut('model',{hot:own,lt:[MODELS[own-1],'Case '+own]});st.carry=true;caption(`${e(MODELS[own-1])} brings case <b>${own}</b> down.`);await nap(fast?700:1700);st.carry=false;if(gone())return;st.own=c.own=own;st.hot=0;cut('center',{hp:'talk',walk:0});if(!fast)await say('own-1');if(gone())return;if(!fast)await say('own-2');if(gone())return;st.board=true;fx.board();cut('host',{hp:'point'});await say('round-0');if(gone())return;
   const res=await rounds(c,0,{fast,first});if(gone())return;
   if(c.deal){// the play-out: what would have happened
    st.board=false;cut('win',{mood:'win'});c.pose='cheer';c.mood='win';caption(`<b>${e(c.short)}</b> takes home <b>${money(c.won)}</b>!`);await nap(1800);if(gone())return;const t0=st.turbo;
@@ -174,17 +176,17 @@ async function dealOrNoDeal(s){
    const last=remaining()[0];st.two=last;st.board=true;cut('two');snd.bed('final',.4);await say('two-left');if(gone())return;let swap=0;
    await say('swap');if(gone())return;if(c.human&&!AUTO()){cut('two');swap=await buttons([[`KEEP CASE ${own}`,0,'gold'],[`SWAP FOR ${last}`,1]]);}else{await nap(900);swap=R()<.35?1:0;}if(gone())return;await say(swap?'swapped':'kept');if(gone())return;
    if(swap){st.own=c.own=last;st.two=own;}c.won=c.had=await reveal(c,st.own);if(gone())return;const big=c.won>=100000;
-   if(c.won===1000000)snd.cue('win',{vol:.8});else snd.cue(big?'win':'lose',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
-  if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';snd.cue(nice?'win':'lose',{vol:.6});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?1700:3000);bar.innerHTML='';st.turbo=1;}
+   if(c.won===1000000)snd.cue('win',{vol:.8});else if(big)snd.cue('win',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
+  if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';if(snd.musicName!=='win')snd.cue(nice?'win':'theme',{vol:nice?.6:.4});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?1700:3000);bar.innerHTML='';st.turbo=1;}
  s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);
  await DS.ready([...DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3&&!n.startsWith('body-')),...P.map(c=>'body-'+c.body)],6000);if(gone())return;
  // ---- the open
  cut('title');snd.cue('theme',{vol:.7,loop:true});snd.crowd('applause',.4);await nap(900);await say('ann-open');if(gone())return;
- if(!quick){cut('wide');snd.crowd('applause',.5);await nap(2400);await say('welcome');if(gone())return;await say('tease');if(gone())return;
-  cut('host',{hp:'point'});await say('ladies');if(gone())return;snd.bed('stairs',.4);st.entering=true;cut('stairs');caption('');await nap(3300);st.entering=false;if(gone())return;cut('host',{hp:'laugh'});await say('hi-models');if(gone())return;cut('stairs',{wave:true});await say('hi-howie');st.wave=false;if(gone())return;
-  st.board=true;cut('stairs');await say('rules-1');if(gone())return;st.board=false;cut('booth');await say('rules-2');if(gone())return;cut('host',{hp:'point'});await say('come-out');if(gone())return;}
- for(const [i,c] of P.entries()){if(i){cut('host',{hp:'talk',call:false});await say('next-up');if(gone())return;}await playFor(c,i);if(gone())return;}
+ if(!quick){cut('wide');snd.crowd('applause',.5);await nap(2400);await say('welcome');if(gone())return;cut('host',{hp:'talk'});await say('ready');if(gone())return;await say('gorgeous');if(gone())return;
+  cut('host',{hp:'point'});await say('ladies');if(gone())return;snd.bed('stairs',.4);st.entering=true;cut('stairs');caption('');await nap(3300);st.entering=false;if(gone())return;cut('host',{hp:'laugh'});await say('hi-models');if(gone())return;cut('stairs',{wave:true});await say('hi-howie');st.wave=false;if(gone())return;cut('host',{hp:'laugh'});await say('love-that');if(gone())return;
+  cut('stairs');await say('rules-1');if(gone())return;st.board=true;fx.board();cut('stairs');await say('rules-2');if(gone())return;st.board=false;cut('booth');await say('banker');if(gone())return;}
+ for(const [i,c] of P.entries()){await playFor(c,i);if(gone())return;}
  cut('crowd',{mood:'win'});snd.crowd('applause',.5);await nap(1100);if(gone())return;cut('wide');await say('bye');if(gone())return;
  s.finish(s.players.map((_,i)=>Math.round(P[i]?.won||0)),P.map(c=>`${c.short} ${c.deal?'made a deal for':'went all the way for'} ${money(c.won)}${c.deal?` (case ${c.own} had ${money(c.had)})`:''}`).join(' · ')+'.');}
 Object.assign(exports,{dealOrNoDeal});
