@@ -14,7 +14,7 @@ offer in lights, and the red button under its glass lid. Until a picture is in, 
 - **No text or numbers anywhere** except the logo. The game writes the case numbers, the money, the offer and the names.
 - **The people are ours.** The host is our own man of that type (shaved head, soul patch, sharp dark suit), not a copy of the real
   host's face. The models are made-up adult women in elegant floor-length gowns. The Banker is only ever a dark silhouette.
-- **The contestants are new for this show**: six people, headless (our characters' faces go on the circle). Don't reuse the
+- **The contestants are new for this show**: 30 people (`body-1` to `body-30`), headless (our characters' faces go on the circle). Don't reuse the
   Price Is Right, Wheel or Mega Money bodies, clothes or slogans.
 - Backdrops come in three shapes: wide 1920x1080, tall 1080x1920 (`-tall`) and fold 1504x1670 (`-fold`). Same set, same light.
 
@@ -25,6 +25,8 @@ offer in lights, and the red button under its glass lid. Until a picture is in, 
 2. **Second:** `body-1` to `body-6` (the contestants and supporters), `model-5` to `model-8`, `set-podium-call`, `set-booth`,
    `set-bench` (3 shapes each), `podium`, `offer-frame`, `host-point`, `host-hangup`, `host-wince`, `host-laugh`.
 3. **Then:** `set-wide`, `title-bg` (3 shapes each), the other host poses, `board-bar-low`, `board-bar-high`, `board-bar-gone`.
+
+4. **PEOPLE PACK:** `body-7` to `body-30` (see `DEAL-PEOPLE-PACK.md`): the studio crowd and more contestants from the same sheets.
 
 Two pictures outside that folder:
 
