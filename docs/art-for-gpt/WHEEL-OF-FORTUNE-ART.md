@@ -110,3 +110,71 @@ single row of 10 poses.
 > left), cheer (both fists up), sad (slumped, hand on hip). Feet on the blue line. Same person, clothes and size in every cell.
 > Photoreal broadcast look: solid bright "Sunday best" business-casual clothes, a blank white name tag in the blue box, warm
 > front light with a purple/blue rim light. The 4 people and their clothes are in LIST.md. No guides, no floor, no shadow.
+
+## Round 3: the photoreal wheel and Vanna at every row (Dec 21)
+
+The owner: **"the wheel needs to be real."** The game now draws the 2010s wheel (Season 33) wedge for wedge, and that drawing is
+the stand-in until these photos come. The board stays as it is: the owner likes the board pictures already in.
+
+Templates: `docs/art-for-gpt/wof-wheel-kit/` (the four 2048 px wheel templates are not kept in the repo: they are in the Drive kit zips, or run the tool). Each picture has a `-template.png` (pink guides) and a `-reference.png` (the game's
+own drawing: copy its layout exactly, make it look like a photo). To rebuild them: `node tools/wof/wheel-kit.mjs` and
+`python3 -I tools/wof/vanna-row-templates.py docs/art-for-gpt/wof-wheel-kit`.
+
+### The four wheel faces: `wheel-r1` to `wheel-r4` (2048 x 2048)
+
+- The whole wheel seen **straight down from above**, like the overhead camera: the 24 wedges, the green centre and the chrome
+  rim with three pegs a wedge.
+- **Keep every wedge exactly where it is in the reference:** the same colour, value and turn, with wedge 1 at the top.
+- Paint everything **outside the chrome rim transparent.**
+- **Real show details:**
+  - Glossy enamel wedges.
+  - Clarendon-style black numbers with white edges, stacked one digit above the next from the rim inward.
+  - Real glitter on the top-dollar wedge: gold for $2,500 and $3,500, silver for $5,000.
+  - BANKRUPT is black with white letters and a little glitter.
+  - LOSE A TURN is white with black letters.
+  - FREE PLAY is lit lime-green neon letters.
+  - The chrome pegs catch the light.
+  - The green centre is glossy.
+- **The removable pieces are NOT on these faces** (Wild Card, Gift Tag, trip, ½ Car, Million). The wedges they sit on show their
+  dollar value small near the hub, and their outer half is plain colour, like the real wheel.
+- **Round 2's** two purple MYSTERY wedges and **Round 3's** red EXPRESS wedge **are part of the face**: paint them in.
+
+| Slot | What it is |
+| --- | --- |
+| `wheel-r1` | Round 1: top dollar $2,500 |
+| `wheel-r2` | Round 2: top dollar $3,500, two MYSTERY wedges |
+| `wheel-r3` | Round 3: top dollar $3,500, EXPRESS, and the yellow $600 is now $900 |
+| `wheel-r4` | Round 4: top dollar $5,000 in silver, no pieces |
+
+### The pieces: `wedge-*` (420 x 1080, one wedge)
+
+The pieces are seen from above, with **the rim at the TOP and the hub at the BOTTOM**. Make them photo cardboard, thick enough
+to cast a slight shadow on the wedge. Everything round the piece is **transparent**.
+
+| Slot | What it is |
+| --- | --- |
+| `wedge-wild` | The WILD CARD on its own |
+| `wedge-gift` | The GIFT TAG ($1,000) |
+| `wedge-prize` | The trip card |
+| `wedge-halfcar` | The ½ CAR tag |
+| `wedge-million` | The WHOLE wedge: BANKRUPT, then the lime-glitter ONE MILLION in the middle third, then BANKRUPT |
+| `wedge-mystery-10000` | The WHOLE wedge: a flipped Mystery that won, $10,000 |
+| `wedge-mystery-bankrupt` | The WHOLE wedge: a flipped Mystery that lost, BANKRUPT |
+
+### Vanna at every board row: `vanna-row0` to `vanna-row3` (640 x 1700)
+
+- She is the **same Vanna, in the same sparkling navy gown**, as her other pictures. Each picture is at the same scale, with
+  her **feet on the FEET line**.
+- She touches a letter on the board to her RIGHT, which is OUR left. Her **palm lies flat on the PALM circle.**
+- The pink boxes are the board's spaces at the show's real size. **Do NOT paint the board**: everything round her is
+  transparent.
+
+| Slot | Pose |
+| --- | --- |
+| `vanna-row0` | The top row: up on her toes, arm all the way up |
+| `vanna-row1` | Row 2: arm raised above her head |
+| `vanna-row2` | Row 3: arm out at shoulder height |
+| `vanna-row3` | Row 4: arm out low at her waist |
+
+**Once all four are in,** the game sizes the board against her the way the show does: the bottom row is at her waist and the
+top row is as high as she can reach.

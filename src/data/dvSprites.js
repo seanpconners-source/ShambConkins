@@ -26,7 +26,10 @@ for(const [p,d] of Object.entries(CHUNKY))SLOTS['chunky-'+p]={type:'person',w:80
 const BODY={w:384,h:768,frames:['stand','wave','clap','think','point','buzz','cheer','sad','shrug','nervous'],feet:[192,750],spot:[192,128],unit:720,face:[0,.865],faceW:.14};
 // per sheet, measured on import (python3 -I tools/gameshow/measure-bodies.py assets/megaquiz/body-N.webp 384): spots = each pose's face
 // centre (from where the painted neck ends)
-const BODY_FIT={};
+const BODY_FIT={'body-1':{"spots":[[189,127],[192,127],[187,127],[191,127],[194,127],[194,128],[191,128],[191,127],[191,127],[191,127]]},
+ 'body-2':{"spots":[[192,128],[192,127],[192,127],[192,127],[192,127],[191,128],[192,128],[192,128],[191,128],[192,127]]},
+ 'body-3':{"spots":[[193,127],[193,127],[193,127],[191,127],[192,127],[197,128],[192,128],[192,127],[192,127],[198,128]]},
+ 'body-4':{"spots":[[193,128],[192,127],[193,128],[193,128],[192,127],[193,128],[193,128],[192,127],[191,128],[192,128]]}};
 const bodyDef=n=>BODY_FIT['body-'+n]?{...BODY,...BODY_FIT['body-'+n]}:BODY;
 const BODY_POSES={stand:'standing at the podium, arms at the sides, a polite stiff smile posture, facing us',
  wave:'a small awkward wave hello at chest height',clap:'clapping politely, hands in front of the chest',

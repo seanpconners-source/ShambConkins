@@ -39,6 +39,7 @@ def wrap(text, n):
 rows = []
 for name, s in G['SLOTS'].items():
     w, h, t = s['w'], s['h'], s['type']
+    if t == 'wheelkit' or s.get('palm'): continue  # own templates: tools/wof/wheel-kit.mjs, tools/wof/vanna-row-templates.py
     im, d = canvas(w, h, t != 'bg')
     px = max(18, min(w, h) // 30)
     if t == 'bg':

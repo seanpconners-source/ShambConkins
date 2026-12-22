@@ -19,6 +19,7 @@ const {quoteOf}=require('src/data/characterQuotes.js');
 const {PAT_LINES}=require('src/data/patVoice.js');
 const {WOF_PUZZLES,WOF_BONUS}=require('src/data/wofPuzzles.js');
 const RU=require('src/engines/wof/rules.js');
+const WA=require('src/engines/wof/wheelArt.js');
 const WS=require('src/data/wofSprites.js');
 const PEOPLE=require('src/engines/tpir/people.js');
 
@@ -26,7 +27,7 @@ const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>'$'+Math.r
 const SEAT=[{name:'red',col:'#d8262f',dark:'#7d0e14'},{name:'yellow',col:'#f2c230',dark:'#8a6408'},{name:'blue',col:'#1f6fd6',dark:'#0b3477'}];
 const HOMES=['Burbank, California','Columbus, Ohio','Tampa, Florida','Scranton, Pennsylvania','Boise, Idaho','Tulsa, Oklahoma','Albany, New York','Reno, Nevada','Duluth, Minnesota','Mobile, Alabama','Tucson, Arizona','Akron, Ohio'];
 const WEDGE_COL=['#e8452c','#f6c234','#2f9fe0','#8a4fd8','#f28a1c','#e94d9b','#38b85c','#f3efe4','#4fc3c9','#d43c6a','#f6d84a','#5a7be8'];
-const PRIZE={name:'A TRIP TO MAUI',v:6420};
+const PRIZE={name:'A TRIP TO MAUI',v:6420},PRIZE_PUZZLE={name:'A TRIP TO CANCUN',v:7850};
 
 const CSS=`.wof-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 max(8px,var(--sa-r)) calc(38px + env(safe-area-inset-bottom)) max(8px,var(--sa-l));pointer-events:none;font-family:"SC Nunito",system-ui,sans-serif}
  .wof-ui>*{pointer-events:auto}
@@ -65,8 +66,8 @@ async function wheelOfFortune(s){
  const puzzles=shuffle(WOF_PUZZLES.slice(),s.random),bonusP=shuffle(WOF_BONUS.slice(),s.random);let pk=0;
  const nextPuzzle=(maxLen=99)=>{for(let k=0;k<puzzles.length;k++){const p=puzzles[(pk+k)%puzzles.length];if(p[1].replace(/[^A-Z]/g,'').length<=maxLen){pk=(pk+k+1)%puzzles.length;return {cat:p[0],text:p[1]};}}return {cat:puzzles[0][0],text:puzzles[0][1]};};
  // ---- state the shots draw
- const st={tossNo:0,shot:'logo',t0:0,cat:'',lay:null,text:'',called:new Set(),lit:new Set(),turned:new Set(),cur:-1,fill:null,vanna:{x:.9,to:.9,pose:'stand'},lt:null,banner:null,
-  wheel:RU.wheelFor(0),wo:{},angle:0,spin:null,pointer:-1,round:0,tossup:false,bonus:false,env:null,speed:false};
+ const st={express:-1,bang:0,bspin:null,benv:-1,benvOpen:false,inRound:false,prizePuzzle:false,mysteryRound:false,tossNo:0,shot:'logo',t0:0,cat:'',lay:null,text:'',called:new Set(),lit:new Set(),turned:new Set(),cur:-1,fill:null,vanna:{x:.9,to:.9,pose:'stand'},lt:null,banner:null,
+  wheel:RU.makeWheel(0),wo:{},myst:{wedges:[],win:0,flipped:true},angle:0,spin:null,pointer:-1,round:0,tossup:false,bonus:false,env:null,speed:false};
  let time=0,hurry=false,adDraw=null;
  let held=false;const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
@@ -93,25 +94,14 @@ async function wheelOfFortune(s){
   bot=firstTop?Math.min(H-30,(firstTop-cr.top)*sy-6):H-34;return {x0:0,y0:top,x1:W,y1:Math.max(top+H*.3,bot),W,H};}
  // ================= DRAWING =================
  const wheelCache={};
+ // what's under seat's flipper: {i,w,f,kind,label}. kind = BANKRUPT | LOSE A TURN | FREE PLAY | cash; w.piece = what sits on it
+ function landedAt(seat){const sp=RU.spotAt(st.wheel,st.angle,seat),w=st.wheel[sp.i];let kind=w.k||'cash';
+  if(w.piece==='MILLION'&&RU.millionPart(sp.f)==='BANKRUPT')kind='BANKRUPT';if(w.piece==='MYSTERY-BANKRUPT')kind='BANKRUPT';
+  const label=kind!=='cash'?kind:w.piece&&!/MYSTERY-/.test(w.piece)?w.piece.replace('1/2','½'):money(w.v);return {i:sp.i,w,f:sp.f,kind,label};}
  function wedgeLabel(wd,i){const o=st.wo[i];return o||wd;}
- function wheelCanvas(){const key=st.round+':'+Object.keys(st.wo).join(',');if(wheelCache.key===key)return wheelCache.cv;
-  const S=1024,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),r=S/2,n=st.wheel.length,a=TAU/n;x.translate(r,r);
-  for(let i=0;i<n;i++){const wd=wedgeLabel(st.wheel[i],i),c=-Math.PI/2+i*a;let fill=WEDGE_COL[i%WEDGE_COL.length],ink='#fff';
-   if(wd.k==='BANKRUPT'){fill='#0b0b0b';ink='#fff';}else if(wd.k==='LOSE A TURN'){fill='#fbfbf5';ink='#111';}else if(wd.k==='FREE SPIN'){fill='#1f9a3c';}else if(wd.k==='WILD CARD'){fill='#5b1fa8';}else if(wd.k==='PRIZE'){fill='#ff4fa0';}else if(wd.v>=2500){fill='#c9a227';}
-   if(['#f6c234','#f3efe4','#f6d84a','#fbfbf5'].includes(fill)&&wd.k!=='LOSE A TURN')ink='#1a1060';
-   x.beginPath();x.moveTo(0,0);x.arc(0,0,r*.97,c-a/2,c+a/2);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='#d8c27a';x.lineWidth=5;x.stroke();
-   x.save();x.rotate(c);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';const lab=wd.k?wd.k:String(wd.v);
-   // the real wheel stacks the characters along the wedge, reading from the rim in
-   const chars=wd.k?lab.replace('LOSE A TURN','LOSE A TURN').split(' '):[...lab];
-   if(wd.k){x.font=`900 ${r*.06}px "SC Nunito",sans-serif`;chars.forEach((w,k)=>{x.save();x.translate(r*(.84-k*.16),0);x.rotate(Math.PI/2);x.fillText(w,0,0);x.restore();});}
-   else{x.font=`900 ${r*.085}px "SC Nunito",sans-serif`;const ch=['$',...chars];ch.forEach((cc,k)=>{x.save();x.translate(r*(.88-k*.1),0);x.rotate(Math.PI/2);x.fillText(cc,0,0);x.restore();});}
-   x.restore();}
-  // pegs and the hub
-  for(let i=0;i<n;i++){const c=-Math.PI/2+i*a+a/2;x.fillStyle='#f4e3a1';x.beginPath();x.arc(Math.cos(c)*r*.94,Math.sin(c)*r*.94,r*.016,0,TAU);x.fill();}
-  const rim=WS.picture('wheel-rim');if(rim)x.drawImage(rim,-r,-r,S,S);else{x.strokeStyle='#e8d27c';x.lineWidth=r*.03;x.beginPath();x.arc(0,0,r*.975,0,TAU);x.stroke();}
-  const hub=WS.picture('wheel-hub');if(hub)x.drawImage(hub,-r*.3,-r*.3,r*.6,r*.6);else{const hg=x.createRadialGradient(0,-r*.05,r*.02,0,0,r*.28);hg.addColorStop(0,'#fff8d0');hg.addColorStop(.5,'#c8b26a');hg.addColorStop(1,'#5b4a1a');x.fillStyle=hg;x.beginPath();x.arc(0,0,r*.27,0,TAU);x.fill();
-   x.fillStyle='#2a1a6a';x.font=`900 ${r*.06}px "SC Nunito",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('WHEEL OF',0,-r*.04);x.fillText('FORTUNE',0,r*.05);}
-  wheelCache.key=key;wheelCache.cv=cv;return cv;}
+ function wheelCanvas(){return WA.face(st.wheel,st.wo);}
+ function studioFloor(W,H,base,floorY,spot='floor'){const bd=WS.backdrop(base,W,H),fl=bd.slot&&bd.slot.spots&&bd.slot.spots[spot];if(!bd.im||!fl)return studio(W,H,base);
+  const iw=bd.im.width,ih=bd.im.height;let k=Math.max(W/iw,H/ih,floorY/(fl*ih),(H-floorY)/((1-fl)*ih));const w=iw*k,h=ih*k;g.drawImage(bd.im,(W-w)/2,floorY-fl*h,w,h);return true;}
  function studio(W,H,base){const bd=WS.backdrop(base,W,H);if(bd.im){const k=Math.max(W/bd.im.width,H/bd.im.height),w=bd.im.width*k,h=bd.im.height*k;g.drawImage(bd.im,(W-w)/2,(H-h)/2,w,h);return true;}
   const gr=g.createRadialGradient(W/2,H*.35,10,W/2,H*.45,Math.max(W,H)*.8);gr.addColorStop(0,'#3a2aa8');gr.addColorStop(.5,'#1c1170');gr.addColorStop(1,'#07031f');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.save();g.globalAlpha=.18;for(let i=0;i<7;i++){const x=W*(i+.5)/7+Math.sin(time*.4+i)*W*.03;const lg=g.createLinearGradient(x,0,x,H*.8);lg.addColorStop(0,i%2?'#ffd36a':'#9fb6ff');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.beginPath();g.moveTo(x-8,0);g.lineTo(x+8,0);g.lineTo(x+W*.09,H*.8);g.lineTo(x-W*.09,H*.8);g.fill();}g.restore();
@@ -123,8 +113,23 @@ async function wheelOfFortune(s){
   g.save();g.translate(cx,cy);const r=w*.22;g.rotate(time*.15);const cv=wheelCanvas();g.drawImage(cv,-r,-r,r*2,r*2);g.restore();
   txt('WHEEL',cx,cy-w*.1,w*.16,'#ffd54a',{stroke:'#4a1a00'});txt('OF',cx,cy+w*.01,w*.08,'#fff',{stroke:'#4a1a00'});txt('FORTUNE',cx,cy+w*.12,w*.16,'#ffd54a',{stroke:'#4a1a00'});}
  // a drawn stand-in for Pat or Vanna (no faces drawn: the real ones are GPT's pictures)
- function standIn(who,x,fy,h,pose='stand'){const pic=WS.picture(`${who}-${pose}`)||WS.picture(`${who}-${who==='pat'?'talk':'stand'}`);
-  if(pic){const k=h/(1250-30),w=pic.width*k;g.drawImage(pic,x-w/2,fy-1250*k,w,pic.height*k);return;}
+ // VANNA: the palm of each touching picture (picture px of 640x1280, feet 1250), so the hand lands on the tile's middle
+ // VANNA: where the palm of each touching picture is (picture px of 640x1280, feet at 1250), so her hand lands on the tile.
+ // vanna-row0..3 (GPT, when in) = one picture per board row at the show's proportions (row r's tile middle at ROW_H[r] of her height)
+ const VANNA_HAND={touch:[55,220],high:[205,80],low:[45,655]},ROW_H=[1.25,1,.75,.5];
+ const vannaRows=()=>[0,1,2,3].every(r=>WS.has('vanna-row'+r));
+ const rowPose=r=>vannaRows()?'row'+r:r===3?'low':r===2?'touch':'high';
+ const handOf=pose=>/^row/.test(pose)?[60,1670-ROW_H[+pose[3]]*1220]:VANNA_HAND[pose]||VANNA_HAND.touch;
+ function drawVanna(F,vh,fy){const v=st.vanna;v.seen=time;const k=vh/(1250-30),span=F.x1-F.x0,cur=F.x0+span*v.x;let target=F.x0+span*v.to;
+  if(v.tile&&lastBoard){const G=lastBoard.G,tx=lastBoard.x0+v.tile.c*(G.tw+G.gap)+G.tw/2,hand=handOf(v.tile.pose);target=tx+(320-hand[0])*k;}
+  target=clamp(target,F.x0+vh*.12,F.x1-vh*.12);const d=target-cur,step=Math.max(span*.5,vh*1.1)/60;
+  let pose=v.pose,flip=false;
+  if(Math.abs(d)>Math.max(2,vh*.01)){v.x+=clamp(d,-step,step)/span;v.arrived=false;pose=(Math.floor(time*4.2)%2)?'walk2':'walk1';flip=d>0;if(v.pose!=='stand'&&!v.tile)v.pose='stand';}
+  else{v.x=(target-F.x0)/span;if(v.tile&&!v.arrived)v.arrived=true;v.to=v.x;}
+  const x=F.x0+span*v.x;g.save();const sg=g.createRadialGradient(x,fy,1,x,fy,vh*.2);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.ellipse(x,fy,vh*.2,vh*.035,0,0,TAU);g.fill();g.restore();
+  standIn('vanna',x,fy,vh,pose,flip);}
+ function standIn(who,x,fy,h,pose='stand',flip=false){const pic=WS.picture(`${who}-${pose}`)||WS.picture(`${who}-${who==='pat'?'talk':'stand'}`);
+  if(pic){const k=h/(1250-30),w=pic.width*k,ft=(WS.SLOTS[`${who}-${pose}`]&&WS.SLOTS[`${who}-${pose}`].feet)||1250;if(flip){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(pic,-w/2,fy-ft*k,w,pic.height*k);g.restore();}else g.drawImage(pic,x-w/2,fy-ft*k,w,pic.height*k);return;}
   g.save();g.translate(x,fy);const u=h/100;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,0,u*16,u*3,0,0,TAU);g.fill();
   if(who==='pat'){g.fillStyle='#1d2236';g.fillRect(-u*7,-u*44,u*6,u*44);g.fillRect(u,-u*44,u*6,u*44);g.fillStyle='#232a44';g.beginPath();g.roundRect(-u*11,-u*80,u*22,u*40,u*5);g.fill();
    g.fillStyle='#f2f2f2';g.beginPath();g.moveTo(-u*3,-u*80);g.lineTo(u*3,-u*80);g.lineTo(0,-u*66);g.fill();g.fillStyle='#8a1a2a';g.fillRect(-u*1,-u*78,u*2,u*12);
@@ -157,7 +162,9 @@ async function wheelOfFortune(s){
   // the category strip under the board
   if(st.cat){const cw=Math.min(G.w*.7,G.tw*10),ch=G.th*.62,cy2=y0+G.h+pad+ch*.65;const cp=WS.picture('category');
    if(cp)g.drawImage(cp,cx-cw/2,cy2-ch/2,cw,ch);else{g.fillStyle='#16107a';g.beginPath();g.roundRect(cx-cw/2,cy2-ch/2,cw,ch,ch*.2);g.fill();g.strokeStyle='#cfd6ff';g.lineWidth=2;g.stroke();}
-   txt(st.cat,cx,cy2,Math.min(ch*.56,G.tw*.7),'#fff',{max:cw*.9});}
+   txt(st.cat,cx,cy2,Math.min(ch*.56,G.tw*.7),'#fff',{max:cw*.9});
+   const bug=st.express>=0?'EXPRESS':st.prizePuzzle?'PRIZE PUZZLE':st.mysteryRound?'MYSTERY ROUND':'';
+   if(bug){g.save();g.font=`800 ${ch*.36}px "WOF Gothic",Montserrat,sans-serif`;const bw=g.measureText(bug).width+ch*.8,bx=cx-cw/2,byy=cy2-ch*.5-ch*.42;g.fillStyle=st.express>=0?'#c81414':'#1b2a8a';g.beginPath();g.roundRect(bx,byy-ch*.3,bw,ch*.6,ch*.3);g.fill();g.strokeStyle='#ffd54a';g.lineWidth=Math.max(1,ch*.05);g.stroke();g.restore();txt(bug,bx+bw/2,byy,ch*.34,'#ffe680',{font:'"WOF Gothic",Montserrat,sans-serif',w:800});}}
   return {x0,y0,G};}
  // tile -> screen x (for Vanna walking to it)
  let lastBoard=null;
@@ -167,33 +174,50 @@ async function wheelOfFortune(s){
    g.fillStyle='#00000055';g.beginPath();g.roundRect(x+3,y+h*.42,w-6,h*.54,h*.14);g.fill();
    txt(c.short.toUpperCase(),x+w/2,y+h*.22,h*.26,i===1?'#2a1600':'#fff',{max:w*.9});txt(money(st.bonus?c.bank:c.round),x+w/2,y+h*.69,h*.38,'#fff',{max:w*.9,font:'"Helvetica Neue",Arial,sans-serif'});
    if(!st.bonus&&c.bank)txt('TOTAL '+money(c.bank),x+w/2,y-h*.18,h*.2,'#ffe9a0',{max:w});
-   if(c.wild||c.free||c.prize){const tags=[c.wild?'WILD':'',c.free?'FREE SPIN':'',c.prize?'TRIP':''].filter(Boolean).join(' · ');txt(tags,x+w/2,y-h*(c.bank&&!st.bonus?.42:.18),h*.19,'#9ff0ff',{max:w});}}
+   if(c.wild||c.prize||c.gift||c.million||c.halfCar){const tags=[c.wild?'WILD':'',c.million?'MILLION':'',c.halfCar?(c.halfCar>=2?'CAR':'½ CAR'):'',c.gift?'GIFT':'',c.prize?'TRIP':''].filter(Boolean).join(' · ');txt(tags,x+w/2,y-h*(c.bank&&!st.bonus?.42:.18),h*.19,'#9ff0ff',{max:w});}}
   return y;}
  function lowerThird(F,name,sub){const w=Math.min((F.x1-F.x0)*.74,520),h=clamp((F.y1-F.y0)*.12,40,70),x=F.x0+12,y=F.y1-h-8;g.save();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#3b1aa8');gr.addColorStop(1,'rgba(20,10,80,0)');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='#ffd54a';g.fillRect(x,y,4,h);
   txt(name,x+16,y+h*.36,h*.42,'#fff',{align:'left',max:w*.9});if(sub)txt(sub,x+16,y+h*.76,h*.24,'#e3d8ff',{align:'left',w:700,max:w*.9});g.restore();}
- // the three contestants behind their podiums
- function podiums(F,{focus=-1}={}){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1;const ph=Math.min(Hh*.92,W*(wide?.34:.46)),fy=F.y1-Hh*.02;
-  const xs=focus>=0?[.5]:[.2,.5,.8];const list=focus>=0?[focus]:[0,1,2];
-  list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,pose=c.pose||'stand';
-   PEOPLE.contestant(g,s,c.who,x,fy+(focus>=0?h*.28:0),h,{body:c.body,pose,mood:c.mood||'normal',t:time,dir:x<(F.x0+F.x1)/2?1:-1,art:{img:WS.picture('body-'+(1+c.body%4)),D:WS.bodyDef(1+c.body%4)},tag:c.short.toUpperCase()});
-   const pw=h*.5,phh=h*.44,py=fy-h*.47+(focus>=0?h*.28:0);const pp=WS.picture('podium-'+SEAT[i].name);
-   if(pp){const S=WS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w;g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.round),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
-   else{const gr=g.createLinearGradient(0,py,0,py+phh);gr.addColorStop(0,SEAT[i].col);gr.addColorStop(1,SEAT[i].dark);g.fillStyle=gr;g.beginPath();g.roundRect(x-pw/2,py,pw,phh*1.1,pw*.06);g.fill();
-    g.fillStyle='#0a0a2a';g.beginPath();g.roundRect(x-pw*.38,py+phh*.12,pw*.76,phh*.34,pw*.03);g.fill();txt(money(c.round),x,py+phh*.29,phh*.24,'#ffe680',{max:pw*.7,font:'"Helvetica Neue",Arial,sans-serif'});
-    txt(c.short.toUpperCase(),x,py+phh*.68,phh*.17,'#fff',{max:pw*.86});}
-   if(st.cur===i&&focus<0){g.fillStyle='#ffd54a';const ay=py-h*.95+Math.sin(time*5)*4;g.beginPath();g.moveTo(x-10,ay-14);g.lineTo(x+10,ay-14);g.lineTo(x,ay);g.fill();}});}
- function drawWheelShot(W,H,F){studio(W,H,'set-wheel');const cx=(F.x0+F.x1)/2,Rw=Math.min((F.x1-F.x0)*.46,(F.y1-F.y0)*.78),tilt=.55,cy=F.y0+(F.y1-F.y0)*.58;
-  g.save();g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(cx,cy+Rw*tilt*.12,Rw*1.04,Rw*tilt*1.06,0,0,TAU);g.fill();g.restore();
-  // the wheel's thickness
-  g.save();g.fillStyle='#6a4a12';g.beginPath();g.ellipse(cx,cy+Rw*.05,Rw,Rw*tilt,0,0,TAU);g.fill();g.restore();
-  g.save();g.translate(cx,cy);g.scale(1,tilt);g.rotate(st.angle);g.drawImage(wheelCanvas(),-Rw,-Rw,Rw*2,Rw*2);g.restore();
-  // the pointer (the spinning contestant's flipper, at the far side = top)
-  const px=cx,py=cy-Rw*tilt;const pp=WS.picture('wheel-pointer');if(pp){const pw=Rw*.12;g.drawImage(pp,px-pw/2,py-pw*1.3*.8,pw,pw*1.3);}
-  else{g.fillStyle=st.cur>=0?SEAT[st.cur].col:'#fff';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(px-Rw*.04,py-Rw*.1);g.lineTo(px+Rw*.04,py-Rw*.1);g.lineTo(px,py+Rw*.03);g.closePath();g.fill();g.stroke();}
-  const wd=wedgeLabel(st.wheel[RU.wedgeAt(st.wheel,st.angle)],RU.wedgeAt(st.wheel,st.angle));
-  txt(wd.k||money(wd.v),cx,F.y0+(F.y1-F.y0)*.08,clamp(W*.06,18,40),wd.k==='BANKRUPT'?'#ff6b6b':'#ffe680',{stroke:'#120a40'});
+ // ---- THE CONTESTANT DESK (the real show: one long curved desk round the back of the wheel with a red, a yellow and a blue panel
+ // and the LED dot scores; the contestants stand behind it, the top at their waist). R = the part of the canvas to paint; top/bot =
+ // the part people may use (clear of the pills and the buttons); focus = one player close; pat = Pat beside them (the interview
+ // two-shot); tight = the split screen's top band (chest up)
+ const SA=require('src/engines/wof/setArt.js');
+ const deskScore=c=>money(st.inRound&&!st.bonus?c.round:c.bank);
+ function coverIn(R,base){const W=R.x1-R.x0,H=R.y1-R.y0,bd=WS.backdrop(base,W,H);if(!bd.im){g.save();g.translate(R.x0,R.y0);studio(W,H,base);g.restore();return;}
+  const k=Math.max(W/bd.im.width,H/bd.im.height),w=bd.im.width*k,h=bd.im.height*k;g.drawImage(bd.im,R.x0+(W-w)/2,R.y0+(H-h)/2,w,h);}
+ // the set picture placed so its floor (spots.desk) is at y fy, covering R
+ function coverFloor(R,base,fy){const W=R.x1-R.x0,H=R.y1-R.y0,bd=WS.backdrop(base,W,H),fl=bd.slot&&bd.slot.spots&&bd.slot.spots.desk;if(!bd.im||!fl)return coverIn(R,base);
+  const iw=bd.im.width,ih=bd.im.height,k=Math.max(W/iw,H/ih,(fy-R.y0)/(fl*ih),(R.y1-fy)/((1-fl)*ih));g.drawImage(bd.im,R.x0+(W-iw*k)/2,fy-fl*ih*k,iw*k,ih*k);}
+ function deskScene(R,{focus=-1,pat=false,tight=false,top=R.y0,bot=R.y1}={}){const W=R.x1-R.x0,Hh=bot-top,mid=(R.x0+R.x1)/2;
+  let h,fy,xs,pw,list;
+  if(focus>=0){h=Math.min(Hh*(pat?1.05:1.2)*(W>Hh*2.2?1.35:1),W*(pat?.62:.95));fy=top+Hh*.05+h;const x=pat?R.x0+W*.64:mid;xs=[0,1,2].map(j=>x+(j-focus)*Math.max(W*1.4,h*1.5));pw=h*.6;list=[focus];}
+  else{h=Math.min(Hh*(tight?1.3:1),W*(tight?.72:.62));const sp=Math.min(W*.31,h*.78);fy=Math.max(top+Hh*.05+h,tight?0:top+Hh*.55);xs=[mid-sp,mid,mid+sp];pw=sp*.84;list=[0,1,2];}
+  g.save();g.beginPath();g.rect(R.x0,R.y0,W,R.y1-R.y0);g.clip();coverFloor(R,'set-podiums',fy);
+  // floor shadow under the desk
+  {const sg=g.createLinearGradient(0,fy-h*.02,0,fy+h*.08);sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(R.x0,fy-h*.02,W,h*.1);}
+  if(pat&&focus>=0)standIn('pat',xs[focus]-h*.6,fy,h*1.04,st.patPose||'talk');
+  for(const i of list){const c=C[i];PEOPLE.contestant(g,s,c.who,xs[i],fy,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:pat?-1:xs[i]<mid-2?1:xs[i]>mid+2?-1:1,art:{img:WS.picture('body-'+(1+c.body%4)),D:WS.bodyDef(1+c.body%4)},tag:c.short.toUpperCase()});}
+  // the desk: its top at their waist, standing on the floor (the split screen shows only its top, the panels and the scores)
+  const ext=focus>=0?W*3:W*.08;SA.desk(g,Math.min(R.x0-ext,xs[0]-pw),Math.max(R.x1+ext,xs[2]+pw),fy-h*.47,h*.4,xs,C.map(deskScore),{active:st.cur,t:time,bow:focus>=0?0:-.05,pw});
+  g.restore();}
+ // THE SPLIT SCREEN (the show's look for toss-ups, the speed-up and a player's turn): the contestants at the desk on top, the board
+ // below; on a short wide screen (a phone on its side) the contestants on the left and the board on the right, so both stay big
+ function splitShot(W,H,F){const FW=F.x1-F.x0,FH=F.y1-F.y0,side=FW>FH*2;let bx,by,bw,bh,sx,sy;
+  if(side){const cx=Math.round(W*.4);deskScene({x0:0,y0:0,x1:cx,y1:H},{tight:true,top:F.y0,bot:F.y1});bx=cx;by=0;bw=W-cx;bh=H;}
+  else{const cy=Math.round(F.y0+FH*.42);deskScene({x0:0,y0:0,x1:W,y1:cy},{tight:true,top:F.y0,bot:cy});bx=0;by=cy;bw=W;bh=H-cy;}
+  g.save();g.beginPath();g.rect(bx,by,bw,bh);g.clip();coverIn({x0:bx,y0:by,x1:bx+bw,y1:by+bh},st.bonus?'set-bonus':'set-board');g.fillStyle='rgba(4,2,20,.25)';g.fillRect(bx,by,bw,bh);
+  lastBoard=null;const y0=side?F.y0:by,y1=F.y1,band=y1-y0;drawBoard(bx+bw/2,y0+band*(side?.42:.44),bw*.94,band*(side?.62:.66));g.restore();
+  g.fillStyle='#04020e';if(side){g.fillRect(bx-2,0,4,H);g.fillStyle='rgba(150,200,255,.6)';g.fillRect(bx+2,0,1,H);}else{g.fillRect(0,by-2,W,4);g.fillStyle='rgba(150,200,255,.6)';g.fillRect(0,by+2,W,1);}
+  if(st.tossup){const ts=WS.picture('tossup-sign'),th=clamp(Math.min(H,W)*.07,22,46),tx=bx+bw/2,ty=side?F.y0+th*.6:by;if(ts){const tw=th*ts.width/ts.height;g.drawImage(ts,tx-tw/2,ty-th/2,tw,th);}else txt('TOSS-UP',tx,ty,th*.6,'#ffd54a',{stroke:'#2a0a5a'});}}
+ function drawWheelShot(W,H,F){studio(W,H,'set-wheel');const cx=(F.x0+F.x1)/2,Rw=Math.min((F.x1-F.x0)*.42,(F.y1-F.y0)*.7),tilt=.55,cy=F.y0+(F.y1-F.y0)*.58;
+  const seat=st.cur>=0?st.cur:0,sp=RU.spotAt(st.wheel,st.angle,seat);
+  WA.drawTilt(g,cx,cy,Rw,st.angle,st.wheel,st.wo,{squash:tilt,active:st.cur,tick:st.spin?sp.f:0});
+  const L=landedAt(seat);txt(L.label,cx,F.y0+(F.y1-F.y0)*.08,clamp(W*.06,18,40),L.kind==='BANKRUPT'?'#ff6b6b':'#ffe680',{stroke:'#120a40'});
   if(spinWait)txt('FLICK THE WHEEL TO SPIN',cx,cy+Rw*tilt+clamp(H*.04,16,30),clamp(W*.035,13,22),'#fff',{stroke:'#120a40'});}
- function drawShot(W,H){const F=freeRect(W,H),k=time-st.t0;
+ function drawShot(W,H){const F=freeRect(W,H);shotOnly(W,H,F);
+  if(st.banner&&st.shot!=='ad'&&st.shot!=='logo'){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=F.y1-clamp((F.y1-F.y0)*.13,34,62)-fs*1.5;g.fillStyle='rgba(10,4,40,.82)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffe680',{stroke:'#000',max:W*.94});g.restore();}}}
+ function shotOnly(W,H,F){
   if(st.shot==='ad'&&adDraw){adDraw(g,W,H,time);return;}
   if(st.shot==='logo'){studio(W,H,'title-bg');logo(W/2,(F.y0+F.y1)/2,Math.min(W*.8,(F.y1-F.y0)*1.2,620));return;}
   if(st.shot==='wheel'){drawWheelShot(W,H,F);scoreStrip(F);return;}
@@ -206,24 +230,35 @@ async function wheelOfFortune(s){
   if(st.shot==='patcu'){studio(W,H,'set-wide');const pic=WS.picture('pat-cu-'+(st.mood||'smile'));if(!pic){const h=Math.min((F.y1-F.y0)*.95,W*.8);standIn('pat',W*.5,F.y1+h*.25,h*1.3,'talk');return;}
    const sz=Math.min(H*.95,W*1.1);g.drawImage(pic,W/2-sz/2,H-sz,sz,sz);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   if(st.shot==='host'){studio(W,H,'set-wide');const h=Math.min((F.y1-F.y0)*.86,W*.7),fy=F.y1-6;standIn('vanna',W*.62,fy,h*.98,'wave');standIn('pat',W*.4,fy,h,st.patPose||'welcome');if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
-  if(st.shot==='podiums'||st.shot==='player'){studio(W,H,'set-podiums');podiums(F,{focus:st.shot==='player'?st.focus:-1});if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
-  // board shot (+ Vanna, the scores)
-  studio(W,H,st.bonus?'set-bonus':'set-board');const bot=scoreStrip(F);const wide=(F.x1-F.x0)>(bot-F.y0)*1.35;const top=F.y0+4;
-  const tall=(F.x1-F.x0)<(bot-F.y0)*.8,ar=tall?1.75:4/3;const bw=wide?(F.x1-F.x0)*.8:(F.x1-F.x0)*.96,bh=(bot-top)*(wide?.8:tall?.5:.62);const cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=top+bh/2+(tall?(bot-top)*.06:4);
-  lastBoard=drawBoard(cx,cy,bw,bh,ar);lastBoard.cx=cx;
-  // Vanna stands beside the board on wide screens, in front of it (smaller) on tall ones, walks to the tile she turns
-  const vh=wide?Math.min(bot-top,(bot-top)*.95):Math.min((bot-cy)*.9,(F.x1-F.x0)*.5);st.vanna.x+=(st.vanna.to-st.vanna.x)*Math.min(1,(1/60)*5);
-  const vx=wide?F.x0+(F.x1-F.x0)*st.vanna.x:F.x0+(F.x1-F.x0)*st.vanna.x;const vfy=wide?bot-6:bot-6;if(vh>40)standIn('vanna',vx,vfy,vh,st.vanna.pose);
-  if(st.tossup){const ts=WS.picture('tossup-sign'),room=cy-bh/2-top;if(ts&&room>14){const th=Math.min(room*.9,clamp(W*.07,24,54)),tw=th*ts.width/ts.height;g.drawImage(ts,cx-tw/2,top+(room-th)/2,tw,th);}
-   else txt('TOSS-UP',cx,top+Math.max(12,room)*.5+4,clamp(W*.04,14,26),'#ffd54a',{stroke:'#2a0a5a'});}
-  if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(10,4,40,.82)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffe680',{stroke:'#000',max:W*.94});g.restore();}}}
- s.frame((dt,t)=>{if(!s.alive)return;time=t;stepSpin(dt);const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});
+  if(st.shot==='podiums'||st.shot==='player'||st.shot==='chat'){deskScene({x0:0,y0:0,x1:W,y1:H},{focus:st.shot==='podiums'?-1:st.focus,pat:st.shot==='chat',top:F.y0,bot:F.y1});if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  if(st.shot==='split'){splitShot(W,H,F);return;}
+  if(st.shot==='bonuswheel'){studio(W,H,'set-bonus');g.fillStyle='rgba(6,3,24,.4)';g.fillRect(0,0,W,H);const r=Math.min((F.x1-F.x0)*.42,(F.y1-F.y0)*.4);
+   WA.drawBonusWheel(g,W/2,(F.y0+F.y1)/2+r*.08,r,st.bang||0,{labels:st.benvOpen?RU.BONUS_WHEEL:null,open:st.bspin?-1:(st.benv??-1)});return;}
+  // board shot (+ Vanna, the scores). Laid out like the show: the board on the wall, Vanna standing on the stage floor in front of
+  // it at the board's real size against her (bottom row at her waist, top row as high as she reaches), the floor of the picture
+  // lined up with her feet; the scores over the bottom
+  const sh=clamp((F.y1-F.y0)*.13,34,62),bot=F.y1-sh-6,top=F.y0+4,FW=F.x1-F.x0,ar=4/3,base=st.bonus?'set-bonus':'set-board';
+  // her feet go on the top of the board's lit step in the picture (spots.vanna), kept above the scores
+  const bd=WS.backdrop(base,W,H),vf=bd.slot&&bd.slot.spots&&bd.slot.spots.vanna;let feet=bot-4;
+  if(bd.im&&vf){const k=Math.max(W/bd.im.width,H/bd.im.height);feet=Math.min(bot-4,(H-bd.im.height*k)/2+vf*bd.im.height*k);}
+  const PITCH=vannaRows()?.25:.21,ROW3=.5,need=G=>{const p=G.th+G.gap;return G.h*.2+3*p+G.th/2+ROW3*p/PITCH;};
+  const A=feet-top;let bw=FW*(FW>A*1.35?.84:.97),G0=boardGeom(null,bw,1e9,ar),n0=need(G0);if(n0>A){bw*=A/n0;G0=boardGeom(null,bw,1e9,ar);n0=need(G0);}
+  const by0=feet-n0+G0.h*.2,cx=(F.x0+F.x1)/2,pitch=G0.th+G0.gap,vh=pitch/PITCH;
+  if(bd.im&&vf)studioFloor(W,H,base,feet,'vanna');else studio(W,H,base);
+  lastBoard=drawBoard(cx,by0+G0.h/2,bw,1e9,ar);lastBoard.cx=cx;lastBoard.y0=by0;lastBoard.vh=vh;
+  if(vh>30)drawVanna(F,vh,feet);
+  scoreStrip(F);
+  if(st.tossup&&lastBoard){const ts=WS.picture('tossup-sign'),th=clamp(W*.05,20,44),ty=Math.max(top+th/2,lastBoard.y0-G0.tw*.6-th/2);if(ts){const tw=th*ts.width/ts.height;g.drawImage(ts,cx-tw/2,ty-th/2,tw,th);}else txt('TOSS-UP',cx,ty,th*.6,'#ffd54a',{stroke:'#2a0a5a'});}
+  // riding the Express: the player in a square at the bottom right (like the show)
+  if(st.express>=0){const q=Math.min(W*.3,(F.y1-F.y0)*.34),x1=F.x1-8,y1=bot-6,R2={x0:x1-q,y0:y1-q,x1,y1};deskScene(R2,{focus:st.express});g.strokeStyle='#ffd84a';g.lineWidth=3;g.strokeRect(R2.x0,R2.y0,q,q);}}
+ s.frame((dt,t)=>{if(!s.alive)return;time=t;stepSpin(dt);stepBonus(dt);const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});
  const banner=(text,col,secs=1.6)=>{st.banner={text,col,t:time,until:time+secs};};
  // ================= THE WHEEL =================
  let spinWait=null,spinDrag=null;
  function stepSpin(dt){const sp=st.spin;if(!sp)return;sp.t+=(dt||1/60)*FAST;const i=Math.min(sp.table.length-1,Math.floor(sp.t*120));st.angle=sp.table[i];
-  const wi=RU.wedgeAt(st.wheel,st.angle);if(wi!==st.pointer){st.pointer=wi;snd.sfx.click(.8);}
+  const pt=RU.spotAt(st.wheel,st.angle,st.cur>=0?st.cur:0),peg=Math.floor(pt.i*3+pt.f*3);if(peg!==st.pointer){st.pointer=peg;snd.sfx.click(.8);}
   if(i>=sp.table.length-1){st.spin=null;sp.done();}}
+ function stepBonus(dt){const b=st.bspin;if(!b)return;b.t+=(dt||1/60)*FAST;const i=Math.min(b.table.length-1,Math.floor(b.t*120));st.bang=b.table[i];const k=Math.floor(st.bang/(TAU/24));if(k!==b.k){b.k=k;snd.sfx.click(.5);}if(i>=b.table.length-1){st.bspin=null;b.done();}}
  function spinTable(a0,w0){const out=[];let a=a0,w=w0;const dt=1/120;while(w>.02&&out.length<3000){w-=(.55+.06*w)*dt;a+=w*dt;out.push(a);}out.push(a);return out;}
  function spinWheel(w0){return new Promise(res=>{st.spin={t:0,table:spinTable(st.angle,w0),done:res};});}
  // a human flicks the wheel (or taps SPIN); resolves with the start speed
@@ -236,7 +271,11 @@ async function wheelOfFortune(s){
  // light every tile with this letter, then Vanna turns them one by one
  async function reveal(ch,{quick=false}={}){const cells=st.lay.cells.filter(c=>c.ch===ch);st.called.add(ch);if(!cells.length)return 0;
   for(const c of cells){st.lit.add(keyOf(c));snd.sfx.ding();await nap(quick?160:420);}
-  for(const c of cells){if(lastBoard){const G=lastBoard.G,x=lastBoard.x0+c.c*(G.tw+G.gap)+G.tw/2,W=s.W;st.vanna.to=clamp(x/W+.03,.06,.94);}st.vanna.pose=c.r===0?'high':c.r===3?'low':'touch';await nap(quick?180:440);st.lit.delete(keyOf(c));st.turned.add(keyOf(c));}
+  // Vanna walks over to each lit letter in turn and puts her palm on it; the letter turns under her hand (like the show)
+  for(const c of cells){const v=st.vanna;v.tile={c:c.c,r:c.r,pose:rowPose(c.r)};v.arrived=false;
+   const t0=time;while(!v.arrived&&time-t0<(quick?.9:2.2)&&time-(v.seen||0)<.25&&s.alive)await nap(40);
+   v.pose=v.tile.pose;v.touchT=time;await nap(quick?140:300);st.lit.delete(keyOf(c));st.turned.add(keyOf(c));await nap(quick?60:160);}
+  st.vanna.tile=null;
   st.vanna.pose='stand';return cells.length;}
  const letterCount=ch=>st.lay.cells.filter(c=>c.ch===ch).length;
  const consLeft=()=>[...RU.CONSONANTS].some(ch=>!st.called.has(ch)&&letterCount(ch));
@@ -258,8 +297,8 @@ async function wheelOfFortune(s){
    const v=await ask({keys:{list,off,cols:kind==='vowel'?5:9},hintText:kind==='vowel'?'Pick a vowel':'Call a consonant'});return v||list.find(x=>!off.has(x));}
   await nap(700+R()*700);return kind==='vowel'?RU.pickVowel(st.called,st.text,c.skill,R):RU.pickConsonant(st.called,st.text,c.skill,R);}
  async function cpuSolveRight(c){return R()<.75+c.skill*.24;}
- async function solveAttempt(c,{timer=0,cancel=true}={}){
-  if(c.human&&!AUTO()){cut('board');const r=await humanSolve(timer,{cancel});if(!r)return null;return r.ok;}
+ async function solveAttempt(c,{timer=0,cancel=true,shot='board'}={}){
+  if(c.human&&!AUTO()){cut(shot);const r=await humanSolve(timer,{cancel});if(!r)return null;return r.ok;}
   c.pose='think';await nap(900);const ok=await cpuSolveRight(c);c.pose='point';caption(`<b>${e(c.short)}:</b> ${e(ok?st.text:wrongGuess())}`);await nap(1500);return ok;}
  function wrongGuess(){const w=st.text.split(' ');const i=Math.floor(R()*w.length);w[i]=w[i].split('').reverse().join('');return w.join(' ');}
  // money for a correct consonant
@@ -269,9 +308,9 @@ async function wheelOfFortune(s){
   while(s.alive){c.pose='stand';const canSpin=anyCon()&&consLeft()!==false&&[...RU.CONSONANTS].some(ch=>!st.called.has(ch)),canVowel=c.round>=250&&[...RU.VOWELS].some(v=>!st.called.has(v));
    if(solvedNow()){return await solveTurn(c,true);}
    let act;
-   if(c.human&&!AUTO()){cut('board');caption(`<b>${e(c.short)}</b>, ${canSpin?'spin, buy a vowel or solve':'buy a vowel or solve'}.`);
+   if(c.human&&!AUTO()){cut('split');caption(`<b>${e(c.short)}</b>, ${canSpin?'spin, buy a vowel or solve':'buy a vowel or solve'}.`);
     act=await ask({buttons:[['SPIN','spin',!canSpin,'gold'],['BUY A VOWEL $250','vowel',!canVowel,'blue'],['SOLVE','solve',false,'red']]});if(!act)return 'next';}
-   else{cut(R()<.5?'player':'board',{focus:c.i});caption(`<b>${e(c.short)}</b> is thinking…`);c.pose='think';await nap(900+R()*600);const m=RU.cpuMove(st.text,st.lay.cells,st.called,c.round,c.skill,R);
+   else{cut(R()<.5?'player':'split',{focus:c.i});caption(`<b>${e(c.short)}</b> is thinking…`);c.pose='think';await nap(900+R()*600);const m=RU.cpuMove(st.text,st.lay.cells,st.called,c.round,c.skill,R);
     act=m.solve?'solve':m.vowel&&canVowel?'vowel':canSpin?'spin':canVowel?'vowel':'solve';}
    if(act==='solve')return await solveTurn(c,false);
    if(act==='vowel'){c.round-=250;caption(`<b>${e(c.short)}</b> buys a vowel.`);const v=await pickLetter(c,'vowel');c.pose='point';cut('board');caption(`<b>${e(c.short)}:</b> “${v}”`);
@@ -280,20 +319,66 @@ async function wheelOfFortune(s){
    caption(`<b>${e(c.short)}</b> spins.`);c.pose='spin1';let w0;
    if(c.human&&!AUTO()){cut('wheel');if(R()<.4)await say('spin');w0=await humanSpin();c.pose='spin2';}
    else{cut('player',{focus:c.i});if(R()<.4)await say('spin');await nap(650);c.pose='spin2';snd.sfx.whoosh();await nap(380);cut('wheel');w0=4.6+R()*3.4;}if(busy())return 'next';snd.sfx.whoosh();await spinWheel(w0);if(busy())return 'next';
-   const wi=RU.wedgeAt(st.wheel,st.angle),wd=wedgeLabel(st.wheel[wi],wi);c.pose='stand';await nap(500);
-   if(wd.k==='BANKRUPT'){snd.sfx.bankrupt();snd.crowd('aww',.5);c.round=0;c.prize=null;c.mood='sad';c.pose='sad';banner('BANKRUPT','#ff6b6b');await nap(700);cut('patcu',{mood:'wince'});await say('bankrupt');c.mood='normal';c.pose='stand';return 'next';}
-   if(wd.k==='LOSE A TURN'){snd.sfx.buzz();snd.crowd('aww',.4);banner('LOSE A TURN','#fff');c.pose='sad';await say('lose');return await freeSave(c)?'keep':'next';}
-   let value=wd.v||500;
-   if(wd.k==='FREE SPIN'){c.free++;st.wo[wi]={v:500,label:'$500'};await say('free-spin');}
-   if(wd.k==='WILD CARD'){c.wild=true;st.wo[wi]={v:500,label:'$500'};await say('wild');}
-   if(wd.k==='PRIZE'){st.pendingPrize=c.i;snd.cue('prize',{vol:.45});await say('prize');snd.musicOff(.8);}
-   if(wd.v>=2500)await say('top');
+   const L=landedAt(c.i),wi=L.i,wd=L.w;c.pose='stand';await nap(500);
+   if(L.kind==='BANKRUPT'){await bankrupt(c);return 'next';}
+   if(L.kind==='LOSE A TURN'){snd.sfx.buzz();snd.crowd('aww',.4);banner('LOSE A TURN','#fff');c.pose='sad';await say('lose');return await freeSave(c)?'keep':'next';}
+   if(L.kind==='FREE PLAY'){await freePlay(c);continue;}
+   const piece=wd.piece,mystery=piece==='MYSTERY'&&!st.myst.flipped,express=piece==='EXPRESS';
+   let value=mystery||express||/MYSTERY-/.test(piece||'')?1000:wd.v||500;
+   if(wd.top)await say('top');
+   if(piece==='WILD CARD')await say('wild-land');
+   if(piece==='GIFT TAG')await say('gift-land');
+   if(piece==='PRIZE'){snd.cue('prize',{vol:.45});await say('prize');snd.musicOff(.8);}
+   if(piece==='1/2 CAR')await say('car-land');
+   if(piece==='MILLION')await say('million-land');
+   if(mystery)await say('mystery-land');
+   if(express)await say('express-land');
    const ch=await pickLetter(c,'con');if(busy())return 'next';c.pose='point';cut('board');caption(`<b>${e(c.short)}:</b> “${ch}”`);
    if(st.called.has(ch)){snd.sfx.buzz();await say('called');return 'next';}
    const n=await reveal(ch);
-   if(!n){snd.sfx.buzz();await say(R()<.5?'no':'no-2');if(wd.k==='PRIZE')st.pendingPrize=-1;return await freeSave(c)?'keep':'next';}
-   if(wd.k==='PRIZE'){c.prize=PRIZE;st.wo[wi]={v:500,label:'$500'};}
-   await wonLetter(c,n,value);}
+   if(!n){snd.sfx.buzz();await say(R()<.5?'no':'no-2');return await freeSave(c)?'keep':'next';}
+   await wonLetter(c,n,value);
+   if(piece&&await takePiece(c,wi,piece)==='next')return 'next';
+   if(express&&consLeft()&&await hopAboard(c)){const r=await expressRide(c);if(r)return r;}}
+  return 'next';}
+ // BANKRUPT: the round's money, the trip, the gift tag, the wild card and the Million go
+ async function bankrupt(c){const hadMillion=c.million;snd.sfx.bankrupt();snd.crowd('aww',.5);c.round=0;c.prize=null;c.gift=0;c.wild=false;c.million=false;c.mood='sad';c.pose='sad';banner('BANKRUPT','#ff6b6b');await nap(700);cut('patcu',{mood:'wince'});await say(hadMillion?'million-lost':'bankrupt');c.mood='normal';c.pose='stand';}
+ // FREE PLAY: a consonant for $500 a letter, or a free vowel, or solve; a miss doesn't cost the turn
+ async function freePlay(c){snd.sfx.ding();banner('FREE PLAY','#d6ff38');await say('free-play');
+  const hasCon=[...RU.CONSONANTS].some(ch=>!st.called.has(ch)),hasVow=[...RU.VOWELS].some(ch=>!st.called.has(ch));let kind;
+  if(c.human&&!AUTO()){cut('board');kind=await ask({buttons:[['CONSONANT $500','con',!hasCon,'gold'],['FREE VOWEL','vowel',!hasVow,'blue'],['SOLVE','solve',false,'red']]});}
+  else kind=hasCon&&consLeft()?'con':hasVow&&vowelsLeft()?'vowel':hasCon?'con':'vowel';
+  if(kind==='solve'){const r=await solveTurn(c,false);if(r==='won')st.freeWon=c.i;return;}
+  const ch=await pickLetter(c,kind);if(busy())return;c.pose='point';cut('board');caption(`<b>${e(c.short)}:</b> “${ch}”`);if(st.called.has(ch))return;
+  const n=await reveal(ch);if(!n){snd.sfx.buzz();await say('free-miss');return;}if(kind==='con')await wonLetter(c,n,500);}
+ // a piece on the wedge the player called a right letter on
+ async function takePiece(c,wi,piece){const w=st.wheel[wi];
+  if(piece==='WILD CARD'){c.wild=true;w.piece=null;banner('WILD CARD','#ffd54a');await say('wild');}
+  else if(piece==='GIFT TAG'){c.gift=1000;w.piece=null;banner('GIFT TAG $1,000','#9fd0ff');await say('gift-take');}
+  else if(piece==='PRIZE'){c.prize=PRIZE;w.piece=null;banner(PRIZE.name,'#9ff0ff');}
+  else if(piece==='1/2 CAR'){c.halfCar=(c.halfCar||0)+1;w.piece=null;banner(c.halfCar>=2?'BOTH HALVES OF THE CAR!':'½ CAR','#ff9a9a');await say(c.halfCar>=2?'car-both':'car-half');}
+  else if(piece==='MILLION'){c.million=true;w.piece=null;snd.crowd('ooh',.5);banner('THE MILLION DOLLAR WEDGE','#b6ff5a',2.2);await say('million-take');}
+  else if(piece==='MYSTERY'&&!st.myst.flipped){let flip;
+   await say('mystery-ask');
+   if(c.human&&!AUTO()){cut('wheel');caption('Flip the Mystery Wedge? $10,000 or BANKRUPT.');flip=await ask({buttons:[['FLIP IT',1,false,'red'],['NO THANKS',0,false,'blue']]});}
+   else{await nap(900);flip=c.round<2500&&R()<.5;}
+   if(flip){st.myst.flipped=true;const won=wi===st.myst.wedges[st.myst.win];snd.crowd('ooh',.5);cut('wheel');await nap(900);w.piece=won?'MYSTERY-10000':'MYSTERY-BANKRUPT';
+    if(won){c.round+=10000;snd.sfx.ding();snd.crowd('cheer',.6);banner('$10,000!','#7dff5a',2.2);await say('mystery-win');}else{await bankrupt(c);return 'next';}}
+   else await say('mystery-safe');}
+  return 'keep';}
+ // the Express: after a right consonant on it, ride: consonants $1,000 each, vowels $250, solve; one miss = BANKRUPT
+ async function hopAboard(c){await say('express-ask');if(c.human&&!AUTO()){cut('board');caption('All aboard the Express? $1,000 a consonant, no spinning. One miss and it\'s BANKRUPT.');return !!await ask({buttons:[['ALL ABOARD',1,false,'red'],['NO, SPIN',0,false,'blue']]});}
+  await nap(800);return c.skill>.5&&R()<.6;}
+ async function expressRide(c){st.express=c.i;try{return await expressRun(c);}finally{st.express=-1;}}
+ async function expressRun(c){banner('ALL ABOARD THE EXPRESS!','#ffd84a',2);snd.crowd('cheer',.4);await say('express-go');
+  while(s.alive){if(solvedNow())return await solveTurn(c,true);const canCon=[...RU.CONSONANTS].some(ch=>!st.called.has(ch)),canVowel=c.round>=250&&[...RU.VOWELS].some(v=>!st.called.has(v));let act;
+   if(c.human&&!AUTO()){cut('board');act=await ask({buttons:[['CONSONANT $1,000','con',!canCon,'gold'],['BUY A VOWEL $250','vowel',!canVowel,'blue'],['SOLVE','solve',false,'red']]});if(!act)return 'next';}
+   else{const m=RU.cpuMove(st.text,st.lay.cells,st.called,c.round,c.skill,R);act=m.solve||!canCon&&!canVowel?'solve':m.vowel&&canVowel?'vowel':canCon&&consLeft()?'con':canVowel?'vowel':'solve';await nap(600);}
+   if(act==='solve')return await solveTurn(c,false);
+   if(act==='vowel')c.round-=250;
+   const ch=await pickLetter(c,act);if(busy())return 'next';c.pose='point';cut('board');caption(`<b>${e(c.short)}:</b> “${ch}”`);
+   const n=st.called.has(ch)?0:await reveal(ch);if(!n){snd.sfx.buzz();await say('express-off');await bankrupt(c);return 'next';}
+   if(act==='con')await wonLetter(c,n,1000);}
   return 'next';}
  // a Free Spin keeps the turn after a miss
  async function freeSave(c){if(!c.free)return false;c.free--;await line('You have a free spin. Keep going.',1600);return true;}
@@ -301,13 +386,14 @@ async function wheelOfFortune(s){
   const ok=forced?true:await solveAttempt(c);if(ok===null)return 'keep';
   if(ok){showAll();return 'won';}snd.sfx.buzz();c.pose='sad';await say('wrong');return 'next';}
  async function roundWon(c){snd.sfx.chime();snd.cue('solve',{vol:.8});snd.crowd('applause',.5);c.mood='win';cheerFor(c);cut('player',{focus:c.i,lt:[c.short.toUpperCase(),'solves the puzzle!']});
-  let amt=Math.max(1000,c.round);const min=c.round<1000;if(c.prize){amt+=c.prize.v;c.wonPrize=true;}await say(R()<.5?'right':'right-2');if(min)await say('house-min');
-  c.bank+=amt;if(c.prize){cut('show',{pic:'prize-trip',label:c.prize.name});await nap(600);}if(c.prize)await line(`And you win ${c.prize.name.toLowerCase().replace('a trip','a trip')}!`,2000);banner(`${c.short.toUpperCase()} WINS ${money(amt)}`,'#7dff5a',2.2);
-  for(const o of C){o.round=0;o.prize=null;o.mood='normal';}c.mood='normal';poseAll();await nap(1400);}
+  let amt=Math.max(1000,c.round);const min=c.round<1000;if(st.prizePuzzle&&!c.prize)c.prize=PRIZE_PUZZLE;if(c.prize){amt+=c.prize.v;c.wonPrize=true;}if(c.gift)amt+=c.gift;const car=(c.halfCar||0)>=2&&!c.wonCar;if(car){amt+=20000;c.wonCar=true;c.halfCar=0;}await say(R()<.5?'right':'right-2');if(min)await say('house-min');
+  c.bank+=amt;if(c.prize){cut('show',{pic:'prize-trip',label:c.prize.name});await nap(600);}if(c.prize)await say('trip-win');banner(`${c.short.toUpperCase()} WINS ${money(amt)}`,'#7dff5a',2.2);
+  if(car){banner('AND THE CAR!','#ffd54a',2.2);snd.crowd('cheer',.6);await say('car-win');}
+  for(const o of C){o.round=0;o.prize=null;o.gift=0;o.mood='normal';}c.mood='normal';poseAll();await nap(1400);}
  // ================= TOSS-UP =================
- async function tossUp(value){const p=nextPuzzle(22);setPuzzle(p);st.tossup=true;st.cur=-1;cut('board');snd.cue('sting',{vol:.6});
-  await say(value>=2000?'toss-3':st.tossNo++?'toss-2':'toss-1');caption(`<b>Toss-up · ${money(value)}</b> · ${e(p.cat)}`);
-  const order=shuffle(st.lay.cells.filter(c=>RU.isLetter(c.ch)),s.random),total=order.length,locked=new Set();let i=0,winner=-1,buzz=null;
+ async function tossUp(value,{only=null}={}){const p=nextPuzzle(22);setPuzzle(p);st.tossup=true;st.cur=-1;st.inRound=false;cut('split');snd.cue('sting',{vol:.6});
+  await say(only?'toss-tie':value>=3000?'toss-4':value>=2000?'toss-3':st.tossNo++?'toss-2':'toss-1');caption(`<b>Toss-up · ${money(value)}</b> · ${e(p.cat)}`);
+  const order=shuffle(st.lay.cells.filter(c=>RU.isLetter(c.ch)),s.random),total=order.length,locked=new Set(only?C.filter(c=>!only.includes(c)).map(c=>c.i):[]);let i=0,winner=-1,buzz=null;
   const thresholds=C.map(c=>c.human?2:RU.cpuBuzzAt(c.skill,R));
   const hs=C.filter(c=>c.human&&!AUTO());
   const buttons=hs.map(c=>[`BUZZ · ${c.short.toUpperCase()}`,c.i,false,SEAT[c.i].name]);
@@ -318,28 +404,32 @@ async function wheelOfFortune(s){
    if(step&&typeof step==='object'&&step.v!=null&&!locked.has(step.v))who=step.v;
    if(who<0){for(const c of C)if(!c.human||AUTO()){if(!locked.has(c.i)&&frac>=thresholds[c.i]+(AUTO()&&c.human?-.1:0)){who=c.i;break;}}}
    if(who>=0){clearPanel();buzz=null;snd.musicOff(.1);snd.sfx.buzzer();st.cur=who;const c=C[who];c.pose='buzz';cut('player',{focus:who});caption(`<b>${e(c.short)}</b> buzzes in!`);await nap(500);
-    const ok=await solveAttempt(c,{timer:c.human&&!AUTO()?10:0,cancel:false});
+    const ok=await solveAttempt(c,{timer:c.human&&!AUTO()?10:0,cancel:false,shot:'split'});cut('split');
     if(ok){showAll();snd.sfx.chime();snd.cue('solve',{vol:.8});snd.crowd('applause',.5);cheerFor(c);await say('toss-right');c.bank+=value;c.mood='win';banner(`${c.short.toUpperCase()} +${money(value)}`,'#7dff5a');await nap(1200);c.mood='normal';winner=who;break;}
-    snd.sfx.buzz();c.pose='sad';await say('toss-wrong');locked.add(who);if(locked.size>=3)break;cut('board');snd.bed('tossup',.35);continue;}
+    snd.sfx.buzz();c.pose='sad';await say('toss-wrong');locked.add(who);if(locked.size>=3)break;cut('split');snd.bed('tossup',.35);continue;}
    if(i<total){const c=order[i];st.called.add(c.ch);st.turned.add(keyOf(c));snd.sfx.pop();}i++;
    if(i>total){break;}}
   clearPanel();snd.musicOff(.2);if(winner<0){showAll();await say('toss-none');await nap(1200);}poseAll();st.tossup=false;return winner;}
+ function endRound(){st.inRound=false;st.mysteryRound=st.prizePuzzle=false;st.express=-1;}
  function setPuzzle(p){st.cat=p.cat;st.text=p.text;st.lay=RU.layout(p.text)||RU.layout('WHEEL OF FORTUNE');st.called=new Set();st.lit.clear();st.turned=new Set();st.fill=null;}
  // ================= A ROUND =================
- async function playRound(r,starter,{speedAt=0}={}){st.round=r;st.wheel=RU.wheelFor(r);st.wo={};wheelCache.key=null;const p=nextPuzzle();setPuzzle(p);
-  st.cur=starter;cut('board');snd.cue('sting',{vol:.6});if(r===0)await say('vanna-trip');await say(r===1?'round-2':r===2?'round-3':'round');caption(`<b>${e(p.cat)}</b>`);if(/^BEFORE/.test(p.cat))await say('cat-ba');await nap(800);
+ async function playRound(r,starter,{speedAt=0}={}){st.round=r;st.wheel=RU.makeWheel(r);st.wo={};{const ms=st.wheel.map((w,i)=>w.piece==='MYSTERY'?i:-1).filter(i=>i>=0);st.myst={wedges:ms,win:Math.floor(R()*Math.max(1,ms.length)),flipped:false};}wheelCache.key=null;const p=nextPuzzle();setPuzzle(p);
+  st.inRound=true;st.mysteryRound=r===1;st.prizePuzzle=r===2;st.express=-1;
+  st.cur=starter;cut('board');snd.cue('sting',{vol:.6});if(st.prizePuzzle){snd.sfx.chime();await nap(250);snd.sfx.chime();}
+  if(r===0)await say('vanna-trip');await say(r===1?'round-2':r===2?'round-3':r===3?'round-4':'round');
+  if(r===1)await say('mystery-round');if(r===2){await say('prize-puzzle');await say('express-round');}caption(`<b>${e(p.cat)}</b>`);if(/^BEFORE/.test(p.cat))await say('cat-ba');await nap(800);
   let cur=starter,turns=0;
   while(s.alive){if(speedAt&&turns>=speedAt){return await speedUp(cur);}
    const res=await takeTurn(C[cur]);if(busy())return -1;
-   if(res==='won'){await roundWon(C[cur]);return cur;}
+   if(res==='won'){await roundWon(C[cur]);endRound();return cur;}
    if(res==='next'){cur=(cur+1)%3;turns++;st.cur=cur;if(R()<.3&&!(C[cur].human&&!AUTO()))await say('your-turn');}}
   return -1;}
  // ================= THE SPEED-UP =================
  async function speedUp(cur){snd.musicOff(.2);snd.cue('sting',{vol:.6});snd.sfx.bell();cut('host',{patPose:'talk'});await say('bell');
-  cut('wheel');st.cur=-1;await say('pat-spin');let wd;for(let k=0;k<6;k++){snd.sfx.whoosh();await spinWheel(4.6+R()*2.5);const wi=RU.wedgeAt(st.wheel,st.angle);wd=wedgeLabel(st.wheel[wi],wi);if(wd.v)break;await nap(400);}
-  const value=(wd&&wd.v||1000)+1000;banner(`${money(value)} A LETTER`,'#ffe680',2);await nap(1200);cut('board');
+  cut('wheel');st.cur=-1;await say('pat-spin');let wd;for(let k=0;k<6;k++){snd.sfx.whoosh();await spinWheel(4.6+R()*2.5);const L=landedAt(0);wd=L.kind==='cash'?{v:L.w.v}:{};if(wd.v)break;await nap(400);}
+  const value=(wd&&wd.v||1000)+1000;banner(`${money(value)} A LETTER`,'#ffe680',2);await nap(1200);cut('split');
   while(s.alive){const c=C[cur];st.cur=cur;
-   if(solvedNow()){c.round+=0;await roundWon(c);return cur;}
+   if(solvedNow()){await roundWon(c);endRound();return cur;}
    const hasCon=[...RU.CONSONANTS].some(ch=>!st.called.has(ch)),hasVow=[...RU.VOWELS].some(ch=>!st.called.has(ch));
    let ch;if(c.human&&!AUTO()){caption(`<b>${e(c.short)}</b>, ${e(money(value))} a consonant. Call a letter.`);ch=await pickLetter(c,'any');}
    else{await nap(700);ch=hasCon&&(consLeft()||!vowelsLeft())?RU.pickConsonant(st.called,st.text,c.skill,R):RU.pickVowel(st.called,st.text,c.skill,R);}
@@ -348,18 +438,21 @@ async function wheelOfFortune(s){
    const n=await reveal(ch,{quick:true});const vow=RU.VOWELS.includes(ch);if(n&&!vow)c.round+=value*n;
    if(!n){snd.sfx.buzz();await say('no');cur=(cur+1)%3;continue;}
    if(vow&&!st.saidVowel){st.saidVowel=true;await say('speed-vowel');}
-   if(solvedNow()){await roundWon(c);return cur;}
+   if(solvedNow()){await roundWon(c);endRound();return cur;}
    // three seconds to solve
    let go=false;if(c.human&&!AUTO()){go=await ask({buttons:[['SOLVE','y',false,'red']],timer:3,hintText:'Three seconds!'})==='y';}
    else{const m=RU.cpuMove(st.text,st.lay.cells,st.called,0,c.skill,R);go=!!m.solve;await nap(500);}
-   if(go){const ok=await solveAttempt(c,{timer:c.human&&!AUTO()?10:0,cancel:false});if(ok){showAll();await roundWon(c);return cur;}snd.sfx.buzz();await say('wrong');}
+   if(go){const ok=await solveAttempt(c,{timer:c.human&&!AUTO()?10:0,cancel:false,shot:'split'});cut('split');if(ok){showAll();await roundWon(c);endRound();return cur;}snd.sfx.buzz();await say('wrong');}
    cur=(cur+1)%3;}
   return -1;}
  // ================= THE BONUS ROUND =================
  async function bonusRound(c){st.bonus=true;st.cur=c.i;cut('host',{patPose:'welcome'});snd.cue('win',{vol:.7});snd.crowd('applause',.5);await say('bonus-intro');
   // the bonus wheel: 24 envelopes, the player spins it
-  const prize=RU.BONUS_PRIZES[Math.floor(R()*RU.BONUS_PRIZES.length)];await say('bonus-wheel');
-  if(c.human&&!AUTO())await ask({buttons:[['SPIN THE BONUS WHEEL',1,false,'gold']]});snd.sfx.spin();await nap(2600);snd.sfx.stop('spin');st.env=prize;cut('show',{pic:'bonus-envelope',label:'THE ENVELOPE'});await nap(1300);
+  cut('bonuswheel');st.benv=-1;st.benvOpen=false;await say('bonus-wheel');if(c.million)await say('bonus-million');
+  if(c.human&&!AUTO())await ask({buttons:[['SPIN THE BONUS WHEEL',1,false,'gold']]});else{await say('bonus-spin');await nap(500);}
+  snd.sfx.whoosh();await new Promise(res=>{st.bspin={t:0,k:-1,table:spinTable(st.bang||0,3+R()*2.4),done:res};});if(busy())return false;
+  {const n=24,sw=TAU/n;st.benv=((Math.round(-st.bang/sw)%n)+n)%n;}const prize=RU.bonusPrize(RU.BONUS_WHEEL[st.benv],!!c.million);
+  await nap(900);st.env=prize;cut('show',{pic:'bonus-envelope',label:'THE ENVELOPE'});await nap(1300);
   const bp=bonusP[0];setPuzzle({cat:bp[0],text:bp[1]});cut('board');snd.bed('think',.3);await say('bonus-rstlne');
   for(const ch of 'RSTLNE'){await reveal(ch,{quick:true});}
   await say('bonus-pick');const picks=[];const need=[['con',3+(c.wild?1:0)],['vowel',1]];
@@ -373,27 +466,38 @@ async function wheelOfFortune(s){
   cut('patcu',{mood:'talk'});await say('bonus-open');cut('show',{pic:prize.car?'bonus-car':'bonus-envelope',label:prize.label});banner(prize.label,ok?'#7dff5a':'#ffb0b0',3);caption(`The envelope: <b>${e(prize.label)}</b>${ok?'':' (it would have been)'}`);await nap(2600);
   if(ok)c.bank+=prize.v;st.bonus=false;return ok;}
  // ================= COMMERCIAL =================
- async function commercial(){if(board)return;cut('logo');await say('break');snd.musicOff(.3);
+ async function commercial(){if(board)return;cut('host',{patPose:'talk'});await say(R()<.5?'vanna-bumper':'break');cut('logo');snd.musicOff(.3);
   const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'wof',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
   if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
-  adDraw=null;if(busy())return;cut('logo');snd.cue('back',{vol:.55});snd.crowd('applause',.35);await nap(1400);cut('patcu',{mood:'smile'});await say('back');}
+  adDraw=null;if(busy())return;snd.cue('back',{vol:.55});snd.crowd('applause',.35);
+  st.lay=null;st.cat='';Object.assign(st.vanna,{x:.5,to:.5,tile:null,pose:'wave'});cut('board');await nap(2200);st.vanna.pose='stand';cut('patcu',{mood:'smile'});await say('back');}
+ // ================= THE INTERVIEWS (after the first toss-up: Pat chats with each player, the toss-up winner first) =================
+ const ANSWERS=["I'm a teacher, and I've watched this show my whole life!","My whole family is here. Hi, everybody!","I'd take my mom somewhere warm.","I collect old lunch boxes. Over three hundred of them!","I'm getting married in June!","I'd pay off the car, then buy another car."];
+ async function interviews(first){cut('host',{patPose:'talk'});await say('chat-1');const qs=shuffle(['chat-q1','chat-q2','chat-q3','chat-q4'],R);
+  for(let k=0;k<3;k++){if(busy())return;const c=C[(first+k)%3];c.pose='stand';cut('chat',{focus:c.i,patPose:'talk',lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});await say(qs[k]);if(busy())return;
+   const q=quoteOf(c.player>=0?s.players[c.player].character:c.id,R)||ANSWERS[Math.floor(R()*ANSWERS.length)];c.pose='point';st.patPose='hands';caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3600,1300+q.length*40));
+   c.pose='clap';st.patPose='laugh';await say(`react-${1+Math.floor(R()*4)}`);c.pose='stand';st.patPose='talk';}
+  cut('host',{patPose:'talk'});await say('chat-end');}
  // ================= THE SHOW =================
  s.debug={get st(){return st;},C,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},get phase(){return st.shot;},solve(){showAll();}};
  await WS.ready(['logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand','body-1','body-2','body-3','body-4'],6000);
- // the open
- cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1500);if(busy())return;await say('ann-open');
- cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;
- // meet the players
- await say('meet-1');for(const c of C){c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});
-  if(c.player<0){const q=quoteOf(c.id,R);await nap(1100);if(q&&R()<.7){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));await say(`react-${1+Math.floor(R()*4)}`);}else await nap(800);}else await nap(1500);
-  c.pose='stand';if(busy())return;}
- cut('host',{patPose:'talk'});await say('open-2');snd.musicOff(.4);
- const plan=board?[['toss',1000],['round',0,{speedAt:4}]]:[['toss',1000],['round',0],['toss',1000],['round',1],['ad'],['toss',2000],['round',2,{speedAt:6}]];
- let starter=0;for(const [kind,v,o] of plan){if(busy())return;
-  if(kind==='toss'){const w=await tossUp(v);starter=w>=0?w:starter;}
+ // THE OPEN (the real show): the chant over the logo, the theme, the announcer introduces the three contestants at the desk, then
+ // "here are the stars of our show", Pat and Vanna walk out
+ cut('logo');snd.crowd('chant-'+(1+Math.floor(R()*2)),.8);await nap(1900);if(busy())return;snd.cue('theme',{vol:.7});await nap(1200);if(busy())return;await say('ann-intro');
+ for(const [k,c] of C.entries()){if(busy())return;c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});snd.crowd('applause',.3);await say('ann-c'+(k+1));await nap(400);c.pose='stand';}
+ if(busy())return;cut('podiums');await say('ann-stars');if(busy())return;
+ cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;snd.musicOff(.4);
+ // the episode: $1,000 toss-up, the interviews, $2,000 toss-up, Round 1, a break, the Mystery Round, the Prize Puzzle (+ Express),
+ // $3,000 toss-up, Round 4 into the Speed-Up. On the board: one toss-up and a round
+ const plan=board?[['toss',1000],['round',0,{speedAt:4}]]:[['toss',1000],['chat'],['toss',2000],['round',0],['ad'],['round',1],['round',2],['toss',3000],['round',3,{speedAt:3}]];
+ let starter=0,first=-1;for(const [kind,v,o] of plan){if(busy())return;
+  if(kind==='toss'){const w=await tossUp(v);if(first<0)first=Math.max(0,w);starter=w>=0?w:starter;}
+  else if(kind==='chat')await interviews(Math.max(0,first));
   else if(kind==='ad')await commercial();
-  else{const w=await playRound(v,starter,o||{});starter=w>=0?(w+1)%3:(starter+1)%3;}
+  else{await playRound(v,starter,o||{});endRound();starter=(starter+1)%3;}
   s.setScores?.(s.players.map((_,i)=>C[i].bank));}
+ // a tie at the top: a $1,000 toss-up for the tied players only
+ if(!busy()){const best=Math.max(...C.map(c=>c.bank)),tied=C.filter(c=>c.bank===best);if(tied.length>1&&best>0)await tossUp(1000,{only:tied});}
  if(busy())return;
  // the champion
  const top=C.reduce((a,b)=>b.bank>a.bank?b:a,C[0]);cheerFor(top);cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'today\'s champion, '+money(top.bank)]});snd.cue('win',{vol:.75});snd.crowd('cheer',.5);await say(top.wonPrize?'total-prizes':'total');

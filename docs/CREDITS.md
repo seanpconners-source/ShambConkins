@@ -95,3 +95,8 @@ Real product photos from Wikimedia Commons, resized to 512 px. File name on Comm
 - `wiffle`: [Wiffle_bat_and_ball.jpg](https://commons.wikimedia.org/wiki/File:Wiffle_bat_and_ball.jpg), see the Commons file page, CC BY 2.5
 - `yahtzee`: [Original_Yahtzee_game_set_-_1980s_UK_release.jpg](https://commons.wikimedia.org/wiki/File:Original_Yahtzee_game_set_-_1980s_UK_release.jpg), Nema Evin, CC BY-SA 4.0
 - `yo-yo`: [Yo-Yo-Plastic-Toy-Green.jpg](https://commons.wikimedia.org/wiki/File:Yo-Yo-Plastic-Toy-Green.jpg), Evan-Amos, Public domain
+
+## Fonts (Wheel of Fortune lettering)
+- Alfa Slab One (assets/fonts/alfaslab-latin.woff2): JM Solé, SIL Open Font License 1.1, from Google Fonts.
+- Roboto Condensed Bold (assets/fonts/robotocond-latin.woff2): Christian Robertson / Google, SIL Open Font License 1.1, from Google Fonts.
+- Montserrat ExtraBold (assets/fonts/montserrat-latin.woff2): Julieta Ulanovsky and others, SIL Open Font License 1.1, from Google Fonts.

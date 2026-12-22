@@ -684,7 +684,9 @@
   "src/engines/deal/draw.js",
   "src/engines/dealOrNoDeal.js",
   "src/engines/gameshow/bodies.js",
-  "src/data/castLooks.js"
+  "src/data/castLooks.js",
+  "src/engines/wof/wheelArt.js",
+  "src/engines/wof/setArt.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

@@ -14,11 +14,11 @@ const BACKDROPS={
  'set-wide':{desc:'THE WIDE SHOT: the whole set from the audience, the big wheel lying flat in the middle (EMPTY: no wedges, the game paints them, just its dark base and chrome rim), the puzzle board wall on the LEFT (board EMPTY: the game draws the letters), three contestant spots behind the wheel, the WHEEL OF FORTUNE sign high in the middle, lights',
   wide:{wheel:[.5,.72,.5],board:[.2,.36,.3]},tall:{wheel:[.5,.72,.9],board:[.5,.3,.8]},fold:{wheel:[.5,.72,.7],board:[.5,.3,.62]}},
  'set-board':{desc:'THE PUZZLE BOARD WALL: the wall the board hangs on seen straight on, the board itself NOT painted (the game draws the frame and the 52 letter spaces in the middle), lights and the purple/blue panels round it, floor at the bottom where Vanna stands (she stands to the RIGHT of the board)',
-  wide:{board:[.44,.42,.62],floor:.94,vanna:.85},tall:{board:[.5,.34,.94],floor:.9,vanna:.82},fold:{board:[.5,.36,.84],floor:.92,vanna:.84}},
+  wide:{board:[.44,.42,.62],floor:.94,vanna:.745},tall:{board:[.5,.34,.94],floor:.9,vanna:.655},fold:{board:[.5,.36,.84],floor:.92,vanna:.6}},
  'set-wheel':{desc:'THE OVERHEAD WHEEL SHOT: looking down at the wheel at an angle from above the contestants, the wheel itself NOT painted (the game paints the wedges), only the stage floor round it and the three contestant podiums at the far side, lights',
   wide:{wheel:[.5,.6,.62],podiums:.24},tall:{wheel:[.5,.62,1.0],podiums:.28},fold:{wheel:[.5,.6,.86],podiums:.26}},
  'set-podiums':{desc:'THE CONTESTANTS: the three contestant spots behind the wheel seen from across it (red on the LEFT, yellow in the middle, blue on the RIGHT), the near edge of the wheel along the bottom, the backdrop and lights behind; the podiums themselves are separate pictures, no people',
-  wide:{x:[.25,.5,.75],floor:.86,wheelTop:.8},tall:{x:[.2,.5,.8],floor:.62,wheelTop:.58},fold:{x:[.2,.5,.8],floor:.7,wheelTop:.66}},
+  wide:{x:[.25,.5,.75],floor:.86,wheelTop:.8,desk:.76},tall:{x:[.2,.5,.8],floor:.62,wheelTop:.58,desk:.58},fold:{x:[.2,.5,.8],floor:.7,wheelTop:.66,desk:.62}},
  'set-bonus':{desc:'THE BONUS ROUND: the front of the stage where the winner and Pat stand by the puzzle board, the board NOT painted (the game draws it), the bonus prizes area dark behind, spotlight',
   wide:{board:[.5,.38,.62],floor:.94},tall:{board:[.5,.32,.94],floor:.9},fold:{board:[.5,.34,.84],floor:.92}},
  'title-bg':{desc:'the title screen: the empty studio from high above in the dark, the wheel lit from above, the logo light on the floor (calm middle: the logo sits on top)',wide:{},tall:{},fold:{}}};
@@ -40,7 +40,7 @@ for(const [p,d] of Object.entries(VANNA))SLOTS['vanna-'+p]={type:'person',w:640,
 const BODY={w:384,h:768,frames:['stand','wave','clap','think','point','buzz','spin1','spin2','cheer','sad'],feet:[192,750],spot:[192,128],unit:720,face:[0,.865],faceW:.14,tag:[224,292,76,32]};
 // per sheet, measured on import (python3 -I tools/gameshow/measure-bodies.py assets/wof/body-N.webp 384 --tag): spots = each pose's face
 // centre (from where the painted neck ends), tags = the blank name tag box
-const BODY_FIT={};
+const BODY_FIT={'body-1':{"spots":[[192,127],[195,127],[191,127],[193,127],[193,127],[191,127],[191,127],[195,127],[192,127],[191,127]],"tags":[[228,296,69,24],[228,296,70,25],[228,296,69,24],[229,296,68,25],[228,296,70,25],[228,296,70,25],[228,296,70,25],[228,296,70,25],[228,296,70,25],[229,297,69,24]]},'body-2':{"spots":[[193,127],[192,127],[192,127],[189,127],[192,127],[192,128],[192,127],[192,127],[192,128],[193,127]],"tags":[[228,296,69,25],[228,296,70,25],[228,296,70,25],[229,296,69,25],[228,296,69,25],[229,296,69,25],[228,295,70,26],[228,296,70,26],[228,296,70,25],[228,296,70,25]]},'body-3':{"spots":[[191,127],[193,128],[191,127],[190,128],[193,128],[194,128],[192,127],[190,127],[192,128],[193,128]],"tags":[[228,297,70,24],[228,296,69,25],[229,296,68,25],[228,296,69,25],[228,296,70,25],[228,296,70,25],[228,296,70,25],[229,296,69,25],[228,296,70,25],[228,296,70,25]]},'body-4':{"spots":[[191,128],[192,128],[192,128],[193,127],[191,129],[191,127],[191,127],[192,127],[191,127],[191,128]],"tags":[[229,296,68,25],[229,296,69,25],[229,296,68,24],[229,297,68,23],[229,297,68,24],[230,296,66,25],[229,297,68,24],[229,297,68,24],[230,296,67,25],[229,297,68,24]]}};
 const bodyDef=n=>BODY_FIT['body-'+n]?{...BODY,...BODY_FIT['body-'+n]}:BODY;
 const BODY_POSES={stand:'standing at the wheel, hands lightly together in front at the waist, smiling posture, facing us',
  wave:'one hand up waving hello ("Hi Pat!"), the other at the side',clap:'clapping, hands together in front of the chest',
@@ -75,6 +75,24 @@ const PROPS={
  'bonus-car':{w:1280,h:720,desc:'the BONUS ROUND car on the turntable, studio lights, early 2000s convertible'},
  'tossup-sign':{w:1400,h:300,desc:'the TOSS-UP graphic: the word TOSS-UP in the show\'s gold lettering on a blue banner'}};
 for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
+// THE PHOTOREAL WHEEL (owner, Dec 21: "the wheel needs to be real"), the 2010s wheel (Season 33): one whole face per round,
+// straight down from above, square, transparent outside the chrome rim; the game spins it, tilts it for the camera, and lays
+// the removable pieces over it. Templates: node tools/wof/wheel-kit.mjs (from the game's own drawn wheel, so every wedge is
+// where the game expects it). Wedge numbers and positions: src/engines/wof/rules.js TEMPLATE / PIECES.
+const WHEEL_DESC={1:'ROUND 1 wheel: top dollar $2,500 (gold glitter wedge)',2:'ROUND 2 wheel: top dollar $3,500, the two purple MYSTERY wedges',
+ 3:'ROUND 3 wheel (the Prize Puzzle round): top dollar $3,500, the red EXPRESS wedge, the yellow $600 is $900',4:'ROUND 4 wheel: top dollar $5,000 (silver glitter wedge), no pieces'};
+for(const r of [1,2,3,4])SLOTS['wheel-r'+r]={type:'wheelkit',w:2048,h:2048,desc:WHEEL_DESC[r]+'. The wedges that carry a removable piece in the game (Wild Card, Gift Tag, trip, 1/2 Car, Million) show their dollar value SMALL near the hub, the outer half plain, like the real wheel.'};
+const WEDGES={'wedge-wild':'the WILD CARD (cardboard card, rainbow, black WILD CARD lettering) on its own','wedge-gift':'the GIFT TAG (white oval cardboard tag, GIFT TAG $1,000)','wedge-prize':'the PRIZE wedge trip card (a small postcard of a beach, TRIP)',
+ 'wedge-halfcar':'the 1/2 CAR tag (white oval, red 1/2 CAR)','wedge-million':'the ONE MILLION wedge: the whole wedge, one-third BANKRUPT | lime glitter ONE MILLION | one-third BANKRUPT',
+ 'wedge-mystery-10000':'the flipped MYSTERY wedge that won: the whole wedge green with $10,000','wedge-mystery-bankrupt':'the flipped MYSTERY wedge that lost: the whole wedge BANKRUPT (black, white letters)'};
+for(const [n,d] of Object.entries(WEDGES))SLOTS[n]={type:'wheelkit',w:420,h:1080,desc:d+'. One wedge seen from above, the RIM at the top, the hub at the bottom; transparent everywhere outside the piece.'};
+// Vanna touching each board row at the show's real sizes (row r's tile middle at ROW_H[r] x her height above her feet; her palm
+// on the PALM spot x 60; taller canvas 640x1700 with the feet at 1670 and the same scale as her 640x1280 pictures, so the raised arm fits): bottom row at her waist, the top row up on her toes
+const ROW_H=[1.25,1,.75,.5];
+['top row: up on her toes, arm stretched all the way up','second row: arm raised high above her head','third row: arm out at shoulder height','bottom row: arm out low at her waist']
+ .forEach((d,r)=>{SLOTS['vanna-row'+r]={type:'person',w:640,h:1700,feet:1670,palm:[60,Math.round(1670-ROW_H[r]*1220)],who:'Vanna White (early 2000s: the same sparkling navy evening gown as her other pictures)',
+  desc:`touching a letter on the puzzle board to her RIGHT (our LEFT), ${d}: her palm flat on the PALM spot, facing the camera, smiling`};});
+
 const TIER1=['set-board','set-board-tall','set-board-fold','set-wheel','set-wheel-tall','set-wheel-fold','pat-welcome','pat-talk','pat-hands','vanna-stand','vanna-touch','board-frame','tile-blank','tile-empty','tile-lit','category','logo'];
 const TIER2=['body-1','body-2','body-3','body-4','set-podiums','set-podiums-tall','set-podiums-fold','podium-red','podium-yellow','podium-blue','wheel-hub','wheel-pointer','wheel-rim','pat-point','pat-laugh','pat-clap','pat-sorry','pat-spin','vanna-high','vanna-low','vanna-clap','vanna-walk1','vanna-walk2','set-wide','set-wide-tall','set-wide-fold','title-bg','title-bg-tall','title-bg-fold'];
 const tierOf=n=>TIER1.includes(n)?1:TIER2.includes(n)?2:3;
@@ -85,4 +103,4 @@ const has=name=>!!USER['wof:'+name];
 function backdrop(base,W,H){const a=W/H,sh=a<.78?'tall':a>1.3?'wide':'fold',order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?base:`${base}-${s}`;const im=picture(n);if(im)return {im,slot:SLOTS[n],shape:s};}return {im:null,slot:SLOTS[sh==='wide'?base:`${base}-${sh}`],shape:sh};}
 function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
-Object.assign(exports,{BODY,BODY_FIT,bodyDef,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,ready,PREFIX:'wof'});
+Object.assign(exports,{ROW_H,BODY,BODY_FIT,bodyDef,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,ready,PREFIX:'wof'});

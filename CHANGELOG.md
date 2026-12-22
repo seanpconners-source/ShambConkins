@@ -4,6 +4,19 @@
 - New on the Game Show Channel: Deal or No Deal. 26 models, 26 cases, the Banker on the phone, the red button under the glass lid, your friends yelling from the bench. Play alone, against the computer or two players, a whole game each.
 - Its commercial runs on the other game shows.
 
+## v0.99.101
+- Wheel of Fortune runs like a real episode: the chant and theme, the announcer introduces each contestant, Pat and Vanna come out, the $1,000 toss-up, Pat chats with each player (they answer with their character's own quote), the $2,000 toss-up, Round 1, a commercial break, the Mystery Round, the Prize Puzzle (the solver wins a trip) with the Express on the wheel, the $3,000 toss-up, and Round 4 into the speed-up.
+- The contestants stand behind the show's long curved desk with their coloured panels and lit scores.
+- Split screen like the show: contestants on top and the board below for toss-ups, the speed-up and big decisions (side by side on a phone held sideways). While someone rides the Express they show in a corner box.
+- A tie at the top is broken with a toss-up for the tied players only, and the Bonus Round champion spins the bonus wheel for the envelope.
+- Pat speaks every new wedge (Free Play, Mystery, Express, the Million, the Gift Tag, the car), plus the interviews and round intros; the announcer reads the introductions. 40 new lines and 6 more of Pat's real clips.
+
+## v0.99.100
+- Wheel of Fortune has the real 2010s wheel: the show's wedges and colours round by round, with a flipper for each player (red, yellow and blue), and the wheel seen tilted from behind the contestants.
+- New wedges, played like the show: Free Play, the Mystery wedges (flip one over for $10,000, or BANKRUPT), the Express (ride it for $1,000 letters until you miss), the Million Dollar wedge (between two BANKRUPT slivers), the Gift Tag, and two halves of a car (win a round holding both and the car is yours). FREE SPIN is gone, like on the show.
+- Vanna walks along the board's step to every lit letter and puts her hand on it before it turns, on every screen shape.
+- The crowd chants "WHEEL... OF... FORTUNE!" at the start of the show.
+
 ## v0.99.99
 - Dev mode only: more polish on the unfinished Test Game (real signs, a fixed door). Still hidden and not ready for play.
 
