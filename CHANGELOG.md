@@ -6,6 +6,7 @@
 - Its commercial runs on the other game shows.
 - A full studio crowd of different people, and contestants who don't all share the same few bodies.
 - Mega Money Quiz has its own contestants.
+- Wheel of Fortune has a photoreal wheel with real-looking wedges and prize tags, and Vanna reaches for the letter she turns.
 
 ## v0.99.101
 - Wheel of Fortune runs like a real episode: the chant and theme, the announcer introduces each contestant, Pat and Vanna come out, the $1,000 toss-up, Pat chats with each player (they answer with their character's own quote), the $2,000 toss-up, Round 1, a commercial break, the Mystery Round, the Prize Puzzle (the solver wins a trip) with the Express on the wheel, the $3,000 toss-up, and Round 4 into the speed-up.

@@ -119,8 +119,10 @@ async function wheelOfFortune(s){
  const VANNA_HAND={touch:[55,220],high:[205,80],low:[45,655]},ROW_H=[1.25,1,.75,.5];
  const vannaRows=()=>[0,1,2,3].every(r=>WS.has('vanna-row'+r));
  const rowPose=r=>vannaRows()?'row'+r:r===3?'low':r===2?'touch':'high';
+ // the row pictures as delivered: feet on y 1610, hair top 455 (`tall`), so she is as big as in her other pictures
+ const tallOf=(who,pose)=>(WS.SLOTS[`${who}-${pose}`]||{}).tall||1250-30;
  const handOf=pose=>/^row/.test(pose)?[60,1670-ROW_H[+pose[3]]*1220]:VANNA_HAND[pose]||VANNA_HAND.touch;
- function drawVanna(F,vh,fy){const v=st.vanna;v.seen=time;const k=vh/(1250-30),span=F.x1-F.x0,cur=F.x0+span*v.x;let target=F.x0+span*v.to;
+ function drawVanna(F,vh,fy){const v=st.vanna;v.seen=time;const k=vh/tallOf('vanna',v.tile?v.tile.pose:''),span=F.x1-F.x0,cur=F.x0+span*v.x;let target=F.x0+span*v.to;
   if(v.tile&&lastBoard){const G=lastBoard.G,tx=lastBoard.x0+v.tile.c*(G.tw+G.gap)+G.tw/2,hand=handOf(v.tile.pose);target=tx+(320-hand[0])*k;}
   target=clamp(target,F.x0+vh*.12,F.x1-vh*.12);const d=target-cur,step=Math.max(span*.5,vh*1.1)/60;
   let pose=v.pose,flip=false;
@@ -129,7 +131,7 @@ async function wheelOfFortune(s){
   const x=F.x0+span*v.x;g.save();const sg=g.createRadialGradient(x,fy,1,x,fy,vh*.2);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.ellipse(x,fy,vh*.2,vh*.035,0,0,TAU);g.fill();g.restore();
   standIn('vanna',x,fy,vh,pose,flip);}
  function standIn(who,x,fy,h,pose='stand',flip=false){const pic=WS.picture(`${who}-${pose}`)||WS.picture(`${who}-${who==='pat'?'talk':'stand'}`);
-  if(pic){const k=h/(1250-30),w=pic.width*k,ft=(WS.SLOTS[`${who}-${pose}`]&&WS.SLOTS[`${who}-${pose}`].feet)||1250;if(flip){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(pic,-w/2,fy-ft*k,w,pic.height*k);g.restore();}else g.drawImage(pic,x-w/2,fy-ft*k,w,pic.height*k);return;}
+  if(pic){const k=h/tallOf(who,pose),w=pic.width*k,ft=(WS.SLOTS[`${who}-${pose}`]&&WS.SLOTS[`${who}-${pose}`].feet)||1250;if(flip){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(pic,-w/2,fy-ft*k,w,pic.height*k);g.restore();}else g.drawImage(pic,x-w/2,fy-ft*k,w,pic.height*k);return;}
   g.save();g.translate(x,fy);const u=h/100;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,0,u*16,u*3,0,0,TAU);g.fill();
   if(who==='pat'){g.fillStyle='#1d2236';g.fillRect(-u*7,-u*44,u*6,u*44);g.fillRect(u,-u*44,u*6,u*44);g.fillStyle='#232a44';g.beginPath();g.roundRect(-u*11,-u*80,u*22,u*40,u*5);g.fill();
    g.fillStyle='#f2f2f2';g.beginPath();g.moveTo(-u*3,-u*80);g.lineTo(u*3,-u*80);g.lineTo(0,-u*66);g.fill();g.fillStyle='#8a1a2a';g.fillRect(-u*1,-u*78,u*2,u*12);

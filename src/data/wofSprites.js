@@ -90,7 +90,7 @@ for(const [n,d] of Object.entries(WEDGES))SLOTS[n]={type:'wheelkit',w:420,h:1080
 // on the PALM spot x 60; taller canvas 640x1700 with the feet at 1670 and the same scale as her 640x1280 pictures, so the raised arm fits): bottom row at her waist, the top row up on her toes
 const ROW_H=[1.25,1,.75,.5];
 ['top row: up on her toes, arm stretched all the way up','second row: arm raised high above her head','third row: arm out at shoulder height','bottom row: arm out low at her waist']
- .forEach((d,r)=>{SLOTS['vanna-row'+r]={type:'person',w:640,h:1700,feet:1670,palm:[60,Math.round(1670-ROW_H[r]*1220)],who:'Vanna White (early 2000s: the same sparkling navy evening gown as her other pictures)',
+ .forEach((d,r)=>{SLOTS['vanna-row'+r]={type:'person',w:640,h:1700,feet:1610,tall:1156,palm:[60,Math.round(1670-ROW_H[r]*1220)],who:'Vanna White (early 2000s: the same sparkling navy evening gown as her other pictures)',
   desc:`touching a letter on the puzzle board to her RIGHT (our LEFT), ${d}: her palm flat on the PALM spot, facing the camera, smiling`};});
 
 const TIER1=['set-board','set-board-tall','set-board-fold','set-wheel','set-wheel-tall','set-wheel-fold','pat-welcome','pat-talk','pat-hands','vanna-stand','vanna-touch','board-frame','tile-blank','tile-empty','tile-lit','category','logo'];

@@ -9,7 +9,7 @@ const DS=require('src/data/dealSprites.js');
 const WS=require('src/data/wmSprites.js');
 const {NECKS}=require('src/data/wmNecks.js');
 const {lookOf}=require('src/data/castLooks.js');
-const {faceSprite,faceHeight,headFacts}=require('src/headFacts.js');
+const {faceSprite,faceHeight,headFacts,facesLoading}=require('src/headFacts.js');
 const hash=v=>{let h=2166136261;for(const c of String(v))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 // strips: [slot, build, suit (dark clothes stay dark), cells by pose]
 const AUD={stand:0,clap:1,point:2,gasp:3,laugh:4,cheer:5,nervous:6,ovation:7},FAM={stand:0,clap:1,gasp:2,cheer:3,think:4,wave:5,nervous:6,point:7},FF={stand:3,point:2,cheer:4,sad:5,clap:6,gasp:7};
@@ -48,9 +48,14 @@ function cell(key,img,sx,sy,sw,sh,w,h,{dye,suit,tone,fade=.16}){const W=Math.max
  if(fade){g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,H*(1-fade),0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,H*(1-fade),W,H*fade);}
  cells.set(k,c);return c;}
 const moodOf={cheer:'win',clap:'win',ovation:'win',wave:'win',laugh:'win',gasp:'sad',sad:'sad',nervous:'think',think:'think'};
-function face(g,id,mood,x,chinY,fw,dir){const m=headFacts(id,mood)?mood:'normal',sp=faceSprite(id,m,fw,dir);if(!sp)return;g.drawImage(sp.cv,x+sp.x,chinY-faceHeight(id,m,fw)*.46+sp.y);}
+// the face for this mood, or the everyday one while that picture is still loading (null = neither is in yet)
+function faceOf(id,mood,fw,dir){for(const m of [mood,'normal'])if(headFacts(id,m)){const sp=faceSprite(id,m,fw,dir);if(sp)return {m,sp};}return null;}
+// start loading people's faces; resolves when they are in (or after ms)
+function warmFaces(ids,ms=3000){for(const m of ['normal','win'])for(const id of ids)if(headFacts(id,m))faceSprite(id,m,24,1);
+ const t0=Date.now();return new Promise(res=>{const look=()=>!facesLoading()||Date.now()-t0>ms?res():setTimeout(look,80);look();});}
+function face(g,id,mood,x,chinY,fw,dir){const f=faceOf(id,mood,fw,dir);if(!f)return;const {m,sp}=f;g.drawImage(sp.cv,x+sp.x,chinY-faceHeight(id,m,fw)*.46+sp.y);}
 // one waist-up person, (x, y) = the middle of the waist, h = the height of a 512 px strip cell. Returns false while loading
-function seat(g,c,x,y,h,pose,t=0){const b=c.b;if(!b)return false;const k=h/512*c.size;x+=c.dx*h*.05;
+function seat(g,c,x,y,h,pose,t=0){const b=c.b;if(!b||!faceOf(c.id,'normal',24,1))return false;/* an empty seat, never a body without a head */const k=h/512*c.size;x+=c.dx*h*.05;
  if(b.n){const img=DS.picture('body-'+b.n);if(!img)return false;const D=DS.bodyDef(b.n),want={gasp:'nervous',laugh:'clap',ovation:'cheer'}[pose]||pose,fi=Math.max(0,D.frames.indexOf(want)),q=img.width/(D.w*D.frames.length),top=0,cut=Math.round(D.h*.66),z=k*1.12,w=D.w*z,H=(cut-top)*z,sp=(D.spots&&D.spots[fi])||D.spot;
   const cv=cell('b'+b.n+'/'+fi,img,fi*D.w*q,top*q,D.w*q,(cut-top)*q,w,H,{tone:0});g.save();g.translate(x,y-H);if(c.flip)g.scale(-1,1);g.drawImage(cv,-D.spot[0]*z,0,w,H);g.restore();
   face(g,c.id,moodOf[pose]||'normal',x+(sp[0]-D.spot[0])*z*(c.flip?-1:1),y-H+(sp[1]+112)*z,84*z,c.flip?-1:1);return true;}  // the neck ends 100 px under the face spot: the chin sits on it
@@ -61,4 +66,4 @@ const REACT={win:['cheer','clap','ovation','cheer','clap','laugh'],good:['clap',
 function poseNow(c,mood,t){const l=REACT[mood]||REACT.calm,n=Math.floor(t*c.beat*.55+c.ph);return l[hash(c.id+n)%l.length];}
 // a full house in the seats of a picture (seats {x:[fractions], rows:[[seat back top, cushion]]}, bd.map = fractions -> screen), back rows first
 function house(g,crowd,seats,bd,mood,t){let n=0;seats.rows.forEach((row,r)=>{const order=seats.x.map((_,i)=>i).sort((a,b)=>((a*7+r*3)%5)-((b*7+r*3)%5));for(const i of order){const c=crowd[(n+i)%crowd.length],[x,top]=bd.map(seats.x[i],row[0]),[,cush]=bd.map(seats.x[i],row[1]),sh=cush-top,p=poseNow(c,mood,t),lively=mood==='win'||mood==='good',bob=lively?Math.abs(Math.sin(t*(4.5+c.beat*2)+c.ph))*sh*.07:Math.sin(t*1.7+c.ph)*sh*.012;seat(g,c,x,cush+sh*.1-bob,sh*1.85,p,t);}n+=seats.x.length;});return n;}
-Object.assign(exports,{contestantBody,makeCrowd,readyCrowd,seat,house,poseNow,STRIPS});
+Object.assign(exports,{warmFaces,contestantBody,makeCrowd,readyCrowd,seat,house,poseNow,STRIPS});
