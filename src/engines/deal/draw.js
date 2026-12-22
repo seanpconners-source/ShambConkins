@@ -23,14 +23,14 @@ function backdrop(g,W,H,t,base,{call=false}={}){let b=call?DS.backdrop('set-podi
   const sp=g.createRadialGradient(W/2,H*.9,4,W/2,H*.9,W*.5);sp.addColorStop(0,call?'rgba(150,170,255,.35)':'rgba(255,235,190,.32)');sp.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sp;g.fillRect(0,H*.6,W,H*.4);}
  return {shape:b.shape,pic:false,y:f=>f*H};}
 // ---- a case: closed with its number, or open with the money inside the lid (k = how far open 0..1)
-const caseCol=v=>v>=1000?['#ffe9a8','#d8890c']:['#bfe0ff','#1f6fe0'];
+const caseCol=()=>['#fff','#ff5a4a'];
 function caseClosed(g,cx,cy,w,n){const p=DS.picture('case-closed');if(p){const k=w/p.width,S=DS.SLOTS['case-closed'].win,q=p.width/800;g.drawImage(p,cx-w/2,cy-p.height*k/2,w,p.height*k);if(n)txt(g,String(n),cx-w/2+(S[0]+S[2]/2)*q*k,cy-p.height*k/2+(S[1]+S[3]/2)*q*k,S[3]*q*k*.9,'#10131c',{font:LED});return;}
  const h=w*.68,x=cx-w/2,y=cy-h/2;g.save();g.strokeStyle='#8d95a5';g.lineWidth=w*.045;rr(g,cx-w*.15,y-h*.13,w*.3,h*.22,w*.04);g.stroke();
  g.fillStyle=vgrad(g,y,y+h,'#f4f7fb','#a9b1c0','#6d7484');rr(g,x,y,w,h,w*.05);g.fill();g.strokeStyle='#4c5362';g.lineWidth=Math.max(1,w*.012);g.stroke();
  g.strokeStyle='rgba(60,66,80,.55)';g.beginPath();g.moveTo(x,y+h*.24);g.lineTo(x+w,y+h*.24);g.stroke();for(const s of [.24,.76]){g.fillStyle='#e8c56a';g.fillRect(x+w*s-w*.04,y+h*.17,w*.08,h*.13);}
  g.fillStyle='#fdfdfd';rr(g,cx-w*.23,y+h*.34,w*.46,h*.5,w*.03);g.fill();g.restore();if(n)txt(g,String(n),cx,y+h*.6,h*.48,'#10131c',{font:LED});}
 function caseOpen(g,cx,cy,w,v,k=1){const p=DS.picture('case-open'),c=caseCol(v);if(p){const q=w/p.width,s=p.width/800,S=DS.SLOTS['case-open'].win,y=cy-p.height*q/2;g.drawImage(p,cx-w/2,y,w,p.height*q);if(k>.6)txt(g,money(v),cx-w/2+(S[0]+S[2]/2)*s*q,y+(S[1]+S[3]/2)*s*q,S[3]*s*q*.62,c[0],{max:S[2]*s*q*.94,font:LED});return;}
- const h=w*.62,lh=h*clamp(k,.05,1),y=cy;g.save();g.fillStyle='#8d95a5';rr(g,cx-w/2,y-lh,w,lh,w*.04);g.fill();g.fillStyle=vgrad(g,y-lh,y,'#0a0d18','#1a2142');rr(g,cx-w*.46,y-lh*.93,w*.92,lh*.86,w*.03);g.fill();
+ const h=w*.62,lh=h*clamp(k,.05,1),y=cy;g.save();g.fillStyle='#8d95a5';rr(g,cx-w/2,y-lh,w,lh,w*.04);g.fill();g.fillStyle=vgrad(g,y-lh,y,'#7d0b12','#b8141d');rr(g,cx-w*.46,y-lh*.93,w*.92,lh*.86,w*.03);g.fill();
  g.fillStyle=vgrad(g,y,y+h*.42,'#c9d0dc','#6d7484');rr(g,cx-w/2,y,w,h*.42,w*.04);g.fill();g.fillStyle='#e8c56a';g.fillRect(cx-w*.28,y+h*.04,w*.09,h*.1);g.fillRect(cx+w*.19,y+h*.04,w*.09,h*.1);
  if(k>.6){g.shadowColor=c[1];g.shadowBlur=w*.08;txt(g,money(v),cx,y-lh*.5,h*.4,c[0],{max:w*.84,font:LED});}g.restore();}
 // ---- a case model standing with her feet at (x,fy), h tall
@@ -108,12 +108,14 @@ function stairs(g,W,H,t,{x0=0,x1=W,gone=new Set(),own=0,hot=0,picked=null,reveal
  for(const q of sp.slice().sort((a,b)=>a.r-b.r||a.i-b.i)){if(gone.has(q.n)&&reveal?.n!==q.n||q.n===own)continue;const x=(x0+x1)/2+(q.i-(q.of-1)/2)*cw,fy=bd.y(q.y)+mh*.03,k=clamp(enter*1.7-(S.rows.length-1-q.r)*.12-q.i*.03,0,1),rv=!reveal?null:reveal.many?(reveal.many.has(q.n)?{v:reveal.many.get(q.n),k:reveal.k,good:reveal.many.get(q.n)<1000}:null):reveal.n===q.n?reveal:null;if(k<=0)continue;
   model(g,x,fy-(1-k)*H*.35,mh,q.n*5+q.r,{pose:rv?(rv.good?'open':'sorry'):k<1?(Math.floor(t*5)%2?'walk1':'walk2'):wave?'wave':'stand',n:q.n,v:rv?rv.v:null,open:rv?rv.k:0,t,alpha:k,hot:hot===q.n||!!picked?.has(q.n)});
   hits.push({n:q.n,x:x-cw/2,y:fy-Math.min(mh,gap*1.05),w:cw,h:Math.min(mh,gap*1.05)});}return hits;}
-// ---- the money board: 13 low amounts, 13 high ones, dark once they're gone. cols = [[x,y,w,h],[x,y,w,h]]
-function board(g,cols,VALUES,left,flash,t){[VALUES.slice(0,13),VALUES.slice(13)].forEach((vals,c)=>{const [x,y,w,h]=cols[c],rh=h/13,pic=DS.picture(c?'board-bar-high':'board-bar-low');
- vals.forEach((v,i)=>{const yy=y+i*rh,on=left.includes(v),fl=flash&&flash.v===v&&t<flash.until&&Math.floor(t*8)%2===0,bh=rh*.86;g.save();
-  if(on||fl){if(pic)g.drawImage(pic,x,yy,w,bh);else{g.fillStyle=c?vgrad(g,yy,yy+bh,'#ffe08a','#e79a1c','#a8620a'):vgrad(g,yy,yy+bh,'#8fc2ff','#2d74e0','#143c94');rr(g,x,yy,w,bh,bh*.22);g.fill();}if(fl){g.fillStyle='rgba(255,255,255,.7)';rr(g,x,yy,w,bh,bh*.22);g.fill();}
-   txt(g,money(v),x+w-w*.07,yy+bh*.53,bh*.76,c?'#241300':'#fff',{align:'right',max:w*.84,font:LED});}
-  else{g.fillStyle='rgba(14,15,34,.82)';rr(g,x,yy,w,bh,bh*.22);g.fill();g.strokeStyle='rgba(120,130,190,.25)';g.lineWidth=1;g.stroke();}g.restore();});});}
+// ---- the money board: 13 low amounts, 13 high ones, all gold bars; one that's gone flips over to brown. cols = [[x,y,w,h],[x,y,w,h]]
+function board(g,cols,VALUES,left,flash,t){[VALUES.slice(0,13),VALUES.slice(13)].forEach((vals,c)=>{const [x,y,w,h]=cols[c],rh=h/13;
+ g.save();g.fillStyle=vgrad(g,y,y+h,'#1a0c02','#0a0502','#2a1303');rr(g,x-3,y-3,w+6,h+4,6);g.fill();g.strokeStyle='#d9791a';g.lineWidth=2;g.stroke();g.restore();
+ vals.forEach((v,i)=>{const yy=y+i*rh,bh=rh*.86,f=!left.includes(v),k=f&&flash&&flash.vs.includes(v)?clamp((t-flash.t0-.25)/.5,0,1):f?1:0,on=k<.5,sy=Math.max(.04,Math.abs(Math.cos(k*Math.PI))),pic=DS.picture(on?(c?'board-bar-high':'board-bar-low'):'board-bar-gone');
+  g.save();g.translate(x,yy+bh/2);g.scale(1,sy);
+  if(pic)g.drawImage(pic,0,-bh/2,w,bh);else{g.fillStyle=on?vgrad(g,-bh/2,bh/2,'#ffe79a','#eda92a','#a8620a'):vgrad(g,-bh/2,bh/2,'#4a2c12','#33200e','#1d1106');rr(g,0,-bh/2,w,bh,bh*.22);g.fill();}
+  if(on&&f){g.fillStyle='rgba(255,255,255,.55)';rr(g,0,-bh/2,w,bh,bh*.22);g.fill();}
+  if(on)txt(g,money(v),w-w*.07,bh*.03,bh*.76,'#241300',{align:'right',max:w*.84,font:LED});g.restore();});});}
 // ---- the offer in lights
 function offerBoard(g,cx,cy,w,label,amount,t,k=1){const p=DS.picture('offer-frame'),h=w*(p?p.height/p.width:.34);g.save();
  if(p)g.drawImage(p,cx-w/2,cy-h/2,w,h);else{g.fillStyle='#d39a2c';rr(g,cx-w/2,cy-h/2,w,h,h*.12);g.fill();g.fillStyle='#05060f';rr(g,cx-w*.475,cy-h*.42,w*.95,h*.84,h*.08);g.fill();for(let i=0;i<30;i++){const a=(i/30),px=cx-w*.488+w*.976*a;g.fillStyle=(i+Math.floor(t*8))%3?'#fff3c0':'#8a5a10';for(const s of [-1,1]){g.beginPath();g.arc(px,cy+s*h*.46,h*.018,0,TAU);g.fill();}}}

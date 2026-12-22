@@ -9,7 +9,7 @@ the show has its own synth music and effects, and the lines are captions. Any le
 |---|---|
 | `deal-theme.mp3` | the opening, each contestant's entrance, our commercial on the other shows |
 | `deal-stairs.mp3` | the models coming down the steps, picking your case |
-| `deal-bed.mp3` / `deal-bed-high.mp3` | opening cases: early rounds / round 6 on |
+| `deal-bed.mp3` / `deal-bed-mid.mp3` / `deal-bed-high.mp3` | opening cases: rounds 1-3 / 4-5 / 6-9 (the show had three pieces from season 3 on) |
 | `deal-call.mp3` | the lights go down, the Banker is on the phone |
 | `deal-deal.mp3` / `deal-nodeal.mp3` | right after DEAL / NO DEAL |
 | `deal-final.mp3` | the last case |
@@ -51,6 +51,7 @@ One clip per file, just him saying it. Close wording is fine: tell Claude the ex
 | `deal-howie-not-what-you-wanted.mp3` | That is not what you wanted. |
 | `deal-howie-million-gone.mp3` | The million dollars... is gone. |
 | `deal-howie-start-opening.mp3` | Let's start opening cases. |
+| `deal-howie-not-in-yours.mp3` | Remember: whatever is in those cases is not in yours. |
 | `deal-howie-one-more-case.mp3` | One more case, and the Banker calls. |
 | `deal-howie-theres-the-phone.mp3` | There's the phone. |
 | `deal-howie-hello.mp3` | Hello? |

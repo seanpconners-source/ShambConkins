@@ -24,7 +24,7 @@ offer in lights, and the red button under its glass lid. Until a picture is in, 
    `banker`, `host-talk`, `host-arms`, `host-phone`, `model-1` to `model-4`.
 2. **Second:** `body-1` to `body-6` (the contestants and supporters), `model-5` to `model-8`, `set-podium-call`, `set-booth`,
    `set-bench` (3 shapes each), `podium`, `offer-frame`, `host-point`, `host-hangup`, `host-wince`, `host-laugh`.
-3. **Then:** `set-wide`, `title-bg` (3 shapes each), the other host poses, `board-bar-low`, `board-bar-high`.
+3. **Then:** `set-wide`, `title-bg` (3 shapes each), the other host poses, `board-bar-low`, `board-bar-high`, `board-bar-gone`.
 
 Two pictures outside that folder:
 

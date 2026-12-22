@@ -28,6 +28,7 @@ add('mid-1',"All right. Not terrible.");add('mid-2',"You can live with that.");
 add('high-1',"Ohhh. That one hurt.",'host','that-hurt');add('high-2',"That is not what you wanted.",'host','not-what-you-wanted');add('high-3',"The Banker is smiling right now.");
 add('million',"The million dollars... is gone.",'host','million-gone');
 add('first',"Let's start opening cases.",'host','start-opening');
+add('not-yours',"Remember: whatever is in those cases is not in yours.",'host','not-in-yours');
 add('one-more',"One more case, and the Banker calls.",'host','one-more-case');
 // the Banker
 add('ring',"There's the phone.",'host','theres-the-phone');add('hello',"Hello?",'host','hello');add('hello-2',"Yes, sir.",'host','yes-sir');

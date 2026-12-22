@@ -24,7 +24,7 @@ for(const [p,d] of Object.entries(HOST))SLOTS['host-'+p]={type:'person',w:640,h:
 const MODEL={w:384,h:768,feet:[192,750],unit:720,frames:['stand','walk1','walk2','open','sorry','wave'],
  plate:{stand:[132,372,120,62],walk1:[132,372,120,62],walk2:[132,372,120,62],wave:[132,372,120,62]},lid:{open:[92,262,200,112],sorry:[92,262,200,112]}};
 const MODEL_POSES={stand:'standing tall, a closed silver metal case held in front at the waist with both hands, the blank number plate facing us, a TV smile',walk1:'walking toward us down the steps with the closed case in front, step 1',walk2:'the same, step 2',
- open:'the case OPEN toward us: the lid up in front of the chest, the inside of the lid a blank dark panel (the game writes the money on it), delighted smile',sorry:'the same open case, a sympathetic "oh no" face',wave:'the closed case held with one hand, waving with the other'};
+ open:'the case OPEN toward us: the lid up in front of the chest, the inside of the lid a blank deep RED panel (the game writes the money on it), delighted smile',sorry:'the same open case, a sympathetic "oh no" face',wave:'the closed case held with one hand, waving with the other'};
 const MODEL_WHO=['long straight black hair, East Asian','long wavy blonde hair, white','long dark curls, Black','straight brown hair with a side part, Latina','shoulder-length red hair, white','sleek black ponytail, South Asian','short natural hair, Black','long light-brown waves, white'];
 const NM=MODEL_WHO.length;
 MODEL_WHO.forEach((who,i)=>{SLOTS['model-'+(i+1)]={type:'models',w:MODEL.w*MODEL.frames.length,h:MODEL.h,sheet:MODEL,poses:MODEL_POSES,who:`case model ${i+1}, an adult woman in her late twenties, made up for the picture (nobody real), ${who}`,
@@ -41,14 +41,15 @@ const BODY_WHO=['a man in his thirties: a football jersey (no team, no number) o
 BODY_WHO.forEach((who,i)=>{SLOTS['body-'+(i+1)]={type:'sheet',w:BODY.w*BODY.frames.length,h:BODY.h,sheet:BODY,poses:BODY_POSES,who:`contestant / supporter ${i+1}, ${who}`,desc:'WITHOUT a head (the game puts our characters\' faces on the circle): the loud, happy, ordinary people the show picked, 2005-2009 clothes, photoreal, lit like the set pictures'};});
 const PROPS={
  'case-closed':{w:800,h:600,win:[290,250,220,130],desc:'ONE CASE close up, straight on: brushed silver metal briefcase, closed, handle on top; the number plate in the middle EMPTY'},
- 'case-open':{w:800,h:900,win:[110,90,580,300],desc:'THE SAME case OPEN toward us: the lid up, the inside of the lid a dark panel in the window (EMPTY: the game writes the money), the black-lined bottom below'},
+ 'case-open':{w:800,h:900,win:[110,90,580,300],desc:'THE SAME case OPEN toward us: the lid up, the inside of the lid a deep RED panel in the window (EMPTY: the game writes the money in white), the red-lined bottom below'},
  podium:{w:900,h:700,desc:'the contestant\'s podium: black glass and chrome with a glowing gold edge, flat top (the contestant\'s own case stands on it), front view; no text'},
  'button-open':{w:900,h:900,desc:'THE BUTTON close up from the contestant\'s side: a chrome box with a big round glowing RED button (no text on it) in the lower half, its clear glass lid standing OPEN in the upper half'},
  'button-closed':{w:900,h:900,desc:'the same box, same camera, the clear glass lid CLOSED over the red button: no deal'},
  banker:{w:900,h:900,desc:'THE BANKER: a pure dark silhouette of a heavy-set man in a suit behind his desk, waist up, a phone at his ear, only a thin amber rim of light; you never see his face'},
  'offer-frame':{w:1400,h:500,win:[90,90,1220,320],desc:'the OFFER screen graphic: a wide brushed-gold and black frame with little lights, the window EMPTY (the game writes the offer)'},
- 'board-bar-low':{w:600,h:80,win:[20,10,560,60],desc:'one bar of the money board, the small amounts: glossy BLUE metal bar, EMPTY'},
- 'board-bar-high':{w:600,h:80,win:[20,10,560,60],desc:'one bar of the money board, the big amounts: glossy warm GOLD/orange bar, same shape, EMPTY'},
+ 'board-bar-low':{w:600,h:80,win:[20,10,560,60],desc:'one bar of the money board, the small amounts: glossy warm GOLD metal bar, EMPTY'},
+ 'board-bar-gone':{w:600,h:80,win:[20,10,560,60],desc:'the same bar after its amount is gone (it flips over): dull dark BROWN metal, EMPTY'},
+ 'board-bar-high':{w:600,h:80,win:[20,10,560,60],desc:'one bar of the money board, the big amounts: the same GOLD bar a touch richer and more orange, same shape, EMPTY'},
  logo:{w:1400,h:900,desc:'our own DEAL OR NO DEAL title sign (not a trace of the network logo): the words in heavy metal letters, gold and white, a silver case behind them'}};
 for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
 const base=n=>n.replace(/-(tall|fold)$/,'');
