@@ -44,7 +44,7 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
   // a show's own sheets: the face sits on the neck GPT actually painted, the same way as the Price Is Right bodies (face centre NECK_UP
   // above the neck top), measured from the picture, so a new body never leaves the head floating (Dec 21, owner)
   const ny=art&&art.img?neckTop(img,fi,fw,sp,D):null;
-  if(!noFace)face(g,s,who,fx+(sp[0]-D.feet[0])*k,ny!=null?fy+(ny-D.feet[1])*k-NECK_UP*h:fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
+  if(!noFace)face(g,s,who,fx+(sp[0]-D.feet[0])*k,ny!=null?fy+(ny-D.feet[1])*k-NECK_UP*h*(D.faceW/.14):fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP,D.faceW*h,mood,dir);return;}
  AUD.drawnBody(g,['#e63946','#3a86ff','#ffbe0b','#06d6a0'][body%4],fx,fy,h,pose==='stand'?'stand':pose,t);if(!noFace)face(g,s,who,fx,fy-D.face[1]*h,D.faceW*h,mood,dir);}
 // a family member: sheet family-1..4 (8 poses: run1-4 jump hug cheer wave), the kid's face sits lower (template: +60 px)
 function family(g,s,who,n,fx,fy,h,pose,t,dir=1,mood='win'){const F=SS.FAMILY,img=SS.picture('family-'+n),fi=Math.max(0,F.frames.indexOf(pose)),k=h/F.h;

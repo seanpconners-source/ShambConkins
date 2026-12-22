@@ -3,9 +3,9 @@
 // round with the glowing glass floor and light rig, Regis in his monochrome suit, the chrome hot seats, our characters' faces
 // on the contestants, the family, the audience, the Fastest Finger riser, the phone screen, the check.
 const WS=require('src/data/wmSprites.js');
-const {drawFaceById,faceHeight,faceGeom,drawNeck}=require('src/headFacts.js');
+const {drawFaceById,faceHeight,faceGeom,drawNeck,facesLoading}=require('src/headFacts.js');
 const {lookOf}=require('src/data/castLooks.js');
-const {onePerson}=require('src/engines/gameshow/bodies.js');
+const {onePerson,cell:dyedCell,DYE,SUIT:SUITS}=require('src/engines/gameshow/bodies.js');
 const {NECKS}=require('src/data/wmNecks.js');
 // Faces on GPT's headless bodies: the bottom of the face goes on a spot placed by eye on every body, down in the collar like the
 // Price Is Right audience, and the face is as wide as that body wants (src/data/wmNecks.js). Owner, Dec 22: "the heads in
@@ -57,7 +57,12 @@ function backdrop(g,W,H,t,base,opts={}){const b=WS.backdrop(base,W,H);if(!b.im){
 // the wall at the edge of the set (x span, floor in front of the wall, desk width / slot); the walk-down in the foreground
 // (floor, standing picture height, Regis's spot)
 const LAY={'set-hotseat':{wide:{seats:[.3,.7],floor:.91,h:.4},tall:{seats:[.27,.73],floor:.5,h:.17},fold:{seats:[.28,.72],floor:.58,h:.24}},
- 'set-ff':{wide:{x:[.03,.97],floor:.745,desk:.92},tall:{x:[.02,.98],floor:.437,desk:.92},fold:{x:[.02,.98],floor:.41,desk:.92}},
+ // the Fastest Finger set: the lit wall in GPT's picture IS the front of the ten's one long curved desk (owner, Dec 22: "podiums just
+ // pasted in a line... more real, exactly like the real show"). rail/wall = [middle, picture's edge] of the desk's top edge and of the
+ // floor line, room = how much of a place one person fills, seats = the audience's rows behind them [seat tops], their x and pitch
+ 'set-ff':{wide:{x:[.02,.98],rail:[.581,.607],wall:[.717,.755],room:1.28,face:.026,house:{rows:[.305,.345,.395,.45,.515],x:[[0,.25],[.75,1]],pitch:.045}},
+  tall:{x:[.012,.988],rail:[.332,.342],wall:[.422,.436],room:1.06,face:.02,house:{rows:[.195,.216,.24,.267,.298],x:[[0,.24],[.76,1]],pitch:.062}},
+  fold:{x:[.015,.985],rail:[.266,.277],wall:[.392,.42],room:1.26,face:.021,house:{rows:[.105,.133,.162,.195,.226],x:[[0,.26],[.75,1]],pitch:.05}}},
  'set-walk':{wide:{floor:.985,h:.66,host:.7,from:.06},tall:{floor:.95,h:.44,host:.72,from:.05},fold:{floor:.96,h:.52,host:.72,from:.05}}};
 LAY['set-hotseat-hi']=LAY['set-hotseat'];
 const layOf=(base,bd)=>LAY[base]?.[bd?.shape||'wide'];
@@ -76,13 +81,15 @@ const stripOf=(group,id)=>WS.picture(`${group}-body-${stripN(group,id)}`);
 // one waist-up person from a strip: (x, waist y), cell height h
 // a cell cut out of the strip with its bottom faded out (the waist melts into the seat/desk instead of a hard cut)
 const cells=new Map();
-function cellCanvas(pic,cell,h,fade){const H=Math.max(8,Math.round(h)),key=pic.src.length+':'+pic.src.slice(-24)+'|'+cell+'|'+H+'|'+fade;let c=cells.get(key);if(c)return c;
+function cellCanvas(pic,cell,h,fade){const H=Math.max(24,Math.ceil(h/24)*24),key=pic.src.length+':'+pic.src.slice(-24)+'|'+cell+'|'+H+'|'+fade;let c=cells.get(key);if(c)return c;
  if(cells.size>160)cells.clear();c=document.createElement('canvas');const W=Math.round(H/2);c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(pic,cell*256,0,256,512,0,0,W,H);onePerson(x,W,H);
  if(fade){x.globalCompositeOperation='destination-out';const gr=x.createLinearGradient(0,H*(1-fade),0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(0,H*(1-fade),W,H*fade);}
  cells.set(key,c);return c;}
-function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16){const n=stripN(group,id),pic=WS.picture(`${group}-body-${n}`);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
- const nk=NECKS[`${group}-body-${n}`][cell],body=()=>g.drawImage(cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);
- wear(g,id,mood,nk,(px,py)=>[x+(px-128)*k,y-h+py*k],k,-1,body,true);return true;}
+function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16,dir=-1,wear1=-1){const n=stripN(group,id),pic=WS.picture(`${group}-body-${n}`);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
+ const nk=NECKS[`${group}-body-${n}`][cell],suit=group==='ff'&&n>=3,H=Math.ceil(h/24)*24,
+  // the same few bodies in different colours of clothes, never the same as the person beside them; hands to match the face
+  cv=wear1<0?null:dyedCell(`${group}-body-${n}/${cell}`,pic,cell*256,0,256,512,H/2,H,{dye:(suit?SUITS:DYE)[(wear1*3+1)%(suit?SUITS:DYE).length],suit:suit?1:0,tone:lookOf(id).tone,fade}),body=()=>g.drawImage(cv||cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);
+ wear(g,id,mood,nk,(px,py)=>[x+(px-128)*k,y-h+py*k],k,dir,body,true);return true;}
 // the camera focus for a seated group: the heads of row 0 (family) or all rows, picture fractions
 function seatFocus(base,shape,n=99){const sp=SEATS[base]?.[shape];if(!sp)return null;const rows=sp.rows.slice(0,Math.max(1,Math.ceil(n/sp.x.length)));
  const t=rows[0][0],c=rows[rows.length-1][1],d=rows[0][1]-rows[0][0];return [Math.max(0,sp.x[0]-.14),Math.max(0,t-d*.55),Math.min(1,sp.x[sp.x.length-1]+.14),c];}
@@ -90,7 +97,7 @@ function seatFocus(base,shape,n=99){const sp=SEATS[base]?.[shape];if(!sp)return 
 function seated(g,group,base,bd,ids,{mood=()=> 'normal',pose=()=> null,t=0,fill=1}={}){const sp=SEATS[base]?.[bd.shape];if(!sp)return false;let n=0;
  sp.rows.forEach((row,r)=>sp.x.forEach((fx,i)=>{const slot=r*sp.x.length+i;if(n>=ids.length)return;if(fill<1&&((slot*7+3)%10)/10>=fill)return;const id=ids[n],j=n++;
   const [x,top]=bd.map(fx,row[0]),[,cush]=bd.map(fx,row[1]),y=cush+(cush-top)*.1,h=(cush-top)*(group==='aud'?1.85:1.5),bob=Math.sin(t*2+j)*h*.006;
-  stripPerson(g,group,id,x,y+bob,h,pose(j),mood(j));}));return true;}
+  stripPerson(g,group,id,x,y+bob,h,pose(j),mood(j),.16,-1,group==='family'?j+2:-1);}));return true;}
 // ---- the hot seat (drawn): tall chrome frame, black seat, foot ring
 function chair(g,x,y,h,dir=1){const pic=WS.picture('hotseat-chair');if(pic){const k=h/pic.height;g.save();g.translate(x,y);if(dir<0)g.scale(-1,1);g.drawImage(pic,-pic.width*k/2,-687*k,pic.width*k,pic.height*k);g.restore();return;}
  g.save();g.translate(x,y);g.scale(dir,1);g.strokeStyle='#c9d3ea';g.lineWidth=h*.025;g.lineCap='round';
@@ -159,19 +166,45 @@ function twoShot(g,bd,base,c,{mood='normal',arms='neutral',regMood='neutral',tal
  const hp=L.h*bd.ph,[rx,fy]=bd.map(L.seats[0],L.floor),[cx]=bd.map(L.seats[1],L.floor);
  chair(g,rx,fy,hp*.95,1);chair(g,cx,fy,hp*.95,-1);
  regis(g,rx,fy,hp,{dir:1,talk,t,mood:regMood});person(g,c.id,cx,fy,hp,{mood,arms,body:c.body,shirt:c.shirt,dir:-1});return true;}
-// the Fastest Finger row: ten desks along the wall at the edge of the set, the ten behind them. Returns the desk spots
-function ffSpots(bd,base='set-ff'){const L=layOf(base,bd);if(!bd||!L)return null;const n=10,span=(L.x[1]-L.x[0])/n,dwp=span*L.desk*bd.iw,kd=dwp/480,kc=kd*.95;
- const headTop=L.floor*bd.ih-(376-232)*kd-(512-140)*kc;
- return Array.from({length:n},(_,i)=>{const fx=L.x[0]+span*(i+.5);return {fx,i,focus:[fx-span*.6,headTop/bd.ih-.015,fx+span*.6,L.floor+.012]};});}
+// FASTEST FINGER: the ten sit in a curve behind one long lit desk, the ones at the ends nearer to us (bigger, lower) and turned in
+// to the hot seat, the audience in the dark behind them, a little console each, their names lit in the desk's black glass edge
+const arc=(c,fx)=>c[0]+(c[1]-c[0])*Math.pow((fx-.5)*2,2);
+function ffSpots(bd,base='set-ff'){const L=layOf(base,bd);if(!bd||!L)return null;const n=10,ws=Array.from({length:n},(_,i)=>1+.2*Math.pow((i+.5-n/2)/(n/2),2)),sum=ws.reduce((a,b)=>a+b,0);let x=L.x[0];
+ return ws.map((w0,i)=>{const w=w0/sum*(L.x[1]-L.x[0]),fx=x+w/2;x+=w;const kc=w*bd.iw/(256*L.room),fy=arc(L.rail,fx);
+  return {fx,i,w,kc,fy,focus:[fx-w*.56,fy-480*kc/bd.ih,fx+w*.56,arc(L.wall,fx)+.01]};});}
 function ffFocusShape(shape,iw,ih,i0,i1){return ffFocus({shape,iw,ih,pw:iw,ph:ih},i0,i1);}
-function ffFocus(bd,i0,i1,base='set-ff'){const sp=ffSpots(bd,base);if(!sp)return null;const a=sp[Math.max(0,Math.min(9,i0))].focus,b=sp[Math.max(0,Math.min(9,i1))].focus;return [Math.min(a[0],b[0]),a[1],Math.max(a[2],b[2]),a[3]];}
-function ffRow(g,bd,ids,{pose=()=>null,mood=()=> 'normal',t=0,glow=-1,label=()=>null,base='set-ff'}={}){const L=layOf(base,bd),sp=ffSpots(bd,base);if(!sp)return null;
- const dsk=WS.picture('ff-desk'),span=(L.x[1]-L.x[0])/10,dw=span*L.desk*bd.pw,kd=dw/480,kc=kd*.95,out=[];
- sp.forEach((d,i)=>{const [x,fy]=bd.map(d.fx,L.floor),id=ids[i];if(!id)return;const ch=512*kc,cb=fy-(376-238)*kd,bob=Math.sin(t*2+i)*ch*.004;
-  if(i===glow){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,cb-ch*.45,4,x,cb-ch*.45,ch*.9);gl.addColorStop(0,'rgba(255,215,106,.5)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(x-ch,cb-ch*1.4,ch*2,ch*1.6);g.restore();}
-  stripPerson(g,'ff',id,x,cb+bob,ch,pose(i),mood(i),0);
-  if(dsk)g.drawImage(dsk,x-256*kd,fy-376*kd,512*kd,384*kd);else{g.fillStyle='#0c1546';g.fillRect(x-dw/2,fy-150*kd,dw,150*kd);}
-  const lb=label(i);if(lb)txt(g,lb.text,x,fy-92*kd,Math.max(8,dw*.1),lb.col||'#cbd5ff',{max:dw*.86});out.push({x,y:fy,dw});});return out;}
+// the camera on places i0..i1; fractions sit between two places, so a pan glides instead of hopping from person to person
+function ffFocus(bd,i0,i1,base='set-ff'){const sp=ffSpots(bd,base);if(!sp)return null;const at=v=>{v=clamp(v,0,9);const a=sp[Math.floor(v)].focus,b=sp[Math.ceil(v)].focus,f=v%1;return a.map((q,k)=>q+(b[k]-q)*f);},a=at(i0),b=at(i1);
+ const y0=Math.min(...sp.map(q=>q.focus[1])),y1=Math.max(...sp.map(q=>q.focus[3]));return [a[0],y0,b[2],y1];}
+// the audience behind them: painted once, small and soft (half size), dark like the show's house; again while faces are still coming
+let houseC=null;
+function ffHouse(bd,ids,t){const L=layOf('set-ff',bd),key=bd.shape+ids.length;if(houseC&&houseC.key===key&&(houseC.done||t-houseC.t<.7&&t>=houseC.t))return houseC.cv;if(!ids.length)return null;
+ const W=Math.round(bd.iw/2),H=Math.round(bd.ih/2),cv=houseC&&houseC.key===key?houseC.cv:document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),hs=L.house,h=hs.pitch*W*2*.93;let n=0;
+ hs.rows.forEach((ry,r)=>{for(const [a,b] of hs.x)for(let fx=a+hs.pitch*(.35+(r%2)*.4);fx<b;fx+=hs.pitch,n++){if((n*7+r*3)%11===4)continue;const id=ids[(n*5+r)%ids.length];stripPerson(x,'aud',id,fx*W,ry*H+h*.42,h,['normal','normal','clap','laugh','nervous'][(n*3+r)%5],'normal',.1,fx<.5?1:-1);}});
+ x.globalCompositeOperation='source-atop';x.fillStyle='rgba(3,5,30,.68)';x.fillRect(0,0,W,H);houseC={key,cv,t,done:!facesLoading()&&!!WS.picture('aud-body-1')&&!!WS.picture('aud-body-2')&&!!WS.picture('aud-body-3')&&!!WS.picture('aud-body-4')};return cv;}
+function ffRow(g,bd,ids,{pose=()=>null,mood=()=> 'normal',t=0,glow=-1,label=()=>null,base='set-ff',house=[]}={}){const L=layOf(base,bd),sp=ffSpots(bd,base);if(!sp)return null;
+ const q=bd.pw/bd.iw,dsk=WS.picture('ff-desk'),out=[],k0=sp[5].kc*q,dp=54*k0,fh=L.face*bd.ph,N=28;
+ const line=(dy,rev)=>{for(let j=0;j<=N;j++){const f=-.01+1.02*(rev?N-j:j)/N,[x,y]=bd.map(f,arc(L.rail,f));g.lineTo(x,y+dy*(1+.2*Math.pow((f-.5)*2,2)));}},band=(d0,d1)=>{g.beginPath();line(d0,false);line(d1,true);g.closePath();};
+ const hv=ffHouse(bd,house,t);if(hv){const [x0,y0]=bd.map(0,0);g.drawImage(hv,x0,y0,bd.pw,bd.ph);}
+ const [,yt]=bd.map(.5,L.rail[0]),[,ye]=bd.map(0,L.rail[1]);
+ // the desk top: black glass, the light rig in it
+ band(-dp,0);let gr=g.createLinearGradient(0,yt-dp,0,ye);gr.addColorStop(0,'#05061c');gr.addColorStop(.6,'#1a1c52');gr.addColorStop(1,'#3d3a86');g.fillStyle=gr;g.fill();
+ sp.forEach((d,i)=>{const id=ids[i];if(!id)return;const [x,fy]=bd.map(d.fx,d.fy),kc=d.kc*q,ch=512*kc,cb=fy-24*kc,p=pose(i),bob=Math.sin(t*1.6+i*2.1)*ch*.003,lit=i===glow;
+  if(lit){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(x,cb-ch*.45,4,x,cb-ch*.45,ch*.8);gl.addColorStop(0,'rgba(255,215,106,.55)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(x-ch,cb-ch*1.4,ch*2,ch*1.5);g.restore();}
+  // what's under the desk stays under it: the body is cut on the desk top
+  stripPerson(g,'ff',id,x,cb+bob,ch,p,mood(i),0,i<5?1:-1,i);
+  // the blue light of the screen on their hands, then the console (the little screen and keypad off GPT's desk)
+  if(dsk){const cw=122*kc,chh=cw*70/128;g.drawImage(dsk,192,174,128,70,x-cw/2,fy-chh-3*kc,cw,chh);}
+  else{g.fillStyle='#12142c';g.beginPath();g.roundRect(x-52*kc,fy-46*kc,104*kc,42*kc,5*kc);g.fill();}
+  out.push({x,y:fy,dw:d.w*bd.pw});});
+ // the front edge: chrome lip, black glass with the names in lights, a thin lit line where the wall's purple panels start
+ band(0,fh);gr=g.createLinearGradient(0,yt,0,ye+fh);gr.addColorStop(0,'#191a3c');gr.addColorStop(.5,'#070818');gr.addColorStop(1,'#0d0e26');g.fillStyle=gr;g.fill();
+ if(glow>=0&&sp[glow]){const d=sp[glow];g.save();band(0,fh);g.clip();const [xa]=bd.map(d.fx-d.w/2,0),[xb]=bd.map(d.fx+d.w/2,0);g.fillStyle='#ffb43a';g.fillRect(xa,yt-fh,xb-xa,ye-yt+fh*4);g.restore();}
+ g.lineJoin='round';g.beginPath();line(0,false);g.strokeStyle='#8f93b8';g.lineWidth=Math.max(1.5,fh*.13);g.stroke();g.beginPath();line(-fh*.03,false);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(.7,fh*.04);g.stroke();
+ g.beginPath();line(fh,false);g.strokeStyle='#b478ff';g.lineWidth=Math.max(1,fh*.07);g.stroke();
+ sp.forEach((d,i)=>{const [x,fy]=bd.map(d.fx,d.fy);if(i){const [xs,ys]=bd.map(d.fx-d.w/2,arc(L.rail,d.fx-d.w/2));g.strokeStyle='rgba(160,165,215,.55)';g.lineWidth=1;g.beginPath();g.moveTo(xs,ys+fh*.12);g.lineTo(xs,ys+fh*1.05);g.stroke();}
+  const lb=ids[i]&&label(i);if(lb)txt(g,lb.text,x,fy+fh*.57*(1+.2*Math.pow((d.fx-.5)*2,2)),fh*.66,i===glow?'#1a0d02':lb.col||'#cbd5ff',{max:d.w*bd.pw*.9});});
+ return out;}
 // the walk-down: the contestant walks in from the left, Regis waits on the right (both standing, in the foreground)
 function walkShot(g,bd,base,c,p,{t=0,talk=false,regMood='welcome',conArms=null,mood='win'}={}){const L=layOf(base,bd);if(!bd||!L)return false;const hp=L.h*bd.ph,[,fy]=bd.map(.5,L.floor);
  const [hx]=bd.map(L.host,L.floor),[x0]=bd.map(L.from,L.floor),x=x0+(hx-hp*.42-x0)*p;

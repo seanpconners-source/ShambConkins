@@ -79,6 +79,7 @@ const CSS2=`.wm-ui.hide{display:none}
  .wm-ff-slots{display:flex;gap:6px;justify-content:center;font:800 clamp(14px,3.6vmin,19px)/1 "SC Nunito",sans-serif}
  .wm-ff-slots span{min-width:2.2em;padding:6px 8px;border-radius:8px;background:#0b1660;border:1.5px solid #9fb6ff;text-align:center;color:#ffd76a}
  .wm-ff-row{display:flex;gap:8px;justify-content:center}
+ .wm-ff-t{align-self:center;min-width:5.6em;text-align:center;font:800 14px/1 "SC Nunito",sans-serif;color:#9fb6ff}.wm-ff-t.on{color:#ffd76a}
  .wm-ff button.wm-clr{margin:0;min-height:34px;padding:4px 14px;border:1.5px solid #9fb6ff;border-radius:999px;background:#0008;color:#fff;font:800 13px/1 "SC Nunito",sans-serif;box-shadow:none}
  .wm-ui.tree-only .wm-top,.wm-ui.tree-only .wm-say,.wm-ui.tree-only .wm-q{visibility:hidden}
  .wm-chip{display:none;padding:4px 9px;border-radius:999px;background:#0008;border:1px solid #ffb43a99;color:#ffd76a;font:800 12px/1 "SC Nunito",sans-serif;white-space:nowrap}
@@ -117,15 +118,22 @@ async function millionaire(s){
  const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:bodyFor(d.id,k)});}
  const rosterOf=p=>(store.profile.rosters?.[p.owner]||[]).filter(id=>id!==p.id&&!P.some(q=>q.id===id));
  const pickFrom=(l,n)=>shuffle(l.slice(),R).slice(0,n);
- for(const p of P){const mine=rosterOf(p),fill=guests.slice(9).map(x=>x.id);p.family=[...pickFrom(mine.length?mine:fill,3)];while(p.family.length<3)p.family.push(fill[p.family.length%fill.length]||P[0].id);
-  p.friend=pickFrom(mine.length?mine:fill,1)[0]||p.family[1];}
+ for(const p of P){const mine=rosterOf(p),fill=guests.slice(9).map(x=>x.id);const want={m:'f',f:'m'}[lookOf(p.id).build],pool=mine.length?mine:fill,mate=want&&(pickFrom(pool.filter(id=>lookOf(id).build===want),1)[0]||(()=>{for(let k=0;k<60;k++){const d=deck();if(d&&lookOf(d.id).build===want&&!guests.some(x=>x.id===d.id))return d.id;}})());/* the husband or wife sits in the middle */p.family=pickFrom(pool.filter(id=>id!==mate),mate?2:3);if(mate)p.family.splice(1,0,mate);while(p.family.length<3)p.family.push(fill[p.family.length%fill.length]||P[0].id);
+  p.friend=pickFrom(mine.length?mine:fill,1)[0]||p.family[1];p.rel=relations(p);}
  const audience=(()=>{const d=guestDeck(s.seed,[...P.map(p=>p.id),...guests.map(x=>x.id)],'wm-audience'),out=[];for(let k=0;k<26;k++){const x=d();if(x)out.push(x.id);}return out.length>=8?out:guests.map(x=>x.id);})();
+ // who they are to the contestant, said on screen (owner, Dec 22: "so it's clear that's your family"): the one in the middle is the
+ // wife or husband, a parent and a brother or sister beside them; our own mom, dad and dogs stay who they are
+ function relations(p){const used=new Set(),own={'chris-parent':'dad','angie-parent':'mom',mylo:'dog',kc:'dog',loki:'dog'},take=(...l)=>{const x=l.find(v=>!used.has(v))||l[l.length-1];used.add(x);return x;};
+  for(const id of p.family)if(own[id])used.add(own[id]);
+  return p.family.map((id,i)=>{if(own[id])return own[id];const b=lookOf(id).build;if((id==='amber'||id==='sean')&&(p.id==='amber'||p.id==='sean'))return 'better half';
+   return i===1?(b==='f'?take('wife'):b==='m'?take('husband'):take('best friend')):i===0?(b==='f'?take('mom','aunt'):b==='m'?take('dad','uncle'):take('cousin')):(b==='f'?take('sister','cousin'):b==='m'?take('brother','cousin'):take('roommate'));});}
  const nameOfId=id=>{const g0=guests.find(x=>x.id===id);if(g0)return g0.name;try{return require('src/engines/gameshow/guests.js').nameOf(id)||'a friend';}catch{return 'a friend';}};
  const ff10=()=>[...P.slice(0,2).map(p=>({...p,player:true})),...guests.slice(0,10-Math.min(2,P.length))];
  // ---- the director: what the camera shows (drawn every frame), captions, Regis's mouth
  const sh={name:'crane',t0:0,logo:0,lt:null,walk:0,who:null,mood:'normal',hi:0,phone:null,chart:null,check:null,ffWin:-1,ffTimes:null,famMood:'normal',regMood:'neutral'};
  let time=0,talking=false,adDraw=null;
- let held=false;const cut=(name,o={})=>{if(held&&!o.force)return;Object.assign(sh,{lt:null,...o,name,t0:time});};
+ const FF_PAN=1.35,STATES=['Ohio','Texas','New Jersey','Florida','Oregon','Michigan','Georgia','Arizona','Maine','Nevada'],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let held=false;const cut=(name,o={})=>{if(held&&!o.force)return;if(name!=='ff')easeCam.id=null;Object.assign(sh,{lt:null,...o,name,t0:time});};
  const hot=()=>st.hot?P[st.hot.i]:P[st.player];
  // the free part of the screen (what the question panel, the money tree, the Fastest Finger pad and the caption leave):
  // every shot frames its people inside it, so nobody sits under the graphics on any screen (owner, Dec 20)
@@ -139,7 +147,7 @@ async function millionaire(s){
    if(vis(tr)){const b=tr.getBoundingClientRect();if(X(b.left)>W*.45)r.x1=Math.min(r.x1,X(b.left)-6);}}
   if(cap.textContent&&cap.offsetParent&&r.y1>H*.8)r.y1=Math.min(r.y1,Y(cap.getBoundingClientRect().top)-4);
   if(r.y1-r.y0<H*.22)r.y0=Math.max(0,r.y1-H*.22);freeR=r;return r;}
- const easeCam={};let lastDt=1/60;
+ const ffPan={c:0,v:0,d:1};const easeCam={};let lastDt=1/60;
  s.frame((dt,t)=>{if(!s.alive)return;time=t;lastDt=dt||1/60;const W=s.W,H=s.H,k=time-sh.t0;g.save();try{drawShot(W,H,k);}catch(e){console.error(e);}g.restore();});
  const cam=(base,focus,W,H,extra={})=>ST.backdrop(g,W,H,time,base,{focus,rect:freeRect(W,H),ease:easeCam,id:sh.t0,dt:lastDt,...extra});
  function drawShot(W,H,k){const t=time,c=hot(),hi=st.rung>=10&&st.phase!=='show'?1:sh.hi,R0=freeRect(W,H),lt=()=>{if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3,R0.y1);};
@@ -148,14 +156,17 @@ async function millionaire(s){
   case 'crane':{const bd=ST.backdrop(g,W,H,t,'set-wide',{floorY:.66,zoom:.9-Math.min(.25,k*.02),zoomPic:1.14-Math.min(.14,k*.014)});if(!bd){const fy=H*.66;ST.chair(g,W*.45,fy,H*.14,1);ST.chair(g,W*.55,fy,H*.14,-1);}
    if(sh.logo){const a=Math.min(1,k/1.2),r=Math.min(W,H)*.28*(.85+.15*a);g.globalAlpha=a;ST.logo(g,W/2,H*.36,r,t);g.globalAlpha=1;}lt();break;}
   case 'host':{const p=Math.min(1,k/2.8),bd=cam('set-walk',(sh2,iw,ih)=>ST.hostFocus('set-walk',sh2,p),W,H);ST.hostShot(g,bd,'set-walk',p,{t,talk:talking,mood:sh.regMood==='bye'?'bye':'welcome'});lt();break;}
-  case 'ff':{const ten=ff10(),n=ten.length,cm=(sh.ffCam||'all')==='all'&&H>W*1.1&&!sh.ffBoard?'pan':sh.ffCam||'all';let foc;
-   if(cm==='pan'){const span=H>W*1.1?3.2:W<H*1.6?4.5:5.5,ph=(Math.sin(k*.35-Math.PI/2)+1)/2,i0=ph*(n-span);foc=(sh2,iw,ih)=>ST.ffFocusShape(sh2,iw,ih,Math.floor(i0),Math.floor(i0+span-1));}
-   else if(typeof cm==='object')foc=(sh2,iw,ih)=>ST.ffFocusShape(sh2,iw,ih,cm.i0,cm.i1);else foc=(sh2,iw,ih)=>ST.ffFocusShape(sh2,iw,ih,0,n-1);
-   const bd=cam('set-ff',foc,W,H,{maxZoom:3.2});
+  case 'ff':{const ten=ff10(),n=ten.length,cm=(sh.ffCam||'all')==='all'&&H>W*1.1&&!sh.ffBoard?'pan':sh.ffCam||'all',half=H>W*1.1?1.05:W<H*1.6?1.8:2.1;let i0=0,i1=n-1,who=-1,near=0;
+   // one slow move along the ten (owner, Dec 22: "smoothly pan across them"): the name under the camera changes as it passes
+   if(cm==='intro'){const p=Math.min(n-.5,k/FF_PAN-.5),c0=clamp(p,half,n-1-half);who=clamp(Math.round(p),0,n-1);near=Math.min(1,(.5-Math.abs(p-who))*7);if(k>FF_PAN*n)near=0;i0=c0-half;i1=c0+half;ffPan.c=c0;ffPan.v=0;}
+   else if(cm==='pan'){/* a slow drift along the row and back, going on from wherever the camera was: a cut never sends it back to the start */const lo=half,hi=n-1-half;if(ffPan.c>hi-.9)ffPan.d=-1;else if(ffPan.c<lo+.9)ffPan.d=1;ffPan.v+=(ffPan.d*.75-ffPan.v)*Math.min(1,lastDt*1.4);ffPan.c=clamp(ffPan.c+ffPan.v*lastDt,lo,hi);i0=ffPan.c-half;i1=ffPan.c+half;}
+   else if(typeof cm==='object'){i0=cm.i0;i1=cm.i1;}
+   const bd=cam('set-ff',(sh2,iw,ih)=>ST.ffFocusShape(sh2,iw,ih,i0,i1),W,H,{maxZoom:3.2,id:'ff'});
    const typing=!!document.querySelector('.wm-ff');
-   ST.ffRow(g,bd,ten.map(x=>x.id),{t,glow:sh.ffWin,mood:i=>sh.ffWin===i?'win':sh.ffTimes?(sh.ffTimes[i]?.ok?'normal':'sad'):'think',
+   ST.ffRow(g,bd,ten.map(x=>x.id),{t,house:audience,glow:sh.ffWin,mood:i=>sh.ffWin===i?'win':sh.ffTimes?(sh.ffTimes[i]?.ok?'normal':'sad'):who>=0?(i===who?'win':'normal'):'think',
     pose:i=>sh.ffWin===i?'win':sh.ffTimes?(sh.ffTimes[i]?.ok?'clap':'sad'):typing?(((i+Math.floor(t*2))%3)?'type':'think'):'look',
-    label:i=>{const tm=sh.ffTimes?.[i];return tm?{text:tm.ok?tm.time.toFixed(2):'✗',col:tm.ok?'#7dff8a':'#ff6a5a'}:{text:(ten[i].short||ten[i].name).toUpperCase()};}});
+    label:i=>{const tm=sh.ffTimes?.[i];return tm?{text:tm.ok?tm.time.toFixed(2):'✗',col:tm.ok?'#7dff8a':'#ff6a5a'}:{text:(ten[i].short||ten[i].name).toUpperCase(),col:ten[i].player||i===who?'#ffd76a':'#cbd5ff'};}});
+   if(who>=0&&near>0)ST.lowerThird(g,W,H,ten[who].name,ten[who].player?'contestant':'from '+STATES[(who*7+s.seed.length)%10],near,R0.y1);
    if(sh.ffBoard)ffBoard(W,H,ten,sh.ffTimes,sh.ffWin,R0,k);lt();break;}
   case 'walk':{const p=Math.min(1,k/2.6),bd=cam('set-walk',(sh2)=>ST.walkFocus('set-walk',sh2),W,H);ST.walkShot(g,bd,'set-walk',c,p,{t,talk:talking,regMood:p<1?'welcome':'shake'});lt();break;}
   case 'two':{const base=hi?'set-hotseat-hi':'set-hotseat',bd=cam(base,(sh2,iw,ih)=>ST.twoShotFocus(base,sh2,iw,ih),W,H);
@@ -164,7 +175,7 @@ async function millionaire(s){
   case 'regis':{ST.backdrop(g,W,H,t,'cu-host-bg',{hi,floorY:.95,zoom:1.6,cx:.7});ST.closeUp(g,W,H,R0,{who:'regis',regMood:sh.regMood,talk:talking,t,side:.46,size:1+Math.min(.06,k*.012)});lt();break;}
   case 'con':{ST.backdrop(g,W,H,t,'cu-con-bg',{hi,floorY:.95,zoom:1.6,cx:.3});ST.closeUp(g,W,H,R0,{who:'con',id:c.id,body:c.body,mood:sh.mood,dir:-1,t,side:.54,size:1+Math.min(.06,k*.012)});lt();break;}
   case 'family':{const bdf=cam('set-family',sh2=>ST.seatFocus('set-family',sh2),W,H,{floorY:.95,zoom:1.4,maxZoom:1.6});const fam=c.family||[],tall=H>W*1.1,ph=tall?Math.min(H*.42,W*.42):Math.min(H*.62,W*.26);
-   if(bdf&&ST.seated(g,'family','set-family',bdf,fam,{t,mood:i=>i===1?sh.famMood:sh.famMood==='sad'?'sad':'normal',pose:i=>sh.famMood==='win'?(i===1?'win':'clap'):sh.famMood==='sad'?(i===1?'sad':'nervous'):sh.famMood==='think'?'think':(i===1?'wave':'normal')})){lt();break;}
+   if(bdf&&ST.seated(g,'family','set-family',bdf,fam,{t,mood:i=>i===1?sh.famMood:sh.famMood==='sad'?'sad':'normal',pose:i=>sh.famMood==='win'?(i===1?'win':'clap'):sh.famMood==='sad'?(i===1?'sad':'nervous'):sh.famMood==='think'?'think':(i===1||k>2.2&&(i*2+Math.floor(k/1.6))%3===0?'wave':'normal')})){familyTags(W,H,bdf,c,R0,k);break;}
    ST.crowd(g,fam,W*.05,W*.95,tall?H*.62:H*.98,ph,{t,mood:i=>i===1?sh.famMood:sh.famMood==='sad'?'sad':'normal',arms:i=>sh.famMood==='win'?'cheer':'down'});lt();break;}
   case 'audience':{const bda=ST.backdrop(g,W,H,t,'set-audience',{floorY:1.1,zoom:1.3});if(bda&&ST.seated(g,'aud','set-audience',bda,audience,{t,fill:.85,mood:i=>sh.audMood||'think',pose:i=>sh.audMood==='win'?(i%3?'clap':'cheer'):sh.audMood==='sad'?'gasp':sh.vote?'vote':(i%5===2?'nervous':'think')}))break;const tall=H>W*1.1,rows=tall?4:3,per=Math.ceil(audience.length/rows);
    for(let r=0;r<rows;r++){const ids=audience.slice(r*per,r*per+per),ph=(tall?H*.17:H*.3)*(1+r*.18),y=(tall?H*.32:H*.44)+r*(tall?H*.17:H*.22);ST.crowd(g,ids,W*.02-r*W*.02,W*.98+r*W*.02,y,ph,{t,mood:i=>sh.audMood||'think'});}break;}
@@ -173,6 +184,11 @@ async function millionaire(s){
   case 'check':{const bd=cam('set-walk',(sh2)=>ST.walkFocus('set-walk',sh2),W,H);if(ST.walkShot(g,bd,'set-walk',c,1,{t,talk:talking,regMood:'check',conArms:'check',mood:sh.mood})){const L=ST.LAY['set-walk'][bd.shape],hp=L.h*bd.ph,[hx,fy]=bd.map(L.host,L.floor);ST.check(g,hx-hp*.24,fy-hp*.6,Math.min(W*.6,hp*.5),c.name,sh.check||0);}
    else{const fy=H*.92,h=Math.min(H*.7,W*.32);ST.regis(g,W*.22,fy,h,{seated:false,dir:1,talk:talking,t,mood:'check'});ST.person(g,c.id,W*.78,fy,h,{seated:false,mood:sh.mood,arms:'check',shirt:c.shirt,body:c.body,dir:-1});ST.check(g,W/2,fy-h*.62,Math.min(W*.62,h*1.25),c.name,sh.check||0);}lt();break;}
   case 'logo':{g.fillStyle='#02041f';g.fillRect(0,0,W,H);ST.logo(g,W/2,H/2,Math.min(W,H)*.32,time);break;}}}
+ // name plates under the family: who each one is to the contestant
+ function familyTags(W,H,bd,c,R0,k){const L=ST.SEATS['set-family'][bd.shape],f=(c.short||c.name).split(' ')[0],poss=(f+(/s$/i.test(f)?'’':'’s')).toUpperCase();
+  g.save();g.globalAlpha=clamp(k*3-.4,0,1);(c.family||[]).forEach((id,i)=>{const [x]=bd.map(L.x[i],0),[,cy]=bd.map(0,L.rows[0][1]),[xn]=bd.map(L.x[1]-L.x[0],0),[x00]=bd.map(0,0),w=Math.min((xn-x00)*.94,(W-20)/3,300),h=clamp(w*.27,30,58),y=Math.min(cy-h*.2,R0.y1-h-6),cx=clamp(x,w/2+4,W-w/2-4);
+   g.fillStyle='rgba(3,8,52,.92)';g.beginPath();g.roundRect(cx-w/2,y,w,h,7);g.fill();g.strokeStyle=i===1?'#ffd76a':'#7f9bff';g.lineWidth=1.6;g.stroke();
+   ST.txt(g,nameOfId(id),cx,y+h*.32,h*.4,'#fff',{max:w*.92});ST.txt(g,`${poss} ${(c.rel?.[i]||'family').toUpperCase()}`,cx,y+h*.73,h*.34,'#ffd76a',{max:w*.92});});g.restore();}
  // the Fastest Finger results graphic (the show listed the ten names with their times, the fastest lit)
  function ffBoard(W,H,ten,times,win,R0,k){const rows=ten.length,cols=R0.x1-R0.x0>R0.y1-R0.y0?2:1,per=Math.ceil(rows/cols),w=Math.min((R0.x1-R0.x0)*.94,cols*300),rh=Math.min(30,(R0.y1-R0.y0)*.8/per),h=rh*per+12,x=R0.x0+((R0.x1-R0.x0)-w)/2,y=R0.y0+6;
   g.save();g.globalAlpha=Math.min(1,k*3);g.fillStyle='rgba(3,8,52,.9)';g.beginPath();g.roundRect(x,y,w,h,8);g.fill();g.strokeStyle='#7f9bff';g.lineWidth=1.5;g.stroke();
@@ -211,7 +227,7 @@ async function millionaire(s){
  // out with them if they sit there a while.
  let dirT=0,hold=6,lastT0=-1,askT=0,thought=false;
  const director=setInterval(()=>{if(!s.alive||st.phase!=='ask'||['phone','chart','audience'].includes(sh.name))return;
-  if(sh.t0!==lastT0){lastT0=sh.t0;dirT=0;hold=sh.name==='regis'?3:sh.name==='family'?3.2:5+R()*3;return;}
+  if(sh.t0!==lastT0){lastT0=sh.t0;dirT=0;hold=sh.name==='regis'?3:sh.name==='family'?5.5:5+R()*3;return;}
   if(!autoTurn()&&!thought&&st.sel===null&&st.rung>=3&&time-askT>10&&!talking){thought=true;cut('two',{mood:'think',regMood:'chin',arms:'think'});void say(R()<.5?'think':'think-2');return;}
   dirT+=.5;if(dirT<hold)return;
   const fr=freeR,roomy=fr&&(fr.y1-fr.y0)>fr.H*.42,opts=[['con',5],['two',roomy?3:1.5],['regis',1.2],['family',st.rung>=5&&roomy?1:0]].filter(([n,w])=>w>0&&n!==sh.name);
@@ -271,7 +287,7 @@ async function millionaire(s){
     await say(st.phoned===res.answer?'wrong-1':'wrong-'+(1+Math.floor(R()*2)),{moment:st.phoned===res.answer?'wrong-phone':'wrong'});hideQ();cut('two',{mood:'sad',regMood:'sad'});
     await say(r>=9?'wrong-big':'wrong-1');await say(safe===32000?'drop-2':safe===1000?'drop-1':'drop-0');return safe;}
    snd.cue('correct',{vol:.7});scores[i]=LADDER[r];s.setScores(scores);if(net)net.send({p:r+1});
-   cut(R()<.5?'family':'con',{famMood:'win',mood:'win',arms:'cheer'});await nap(800);
+   cut(R()<.5?'family':'con',{famMood:'win',mood:'win',arms:'cheer'});await nap(sh.name==='family'?2400:800);
    await say(r<4&&R()<.4?'right-'+(1+Math.floor(R()*3)):'won-'+(r+1),{moment:r<4?'right':r===14?'won-15':r===10?'won-11':'right',real:.5});
    if(!SAFE.has(r)&&r>=1&&r<=8&&!autoTurn()&&R()<.35){hideQ();cut('two',{mood:'win',regMood:'laugh'});await say(['tease-2','tease-3','react-2','react-6','react-1'][Math.floor(R()*5)],{moment:R()<.5?'wonderful':'tease',real:.4});}
    if(SAFE.has(r)){hideQ();cut('two',{mood:'win',regMood:'smile'});snd.crowd(.4);await say(r===4?'safe-1':'safe-2',{moment:r===4?'safe-1':'safe-2'});}
@@ -279,22 +295,24 @@ async function millionaire(s){
   snd.bedOff(.2);snd.cue('correct');hideQ();cut('two',{mood:'win',arms:'cheer',regMood:'shout'});await say('won-15',{moment:'won-15'});return LADDER[14];}
 
  // ---- FASTEST FINGER: put four in order, fastest right answer gets the hot seat
- const FF=WM_FASTEST;let ffNo=0;
- function ffAsk(i,q,items){return new Promise(res=>{const box=document.createElement('div');box.className='wm-ff';const picked=[];const t0=performance.now();
+ const FF_LOOK=2.5,FF=WM_FASTEST;let ffNo=0;
+ function ffAsk(i,q,items){return new Promise(res=>{const box=document.createElement('div');box.className='wm-ff';const picked=[];const t0=performance.now()+FF_LOOK*1000,took=()=>Math.max(.4,(performance.now()-t0)/1000);
+  const tick=()=>{const el=box.querySelector('.wm-ff-t');if(!el)return;const v=(performance.now()-t0)/1000;el.textContent=v<0?'Get ready…':v.toFixed(1)+' s';el.classList.toggle('on',v>=0);},iv=setInterval(()=>box.isConnected?tick():clearInterval(iv),100);
   const render=()=>{box.innerHTML=`<div class="wm-qt">${e(q.q)}</div><div class="wm-ans">${items.map((it,n)=>`<button class="wm-a${picked.includes(n)?' sel':''}" data-ff="${n}" ${picked.includes(n)?'disabled':''}><b>${'ABCD'[n]}:</b><span>${e(it)}</span></button>`).join('')}</div>
-   <div class="wm-ff-row"><div class="wm-ff-slots">${[0,1,2,3].map(k=>`<span>${picked[k]!=null?'ABCD'[picked[k]]:'·'}</span>`).join('')}</div><button class="wm-clr" data-ffclr>Clear</button></div>`;
-   for(const b of box.querySelectorAll('[data-ff]'))b.onclick=()=>{picked.push(+b.dataset.ff);if(picked.length===4){box.remove();res({order:picked.map(n=>items[n]),time:(performance.now()-t0)/1000});}else render();};
+   <div class="wm-ff-row"><div class="wm-ff-slots">${[0,1,2,3].map(k=>`<span>${picked[k]!=null?'ABCD'[picked[k]]:'·'}</span>`).join('')}</div><button class="wm-clr" data-ffclr>Clear</button><span class="wm-ff-t"></span></div>`;tick();
+   for(const b of box.querySelectorAll('[data-ff]'))b.onclick=()=>{picked.push(+b.dataset.ff);if(picked.length===4){box.remove();res({order:picked.map(n=>items[n]),time:took()});}else render();};
    box.querySelector('[data-ffclr]').onclick=()=>{picked.length=0;render();};};
-  render();s.body.append(box);ffAsk.box=box;ffAsk.answer=(ok=true)=>{const right=q.order.slice();if(!ok)right.reverse();box.remove();res({order:right,time:(performance.now()-t0)/1000});};
-  s.cleanup(()=>box.remove());});}
+  render();s.body.append(box);ffAsk.box=box;ffAsk.answer=(ok=true)=>{const right=q.order.slice();if(!ok)right.reverse();box.remove();res({order:right,time:took()});};
+  s.cleanup(()=>{clearInterval(iv);box.remove();});});}
  // returns the index in ff10() of the winner (-1 = nobody)
  async function fastestFinger(round,done=new Set()){const ten=ff10(),q=FF[(s.seed.length*7+ffNo++*13+Math.floor(s.random()*FF.length))%FF.length],items=shuffle(q.order.slice(),s.random);
   cut('ff',{ffTimes:null,ffWin:-1,ffCam:'all'});await say(round?'ff-again':'ff-intro');if(busy())return -1;
   const times=ten.map(()=>null);snd.cue('fastest',{vol:.6});caption(`<b>Fastest Finger:</b> ${e(q.q)}`);await say('ff-go');cut('ff',{ffTimes:null,ffWin:-1,ffCam:'pan'});
-  // the guests: some get it, the times are real show times (2-12 s); later rounds they're slower (the players get their turn)
-  ten.forEach((x,n)=>{if(x.player)return;const ok=R()<.55-round*.08;times[n]={ok,time:(ok?3.2:2.5)+R()*7+round*2.2};});
+  // the guests: some get it, 5.5-13 s, slower every round (owner, Dec 22: a bit easier; the player's own clock
+  // starts FF_LOOK seconds after the answers come up)
+  ten.forEach((x,n)=>{if(x.player)return;const ok=R()<.5-round*.08;times[n]={ok,time:(ok?5.6:4.5)+R()*8+round*2.4};});
   for(const p of P.slice(0,2)){const n=ten.findIndex(x=>x.player&&x.i===p.i);if(n<0||done.has(p.i))continue;
-   if(cpu&&p.i===1){const sk=cpuSkill(s);times[n]={ok:R()<.45+sk*.4,time:4+R()*6*(1.3-sk)};continue;}
+   if(cpu&&p.i===1){const sk=cpuSkill(s);times[n]={ok:R()<.42+sk*.38,time:6+R()*8*(1.35-sk)};continue;}
    if(!alone&&!cpu&&!await s.pass(p.i,'Fastest Finger! Put the four answers in order: tap them first to last, as fast as you can.','Ready'))return -1;
    const a=await ffAsk(p.i,q,items);if(!s.alive)return -1;times[n]={ok:a.order.every((v,k)=>v===q.order[k]),time:a.time};}
   caption('');await say('ff-time');caption(`<b>The order:</b> ${q.order.map((v,k)=>'ABCD'[items.indexOf(v)]+': '+e(v)).join(' · ')}`);await nap(2600);
@@ -304,8 +322,8 @@ async function millionaire(s){
 
  // ---- the walk-on, the family, a little chat, "let's play"
  async function walkOn(i){const c=P[i];st.hot={i};cut('walk',{lt:[c.name,'tonight\'s contestant']});await nap(1600);await say('walk-'+(1+Math.floor(R()*2)));if(busy())return;
-  cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const comp=c.family[1];caption(`<b>${e(c.name)}:</b> ${e(nameOfId(comp))} came with me!`);await nap(1500);
-  cut('family',{famMood:'normal',lt:[nameOfId(comp),`here with ${c.name}`]});await say('family-wave');if(busy())return;
+  cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const fam=i=>`my ${c.rel?.[i]||'friend'} ${nameOfId(c.family[i])}`;caption(`<b>${e(c.name)}:</b> I’m here with ${e(fam(1))}!`);await nap(2400);
+  cut('family',{famMood:'normal'});snd.crowd(.35);await say('family-wave');if(busy())return;caption(`<b>${e(c.name)}:</b> That’s ${e(fam(1))}, ${e(fam(0))} and ${e(fam(2))}!`);await nap(5200);if(busy())return;
   const ask=['ask-work','ask-from','ask-story','ask-money','ask-hobby','ask-secret','ask-watch','ask-best'][Math.floor(R()*8)];cut('two',{mood:'normal'});await say(ask);
   const line=quoteOf(c.id,R)||['I just want to make my family proud.','Honestly? I have no idea what I\'m doing here.','I\'ve been practicing on my couch for years.','A boat. A really big boat.'][Math.floor(R()*4)];
   cut('con',{mood:'silly'});caption(`<b>${e(c.name)}:</b> “${e(line)}”`);await nap(Math.min(5000,1800+line.length*45));
@@ -338,7 +356,7 @@ async function millionaire(s){
  await say('open-1',{extra:300});if(busy())return;
  if(!board){cut('ff',{ffTimes:null,ffCam:'all'});await say('open-2');if(busy())return;
   // the ten on the Fastest Finger riser, one by one
-  const ten=ff10();for(let i=0;i<ten.length;i++){cut('ff',{ffTimes:null,ffCam:{i0:i-1,i1:i+1},lt:[ten[i].name,ten[i].player?'contestant':'from '+['Ohio','Texas','New Jersey','Florida','Oregon','Michigan','Georgia','Arizona','Maine','Nevada'][(i*7+s.seed.length)%10]]});await nap(ten[i].player?1700:1000);if(busy())return;}
+  cut('ff',{ffTimes:null,ffCam:'intro'});await nap(FF_PAN*10500);if(busy())return;
   cut('ff',{ffTimes:null,ffCam:'all'});await say('open-3');}
  const todo=P.map(p=>p.i).slice(0,alone?1:2);const done=new Set();let round=0;
  while(done.size<todo.length&&s.alive){let win=-1;

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.103
+- New game show: Deal or No Deal, on channel 4 in the TV guide and in the Arcade. 26 models with 26 cases on the lit steps, the money board, the Banker in his booth, the phone calls, the offer, the red button under its glass lid, keep or swap at the end, your three supporters, and a studio full of ShambConkins characters. Play alone, against the CPU, or two players on one phone. It has its own commercial during the other shows.
+- Who Wants to Be a Millionaire, Fastest Finger: you get a few seconds to read the answers before your clock starts, you can see your time, and the other contestants (and a CPU opponent) are slower.
+- Fastest Finger looks like the show: all ten contestants stand behind one long curved, lit desk with the audience behind them, in different clothes, and the camera glides across them without jumping.
+- Millionaire: the camera stays on your family longer, and name plates say who everyone is to you (your wife, your dad, your brother...).
+
 ## v0.99.102
 - Who Wants to Be a Millionaire: heads sit in the collar on every body and every pose (contestants, Fastest Finger, family, audience), at a size that matches Regis. Necks show inside open collars, a fist on the chin is in front of the chin, and women and men get bodies that suit them.
 - Millionaire: Regis turns to you for the handshake, and the hot-seat shot is centred on both of you from the first moment.

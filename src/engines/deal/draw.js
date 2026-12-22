@@ -38,7 +38,7 @@ function caseOpen(g,cx,cy,w,v,k=1){const p=DS.picture('case-open'),c=caseCol(v);
 const SKIN=['#f1c7a3','#f3d2b5','#8a5a3a','#d9a274','#f5d6bd','#b57b4e','#6d4429','#efc6a0'],HAIR=['#15110f','#e8c878','#1c1310','#4a2c18','#a5401c','#120e0c','#17100c','#a07848'];
 function model(g,x,fy,h,i,{pose='stand',n=0,v=null,open=0,t=0,alpha=1,hot=false}={}){const m=i%DS.NM,p=DS.picture('model-'+(1+m)),M=DS.MODEL;g.save();g.globalAlpha*=alpha;
  if(p){const fi=Math.max(0,M.frames.indexOf(pose)),cw=p.width/M.frames.length,q=p.height/M.h,k=h/M.unit,X=x-M.feet[0]*k,Y=fy-M.feet[1]*k;if(hot){g.shadowColor='#ffd76a';g.shadowBlur=h*.06;}g.drawImage(p,fi*cw,0,cw,M.h*q,X,Y,M.w*k,M.h*k);g.shadowBlur=0;
-  const pl=M.plate[pose],ld=M.lid[pose];if(pl&&n)txt(g,String(n),X+(pl[0]+pl[2]/2)*k,Y+(pl[1]+pl[3]/2)*k,pl[3]*k*.95,'#10131c',{font:LED});if(ld&&v!=null)txt(g,money(v),X+(ld[0]+ld[2]/2)*k,Y+(ld[1]+ld[3]/2)*k,ld[3]*k*.5,caseCol(v)[0],{font:LED,max:ld[2]*k*.92});g.restore();return;}
+  const own=M.plate[pose]||M.lid[pose]?DS.modelWin(m,pose):null,pl=M.plate[pose]&&own,ld=M.lid[pose]&&own;if(pl&&n)txt(g,String(n),X+(pl[0]+pl[2]/2)*k,Y+(pl[1]+pl[3]/2)*k,pl[3]*k*.95,'#10131c',{font:LED});if(ld&&v!=null)txt(g,money(v),X+(ld[0]+ld[2]/2)*k,Y+(ld[1]+ld[3]/2)*k,ld[3]*k*.5,caseCol(v)[0],{font:LED,max:ld[2]*k*.92});g.restore();return;}
  const u=h/100,sw=pose.startsWith('walk')?Math.sin(t*7+i)*u*2:Math.sin(t*1.4+i)*u*.4;g.translate(x,fy);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,u*13,u*2.4,0,0,TAU);g.fill();
  g.fillStyle=HAIR[m];g.beginPath();g.ellipse(0,-u*88,u*8,u*9.5,0,0,TAU);g.fill();if(m!==6){rr(g,-u*8,-u*89,u*16,u*(m===5?12:19),u*5);g.fill();}
@@ -90,12 +90,19 @@ function body(g,i,x,fy,h,pose,t,tone=0){const O=OUTFIT[(i-1+30)%30],u=h/100,w=O.
   g.strokeStyle=long?O.top:skin;g.lineWidth=u*(long?4.6:4);g.beginPath();g.moveTo(X,Y);g.lineTo(HX,HY);g.stroke();g.strokeStyle=O.top;g.lineWidth=u*5.6*(w>1?1.12:1);g.beginPath();g.moveTo(sx,sy);g.lineTo(long?X:sx+(X-sx)*.72,long?Y:sy+(Y-sy)*.72);g.stroke();if(!long){g.strokeStyle=skin;g.lineWidth=u*4;g.beginPath();g.moveTo(sx+(X-sx)*.78,sy+(Y-sy)*.78);g.lineTo(X,Y);g.stroke();}
   g.fillStyle=skin;g.beginPath();g.arc(HX,HY,u*2.7,0,TAU);g.fill();});g.restore();return bob*u;}
 function person(g,s,c,x,fy,h,o={}){const n=c.body,img=DS.picture('body-'+n),pose=o.pose||c.pose||'stand',mood=o.mood||c.mood||'normal',dir=o.dir||1,t=o.t||0;
- if(img){PEOPLE.contestant(g,s,c.who,x,fy,h,{body:c.body,pose,mood,dir,t,art:{img,D:DS.bodyDef(n)}});return;}
+ if(img){PEOPLE.contestant(g,s,c.who,x,fy,h*1.07,{body:c.body,pose,mood,dir,t,art:{img,D:DS.bodyDef(n)}});return;}
  const up=body(g,c.body,x,fy,h,pose,t,lookOf(c.id).tone);PEOPLE.face(g,s,c.who,x,fy-h*.885-up,h*.145,mood,dir);}
-function podium(g,x,fy,w,n){const p=DS.picture('podium'),h=w*.72;if(p){const ph=w*p.height/p.width;g.drawImage(p,x-w/2,fy-ph,w,ph);if(n)caseClosed(g,x,fy-ph-w*.12,w*.36,n);return;}
+function podium(g,x,fy,w,n){const p=DS.picture('podium'),h=w*.72;if(p){const ph=w*p.height/p.width;g.drawImage(p,x-w/2,fy-ph,w,ph);if(n)caseClosed(g,x,fy-ph*.835-w*.36*.75*.4,w*.36,n);/* its bottom edge on the middle of the glass top */return;}
  g.save();g.fillStyle=vgrad(g,fy-h,fy,'#2a2c44','#0b0c18');g.beginPath();g.moveTo(x-w*.5,fy-h);g.lineTo(x+w*.5,fy-h);g.lineTo(x+w*.38,fy);g.lineTo(x-w*.38,fy);g.fill();g.strokeStyle='#ffcf6a';g.lineWidth=Math.max(2,w*.018);g.shadowColor='#ffb52e';g.shadowBlur=w*.06;g.beginPath();g.moveTo(x-w*.5,fy-h);g.lineTo(x+w*.5,fy-h);g.stroke();g.restore();if(n)caseClosed(g,x,fy-h-w*.125,w*.36,n);}
 // ---- the Banker in his booth: a silhouette, never a face
-function booth(g,W,H,t,{phone=true}={}){const pic=DS.backdrop('set-booth',W,H).im;if(pic)backdrop(g,W,H,t,'set-booth');
+// where the glass is in GPT's booth pictures [left,top,right,bottom]
+const GLASS={wide:[.18,.158,.83,.53],tall:[.165,.29,.835,.443],fold:[.175,.255,.83,.474]};
+function booth(g,W,H,t,{phone=true}={}){const bd=DS.backdrop('set-booth',W,H),pic=bd.im;
+ if(pic&&DS.picture('banker')){// close on the window, a slow push in; he sits inside it at his desk, the frame and its posts in front of the dark
+  const G=GLASS[bd.shape],im=DS.picture('banker'),gw=(G[2]-G[0])*pic.width,gh=(G[3]-G[1])*pic.height,k=Math.max(W/pic.width,H/pic.height,Math.min(H*.6/gh,W*1.5/gw))*(1+.03*Math.sin(t*.35)),gx=(G[0]+G[2])/2*pic.width,gy=(G[1]+G[3])/2*pic.height;
+  const X=Math.min(0,Math.max(W-pic.width*k,W/2-gx*k)),Y=Math.min(0,Math.max(H-pic.height*k,H*.47-gy*k)),x0=X+G[0]*pic.width*k,y0=Y+G[1]*pic.height*k,w=gw*k,h=gh*k,s=h*1.02,cx=x0+w/2;
+  g.fillStyle='#02030a';g.fillRect(0,0,W,H);g.drawImage(pic,X,Y,pic.width*k,pic.height*k);g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();const glow=g.createRadialGradient(cx,y0+h*.45,h*.05,cx,y0+h*.45,h*.75);glow.addColorStop(0,'rgba(255,168,60,.42)');glow.addColorStop(1,'rgba(255,150,40,0)');g.fillStyle=glow;g.fillRect(x0,y0,w,h);g.drawImage(im,cx-s/2,y0+h-s*.945,s,s);g.restore();return;}
+ if(pic)backdrop(g,W,H,t,'set-booth');
  else{g.fillStyle='#030308';g.fillRect(0,0,W,H);const bx=W*.08,by=H*.12,bw=W*.84,bh=H*.68;g.fillStyle=vgrad(g,by,by+bh,'#7a4210','#c97a1e','#40200a');g.fillRect(bx,by,bw,bh);for(let i=0;i<24;i++){g.fillStyle='rgba(20,8,0,.55)';g.fillRect(bx,by+bh*i/24,bw,bh/52);}
   g.strokeStyle='#1a1a24';g.lineWidth=W*.02;g.strokeRect(bx,by,bw,bh);g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.moveTo(bx+bw*.1,by);g.lineTo(bx+bw*.3,by);g.lineTo(bx+bw*.12,by+bh);g.lineTo(bx-bw*.02,by+bh);g.fill();}
  const s=Math.min(W*.62,H*.62),x=W/2,y=H*.8,p=DS.picture('banker');if(p){g.drawImage(p,x-s/2,y-s,s,s);return;}
@@ -120,7 +127,7 @@ function board(g,cols,VALUES,left,flash,t){[VALUES.slice(0,13),VALUES.slice(13)]
 // ---- the offer in lights
 function offerBoard(g,cx,cy,w,label,amount,t,k=1){const p=DS.picture('offer-frame'),h=w*(p?p.height/p.width:.34);g.save();
  if(p)g.drawImage(p,cx-w/2,cy-h/2,w,h);else{g.fillStyle='#d39a2c';rr(g,cx-w/2,cy-h/2,w,h,h*.12);g.fill();g.fillStyle='#05060f';rr(g,cx-w*.475,cy-h*.42,w*.95,h*.84,h*.08);g.fill();for(let i=0;i<30;i++){const a=(i/30),px=cx-w*.488+w*.976*a;g.fillStyle=(i+Math.floor(t*8))%3?'#fff3c0':'#8a5a10';for(const s of [-1,1]){g.beginPath();g.arc(px,cy+s*h*.46,h*.018,0,TAU);g.fill();}}}
- txt(g,label,cx,cy-h*.24,h*.13,'#ffcf6a',{max:w*.8});if(k>0){g.shadowColor='#ffb52e';g.shadowBlur=h*.16;txt(g,amount,cx,cy+h*.1,h*.44*(1+.25*(1-k)),'#fff6d8',{max:w*.86,font:LED});}g.restore();return h;}
+ txt(g,label,cx,cy-h*.24,h*.13,'#ffcf6a',{max:w*.8});if(k>0){g.shadowColor='#ffb52e';g.shadowBlur=h*.16;txt(g,amount,cx,cy+h*(p?.07:.1),h*(p?.37:.44)*(1+.25*(1-k)),'#fff6d8',{max:w*.82,font:LED});}g.restore();return h;}
 // ---- the button under its glass lid: lid 0 open .. 1 closed. Returns the two tap boxes
 function button(g,cx,cy,s,lid,t,press=0){const x=cx-s/2,y=cy-s/2,p=DS.picture(lid>.5?'button-closed':'button-open');
  if(p)g.drawImage(p,x,y,s,s);else{g.save();g.fillStyle=vgrad(g,cy-s*.04,cy+s*.46,'#dfe4ee','#7a8296','#3a3f50');rr(g,cx-s*.44,cy-s*.02,s*.88,s*.46,s*.05);g.fill();g.fillStyle='#0b0c16';rr(g,cx-s*.38,cy+s*.03,s*.76,s*.36,s*.04);g.fill();

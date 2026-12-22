@@ -19,7 +19,7 @@ function freshest(list,rand,used=new Set()){const seen=seenList(),pool=list.filt
 // Mix (owner: "a mix ... so it's not all just trailers"): TPIR = its ad 50%, trailer 35%, Millionaire promo 15% (once a show);
 // Millionaire = trailer 50%, a TPIR ad 30%, TPIR promo 20% (once a show).
 function pickSpot({airs='tpir',rand=Math.random,used=new Set(),adOK=true,fresh=true}={}){if(globalThis.__cmForce){const f=globalThis.__cmForce;return f==='ad'?{kind:'ad'}:{kind:spotById(f)?.kind||'trailer',spot:spotById(f)};}// tests
-const r=rand(),airsOn=p=>Array.isArray(p.airs)?p.airs.includes(airs):p.airs===airs,promos=CM_PROMOS.filter(p=>airsOn(p)&&!used.has(p.id)&&(p.id!=='promo-deal'||require("src/state.js").store.profile?.settings?.devMode)),promo=promos.length?promos[Math.floor(rand()*promos.length)]:null;
+const r=rand(),airsOn=p=>Array.isArray(p.airs)?p.airs.includes(airs):p.airs===airs,promos=CM_PROMOS.filter(p=>airsOn(p)&&!used.has(p.id)),promo=promos.length?promos[Math.floor(rand()*promos.length)]:null;
  const [pAd,pTr]=airs==='tpir'?[.5,.85]:[.3,.8];
  if(r<pAd&&adOK)return {kind:'ad'};
  if(r>=pTr&&promo)return {kind:'promo',spot:promo};

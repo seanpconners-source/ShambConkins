@@ -37,7 +37,7 @@ function skinPx(r,g,b,lo=62){const mx=r,mn=Math.min(g,b),d=mx-mn;return r>lo&&r>
 function onePerson(g,W,H){const im=g.getImageData(0,0,W,H),d=im.data,on=new Uint8Array(W*H),st=[];for(let x=W>>2;x<W*3/4;x++){const i=(H-3)*W+x|0;if(d[i*4+3]>50&&!on[i]){on[i]=1;st.push(i);}}
   while(st.length){const i=st.pop(),x=i%W;for(const j of [i-W,i+W,x?i-1:-1,x<W-1?i+1:-1])if(j>=0&&j<W*H&&!on[j]&&d[j*4+3]>50){on[j]=1;st.push(j);}}
   let cut=false;for(let i=0;i<W*H;i++)if(!on[i]&&d[i*4+3]>50){d[i*4+3]=0;cut=true;}if(cut)g.putImageData(im,0,0);}
-const cells=new Map(),PATTERN={'aud-body-1':104,'family-body-2':104,'family-body-1':120};  // brownish cloth: only bright pixels count as skin
+const cells=new Map(),PATTERN={'aud-body-1':104,'family-body-2':104,'family-body-1':120,'ff-body-2':125,'ff-body-3':135};  // brownish cloth: only bright pixels count as skin
 // one person's cell at the size it shows at, clothes dyed and hands toned, melting away at the waist
 function cell(key,img,sx,sy,sw,sh,w,h,{dye,suit,tone,fade=.16}){const W=Math.max(6,Math.round(w)),H=Math.max(8,Math.round(h)),k=key+'|'+W+'|'+(dye||'')+'|'+tone;let c=cells.get(k);if(c)return c;
  if(cells.size>260){let n=80;for(const q of cells.keys()){cells.delete(q);if(!--n)break;}}
@@ -68,4 +68,4 @@ const REACT={win:['cheer','clap','ovation','cheer','clap','laugh'],good:['clap',
 function poseNow(c,mood,t){const l=REACT[mood]||REACT.calm,n=Math.floor(t*c.beat*.55+c.ph);return l[hash(c.id+n)%l.length];}
 // a full house in the seats of a picture (seats {x:[fractions], rows:[[seat back top, cushion]]}, bd.map = fractions -> screen), back rows first
 function house(g,crowd,seats,bd,mood,t){let n=0;seats.rows.forEach((row,r)=>{const order=seats.x.map((_,i)=>i).sort((a,b)=>((a*7+r*3)%5)-((b*7+r*3)%5));for(const i of order){const c=crowd[(n+i)%crowd.length],[x,top]=bd.map(seats.x[i],row[0]),[,cush]=bd.map(seats.x[i],row[1]),sh=cush-top,p=poseNow(c,mood,t),lively=mood==='win'||mood==='good',bob=lively?Math.abs(Math.sin(t*(4.5+c.beat*2)+c.ph))*sh*.07:Math.sin(t*1.7+c.ph)*sh*.012;seat(g,c,x,cush+sh*.1-bob,sh*1.85,p,t);}n+=seats.x.length;});return n;}
-Object.assign(exports,{onePerson,warmFaces,contestantBody,makeCrowd,readyCrowd,seat,house,poseNow,STRIPS});
+Object.assign(exports,{cell,DYE,SUIT,onePerson,warmFaces,contestantBody,makeCrowd,readyCrowd,seat,house,poseNow,STRIPS});
