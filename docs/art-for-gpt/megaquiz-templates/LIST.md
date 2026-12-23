@@ -1,4 +1,4 @@
-# Slots (39)
+# Slots (41)
 
 Look: Photoreal, like a still from the sketch (a cheap regional TV game show set): a black backdrop full of little white star lights, the big quiz board with an orange bulb-lit border, teal-and-yellow contestant podiums angled toward the host, flat bright TV lighting
 
@@ -40,6 +40,8 @@ Look: Photoreal, like a still from the sketch (a cheap regional TV game show set
 | 3 | `title-bg-fold` | 1504x1670 | opaque | the title screen: the starry backdrop with a spotlight in the middle (the logo sits on top) |
 | 3 | `dan-laugh` | 640x1280 | transparent | Dan Vega, the host (maroon suit, grey shirt, maroon tie, neat dark hair, an eager forced smile; holds a yellow card with a zigzag pattern): laughing too hard at his own show |
 | 3 | `dan-hype` | 640x1280 | transparent | Dan Vega, the host (maroon suit, grey shirt, maroon tie, neat dark hair, an eager forced smile; holds a yellow card with a zigzag pattern): both arms up, hyping the crowd |
+| 3 | `dan-mad` | 640x1280 | transparent | Dan Vega, the host (maroon suit, grey shirt, maroon tie, neat dark hair, an eager forced smile; holds a yellow card with a zigzag pattern): FURIOUS at Chunky, who stands to his LEFT (our right): leaning in toward him, jabbing a finger at him, jaw tight, brows down, the card crushed in the other fist |
+| 3 | `dan-yell` | 640x1280 | transparent | Dan Vega, the host (maroon suit, grey shirt, maroon tie, neat dark hair, an eager forced smile; holds a yellow card with a zigzag pattern): SCREAMING at Chunky (to our right): mouth wide open, neck veins out, both arms thrown up, leaning forward, tie flying |
 | 3 | `chunky-walk1` | 800x1280 | transparent | Chunky, the show mascot (a big red furry monster costume, huge round yellow eyes, big white teeth, a little dopey): walking to the RIGHT, step 1 |
 | 3 | `chunky-walk2` | 800x1280 | transparent | Chunky, the show mascot (a big red furry monster costume, huge round yellow eyes, big white teeth, a little dopey): walking to the RIGHT, step 2 |
 | 3 | `chunky-sad` | 800x1280 | transparent | Chunky, the show mascot (a big red furry monster costume, huge round yellow eyes, big white teeth, a little dopey): slumped, sad |

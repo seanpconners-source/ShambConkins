@@ -4,9 +4,9 @@
 // Show Channel. Two contestants at the teal and yellow podiums (our players, or a player and a studio guest), the TROSPER CO.
 // board: 5 x 4 squares worth $100-$400 by row. Call a square (tap it): a question (four answers, 20 seconds; right = the money
 // and you call the next one, wrong = the other player can steal it) or CHUNKY (the mascot comes out and does... something:
-// eight long scenes, megaquiz/chunkyTime.js; Dan isn't sure either). Halfway there's a break, then the MEGA MONEY
+// eleven long scenes, megaquiz/chunkyTime.js; Dan isn't sure either, and he's furious: megaquiz/danRage.js). Halfway there's a break, then the MEGA MONEY
 // ROUND (what's left is worth double), then the final question with a wager. Questions = the Millionaire bank (2,692 checked
-// questions, by difficulty). Dan's lines: src/data/dvLines.js (captions until the owner's episode audio gives us his voice).
+// questions, by difficulty). What's said: src/data/dvLines.js (Dan = the sketch's real recordings only; the booth announcer = the rest).
 const {store}=require('src/state.js');
 const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
@@ -19,6 +19,8 @@ const {DV_LINES}=require('src/data/dvLines.js');
 const {WM_QUESTIONS}=require('src/data/millionaireQuestions.js');
 const DS=require('src/data/dvSprites.js');
 const PEOPLE=require('src/engines/tpir/people.js');
+const RAGE=require('src/engines/megaquiz/danRage.js');
+const {lookOf}=require('src/data/castLooks.js');
 
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 const ROWV=[100,200,300,400],COLS=5,ROWS=4,CHUNKIES=8,ANSWER=20,STEAL=14,LAST=26;// seconds to answer / steal / answer the final question (owner, Dec 23: a little more time)
@@ -69,7 +71,13 @@ async function megaMoneyQuiz(s){
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
  const caption=html=>{cap.innerHTML=html||'';};
- async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Dan Vega'}:</b> ${e(o.text??p.text)}`);await Promise.race([p,new Promise(r=>{const f=()=>{if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);if(FAST>1)snd.skip();}
+ // wait for whatever is being said; a tap hurries it along
+ async function heard(p){let over=false;await Promise.race([p,new Promise(r=>{const f=()=>{if(over)return;if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);over=true;}
+ async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Dan Vega'}:</b> ${e(o.text??p.text)}`);await heard(p);}
+ // a contestant (or Chunky, i = -1) says something: caption only
+ async function quip(i,text){caption(`<b>${i<0?'Chunky':e(C[i].short)}:</b> ${e(text)}`);await heard(snd.line(text,Math.min(3400,900+text.length*48)));}
+ // the booth calls a contestant's name
+ async function callName(c){caption(`<b>Announcer:</b> ${e(c.short)}!`);await heard(snd.name(c.name));}
  const busy=()=>!s.alive;
  const banner=(text,col,secs=1.8)=>{st.banner={text,col,t:time,until:time+secs};};
  // ---- input: tapping a square on the board (when it's a human's pick), else tapping hurries Dan along
@@ -152,7 +160,9 @@ async function megaMoneyQuiz(s){
   g.strokeStyle='#d91f26';g.lineCap='round';g.lineWidth=u*9;g.beginPath();g.moveTo(u*20,-u*52);g.lineTo(u*20+Math.cos(arm)*u*20,-u*52+Math.sin(arm)*u*20);g.stroke();g.beginPath();g.moveTo(-u*20,-u*52);g.lineTo(-u*28,-u*34);g.stroke();
   chunkyFace(0,-u*80,u*22);g.restore();}
  // Dan Vega (picture or drawn stand-in: maroon suit, grey shirt, the yellow zigzag card)
- function dan(x,fy,h,pose='talk'){const pic=DS.picture('dan-'+pose)||DS.picture('dan-talk');if(pic){const k=h/1220;g.drawImage(pic,x-pic.width*k/2,fy-1250*k,pic.width*k,pic.height*k);return;}
+ function dan(x,fy,h,pose='talk',rage=0){let pp=pose,pic=DS.picture('dan-'+pp);if(!pic){pp=RAGE.ALT[pose]||'talk';pic=DS.picture('dan-'+pp)||DS.picture('dan-talk');}
+  if(rage>.05){x+=Math.sin(time*47)*h*.006*rage;fy+=Math.abs(Math.sin(time*31))*-h*.008*rage;}
+  if(pic){const k=h/1220;g.drawImage(pic,x-320*k,fy-1250*k,640*k,1280*k);RAGE.danFace(g,pic,pp,x,fy,k,pic===DS.picture('dan-mad')||pic===DS.picture('dan-yell')?rage*.6:rage,time);return;}pose=pp;
   const u=h/100;g.save();g.translate(x,fy);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,u*15,u*3,0,0,TAU);g.fill();
   g.fillStyle='#4a1420';g.fillRect(-u*7,-u*44,u*6,u*44);g.fillRect(u,-u*44,u*6,u*44);g.fillStyle='#6e1a2c';g.beginPath();g.roundRect(-u*11,-u*80,u*22,u*40,u*5);g.fill();
   g.fillStyle='#b8b8c0';g.beginPath();g.moveTo(-u*3.5,-u*80);g.lineTo(u*3.5,-u*80);g.lineTo(0,-u*64);g.fill();g.fillStyle='#5a1022';g.fillRect(-u,-u*78,u*2,u*13);
@@ -189,16 +199,26 @@ async function megaMoneyQuiz(s){
   if(st.shot==='logo'){backdrop(W,H,'title-bg');logo(W/2,(F.y0+F.y1)/2,Math.min(W*.86,(F.y1-F.y0)*1.4,640));return;}
   if(st.shot==='host'){const fy=F.y1-6,h=Math.min((fy-F.y0)*.95,W*1.15);floorBackdrop(W,H,'set-host',fy-h*.085);onFloor(W*.5,fy,h,()=>dan(W*.5,fy,h,st.danPose));if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   if(st.shot==='chunky'){const ck=st.ck,G=st.game,chipY=chipsBottom(F),fy=chipY-8,sw=Math.min(W*.8,(fy-F.y0)*.62)*(G?.62:1),head=G?clamp(H*.13,64,120):sw*.36,h=Math.min((fy-F.y0)-head,W*.92),dh=h*.9,gap=Math.min(W*.3,h*.42);
-   floorBackdrop(W,H,'set-host',fy-h*.1);if(!G)chunkySign(W/2,F.y0+sw*.24,sw);
+   const gu=ck.guest!=null?C[ck.guest]:null,rg=ck.rage||0,since=ck.shoutAt!=null?time-ck.shoutAt:9,jolt=since<.5?(1-since/.5)*h*.018:0;if(jolt)g.translate(Math.sin(time*70)*jolt,Math.cos(time*83)*jolt);
+   // he's yelling: the camera pushes in on the two of them (more where the people are small: a phone on its side)
+   ck.cam=(ck.cam||0)+((rg>.4&&!G?1:0)-(ck.cam||0))*.13;const wideS=W>(fy-F.y0)*1.6,Z=1+ck.cam*(clamp((fy-F.y0)*(wideS?1.25:.8)/h,1.1,wideS?1.9:gu&&W<H?1.12:1.3)-1),fxX=gu?W*.5:W/2-gap*.12,fxY=fy-h*.62;
+   g.save();const cam=()=>{if(ck.cam>.01){g.translate(fxX+(wideS?-W*(gu?.17:.1)*ck.cam:0),fxY+(wideS?h*.2:h*.14)*ck.cam);g.scale(Z,Z);g.translate(-fxX,-fxY);}};
+   cam();floorBackdrop(W,H,'set-host',fy-h*.1);g.restore();/* the sign stays where it is */if(!G&&!ck.shout){g.save();g.globalAlpha=wideS?1-ck.cam:1;chunkySign(W/2,F.y0+sw*.24,sw);g.restore();}g.save();cam();
    // Chunky glides to where the scene wants him and moves the way it says
    ck.vx=ck.vx==null?ck.x:ck.vx+(ck.x-ck.vx)*Math.min(1,1/60*(ck.anim==='run'?9:5));ck.vd=ck.vd==null?ck.dx||0:ck.vd+((ck.dx||0)-ck.vd)*.1;
-   const T=time,a=ck.anim,half=W/2-h*.2,cx=clamp(W/2+gap*.55*(Math.abs(ck.vx)<1.2?1-Math.min(1,Math.abs(ck.vx)):0)+ck.vx*half,-h,W+h),up=a==='hop'||a==='run'?Math.abs(Math.sin(T*(a==='run'?11:8)))*h*.06:0;
-   const rot=a==='lean'?Math.sin(T*1.4)*.07-.06:a==='shake'?Math.sin(T*26)*.035:a==='run'?Math.sin(T*11)*.09:a==='hop'?Math.sin(T*8)*.05:a==='chomp'?Math.sin(T*14)*.05:a==='pant'?Math.sin(T*5)*.02:0,sx=a==='spin'?Math.cos(T*7):1,sy=a==='chomp'?1+Math.sin(T*14)*.04:a==='pant'?1+Math.sin(T*5)*.03:1,z=ck.zoom||1;
-   const dx=clamp(W/2-gap*.95+(ck.vd||0)*half,h*.2,W-h*.2);/* Dan a step behind him */onFloor(dx,fy-h*.03,dh,()=>dan(dx,fy-h*.03,dh,ck.dan||(G?'wince':'shrug')));
+   const T=time,a=ck.anim,half=W/2-h*.2,cx0=clamp(W/2+gap*.55*(Math.abs(ck.vx)<1.2?1-Math.min(1,Math.abs(ck.vx)):0)+ck.vx*half,-h,W+h),up=a==='hop'||a==='run'?Math.abs(Math.sin(T*(a==='run'?11:8)))*h*.06:0;
+   const rot=a==='lean'?Math.sin(T*1.4)*.07-.06:a==='shake'?Math.sin(T*26)*.035:a==='run'?Math.sin(T*11)*.09:a==='hop'?Math.sin(T*8)*.05:a==='chomp'?Math.sin(T*14)*.05:a==='pant'?Math.sin(T*5)*.02:a==='cower'?.09+Math.sin(T*33)*.012:0,sx=a==='spin'?Math.cos(T*7):1,sy=a==='chomp'?1+Math.sin(T*14)*.04:a==='pant'?1+Math.sin(T*5)*.03:a==='cower'?.93:1,z=ck.zoom||1;
+   const cx=gu?clamp(W*.5+ck.vx*(ck.vx>1?half:Math.min(half,h*.9))*.7,-h,W+h):cx0,dx=gu?clamp(W*.5-Math.min(W*.36,h*.62)+(ck.vd||0)*Math.min(half,h*.9)*.5,h*.16,W):clamp(W/2-gap*.95+(ck.vd||0)*half,h*.2,W-h*.2);
+   /* Dan a step behind him; closer to us when he's in Chunky's face */const near=rg>.4?1.04:1;onFloor(dx,fy-h*.03,dh,()=>dan(dx,fy-h*.03,dh*near,ck.dan||(G?'wince':'shrug'),rg));
+   /* the contestant he's got hold of */if(gu){const gh=h*.86,gx=Math.min(W-h*.13,W*.5+Math.min(W*.36,h*.6))+(ck.tug?Math.sin(T*24)*h*.012:0),B2=1+gu.body%4;onFloor(gx,fy-h*.01,gh,()=>PEOPLE.contestant(g,s,gu.who,gx,fy-h*.01,gh,{body:gu.body,pose:gu.pose||'stand',mood:gu.pose==='sad'?'sad':gu.pose==='cheer'?'win':gu.mood||'normal',t:time,dir:-1,art:{img:DS.picture('body-'+B2),mask:DS.picture('body-'+B2+'-mask'),key:'dv'+(gu.body%4),D:DS.bodyDef(B2)}}));
+    if(ck.tug){const hx=cx+h*.3,hy=fy-h*.7,sx1=gx-gh*.05,sy1=fy-gh*.6,j=Math.sin(T*26)*h*.008;g.save();g.fillStyle=['#b99b72','#a58a98','#2b3a63','#86bdb8'][gu.body%4];g.strokeStyle='#0006';g.lineWidth=1.5;g.beginPath();g.moveTo(hx,hy-h*.02+j);g.quadraticCurveTo((hx+sx1)/2,(hy+sy1)/2-h*.01,sx1,sy1-gh*.075);g.lineTo(sx1,sy1+gh*.09);g.quadraticCurveTo((hx+sx1)/2,(hy+sy1)/2+h*.03,hx,hy+h*.022+j);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(hx,hy+j);g.lineTo(sx1,sy1);g.stroke();g.restore();}
+    if(ck.hat){const hs=gh*.2,q=ck.hat,hx=gx+(q.x||0)*h*.42,hy=fy-gh*(1.09-.17*(q.drop||0))+(q.on||(q.drop||0)<1||Math.abs(q.x)<.24?0:gh*.95);g.save();g.font=`${hs}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000a';g.shadowBlur=6;g.fillStyle='#fff';g.fillText('🧢',hx,hy);g.restore();}}
    onFloor(cx,fy,h,()=>{g.save();g.translate(cx,fy-up);g.rotate(rot);g.scale((Math.abs(sx)<.12?.12:sx)*z,sy*z);chunky(0,0,h,st.chunky);g.restore();});st.ckBox=[cx-h*.34,fy-h*1.02,cx+h*.34,fy+4];
-   if(ck.prop){const ps=h*.2,px=clamp(cx+(ck.pd!=null?ck.pd*h:h*.3),ps*.6,W-ps*.6),py=fy-h*(ck.pd!=null?.12:.52)-up+Math.sin(T*6)*h*.015;g.save();g.font=`${ps}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000a';g.shadowBlur=8;g.fillStyle='#fff';g.fillText(ck.prop,px,py);g.restore();}
+   if(ck.prop){const ps=h*.2,px=clamp(cx+(ck.pd!=null?ck.pd*h:h*.3),ps*.6,W-ps*.6),py=fy-h*(ck.pd!=null?.12:.52+(ck.lift||0)*.46)-up+Math.sin(T*6)*h*.015;g.save();g.font=`${ps}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000a';g.shadowBlur=8;g.fillStyle='#fff';g.fillText(ck.prop,px,py);g.restore();}
+   g.restore();if(ck.shout&&!G){const age=time-(ck.shoutAt||0);if(wideS)RAGE.shoutText(g,ck.shout,W*.6,F.y0+(fy-F.y0)*.02,W*.38,(fy-F.y0)*.8,time,age);else RAGE.shoutText(g,ck.shout,W*.02,F.y0,W*.96,Math.min((fy-F.y0)*.34,W*.44),time,age);}
    if(G){const y=F.y0+4,ts=clamp(Math.min(W*.06,H*.05),17,36);if(G.ring!=null){const r=h*(.2+G.ring*.42);g.save();g.lineWidth=Math.max(4,h*.02);g.strokeStyle=G.ring<.16||G.ring>.86?'#7dff5a':'#ffd23a';g.beginPath();g.arc(cx,fy-h*.5,r,0,TAU);g.stroke();g.strokeStyle='#ffffff88';g.lineWidth=2;g.beginPath();g.arc(cx,fy-h*.5,h*.2,0,TAU);g.stroke();g.restore();}
-    g.fillStyle='rgba(5,5,20,.78)';g.beginPath();g.roundRect(W*.04,y,W*.92,ts*3.35,ts*.4);g.fill();txt(G.title,W/2,y+ts*.75,ts,'#ffd23a',{max:W*.86,stroke:'#000'});txt(G.sub,W/2,y+ts*1.65,ts*.55,'#fff',{max:W*.86,w:800});if(G.big)txt(G.big,W/2,y+ts*2.5,ts*.95,'#7dff5a',{max:W*.86,stroke:'#000'});
+    g.fillStyle='rgba(5,5,20,.78)';g.beginPath();g.roundRect(W*.04,y,W*.92,ts*3.35,ts*.4);g.fill();txt(G.title,W/2,y+ts*.75,ts,'#ffd23a',{max:W*.86,stroke:'#000'});txt(G.sub,W/2,y+ts*1.65,ts*.55,'#fff',{max:W*.86,w:800});if(G.big)txt(G.big,W/2,y+ts*2.5,ts*.95,G.meter!=null&&G.meter<.34?'#ff6a4a':'#7dff5a',{max:W*.86,stroke:'#000'});
+    if(G.meter!=null){const mw=W*.92,my=y+ts*3.45+12;g.fillStyle='#ffffff30';g.fillRect(W*.04,my,mw,12);g.fillStyle=G.meter<.34?'#ff4a3a':'#7dff5a';g.fillRect(W*.04,my,mw*clamp(G.meter,0,1),12);}
     g.fillStyle='#ffffff30';g.fillRect(W*.04,y+ts*3.45,W*.92,6);g.fillStyle='#e8741c';g.fillRect(W*.04,y+ts*3.45,W*.92*(G.left??1),6);}
    scoreChips(F);drawBanner(W,H,chipY);return;}
   if(st.shot==='podiums'||st.shot==='player'){podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);else drawBanner(W,H,F.y1);return;}
@@ -222,16 +242,16 @@ async function megaMoneyQuiz(s){
   const answer=async(c,secs)=>{c.pose='think';if(c.human&&!AUTO()){return await showQ(q,`${c.short} · ${money(value)}`,secs);}
    showQ(q,`${c.short} · ${money(value)}`,secs);await nap(1600+R()*2200);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));
    const pick=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(pick);return pick;};
-  cut('host',{danPose:'card'});await say('q');
+  cut('host',{danPose:'card'});await nap(250);
   const a=await answer(C[caller],ANSWER);markQ(q,a);
-  if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say(R()<.7?'right':'right-2');await nap(900);hideQ();C[caller].mood='normal';return caller;}
-  C[caller].pose='sad';snd.sfx.buzz();await say(a<0?'time':'wrong');hideQ();
+  if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say('r-right');if(R()<.35)await say('r-good');await nap(900);hideQ();C[caller].mood='normal';return caller;}
+  C[caller].pose='sad';snd.sfx.buzz();await say(a<0?'time':'r-wrong');hideQ();
   const o=1-caller;cut('podiums');await say('steal');
   // the other player: steal? (a human chooses; the computer tries when it's fairly sure)
   let go;if(C[o].human&&!AUTO())go=await ask([[`STEAL IT · ${C[o].short.toUpperCase()}`,1,'gold'],['PASS',0]],'Steal for the money?');else{await nap(700);go=R()<.45+C[o].skill*.4;}
   if(go){C[o].pose='buzz';cut('podiums');await nap(600);cut('host',{danPose:'card'});const b=await answer(C[o],STEAL);markQ(q,b);
-   if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;C[o].pose='cheer';await say('right');await nap(900);hideQ();gotIt=o;return gotIt;}
-   snd.sfx.buzz();await say('wrong');}
+   if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;C[o].pose='cheer';await say('r-right');await nap(900);hideQ();gotIt=o;return gotIt;}
+   snd.sfx.buzz();await say(b<0?'time':'r-wrong');}
   if(go)C[o].pose='sad';hideQ();await say('nobody');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1500);return -1;}
  // CHUNKY (megaquiz/chunkyTime.js): a long scene with a tap game or a choice in it. Returns who calls next
  // a tap game on the Chunky shot: {who, title, sub, tick(t,G,dt), tap(t,x,y,onChunky) -> true = over, cpu(t) -> does it tap this frame}
@@ -240,7 +260,7 @@ async function megaMoneyQuiz(s){
   const fin=()=>{if(over)return;over=true;tapHook=null;st.game=null;res();},tap=(x,y,on)=>{if(over||t<.25)return;if(human)vibrate(8);if(o.tap(t,x,y,on)===true)setTimeout(fin,250);};
   if(human)tapHook=(x,y)=>{const b=st.ckBox;tap(x,y,!!b&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);};
   const f=()=>{if(over)return;if(!s.alive)return fin();const now=performance.now();let dt=s.paused?0:Math.min(.05,(now-last)/1000)*FAST;last=now;if(dt){t+=dt;o.tick(t,G,dt);G.left=Math.max(0,1-t/secs);if(!human&&o.cpu?.(t))tap(0,0,true);if(t>=secs||G.done)return fin();}requestAnimationFrame(f);};f();});}
- const CHUNKY=require('src/engines/megaquiz/chunkyTime.js').createChunky({say:k=>s.alive?say(k):null,nap,cut,st,snd,C,game,poseAll:p=>poseAll(p),alive:()=>s.alive,money,R,isHuman:i=>C[i].human&&!AUTO(),
+ const CHUNKY=require('src/engines/megaquiz/chunkyTime.js').createChunky({say:k=>s.alive?say(k):null,quip:(i,t)=>s.alive?quip(i,t):null,man:i=>{const c=C[i],id=c.who.id||s.players[c.who.p]?.character;return lookOf(id).build==='m';},now:()=>time,words:k=>snd.text(k),nap,cut,st,snd,C,game,poseAll:p=>poseAll(p),alive:()=>s.alive,money,R,isHuman:i=>C[i].human&&!AUTO(),
   banner,add:(i,v)=>{C[i].score+=v;},swap(){[C[0].score,C[1].score]=[C[1].score,C[0].score];},
   async ask(human,btns,hintText){caption('');if(human)return await ask(btns,hintText);await nap(1600);return btns[Math.floor(R()*btns.length)][1];}});
  async function chunkyTime(caller,value){await CHUNKY.play(caller,value,globalThis.__dvChunky||null);return 1-caller;}
@@ -258,28 +278,31 @@ async function megaMoneyQuiz(s){
   cut('podiums');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1200);
   for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
  const humansBoth=C.filter(c=>c.human).length>1;
- s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
- await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','body-1','body-2','body-3','body-4'],6000);
+ s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),chunkyKeys:CHUNKY.KEYS,tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
+ await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','chunky-sad','dan-hype','dan-mad','dan-yell','body-1','body-2','body-3','body-4'],6000);
+ if(globalThis.__dvLab)return new Promise(()=>{});// tests: no show, only what debug.chunky(key) plays
  // ---- the show
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
- cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('open-1');if(busy())return;await say('open-2');
- for(const c of C){c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:'Studio contestant']});await nap(900);
-  if(c.player<0){const q=quoteOf(c.id,R);if(q){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));await say(`react-${1+Math.floor(R()*3)}`);}}else await nap(700);c.pose='stand';if(busy())return;}
+ cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('r-hi');if(busy())return;cut('board');await say('r-rules');if(busy())return;cut('chunky',{chunky:'stand',ck:{x:0,dx:0,zoom:1,dan:'point'}});await say('r-warn');
+ for(const c of C){c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:'Studio contestant']});snd.crowd('applause',.3);await callName(c);await nap(400);
+  if(c.player<0){const q=quoteOf(c.id,R);if(q){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));if(/\b(hell|damn|ass|asshole|shit\w*|f\*+\w*|fuck\w*|bitch\w*|bastard|crap|dick)\b/i.test(q)){cut('host',{danPose:'wince'});await say('r-swear');}else await say('r-react');}}else await nap(700);c.pose='stand';if(busy())return;}
  snd.musicOff(.4);
- let cur=0,turns=0;const total=board?8:sq.length;
+ let cur=0,turns=0,prev=-1;const called=new Set();const total=board?8:sq.length;
  while(s.alive&&sq.some(q=>!q.gone)&&turns<total){st.cur=cur;
   if(!st.mega&&turns===Math.floor(total/2)){await commercial();if(busy())return;st.mega=true;cut('board');snd.cue('sting',{vol:.6});banner('MEGA MONEY ROUND','#ffd23a',2.2);await say('mega');}
-  if(R()<.35)await say(R()<.5?'pick':'pick-2');
-  const k=await pickSquare(C[cur]);if(busy())return;const q=sq[k],value=q.v*(st.mega?2:1);st.lit=k;snd.sfx.ding();await nap(700);q.gone=true;st.lit=-1;turns++;
+  // whose board it is
+  cut('board');if(!turns){await callName(C[cur]);await say('r-first');}else if(!called.has(cur)){await callName(C[cur]);await say('r-up');}else if(cur===prev){if(R()<.4)await say('r-again');}else if(R()<.6){await callName(C[cur]);await say('r-control');}
+  called.add(cur);prev=cur;if(busy())return;
+  const k=await pickSquare(C[cur]);if(busy())return;const q=sq[k],value=q.v*(st.mega?2:1);st.lit=k;snd.sfx.ding();await nap(500);const knew=q.chunky&&await CHUNKY.before(cur);if(busy())return;if(knew){cut('board');st.lit=k;await nap(300);}else if(R()<.55)await say('r-flip');q.gone=true;st.lit=-1;turns++;
   caption(`<b>${e(C[cur].short)}:</b> ${money(value)}`);
-  if(q.chunky){cur=await chunkyTime(cur,value);if(busy())return;}
+  if(q.chunky){snd.sfx.buzz();if(!knew)await say('r-found');else await nap(700);cur=await chunkyTime(cur,value);if(busy())return;}
   else{st.q=pickQ(RUNGS[q.r]);const w=await question(cur,value);if(w>=0)cur=w;else cur=1-cur;}
   s.setScores?.(s.players.map((_,i)=>C[i].score));}
  if(busy())return;
  await finalQuestion();if(busy())return;
  const top=C[0].score===C[1].score?null:C[0].score>C[1].score?C[0]:C[1];
  if(top){cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'wins '+money(top.score)+'!']});snd.cue('win',{vol:.7});snd.crowd('cheer',.5);await say('winner');}
- cut('chunky',{chunky:'wave',ck:{x:0,dx:0,zoom:1}});await say('bye');await nap(600);
+ cut('chunky',{chunky:'wave',ck:{x:0,dx:0,zoom:1}});await say('bye');st.chunky='stand';st.ck={...st.ck,dan:'yell',rage:1,dx:.15,anim:'cower',shoutAt:time};await say('r-summer');await nap(500);
  const scores=s.players.map((_,i)=>Math.max(0,C[i].score));
  if(s.solo?.alone&&C.every(c=>c===C[0]||c.score<C[0].score))s.solo.won=true;
  s.finish(scores,C.map(c=>`${c.short} ${money(c.score)}`).join(' · ')+'.');}

@@ -106,3 +106,13 @@ single row of 10 poses.
 > shoulders up). Feet on the blue line. Same person, clothes and size in every cell. Plain, slightly dated everyday clothes
 > like the reference stills, photoreal, flat bright TV light. The 4 people and their clothes are in LIST.md. No guides, no
 > floor, no shadow.
+
+## Round 3 (optional): Dan furious at Chunky
+
+Dan now yells at Chunky every time he comes out. The game has stand-ins (the wince and the arms-up pose, turned red). Two
+pictures would make it better, same man, same suit, same light and the same template size as the other `dan-*` pictures:
+
+- `dan-mad`: jabbing a finger at Chunky (who stands to our right), leaning in, jaw tight, brows down.
+- `dan-yell`: screaming to our right, mouth wide open, both arms thrown up, tie flying.
+
+Keep the skin its normal colour: the game adds the red and the steam.

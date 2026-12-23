@@ -70,6 +70,9 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   spin(){for(let i=0;i<30;i++)blip(1800,.02,.04,'square',i*(.05+i*.006));},
   pop(){blip(660,.08,.08,'triangle',0,1.6);},
   whoosh(){noise(.35,.08,600);},
+  bleep(){blip(1000,.55,.1,'sine');},// over a swear word
+  rip(){for(let i=0;i<7;i++)noise(.05,.12,1500+i*300,i*.035);},
+  crash(){noise(.5,.2,900);blip(140,.3,.16,'square',0,.4);for(let i=0;i<6;i++)blip(1800+Math.random()*2400,.12,.05,'triangle',.05+i*.06);},
   thud(){blip(70,.25,.18,'sine',0,.5);}};
  // the real recordings win: <prefix>-sfx-<name>(-2...) when the build has them (random take), else the synth blip
  const takesOf=n=>{const out=[];for(const k of [`${prefix}-sfx-${n}`,`${prefix}-sfx-${n}-2`,`${prefix}-sfx-${n}-3`])if(url(k))out.push(k);return out;};
@@ -95,7 +98,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   name(n){const k='ann-'+require('src/data/tpirVoice.js').nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:700);},
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},
-  hasLine:k=>!!LINE[k],
+  hasLine:k=>!!LINE[k],text:k=>LINE[k]?.[1]||'',
   skip(){stopVoice();},
   get talking(){return !!voice;},
   sfx,

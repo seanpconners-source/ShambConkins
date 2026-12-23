@@ -1,15 +1,17 @@
 // The game shows' announcer (ANNOUNCER_REF in src/data/patVoice.js: a public stock voice on fish.audio, no copy of anybody on the
 // show) says every contestant's name -> assets/music/ann-nm-<slug>.mp3 (the names of tpirVoice nameOnlyLines: Sean, Amber + every
-// character's short name; played by showSound name()), and Deal or No Deal's opening -> deal-v-ann-open-1.mp3. FREE model only.
+// character's short name; played by showSound name()), and Deal or No Deal's opening -> deal-v-ann-open-1.mp3, and the booth on
+// Dan Vega's Mega Money Quiz (dvLines.js who 'ann') -> dv-v-<key>-1.mp3. FREE model only.
 //   NODE_USE_ENV_PROXY=1 node tools/gameshow/announcer.mjs [--only=<regex on key>] [--force] [--dry] [--jobs=4]
 // New characters: just run it again, it makes what's missing. In the cloud the proxy puts the saved key in; else FISH_API_KEY.
 import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFile} from 'node:child_process';import {promisify} from 'node:util';
 import {req} from '../../tests/load.mjs';
-const run=promisify(execFile),{ANNOUNCER_REF}=req('src/data/patVoice.js'),{nameOnlyLines}=req('src/data/tpirVoice.js'),{DEAL_LINES}=req('src/data/dealLines.js');
+const run=promisify(execFile),{ANNOUNCER_REF}=req('src/data/patVoice.js'),{nameOnlyLines}=req('src/data/tpirVoice.js'),{DEAL_LINES}=req('src/data/dealLines.js'),{DV_LINES}=req('src/data/dvLines.js');
 const arg=n=>{const a=process.argv.find(x=>x.startsWith('--'+n));return a?(a.split('=')[1]??true):null;};
 const only=arg('only')?new RegExp(arg('only')):null,force=!!arg('force'),JOBS=+arg('jobs')||4,OUT='assets/music',KEY=process.env.FISH_API_KEY||'proxy-injected';
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ann-'));
-const all=[...nameOnlyLines().map(([k,,t])=>['ann-'+k,t.replace(/,$/,'')+'!',2.6]),...(DEAL_LINES||[]).filter(l=>l[3]==='ann').map(l=>['deal-v-'+l[0]+'-1',l[1],15])];
+const all=[...nameOnlyLines().map(([k,,t])=>['ann-'+k,t.replace(/,$/,'')+'!',2.6]),...(DEAL_LINES||[]).filter(l=>l[3]==='ann').map(l=>['deal-v-'+l[0]+'-1',l[1],15]),
+ ...DV_LINES.filter(l=>l[3]==='ann'&&l[2]>0).map(l=>['dv-v-'+l[0]+'-1',l[1],2+l[1].length*.11])];// Dan Vega's Mega Money Quiz: the booth
 const jobs=all.filter(([k])=>(!only||only.test(k))&&(force||!fs.existsSync(path.join(OUT,k+'.mp3'))));
 console.log(jobs.length,'of',all.length,'to make');if(arg('dry'))process.exit(0);
 const dur=async f=>+(await run('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',f])).stdout;

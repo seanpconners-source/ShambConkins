@@ -15,7 +15,9 @@ const BACKDROPS={
  'set-podiums':{desc:'THE CONTESTANTS: the two contestant podium spots (the podiums are separate pictures), starry backdrop, floor; seen from the host\'s side',wide:{x:[.3,.7],floor:.9},tall:{x:[.27,.73],floor:.66},fold:{x:[.27,.73],floor:.74}},
  'title-bg':{desc:'the title screen: the starry backdrop with a spotlight in the middle (the logo sits on top)',wide:{},tall:{},fold:{}}};
 const DAN={talk:'talking to the camera, holding the yellow question card in one hand',card:'reading the yellow question card held up in front of him',point:'pointing at a contestant (to his LEFT) with the card',
- laugh:'laughing too hard at his own show',shrug:'a confused shrug, card in hand ("I don\'t know what Chunky does")',hype:'both arms up, hyping the crowd',wince:'a pained wince (wrong answer)'};
+ laugh:'laughing too hard at his own show',shrug:'a confused shrug, card in hand ("I don\'t know what Chunky does")',hype:'both arms up, hyping the crowd',wince:'a pained wince (wrong answer)',
+ mad:'FURIOUS at Chunky, who stands to his LEFT (our right): leaning in toward him, jabbing a finger at him, jaw tight, brows down, the card crushed in the other fist',
+ yell:'SCREAMING at Chunky (to our right): mouth wide open, neck veins out, both arms thrown up, leaning forward, tie flying'};
 const CHUNKY={stand:'standing still, staring, arms at his sides (he doesn\'t know what he does)',wave:'waving one big furry hand',dance:'a clumsy little dance, one foot up',
  point:'pointing at a contestant',walk1:'walking to the RIGHT, step 1',walk2:'walking to the RIGHT, step 2',sad:'slumped, sad'};
 const SLOTS={};
