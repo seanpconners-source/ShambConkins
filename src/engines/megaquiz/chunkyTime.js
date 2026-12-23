@@ -16,13 +16,13 @@ function createChunky(K){
  const hop=async(k=3)=>{for(let i=0;i<k&&K.alive();i++){snd.sfx.thud();await nap(360);}};
  const win=(i,v)=>{add(i,v);banner(`${C[i].short.toUpperCase()} ${v<0?'−':'+'}${money(Math.abs(v))}`,v<0?'#ff8a8a':'#7dff5a',2.2);v<0?snd.crowd('aww',.45):snd.crowd('cheer',.45);v<0?snd.sfx.buzz():snd.sfx.chime();};
  const quip=K.quip,D=createRage({...K,act,hop,quip}),yell=D.yell;
- const swear=async(i,t)=>{snd.sfx.bleep();await quip(i,t);};
+ 
  const SCENES={
   // THE SHIRT (the sketch): he goes for the contestant and pulls on their shirt
   async shirt(c,o,v){C[c].pose='nervous';act('stand',{guest:c,dan:'shrug'});await say('r-plan');act('point',{guest:c,x:.12,anim:'lean'});await say('ck-shirt-1');act('point',{guest:c,x:.26,anim:'shake',dan:'wince',tug:1});await quip(c,'Ow! Stop! He’s pulling on my shirt!');await yell('hell',{ck:'shake',x:.26,dx:0});
    let p=.55;await game(9,{who:c,title:'HE’S PULLING ON YOUR SHIRT',sub:'Tap fast to pull it back',tick(t,G,dt){p=Math.max(0,p-dt*(.16+t*.028));st.ck.x=.34-p*.3;st.ck.guest=c;st.ck.anim='shake';st.ck.tug=1;G.big=p>.66?'ALMOST LOOSE':p>.33?'PULL!':'IT’S RIPPING!';G.meter=p;G.done=p>=1||p<=0;if((t*3|0)!==((t-dt)*3|0))snd.sfx.click();},
     tap(){p=Math.min(1,p+.055);snd.sfx.pop();},cpu:()=>R()<.085});
-   snd.sfx.rip();C[c].pose='sad';act('stand',{guest:c,anim:'cower',tug:0});if(K.man(c))await yell('shirt',{pose:'yell'});await yell('before',{pose:'yell'});await yell('go',{pose:'yell',ck:'cower',x:.1});await swear(c,`What the f***, man? He wrecked my shirt!`);
+   snd.sfx.rip();C[c].pose='sad';act('stand',{guest:c,anim:'cower',tug:0});if(K.man(c))await yell('shirt',{pose:'yell'});await yell('before',{pose:'yell'});await yell('go',{pose:'yell',ck:'cower',x:.1});await quip(c,`What the fuck, man? He wrecked my shirt!`);
    C[c].pose='nervous';await yell('swear',{pose:'yell',ck:'lean',x:.1,dx:.3});await yell('swearing',{ck:'lean',x:.1,dx:.3});D.calm('wince',{guest:c,anim:'lean'});await say('r-yeesh');
    if(p>.33){await say('ck-shirt-win');win(c,v*2);}else{await say('ck-shirt-lose');win(c,-v);}await nap(1400);st.ck.guest=null;},
   // THE BACKPACK (the sketch): he's been in the green room. There's a laptop in it
