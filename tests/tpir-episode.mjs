@@ -19,8 +19,8 @@ await page.screenshot({path:screenshotPath(`tpe-guide-${tag}.png`)});
 const box=await page.locator('#game-canvas').boundingBox();
 const hit=await page.evaluate(()=>{const D=window.ShambConkins.store.session.debug;const h=D.hits.find(h=>h.pick==='episode');return h&&{...h,sc:D.screen};});
 check(!!hit,'the guide shows a Price Is Right listing to tap');
-if(mode==='alone')await page.evaluate(()=>window.ShambConkins.store.session.debug.tune('episode',true));// one player without a CPU: only for tests
-else if(hit){const sc=hit.sc,px=box.x+sc.x+(hit.x+hit.w/2)/720*sc.w,py=box.y+sc.y+(hit.y+hit.h/2)/540*sc.h;await page.mouse.click(px,py);}
+// 1 player = always alone among the guests (owner, Dec 23): 'vs' and 'alone' are the same tap now
+if(hit){const sc=hit.sc,px=box.x+sc.x+(hit.x+hit.w/2)/720*sc.w,py=box.y+sc.y+(hit.y+hit.h/2)/540*sc.h;await page.mouse.click(px,py);}
 await page.waitForTimeout(500);await page.screenshot({path:screenshotPath(`tpe-static-${tag}.png`)});
 check(await page.evaluate(()=>window.ShambConkins.store.session.debug.phase)!=='guide','the tap tunes the TV in');
 await page.waitForTimeout(1200);await page.screenshot({path:screenshotPath(`tpe-channel-${tag}.png`)});

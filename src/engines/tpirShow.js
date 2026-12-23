@@ -42,7 +42,7 @@ async function tpirShow(s){
  // the TV guide first (tpir/guide.js): the whole episode at 9:00 AM, or channel 3 = this menu of single games. Not online.
  // Started from The Game Show Channel (s.guide, owner Dec 20): the guide already ran, go straight to what was picked there.
  if(s.guide?.pick==='episode'){s.scoreAs='price-bid-off';return require("src/engines/tpir/episode.js").episode(s,{alone:!!s.guide.alone});}
- if(!isOnline(s)&&!s.fromGuide&&!s.guide){const GD=require("src/engines/tpir/guide.js"),pick=await GD.runGuide(s,{onePlayer:s.solo?.kind==='cpu'});if(!s.alive||!pick)return;
+ if(!isOnline(s)&&!s.fromGuide&&!s.guide){const GD=require("src/engines/tpir/guide.js"),pick=await GD.runGuide(s,{onePlayer:!!s.solo});if(!s.alive||!pick)return;
   if(pick.pick==='episode'){s.scoreAs='price-bid-off';return require("src/engines/tpir/episode.js").episode(s,{alone:pick.alone});}
   // another show from the guide (Millionaire, Little Buff Boys...): it starts as its own game
   if(pick.pick!=='menu'&&GD.goToShow(s,pick))return;}
@@ -92,7 +92,7 @@ async function tpirShow(s){
     txt(g,pg.sub,0,bx.h*.3,fs*.66,'#fff',{w:800,max:bx.w*.86});}
    g.restore();if(!soon)cards.push({...b,i});});
   txt(g,picker?'TAP A GAME TO PLAY':'',L.wide?L.head.x:L.foot.x,L.wide?H-fs*1.2:L.foot.y,fs*.7,'#bfe7ff',{w:800});
-  {const who=names.map(n=>n.toUpperCase()).join('  ·  ');txt(g,`CONTESTANTS: ${who}`,L.wide?L.logo.x:W/2,L.wide?H-fs*1.2:H-fs*3.7,fs*.62,'#fff',{w:800,max:W*(L.wide?.45:.9)});}}
+  {const who=names.map(n=>n.toUpperCase()).join('  ·  ');txt(g,`${names.length>1?'CONTESTANTS':'CONTESTANT'}: ${who}`,L.wide?L.logo.x:W/2,L.wide?H-fs*1.2:H-fs*3.7,fs*.62,'#fff',{w:800,max:W*(L.wide?.45:.9)});}}
  function draw(){layout();const g=x;g.setTransform(s.dpr||1,0,0,s.dpr||1,0,0);drawBg(g);drawLogo(g);drawCards(g);
   // the curtain: up at the start, back down once a game is picked
   ST.drawCurtain(g,W,H,closing>0?1-closing:open,t);}
@@ -106,5 +106,8 @@ async function tpirShow(s){
  // wait for the pick (this phone's tap, or the picker's phone online)
  if(picker)await new Promise(r=>{resolvePick=r;});
  else{for(;;){const m=await net.next();if(!m||!s.alive)return;if(m.tpir){const i=PRICING_GAMES.findIndex(g=>g.id===m.tpir);if(i>=0){pick(i);await new Promise(r=>{resolvePick=r;});break;}}}}
- if(!s.alive)return;done=true;const g=PRICING_GAMES[chosen];s.scoreAs=g.id;s.fromMenu=true;return g.run(s);}
+ if(!s.alive)return;done=true;const g=PRICING_GAMES[chosen];s.scoreAs=g.id;s.fromMenu=true;
+ // one player: you're the only contestant on stage (the Big Wheel: you and two studio guests; Contestants' Row deals its own guests)
+ if(s.solo?.alone&&g.id!=='contestants-row'){s.players=[s.players[0],require("src/engines/gameshow/guests.js").guestPlayer(s,'tpir:seat')];s.episode=g.id==='big-wheel'?{single:true,auto:[1]}:{single:true,only:0};}
+ return g.run(s);}
 Object.assign(exports,{tpirShow,PRICING_GAMES});

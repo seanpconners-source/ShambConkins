@@ -183,7 +183,7 @@ function prizeSpot(g,W,H,{img=null,emoji='',name='',label='UP FOR BIDS',a=1,out=
 // a big flashing money / message banner
 function moneyBanner(g,W,H,big,small,a=1,col='#ffe23a'){g.save();g.globalAlpha=a;const fs=Math.min(W,H)*.09,y=H*.4;g.fillStyle='rgba(20,6,46,.82)';g.fillRect(0,y-fs*1.2,W,fs*(small?2.9:2.2));
  g.font=`900 ${Math.min(fs*1.5,W*1.5/Math.max(4,big.length))}px "SC Bangers",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=fs*.14;g.strokeStyle='#000';g.strokeText(big,W/2,y);g.fillStyle=col;g.fillText(big,W/2,y);
- if(small){g.font=`800 ${fs*.42}px "SC Nunito",sans-serif`;g.fillStyle='#fff';g.fillText(small,W/2,y+fs*1.05);}g.restore();}
+ if(small){g.font=`800 ${fs*.42}px "SC Nunito",sans-serif`;g.fillStyle='#fff';g.fillText(small,W/2,y+fs*1.05,W*.94);}g.restore();}
 // ---- sound. The show's own recordings come first (owner's pick, Nov 24: the Bob Barker era cues from a soundboard,
 // assets/music/tpir-<name>.mp3 -> music:tpir-<name>, fetched the first time a show game opens: pwa LATER 'music:tpir-'),
 // levelled by TPIR_GAIN (beds to ~-20 LUFS, stings by their loudest moment to ~-13). A sound whose recording isn't in

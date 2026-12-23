@@ -37,7 +37,7 @@ function caseOpen(g,cx,cy,w,v,k=1){const p=DS.picture('case-open'),c=caseCol(v);
 // ---- a case model standing with her feet at (x,fy), h tall
 const SKIN=['#f1c7a3','#f3d2b5','#8a5a3a','#d9a274','#f5d6bd','#b57b4e','#6d4429','#efc6a0'],HAIR=['#15110f','#e8c878','#1c1310','#4a2c18','#a5401c','#120e0c','#17100c','#a07848'];
 function model(g,x,fy,h,i,{pose='stand',n=0,v=null,open=0,t=0,alpha=1,hot=false}={}){const m=i%DS.NM,p=DS.picture('model-'+(1+m)),M=DS.MODEL;g.save();g.globalAlpha*=alpha;
- if(p){const fi=Math.max(0,M.frames.indexOf(pose)),cw=p.width/M.frames.length,q=p.height/M.h,k=h/M.unit,X=x-M.feet[0]*k,Y=fy-M.feet[1]*k;if(hot){g.shadowColor='#ffd76a';g.shadowBlur=h*.06;}g.drawImage(p,fi*cw,0,cw,M.h*q,X,Y,M.w*k,M.h*k);g.shadowBlur=0;
+ if(p){const fi=Math.max(0,M.frames.indexOf(pose)),cw=p.width/M.frames.length,q=p.height/M.h,k=h/M.unit,X=x-M.feet[0]*k,Y=fy-M.feet[1]*k;if(hot){g.shadowColor='#ffd76a';g.shadowBlur=h*(hot===2?.12:.06);}for(let n=hot===2?3:1;n>0;n--)g.drawImage(p,fi*cw,0,cw,M.h*q,X,Y,M.w*k,M.h*k);g.shadowBlur=0;
   const own=M.plate[pose]||M.lid[pose]?DS.modelWin(m,pose):null,pl=M.plate[pose]&&own,ld=M.lid[pose]&&own;if(pl&&n)txt(g,String(n),X+(pl[0]+pl[2]/2)*k,Y+(pl[1]+pl[3]/2)*k,pl[3]*k*.95,'#10131c',{font:LED});if(ld&&v!=null)txt(g,money(v),X+(ld[0]+ld[2]/2)*k,Y+(ld[1]+ld[3]/2)*k,ld[3]*k*.5,caseCol(v)[0],{font:LED,max:ld[2]*k*.92});g.restore();return;}
  const u=h/100,sw=pose.startsWith('walk')?Math.sin(t*7+i)*u*2:Math.sin(t*1.4+i)*u*.4;g.translate(x,fy);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,u*13,u*2.4,0,0,TAU);g.fill();
@@ -110,15 +110,20 @@ function booth(g,W,H,t,{phone=true}={}){const bd=DS.backdrop('set-booth',W,H),pi
  if(phone){g.strokeStyle='#020204';g.lineWidth=s*.09;g.lineCap='round';g.beginPath();g.moveTo(s*.3,-s*.26);g.lineTo(s*.34,-s*.44);g.lineTo(s*.17,-s*.6);g.stroke();rr(g,s*.11,-s*.76,s*.06,s*.24,s*.02);g.fill();}g.shadowBlur=0;g.fillRect(-s*.8,-s*.04,s*1.6,s*.3);g.restore();}
 // ---- the 26 on the steps. gone = Set of opened numbers. Returns the tap boxes [{n,x,y,w,h}]
 function spots(shape){const S=DS.STEPS[shape],out=[];let n=0;for(let r=S.rows.length-1;r>=0;r--)for(let i=0;i<S.n[r];i++)out.push({n:++n,r,i,of:S.n[r],y:S.rows[r]});return out;}
-function stairs(g,W,H,t,{x0=0,x1=W,top=0,gone=new Set(),own=0,hot=0,picked=null,reveal=null,enter=1,wave=false}={}){const tall=(sh,H)=>{const S=DS.STEPS[sh];return Math.min(H*(S.rows[1]-S.rows[0])*(sh==='tall'?1.56:1.95),(x1-x0)/Math.max(...S.n)*2.6);};
+// the models' heels stand this far (share of their height) up from the lit front edge, on the step itself (owner, Dec 23: "standing
+// slightly too forward... at the very edge of the step"); the tap boxes come from the same feet line, so they move along
+const BACK=.025;
+function stairs(g,W,H,t,{x0=0,x1=W,top=0,gone=new Set(),own=0,hot=0,sel=0,picked=null,reveal=null,enter=1,wave=false}={}){const tall=(sh,H)=>{const S=DS.STEPS[sh];return Math.min(H*(S.rows[1]-S.rows[0])*(sh==='tall'?1.56:1.95),(x1-x0)/Math.max(...S.n)*2.6);};
  // an upright phone: the back row stands low enough that nobody is behind the Pause and Exit buttons (`top` = their bottom edge)
- const bd=backdrop(g,W,H,t,'set-stairs',{fit:top&&x1>=W?(sh,y)=>Math.min(1,(H-top-tall(sh,H)*.97)/(H-y(DS.STEPS[sh].rows[0]))):null}),sp=spots(bd.shape),S=DS.STEPS[bd.shape],hits=[];
+ const bd=backdrop(g,W,H,t,'set-stairs',{fit:top&&x1>=W?(sh,y)=>Math.min(1,(H-top-tall(sh,H)*(1+BACK))/(H-y(DS.STEPS[sh].rows[0]))):null}),sp=spots(bd.shape),S=DS.STEPS[bd.shape],hits=[];
  if(!bd.pic)S.rows.forEach((f,r)=>{const y=H*f,nx=r+1<S.rows.length?H*S.rows[r+1]:H;g.fillStyle=vgrad(g,y,nx,'rgba(110,130,255,.5)','rgba(24,26,84,.95)');g.fillRect(0,y-H*.012,W,nx-y+H*.012);g.fillStyle='#e6ecff';g.fillRect(0,y-H*.012,W,Math.max(2,H*.006));});
- const cw=(x1-x0)/Math.max(...S.n),mh=tall(bd.shape,H);
- for(const q of sp.slice().sort((a,b)=>a.r-b.r||a.i-b.i)){if(gone.has(q.n)&&reveal?.n!==q.n||q.n===own)continue;const x=(x0+x1)/2+(q.i-(q.of-1)/2)*cw,fy=bd.y(q.y)+mh*.03,k=clamp(enter*1.7-(S.rows.length-1-q.r)*.12-q.i*.03,0,1),rv=!reveal?null:reveal.many?(reveal.many.has(q.n)?{v:reveal.many.get(q.n),k:reveal.k,good:reveal.many.get(q.n)<1000}:null):reveal.n===q.n?reveal:null;if(k<=0)continue;
-  model(g,x,fy-(1-k)*H*.35,mh,q.n*5+q.r,{pose:rv?(rv.good?'open':'sorry'):k<1?(Math.floor(t*5)%2?'walk1':'walk2'):wave?'wave':'stand',n:q.n,v:rv?rv.v:null,open:rv?rv.k:0,t,alpha:k,hot:hot===q.n||!!picked?.has(q.n)});
+ const cw=(x1-x0)/Math.max(...S.n),mh=Math.min(tall(bd.shape,H),(bd.y(S.rows[0])-5)/(1+BACK));/* nobody's hair above the top of the screen */
+ for(const q of sp.slice().sort((a,b)=>a.r-b.r||a.i-b.i)){if(gone.has(q.n)&&reveal?.n!==q.n||q.n===own)continue;const x=(x0+x1)/2+(q.i-(q.of-1)/2)*cw,fy=bd.y(q.y)-mh*BACK,k=clamp(enter*1.7-(S.rows.length-1-q.r)*.12-q.i*.03,0,1),rv=!reveal?null:reveal.many?(reveal.many.has(q.n)?{v:reveal.many.get(q.n),k:reveal.k,good:reveal.many.get(q.n)<1000}:null):reveal.n===q.n?reveal:null;if(k<=0)continue;
+  model(g,x,fy-(1-k)*H*.35,mh,q.n*5+q.r,{pose:rv?(rv.good?'open':'sorry'):k<1?(Math.floor(t*5)%2?'walk1':'walk2'):wave?'wave':'stand',n:q.n,v:rv?rv.v:null,open:rv?rv.k:0,t,alpha:k,hot:sel===q.n?2:hot===q.n||!!picked?.has(q.n)});
   // where a finger finds this one: the whole metal case (x,y,w,h; the plate + its rim and handle), then the woman holding it
-  const M=DS.MODEL,z=mh/M.unit,pl=DS.modelWin((q.n*5+q.r)%DS.NM,'stand');hits.push({n:q.n,x:x+(pl[0]-24-M.feet[0])*z,y:fy+(pl[1]-40-M.feet[1])*z,w:(pl[2]+48)*z,h:(pl[3]+66)*z,cx:x,fy,mh,cw});}return hits;}
+  const M=DS.MODEL,z=mh/M.unit,pl=DS.modelWin((q.n*5+q.r)%DS.NM,'stand');hits.push({n:q.n,x:x+(pl[0]-24-M.feet[0])*z,y:fy+(pl[1]-40-M.feet[1])*z,w:(pl[2]+48)*z,h:(pl[3]+66)*z,cx:x,fy,mh,cw});
+  // highlighted, waiting for the second tap: a gold frame pulsing round her case
+  if(sel===q.n){const b=hits[hits.length-1],p=.5+.5*Math.sin(t*6),o=b.w*(.05+.05*p);g.save();g.strokeStyle='#ffd76a';g.lineWidth=Math.max(2.5,b.w*.05);g.shadowColor='#ffb52e';g.shadowBlur=b.w*(.2+.25*p);rr(g,b.x-o,b.y-o,b.w+o*2,b.h+o*2,b.w*.1);g.stroke();g.stroke();g.restore();}}return hits;}
 // the case under a finger: a metal case itself wins; else the woman you see there (the front row stands before the one behind it); else the
 // nearest case, if the finger is just beside it. Gone cases are not in `hits`, so their empty step belongs to nobody
 function caseAt(hits,x,y){const f=hits.slice().reverse(),c=f.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(c)return c;

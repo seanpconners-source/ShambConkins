@@ -48,8 +48,9 @@ const THEME_LYRICS=[[7.4,'LITTLE BUFF BOYS! (BUFF BOYS!)',[0,.4,.75,1.4,1.75]],[
  [18.6,'LITTLE BODIES, HEADS OF BOYS',[0,.45,1.1,1.45,1.7]],[20.9,'BODIES OF BEARS!',[0,.5,.8]],[26.2,'LITTLE BUFF BOYS!!',[0,.4,.8]]]
  .map(([t,text,at])=>({t,syl:text.split(' ').map((w,k)=>({t:t+(at[k]??k*.4),d:.4,text:w}))}));
 async function buffBoys(s){
+ if(s.solo?.alone&&s.players.length<2)s.players=[s.players[0],require("src/engines/gameshow/guests.js").guestPlayer(s,'buff:rival')];// one player: the other boy is one of our characters
  const [c,x]=s.canvas(900,600,{fill:true});const fb=fullBleed(s,{bg:'#0b0510'});s.shared=true;s.updateScores();
- const on=!!s.online,me=on?s.online.me:0,them=1-me,cpu=!on&&isCpu(s),board=s.origin==='board';
+ const on=!!s.online,me=on?s.online.me:0,them=1-me,alone=!on&&!!s.solo?.alone,cpu=alone||!on&&isCpu(s),board=s.origin==='board';
  const seed='buff:'+Math.floor(s.random()*1e9),Rn=seededRandom(seed+':lines'),Rc=seededRandom(seed+':cpu'),skill=cpu?.25+.7*cpuSkill(s):.6;
  const N={flex:board?14:22,sets:board?2:R.PUMP.sets,cuts:board?3:R.STOP.cuts,water:board?1:2};
  const fx=new Fx(),score=[0,0],rounds=[[],[]];let t=0,phase='load',banner=null,bubble=null;
@@ -479,7 +480,7 @@ async function buffBoys(s){
  let endText='';
  // ---------------------------------------------------------------- the show
  SND.loadClips();await BS.ready(BS.SLOT_NAMES,4000);if(!s.alive)return;layout();
- const intro=`Little Buff Boys (the I Think You Should Leave sketch): you're the boys. Each of you is a little buff boy in a goose suit${on?'':cpu?' (the CPU is the other boy)':' (P1 plays on the left half of the screen, P2 on the right)'}. EVERYBODY CLAP: tap like crazy so the boss, Cal, has gotta come up and be the body judge. SHOW 'EM: swipe each arrow the host calls as it hits the line. GOOSE 'EM UP: tap to goose your suit, swipe up to bank it before it pops. STOP THE MUSIC, HARD: hold to flex, let go the instant he yells stop. Between rounds, first to tap when he yells WATER! THE PICK: tap when Cal looks at your boy.`;
+ const intro=`Little Buff Boys (the I Think You Should Leave sketch): you're the boys. Each of you is a little buff boy in a goose suit${on?'':cpu?' (another little buff boy is up there with you)':' (P1 plays on the left half of the screen, P2 on the right)'}. EVERYBODY CLAP: tap like crazy so the boss, Cal, has gotta come up and be the body judge. SHOW 'EM: swipe each arrow the host calls as it hits the line. GOOSE 'EM UP: tap to goose your suit, swipe up to bank it before it pops. STOP THE MUSIC, HARD: hold to flex, let go the instant he yells stop. Between rounds, first to tap when he yells WATER! THE PICK: tap when Cal looks at your boy.`;
  s.hint(intro);
  if(!await s.pass(0,intro,on?'Ready':cpu?'Showtime':'Both ready'))return;
  await SND.clipsReady(8000);if(!s.alive)return;
@@ -518,6 +519,7 @@ async function buffBoys(s){
  endText=w<0?'IT\'S A TIE, BOTH BRICK SHITHOUSES':`${(s.players[w]?.name||'').toUpperCase()} IS THE BUFFEST BOY`;
  if(w>=0){pose(w,'win',99);pose(1-w,'sad',99);}host.pose='yell';SND.cheer(1);if(on)nf.finish({sc:score[me]});
  await sleep(3.2);if(!s.alive)return;
+ if(alone&&w===0)s.solo.won=true;
  s.finish([score[0],score[1]],`Little Buff Boys: ${s.players[0].name} ${score[0]}, ${s.players[1].name} ${score[1]}.`);
 }
 Object.assign(exports,{buffBoys});

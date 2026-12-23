@@ -56,7 +56,7 @@ async function contestantsRow(s){
   const body=deck.shift();let cameo=null;if(R()<CAMEO_K){cameos=cameos||aud.cameoList();if(cameos.length)cameo=cameos[Math.floor(R()*cameos.length)];}return {body,cameo};};
  let seats_=null;const newGuest=()=>{const g=dealGuest()||{name:'Guest',short:'Guest',col:'#e86a92',id:null};return {name:g.short,full:g.name,col:g.col,face:g.id,guest:true,...nextBody()};};
  const short=n=>String(n).replace(/\s*\(CPU\)\s*$/i,'');
- const seats=row?.seats||[newGuest(),{p:0,name:short(names[0]),col:'#e63946',...nextBody()},ep?.alone?newGuest():{p:1,name:short(names[1]),col:'#3a86ff',...nextBody()},newGuest()].map(o=>({...o,bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0}));seats_=seats;
+ const seats=row?.seats||[newGuest(),{p:0,name:short(names[0]),col:'#e63946',...nextBody()},ep?.alone||s.solo?.alone?newGuest():{p:1,name:short(names[1]),col:'#3a86ff',...nextBody()},newGuest()].map(o=>({...o,bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0}));seats_=seats;
  if(row){row.seats=seats;seats.forEach(o=>{o.bid=null;o.over=false;o.lit=0;o.pose='stand';o.score=0;o.in=o.here?1:0;});}
  const N=ep?1:board?2:4,items=[];{const bag=ITEMS.slice();for(let i=0;i<N;i++)items.push(bag.splice(Math.floor(R()*bag.length),1)[0]);}
  snd.prepare(items.map(it=>`It's ${TV.art(it[1])}!`));if(ep?.want)snd.want(ep.want);
@@ -312,7 +312,8 @@ async function contestantsRow(s){
   // a guest winner goes up on stage; the next guest is called down to that podium and bids first
   if(seats[wi].guest&&n<N-1){const o=seats[wi];cut('stage');K.say(`${o.name}, come on up here!`,1800);await K.wait(1600);{const old=seats[wi].body;seats[wi]={...newGuest(),bid:null,won:[],score:0,in:0,here:false,pose:'stand',poseT:0,mood:'normal',lit:0};deck.push(old);}await callDown(wi);start=wi;}
   item=null;}
- if(!s.alive)return;K.mode='over';cur=-1;cut('row');const a=seats.find(o=>o.p===0).score,b=seats.find(o=>o.p===1).score,w=a===b?-1:a>b?0:1;
- if(w>=0){K.show(`${names[w].toUpperCase()} WINS!`,money([a,b][w])+' in prizes',3,'#ffe23a');sfx.winner();s.react?.(w,'win');}else K.show(a?'IT\'S A TIE!':'NO PRIZES TODAY','Both '+money(a),3,'#fff');
- await K.wait(3000);s.finish([a,b],`${names[0]} ${money(a)} · ${names[1]} ${money(b)}`);}
+ if(!s.alive)return;K.mode='over';cur=-1;cut('row');const a=seats.find(o=>o.p===0).score,b=seats.find(o=>o.p===1)?.score||0,w=a===b?-1:a>b?0:1;
+ if(s.solo?.alone&&a>0)s.solo.won=true;
+ if(w>=0){K.show(`${names[w].toUpperCase()} WINS!`,money([a,b][w])+' in prizes',3,'#ffe23a');sfx.winner();s.react?.(w,'win');}else K.show(a?'IT\'S A TIE!':'NO PRIZES TODAY',names[1]?'Both '+money(a):'Thanks for playing',3,'#fff');
+ await K.wait(3000);s.finish([a,b],names[1]?`${names[0]} ${money(a)} · ${names[1]} ${money(b)}`:`${names[0]} ${money(a)}`);}
 Object.assign(exports,{contestantsRow,cpuBid,drawRef});

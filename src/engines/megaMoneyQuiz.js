@@ -281,5 +281,6 @@ async function megaMoneyQuiz(s){
  if(top){cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'wins '+money(top.score)+'!']});snd.cue('win',{vol:.7});snd.crowd('cheer',.5);await say('winner');}
  cut('chunky',{chunky:'wave',ck:{x:0,dx:0,zoom:1}});await say('bye');await nap(600);
  const scores=s.players.map((_,i)=>Math.max(0,C[i].score));
+ if(s.solo?.alone&&C.every(c=>c===C[0]||c.score<C[0].score))s.solo.won=true;
  s.finish(scores,C.map(c=>`${c.short} ${money(c.score)}`).join(' · ')+'.');}
 Object.assign(exports,{megaMoneyQuiz});

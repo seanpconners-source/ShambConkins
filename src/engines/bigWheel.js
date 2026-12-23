@@ -203,7 +203,7 @@ async function bigWheel(s){
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'THE BIG WHEEL online: three contestants, closest to $1.00 without going over wins.':cpu?`THE BIG WHEEL vs ${names[1]} and a studio contestant: pull the wheel down hard, closest to $1.00 without going over wins.`:'THE BIG WHEEL: two players and a studio contestant. Pull the wheel down hard; closest to $1.00 without going over wins.','Come on down!'))return;
  await SS.ready(['stage-wheel','stage-wheel-tall','curtain','wheel-frame','wheel-logo','host','model','model-2','nametag'],5000);
- if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});mode='intro';introT=s.episode?2.3:0;
+ if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});mode='intro';introT=s.episode&&!s.episode.single?2.3:0;
  banner={big:'SHOWCASE SHOWDOWN!',small:C.map(o=>o.name.toUpperCase()).join(' · '),t:2.6,col:'#ffe23a'};await wait(2600);
  say('Time to spin the big wheel! Closest to a dollar without going over wins.',2600,'point');introT=Math.max(introT,2.3);await wait(2600);snd.title(false);
  for(const ci of order){if(!s.alive)return;await turn(ci);if(!s.alive)return;
@@ -219,6 +219,7 @@ async function bigWheel(s){
  winnerSeat=w;banner={big:`${C[w].name.toUpperCase()} WINS!`,small:'On to the Showcase!',t:3,col:'#ffe23a'};if(!snd.clip('showcase-win',{max:9,fout:1.4})){if(w<2)sfx.winner();else sfx.jackpot();}else sfx.applause(3,.7);modelPose='clap';say(`${C[w].name}, you're going to the Showcase!`,3000,'cheer');if(w<2)s.react?.(w,'win');
  await wait(3200);
  const score=i=>(C[i].over?0:C[i].total)+(i===w?200:0)+Math.round(C[i].bonus/100);
+ if(s.episode?.single&&s.solo&&w===0)s.solo.won=true;
  if(s.episode)s.episode.out={winner:w,bonus:C.map(o=>o.bonus||0),totals:C.map(o=>o.over?-1:o.total)};
  s.finish([score(0),score(1)],`THE BIG WHEEL · ${C.map(o=>`${o.name} ${o.over?'over':label(o.total)}`).join(' · ')} · ${C[w].name} wins`);}
 Object.assign(exports,{bigWheel,simSpin,WHEEL,valueAt});

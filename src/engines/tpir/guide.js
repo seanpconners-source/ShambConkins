@@ -212,7 +212,7 @@ async function runGuide(s,{onePlayer=false}={}){
  const [c,x]=s.canvas(900,560,{fill:true});fullBleed(s,{bg:'#120c08'});
  const ADS=pickAds();await SS.ready(['tv-frame','tv-frame-tall','tv-frame-fold','guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4','guide-promo-coffinflop','guide-promo-capitalroom','guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-deal','keyart:trivia-hardcore','keyart:little-buff-boys',...ADS.map(a=>a[0]),'keyart:price-bid-off-logo'],3500);if(!s.alive)return null;
  const G=makeGuide(ADS),mus=guideMusic();s.cleanup(()=>mus.stop());
- let t=0,phase='guide',phT=0,pick=null,alone=false,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
+ let t=0,phase='guide',phT=0,pick=null,alone=onePlayer,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
  const clockAt=()=>{const sec=Math.floor(t)%60;return `8:59:${String(sec).padStart(2,'0')}`;};
  // the set for this screen shape, laid to cover the screen; the guide goes on its screen hole
  function layout(){const W=s.W,H=s.H,sh=require("src/bgShape.js").shape(W,H),slot=sh==='tall'?'tv-frame-tall':sh==='fold'?'tv-frame-fold':'tv-frame',pic=SS.picture(slot)||SS.picture('tv-frame'),geo=SS.TV_GEOM[pic===SS.picture(slot)?slot:'tv-frame'];
@@ -251,7 +251,7 @@ async function runGuide(s,{onePlayer=false}={}){
  s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;phT+=dt;
   if(phase==='tune'){if(phT>.25)osd=showOf(pick)?.ch||'CH 02';if(phT>1.9){osd=null;phase='done';done({pick,alone});}}
   if(phase!=='done')draw();});
- s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},tune:(p,solo=false)=>{alone=!!solo&&onePlayer;/* tests: one player, no CPU */tune(p||'episode');}};
+ s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},tune:p=>tune(p||'episode')};
  return finished;}
 // The show picked in the guide, started as its own Arcade game (gameLauncher switchGame). Returns true when it switched.
 function goToShow(s,pick){const sh=showOf(pick.pick);if(!sh||!s.switchTo)return false;

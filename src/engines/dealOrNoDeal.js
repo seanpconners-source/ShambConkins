@@ -41,8 +41,8 @@ async function dealOrNoDeal(s){
  const P=s.players.slice(0,2).map((p,i)=>({i,who:{p:i},id:p.character,name:p.name,short:p.name,human:!(cpu&&i===1),body:HOUSE.contestantBody(p.character,usedBodies),nerve:cpu&&i===1?.35+.5*cpuSkill(s)*rnd()+.1:.5,pose:'stand',mood:'normal',won:0,own:0,had:0,deal:false}));
  const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
  // ---- what the shots draw
- const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
- let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,decWait=null,readyAt=0,asking=null;
+ const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,sel:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
+ let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,selAt=0,decWait=null,readyAt=0,asking=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
  const caption=h=>{cap.innerHTML=h||'';};
@@ -53,7 +53,10 @@ async function dealOrNoDeal(s){
  const banner=(text,col='#ffd76a',secs=2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
  // ---- touch: a case on the steps, the button or its lid; any other tap hurries things along
  g.canvas.addEventListener('pointerdown',ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width,y=(ev.clientY-r.top)*s.H/r.height,inB=b=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;if(s.paused)return;
-  if(pickWait){if(time<readyAt)return;const h=D.caseAt(hits,x,y);if(h&&!st.picked?.has(h.n)){vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;f(h.n);}return;}
+  if(pickWait){if(time<readyAt)return;const h=D.caseAt(hits,x,y);if(!h||st.picked?.has(h.n))return;
+   // the first tap lights her up, a tap on another one moves the light, a second tap on the lit one picks her (owner, Dec 23)
+   if(st.sel!==h.n){st.sel=h.n;selAt=time;vibrate(8);fx.lit();caption(`Case <b>${h.n}</b>? Tap it again to pick it.`);return;}
+   if(time-selAt<.15)return;vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;st.sel=0;f(h.n);return;}
   if(decWait){if(time<readyAt||!btn)return;const v=inB(btn.deal)?1:inB(btn.no)?0:null;if(v!=null){const f=decWait;decWait=null;f(v);}return;}
   if(waiting&&!asking)hurry=true;});
  const onKey=ev=>{if(!decWait||s.paused||time<readyAt)return;const k=ev.key.toLowerCase();if(k==='d'||k==='n'){const f=decWait;decWait=null;f(k==='d'?1:0);}};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
@@ -77,7 +80,7 @@ async function dealOrNoDeal(s){
   switch(st.shot){
   case 'title':D.backdrop(g,W,H,t,'title-bg');D.logo(g,W/2,H*.52,Math.min(W*.84,H*(DS.has('logo')?1.9:1.05))*(1+.02*Math.min(lt,4)),t);break;
   case 'wide':{/* he stands on the round stage in the picture (its floor per shape), not on the crowd in front of it */const bd=D.backdrop(g,W,H,t,'set-wide'),fy=bd.pic?bd.y({wide:.745,tall:.64,fold:.735}[bd.shape]):H*.93,h=Math.min(H*.36,W*.72);D.host(g,W*(.3+.2*Math.min(1,lt/2.4)),fy,h,lt<2.4?(Math.floor(t*4)%2?'walk1':'walk2'):'arms',t,st.talk);break;}
-  case 'stairs':hits=D.stairs(g,W,H,t,{x0:B.x0,x1:B.x1,top:B.top,gone:st.gone,own:st.own,hot:st.hot,picked:st.picked,reveal:st.reveal,enter:st.entering?lt/1.7:1,wave:st.wave});break;
+  case 'stairs':hits=D.stairs(g,W,H,t,{x0:B.x0,x1:B.x1,top:B.top,gone:st.gone,own:st.own,hot:st.hot,sel:st.sel,picked:st.picked,reveal:st.reveal,enter:st.entering?lt/1.7:1,wave:st.wave});break;
   case 'model':{D.backdrop(g,W,H,t,'set-stairs');g.fillStyle='rgba(5,5,24,.45)';g.fillRect(0,0,W,H);const h=Math.min(H*1.2,span*1.9),n=st.hot,rv=st.reveal;D.model(g,cx,H*.1+h,h,n*5,{pose:rv?(rv.good?'open':'sorry'):st.carry?(Math.floor(t*4)%2?'walk1':'walk2'):'stand',n,v:rv?rv.v:null,open:rv?rv.k:0,t});break;}
   case 'center':{D.backdrop(g,W,H,t,'set-podium',{call:st.call});const h=Math.min(H*.86,span*1.12),fy=H*.98,hx=cx-span*.24,px=cx+span*.2,wx=px+(1-Math.min(1,lt/1.6))*span*.5*(st.walk?1:0);D.person(g,s,c,wx,fy,h,{t,dir:-1});if(st.own||st.podium)D.podium(g,px,fy+h*.04,h*.52,st.own);D.host(g,hx,fy,h,st.hp,t,st.talk);break;}
   case 'host':{D.backdrop(g,W,H,t,'set-podium',{call:st.call});const h=Math.min(H*1.35,span*1.7);D.host(g,cx,H*.13+h,h,st.hp,t,st.talk);break;}
@@ -102,7 +105,7 @@ async function dealOrNoDeal(s){
  const gone=()=>!s.alive,poses=(l,pose,mood='normal')=>l.forEach(p=>{p.pose=pose;p.mood=mood;});
  const fillIn=(t,n)=>t.replace('{n}',n).replace('{name}',n?MODELS[n-1]:'');
  const remaining=()=>Array.from({length:26},(_,i)=>i+1).filter(n=>!st.gone.has(n)&&n!==st.own);
- async function choose(c,label,auto=false,not=[]){st.label=label;cut('stairs',{hot:0,reveal:null});if(c.human&&!auto&&!AUTO()){snd.skip();caption(`<b>${label}</b>`);readyAt=time+.35;return new Promise(res=>{pickWait=res;});}await nap(auto?160:quick?260:650);return pick(remaining().filter(n=>!not.includes(n)));}
+ async function choose(c,label,auto=false,not=[]){st.label=label;st.sel=0;cut('stairs',{hot:0,reveal:null});if(c.human&&!auto&&!AUTO()){snd.skip();caption(`<b>${label}</b>`);readyAt=time+.35;return new Promise(res=>{pickWait=res;});}await nap(auto?160:quick?260:650);return pick(remaining().filter(n=>!not.includes(n)));}
  // one case: she opens it, the amount goes dark on the board, everybody reacts
  async function openCase(c,n,{fast=false,mute=false}={}){const v=st.at[n],good=v<1000,awful=v>=100000,name=MODELS[n-1];st.hot=n;
   if(fast){caption(`<b>${e(c.short)}:</b> ${e(fillIn(pick(CON.pick),n))}`);await nap(mute?120:420);}

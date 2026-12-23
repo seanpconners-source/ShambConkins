@@ -19,4 +19,6 @@ function guestDeck(seed,exclude=[],salt='guests'){const R=seededRandom(`${seed}:
  const deal=()=>{if(!d.length)return null;const id=d[k%d.length],name=nameOf(id).split(/\s+[·\/]\s+/)[0].trim();k++;return {id,name,short:shortName(name),col:COLS[(k-1)%COLS.length]};};
  // the next n guests (to load their name clips before they're called)
  deal.peek=n=>{const out=[];for(let i=0;i<n&&d.length;i++){const id=d[(k+i)%d.length],name=nameOf(id).split(/\s+[·\/]\s+/)[0].trim();out.push({id,name,short:shortName(name)});}return out;};return deal;}
-Object.assign(exports,{guestDeck,shortName,nameOf,facePool});
+// A show played by one player (s.solo.alone) that needs somebody in seat 1: a character from the game under their own name
+function guestPlayer(s,salt='rival'){const d=guestDeck(s.seed,s.players.map(p=>p.character),salt)()||{id:s.players[0].character==='amber'?'sean':'amber',name:'Guest',short:'Guest'};return {name:d.short,character:d.id,guest:true,powerups:[]};}
+Object.assign(exports,{guestPlayer,guestDeck,shortName,nameOf,facePool});

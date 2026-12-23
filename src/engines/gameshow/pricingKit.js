@@ -92,7 +92,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  K.run=async({title,sub,col='#ffe23a',pass,intro=[],ready=[],play,result})=>{
   if(!s.fromMenu&&!await s.pass(0,pass,'Come on down!'))return;
   const bk=ST.STAGE_BORROW[kind];await SS.ready(ready.concat(['curtain',...['','-tall','-fold'].flatMap(f=>[`stage-${kind}${f}`,...(bk?[`stage-${bk}${f}`]:[])])]),5000);if(!s.alive)return;
-  if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});K.mode='intro';K.introT=s.episode?2.3:0;
+  if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});K.mode='intro';K.introT=s.episode&&!s.episode.single?2.3:0;
   K.show(title+'!',sub,2.6,col);snd.voice('say-lets-play',{at:.6,alt:'v-lets-'+kind});await K.wait(2600);
   for(const [line,ms] of intro){if(!s.alive)return;K.say(line,ms);K.introT=Math.max(K.introT,2.3);await K.wait(ms-200);}
   snd.title(false);K.mode='play';
@@ -101,6 +101,9 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
    K.show(names[i].toUpperCase(),`IT'S YOUR TURN AT ${title}!`,1.6,'#fff');K.say(`${names[i]}, it's your turn!`,1600);K.cast.present(3.4,'wave');sfx.applause(1.6,.5);await K.wait(1600);if(!s.alive)return;await play(i);}
   if(!s.alive)return;K.mode='over';const {scores,summary,lines=[]}=result(),[a,b]=scores,w=a===b?-1:a>b?0:1;
   // in THE EPISODE (tpir/episode.js) one contestant played: their result was shown, the episode carries on
+  if(ep?.single){// one player from the menu of pricing games: nobody to beat, just what you won
+   if(a>0){if(s.solo)s.solo.won=true;K.show(`${names[0].toUpperCase()} WINS!`,lines[0]||money(a),3,'#ffe23a');sfx.winner();s.react?.(0,'win');}else K.show('NOT THIS TIME','Thanks for playing',3,'#fff');
+   await K.wait(3000);s.finish([a,0],`${title}: ${a>0?lines[0]||money(a):'no win'}`);return;}
   if(ep){const R2=result();ep.out={won:scores[ep.only]||0,line:lines[ep.only]||'',car:(R2.cars||[])[ep.only]||null,prizes:(R2.prizes||[])[ep.only]||[]};await K.wait(900);s.finish([a,b],summary);return;}
   if(w>=0){K.show(`${names[w].toUpperCase()} WINS!`,lines[w]||money(scores[w]),3,'#ffe23a');sfx.winner();s.react?.(w,'win');}else K.show(a?'IT\'S A TIE!':'NOBODY WON','Both '+money(a),3,'#fff');
   await K.wait(3000);s.finish([a,b],summary);};

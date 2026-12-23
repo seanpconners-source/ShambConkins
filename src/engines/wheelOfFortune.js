@@ -535,5 +535,6 @@ async function wheelOfFortune(s){
  if(!board&&top.player>=0&&s.alive)await bonusRound(top);
  if(busy())return;cut('host',{patPose:'bye'});snd.cue('theme',{vol:.6});snd.crowd('applause',.45);await say('bye');await nap(800);
  const scores=s.players.map((_,i)=>C[i].bank);
+ if(s.solo?.alone&&top===C[0]&&top.bank>0)s.solo.won=true;
  s.finish(scores,s.players.map((p,i)=>`${p.name} ${money(C[i].bank)}`).join(' · ')+(top.player<0?` · ${top.short} took the show with ${money(top.bank)}.`:'.'));}
 Object.assign(exports,{wheelOfFortune});

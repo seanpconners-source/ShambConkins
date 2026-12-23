@@ -16,6 +16,7 @@ function createDealSfx(){let alive=true,beat=null;const live=new Set(),on=()=>al
   bad(){tone(196,.9,.13,{type:'sawtooth',to:92});tone(208,.9,.09,{type:'sawtooth',to:98});},
   million(){tone(130,1.8,.16,{type:'sawtooth',to:41});tone(55,1.8,.2,{to:30});hiss(.8,.1,{hp:300});},
   dark(){tone(420,.22,.07,{type:'square',to:90});hiss(.12,.08,{hp:1500,at:.04});},
+  lit(){tone(620,.06,.06,{type:'triangle'});},
   pick(){tone(740,.08,.08,{type:'triangle'});tone(1110,.12,.06,{type:'triangle',at:.06});},
   lights(){tone(70,1.3,.2,{to:34});hiss(1,.05,{hp:400});},
   offer(){[110,165,220,330].forEach((f,i)=>tone(f,1.3,.07,{type:'sawtooth',at:i*.03}));tone(48,1.2,.2);},
