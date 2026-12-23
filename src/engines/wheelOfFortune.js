@@ -129,7 +129,7 @@ async function wheelOfFortune(s){
   // not turning a letter: she stands BESIDE the board, never in front of the words (owner, Dec 23); with no room there she's off camera
   const aside=!v.tile&&!v.hold&&lastBoard;if(aside){const G=lastBoard.G,edge=lastBoard.x0+G.w*1.055,half=vh*.13;target=edge+half+half*.7<=F.x1?edge+half:F.x1+vh*.3;}
   if(v.tile&&lastBoard){const G=lastBoard.G,tx=lastBoard.x0+v.tile.c*(G.tw+G.gap)+G.tw/2,hand=handOf(v.tile.pose);target=tx+(320-hand[0])*k;}
-  if(!aside)target=clamp(target,F.x0+vh*.12,F.x1-vh*.12);const d=target-cur,step=Math.max(span*.62,vh*1.2)/60;
+  if(!aside)target=clamp(target,F.x0+vh*.12,F.x1-vh*.12);const now=performance.now(),el=Math.min(.12,Math.max(0,(now-(v.at||now))/1000));v.at=now;/* by the clock, not per frame: a slow phone must not leave her standing in front of the letters */const d=target-cur,step=Math.max(span*.62,vh*1.2)*(aside?1.7:1)*el;
   let pose=v.pose,flip=false;
   if(Math.abs(d)>Math.max(2,vh*.01)){v.x+=clamp(d,-step,step)/span;v.arrived=false;pose=(Math.floor(time*4.2)%2)?'walk2':'walk1';flip=d>0;if(v.pose!=='stand'&&!v.tile)v.pose='stand';}
   else{v.x=(target-F.x0)/span;if(v.tile&&!v.arrived)v.arrived=true;if(!aside)v.to=v.x;}
