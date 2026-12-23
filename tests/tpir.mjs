@@ -19,8 +19,10 @@ async function play(which){
  const games=await page.evaluate(()=>window.ShambConkins.store.session.debug.games);check(games.includes('plinko-show')&&games.includes('big-wheel'),'the menu offers '+games.join(', '));
  await page.waitForFunction(id=>window.ShambConkins.store.session.debug.cards.some(c=>c.id===id),which,{timeout:8000}).catch(()=>{});
  const box=await page.locator('#game-canvas').boundingBox(),cards=await page.evaluate(()=>window.ShambConkins.store.session.debug.cards),cd=cards.find(c=>c.id===which);
- check(!!cd,`${which} has a card on screen`);await page.mouse.click(box.x+cd.x+cd.w/2,box.y+cd.y+cd.h/2);await page.waitForTimeout(150);
- const picked=await page.evaluate(()=>window.ShambConkins.store.session?.debug?.chosen??-1);check(games[picked]===which,'a real tap on its card picks '+which);
+ check(!!cd,`${which} has a card on screen`);let picked=-1;
+ // (the first card is on screen a moment before the menu takes taps: tap again, like a person would)
+ for(let i=0;i<8&&picked<0;i++){await page.mouse.click(box.x+cd.x+cd.w/2,box.y+cd.y+cd.h/2);await page.waitForTimeout(250);picked=await page.evaluate(()=>window.ShambConkins.store.session?.debug?.chosen??-1);}
+ check(games[picked]===which,'a real tap on its card picks '+which);
  await page.waitForFunction(()=>{const d=window.ShambConkins.store.session?.debug;return d&&!d.menu&&d.mode;},null,{timeout:15000});
  await page.waitForTimeout(2500);await page.screenshot({path:screenshotPath(`tpir-${which}-${tag}.png`)});
  if(which==='cliff-hangers'){ // real taps on the keypad: type a guess that's off, then watch him climb

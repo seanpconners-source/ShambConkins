@@ -31,7 +31,7 @@ const PRIZE={name:'A TRIP TO MAUI',v:6420},PRIZE_PUZZLE={name:'A TRIP TO CANCUN'
 
 const CSS=`.wof-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 max(8px,var(--sa-r)) calc(38px + env(safe-area-inset-bottom)) max(8px,var(--sa-l));pointer-events:none;font-family:"SC Nunito",system-ui,sans-serif}
  .wof-ui>*{pointer-events:auto}
- .wof-ui.side{right:51%;top:44px;justify-content:center;padding-bottom:28px}.wof-ui.side .wof-keys{width:100%}
+ .wof-ui.side{right:51%;top:44px;justify-content:center;padding-bottom:28px}.wof-ui.side>*{max-width:100%;box-sizing:border-box}.wof-ui.side>div:last-child,.wof-ui.side .wof-keys,.wof-ui.side .wof-timer{width:100%}
  .wof-cap{max-width:min(94vw,720px);padding:6px 12px;border-radius:10px;background:#0b0630d9;border:1px solid #ffffff2a;color:#fff;font:700 clamp(13px,3.6vmin,17px)/1.3 "SC Nunito",sans-serif;text-align:center}
  .wof-cap:empty{display:none}.wof-cap b{color:#ffd54a}
  .wof-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
