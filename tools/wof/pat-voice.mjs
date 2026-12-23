@@ -25,8 +25,8 @@ async function speak(text,j,out){const common={text,format:'mp3',mp3_bitrate:128
  const raw=path.join(tmp,path.basename(out));fs.writeFileSync(raw,Buffer.from(await r.arrayBuffer()));
  execFileSync('ffmpeg',['-v','error','-y','-i',raw,'-af','silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,loudnorm=I=-16:TP=-1.5:LRA=11','-ac','1','-ar','44100','-b:a','96k',out]);}
 const level=(src,out)=>execFileSync('ffmpeg',['-v','error','-y','-i',src,'-af','loudnorm=I=-16:TP=-1.5','-ac','1','-ar','44100','-b:a','96k',out]);
-let copied=0;for(const l of PAT_LINES)for(const [key,,slug] of l[4]||[]){const out=path.join(OUT,key+'.mp3');if(!force&&fs.existsSync(out))continue;if(!dry)level(path.join(WII,slug+'.mp3'),out);copied++;}
-console.log(copied,'real clips copied');
+let copied=0;for(const l of PAT_LINES)for(const [key,,slug] of l[4]||[]){const out=path.join(OUT,key+'.mp3');if(fs.existsSync(out))continue;/* never over a clip that's there: those have the site's tag cut off */if(!dry)level(path.join(WII,slug+'.mp3'),out);copied++;}
+console.log(copied,'real clips copied'+(copied?': cut the site tags off with tools/gameshow/trim-site-tags.py (all wof-pat-*.mp3 of a fresh copy at once)':''));
 const jobs=[];
 for(const [key,text,takes,who,,mood] of PAT_LINES){if(only&&!only.test(key))continue;for(let n=1;n<=takes;n++){const out=path.join(OUT,`wof-v-${key}-${n}.mp3`);
  if(!force&&fs.existsSync(out))continue;jobs.push({key:`${key}-${n}`,who,mood,text,out});}}

@@ -472,10 +472,13 @@ self.addEventListener('message',e=>{const d=e.data||{};
 `;
   // the release workflow puts these files on Cloudflare, which refuses any file over 25 MiB: fail here, not there
   for (const [name, buf] of [...files, ['index.html', Buffer.from(app)]]) if (buf.length > 24 * 1048576) throw new Error(`app file ${name} is ${(buf.length / 1048576).toFixed(1)} MB; Cloudflare takes files up to 25 MiB`);
-  fs.rmSync(pwaDir, {recursive: true, force: true});
+  // files in a/ are named after their contents: the ones already there from the last build stay (3 GB written again every time otherwise)
+  const aDir = path.join(pwaDir, 'a'), have = new Set();
+  if (fs.existsSync(aDir)) for (const f of fs.readdirSync(aDir)) { const b = files.get(f); if (b && fs.statSync(path.join(aDir, f)).size === b.length) have.add(f); else fs.rmSync(path.join(aDir, f)); }
+  if (fs.existsSync(pwaDir)) for (const f of fs.readdirSync(pwaDir)) if (f !== 'a') fs.rmSync(path.join(pwaDir, f), {recursive: true, force: true});
   fs.mkdirSync(path.join(pwaDir, 'icons'), {recursive: true});
-  fs.mkdirSync(path.join(pwaDir, 'a'));
-  for (const [name, buf] of files) fs.writeFileSync(path.join(pwaDir, 'a', name), buf);
+  fs.mkdirSync(aDir, {recursive: true});
+  for (const [name, buf] of files) if (!have.has(name)) fs.writeFileSync(path.join(aDir, name), buf);
   fs.writeFileSync(path.join(pwaDir, 'index.html'), app);
   fs.writeFileSync(path.join(pwaDir, 'manifest.webmanifest'), JSON.stringify(PWA_MANIFEST, null, 1));
   fs.writeFileSync(path.join(pwaDir, 'sw.js'), sw);

@@ -14,8 +14,8 @@ if(mode==='vs')await D(()=>{const s=window.ShambConkins.store.profile.settings;s
 await D(()=>{window.ShambConkins.requestGame({id:'mega-money-quiz',origin:'arcade',quick:true,solo:undefined});});
 await page.waitForFunction(()=>window.ShambConkins.store.session?.debug||[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim())),null,{timeout:20000});
 await D(()=>[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim()))?.click());
-const shots=new Set(),did=new Set(),snap=new Set();const t0=Date.now();
-while(Date.now()-t0<600000){
+const scenes=new Set(),shots=new Set(),did=new Set(),snap=new Set();const t0=Date.now();
+while(Date.now()-t0<900000){
  const r=await D(()=>{const s=window.ShambConkins.store.session,d=s?.debug;if(!d)return {gone:true};
   const rd=document.querySelector('.pass-overlay [data-ready]');if(rd){rd.click();return {pass:true};}
   const st=d.st,out={shot:st.shot,mega:st.mega};
@@ -26,8 +26,9 @@ while(Date.now()-t0<600000){
   if(by('ALL')){(Math.random()<.5?by('ALL'):by('HALF')).click();out.did='wager';return out;}
   if(btns.length){btns[0].click();out.did='btn';return out;}
   if(/Tap a square/.test(document.querySelector('.dv-hint')?.textContent||'')){out.tap=true;return out;}
+  if(st.game){if(Math.random()<.6){d.tapGame();out.did='chunky game';}return out;}if(st.shot==='chunky'&&st.scene)out.scene=st.scene;
   d.skip();return out;});
- if(r.gone)break;if(r.shot)shots.add(r.shot);if(r.did)did.add(r.did);
+ if(r.gone)break;if(r.shot)shots.add(r.shot);if(r.did)did.add(r.did);if(r.scene)scenes.add(r.scene);
  if(r.tap){// a real tap on a square that's still there
   const pt=await page.evaluate(()=>{const s=window.ShambConkins.store.session,c=document.querySelector('.game-canvas'),cr=c.getBoundingClientRect(),d=s.debug,left=d.sq.filter(q=>!q.gone);const q=left[Math.floor(Math.random()*left.length)];
    // board rects are in canvas px: find this square's rect by drawing order (the engine keeps them on s.debug via sq index)
@@ -40,7 +41,7 @@ while(Date.now()-t0<600000){
 const end=await D(()=>document.getElementById('dialog').innerText?.slice(0,300)||'');
 check(/\$|wins|win/i.test(end),'the result card: '+end.replace(/\s+/g,' ').slice(0,140));
 for(const n of ['logo','host','player','board','chunky','podiums'])check(shots.has(n),'the show used the '+n+' shot');
-for(const n of ['tap','answer'])check(did.has(n),'a human '+n);
+check(scenes.size>=6,'Chunky did '+scenes.size+' different scenes: '+[...scenes].join(' '));for(const n of ['tap','answer','chunky game'])check(did.has(n),'a human '+n);
 console.log('  shots:',[...shots].join(' '),' did:',[...did].join(' '));
 check(!errors.length,'no page errors '+errors.slice(0,3).join(' | '));
 await browser.close();console.log(bad?`${bad} problem(s)`:'MEGA MONEY QUIZ OK');process.exit(bad?1:0);

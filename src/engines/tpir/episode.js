@@ -327,7 +327,6 @@ async function episode(s,{alone=false}={}){const adsSeen=new Set();// ads alread
   // played alone: the result card is a personal best (no CPU line), like the other play-alone games; the score = cash + prizes
   if(alone&&s.solo){s.solo.kind='game';s.solo.alone=true;}
   s.finish(scores,`THE PRICE IS RIGHT · ${humans.map((h,i)=>`${hName(i)} ${money(scores[i])}`).join(' · ')}`);}}
-// the winner's family: characters from the same show/film as the winner (else anybody), up to four
-function familyFor(id,R){const pool=facePool(),src=id&&character(id)?.source,same=src?pool.filter(f=>f!==id&&character(f)?.source===src):[],rest=pool.filter(f=>f!==id&&!same.includes(f));
- const pick=a=>a.splice(Math.floor(R()*a.length),1)[0],out=[];while(out.length<4&&same.length)out.push(pick(same));while(out.length<4&&rest.length)out.push(pick(rest));return out;}
+// the winner's family (src/data/family.js: the right people for this character first), four of them
+function familyFor(id,R){const pool=facePool();return require('src/data/family.js').familyOf(id,4,{rand:R,prefer:new Set(pool),fill:()=>pool[Math.floor(R()*pool.length)]}).map(x=>x.id);}
 Object.assign(exports,{episode,lineup,GAMES});

@@ -2,9 +2,9 @@
 // basically a Jeopardy style board with trivia. They call the square and get a question or a Chunky, but Chunky didn't figure
 // out what he does yet. He had all summer to figure it out... a real trivia game with good questions"). Launched from the Game
 // Show Channel. Two contestants at the teal and yellow podiums (our players, or a player and a studio guest), the TROSPER CO.
-// board: 5 x 4 squares worth $100-$400 by row. Call a square (tap it): a question (four answers, 15 seconds; right = the money
+// board: 5 x 4 squares worth $100-$400 by row. Call a square (tap it): a question (four answers, 20 seconds; right = the money
 // and you call the next one, wrong = the other player can steal it) or CHUNKY (the mascot comes out and does... something:
-// nothing, gives points, takes points, swaps the scores; Dan isn't sure either). Halfway there's a break, then the MEGA MONEY
+// eight long scenes, megaquiz/chunkyTime.js; Dan isn't sure either). Halfway there's a break, then the MEGA MONEY
 // ROUND (what's left is worth double), then the final question with a wager. Questions = the Millionaire bank (2,692 checked
 // questions, by difficulty). Dan's lines: src/data/dvLines.js (captions until the owner's episode audio gives us his voice).
 const {store}=require('src/state.js');
@@ -21,7 +21,7 @@ const DS=require('src/data/dvSprites.js');
 const PEOPLE=require('src/engines/tpir/people.js');
 
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
-const ROWV=[100,200,300,400],COLS=5,ROWS=4,CHUNKIES=4;
+const ROWV=[100,200,300,400],COLS=5,ROWS=4,CHUNKIES=8,ANSWER=20,STEAL=14,LAST=26;// seconds to answer / steal / answer the final question (owner, Dec 23: a little more time)
 const SEAT=[{name:'teal',col:'#18b3b0',dark:'#0b5f5d',stripe:'#ffd23a'},{name:'yellow',col:'#ffd23a',dark:'#a07b06',stripe:'#18b3b0'}];
 // question difficulty by row: row 0 = rungs 0-3, row 3 = rungs 9-12, the final = 12-14
 const RUNGS=[[0,1,2,3],[4,5,6],[7,8,9],[9,10,11,12]],FINAL=[12,13,14];
@@ -58,13 +58,13 @@ async function megaMoneyQuiz(s){
  const C=s.players.slice(0,2).map((p,i)=>({i,player:i,who:{p:i},name:p.name,short:p.name,human:!(cpu&&i===1),skill:cpu&&i===1?cpuSkill(s):.6,body:i%4,score:0}));
  while(C.length<2){const d=deck()||{id:s.players[0].character,name:'Guest',short:'Guest'};C.push({i:C.length,player:-1,who:{id:d.id},id:d.id,name:d.name,short:d.short,human:false,skill:.35+s.random()*.35,body:C.length%4,score:0});}
  const sk=c=>({solo:{kind:'cpu',skill:c.skill}});// cpuTriviaPick reads s.solo
- // the board: 20 squares, 4 of them hide Chunky (seeded)
+ // the board: 20 squares, 8 of them hide Chunky (seeded)
  const chunkyAt=new Set(shuffle([...Array(COLS*ROWS).keys()],s.random).slice(0,CHUNKIES));
  const sq=[...Array(COLS*ROWS).keys()].map(k=>({k,r:Math.floor(k/COLS),c:k%COLS,v:ROWV[Math.floor(k/COLS)],chunky:chunkyAt.has(k),gone:false}));
  const seen=new Set(store.profile.recentTrivia||[]);
  const pickQ=rungs=>{const pool=shuffle(rungs.flatMap(r=>WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)}))),s.random);const q=pool.find(x=>!seen.has(x.id))||pool[0];seen.add(q.id);return q;};
  // state the shots draw
- const st={shot:'logo',t0:0,cur:0,lit:-1,mega:false,lt:null,banner:null,danPose:'talk',chunky:'stand',focus:-1};
+ const st={shot:'logo',t0:0,cur:0,lit:-1,mega:false,lt:null,banner:null,danPose:'talk',chunky:'stand',focus:-1,ck:{x:0,dx:0,zoom:1},game:null};
  let time=0,hurry=false,adDraw=null,held=false;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
@@ -75,6 +75,7 @@ async function megaMoneyQuiz(s){
  // ---- input: tapping a square on the board (when it's a human's pick), else tapping hurries Dan along
  let pickWait=null,rects=[];
  g.canvas.addEventListener('pointerdown',ev=>{const cr=g.canvas.getBoundingClientRect(),x=(ev.clientX-cr.left)*s.W/cr.width,y=(ev.clientY-cr.top)*s.H/cr.height;
+  if(tapHook){tapHook(x,y);return;}
   if(pickWait&&st.shot==='board'){const hit=rects.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h&&!sq[r.k].gone);if(hit){vibrate(10);const f=pickWait;pickWait=null;f(hit.k);return;}}
   if(snd.talking)hurry=true;});
  // ---- bottom buttons
@@ -182,13 +183,25 @@ async function megaMoneyQuiz(s){
  function chunkySign(cx,cy,w){const pic=DS.picture('chunky-sign');if(pic){const h=w*pic.height/pic.width;g.drawImage(pic,cx-w/2,cy-h/2,w,h);return;}
   const n=6,d=w/n,h=d*1.1;bulbs(cx-w/2-d*.1,cy-h/2-d*.1,w+d*.2,h+d*.2,36,'#fff3b0','#6a5010',d*.05);
   [...'CHUNKY'].forEach((ch,i)=>{const x=cx-w/2+d*(i+.5);g.save();g.translate(x,cy);g.rotate(Math.PI/4);g.fillStyle='#ffd23a';g.fillRect(-d*.34,-d*.34,d*.68,d*.68);g.restore();txt(ch,x,cy+d*.03,d*.5,'#d91f26');});}
+ function drawBanner(W,H,bot){if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(5,5,20,.85)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffd23a',{stroke:'#000',max:W*.94});g.restore();}}}
  function drawShot(W,H){const F=freeRect(W,H);
   if(st.shot==='ad'&&adDraw){adDraw(g,W,H,time);return;}
   if(st.shot==='logo'){backdrop(W,H,'title-bg');logo(W/2,(F.y0+F.y1)/2,Math.min(W*.86,(F.y1-F.y0)*1.4,640));return;}
   if(st.shot==='host'){const fy=F.y1-6,h=Math.min((fy-F.y0)*.95,W*1.15);floorBackdrop(W,H,'set-host',fy-h*.085);onFloor(W*.5,fy,h,()=>dan(W*.5,fy,h,st.danPose));if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
-  if(st.shot==='chunky'){const fy=F.y1-6,sw=Math.min(W*.8,(fy-F.y0)*.62),h=Math.min((fy-F.y0)-sw*.36,W*.92),dh=h*.9,gap=Math.min(W*.3,h*.42);floorBackdrop(W,H,'set-host',fy-h*.1);chunkySign(W/2,F.y0+sw*.24,sw);
-   /* Dan a step behind him */onFloor(W/2-gap*.95,fy-h*.03,dh,()=>dan(W/2-gap*.95,fy-h*.03,dh,'shrug'));onFloor(W/2+gap*.55,fy,h,()=>chunky(W/2+gap*.55,fy,h,st.chunky));return;}
-  if(st.shot==='podiums'||st.shot==='player'){podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  if(st.shot==='chunky'){const ck=st.ck,G=st.game,chipY=chipsBottom(F),fy=chipY-8,sw=Math.min(W*.8,(fy-F.y0)*.62)*(G?.62:1),head=G?clamp(H*.13,64,120):sw*.36,h=Math.min((fy-F.y0)-head,W*.92),dh=h*.9,gap=Math.min(W*.3,h*.42);
+   floorBackdrop(W,H,'set-host',fy-h*.1);if(!G)chunkySign(W/2,F.y0+sw*.24,sw);
+   // Chunky glides to where the scene wants him and moves the way it says
+   ck.vx=ck.vx==null?ck.x:ck.vx+(ck.x-ck.vx)*Math.min(1,1/60*(ck.anim==='run'?9:5));ck.vd=ck.vd==null?ck.dx||0:ck.vd+((ck.dx||0)-ck.vd)*.1;
+   const T=time,a=ck.anim,half=W/2-h*.2,cx=clamp(W/2+gap*.55*(Math.abs(ck.vx)<1.2?1-Math.min(1,Math.abs(ck.vx)):0)+ck.vx*half,-h,W+h),up=a==='hop'||a==='run'?Math.abs(Math.sin(T*(a==='run'?11:8)))*h*.06:0;
+   const rot=a==='lean'?Math.sin(T*1.4)*.07-.06:a==='shake'?Math.sin(T*26)*.035:a==='run'?Math.sin(T*11)*.09:a==='hop'?Math.sin(T*8)*.05:a==='chomp'?Math.sin(T*14)*.05:a==='pant'?Math.sin(T*5)*.02:0,sx=a==='spin'?Math.cos(T*7):1,sy=a==='chomp'?1+Math.sin(T*14)*.04:a==='pant'?1+Math.sin(T*5)*.03:1,z=ck.zoom||1;
+   const dx=clamp(W/2-gap*.95+(ck.vd||0)*half,h*.2,W-h*.2);/* Dan a step behind him */onFloor(dx,fy-h*.03,dh,()=>dan(dx,fy-h*.03,dh,ck.dan||(G?'wince':'shrug')));
+   onFloor(cx,fy,h,()=>{g.save();g.translate(cx,fy-up);g.rotate(rot);g.scale((Math.abs(sx)<.12?.12:sx)*z,sy*z);chunky(0,0,h,st.chunky);g.restore();});st.ckBox=[cx-h*.34,fy-h*1.02,cx+h*.34,fy+4];
+   if(ck.prop){const ps=h*.2,px=clamp(cx+(ck.pd!=null?ck.pd*h:h*.3),ps*.6,W-ps*.6),py=fy-h*(ck.pd!=null?.12:.52)-up+Math.sin(T*6)*h*.015;g.save();g.font=`${ps}px "Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000a';g.shadowBlur=8;g.fillStyle='#fff';g.fillText(ck.prop,px,py);g.restore();}
+   if(G){const y=F.y0+4,ts=clamp(Math.min(W*.06,H*.05),17,36);if(G.ring!=null){const r=h*(.2+G.ring*.42);g.save();g.lineWidth=Math.max(4,h*.02);g.strokeStyle=G.ring<.16||G.ring>.86?'#7dff5a':'#ffd23a';g.beginPath();g.arc(cx,fy-h*.5,r,0,TAU);g.stroke();g.strokeStyle='#ffffff88';g.lineWidth=2;g.beginPath();g.arc(cx,fy-h*.5,h*.2,0,TAU);g.stroke();g.restore();}
+    g.fillStyle='rgba(5,5,20,.78)';g.beginPath();g.roundRect(W*.04,y,W*.92,ts*3.35,ts*.4);g.fill();txt(G.title,W/2,y+ts*.75,ts,'#ffd23a',{max:W*.86,stroke:'#000'});txt(G.sub,W/2,y+ts*1.65,ts*.55,'#fff',{max:W*.86,w:800});if(G.big)txt(G.big,W/2,y+ts*2.5,ts*.95,'#7dff5a',{max:W*.86,stroke:'#000'});
+    g.fillStyle='#ffffff30';g.fillRect(W*.04,y+ts*3.45,W*.92,6);g.fillStyle='#e8741c';g.fillRect(W*.04,y+ts*3.45,W*.92*(G.left??1),6);}
+   scoreChips(F);drawBanner(W,H,chipY);return;}
+  if(st.shot==='podiums'||st.shot==='player'){podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);else drawBanner(W,H,F.y1);return;}
   // the board
   const bot=chipsBottom(F),wide=(F.x1-F.x0)>(bot-F.y0)*1.3;
   const bw=wide?(F.x1-F.x0)*.74:(F.x1-F.x0)*.96,bh=(bot-F.y0)*.94,cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=F.y0+(bot-F.y0)/2;
@@ -196,7 +209,7 @@ async function megaMoneyQuiz(s){
   const B=drawBoard(cx,cy,bw,bh);
   if(wide){const dx=F.x0+(F.x1-F.x0)*.9,dy=F.y1-3,dh=Math.min((dy-F.y0)*.97,(F.x1-F.x0)*.32);onFloor(dx,dy,dh,()=>dan(dx,dy,dh,st.danPose));}
   if(st.mega)txt('MEGA MONEY ROUND',cx,B.y0+B.gh+ (bot-B.y0-B.gh)/2,clamp(W*.04,14,26),'#ffd23a',{stroke:'#000'});
-  if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(5,5,20,.85)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffd23a',{stroke:'#000',max:W*.94});g.restore();}}}
+  drawBanner(W,H,bot);}
  s.frame((dt,t)=>{if(!s.alive)return;time=t;const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});
  // ================= PLAY =================
  const poseAll=(p='stand')=>{for(const o of C)o.pose=p;};
@@ -210,24 +223,27 @@ async function megaMoneyQuiz(s){
    showQ(q,`${c.short} · ${money(value)}`,secs);await nap(1600+R()*2200);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));
    const pick=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(pick);return pick;};
   cut('host',{danPose:'card'});await say('q');
-  const a=await answer(C[caller],15);markQ(q,a);
+  const a=await answer(C[caller],ANSWER);markQ(q,a);
   if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say(R()<.7?'right':'right-2');await nap(900);hideQ();C[caller].mood='normal';return caller;}
   C[caller].pose='sad';snd.sfx.buzz();await say(a<0?'time':'wrong');hideQ();
   const o=1-caller;cut('podiums');await say('steal');
   // the other player: steal? (a human chooses; the computer tries when it's fairly sure)
   let go;if(C[o].human&&!AUTO())go=await ask([[`STEAL IT · ${C[o].short.toUpperCase()}`,1,'gold'],['PASS',0]],'Steal for the money?');else{await nap(700);go=R()<.45+C[o].skill*.4;}
-  if(go){C[o].pose='buzz';cut('podiums');await nap(600);cut('host',{danPose:'card'});const b=await answer(C[o],10);markQ(q,b);
+  if(go){C[o].pose='buzz';cut('podiums');await nap(600);cut('host',{danPose:'card'});const b=await answer(C[o],STEAL);markQ(q,b);
    if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;C[o].pose='cheer';await say('right');await nap(900);hideQ();gotIt=o;return gotIt;}
    snd.sfx.buzz();await say('wrong');}
   if(go)C[o].pose='sad';hideQ();await say('nobody');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1500);return -1;}
- // Chunky comes out and does... something. Returns who calls next
- async function chunkyTime(caller,value){poseAll('nervous');cut('chunky',{chunky:'wave'});snd.cue('chunky',{vol:.5});snd.crowd('cheer',.4);await say('chunky-1');
-  const roll=R(),c=C[caller],o=C[1-caller];let line;
-  if(roll<.3){st.chunky='stand';line=R()<.5?'chunky-2':'chunky-3';await say(line);await say('chunky-4');}
-  else if(roll<.55){st.chunky='dance';c.score+=value;banner(`${c.short.toUpperCase()} +${money(value)}`,'#7dff5a');await say('chunky-5');}
-  else if(roll<.8){st.chunky='point';c.score-=value;banner(`${c.short.toUpperCase()} −${money(value)}`,'#ff8a8a');snd.crowd('aww',.4);await say('chunky-6');}
-  else{st.chunky='dance';[c.score,o.score]=[o.score,c.score];banner('SCORES SWITCHED','#ffd23a');snd.crowd('ooh',.45);await say('chunky-7');}
-  poseAll('shrug');st.chunky='wave';await say('chunky-8');snd.musicOff(.3);return 1-caller;}
+ // CHUNKY (megaquiz/chunkyTime.js): a long scene with a tap game or a choice in it. Returns who calls next
+ // a tap game on the Chunky shot: {who, title, sub, tick(t,G,dt), tap(t,x,y,onChunky) -> true = over, cpu(t) -> does it tap this frame}
+ let tapHook=null;
+ function game(secs,o){return new Promise(res=>{const G=st.game={title:o.title,sub:o.sub,big:'',done:false},human=C[o.who].human&&!AUTO();caption('');let t=0,last=performance.now(),over=false;
+  const fin=()=>{if(over)return;over=true;tapHook=null;st.game=null;res();},tap=(x,y,on)=>{if(over||t<.25)return;if(human)vibrate(8);if(o.tap(t,x,y,on)===true)setTimeout(fin,250);};
+  if(human)tapHook=(x,y)=>{const b=st.ckBox;tap(x,y,!!b&&x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);};
+  const f=()=>{if(over)return;if(!s.alive)return fin();const now=performance.now();let dt=s.paused?0:Math.min(.05,(now-last)/1000)*FAST;last=now;if(dt){t+=dt;o.tick(t,G,dt);G.left=Math.max(0,1-t/secs);if(!human&&o.cpu?.(t))tap(0,0,true);if(t>=secs||G.done)return fin();}requestAnimationFrame(f);};f();});}
+ const CHUNKY=require('src/engines/megaquiz/chunkyTime.js').createChunky({say:k=>s.alive?say(k):null,nap,cut,st,snd,C,game,poseAll:p=>poseAll(p),alive:()=>s.alive,money,R,isHuman:i=>C[i].human&&!AUTO(),
+  banner,add:(i,v)=>{C[i].score+=v;},swap(){[C[0].score,C[1].score]=[C[1].score,C[0].score];},
+  async ask(human,btns,hintText){caption('');if(human)return await ask(btns,hintText);await nap(1600);return btns[Math.floor(R()*btns.length)][1];}});
+ async function chunkyTime(caller,value){await CHUNKY.play(caller,value,globalThis.__dvChunky||null);return 1-caller;}
  async function commercial(){if(board)return;cut('logo');await say('break');snd.musicOff(.3);
   const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'dv',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
   if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
@@ -237,13 +253,13 @@ async function megaMoneyQuiz(s){
    else{await nap(700);wag[c.i]=Math.round(max*(c.skill>.55?.8:.4)/100)*100;}caption(`<b>${e(c.short)}</b> wagers.`);}
   const answers=[];st.q=q;
   for(const c of C){cut('host',{danPose:'card'});if(c.human&&!AUTO()&&humansBoth){await ask([[`${c.short.toUpperCase()}, ANSWER`,1,'gold']],`Pass the phone to ${c.short}`);}
-   let a;if(c.human&&!AUTO())a=await showQ(q,`${c.short} · final question`,20);else{showQ(q,`${c.short} · final question`,20);await nap(1800);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));a=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(a);}
+   let a;if(c.human&&!AUTO())a=await showQ(q,`${c.short} · final question`,LAST);else{showQ(q,`${c.short} · final question`,LAST);await nap(1800);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));a=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(a);}
    answers[c.i]=a;hideQ();}
   cut('podiums');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1200);
   for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
  const humansBoth=C.filter(c=>c.human).length>1;
- s.debug={get st(){return st;},C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
- await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','body-1','body-2','body-3','body-4'],6000);
+ s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
+ await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','body-1','body-2','body-3','body-4'],6000);
  // ---- the show
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
  cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('open-1');if(busy())return;await say('open-2');
@@ -256,14 +272,14 @@ async function megaMoneyQuiz(s){
   if(R()<.35)await say(R()<.5?'pick':'pick-2');
   const k=await pickSquare(C[cur]);if(busy())return;const q=sq[k],value=q.v*(st.mega?2:1);st.lit=k;snd.sfx.ding();await nap(700);q.gone=true;st.lit=-1;turns++;
   caption(`<b>${e(C[cur].short)}:</b> ${money(value)}`);
-  if(q.chunky){cur=await chunkyTime(cur,value);}
+  if(q.chunky){cur=await chunkyTime(cur,value);if(busy())return;}
   else{st.q=pickQ(RUNGS[q.r]);const w=await question(cur,value);if(w>=0)cur=w;else cur=1-cur;}
   s.setScores?.(s.players.map((_,i)=>C[i].score));}
  if(busy())return;
  await finalQuestion();if(busy())return;
  const top=C[0].score===C[1].score?null:C[0].score>C[1].score?C[0]:C[1];
  if(top){cut('player',{focus:top.i,lt:[top.short.toUpperCase(),'wins '+money(top.score)+'!']});snd.cue('win',{vol:.7});snd.crowd('cheer',.5);await say('winner');}
- cut('chunky',{chunky:'wave'});await say('bye');await nap(600);
+ cut('chunky',{chunky:'wave',ck:{x:0,dx:0,zoom:1}});await say('bye');await nap(600);
  const scores=s.players.map((_,i)=>Math.max(0,C[i].score));
  s.finish(scores,C.map(c=>`${c.short} ${money(c.score)}`).join(' · ')+'.');}
 Object.assign(exports,{megaMoneyQuiz});

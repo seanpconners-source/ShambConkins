@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.99.105
+- Wheel of Fortune: the wheel is shot like the show. You see all three players standing at their podiums across the wheel, and the one whose turn it is leans over and pulls it round with both hands. Then the camera looks straight down as the wheel slows to that player's own red, yellow or blue arrow. Your finger moves the wheel and the hands together.
+- Wheel of Fortune: much more time to type a solution (at least 20 seconds, plus time for every blank), and Vanna stands beside the board instead of in front of the word.
+- Wheel of Fortune: the real opening chant, and a new announcer who says every contestant's name.
+- The commercials for Millionaire and Wheel of Fortune show the hosts, the sets, the million-dollar check and the spinning wheel, also in the TV guide's preview window.
+- TV guide: tapping a show starts it right away. With 1 player that is always against the CPU, and there is no instruction card first: how to play is on the Pause card. When a show ends, or you leave it, you are back at the TV guide.
+- Deal or No Deal: "One million dollars!" is clear now, with the crowd cheering after it instead of over it.
+- Wheel of Fortune and Millionaire: the little rings, and the voice saying a website's name, are gone from the front of Pat's and Regis's recordings.
+- Deal or No Deal: the announcer says who the contestant is, the crowd gets its own shot, and your three family members are introduced one at a time with name plates that say who they are to you.
+- Families on every game show are the right people now: Sean brings Amber, Loki, Mom and Dad; Amber brings Sean, Mylo and KC; Charlie brings Mac and Frank; a James Bond brings other Bonds or Q; a Will Ferrell character brings other Will Ferrells; bands bring the band.
+- Dan Vega's Mega Money Quiz: 20 seconds to answer (14 to steal). Eight Chunky squares on the board instead of four, and Chunky now gets eight long segments, each with something for you to do: a staring contest, saving your points from his mouth, a dance, a trick with a bag of money, a deal, and more.
+- Little Buff Boys: the host walks out and opens with "George X employees".
+
 ## v0.99.104
 - Wheel of Fortune: the solve keyboard works again: every letter has its own key, laid out like a phone keyboard. On a phone held sideways the keyboard sits beside the puzzle.
 - Wheel of Fortune: the contestants stand behind the real-looking red, yellow and blue podiums, with their scores lit in the windows, instead of the drawn desk.

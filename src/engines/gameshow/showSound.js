@@ -36,7 +36,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   tossup:{bpm:150,notes:[[0,.25],[12,.25],[0,.25],[12,.25]],loop:true,soft:true},
   sting:{bpm:150,notes:[[7,.5],[12,.5],[16,1.5]]},
   think:{bpm:120,notes:[[0,.5],[7,.5],[12,.5],[7,.5]],loop:true,soft:true},
-  chunky:{bpm:110,notes:[[0,.75],[3,.25],[5,.75],[6,.25],[7,1],[5,1],[3,.5],[0,1.5]],low:true}};
+  chunky:{bpm:110,notes:[[0,.75],[3,.25],[5,.75],[6,.25],[7,1],[5,1],[3,.5],[0,1.5]],low:true,loop:true}};
  if(cues)Object.assign(SYN,cues);// a show's own synth cues (Deal or No Deal)
  function synthCue(name,vol){const a=ctx(),c=SYN[name];if(!a||!c||!mus())return null;const g=a.createGain();g.gain.value=vol*.5*(ducked?DUCK:1);g.connect(a.destination);
   const beat=60/c.bpm,len=c.notes.reduce((s,n)=>s+n[1],0)*beat;let stopped=false,timer=null;const start=a.currentTime+.05;
@@ -91,6 +91,8 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
    const useReal=real.length&&(!(L[2]>0)||rand()<.65),r=useReal?real[Math.floor(rand()*real.length)]:null;
    const t=r?r[1]:text??(L?L[1]:'');const clip=r?r[0]:L&&L[2]>0?`${prefix}-v-${key}-${1+Math.floor(rand()*L[2])}`:null;
    const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1100,t.length*60))+extra);p.text=t;p.who=L?L[3]:'host';return p;},
+  // the game shows' announcer says a contestant's name (ann-nm-<slug>, tools/gameshow/announcer.mjs); an unknown name = a short beat
+  name(n){const k='ann-'+require('src/data/tpirVoice.js').nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:700);},
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},
   hasLine:k=>!!LINE[k],

@@ -5,7 +5,7 @@
 // overhead shot) and tilted (the shot across the wheel to the contestants). Angles: the wheel turned by `a` puts wedge i centred
 // at -PI/2 + i*s + a (wedge 0 at the top at a=0), like rules.js.
 const RU=require("src/engines/wof/rules.js");
-const TAU=Math.PI*2,S=1400;
+const TAU=Math.PI*2,S=typeof navigator!=='undefined'&&navigator.deviceMemory&&navigator.deviceMemory<=3?1400:2048;// the face is shown close up while it slows down
 const SLAB='"WOF Slab","Rockwell Extra Bold","Clarendon",Georgia,serif',COND='"WOF Cond","Roboto Condensed","Arial Narrow",Arial,sans-serif';
 const cache=new Map();
 // a few seeded sparkles (the same every time)
@@ -69,8 +69,8 @@ const roundOf=wheel=>{const t=wheel[0].v;return t===5000?4:t===3500?(wheel[2].v=
 // put a wedge-template picture onto wedge angle c (centre frame, wheel radius R)
 function wedgePic(x,im,c,R){const k=R/WEDGE.R;x.save();x.rotate(c);x.scale(k,k);x.transform(0,1,-1,0,WEDGE.R,-WEDGE.cx);x.drawImage(im,0,0,WEDGE.w,WEDGE.h);x.restore();}
 function face(wheel,wo={}){const rn=roundOf(wheel),base=pic('wheel-r'+rn),plain=RU.makeWheel(rn-1);
- const key=(base?'P':'D')+JSON.stringify(wheel.map((w,i)=>[w.label,w.piece||'',wo[i]?JSON.stringify(wo[i]):'']))+Object.values(PIECE_PIC).map(n=>pic(n)?1:0).join('');
- if(cache.has(key))return cache.get(key);if(cache.size>12)cache.clear();
+ const key=(base?'P':'D')+JSON.stringify(wheel.map((w,i)=>[w.label,w.piece||'',wo[i]?JSON.stringify(wo[i]):'']))+[...Object.values(PIECE_PIC),'wheel-hub'].map(n=>pic(n)?1:0).join('');
+ if(cache.has(key))return cache.get(key);if(cache.size>2){for(const c of cache.values())c.width=c.height=0;cache.clear();}
  const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),r=S/2,R=r*.9,n=wheel.length,sw=TAU/n;x.translate(r,r);
  if(base)x.drawImage(base,-r,-r,S,S);
  for(let i=0;i<n;i++){const w0=wheel[i],ov=wo[i],w=ov?{...w0,...ov}:w0,c=-Math.PI/2+i*sw,piece=w.piece,p0=plain[i]&&plain[i].piece;
@@ -84,6 +84,8 @@ function face(wheel,wo={}){const rn=roundOf(wheel),base=pic('wheel-r'+rn),plain=
  if(!base){// the green centre and the chrome rim with three pegs a wedge (all in the photo when it's there)
   const cg=x.createRadialGradient(0,-R*.06,R*.04,0,0,R*.34);cg.addColorStop(0,'#3fbf74');cg.addColorStop(1,'#1d7a45');x.fillStyle=cg;x.beginPath();x.arc(0,0,R*.335,0,TAU);x.fill();
   x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.stroke();rimAndPegs(x,R,n,sw,r);}
+ // the chrome hub with the WHEEL OF FORTUNE badge in the middle of the green centre (GPT's wheel-hub, content 571 of 600 px)
+ const hub=pic('wheel-hub');if(hub){const hr=R*.2;x.save();const sh=x.createRadialGradient(0,0,hr*.9,0,0,hr*1.25);sh.addColorStop(0,'rgba(0,20,8,.6)');sh.addColorStop(1,'rgba(0,20,8,0)');x.fillStyle=sh;x.beginPath();x.arc(0,0,hr*1.25,0,TAU);x.fill();x.drawImage(hub,-hr*1.05,-hr*1.05,hr*2.1,hr*2.1);x.restore();}
  cache.set(key,cv);return cv;}
 function rimAndPegs(x,R,n,sw,r){const rg=x.createLinearGradient(-r,-r,r,r);rg.addColorStop(0,'#f8fbff');rg.addColorStop(.3,'#8c939e');rg.addColorStop(.5,'#eef2f6');rg.addColorStop(.75,'#7d8591');rg.addColorStop(1,'#f2f5f9');
  x.strokeStyle=rg;x.lineWidth=R*.05;x.beginPath();x.arc(0,0,R*1.025,0,TAU);x.stroke();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;x.beginPath();x.arc(0,0,R*1.0,0,TAU);x.stroke();
@@ -98,32 +100,46 @@ function wedgeTemplate(piece,{v=500,col='blue'}={}){const cv=document.createElem
  x.setTransform(0,-1,1,0,WEDGE.cx,WEDGE.R);const sw=TAU/24;
  if(CARDS.has(piece)){x.rotate(0);cardboard(x,piece,WEDGE.R);return cv;}
  x.save();wedgePath(x,-sw/2,sw/2,WEDGE.R*.33,WEDGE.R);x.clip();drawWedge(x,{v,col,piece,label:'$'+v},0,WEDGE.R,sw,0,{piece});x.restore();return cv;}
-// the three flippers over the far side of the wheel (the overhead shot: at the top). active = the spinner's seat; tick = how far
-// the current peg has pushed the flipper (0..1)
-function flippers(g,cx,cy,R,{active=-1,tick=0,squash=1}={}){for(let k=0;k<3;k++){const ang=-Math.PI/2+RU.SEAT_OFF[k];const bx=cx+Math.cos(ang)*R*1.085,by=cy+Math.sin(ang)*R*1.085*squash;
-  // the light box behind each flipper (it glows in the seat colour)
-  g.save();g.translate(bx,by);g.rotate(ang+Math.PI/2);const lit=k===active;g.globalAlpha=lit?.95:.55;const lg=g.createLinearGradient(0,-R*.16,0,R*.02);lg.addColorStop(0,SEAT_COL[k]);lg.addColorStop(1,'rgba(255,255,255,.2)');
-  g.fillStyle=lg;g.beginPath();g.moveTo(-R*.075,-R*.12);g.lineTo(R*.075,-R*.12);g.lineTo(0,-R*.015);g.closePath();g.fill();g.globalAlpha=1;
-  // the white teardrop flipper, pivot just outside the rim, tip between the pegs
-  const sway=k===active?Math.sin(tick*Math.PI)*.35:0;g.rotate(sway);g.fillStyle='#f7f7f2';g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=Math.max(1,R*.006);
-  g.beginPath();g.arc(0,-R*.03,R*.028,Math.PI,0);g.lineTo(0,R*.045);g.closePath();g.fill();g.stroke();g.fillStyle='#d98a3a';g.fillRect(-R*.006,-R*.06,R*.012,R*.03);g.restore();}}
-// straight down
-function drawTop(g,cx,cy,R,a,wheel,wo,opt={}){g.save();g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(cx,cy+R*.02,R*1.13,0,TAU);g.fill();
- // the blue-lit base ring under the rim
- const bl=g.createRadialGradient(cx,cy,R*1.0,cx,cy,R*1.16);bl.addColorStop(0,'rgba(40,110,255,.0)');bl.addColorStop(.6,'rgba(70,160,255,.75)');bl.addColorStop(1,'rgba(20,40,120,0)');g.fillStyle=bl;g.beginPath();g.arc(cx,cy,R*1.16,0,TAU);g.fill();
- g.translate(cx,cy);g.rotate(a);const f=face(wheel,wo);const k=R/(S/2*.9);g.drawImage(f,-S/2*k,-S/2*k,S*k,S*k);g.restore();
- flippers(g,cx,cy,R,opt);}
-// tilted (the camera across the wheel): squash = vertical scale, with the wheel's thickness and its blue skirt
-function drawTilt(g,cx,cy,R,a,wheel,wo,{squash=.42,active=-1,tick=0}={}){const th=R*.07;
- g.save();g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(cx,cy+th*1.6,R*1.2,R*1.2*squash,0,0,TAU);g.fill();
- // skirt: a band of blue light, then the chrome edge
- for(let k=0;k<3;k++){g.fillStyle=k===0?'#1b2f7a':k===1?'#3a8cff':'#a8c8ff';g.globalAlpha=k===1?.85:1;g.beginPath();g.ellipse(cx,cy+th*(1.4-k*.4),R*(1.14-k*.03),R*(1.14-k*.03)*squash,0,0,TAU);g.fill();}g.globalAlpha=1;
- g.translate(cx,cy);g.scale(1,squash);
- // flippers behind the far rim (drawn first so the wheel's top edge overlaps their tips)
- g.restore();g.save();flippers(g,cx,cy,R,{active,tick,squash});g.restore();
- g.save();g.translate(cx,cy);g.scale(1,squash);g.rotate(a);const f=face(wheel,wo);const k=R/(S/2*.9);g.drawImage(f,-S/2*k,-S/2*k,S*k,S*k);g.restore();
- // a sheen across the near half
- g.save();g.translate(cx,cy);g.scale(1,squash);const sh=g.createLinearGradient(0,-R,0,R);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.75,'rgba(255,255,255,.08)');sh.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=sh;g.beginPath();g.arc(0,0,R*1.05,0,TAU);g.fill();g.restore();}
+// GPT's wheel-pointer (a chrome post with a leather flapper, 200x260: post middle 100,67, tip 100,248), the leather dyed in the seat's
+// colour: red, yellow, blue, like the arrows on the show
+const ptr={};
+function pointerPic(k){const im=pic('wheel-pointer');if(!im)return null;if(ptr[k])return ptr[k];const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ const C=[[226,30,38],[255,205,30],[36,110,235]][k],d=x.getImageData(0,0,cv.width,cv.height),a=d.data;
+ for(let i=0;i<a.length;i+=4){if(a[i+3]<8)continue;const r=a[i],mx=Math.max(a[i+1],a[i+2]),q=Math.min(1,Math.max(0,(r-mx*1.18)/24));if(q<=0)continue;const L=Math.min(1.35,r/118);for(let c=0;c<3;c++)a[i+c]=a[i+c]*(1-q)+Math.min(255,C[c]*L)*q;}
+ x.putImageData(d,0,0);return ptr[k]=cv;}
+// the three flippers over the far side of the wheel. active = the spinner's seat; sway(k) = how far the pegs push flipper k (0..1);
+// drawn in the wheel's own flat frame (centre 0,0), so the tilted shot squashes them with the wheel
+function flippers(g,R,{active=-1,sway=()=>0}={}){for(let k=0;k<3;k++){const ang=-Math.PI/2+RU.SEAT_OFF[k],lit=k===active;
+  g.save();g.rotate(ang+Math.PI/2);g.translate(0,-R*1.105);
+  // the arrow plate under it, lit in the seat's colour, brighter for whoever is spinning
+  const w=R*.075,y0=-R*.045,y1=R*.085;g.save();if(lit){g.shadowColor=SEAT_COL[k];g.shadowBlur=R*.09;}const ag=g.createLinearGradient(0,y0,0,y1);ag.addColorStop(0,['#ff5a5a','#fff08a','#6db4ff'][k]);ag.addColorStop(1,['#8c0d16','#c78a00','#0c3aa0'][k]);
+  g.fillStyle=ag;g.beginPath();g.moveTo(-w,y0);g.lineTo(w,y0);g.lineTo(w*.92,y0+R*.045);g.lineTo(0,y1);g.lineTo(-w*.92,y0+R*.045);g.closePath();g.globalAlpha=lit?1:.82;g.fill();g.globalAlpha=1;g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1,R*.006);g.stroke();g.restore();
+  // the leather flapper: its tip between the pegs, bent the way the wheel turns
+  const p=pointerPic(k),q=R*.135/181;g.rotate(-sway(k)*.3);
+  if(p){g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=R*.02;g.shadowOffsetY=R*.008;g.drawImage(p,-100*q,-67*q,200*q,260*q);g.restore();}
+  else{g.fillStyle='#f7f7f2';g.beginPath();g.arc(0,0,R*.028,Math.PI,0);g.lineTo(0,R*.165);g.closePath();g.fill();}
+  g.restore();}}
+// the ring the wheel turns in: dark metal with a blue light strip and a brass edge (flat frame, centre 0,0)
+function baseRing(g,R){const o=R*1.15,m=g.createRadialGradient(0,0,R*1.03,0,0,o);m.addColorStop(0,'#05060f');m.addColorStop(.18,'#0d1330');m.addColorStop(.3,'#1d2b63');m.addColorStop(.52,'#2a3b7c');m.addColorStop(.75,'#131b42');m.addColorStop(.93,'#0b0f2a');m.addColorStop(1,'#070918');
+ g.fillStyle=m;g.beginPath();g.arc(0,0,o,0,TAU);g.fill();
+ g.save();g.strokeStyle='rgba(70,150,255,.35)';g.lineWidth=R*.05;g.beginPath();g.arc(0,0,R*1.07,0,TAU);g.stroke();g.strokeStyle='#cfe6ff';g.lineWidth=R*.012;g.beginPath();g.arc(0,0,R*1.07,0,TAU);g.stroke();
+ const br=g.createLinearGradient(-o,-o,o,o);br.addColorStop(0,'#f6d9a0');br.addColorStop(.3,'#8a5a24');br.addColorStop(.5,'#ffe9b8');br.addColorStop(.72,'#7a4c1c');br.addColorStop(1,'#f0c988');g.strokeStyle=br;g.lineWidth=R*.028;g.beginPath();g.arc(0,0,o-R*.014,0,TAU);g.stroke();g.restore();}
+const putFace=(g,R,a,wheel,wo)=>{g.save();g.rotate(a);const f=face(wheel,wo),k=R/(S/2*.9);g.drawImage(f,-S/2*k,-S/2*k,S*k,S*k);g.restore();
+ // the studio lights stay still while the wheel turns under them
+ const gl=g.createLinearGradient(-R*.7,-R,R*.6,R);gl.addColorStop(0,'rgba(255,255,255,.16)');gl.addColorStop(.35,'rgba(255,255,255,0)');gl.addColorStop(.7,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,20,.24)');g.fillStyle=gl;g.beginPath();g.arc(0,0,R*1.05,0,TAU);g.fill();};
+// straight down (turn = the camera turned round the middle)
+function drawTop(g,cx,cy,R,a,wheel,wo,opt={}){g.save();g.translate(cx,cy);g.rotate(opt.turn||0);
+ const sh=g.createRadialGradient(0,0,R*1.15,0,0,R*1.34);sh.addColorStop(0,'rgba(0,0,10,.75)');sh.addColorStop(1,'rgba(0,0,10,0)');g.fillStyle=sh;g.beginPath();g.arc(0,0,R*1.34,0,TAU);g.fill();
+ baseRing(g,R);putFace(g,R,a,wheel,wo);flippers(g,R,opt);g.restore();}
+// tilted (the camera across the wheel): squash = vertical scale; the wheel stands on a round metal drum with lights in it
+function drawTilt(g,cx,cy,R,a,wheel,wo,{squash=.42,active=-1,sway=()=>0}={}){const th=R*.17*Math.sqrt(1-squash*squash),o=R*1.15;
+ g.save();const fl=g.createRadialGradient(0,0,o*.8,0,0,o*1.22);fl.addColorStop(0,'rgba(0,0,8,.85)');fl.addColorStop(1,'rgba(0,0,8,0)');g.translate(cx,cy+th);g.scale(1,squash);g.fillStyle=fl;g.beginPath();g.arc(0,0,o*1.22,0,TAU);g.fill();g.restore();
+ // the drum's side
+ const side=(rr,y0,y1,fill)=>{g.beginPath();g.ellipse(cx,cy+y0,rr,rr*squash,0,0,Math.PI);g.ellipse(cx,cy+y1,rr,rr*squash,0,Math.PI,0,true);g.closePath();g.fillStyle=fill;g.fill();};
+ const mg=g.createLinearGradient(cx-o,0,cx+o,0);[[0,'#04050d'],[.08,'#2c3a78'],[.2,'#0d1233'],[.36,'#3a4a96'],[.5,'#161d4a'],[.64,'#4254a4'],[.8,'#0e1436'],[.93,'#2a3672'],[1,'#04050d']].forEach(q=>mg.addColorStop(...q));side(o,0,th,mg);
+ const bg=g.createLinearGradient(cx-o,0,cx+o,0);[[0,'#5a3510'],[.15,'#f3cf8e'],[.3,'#8a5a24'],[.5,'#ffe7b0'],[.7,'#8a5a24'],[.86,'#f3cf8e'],[1,'#5a3510']].forEach(q=>bg.addColorStop(...q));side(o,th*.82,th,bg);
+ side(o*1.001,th*.26,th*.6,'rgba(74,156,255,.35)');side(o*1.001,th*.36,th*.5,'#bfe0ff');
+ g.save();g.translate(cx,cy);g.scale(1,squash);baseRing(g,R);putFace(g,R,a,wheel,wo);flippers(g,R,{active,sway});g.restore();}
 // the BONUS WHEEL (the small purple/blue wheel of 24 envelopes, seen from above)
 function drawBonusWheel(g,cx,cy,R,a,{labels=null,open=-1}={}){const n=24,sw=TAU/n;g.save();g.translate(cx,cy);g.rotate(a);
  for(let i=0;i<n;i++){const c=-Math.PI/2+i*sw;wedgePathG(g,c-sw/2,c+sw/2,R*.3,R);g.fillStyle=i%2?'#3b2bb8':'#5a3fe0';g.fill();g.strokeStyle='rgba(200,220,255,.35)';g.lineWidth=1;g.stroke();
@@ -134,4 +150,4 @@ function drawBonusWheel(g,cx,cy,R,a,{labels=null,open=-1}={}){const n=24,sw=TAU/
  g.strokeStyle='#d8dde6';g.lineWidth=R*.035;g.beginPath();g.arc(cx,cy,R*1.01,0,TAU);g.stroke();
  g.fillStyle='#f7f7f2';g.beginPath();g.moveTo(cx-R*.04,cy-R*1.12);g.lineTo(cx+R*.04,cy-R*1.12);g.lineTo(cx,cy-R*.96);g.closePath();g.fill();}
 function wedgePathG(g,a0,a1,r0,r1){g.beginPath();g.arc(0,0,r1,a0,a1);g.arc(0,0,r0,a1,a0,true);g.closePath();}
-Object.assign(exports,{WEDGE,PIECE_PIC,plainFace,wedgeTemplate,face,drawTop,drawTilt,flippers,drawBonusWheel,SEAT_COL,SLAB,COND});
+Object.assign(exports,{WEDGE,PIECE_PIC,plainFace,wedgeTemplate,face,drawTop,drawTilt,flippers,pointerPic,drawBonusWheel,SEAT_COL,SLAB,COND});

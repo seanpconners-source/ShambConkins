@@ -35,7 +35,7 @@ function clip(key){const url=USERP[key];if(!url||typeof document==='undefined')r
 const clipsOf=spot=>[1,2,3].map(n=>'clip:'+spot.id+'-'+n).filter(k=>USERP[k]);
 function showClip(g,key,x,y,w,h){const v=clip(key);if(!v)return false;if(v.paused)v.play?.().catch(()=>{});if(v.readyState<2||!v.videoWidth)return false;
  const k=Math.max(w/v.videoWidth,h/v.videoHeight),iw=v.videoWidth*k,ih=v.videoHeight*k;g.drawImage(v,x+(w-iw)/2,y+(h-ih)/2,iw,ih);return true;}
-function want(spot){pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');for(const k of clipsOf(spot))clip(k);}
+function want(spot){if(spot.scene){require("src/engines/gameshow/promoScenes.js").load(spot.scene,globalThis.innerWidth||800,globalThis.innerHeight||800);return;}pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');for(const k of clipsOf(spot))clip(k);}
 // ---- sound: voice lines as <audio>, beds = a recording (shows) or a small synth (trailers) ----
 let AC=null;const ctx=()=>{if(!AC&&typeof AudioContext!=='undefined'){try{AC=new AudioContext();}catch{}}if(AC?.state==='suspended')AC.resume?.();return AC;};
 function playFile(key,vol=1){if(!soundOn())return null;const url=USERP['music:'+key];if(!url||typeof Audio==='undefined')return null;const a=new Audio(url);a.volume=vol;a.play().catch(()=>{});return a;}
@@ -105,7 +105,13 @@ function trailerDraw(spot,st){return (g,W,H,t)=>{g.fillStyle='#000';g.fillRect(0
  if(sh?.type==='open'){const fs=Math.min(W*.035,H*.05),bw=Math.min(W*.8,fs*22),bh=fs*6;g.fillStyle='#0d4d1f';g.fillRect(W/2-bw/2,H/2-bh/2,bw,bh);g.strokeStyle='#e7f5e1';g.lineWidth=2;g.strokeRect(W/2-bw/2+6,H/2-bh/2+6,bw-12,bh-12);
   txt(g,'THE FOLLOWING PREVIEW HAS BEEN APPROVED FOR',W/2,H/2-fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});txt(g,'TWO PEOPLE ON ONE PHONE',W/2,H/2,fs*1.05,'#fff',{max:bw*.9});txt(g,'BY THE SHAMBCONKINS RATINGS BOARD',W/2,H/2+fs*1.4,fs*.62,'#e7f5e1',{max:bw*.9});}};}
 // a promo: bright TV spot; full art, logo slams in, channel tag in a lower bar
-function promoDraw(spot,st){return (g,W,H,t)=>{const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');g.fillStyle='#000';g.fillRect(0,0,W,H);
+// a show with no Arcade art is staged from its own pictures (promoScenes.js): one shot per line
+function sceneDraw(spot,st){const PS=require("src/engines/gameshow/promoScenes.js");return (g,W,H,t)=>{g.fillStyle='#05021a';g.fillRect(0,0,W,H);const lt=t-(st.at||0),i=st.i||0,last=i===spot.lines.length-1;
+ const fs=Math.min(W,H)*.055;if(!PS.scene(g,spot.scene,Math.min(2,i),0,0,W,H,lt))txt(g,spot.title,W/2,H*.4,fs*1.8,'#ffd75a',{font:BIG,w:400,max:W*.9});/* pictures not on this phone yet and no signal */
+ if(last){const y=H*.8;g.fillStyle=spot.scene==='wm'?'rgba(10,20,90,.88)':'rgba(60,16,140,.88)';g.fillRect(0,y-fs*1.2,W,fs*2.4);g.fillStyle='#ffd75a';g.fillRect(0,y-fs*1.2,W,2);g.fillRect(0,y+fs*1.2-2,W,2);txt(g,spot.tag,W/2,y,fs,'#fff',{font:BIG,w:400,max:W*.9});}
+ if(lt<.12){g.fillStyle=`rgba(255,255,255,${.7*(1-lt/.12)})`;g.fillRect(0,0,W,H);}
+ g.globalAlpha=.06;g.fillStyle='#000';for(let yy=0;yy<H;yy+=4)g.fillRect(0,yy,W,2);g.globalAlpha=1;};}
+function promoDraw(spot,st){if(spot.scene)return sceneDraw(spot,st);return (g,W,H,t)=>{const art=pic('keyart:'+spot.art),logo=pic('keyart:'+spot.art+'-logo');g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(art)cover(g,art,0,0,W,H,1.04+t*.01);else{const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,spot.bed==='wm'?'#0b1a6b':spot.bed==='wof'?'#3a1aa8':'#c2185b');gr.addColorStop(1,'#120428');g.fillStyle=gr;g.fillRect(0,0,W,H);}
  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,H);
  const lk=Math.min(1,t/.5),bounce=1+Math.sin(Math.min(1,t/.5)*Math.PI)*.12;
@@ -118,7 +124,9 @@ function promoDraw(spot,st){return (g,W,H,t)=>{const art=pic('keyart:'+spot.art)
 // Plays one trailer/promo spot. setDraw(fn) hands the show a draw(g,W,H,t) (t = seconds since this spot began);
 // wait(ms) = the show's own wait (pauses with the game); alive() false = stop.
 async function playSpot(spot,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>true,now=()=>performance.now()/1000}={}){
- if(typeof spot==='string')spot=spotById(spot);if(!spot)return;want(spot);markSeen(spot.id);const T0=now(),st={shot:null,at:0,line:''},tt=()=>now()-T0;
+ if(typeof spot==='string')spot=spotById(spot);if(!spot)return;want(spot);markSeen(spot.id);
+ if(spot.scene){const PS=require("src/engines/gameshow/promoScenes.js"),a=now();while(alive()&&!PS.load(spot.scene,globalThis.innerWidth||800,globalThis.innerHeight||800)&&now()-a<5)await new Promise(r=>setTimeout(r,80));}
+ const T0=now(),st={shot:null,at:0,line:''},tt=()=>now()-T0;
  const draw=spot.kind==='promo'?promoDraw(spot,st):trailerDraw(spot,st);setDraw((g,W,H)=>draw(g,W,H,tt()));
  const bed=bedFor(spot);st.credit=bed.credit||'';let cur=null;
  try{if(spot.kind==='trailer'){st.shot={type:'open'};st.at=tt();await wait(1700);if(!alive())return;st.shot=null;await wait(300);}
@@ -127,7 +135,7 @@ async function playSpot(spot,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),
    // before the title: a fast montage of the game itself (when we have clips), on the music's hit
    if(last&&spot.kind==='trailer'&&clipsOf(spot).length){st.shot={type:'montage'};st.at=tt();bed.sting?.();await wait(1700);if(!alive())return;}
    if(spot.kind==='trailer'){st.shot=last?{type:'end'}:card?{type:'card',text:card}:{type:'pic',px:[.5,.15,.85,.3][i%4],py:[.35,.25,.55,.7][i%4],dx:i%2?-1:1,zoomIn:i%2===0,z:[1.15,1.75,1.6,1.9][i%4],clip:pics++,cut:pics===1?1.3:.5};st.at=tt();if(last)bed.sting?.();}
-   else st.line=say;
+   else{st.line=say;st.i=i;st.at=tt();}
    cur=lineAudio(spot,i+1);await endOf(cur,Math.max(1600,say.length*70));cur=null;if(!alive())return;
    // a card line holds a beat, then the next shot; the last line holds on the logo
    await wait(last?2200:spot.kind==='trailer'&&card?350:500);}}

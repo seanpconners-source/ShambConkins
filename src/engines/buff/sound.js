@@ -84,7 +84,7 @@ Object.assign(exports,{hush,THEME,BPM,singTheme,say,applause,cheer,aww,SFX,band}
 // THE SKETCH'S OWN AUDIO (owner, Dec 16: "use as much of the audio as you can"): clips cut from the owner's recording of
 // the sketch, assets/music/lbb-<key>.mp3 (music:lbb-<key>, fetched the first time the game opens). One voice at a time:
 // a new clip cuts the one before. DUR = clip lengths, so the show keeps its timing with the sound off or a clip missing.
-const DUR={shout:7.15,warm:4.45,presents:5.6,theme:28.7,runout:9.12,crop:7,year:9.28,bossup:2.35,calvin:3.1,whereyou:1,'cal-no':1.02,shy:2.76,
+const DUR={warm:4.45,presents:5.6,theme:28.7,runout:9.12,crop:7,year:9.28,bossup:2.35,calvin:3.1,whereyou:1,'cal-no':1.02,shy:2.76,
  clapbed:6.78,loves:5.57,'cal-good':4.38,helping:2.64,judge:6.88,'cal-nojudge':1.55,noproblem:1.56,showem:1.29,hype1:2,hype2:4.2,hype3:2.1,hype4:3.15,
  'stop-a':1.55,'stop-b':4.2,pick:5.06,number1:2.42,goose:23.2,tuesday:19.15,'stop-c':1.7,kill:2.75,goliath:3.75,'cal-troll':1.07,trollboy:9.16};
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}

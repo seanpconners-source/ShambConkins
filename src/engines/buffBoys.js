@@ -488,7 +488,7 @@ async function buffBoys(s){
  phase='show';host.x=-.2;host.tx=-.2;
  for(let k=0;k<=24&&s.alive;k++){curtain=k/24;await sleep(.04);}
  host.tx=.2;
- await scene('shout',[[0,'host','Quick shout out to Miss Paulson here from the Fairfield branch for helping us out.',{pose:'point'}],[3.6,'host','Miss Paulson, hey, we\'re gonna need that hat back.'],[6.05,'crowd','Well, I need a hat!']]);
+ await sleep(1.5);// he walks out (owner, Dec 23: the Miss Paulson shout-out is another man's joke, gone)
  await scene('warm',[[0,'host','George X employees, please put your warm hands together for…',{shout:true,pose:'yell'}]]);
  setBanner('MASON\'S TRAVELING CORPORATE COMPETITIONS','presents THE LITTLE BUFF BOYS COMPETITION',SND.clipLen('presents'));
  if(SND.hasClip('presents'))await scene('presents',[[0,'host','',{pose:'yell'}]]);else{SND.applause(1.5,.8);await show(2.4,true);}banner=null;skipReq=false;

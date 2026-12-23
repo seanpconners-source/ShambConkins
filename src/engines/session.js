@@ -52,6 +52,9 @@ class GameSession {
  setScores(scores){if(this.score.some((x,i)=>x!==scores[i])){const now=performance.now()/1000;for(let i=0;i<2;i++)if(scores[i]!==this.score[i]&&now-this.lastScoreReaction[i]>1.8&&!(this.reactions[i]?.until>now)){this.react(i,scores[i]>this.score[i]?'happy':'sad');this.lastScoreReaction[i]=now;}this.score=[...scores];if(this.solo&&this.solo.kind!=='cpu')this.soloProgress={level:0,label:'',...this.soloProgress,score:(this.solo.base||0)+Math.max(0,Math.floor(scores[0])||0)};this.updateScores();}}
  async pass(player,description='Your turn. Get comfortable, then tap Ready.',label='Ready — let’s play',options={}){
   if(!this.alive)return false;
+  // A show picked on the TV guide starts at once (owner, Dec 23): no opening card; its how-to-play text is on the Pause card.
+  // Hand-offs between two players on one phone still come up.
+  if(this.guide&&!options.pause&&!this.guideIntro){this.guideIntro=true;if(player===0){this.howTo=description;this.active=0;this.updateScores();return true;}}
   // Hot-seat game vs the CPU (cpuKit.cpuHotseat): one human, so only the first card is shown.
   if(this.hotseat&&!options.pause){if(this.hotseatIntro){this.active=player;this.updateScores();return true;}this.hotseatIntro=true;}
   // Generic solo rounds (launcher soloTurnRounds): the hand-off to player 2 ends the round with player 1's score.
@@ -69,7 +72,7 @@ class GameSession {
    });this.abort.signal.addEventListener('abort',cancel,{once:true});
   });
  }
- manualPause(){if(!this.alive||this.waiting)return;void this.pass(this.active,'Take your time. The clock is paused.','Resume game',{pause:true});}
+ manualPause(){if(!this.alive||this.waiting)return;void this.pass(this.active,this.howTo?`The clock is paused. How to play: ${this.howTo}`:'Take your time. The clock is paused.','Resume game',{pause:true});}
  frame(fn){let last=0,raf=0;const pace=(store.arcade?1:store.run?pairPace(store.run):1)*(this.solo?.speed||1);const loop=t=>{if(!this.alive)return;const dt=last?clamp((t-last)/1000,0,.04):1/60;last=t;raf=requestAnimationFrame(loop);if(!this.paused){const f0=performance.now();try{fn(dt*pace,t/1000);}catch(e){frameError(this,e);}const fms=performance.now()-f0;if(fms>250)BB.boxSlow(fms);}};raf=requestAnimationFrame(loop);this.cleanup(()=>cancelAnimationFrame(raf));}
  timer(seconds,tick,end){let left=seconds,last=performance.now(),ended=false;const pace=(store.arcade?1:store.run?pairPace(store.run):1)*(this.solo?.speed||1);const id=setInterval(()=>{const now=performance.now();if(this.alive&&!this.paused){left-=Math.min(.3,(now-last)/1000)*pace;tick(Math.max(0,left));if(left<=0&&!ended){ended=true;clearInterval(id);end();}}last=now;},100);this.cleanup(()=>clearInterval(id));return ()=>clearInterval(id);}
  async wait(ms){return new Promise(resolve=>{if(!this.alive)return resolve(false);let left=ms,last=performance.now();const complete=value=>{clearInterval(id);const index=this.cleanups.indexOf(cancel);if(index>=0)this.cleanups.splice(index,1);resolve(value);},cancel=()=>complete(false);const id=setInterval(()=>{const now=performance.now();if(!this.paused)left-=Math.min(100,now-last);last=now;if(left<=0)complete(this.alive);},20);this.cleanup(cancel);});}

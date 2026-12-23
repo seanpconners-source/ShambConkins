@@ -12,7 +12,7 @@ await page.evaluate(([m,real])=>{globalThis.__dealFast=real?1:3;const s=window.S
 await page.waitForFunction(()=>{const S=window.ShambConkins.store;if(S.session?.debug)return true;const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Vs CPU|START)/i.test(b.textContent.trim()));b?.click();return false;},null,{timeout:30000,polling:300});
 const shots=new Set(),did={pick:0,decide:0,ask:0},snap=new Set();let last=[],offers=[],small=1e9,maxCases=0,wrong=new Set(),missed=[];const t0=Date.now();
 while(Date.now()-t0<900000){
- const r=await page.evaluate(()=>{const s=window.ShambConkins.store.session,d=s?.debug;if(!d)return {gone:true};document.querySelector('.pass-overlay [data-ready]')?.click();
+ const r=await page.evaluate(()=>{const s=window.ShambConkins.store.session,d=s?.debug;if(!d||d.guide)return {gone:true};document.querySelector('.pass-overlay [data-ready]')?.click();
   const c=document.querySelector('.game-canvas').getBoundingClientRect(),k=c.width/s.W,m=b=>b&&{n:b.n,x:c.left+b.x*k,y:c.top+b.y*k,w:b.w*k,h:b.h*k,face:b.mh&&{x:c.left+b.cx*k,y:c.top+(b.fy-b.mh*.91)*k}},st=d.st;
   // every case on the steps: its middle, its corners and the woman's face must all answer to that case
   const wrong=[];if(d.waiting==='pick')for(const b of d.hits)for(const [q,x,y] of [['case',b.x+b.w/2,b.y+b.h/2],['left edge',b.x+3,b.y+b.h/2],['right edge',b.x+b.w-3,b.y+b.h/2],['top',b.x+b.w/2,b.y+3],['bottom',b.x+b.w/2,b.y+b.h-3],['face',b.cx,b.fy-b.mh*.91],['chest',b.cx,b.fy-b.mh*.76]]){const got=d.caseAt(x,y);if(got!==b.n)wrong.push(`${b.n} ${q} -> ${got}`);}
@@ -30,7 +30,7 @@ while(Date.now()-t0<900000){
 const end=await page.evaluate(()=>document.getElementById('dialog').innerText?.slice(0,400)||'');
 await page.waitForTimeout(1500);console.log('  results:',JSON.stringify(last));
 check(last.every(c=>c.won>0&&c.own>=1&&(c.deal||c.won===c.had)),'every contestant went home with their deal or their case');
-check(/play again|again|arcade/i.test(end),'the result card: '+end.replace(/\s+/g,' ').slice(0,220));
+check(await page.evaluate(()=>!!window.ShambConkins.store.session?.debug?.guide)||/new face|joins|play again|arcade/i.test(end),'back at the TV guide (or a new character first): '+end.replace(/\s+/g,' ').slice(0,220));
 if(mode==='alone')check(last.length===1,'alone = one contestant');
 check(!wrong.size,'every case, face and chest answers to its own number '+[...wrong].slice(0,6).join(', '));check(!missed.length,'every real tap picked the case it was on '+missed.slice(0,6).join(', '));
 check(maxCases===26,'26 cases to choose from');check(small>=(h<480?12:24),'smallest metal case '+Math.round(small)+' px (the model holding it can be tapped too)');

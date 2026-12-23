@@ -7,6 +7,7 @@
 // ad-fightmilk/-brawndo/-rumham; all optional (drawn stand-ins).
 //   runGuide(s,{onePlayer}) -> Promise<{pick:'episode'|'menu', alone:boolean}|null>
 const SS=require("src/data/showSprites.js");
+const PSC=require("src/engines/gameshow/promoScenes.js");
 const {clamp}=require("src/utils.js");
 const {audioContext,vibrate}=require("src/audio.js");
 const {store}=require("src/state.js");
@@ -37,16 +38,16 @@ const ROWS=[
  ['64','SCI',[['MOVIE: TERMINATOR 2 (1991)',4,'movie']]]];
 // THE GAME SHOW CHANNEL (owner, Dec 20): the guide is the main screen for every game show. A lit listing = a show you can watch:
 // game = the Arcade game it starts, guide = what that game is told (The Price Is Right: the episode or the pick-a-game menu),
-// alone = 1 player gets PLAY ALONE / VS CPU first. Only finished game shows get a listing (owner, Dec 22: no Pictionary, Roast Battle
+// A tap starts the show at once; 1 player is always against the CPU (owner, Dec 23: no PLAY ALONE / VS CPU question). Only finished game shows get a listing (owner, Dec 22: no Pictionary, Roast Battle
 // or Newlywed Game here; they're Party Games). A show whose game is devOnly (gameRegistry) is on the guide in dev mode only; everybody
 // else sees the row's 4th entry in its place.
 const SHOWS={
- tpir:{title:'THE PRICE IS RIGHT',slot:'9:00 AM  ·  CH 2  ·  KCBS',ch:'CH 02',game:'price-bid-off',guide:{pick:'episode'},alone:['You and the studio audience','A computer contestant on the row']},
+ tpir:{title:'THE PRICE IS RIGHT',slot:'9:00 AM  ·  CH 2  ·  KCBS',ch:'CH 02',game:'price-bid-off',guide:{pick:'episode'}},
  menu:{title:'THE PRICE IS RIGHT: PICK A GAME',slot:'ALL MORNING  ·  CH 3',ch:'CH 03',game:'price-bid-off',guide:{pick:'menu'}},
- wm:{title:'WHO WANTS TO BE A MILLIONAIRE',slot:'9:00 AM  ·  CH 7  ·  KABC',ch:'CH 07',game:'trivia-hardcore',alone:['Just you and Regis','A computer contestant plays too']},
- wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune',alone:['You and two studio contestants','A computer contestant plays too']},
- deal:{title:'DEAL OR NO DEAL',slot:'10:00 AM  ·  CH 4  ·  KNBC',ch:'CH 04',game:'deal-or-no-deal',alone:['Just you against the Banker','A computer contestant plays too']},
- dv:{title:'MEGA MONEY QUIZ',slot:'7:00 PM  ·  CH 47  ·  TRSP',ch:'CH 47',game:'mega-money-quiz',alone:['You and a studio contestant','A computer contestant plays too']},
+ wm:{title:'WHO WANTS TO BE A MILLIONAIRE',slot:'9:00 AM  ·  CH 7  ·  KABC',ch:'CH 07',game:'trivia-hardcore'},
+ wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune'},
+ deal:{title:'DEAL OR NO DEAL',slot:'10:00 AM  ·  CH 4  ·  KNBC',ch:'CH 04',game:'deal-or-no-deal'},
+ dv:{title:'MEGA MONEY QUIZ',slot:'7:00 PM  ·  CH 47  ·  TRSP',ch:'CH 47',game:'mega-money-quiz'},
  buff:{title:'LITTLE BUFF BOYS',slot:'10:00 AM  ·  CH 69  ·  CORN',ch:'CH 69',game:'little-buff-boys'}};
 const onAir=kind=>{const sh=SHOWS[kind];if(!sh)return false;if(store.profile?.settings?.devMode)return true;const G=require("src/gameRegistry.js").GAMES.find(g=>g.id===sh.game);return !!G&&!G.devOnly;};
 const showOf=pick=>SHOWS[pick==='episode'?'tpir':pick]||null;
@@ -99,10 +100,10 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
   let lines,top=false;
   if(kind==='coffin'){const pic=SS.picture('guide-promo-coffinflop');top=!!pic;if(pic)cover(pic,x,y,w,h,1+.05*f,1,1);else drawCoffinFlop(x,y,w,h,f,t);lines=COFFIN_LINES[n%COFFIN_LINES.length];}
   else if(kind==='capital'){const pic=SS.picture('guide-promo-capitalroom');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.4);else drawCapitalRoom(x,y,w,h,f,t);couldItBe(x,y,w,h,f);lines=CAPITAL_LINES[n%CAPITAL_LINES.length];}
-  else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire')||SS.picture('keyart:trivia-hardcore');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
+  else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire')||SS.picture('keyart:trivia-hardcore');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else if(!PSC.load('wm',w,h)||!PSC.scene(g,'wm',f<.42?0:2,x,y,w,h,f<.42?f*per:(f-.42)*per))drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
   else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys')||SS.picture('keyart:little-buff-boys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
   else if(kind==='deal'){const pic=SS.picture('guide-promo-deal');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawDeal(x,y,w,h,f,t);lines=DEAL_LINES[n%DEAL_LINES.length];}
-  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
+  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else if(!PSC.load('wof',w,h)||!PSC.scene(g,'wof',1,x,y,w,h,f*per))drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
   else{let pic=slots.length?SS.picture(slots[tk%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
    else{const logo=SS.picture('keyart:price-bid-off-logo');const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#2a0a5a');gr.addColorStop(1,'#c8102e');g.fillStyle=gr;g.fillRect(x,y,w,h);if(logo){const kk=Math.min(w*.8/logo.width,h*.6/logo.height);g.drawImage(logo,x+w/2-logo.width*kk/2,y+h*.42-logo.height*kk/2,logo.width*kk,logo.height*kk);}}
@@ -199,19 +200,11 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
     label(title,x+8,y+ROW_H/2,19,lit||kind==='corncob'?'#06124a':'#fff',{max:w-14});
     if(NOTES[kind])hits.push({x,y,w,h:ROW_H,note:kind});if(lit)hits.push({x,y,w,h:ROW_H,pick:kind==='tpir'?'episode':kind});}}
   g.restore();}
- // 1 PLAYER (owner, Nov 26: "the TV guide should just scroll down a bit after you've selected and have these options on that screen"):
- // the guide slides up and a listing box comes in under it: PLAY ALONE / VS CPU, in the guide's own look
- function chooser(t,y0){const h=GH-y0,x=4,w=GW-8;box(x,y0+2,w,h-4,'#1c2f9e','#0a1250','#cfe0ff');
-  const sh=showOf(choosing)||SHOWS.tpir,[aSub,cSub]=sh.alone||SHOWS.tpir.alone;label(`${sh.title}  ·  ${sh.slot}`,x+w/2,y0+26,22,'#fff23a',{align:'center',max:w-20});label('HOW DO YOU WANT TO PLAY?',x+w/2,y0+54,17,'#fff',{align:'center',w:800});
-  const pulse=.5+.5*Math.sin(t*4),bw=(w-36)/2,bh=Math.min(70,h-92),by=y0+76;
-  [['PLAY ALONE',aSub,'alone'],['VS CPU',cSub,'cpu']].forEach(([l,sub,pick],i)=>{const bx=x+12+i*(bw+12);
-   box(bx,by,bw,bh,`rgb(${120+40*pulse},${200+30*pulse},255)`,'#3a8ad8','#ffffff');label(l,bx+bw/2,by+bh*.4,26,'#06124a',{align:'center',max:bw-16});label(sub,bx+bw/2,by+bh*.78,13,'#06124a',{align:'center',max:bw-16,w:800});
-   hits.push({x:bx,y:by,w:bw,h:bh,pick});});}
  // a tapped Corncob TV listing: a guide message box for a few seconds
- let note=null,noteT=-9,choosing='tpir';function drawNote(t){if(!note||t-noteT>3.2)return;const a=Math.min(1,(t-noteT)*6,(3.2-(t-noteT))*4),[l1,l2]=NOTES[note],w=560,h=96,x=(GW-w)/2,y=GH*.42;
+ let note=null,noteT=-9;function drawNote(t){if(!note||t-noteT>3.2)return;const a=Math.min(1,(t-noteT)*6,(3.2-(t-noteT))*4),[l1,l2]=NOTES[note],w=560,h=96,x=(GW-w)/2,y=GH*.42;
   g.save();g.globalAlpha=a;box(x,y,w,h,note==='corncob'?'#d8a018':'#1c2f9e','#0a1250','#ffffff');label(l1,GW/2,y+36,24,note==='corncob'?'#06124a':'#fff23a',{align:'center',max:w-24});label(l2,GW/2,y+70,16,note==='corncob'?'#06124a':'#fff',{align:'center',max:w-24,w:800});g.restore();}
- return {cv,hits,note(k,t){note=k;noteT=t;},choosing(k){choosing=k;},draw(t,clock,pk=0){hits.length=0;g.setTransform(1,0,0,1,0,0);g.fillStyle='#08104a';g.fillRect(0,0,GW,GH);const off=GH*.4*pk;
-  g.save();g.translate(0,-off);promo(t);sidePanel(t,clock);grid(t);g.restore();if(off>0){for(const h of hits)h.y-=off;if(pk>=1){hits.length=0;}chooser(t,GH-off);}else drawNote(t);}};}
+ return {cv,hits,note(k,t){note=k;noteT=t;},draw(t,clock){hits.length=0;g.setTransform(1,0,0,1,0,0);g.fillStyle='#08104a';g.fillRect(0,0,GW,GH);
+  promo(t);sidePanel(t,clock);grid(t);drawNote(t);}};}
 // ---- TV static frames (made once)
 let STATIC=null;function staticFrames(){if(STATIC)return STATIC;STATIC=[0,1,2,3].map(()=>{const c=document.createElement('canvas');c.width=180;c.height=135;const g=c.getContext('2d'),im=g.createImageData(180,135);
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);return c;});return STATIC;}
@@ -219,7 +212,7 @@ async function runGuide(s,{onePlayer=false}={}){
  const [c,x]=s.canvas(900,560,{fill:true});fullBleed(s,{bg:'#120c08'});
  const ADS=pickAds();await SS.ready(['tv-frame','tv-frame-tall','tv-frame-fold','guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4','guide-promo-coffinflop','guide-promo-capitalroom','guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-deal','keyart:trivia-hardcore','keyart:little-buff-boys',...ADS.map(a=>a[0]),'keyart:price-bid-off-logo'],3500);if(!s.alive)return null;
  const G=makeGuide(ADS),mus=guideMusic();s.cleanup(()=>mus.stop());
- let t=0,phase='guide',phT=0,pick=null,alone=false,pk=0,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
+ let t=0,phase='guide',phT=0,pick=null,alone=false,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
  const clockAt=()=>{const sec=Math.floor(t)%60;return `8:59:${String(sec).padStart(2,'0')}`;};
  // the set for this screen shape, laid to cover the screen; the guide goes on its screen hole
  function layout(){const W=s.W,H=s.H,sh=require("src/bgShape.js").shape(W,H),slot=sh==='tall'?'tv-frame-tall':sh==='fold'?'tv-frame-fold':'tv-frame',pic=SS.picture(slot)||SS.picture('tv-frame'),geo=SS.TV_GEOM[pic===SS.picture(slot)?slot:'tv-frame'];
@@ -233,7 +226,7 @@ async function runGuide(s,{onePlayer=false}={}){
   if(L.pic){const k0=Math.max(W/L.pic.width,H/L.pic.height)*1.15;g.globalAlpha=.45;g.drawImage(L.pic,(W-L.pic.width*k0)/2,(H-L.pic.height*k0)/2,L.pic.width*k0,L.pic.height*k0);g.globalAlpha=1;g.fillStyle='rgba(10,6,4,.45)';g.fillRect(0,0,W,H);}
   // what the TV shows
   g.save();g.beginPath();g.roundRect(S.x,S.y,S.w,S.h,S.w*.05);g.clip();
-  if(phase==='guide'||phase==='pick'||phase==='tune'&&phT<.25){G.draw(t,clockAt(),pk);g.imageSmoothingEnabled=true;g.drawImage(G.cv,S.x,S.y,S.w,S.h);}
+  if(phase==='guide'||phase==='tune'&&phT<.25){G.draw(t,clockAt());g.imageSmoothingEnabled=true;g.drawImage(G.cv,S.x,S.y,S.w,S.h);}
   else{// static, then the blue screen with the channel number while the show comes on
    if(phase==='tune'&&phT<1.15){const fr=staticFrames()[Math.floor(t*30)%4];g.imageSmoothingEnabled=false;g.drawImage(fr,S.x,S.y,S.w,S.h);g.fillStyle=`rgba(0,0,0,${.15+.15*Math.sin(t*50)})`;g.fillRect(S.x,S.y+((t*400)%S.h),S.w,S.h*.08);}
    else{g.fillStyle='#000';g.fillRect(S.x,S.y,S.w,S.h);}}
@@ -248,21 +241,19 @@ async function runGuide(s,{onePlayer=false}={}){
   g.restore();
   // the set over it
   if(L.pic)g.drawImage(L.pic,L.fx,L.fy,L.pic.width*L.k,L.pic.height*L.k);else{g.strokeStyle='#5a3a1a';g.lineWidth=S.w*.05;g.strokeRect(S.x-S.w*.03,S.y-S.w*.03,S.w*1.06,S.h+S.w*.06);}
-  if(phase==='guide'||phase==='pick'){const fs=clamp(Math.min(W,H)*.035,12,20);g.font=`800 ${fs}px "SC Nunito",sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillStyle=`rgba(255,240,170,${.6+.4*Math.sin(t*3)})`;
-   g.fillText(phase==='pick'?'Play alone, or against the computer?':'Tap a game show to watch',W/2,Math.min(H-8,S.y+S.h+fs*2.6));}}
+  if(phase==='guide'){const fs=clamp(Math.min(W,H)*.035,12,20);g.font=`800 ${fs}px "SC Nunito",sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillStyle=`rgba(255,240,170,${.6+.4*Math.sin(t*3)})`;
+   g.fillText('Tap a game show to watch',W/2,Math.min(H-8,S.y+S.h+fs*2.6));}}
  let done=null;const finished=new Promise(r=>{done=r;});
- function tune(p){if(phase!=='guide'&&phase!=='pick')return;pick=p;phase='tune';phT=0;mus.stop();mus.hiss();vibrate(15);}
+ function tune(p){if(phase!=='guide')return;pick=p;phase='tune';phT=0;mus.stop();mus.hiss();vibrate(15);}
  s.on(c,'pointerdown',ev=>{if(s.paused)return;ev.preventDefault();const pt=s.pointer(ev);
-  if(phase!=='guide'&&phase!=='pick')return;const S=screen;if(pt.x<S.x||pt.x>S.x+S.w||pt.y<S.y||pt.y>S.y+S.h)return;const gx=(pt.x-S.x)/S.w*GW,gy=(pt.y-S.y)/S.h*GH;
-  for(const h of G.hits)if(gx>=h.x&&gx<=h.x+h.w&&gy>=h.y&&gy<=h.y+h.h){if(h.note){if(phase==='guide'){G.note(h.note,t);vibrate(8);}continue;}choose(h.pick);return;}});
- // a tap on the show in 1 player opens the chooser; a pick there tunes in
- function choose(p){if(p==='alone'||p==='cpu'){if(phase!=='pick'||pk<.95)return;alone=p==='alone';vibrate(10);tune(pick);return;}const sh=showOf(p);if(phase==='guide'&&sh?.alone&&onePlayer){pick=p;G.choosing(p);phase='pick';vibrate(10);return;}if(phase==='guide')tune(p);}
- s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;phT+=dt;if(phase==='pick')pk=Math.min(1,pk+dt*2.2);
-  if(phase==='tune'){if(phT>.25)osd=showOf(pick)?.ch||'CH 02';if(phT>1.9){osd=null;phase='done';done({pick,alone:showOf(pick)?.alone&&onePlayer?alone:false});}}
+  if(phase!=='guide')return;const S=screen;if(pt.x<S.x||pt.x>S.x+S.w||pt.y<S.y||pt.y>S.y+S.h)return;const gx=(pt.x-S.x)/S.w*GW,gy=(pt.y-S.y)/S.h*GH;
+  for(const h of G.hits)if(gx>=h.x&&gx<=h.x+h.w&&gy>=h.y&&gy<=h.y+h.h){if(h.note){G.note(h.note,t);vibrate(8);continue;}tune(h.pick);return;}});
+ s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;phT+=dt;
+  if(phase==='tune'){if(phT>.25)osd=showOf(pick)?.ch||'CH 02';if(phT>1.9){osd=null;phase='done';done({pick,alone});}}
   if(phase!=='done')draw();});
- s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},tune:p=>{p=p||'episode';if(onePlayer&&showOf(p)?.alone){choose(p);pk=1;return;}tune(p);},players:v=>{if(phase!=='pick'){pick='episode';phase='pick';}pk=1;choose(v?'alone':'cpu');}};
+ s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},tune:(p,solo=false)=>{alone=!!solo&&onePlayer;/* tests: one player, no CPU */tune(p||'episode');}};
  return finished;}
 // The show picked in the guide, started as its own Arcade game (gameLauncher switchGame). Returns true when it switched.
 function goToShow(s,pick){const sh=showOf(pick.pick);if(!sh||!s.switchTo)return false;
- s.switchTo({id:sh.game,alone:sh.alone?!!pick.alone:null,guide:{...(sh.guide||{}),alone:!!pick.alone,from:'guide'}});return true;}
+ s.switchTo({id:sh.game,alone:!!pick.alone,guide:{...(sh.guide||{}),alone:!!pick.alone,from:'guide'}});return true;}
 Object.assign(exports,{runGuide,goToShow,ROWS,SHOWS});

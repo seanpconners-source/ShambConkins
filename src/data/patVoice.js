@@ -5,7 +5,7 @@
 //    approved the samples) -> assets/music/wof-v-<key>-<n>.mp3. takes 0 = real clips only.
 // With no file the game shows the line as a caption for about as long as it would take. [key, text, takes, who, real [[slug,text]..], mood].
 const VOICE_REF='94d48502db9d4c50a021fbf2e745e527';// "Pat Sajak Old" on fish.audio: the first stand-in, no longer used for Pat
-const ANNOUNCER_REF='72bab2b1967544c09b4da4de6d51673b';// the deep movie-trailer announcer we use for promos (Charlie's part)
+const ANNOUNCER_REF='c8bacb39cd624721b8638ed8f2ec773e';// 'Sports Broadcast Announcer', the owner's pick; says every name too (tools/gameshow/announcer.mjs) (Charlie's part; Dec 23, owner: not the movie-trailer voice, not the Price Is Right one)
 // the real clips each generated line is modelled on: [slug in wof-pat-wii, what he says]
 const PAT_MOODS={
  host:[['hello-thank-you-charlie-thank-you-very-much',"Hello. Thank you, Charlie. Thank you very much."],['and-it-s-also-a-prize-puzzle-so-wow-a-lot-going-on-here',"And it's also a prize puzzle, so wow, a lot going on here."],['you-ended-up-in-second-place-but-still-with-a-tidy-sum-there',"You ended up in second place, but still with a tidy sum there."]],
@@ -50,7 +50,7 @@ add('second',"You ended up in second place, but still with a tidy sum there.",0)
 // the real show's running order (Dec 21, docs/WOF-REAL-SHOW.md): announcer intros, interviews, the $3,000 toss-up, the Mystery Round,
 // the Prize Puzzle, the Express, and Pat's lines for every wedge on the 2010s wheel
 add('ann-intro',"It's America's Game! Wheel of Fortune! Let's meet today's contestants.",1,'ann');
-add('ann-c1',"Our first player!",1,'ann');add('ann-c2',"Our next player!",1,'ann');add('ann-c3',"And our third player!",1,'ann');
+add('ann-c1',"Our first player...",1,'ann');add('ann-c2',"Our next player...",1,'ann');add('ann-c3',"And our third player...",1,'ann');// then the name
 add('ann-stars',"And now, here are the stars of our show, Pat Sajak and Vanna White!",1,'ann');
 add('chat-1',"Let's get to know our players a little bit.",1);
 add('chat-q1',"So, what do you do for a living?",1);add('chat-q2',"Who's here cheering for you today?",1);

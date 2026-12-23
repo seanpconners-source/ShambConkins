@@ -22,7 +22,7 @@ const ST=require('src/engines/wm/stage.js');
 const {lookOf}=require('src/data/castLooks.js');
 // GPT's two contestant bodies: a = the man's blue shirt, b = the woman's burgundy blouse (creatures: either)
 const bodyFor=(id,i)=>({f:'b',m:'a'})[lookOf(id).build]||(i%2?'b':'a');
-const {guestDeck}=require('src/engines/gameshow/guests.js');
+const {guestDeck,facePool}=require('src/engines/gameshow/guests.js');
 const {quoteOf}=require('src/data/characterQuotes.js');
 
 const LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
@@ -116,17 +116,11 @@ async function millionaire(s){
  // ---- the cast: the players, nine Fastest Finger guests, each player's family/friend in the audience, the audience
  const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:bodyFor(p.character,i)}));
  const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:bodyFor(d.id,k)});}
- const rosterOf=p=>(store.profile.rosters?.[p.owner]||[]).filter(id=>id!==p.id&&!P.some(q=>q.id===id));
- const pickFrom=(l,n)=>shuffle(l.slice(),R).slice(0,n);
- for(const p of P){const mine=rosterOf(p),fill=guests.slice(9).map(x=>x.id);const want={m:'f',f:'m'}[lookOf(p.id).build],pool=mine.length?mine:fill,mate=want&&(pickFrom(pool.filter(id=>lookOf(id).build===want),1)[0]||(()=>{for(let k=0;k<60;k++){const d=deck();if(d&&lookOf(d.id).build===want&&!guests.some(x=>x.id===d.id))return d.id;}})());/* the husband or wife sits in the middle */p.family=pickFrom(pool.filter(id=>id!==mate),mate?2:3);if(mate)p.family.splice(1,0,mate);while(p.family.length<3)p.family.push(fill[p.family.length%fill.length]||P[0].id);
-  p.friend=pickFrom(mine.length?mine:fill,1)[0]||p.family[1];p.rel=relations(p);}
+ // the family (src/data/family.js): the closest one in the middle; one more is the friend on the phone (not a dog, if there's anybody else)
+ const FACES=new Set(facePool());
+ for(const p of P){const l=require('src/data/family.js').familyOf(p.id,4,{rand:R,prefer:FACES,fill:()=>deck()?.id});while(l.length<3)l.push({id:guests[l.length]?.id||P[0].id,rel:'friend'});const o=[l[1],l[0],l[2]];p.family=o.map(x=>x.id);p.rel=o.map(x=>x.rel);p.famNames=o.map(x=>require('src/data/family.js').famName(x.id,x.rel).name);
+  p.friend=([l[3],...l].find(x=>x&&!/dog/.test(x.rel))||l[0]).id;}
  const audience=(()=>{const d=guestDeck(s.seed,[...P.map(p=>p.id),...guests.map(x=>x.id)],'wm-audience'),out=[];for(let k=0;k<26;k++){const x=d();if(x)out.push(x.id);}return out.length>=8?out:guests.map(x=>x.id);})();
- // who they are to the contestant, said on screen (owner, Dec 22: "so it's clear that's your family"): the one in the middle is the
- // wife or husband, a parent and a brother or sister beside them; our own mom, dad and dogs stay who they are
- function relations(p){const used=new Set(),own={'chris-parent':'dad','angie-parent':'mom',mylo:'dog',kc:'dog',loki:'dog'},take=(...l)=>{const x=l.find(v=>!used.has(v))||l[l.length-1];used.add(x);return x;};
-  for(const id of p.family)if(own[id])used.add(own[id]);
-  return p.family.map((id,i)=>{if(own[id])return own[id];const b=lookOf(id).build;if((id==='amber'||id==='sean')&&(p.id==='amber'||p.id==='sean'))return 'better half';
-   return i===1?(b==='f'?take('wife'):b==='m'?take('husband'):take('best friend')):i===0?(b==='f'?take('mom','aunt'):b==='m'?take('dad','uncle'):take('cousin')):(b==='f'?take('sister','cousin'):b==='m'?take('brother','cousin'):take('roommate'));});}
  const nameOfId=id=>{const g0=guests.find(x=>x.id===id);if(g0)return g0.name;try{return require('src/engines/gameshow/guests.js').nameOf(id)||'a friend';}catch{return 'a friend';}};
  const ff10=()=>[...P.slice(0,2).map(p=>({...p,player:true})),...guests.slice(0,10-Math.min(2,P.length))];
  // ---- the director: what the camera shows (drawn every frame), captions, Regis's mouth
@@ -188,7 +182,7 @@ async function millionaire(s){
  function familyTags(W,H,bd,c,R0,k){const L=ST.SEATS['set-family'][bd.shape],f=(c.short||c.name).split(' ')[0],poss=(f+(/s$/i.test(f)?'’':'’s')).toUpperCase();
   g.save();g.globalAlpha=clamp(k*3-.4,0,1);(c.family||[]).forEach((id,i)=>{const [x]=bd.map(L.x[i],0),[,cy]=bd.map(0,L.rows[0][1]),[xn]=bd.map(L.x[1]-L.x[0],0),[x00]=bd.map(0,0),w=Math.min((xn-x00)*.94,(W-20)/3,300),h=clamp(w*.27,30,58),y=Math.min(cy-h*.2,R0.y1-h-6),cx=clamp(x,w/2+4,W-w/2-4);
    g.fillStyle='rgba(3,8,52,.92)';g.beginPath();g.roundRect(cx-w/2,y,w,h,7);g.fill();g.strokeStyle=i===1?'#ffd76a':'#7f9bff';g.lineWidth=1.6;g.stroke();
-   ST.txt(g,nameOfId(id),cx,y+h*.32,h*.4,'#fff',{max:w*.92});ST.txt(g,`${poss} ${(c.rel?.[i]||'family').toUpperCase()}`,cx,y+h*.73,h*.34,'#ffd76a',{max:w*.92});});g.restore();}
+   ST.txt(g,c.famNames?.[i]||nameOfId(id),cx,y+h*.32,h*.4,'#fff',{max:w*.92});ST.txt(g,`${poss} ${(c.rel?.[i]||'family').toUpperCase()}`,cx,y+h*.73,h*.34,'#ffd76a',{max:w*.92});});g.restore();}
  // the Fastest Finger results graphic (the show listed the ten names with their times, the fastest lit)
  function ffBoard(W,H,ten,times,win,R0,k){const rows=ten.length,cols=R0.x1-R0.x0>R0.y1-R0.y0?2:1,per=Math.ceil(rows/cols),w=Math.min((R0.x1-R0.x0)*.94,cols*300),rh=Math.min(30,(R0.y1-R0.y0)*.8/per),h=rh*per+12,x=R0.x0+((R0.x1-R0.x0)-w)/2,y=R0.y0+6;
   g.save();g.globalAlpha=Math.min(1,k*3);g.fillStyle='rgba(3,8,52,.9)';g.beginPath();g.roundRect(x,y,w,h,8);g.fill();g.strokeStyle='#7f9bff';g.lineWidth=1.5;g.stroke();
@@ -322,8 +316,8 @@ async function millionaire(s){
 
  // ---- the walk-on, the family, a little chat, "let's play"
  async function walkOn(i){const c=P[i];st.hot={i};cut('walk',{lt:[c.name,'tonight\'s contestant']});await nap(1600);await say('walk-'+(1+Math.floor(R()*2)));if(busy())return;
-  cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const fam=i=>`my ${c.rel?.[i]||'friend'} ${nameOfId(c.family[i])}`;caption(`<b>${e(c.name)}:</b> I’m here with ${e(fam(1))}!`);await nap(2400);
-  cut('family',{famMood:'normal'});snd.crowd(.35);await say('family-wave');if(busy())return;caption(`<b>${e(c.name)}:</b> That’s ${e(fam(1))}, ${e(fam(0))} and ${e(fam(2))}!`);await nap(5200);if(busy())return;
+  cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const fam=i=>{const r=c.rel?.[i]||'friend',n=c.famNames?.[i]||nameOfId(c.family[i]);return n.toLowerCase()===r?`my ${r}`:`my ${r}, ${n}`;};caption(`<b>${e(c.name)}:</b> I’m here with ${e(fam(1))}!`);await nap(2400);
+  cut('family',{famMood:'normal'});snd.crowd(.35);await say('family-wave');if(busy())return;caption(`<b>${e(c.name)}:</b> That’s ${e(fam(1))}; ${e(fam(0))}; and ${e(fam(2))}!`);await nap(5200);if(busy())return;
   const ask=['ask-work','ask-from','ask-story','ask-money','ask-hobby','ask-secret','ask-watch','ask-best'][Math.floor(R()*8)];cut('two',{mood:'normal'});await say(ask);
   const line=quoteOf(c.id,R)||['I just want to make my family proud.','Honestly? I have no idea what I\'m doing here.','I\'ve been practicing on my couch for years.','A boat. A really big boat.'][Math.floor(R()*4)];
   cut('con',{mood:'silly'});caption(`<b>${e(c.name)}:</b> “${e(line)}”`);await nap(Math.min(5000,1800+line.length*45));

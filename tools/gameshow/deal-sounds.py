@@ -23,7 +23,7 @@ SFX={'ring':['DONDPhoneRing'],'latch':['Case_is_being_opened'],'good':['Good_Cas
  'pick':['LuckGoodCase01'],'lights':['ZoomEffect_Camera_2','ZoomEffect_Camera_5'],'offer':['Bank_made_a_large_offer'],'offer-low':['Bank_made_a_small_offer'],
  'lid':['ACStinger_04','BC_ChooseNoDealStinger_03','ACStinger_01','TomHit_03'],'button':['Deal__player_takes_banks_offer']}
 # lines whose recording runs on into the crowd (or an echo) long after the words
-ENDS={'Case_Prompt_1a_01':2.4,'Five_Case_to_Open_01a_01':3.0,'Four_Case_to_Open_01a_01':2.3,'Three_Case_to_Open_01a_03':2.9,'Models_Intro_03a_01':3.8,'Random_Cases_01a_02':9.2}
+ENDS={'Case_Prompt_1a_01':2.4,'Five_Case_to_Open_01a_01':3.0,'Four_Case_to_Open_01a_01':2.3,'Three_Case_to_Open_01a_03':2.9,'Models_Intro_03a_01':3.8,'Random_Cases_01a_02':2.9}  # Random_Cases: 'all the way down to one penny' is buried under the crowd
 def ff(*a): return subprocess.run(['ffmpeg','-hide_banner','-y',*a],capture_output=True,text=True)
 def make(src,key,level,kind,end,q):
     trim='silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.06,areverse'

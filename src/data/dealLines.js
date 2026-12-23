@@ -6,7 +6,7 @@ const L=[];const add=(key,text,who='host')=>L.push([key,text,0,who,null]);
 // each take = '~<recording>|what he says in it' (no | = the line's own text)
 const real=(key,text,takes,who='host')=>L.push([key,text,0,who,takes.map(t=>{const [k,w]=t.split('|');return ['deal-howie-'+k.slice(1),w||text];})]);
 // the open
-add('ann-open',"Twenty-six cases. One million dollars. Tonight... it's Deal or No Deal!",'ann');
+add('ann-open',"Twenty-six cases. One million dollars. Tonight... it's Deal or No Deal!",'ann');L[L.length-1][2]=1;// voiced by the shows' announcer (tools/gameshow/announcer.mjs)
 real('welcome',"Hello and welcome to Deal or No Deal! I'm Howie Mandel.",['~show-intro-01a-01']);
 real('ready',"Well, I'm ready. Our players are ready.",['~models-intro-01a-01']);
 real('gorgeous',"And I know twenty-six gorgeous women who are also ready.",['~models-intro-01a-02']);
@@ -15,7 +15,7 @@ real('hi-models',"Hello, ladies.",['~models-intro-02a-01']);
 real('hi-howie',"Hi, Howie!",['~hi-howie-02-01'],'models');
 real('love-that',"Ooh, I love that.",['~models-intro-03a-01']);
 real('rules-1',"We got twenty-six lovely ladies holding twenty-six cases. Each of those cases is holding a random amount of money, placed there by a third party. We don't know what's in what case, but we do know one case is holding...",['~random-cases-01a-01']);
-real('rules-2',"One million dollars! All the way down to one penny.",['~random-cases-01a-02']);
+real('rules-2',"One million dollars!",['~random-cases-01a-02']);
 real('banker',"There's a man in this room with just one job, and it's a nasty job, and his job is to get you out of here for as little as possible.",['~banker-intro-01a-01']);
 real('come-out',"Please say hello to our next player.",['~contestant-intro-01a-01']);
 // meeting them

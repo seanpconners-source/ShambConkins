@@ -10,6 +10,7 @@ const VOICES={
  disney:{ref:'deed219191ff443a9a7118a91e35760d',what:'Disney/DreamWorks TV spot'},
  creepy:{ref:'5d3e36762ccb4c1d8c6385e9baed695e',what:'creepy storyteller'},
  dark:{ref:'98544e744e754814a6aa22229f63f475',what:'dark horror narrator'},
+ show:{ref:'c8bacb39cd624721b8638ed8f2ec773e',what:'the Wheel of Fortune announcer (Dec 23, src/data/patVoice.js)'},
  rich:{ref:'936d41f63e424e08bd4bcd1ff8523da4',what:'The Price Is Right announcer'},
  regis:{regis:'hype',what:'Regis (real-clip sample)'}};
 // [id, game id (the Arcade game it sells), art (keyart slot), voice, music bed, [[line said, card text (null = a picture shot)]], tag line, rating]
@@ -43,8 +44,8 @@ const TRAILERS=[
 const PROMOS=[
  {id:'promo-deal',kind:'promo',airs:['tpir','wm','wof','dv'],title:'DEAL OR NO DEAL',game:'deal-or-no-deal',art:'deal-or-no-deal',voice:'trailer',bed:'action',music:'deal-theme',lines:[["Twenty-six cases. One of them is worth a million dollars.",null],["One phone. One Banker. One question.",null],["Deal... or no deal? Mondays on channel four, and right here in the ShambConkins arcade!",null]],tag:'MONDAYS 8 PM · CHANNEL 4'},
  {id:'promo-tpir',kind:'promo',airs:['wm','wof','dv'],title:'THE PRICE IS RIGHT',game:'price-bid-off',art:'price-bid-off',voice:'rich',bed:'tpir',lines:[["Come on down! It's The Price Is Right!",null],["Cars! Trips! Plinko! The Big Wheel!",null],["Weekday mornings on channel two, and right here in the ShambConkins arcade!",null]],tag:'WEEKDAYS 9 AM · CHANNEL 2'},
- {id:'promo-wm',kind:'promo',airs:['tpir','wof','dv'],title:'WHO WANTS TO BE A MILLIONAIRE',game:'trivia-hardcore',art:'trivia-hardcore',voice:'regis',bed:'wm',lines:[["Hi! I'm Regis Philbin.",null],["Fifteen questions. Three lifelines. One million dollars.",null],["Who Wants to Be a Millionaire! Watch it on channel seven, and play it right here in the ShambConkins arcade!",null]],tag:'WEEKNIGHTS · CHANNEL 7'},
- {id:'promo-wof',kind:'promo',airs:['tpir','wm','dv'],title:'WHEEL OF FORTUNE',game:'wheel-of-fortune',art:'wheel-of-fortune',voice:'trailer',bed:'wof',lines:[["Wheel... of... Fortune!",null],["Pat Sajak! Vanna White! Spin the wheel, buy a vowel, and solve the puzzle!",null],["America's game. Weeknights on channel nine, and right here in the ShambConkins arcade!",null]],tag:'WEEKNIGHTS 7 PM · CHANNEL 9'}];
+ {id:'promo-wm',kind:'promo',airs:['tpir','wof','dv'],title:'WHO WANTS TO BE A MILLIONAIRE',game:'trivia-hardcore',art:'trivia-hardcore',scene:'wm',voice:'regis',bed:'wm',lines:[["Hi! I'm Regis Philbin.",null],["Fifteen questions. Three lifelines. One million dollars.",null],["Who Wants to Be a Millionaire! Watch it on channel seven, and play it right here in the ShambConkins arcade!",null]],tag:'WEEKNIGHTS · CHANNEL 7'},
+ {id:'promo-wof',kind:'promo',airs:['tpir','wm','dv'],title:'WHEEL OF FORTUNE',game:'wheel-of-fortune',art:'wheel-of-fortune',scene:'wof',voice:'show',bed:'wof',lines:[["Wheel... of... Fortune!",null],["Pat Sajak! Vanna White! Spin the wheel, buy a vowel, and solve the puzzle!",null],["America's game. Weeknights on channel nine, and right here in the ShambConkins arcade!",null]],tag:'WEEKNIGHTS 7 PM · CHANNEL 9'}];
 // Trailer music (bed action/family/horror): real recordings by Kevin MacLeod (incompetech.com), Creative Commons BY 4.0, cut
 // to ~32 s by tools/gameshow/trailer-beds.py -> assets/music/cm-bed-<style>-<n>.mp3. [style, n, title, start second (null = auto)]
 const BEDS=/*@@BEDS*/[["action",1,"Strength of the Titans",null],["action",2,"Gothamlicious",null],["action",3,"Take a Chance",0],["action",4,"Steel and Seething",null],["action",5,"Volatile Reaction",null],

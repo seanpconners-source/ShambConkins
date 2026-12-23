@@ -25,7 +25,7 @@ function neckTop(img,fi,fw,sp,D){let a=NECKS.get(img);if(!a){a=[];NECKS.set(img,
   const bw=Math.max(2,Math.round(fw*.04)),x0=Math.max(0,Math.round(sp[0]-bw)),d=x.getImageData(x0,0,bw*2,ch).data,W=bw*2;
   for(let y=Math.max(0,Math.round(sp[1]));y<Math.min(ch,D.feet[1]);y++){let n=0;for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>128)n++;if(n>=Math.min(3,W)){a[fi]=y;break;}}}catch(e){}
  return a[fi];}
-function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null,art=null,tag=''}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
+function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0,alpha=1,noFace=false,out=null,art=null,tag='',flip=false,sy=1}={}){let D=SS.CR_BODY,img=SS.picture('cr-body-'+(1+body%4)),spin=false;
  if(art&&art.img){D=art.D;img=art.img;if(!D.frames.includes(pose))pose=POSE_FALLBACK[pose]&&D.frames.includes(POSE_FALLBACK[pose])?POSE_FALLBACK[pose]:'stand';}
  else{if(POSE_FALLBACK[pose])pose=POSE_FALLBACK[pose];
  if(SPIN_FALLBACK[pose]){const sp=SS.picture('cr-spin-'+(1+body%4));if(sp){D=SS.CR_SPIN;img=sp;spin=true;}else pose=SPIN_FALLBACK[pose];}
@@ -35,9 +35,12 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
   const id=who&&(who.id||(who.p!=null&&s.players[who.p]?.character));
   // a show's own sheets with a skin mask (art.mask): hands and neck in the colour of the face (src/engines/gameshow/heads.js)
   const tone=art&&art.mask&&id?bodyFor(art.key+'/'+fi,img,art.mask,[fi*fw,0,fw,img.height],fw*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),img.height*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),{id}).cv:null;
-  if(alpha>0){if(alpha<1){g.save();g.globalAlpha*=alpha;}if(tone)g.drawImage(tone,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);else g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);if(alpha<1)g.restore();}
+  // flip = mirrored, sy = leaning over (shorter, the head keeps its size)
+  if(flip||sy!==1){g.save();g.globalAlpha*=alpha;g.translate(fx,fy);g.scale(flip?-k:k,k*sy);g.translate(-D.feet[0],-D.feet[1]);
+   if(tone)g.drawImage(tone,0,0,fw,img.height);else g.drawImage(img,fi*fw,0,fw,img.height,0,0,fw,img.height);g.restore();}
+  else if(alpha>0){if(alpha<1){g.save();g.globalAlpha*=alpha;}if(tone)g.drawImage(tone,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);else g.drawImage(img,fi*fw,0,fw,img.height,fx-D.feet[0]*k,fy-D.feet[1]*k,fw*k,img.height*k);if(alpha<1)g.restore();}
   // the name tag on the chest (a show sheet's measured tag box per pose: D.tags[i] = [x,y,w,h] in sheet px), the name in marker
-  const tb=tag&&D.tags&&D.tags[fi];if(tb&&alpha>0){const tx=fx+(tb[0]+tb[2]/2-D.feet[0])*k,ty=fy+(tb[1]+tb[3]/2-D.feet[1])*k;let fs=tb[3]*k*.62;
+  const tb=tag&&D.tags&&D.tags[fi];if(tb&&alpha>0){const tx=fx+(tb[0]+tb[2]/2-D.feet[0])*k*(flip?-1:1),ty=fy+(tb[1]+tb[3]/2-D.feet[1])*k*sy;let fs=tb[3]*k*.62;
    g.save();g.font=`700 ${fs}px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif`;const tw=g.measureText(tag).width,mw=tb[2]*k*.86;if(tw>mw){fs*=mw/tw;g.font=`700 ${fs}px "Arial Rounded MT Bold","Helvetica Neue",Arial,sans-serif`;}
    g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(tag,tx,ty+fs*.04);g.restore();}
   // the spin poses crouch and lean: the face sits on that frame's own neck (Dec 14, owner: "the heads don't follow") and tilts with the body
@@ -48,8 +51,8 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
   // a show's own sheets: the face sits on the neck GPT actually painted, the same way as the Price Is Right bodies (face centre NECK_UP
   // above the neck top), measured from the picture, so a new body never leaves the head floating (Dec 21, owner)
   const ny=art&&art.img?neckTop(img,fi,fw,sp,D):null;
-  if(!noFace){const w=D.faceW*h,q=art&&art.img&&id?headScale(id):1;let cy=ny!=null?fy+(ny-D.feet[1])*k-NECK_UP*h*(D.faceW/.14):fy+(sp[1]-D.feet[1])*k+h*AUD.FACE_DROP;
-   if(q!==1)cy+=faceHeight(id,mood,w)*(1-q)*.5;/* the chin stays where it is */face(g,s,who,fx+(sp[0]-D.feet[0])*k,cy,w*q,mood,dir);}return;}
+  if(!noFace){const w=D.faceW*h,q=art&&art.img&&id?headScale(id):1;let cy=ny!=null?fy+(ny-D.feet[1])*k*sy-NECK_UP*h*(D.faceW/.14):fy+(sp[1]-D.feet[1])*k*sy+h*AUD.FACE_DROP;
+   if(q!==1)cy+=faceHeight(id,mood,w)*(1-q)*.5;/* the chin stays where it is */face(g,s,who,fx+(sp[0]-D.feet[0])*k*(flip?-1:1),cy,w*q,mood,dir);}return;}
  AUD.drawnBody(g,['#e63946','#3a86ff','#ffbe0b','#06d6a0'][body%4],fx,fy,h,pose==='stand'?'stand':pose,t);if(!noFace)face(g,s,who,fx,fy-D.face[1]*h,D.faceW*h,mood,dir);}
 // a family member: sheet family-1..4 (8 poses: run1-4 jump hug cheer wave), the kid's face sits lower (template: +60 px)
 function family(g,s,who,n,fx,fy,h,pose,t,dir=1,mood='win'){const F=SS.FAMILY,img=SS.picture('family-'+n),fi=Math.max(0,F.frames.indexOf(pose)),k=h/F.h;
