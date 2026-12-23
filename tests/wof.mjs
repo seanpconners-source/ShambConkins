@@ -15,14 +15,19 @@ if(mode==='vs')await D(()=>{const s=window.ShambConkins.store.profile.settings;s
 await D(()=>{window.ShambConkins.requestGame({id:'wheel-of-fortune',origin:'arcade',quick:true,solo:undefined});});
 await page.waitForFunction(()=>window.ShambConkins.store.session?.debug||[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim())),null,{timeout:20000});
 await D(()=>[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim()))?.click());
-const shots=new Set(),did=new Set();const snap=new Set();const t0=Date.now();
+const kbBad=new Set();let kbSeen=0;const shots=new Set(),did=new Set();const snap=new Set();const t0=Date.now();
 while(Date.now()-t0<900000){
  const r=await D(()=>{const s=window.ShambConkins.store.session,d=s?.debug;if(!d){return {gone:true,dlg:document.getElementById('dialog').open};}
   const rd=document.querySelector('.pass-overlay [data-ready]');if(rd){rd.click();return {pass:true};}
   const st=d.st,out={shot:st.shot,round:st.round,bonus:st.bonus,toss:st.tossup};
   const hint=document.querySelector('.wof-hint')?.textContent||'',keys=[...document.querySelectorAll('.wof-key')],btns=[...document.querySelectorAll('.wof-btn')].filter(b=>!b.disabled);
   // solve mode: type the answer into the blanks
-  if(/Tap the letters/.test(hint)){const blanks=st.lay.cells.filter(c=>/[A-Z]/.test(c.ch)&&!st.turned.has(c.r*16+c.c));for(const c of blanks)keys.find(k=>k.textContent===c.ch)?.click();btns.find(b=>b.textContent==='SOLVE')?.click();out.did='solve';return out;}
+  if(/Tap the letters/.test(hint)){const blanks=st.lay.cells.filter(c=>/[A-Z]/.test(c.ch)&&!st.turned.has(c.r*16+c.c));
+   // the solve keyboard (owner, Dec 23: whole rows on one key): every letter once, one letter per key, on the screen, big enough for a thumb
+   const ls=keys.map(k=>k.textContent),R=keys.map(k=>k.getBoundingClientRect()),kb=[];if(ls.join('')!=='QWERTYUIOPASDFGHJKLZXCVBNM⌫'||keys.some(k=>[...k.textContent].length!==1))kb.push('keys '+ls.join(','));
+   if(R.some(r=>r.width<26||r.height<36||r.left<0||r.right>innerWidth||r.bottom>innerHeight+1))kb.push('a key is too small or off the screen');
+   keys[0].click();keys[keys.length-1].click();if(st.fill.size)kb.push('delete did not delete');for(const c of blanks)keys.find(k=>k.textContent===c.ch)?.click();
+   if(blanks.some(c=>st.fill.get(c.r*16+c.c)!==c.ch))kb.push('typing the answer did not fill it in');out.kb=kb;btns.find(b=>b.textContent==='SOLVE')?.click();out.did='solve';return out;}
   if(keys.length){const on=keys.filter(k=>!k.disabled&&k.textContent.length===1);const good=on.find(k=>st.text.includes(k.textContent)&&!st.called.has(k.textContent));(good||on[0])?.click();out.did='letter';return out;}
   const by=t=>btns.find(b=>b.textContent.startsWith(t));
   if(by('BUZZ')){const total=st.lay.cells.filter(c=>/[A-Z]/.test(c.ch)).length,up=st.lay.cells.filter(c=>st.turned.has(c.r*16+c.c)).length;if(up/total>.45){by('BUZZ').click();out.did='buzz';}return out;}
@@ -38,13 +43,14 @@ while(Date.now()-t0<900000){
   if(by('SPIN')){by('SPIN').click();out.did='spin';return out;}
   if(by('SOLVE')){by('SOLVE').click();out.did='solve-btn';return out;}
   d.skip();return out;});
- if(r.gone)break;if(r.shot)shots.add(r.shot);if(r.did)did.add(r.did);
+ if(r.gone)break;if(r.shot)shots.add(r.shot);if(r.did)did.add(r.did);if(r.kb){kbSeen++;r.kb.forEach(q=>kbBad.add(q));}
  const key=r.shot+(r.bonus?'-bonus':'')+(r.toss?'-toss':'');if(r.shot&&!snap.has(key)){snap.add(key);await page.waitForTimeout(250);await page.screenshot({path:screenshotPath(`wof-${key}-${tag}.png`)});}
  await page.waitForTimeout(150);}
 const end=await D(()=>document.getElementById('dialog').innerText?.slice(0,300)||'');
 check(/\$/.test(end),'the result card shows the totals: '+end.replace(/\s+/g,' ').slice(0,140));
 for(const n of ['logo','host','player','board','wheel','ad','split','podiums','chat'])check(shots.has(n),'the show used the '+n+' shot');
 if(process.env.MODE!=='auto')for(const n of ['letter','spin','solve'])check(did.has(n),'a human '+n);
+if(process.env.MODE!=='auto')check(kbSeen>0&&!kbBad.size,`the solve keyboard: one letter per key, all 26, typing the answer fills it in (${kbSeen}x) `+[...kbBad].join('; '));
 console.log('  shots:',[...shots].join(' '),' did:',[...did].join(' '));
 check(!errors.length,'no page errors '+errors.slice(0,3).join(' | '));
 await browser.close();console.log(bad?`${bad} problem(s)`:'WHEEL OK');process.exit(bad?1:0);

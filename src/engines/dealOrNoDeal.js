@@ -42,7 +42,7 @@ async function dealOrNoDeal(s){
  const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
  // ---- what the shots draw
  const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
- let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,decWait=null,readyAt=0,asking=null;
+ let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,decWait=null,readyAt=0,asking=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
  const caption=h=>{cap.innerHTML=h||'';};
@@ -53,7 +53,7 @@ async function dealOrNoDeal(s){
  const banner=(text,col='#ffd76a',secs=2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
  // ---- touch: a case on the steps, the button or its lid; any other tap hurries things along
  g.canvas.addEventListener('pointerdown',ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width,y=(ev.clientY-r.top)*s.H/r.height,inB=b=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;if(s.paused)return;
-  if(pickWait){if(time<readyAt)return;const h=hits.find(b=>inB(b)&&!st.picked?.has(b.n));if(h){vibrate(12);fx.pick();const f=pickWait;pickWait=null;f(h.n);}return;}
+  if(pickWait){if(time<readyAt)return;const h=D.caseAt(hits,x,y);if(h&&!st.picked?.has(h.n)){vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;f(h.n);}return;}
   if(decWait){if(time<readyAt||!btn)return;const v=inB(btn.deal)?1:inB(btn.no)?0:null;if(v!=null){const f=decWait;decWait=null;f(v);}return;}
   if(waiting&&!asking)hurry=true;});
  const onKey=ev=>{if(!decWait||s.paused||time<readyAt)return;const k=ev.key.toLowerCase();if(k==='d'||k==='n'){const f=decWait;decWait=null;f(k==='d'?1:0);}};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
@@ -72,8 +72,8 @@ async function dealOrNoDeal(s){
  function stage(B){const W=B.W,H=B.sh,t=time,lt=t-st.t0,cx=(B.x0+B.x1)/2,span=B.x1-B.x0,c=st.c,fs=clamp(Math.min(span*.05,H*.07),14,44);
   switch(st.shot){
   case 'title':D.backdrop(g,W,H,t,'title-bg');D.logo(g,W/2,H*.52,Math.min(W*.84,H*(DS.has('logo')?1.9:1.05))*(1+.02*Math.min(lt,4)),t);break;
-  case 'wide':{D.backdrop(g,W,H,t,'set-wide');const z=1+.03*Math.min(lt,5),h=Math.min(H*.5,W*.85)*z;D.host(g,W*(.12+.38*Math.min(1,lt/2.4)),H*.93,h,lt<2.4?(Math.floor(t*4)%2?'walk1':'walk2'):'arms',t,st.talk);break;}
-  case 'stairs':hits=D.stairs(g,W,H,t,{x0:B.x0,x1:B.x1,gone:st.gone,own:st.own,hot:st.hot,picked:st.picked,reveal:st.reveal,enter:st.entering?lt/1.7:1,wave:st.wave});break;
+  case 'wide':{/* he stands on the round stage in the picture (its floor per shape), not on the crowd in front of it */const bd=D.backdrop(g,W,H,t,'set-wide'),fy=bd.pic?bd.y({wide:.745,tall:.64,fold:.735}[bd.shape]):H*.93,h=Math.min(H*.36,W*.72);D.host(g,W*(.3+.2*Math.min(1,lt/2.4)),fy,h,lt<2.4?(Math.floor(t*4)%2?'walk1':'walk2'):'arms',t,st.talk);break;}
+  case 'stairs':hits=D.stairs(g,W,H,t,{x0:B.x0,x1:B.x1,top:B.top,gone:st.gone,own:st.own,hot:st.hot,picked:st.picked,reveal:st.reveal,enter:st.entering?lt/1.7:1,wave:st.wave});break;
   case 'model':{D.backdrop(g,W,H,t,'set-stairs');g.fillStyle='rgba(5,5,24,.45)';g.fillRect(0,0,W,H);const h=Math.min(H*1.2,span*1.9),n=st.hot,rv=st.reveal;D.model(g,cx,H*.1+h,h,n*5,{pose:rv?(rv.good?'open':'sorry'):st.carry?(Math.floor(t*4)%2?'walk1':'walk2'):'stand',n,v:rv?rv.v:null,open:rv?rv.k:0,t});break;}
   case 'center':{D.backdrop(g,W,H,t,'set-podium',{call:st.call});const h=Math.min(H*.86,span*1.12),fy=H*.98,hx=cx-span*.24,px=cx+span*.2,wx=px+(1-Math.min(1,lt/1.6))*span*.5*(st.walk?1:0);D.person(g,s,c,wx,fy,h,{t,dir:-1});if(st.own||st.podium)D.podium(g,px,fy+h*.04,h*.52,st.own);D.host(g,hx,fy,h,st.hp,t,st.talk);break;}
   case 'host':{D.backdrop(g,W,H,t,'set-podium',{call:st.call});const h=Math.min(H*1.35,span*1.7);D.host(g,cx,H*.13+h,h,st.hp,t,st.talk);break;}
@@ -180,7 +180,7 @@ async function dealOrNoDeal(s){
    if(swap){st.own=c.own=last;st.two=own;}c.won=c.had=await reveal(c,st.own);if(gone())return;const big=c.won>=100000;
    if(c.won===1000000)snd.cue('win',{vol:.8});else if(big)snd.cue('win',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
   if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';if(snd.musicName!=='win')snd.cue(nice?'win':'theme',{vol:nice?.6:.4});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?1700:3000);bar.innerHTML='';st.turbo=1;}
- s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
+ s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get lastPick(){return lastPick;},caseAt:(x,y)=>D.caseAt(hits,x,y)?.n||0,get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...P.map(c=>c.id),...crowdIds.map(c=>c.id)],5000);
  await DS.ready([...DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3&&!n.startsWith('body-')),...P.map(c=>'body-'+c.body)],6000);await faces;if(gone())return;
  // ---- the open

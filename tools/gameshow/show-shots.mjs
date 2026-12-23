@@ -1,0 +1,15 @@
+// Pictures of every camera shot of a game show, to check heads, hands, feet and floors by eye before a release. Needs a served --pwa build.
+//   SHAMB_URL=http://localhost:8123/ node tools/gameshow/show-shots.mjs <millionaire|deal|mega|wheel> 752x835 <out dir> [character id] [shot regex]
+import fs from 'fs';import {launchBrowser} from '../../tests/lib.mjs';
+const [show,size,out,ch='goku',re='.']=process.argv.slice(2),[w,h]=size.split('x').map(Number),only=new RegExp(re);fs.mkdirSync(out,{recursive:true});
+const SHOWS={millionaire:['trivia-hardcore',[['host',{regMood:'welcome'},3400],['ff',{ffCam:'all',ffTimes:null},900],['walk',{},3000],['two',{mood:'normal'},900],['two-win',{n:'two',mood:'win',arms:'cheer'},700],['two-think',{n:'two',mood:'think',arms:'think',regMood:'chin'},700],['con',{mood:'normal'},600],['con-think',{n:'con',mood:'think'},700],['con-win',{n:'con',mood:'win'},700],['con-sad',{n:'con',mood:'sad'},700],['con-nerv',{n:'con',mood:'nervous'},600],['family',{famMood:'normal'},3200],['family-win',{n:'family',famMood:'win'},700],['audience',{audMood:'win'},1500],['regis',{regMood:'final'},600],['check',{check:32000,mood:'win'},700]]],
+ deal:['deal-or-no-deal',[['stairs',{}],['stairs-b',{n:'stairs',board:true}],['center',{hp:'talk',walk:0,own:7}],['host',{hp:'talk'}],['con',{}],['model',{hot:3}],['win',{mood:'win'}],['bench',{}],['crowd',{mood:'win'},1500],['wide',{}]]],
+ mega:['mega-money-quiz',[['host',{danPose:'hype'}],['podiums',{}],['player',{focus:0}],['player2',{n:'player',focus:1}],['board',{}],['chunky',{chunky:'wave'}]]],
+ wheel:['wheel-of-fortune',[['podiums',{}],['player',{focus:0}],['chat',{focus:1}],['split',{}],['board',{}],['host',{}]]]};
+const [id,shots]=SHOWS[show],b=await launchBrowser(),p=await (await b.newContext({viewport:{width:w,height:h},serviceWorkers:'block'})).newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+p.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load|CORS|429/.test(m.text()))console.log(m.text().slice(0,300));});
+await p.goto(process.env.SHAMB_URL||'http://localhost:8123/',{timeout:60000});await p.waitForSelector('.title-screen');await p.waitForFunction(()=>!document.getElementById('boot'));
+await p.evaluate(([id,c])=>{const S=window.ShambConkins.store;S.setupSelected=[c,'dj-broomhilda'];window.ShambConkins.requestGame({id,origin:'arcade',quick:true});},[id,ch]);
+await p.waitForFunction(()=>{const S=window.ShambConkins.store;document.querySelector('.pass-overlay [data-ready]')?.click();[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Vs CPU)/.test(b.textContent.trim()))?.click();return S.session?.debug?.hold&&!document.querySelector('.pass-overlay');},null,{timeout:30000,polling:200});await p.waitForTimeout(1200);
+for(const [n,o,t=700] of shots){if(!only.test(n))continue;await p.evaluate(([n,o])=>{const d=window.ShambConkins.store.session.debug;if(d.cut){d.hold(false);d.cut(o.n||n,{...o,force:true});d.hold(true);}else d.hold(o.n||n,{ffCam:null,...o});},[n,o]);await p.waitForTimeout(t);await p.screenshot({path:`${out}/${show}-${n}-${size}.png`});}
+await b.close();

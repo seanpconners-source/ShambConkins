@@ -1,0 +1,81 @@
+# SKIN MASKS for the game shows' headless bodies (owner, Dec 23: "why is broomhilda body cutout so bad"): the game recolours a body's hands
+# and neck to the face it wears and dyes the clothes. It used to guess "is this pixel skin?" while drawing, which speckled velvet and wool.
+# This tool finds the skin once, properly, per picture, and the result is looked at (--sheet). Writes <area>/<slot>-mask.webp, lossless:
+#   red = skin (0..255, soft edge), green = the hand that goes IN FRONT of the head again (a fist on the chin, hands over the mouth).
+# python3 -I tools/gameshow/body-masks.py [--sheet out.jpg] [slot ...]        (needs numpy, scipy, opencv, pillow)
+import sys,os,re
+import numpy as np,cv2
+from PIL import Image
+from scipy import ndimage as nd
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));WM=os.path.join(R,'assets/millionaire')
+# the lightest cloth that could be taken for skin, per slot: (min L, min warmth) of skin there (Lab, 0..255 as opencv gives them)
+SKIN={'family-body-1':(150,0),'ff-body-2':(105,12),'aud-body-2':(105,12)}
+for _k in ('cheer','final','happy','lean','nervous','neutral','sad','shock','think'):SKIN['con-b-sit-'+_k]=(112,8)
+for _k in ('check','jump','shake','walk1','walk2','walk3','walk4','wave'):SKIN['con-b-stand-'+_k]=(112,8)
+# patches that are cloth after all (a crest on a shirt, a cream top): slot -> [x0,x1,y0,y1] in every cell
+DROP={'ff-body-1':(160,212,285,355),'family-body-1':(0,56,165,262)}
+# hands that come in front of the face: slot -> [x0,y0,x1,y1] (strips: cell -> box inside the 256 px cell)
+FRONT={'con-a-cu-nervous':(380,440,530,680),'con-a-cu-think':(380,440,560,680),'con-a-cu-shock':(200,200,840,680),'con-b-cu-nervous':(370,440,530,680),'con-b-cu-think':(370,440,620,680),
+ 'con-b-cu-shock':(200,200,840,680),'con-b-cu-sad':(300,540,640,860),'con-a-sit-think':(300,270,390,420),'con-b-sit-think':(300,250,410,420),'con-a-sit-shock':(200,120,560,420),'con-b-sit-shock':(200,120,560,420),
+ 'ff-body-1':{7:(50,120,206,512)},'ff-body-2':{7:(50,120,206,512)},'ff-body-3':{7:(50,120,206,512)},'ff-body-4':{7:(50,120,206,512)},
+ 'family-body-1':{2:(50,120,206,512),4:(20,0,86,400)},'family-body-2':{2:(50,120,206,512),4:(40,60,104,400)},'family-body-3':{2:(50,120,206,512),4:(30,60,122,400)}}
+def skin(rgba,slot,sheet=False):
+    a=rgba[...,3];lab=cv2.cvtColor(rgba[...,:3],cv2.COLOR_RGB2LAB).astype(np.float32);L,A,B=lab[...,0],lab[...,1]-128,lab[...,2]-128
+    lo,warm=SKIN.get(slot,(70,8));r,g,b=[rgba[...,i].astype(np.float32) for i in range(3)]
+    ok=(a>60)&(L>lo)&(A>4)&(B>warm*.6)&(r>g*1.08)&(g>b*.9)&(B>A*.35)
+    # learn this picture's own skin from the sure pixels (big smooth patches), then ask every pixel how far it is from it
+    sm=cv2.GaussianBlur(rgba[...,:3],(0,0),1.6);ls=cv2.cvtColor(sm,cv2.COLOR_RGB2LAB).astype(np.float32)
+    sure=nd.binary_erosion(ok,iterations=3)
+    if sure.sum()<200:return np.zeros(a.shape,np.uint8)
+    if sheet:  # Wheel / Mega Money sheets: the neck in every cell says what skin is here (tan shirts and khakis are close to it)
+        sure=np.zeros(a.shape,bool)
+        for c in range(a.shape[1]//384):sure[232:246,c*384+180:c*384+204]=True
+        sure&=a>200
+    p=ls[sure][:,1:];mu=np.median(p,0);sc=np.array([5.,6.] if sheet else [9.,10.]);d=np.sqrt((((ls[...,1:]-mu)/sc)**2).sum(-1))
+    m=(a>40)&(d<2.1)&(ls[...,0]>lo*.72)&(ok|(d<1.5))
+    m=nd.median_filter(m.astype(np.uint8),7).astype(bool);m=nd.binary_closing(m,iterations=3)&(a>20)
+    if sheet:m[405:]=False
+    if slot in DROP:
+        x0,x1,y0,y1=DROP[slot]
+        for c in range(a.shape[1]//256):m[y0:y1,c*256+x0:c*256+x1]&=(c in (3,4,5) if slot[0:2]=='fa' else c in (2,4,6,7))
+    lb,n=nd.label(m);sz=nd.sum(m,lb,range(1,n+1));k=(rgba.shape[0]/512)**2
+    for i,s in enumerate(sz):
+        if s<170*k:m[lb==i+1]=False
+    hb,n=nd.label(~m&(a>200));sz=nd.sum(np.ones_like(a),hb,range(1,n+1))
+    for i,s in enumerate(sz):
+        if s<60*k:m[hb==i+1]=True
+    return cv2.GaussianBlur(nd.binary_dilation(m,iterations=1).astype(np.float32)*255,(0,0),1.1).clip(0,255).astype(np.uint8)
+def front(sk,rgba,box):
+    x0,y0,x1,y1=box;f=np.zeros(sk.shape,np.uint8);f[y0:y1,x0:x1]=sk[y0:y1,x0:x1];return f
+def make(slot,d):
+    im=np.array(Image.open(os.path.join(d,slot+'.webp')).convert('RGBA'));H,W=im.shape[:2];sk=skin(im,slot,slot.startswith('body-'))
+    if d.endswith('megaquiz') and slot=='body-1':  # a tan shirt the colour of skin: only the neck
+        k=np.zeros_like(sk)
+        for c in range(W//384):k[200:256,c*384+166:c*384+218]=sk[200:256,c*384+166:c*384+218]
+        sk=k
+    fr=np.zeros((H,W),np.uint8);F=FRONT.get(slot)
+    if isinstance(F,dict):
+        for c,(x0,y0,x1,y1) in F.items():fr|=front(sk,im,(c*256+x0,y0,c*256+x1,y1))
+    elif F:fr=front(sk,im,F)
+    out=np.dstack([sk,fr,np.zeros_like(sk)]);Image.fromarray(out).save(os.path.join(d,slot+'-mask.webp'),lossless=True,quality=100,method=6);return im,sk,fr
+def slots():
+    for f in sorted(os.listdir(WM)):
+        if re.match(r'(con-[ab]-(cu|sit|stand)-\w+|(ff|family|aud)-body-\d)\.webp$',f):yield f[:-5],WM
+    for area in ('wof','megaquiz'):
+        for n in range(1,5):yield f'body-{n}',os.path.join(R,'assets',area)
+if __name__=='__main__':
+    av=sys.argv[1:];sheet=av.pop(av.index('--sheet')+1) if '--sheet' in av else None;av=[a for a in av if a!='--sheet'];T=[]
+    for slot,d in slots():
+        if av and slot not in av:continue
+        im,sk,fr=make(slot,d)
+        if sheet:
+            v=im[...,:3].astype(np.float32)*.55*(im[...,3:]/255.);m=sk[...,None]/255.;v=v*(1-m*.6)+np.array([0,255,60])*m*.6;m=fr[...,None]/255.;v=v*(1-m*.7)+np.array([255,40,200])*m*.7;t=Image.fromarray(v.clip(0,255).astype(np.uint8))
+            t=t.crop((0,0,t.width,int(t.height*(.62 if t.width<t.height else 1))));T.append(t)
+    if sheet:
+        strips=[t for t in T if t.width>1100];ones=[t for t in T if t.width<=1100];P=[t.resize((1840,round(t.height*1840/t.width))) for t in strips];Q=[t.resize((184,round(t.height*184/t.width))) for t in ones]
+        rows=[Q[i:i+10] for i in range(0,len(Q),10)];H=sum(p.height for p in P)+sum(max(q.height for q in r) for r in rows);S=Image.new('RGB',(1840,H));y=0
+        for r in rows:
+            for i,q in enumerate(r):S.paste(q,(i*184,y))
+            y+=max(q.height for q in r)
+        for p in P:S.paste(p,(0,y));y+=p.height
+        S.save(sheet,quality=85);print(S.size)

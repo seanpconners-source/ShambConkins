@@ -3,18 +3,15 @@
 // round with the glowing glass floor and light rig, Regis in his monochrome suit, the chrome hot seats, our characters' faces
 // on the contestants, the family, the audience, the Fastest Finger riser, the phone screen, the check.
 const WS=require('src/data/wmSprites.js');
-const {drawFaceById,faceHeight,faceGeom,drawNeck,facesLoading}=require('src/headFacts.js');
+const {drawFaceById,drawNeck,facesLoading}=require('src/headFacts.js');
+const {headAt,bodyFor}=require('src/engines/gameshow/heads.js');
 const {lookOf}=require('src/data/castLooks.js');
-const {onePerson,cell:dyedCell,DYE,SUIT:SUITS}=require('src/engines/gameshow/bodies.js');
+const {DYE,SUIT:SUITS}=require('src/engines/gameshow/bodies.js');
 const {NECKS}=require('src/data/wmNecks.js');
-// Faces on GPT's headless bodies: the bottom of the face goes on a spot placed by eye on every body, down in the collar like the
-// Price Is Right audience, and the face is as wide as that body wants (src/data/wmNecks.js). Owner, Dec 22: "the heads in
-// millionaire all float and sizes arent right". wear(): the neck in the collar's gap, the body, the head, and a fist or hands
-// that belong in front of the face again on top. `body(x0,y0,x1,y1)` draws the body picture (or that part of it, picture px).
-function wear(g,id,mood,nk,at,k,dir,body,cap=false){const [x,y]=at(nk[0],nk[1]);let w=nk[2]*k;if(cap)w*=headCap(id);drawNeck(g,id,x,y,nk[2]*k);body();
- drawFaceById(g,id,mood,x,y-faceHeight(id,mood,w)*.5,w,dir);if(nk[3]){const [a,b]=[at(nk[3][0],nk[3][1]),at(nk[3][2],nk[3][3])];g.save();g.beginPath();g.rect(Math.min(a[0],b[0]),a[1],Math.abs(b[0]-a[0]),b[1]-a[1]);g.clip();body();g.restore();}}
-// in a row of people, a head much wider than its face (a big hat, a cartoon skull) is shrunk so it doesn't dwarf the row
-const CAPS=new Map();function headCap(id){if(CAPS.has(id))return CAPS.get(id);let k=1;try{const o=faceGeom(id,'normal',100,0,0,false),r=o?Math.max(o.head.w,o.head.h*.8)/100:1;if(r>1.45)k=1.45/r;}catch{}CAPS.set(id,k);return k;}
+// Faces on GPT's headless bodies: src/engines/gameshow/heads.js (one rule for every show). wear(): the neck in the collar's hole, the
+// body, the head with its chin on the spot placed for this body (src/data/wmNecks.js: [x, chin y, face width]), then the hand that belongs in front.
+const maskOf=n=>WS.picture(n+'-mask');
+function wear(g,id,mood,nk,at,k,dir,body,front=null){const [x,y]=at(nk[0],nk[1]);drawNeck(g,id,x,y,nk[2]*k);body();headAt(g,id,mood,x,y,nk[2]*k,dir);if(front)front();}
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=n=>'$'+n.toLocaleString('en-US');
 function txt(g,str,x,y,size,col,{font='"SC Nunito",sans-serif',w=900,max=0,align='center'}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
@@ -56,7 +53,16 @@ function backdrop(g,W,H,t,base,opts={}){const b=WS.backdrop(base,W,H);if(!b.im){
 // monitors (seats x, the floor, a seated person's picture height / picture height); the Fastest Finger desks in a row along
 // the wall at the edge of the set (x span, floor in front of the wall, desk width / slot); the walk-down in the foreground
 // (floor, standing picture height, Regis's spot)
-const LAY={'set-hotseat':{wide:{seats:[.3,.7],floor:.91,h:.4},tall:{seats:[.27,.73],floor:.5,h:.17},fold:{seats:[.28,.72],floor:.58,h:.24}},
+// the hot seats (owner, Dec 23: "still aren't sitting anywhere near the televisions"): eyes level with the monitor, the face right at its
+// edge, knees under it. tv = [left monitor's outer edge, right monitor's, middle of the screens] measured on each picture, scr = the glass of
+// each screen (corners from top left, clockwise); seats/floor follow from them (seatLay)
+const seatLay=(h,ratio,tv,scr)=>{const f=1/ratio;return {h,tv,scr,floor:tv[2]+.862*h,seats:[tv[0]-.012-.054*h*f,tv[1]+.012-.03*h*f]};};
+const LAY={'set-hotseat':{wide:seatLay(.4,16/9,[.338,.653,.598],[[[.355,.561],[.388,.562],[.383,.635],[.348,.636]],[[.604,.566],[.637,.561],[.643,.631],[.609,.638]]]),
+  tall:seatLay(.225,9/16,[.28,.7235,.329],[[[.301,.309],[.346,.309],[.341,.349],[.291,.351]],[[.657,.31],[.7,.309],[.714,.349],[.661,.351]]]),
+  fold:seatLay(.3,1504/1670,[.287,.719,.301],[[[.304,.27],[.355,.271],[.349,.333],[.294,.333]],[[.649,.273],[.699,.27],[.708,.331],[.655,.334]]])},
+ 'set-hotseat-hi':{wide:seatLay(.4,16/9,[.338,.653,.594],[[[.356,.557],[.389,.559],[.382,.632],[.348,.632]],[[.604,.563],[.636,.557],[.645,.629],[.608,.633]]]),
+  tall:seatLay(.225,9/16,[.28,.722,.342],[[[.301,.321],[.349,.323],[.341,.362],[.291,.363]],[[.652,.323],[.696,.321],[.711,.361],[.659,.362]]]),
+  fold:seatLay(.3,1504/1670,[.285,.72,.262],[[[.31,.232],[.362,.234],[.354,.292],[.297,.292]],[[.631,.234],[.689,.231],[.703,.291],[.639,.293]]])},
  // the Fastest Finger set: the lit wall in GPT's picture IS the front of the ten's one long curved desk (owner, Dec 22: "podiums just
  // pasted in a line... more real, exactly like the real show"). rail/wall = [middle, picture's edge] of the desk's top edge and of the
  // floor line, room = how much of a place one person fills, seats = the audience's rows behind them [seat tops], their x and pitch
@@ -64,7 +70,6 @@ const LAY={'set-hotseat':{wide:{seats:[.3,.7],floor:.91,h:.4},tall:{seats:[.27,.
   tall:{x:[.012,.988],rail:[.332,.342],wall:[.422,.436],room:1.06,face:.02,house:{rows:[.195,.216,.24,.267,.298],x:[[0,.24],[.76,1]],pitch:.062}},
   fold:{x:[.015,.985],rail:[.266,.277],wall:[.392,.42],room:1.26,face:.021,house:{rows:[.105,.133,.162,.195,.226],x:[[0,.26],[.75,1]],pitch:.05}}},
  'set-walk':{wide:{floor:.985,h:.66,host:.7,from:.06},tall:{floor:.95,h:.44,host:.72,from:.05},fold:{floor:.96,h:.52,host:.72,from:.05}}};
-LAY['set-hotseat-hi']=LAY['set-hotseat'];
 const layOf=(base,bd)=>LAY[base]?.[bd?.shape||'wide'];
 // seats measured on GPT's pictures (fractions of the picture): x of each seat, and per row [seat-back top, cushion]
 const SEATS={'set-family':{wide:{x:[.2,.51,.82],rows:[[.27,.66]]},tall:{x:[.19,.5,.82],rows:[[.52,.69]]},fold:{x:[.18,.5,.83],rows:[[.46,.77]]}},
@@ -79,17 +84,11 @@ const WOMEN={ff:[2,4],family:[1],aud:[2,4]},MEN={ff:[1,3],family:[2,3],aud:[1,3]
 const stripN=(group,id)=>{const b=lookOf(id).build,l=b==='f'?WOMEN[group]:b==='m'?MEN[group]:null;return l?l[hashId(id)%l.length]:1+hashId(id)%STRIP[group];};
 const stripOf=(group,id)=>WS.picture(`${group}-body-${stripN(group,id)}`);
 // one waist-up person from a strip: (x, waist y), cell height h
-// a cell cut out of the strip with its bottom faded out (the waist melts into the seat/desk instead of a hard cut)
-const cells=new Map();
-function cellCanvas(pic,cell,h,fade){const H=Math.max(24,Math.ceil(h/24)*24),key=pic.src.length+':'+pic.src.slice(-24)+'|'+cell+'|'+H+'|'+fade;let c=cells.get(key);if(c)return c;
- if(cells.size>160)cells.clear();c=document.createElement('canvas');const W=Math.round(H/2);c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(pic,cell*256,0,256,512,0,0,W,H);onePerson(x,W,H);
- if(fade){x.globalCompositeOperation='destination-out';const gr=x.createLinearGradient(0,H*(1-fade),0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=gr;x.fillRect(0,H*(1-fade),W,H*fade);}
- cells.set(key,c);return c;}
-function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16,dir=-1,wear1=-1){const n=stripN(group,id),pic=WS.picture(`${group}-body-${n}`);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512;
- const nk=NECKS[`${group}-body-${n}`][cell],suit=group==='ff'&&n>=3,H=Math.ceil(h/24)*24,
-  // the same few bodies in different colours of clothes, never the same as the person beside them; hands to match the face
-  cv=wear1<0?null:dyedCell(`${group}-body-${n}/${cell}`,pic,cell*256,0,256,512,H/2,H,{dye:(suit?SUITS:DYE)[(wear1*3+1)%(suit?SUITS:DYE).length],suit:suit?1:0,tone:lookOf(id).tone,fade}),body=()=>g.drawImage(cv||cellCanvas(pic,cell,h,fade),x-128*k,y-h,256*k,h);
- wear(g,id,mood,nk,(px,py)=>[x+(px-128)*k,y-h+py*k],k,dir,body,true);return true;}
+function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16,dir=-1,wear1=-1){const n=stripN(group,id),nm=`${group}-body-${n}`,pic=WS.picture(nm);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512,
+  suit=group==='ff'&&n>=3,H=Math.ceil(h/24)*24,
+  // the same few bodies in different colours of clothes, never the same as the person beside them; hands and neck in the face's colour
+  b=bodyFor(nm+'/'+cell,pic,maskOf(nm),[cell*256,0,256,512],H/2,H,{id,dye:wear1<0?null:(suit?SUITS:DYE)[(wear1*3+1)%(suit?SUITS:DYE).length],suit:suit?1:0,fade,one:true}),put=c=>()=>g.drawImage(c,x-128*k,y-h,256*k,h);
+ wear(g,id,mood,NECKS[nm][cell],(px,py)=>[x+(px-128)*k,y-h+py*k],k,dir,put(b.cv),b.front&&put(b.front));return true;}
 // the camera focus for a seated group: the heads of row 0 (family) or all rows, picture fractions
 function seatFocus(base,shape,n=99){const sp=SEATS[base]?.[shape];if(!sp)return null;const rows=sp.rows.slice(0,Math.max(1,Math.ceil(n/sp.x.length)));
  const t=rows[0][0],c=rows[rows.length-1][1],d=rows[0][1]-rows[0][0];return [Math.max(0,sp.x[0]-.14),Math.max(0,t-d*.55),Math.min(1,sp.x[sp.x.length-1]+.14),c];}
@@ -128,13 +127,16 @@ function face(g,x,y,s,talk,mood,t){g.save();g.translate(x,y);g.fillStyle='#e8bf9
  const open=talk?(.25+.75*Math.abs(Math.sin(t*13)))*s*.07:0;g.fillStyle='#7a2c30';g.beginPath();
  if(mood==='sad'){g.ellipse(0,s*.22,s*.1,s*.03,0,Math.PI,TAU);}else g.ellipse(0,s*.2,s*.12,s*.025+open,0,0,TAU);g.fill();g.restore();}
 // ---- a contestant / family / audience person: a drawn body (or GPT's headless body) with the character's face
+// a contestant picture (con-a/b-<kind>-<pose>) with its picture's left/top corner at (x0,y0) (fl -1 = mirrored round x0), k = scale
+function conBody(g,id,nm,pic,mood,x0,y0,k,fl,dir){const q=Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),b=bodyFor(nm,pic,maskOf(nm),[0,0,pic.width,pic.height],pic.width*q,pic.height*q,{id}),
+  put=c=>()=>{g.save();g.translate(x0,y0);g.scale(fl,1);g.drawImage(c,0,0,pic.width*k,pic.height*k);g.restore();};
+ wear(g,id,mood,NECKS[nm],(px,py)=>[x0+fl*px*k,y0+py*k],k,dir,put(b.cv),b.front&&put(b.front));}
 const CON_K=1.06;// GPT drew the contestants a little smaller than Regis
 const SHIRTS=['#2f6bd8','#c23b4e','#3a9a5b','#8a5ad8','#d88a2f','#2fa3b3','#6b6b78','#b3477d'];
 function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,arms='down',body=null,t=0}={}){
  if(arms==='walk')arms='walk'+(1+Math.floor(t*4.5)%4);const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
- if(pic){const slot=WS.SLOTS[`con-${body}-${kind}-${arms}`]||WS.SLOTS[`con-${body}-${kind}-neutral`],k=h*CON_K/pic.height,f=slot.face;const fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1),body2=()=>{g.save();g.translate(x,y);g.scale(fl,1);g.drawImage(pic,-pic.width*k/2,-pic.height*k,pic.width*k,pic.height*k);g.restore();};
-  const nm=WS.picture(`con-${body}-${kind}-${arms}`)?`con-${body}-${kind}-${arms}`:`con-${body}-${kind}-neutral`,nk=NECKS[nm];
-  if(nk)wear(g,id,mood,nk,(px,py)=>[x+fl*(px-pic.width/2)*k,y-(pic.height-py)*k],k,dir,body2);else{body2();if(f)drawFaceById(g,id,mood,x+fl*(f[0]-pic.width/2)*k,y-(pic.height-f[1])*k,f[2]*k*.6,dir);}return;}
+ if(pic){const nm=WS.picture(`con-${body}-${kind}-${arms}`)?`con-${body}-${kind}-${arms}`:`con-${body}-${kind}-neutral`,k=h*CON_K/pic.height,fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1);
+  conBody(g,id,nm,pic,mood,x-fl*pic.width/2*k,y-pic.height*k,k,fl,dir);return;}
  const u=h/10,c=SHIRTS[shirt%SHIRTS.length];g.save();g.translate(x,y);
  if(cu){g.fillStyle=c;g.beginPath();g.moveTo(-u*4,0);g.quadraticCurveTo(-u*3.8,-u*4.2,-u*1,-u*4.8);g.lineTo(u*1,-u*4.8);g.quadraticCurveTo(u*3.8,-u*4.2,u*4,0);g.fill();g.restore();
   drawFaceById(g,id,mood,x,y-u*7,u*4.4,dir);return;}
@@ -157,15 +159,24 @@ function crowd(g,ids,x0,x1,y,h,{mood=()=> 'normal',arms=()=> 'down',pose=()=> nu
 const conPicName=(body,kind,arms)=>{const n=`con-${body}-${kind}-${arms}`;return WS.picture(n)?n:`con-${body}-${kind}-neutral`;};
 // Regis's own face in his pictures: [face x, chin y] (px) and the face width; close-ups frame on it
 const REGIS_FACE={cu:{w:330,chin:610,x:{_:575}},sit:{w:120,chin:230,x:{chin:326,clap:351,laugh:262,lean:542,neutral:329,point:314,sad:378,smile:266,stare:277,_:320}},
- stand:{w:112,chin:232,x:{check:219,clap:317,point:316,shake:319,walk1:368,walk2:331,welcome:332,bye:300,_:320}}};
+ stand:{w:112,chin:232,x:{check:219,clap:317,point:316,shake:319,walk1:368,walk2:331,welcome:396,bye:300,_:320}}};
 const REGIS_MOOD={cu:{final:'final',laugh:'laugh',neutral:'neutral',sad:'sad',shout:'shout',smile:'smile',stare:'stare'},
  sit:{chin:'chin',clap:'clap',laugh:'laugh',lean:'lean',neutral:'neutral',point:'point',sad:'sad',smile:'smile',stare:'stare',final:'lean',shout:'clap'}};
 // the two-shot: Regis (left) and the contestant (right) in the hot seats by the monitors. Returns the camera focus to use
 function twoShotFocus(base,shape,iw=16,ih=9){const L=LAY[base]?.[shape];if(!L)return null;const hw=Math.max(L.h*.42,L.h*.46*ih/iw);/* half a seated person, as a part of the picture's WIDTH */return [L.seats[0]-hw,L.floor-L.h*1.02,L.seats[1]+hw,L.floor+L.h*.06];}
 function twoShot(g,bd,base,c,{mood='normal',arms='neutral',regMood='neutral',talk=false,t=0}={}){const L=layOf(base,bd);if(!bd||!L)return false;
  const hp=L.h*bd.ph,[rx,fy]=bd.map(L.seats[0],L.floor),[cx]=bd.map(L.seats[1],L.floor);
- chair(g,rx,fy,hp*.95,1);chair(g,cx,fy,hp*.95,-1);
+ screens(g,bd,L,t);for(const [x,d] of [[rx,1],[cx,-1]])shade(g,x,fy,hp*.34);chair(g,rx-hp*.1,fy-hp*.012,hp*.95,1);chair(g,cx+hp*.1,fy-hp*.012,hp*.95,-1);
  regis(g,rx,fy,hp,{dir:1,talk,t,mood:regMood});person(g,c.id,cx,fy,hp,{mood,arms,body:c.body,shirt:c.shirt,dir:-1});return true;}
+const shade=(g,x,y,r)=>{g.save();g.translate(x,y);g.scale(1,.16);const s=g.createRadialGradient(0,0,r*.1,0,0,r);s.addColorStop(0,'rgba(0,0,10,.6)');s.addColorStop(1,'rgba(0,0,10,0)');g.fillStyle=s;g.fillRect(-r,-r,r*2,r*2);g.restore();};
+// the monitors are on: the show's question graphic glowing on both screens
+function screens(g,bd,L,t){for(const q of L.scr||[]){const p=q.map(v=>bd.map(v[0],v[1])),mix=(u,v)=>{const a=[p[0][0]+(p[1][0]-p[0][0])*u,p[0][1]+(p[1][1]-p[0][1])*u],b=[p[3][0]+(p[2][0]-p[3][0])*u,p[3][1]+(p[2][1]-p[3][1])*u];return [a[0]+(b[0]-a[0])*v,a[1]+(b[1]-a[1])*v];};
+  const poly=(...uv)=>{g.beginPath();uv.forEach(([u,v],i)=>{const [x,y]=mix(u,v);i?g.lineTo(x,y):g.moveTo(x,y);});g.closePath();};
+  g.save();poly([0,0],[1,0],[1,1],[0,1]);const gr=g.createLinearGradient(p[0][0],p[0][1],p[3][0],p[3][1]);gr.addColorStop(0,'#16329c');gr.addColorStop(.5,'#2a4fd6');gr.addColorStop(1,'#0c1a62');g.globalAlpha=.9+.03*Math.sin(t*9);g.fillStyle=gr;g.fill();g.globalAlpha=1;
+  const loz=(u0,u1,v0,v1)=>{const c=(v0+v1)/2,e=.05;poly([u0,c],[u0+e,v0],[u1-e,v0],[u1,c],[u1-e,v1],[u0+e,v1]);g.fillStyle='#060c44';g.fill();g.strokeStyle='#b9c9ff';g.lineWidth=Math.max(.6,(p[1][0]-p[0][0])*.012);g.stroke();};
+  loz(.08,.92,.34,.54);loz(.08,.48,.6,.72);loz(.52,.92,.6,.72);loz(.08,.48,.77,.89);loz(.52,.92,.77,.89);
+  poly([.05,0],[.45,0],[.2,1],[0,1],[0,.1]);g.fillStyle='rgba(255,255,255,.08)';g.fill();g.restore();
+  const [cx,cy]=mix(.5,.5),r=(p[1][0]-p[0][0])*1.5;g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(cx,cy,r*.2,cx,cy,r);gl.addColorStop(0,'rgba(70,110,255,.22)');gl.addColorStop(1,'rgba(60,90,255,0)');g.fillStyle=gl;g.fillRect(cx-r,cy-r,r*2,r*2);g.restore();}}
 // FASTEST FINGER: the ten sit in a curve behind one long lit desk, the ones at the ends nearer to us (bigger, lower) and turned in
 // to the hot seat, the audience in the dark behind them, a little console each, their names lit in the desk's black glass edge
 const arc=(c,fx)=>c[0]+(c[1]-c[0])*Math.pow((fx-.5)*2,2);
@@ -223,8 +234,8 @@ function closeUp(g,W,H,rect,{who='regis',id=null,body='a',mood='normal',regMood=
   regis(g,fx,H,Math.min(H*.95,W*.9),{cu:true,talk,t,mood:regMood,dir:1});return true;}
  for(const kind of ['cu','sit']){const nm=`con-${body}-${kind}-${kind==='cu'?(['happy','nervous','sad','shock','think'].includes(mood)?mood:mood==='win'?'happy':'neutral'):(mood==='win'?'happy':mood==='sad'?'sad':mood==='think'?'think':'neutral')}`,pic=WS.picture(nm)||WS.picture(`con-${body}-${kind}-neutral`);
   if(!pic)continue;const nk=NECKS[WS.picture(nm)?nm:`con-${body}-${kind}-neutral`];if(!nk)continue;const k=F/nk[2],neckY=chinY;
-  if(kind==='cu'&&neckY+(pic.height-nk[1])*k<H-1)continue;const fl=dir<0?1:-1,body3=()=>{g.save();g.translate(fx,neckY);g.scale(fl,1);g.drawImage(pic,-nk[0]*k,-nk[1]*k,pic.width*k,pic.height*k);g.restore();};
-  wear(g,id,mood,nk,(px,py)=>[fx+fl*(px-nk[0])*k,neckY+(py-nk[1])*k],k,dir,body3);return true;}
+  if(kind==='cu'&&neckY+(pic.height-nk[1])*k<H-1)continue;const fl=dir<0?1:-1;
+  conBody(g,id,WS.picture(nm)?nm:`con-${body}-${kind}-neutral`,pic,mood,fx-fl*nk[0]*k,neckY-nk[1]*k,k,fl,dir);return true;}
  person(g,id,fx,H,Math.min(H*.95,W*.9),{cu:true,mood,dir});return true;}
 // ---- the logo (drawn badge until wm:logo)
 function logo(g,cx,cy,r,t=0){const pic=WS.picture('logo')||null;if(pic){const k=r*2/pic.width;g.drawImage(pic,cx-r,cy-pic.height*k/2,r*2,pic.height*k);return;}

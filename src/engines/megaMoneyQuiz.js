@@ -107,6 +107,15 @@ async function megaMoneyQuiz(s){
  function backdrop(W,H,base){const bd=DS.backdrop(base,W,H);if(bd.im){const k=Math.max(W/bd.im.width,H/bd.im.height),w=bd.im.width*k,h=bd.im.height*k;g.drawImage(bd.im,(W-w)/2,(H-h)/2,w,h);return;}
   g.fillStyle='#04040a';g.fillRect(0,0,W,H);for(const [x,y,k] of stars){const tw=.55+.45*Math.sin(time*2+x*40);g.fillStyle=`rgba(255,255,255,${.35+.5*tw})`;g.beginPath();g.arc(x*W,y*H,1.1*k*Math.max(1,W/700),0,TAU);g.fill();}
   const fl=g.createLinearGradient(0,H*.86,0,H);fl.addColorStop(0,'#1a1a28');fl.addColorStop(1,'#0a0a10');g.fillStyle=fl;g.fillRect(0,H*.86,W,H*.14);}
+ // THE FLOOR: the curtain ends and the shiny floor starts at this fraction of each picture (measured). floorBackdrop puts that line at
+ // `line` px on this screen, a little behind the feet (the floor below it is stretched down to the edge), so people stand on it on every
+ // screen; onFloor = the soft shadow and the reflection under somebody standing at (x, fy)
+ const FLOOR={'set-host':{wide:.853,tall:.9,fold:.877},'set-podiums':{wide:.745,tall:.665,fold:.72}};
+ function floorBackdrop(W,H,base,line){const bd=DS.backdrop(base,W,H),f=bd.im&&FLOOR[base]?.[bd.shape];if(!f)return backdrop(W,H,base);line=Math.min(line,H*.94);
+  const iw=bd.im.width,ih=bd.im.height,k=Math.max(W/iw,line/(f*ih)),w=iw*k,sy=f*ih-line/k,fh=Math.max(H-line,Math.min((1-f)*ih*k,(H-line)*1.6));
+  g.drawImage(bd.im,(iw-W/k)/2,sy,W/k,line/k,0,0,W,line+.6);g.drawImage(bd.im,(iw-W/k)/2,f*ih,W/k,(1-f)*ih,0,line,W,fh);}
+ function onFloor(x,fy,h,draw){g.save();g.beginPath();g.rect(0,fy-h*.02,s.W,s.H);g.clip();g.translate(0,2*fy);g.scale(1,-1);g.globalAlpha*=.13;draw();g.restore();
+  g.save();g.translate(x,fy-h*.012);g.scale(1,.2);const r=h*.24,q=g.createRadialGradient(0,0,r*.1,0,0,r);q.addColorStop(0,'rgba(0,0,0,.85)');q.addColorStop(.6,'rgba(0,0,0,.45)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.restore();draw();}
  function bulbs(x,y,w,h,n,on,off,r,ph=0){for(let i=0;i<n;i++){const t=i/n,per=2*(w+h),d=t*per;let px,py;if(d<w){px=x+d;py=y;}else if(d<w+h){px=x+w;py=y+d-w;}else if(d<2*w+h){px=x+w-(d-w-h);py=y+h;}else{px=x;py=y+h-(d-2*w-h);}
   const lit=(Math.floor(time*6+ph)+i)%3!==0;g.fillStyle=lit?on:off;g.beginPath();g.arc(px,py,r,0,TAU);g.fill();}}
  // the board: TROSPER CO. header, orange bulb border, 5 x 4 light-blue squares with yellow dividers
@@ -150,11 +159,12 @@ async function megaMoneyQuiz(s){
   g.beginPath();g.moveTo(-u*9,-u*76);g.lineTo(up?-u*18:-u*13,up?-u*100:-u*54);g.stroke();
   const cx=cardUp?u*12:u*15,cy=cardUp?-u*76:-u*58;g.fillStyle='#ffd23a';g.fillRect(cx-u*5,cy-u*7,u*10,u*14);g.strokeStyle='#c0392b';g.lineWidth=u*.8;g.beginPath();for(let i=0;i<6;i++)g.lineTo(cx-u*4+i*u*1.6,cy+(i%2?-u*2:u*2));g.stroke();
   g.fillStyle='#e7b48f';g.beginPath();g.ellipse(0,-u*89,u*7,u*9,0,0,TAU);g.fill();g.fillStyle='#2a1a12';g.beginPath();g.ellipse(0,-u*95,u*7.4,u*4,0,Math.PI,TAU);g.fill();g.restore();}
- function podiums(F,focus=-1){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1,ph=Math.min(Hh*.92,W*(wide?.36:.5)),fy=F.y1-Hh*.02;
-  const list=focus>=0?[focus]:[0,1],xs=focus>=0?[.5]:[.28,.72];
-  list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=focus>=0?Math.min(Hh*1.25,W*.9):ph,fy2=fy+(focus>=0?h*.28:0);
-   PEOPLE.contestant(g,s,c.who,x,fy2,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:i?-1:1,art:{img:DS.picture('body-'+(1+c.body%4)),D:DS.bodyDef(1+c.body%4)}});
-   const pw=h*.5,py=fy2-h*.47,phh=h*.47,pp=DS.picture('podium-'+SEAT[i].name);
+ function podiums(F,focus=-1){const W=F.x1-F.x0,Hh=F.y1-F.y0,wide=W>Hh*1.1,ph=Math.min(Hh*.92,W*(wide?.42:.66)),fy=F.y1-ph*.055,
+   /* one contestant = close: the podium runs off the bottom of the screen */fh=focus>=0?Math.min((F.H-F.y0)*.95,W*1.35):ph,ff=focus>=0?F.H+fh*.03:fy;floorBackdrop(F.W,F.H,'set-podiums',ff-fh*(focus>=0?.3:.13));
+  const list=focus>=0?[focus]:[0,1],xs=focus>=0?[.5]:[.5-Math.min(.235,ph*.5/W),.5+Math.min(.235,ph*.5/W)];
+  list.forEach((i,k)=>{const c=C[i],x=F.x0+W*xs[k],h=fh,fy2=ff;onFloor(x,fy2+h*.05,h*1.5,()=>{});
+   PEOPLE.contestant(g,s,c.who,x,fy2,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:i?-1:1,art:{img:DS.picture('body-'+(1+c.body%4)),mask:DS.picture('body-'+(1+c.body%4)+'-mask'),key:'dv'+(c.body%4),D:DS.bodyDef(1+c.body%4)}});
+   const pw=h*.62,py=fy2+h*.05-pw*.86,phh=pw*.86,pp=DS.picture('podium-'+SEAT[i].name);
    if(pp){const S=DS.SLOTS['podium-'+SEAT[i].name],k2=pw/S.w,wn0=S.win;{const wx=x-pw/2+(wn0[0]-6)*k2,wy=py+(wn0[1]-6)*k2,ww=(wn0[2]+12)*k2,wh=(wn0[3]+12)*k2,gr=g.createLinearGradient(0,wy,0,wy+wh);gr.addColorStop(0,'#14262a');gr.addColorStop(1,'#04090b');g.fillStyle=gr;g.fillRect(wx,wy,ww,wh);}/* the score window is see-through in the picture: a dark display behind it */g.drawImage(pp,x-pw/2,py,pw,S.h*k2);const wn=S.win;txt(money(c.score),x-pw/2+(wn[0]+wn[2]/2)*k2,py+(wn[1]+wn[3]/2)*k2,wn[3]*k2*.7,'#fff',{max:wn[2]*k2*.9});}
    else{g.save();g.translate(x,py);g.transform(1,i?-.06:.06,0,1,0,0);g.fillStyle=SEAT[i].col;g.beginPath();g.roundRect(-pw/2,0,pw,phh,pw*.05);g.fill();g.fillStyle=SEAT[i].stripe;g.fillRect(-pw/2,phh*.62,pw,phh*.1);
     g.fillStyle='#08081a';g.beginPath();g.roundRect(-pw*.38,phh*.1,pw*.76,phh*.3,pw*.03);g.fill();txt(money(c.score),0,phh*.25,phh*.2,'#ffe680',{max:pw*.7,font:'"Helvetica Neue",Arial,sans-serif'});
@@ -175,15 +185,16 @@ async function megaMoneyQuiz(s){
  function drawShot(W,H){const F=freeRect(W,H);
   if(st.shot==='ad'&&adDraw){adDraw(g,W,H,time);return;}
   if(st.shot==='logo'){backdrop(W,H,'title-bg');logo(W/2,(F.y0+F.y1)/2,Math.min(W*.86,(F.y1-F.y0)*1.4,640));return;}
-  if(st.shot==='host'){backdrop(W,H,'set-host');const h=Math.min((F.y1-F.y0)*.95,W*.9);dan(W*.5,F.y1-4,h,st.danPose);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
-  if(st.shot==='chunky'){backdrop(W,H,'set-host');const sw=Math.min(W*.8,(F.y1-F.y0)*.5);chunkySign(W/2,F.y0+sw*.28,sw);const h=Math.min((F.y1-F.y0)-sw*.6,W*.9);chunky(W*.58,F.y1-4,h,st.chunky);dan(W*.18,F.y1-4,h*.86,'shrug');return;}
-  if(st.shot==='podiums'||st.shot==='player'){backdrop(W,H,'set-podiums');podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  if(st.shot==='host'){const fy=F.y1-6,h=Math.min((fy-F.y0)*.95,W*1.15);floorBackdrop(W,H,'set-host',fy-h*.085);onFloor(W*.5,fy,h,()=>dan(W*.5,fy,h,st.danPose));if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  if(st.shot==='chunky'){const fy=F.y1-6,sw=Math.min(W*.8,(fy-F.y0)*.62),h=Math.min((fy-F.y0)-sw*.36,W*.92),dh=h*.9,gap=Math.min(W*.3,h*.42);floorBackdrop(W,H,'set-host',fy-h*.1);chunkySign(W/2,F.y0+sw*.24,sw);
+   /* Dan a step behind him */onFloor(W/2-gap*.95,fy-h*.03,dh,()=>dan(W/2-gap*.95,fy-h*.03,dh,'shrug'));onFloor(W/2+gap*.55,fy,h,()=>chunky(W/2+gap*.55,fy,h,st.chunky));return;}
+  if(st.shot==='podiums'||st.shot==='player'){podiums(F,st.shot==='player'?st.focus:-1);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   // the board
   const bot=chipsBottom(F),wide=(F.x1-F.x0)>(bot-F.y0)*1.3;
   const bw=wide?(F.x1-F.x0)*.74:(F.x1-F.x0)*.96,bh=(bot-F.y0)*.94,cx=wide?F.x0+(F.x1-F.x0)*.44:(F.x0+F.x1)/2,cy=F.y0+(bot-F.y0)/2;
   boardBackdrop(W,H,drawBoard(cx,cy,bw,bh,true).frame);scoreChips(F);
   const B=drawBoard(cx,cy,bw,bh);
-  if(wide){dan(F.x0+(F.x1-F.x0)*.88,bot-4,Math.min(bot-F.y0,(F.x1-F.x0)*.3)*.95,st.danPose);}
+  if(wide){const dx=F.x0+(F.x1-F.x0)*.9,dy=F.y1-3,dh=Math.min((dy-F.y0)*.97,(F.x1-F.x0)*.32);onFloor(dx,dy,dh,()=>dan(dx,dy,dh,st.danPose));}
   if(st.mega)txt('MEGA MONEY ROUND',cx,B.y0+B.gh+ (bot-B.y0-B.gh)/2,clamp(W*.04,14,26),'#ffd23a',{stroke:'#000'});
   if(st.banner){const b=st.banner,a=clamp((time-b.t)*4,0,1)*clamp((b.until-time)*3,0,1);if(a>0){g.save();g.globalAlpha=a;const fs=clamp(Math.min(W*.055,H*.06),18,44),by=bot-fs*1.5;g.fillStyle='rgba(5,5,20,.85)';g.fillRect(0,by-fs*.85,W,fs*1.7);txt(b.text,W/2,by,fs,b.col||'#ffd23a',{stroke:'#000',max:W*.94});g.restore();}}}
  s.frame((dt,t)=>{if(!s.alive)return;time=t;const W=s.W,H=s.H;g.save();try{drawShot(W,H);}catch(err){console.error(err);}g.restore();});

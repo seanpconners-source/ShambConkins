@@ -31,6 +31,7 @@ const PRIZE={name:'A TRIP TO MAUI',v:6420},PRIZE_PUZZLE={name:'A TRIP TO CANCUN'
 
 const CSS=`.wof-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 max(8px,var(--sa-r)) calc(38px + env(safe-area-inset-bottom)) max(8px,var(--sa-l));pointer-events:none;font-family:"SC Nunito",system-ui,sans-serif}
  .wof-ui>*{pointer-events:auto}
+ .wof-ui.side{right:51%;top:44px;justify-content:center;padding-bottom:28px}.wof-ui.side .wof-keys{width:100%}
  .wof-cap{max-width:min(94vw,720px);padding:6px 12px;border-radius:10px;background:#0b0630d9;border:1px solid #ffffff2a;color:#fff;font:700 clamp(13px,3.6vmin,17px)/1.3 "SC Nunito",sans-serif;text-align:center}
  .wof-cap:empty{display:none}.wof-cap b{color:#ffd54a}
  .wof-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -43,7 +44,7 @@ const CSS=`.wof-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:f
  .wof-keys{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:4px;width:min(96vw,560px)}
  .wof-ui button.wof-key{margin:0;min-height:38px;min-width:0;padding:0;border-radius:7px;border:1px solid #fff5;background:#f3f1ea;color:#16124a;font:900 clamp(15px,4.4vmin,20px)/1 "SC Nunito",sans-serif;box-shadow:0 2px 0 #0006}
  .wof-ui button.wof-key:disabled{background:#6b6790;color:#3d3a5c;box-shadow:none}
- .wof-ui button.wof-key.wide{grid-column:span 2;background:#ffd54a}
+ .wof-keys.qwerty button.wof-key{grid-column-end:span 2;min-height:42px}.wof-ui .wof-keys.qwerty button.wof-key.wide{grid-column-end:span 4;background:#ffd54a}
  .wof-timer{width:min(80vw,420px);height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}.wof-timer i{display:block;height:100%;background:#ffd54a;transform-origin:left}
  .wof-hint{color:#ffd54a;font:800 13px/1.2 "SC Nunito",sans-serif;text-shadow:0 1px 3px #000}`;
 
@@ -81,8 +82,9 @@ async function wheelOfFortune(s){
  function clearPanel(){panel.innerHTML='';hint.textContent='';if(askDone){const d=askDone;askDone=null;d(null);}}
  function ask({buttons=[],keys=null,timer=0,hintText=''}={}){clearPanel();hint.textContent=hintText;
   return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;askDone=null;panel.innerHTML='';hint.textContent='';res(v);};askDone=fin;
-   if(keys){const wrap=document.createElement('div');wrap.className='wof-keys';wrap.style.setProperty('--n',keys.cols||9);
-    for(const k of keys.list){const b=document.createElement('button');b.className='wof-key'+(k.length>1?' wide':'');b.textContent=k;b.disabled=keys.off?.has(k);b.onclick=()=>{vibrate(8);if(keys.onKey){keys.onKey(k);return;}fin(k);};wrap.append(b);}panel.append(wrap);}
+   if(keys){const wrap=document.createElement('div');wrap.className='wof-keys'+(keys.rows?' qwerty':'');wrap.style.setProperty('--n',keys.rows?20:keys.cols||9);
+    // rows = a phone keyboard: every key two columns wide, each row starting a little further in
+    for(const [k,col] of keys.rows?keys.rows.flatMap((r,ri)=>[...r].map((k,i)=>[k,i?0:1+ri])):keys.list.map(k=>[k,0])){const b=document.createElement('button');b.className='wof-key'+(k==='⌫'?' wide':'');b.textContent=k;b.dataset.key=k;if(k==='⌫')b.setAttribute('aria-label','Delete');if(col)b.style.gridColumnStart=col;b.disabled=keys.off?.has(k);b.onclick=()=>{vibrate(8);if(keys.onKey){keys.onKey(k);return;}fin(k);};wrap.append(b);}panel.append(wrap);}
    if(buttons.length){const bar=document.createElement('div');bar.className='wof-bar';for(const [label,val,off,cls] of buttons){const b=document.createElement('button');b.className='wof-btn '+(cls||'');b.textContent=label;b.disabled=!!off;b.onclick=()=>{vibrate(10);fin(val);};b.dataset.v=String(val);bar.append(b);}panel.append(bar);}
    if(timer){const tb=document.createElement('div');tb.className='wof-timer';const i=document.createElement('i');tb.append(i);panel.append(tb);const t0=performance.now();
     const f=()=>{if(done||!s.alive){if(!s.alive)fin(null);return;}const k=(performance.now()-t0)/1000*FAST/timer;i.style.transform=`scaleX(${Math.max(0,1-k)})`;if(k>=1){fin(null);return;}if(s.paused){}requestAnimationFrame(f);};f();}});}
@@ -180,11 +182,23 @@ async function wheelOfFortune(s){
   return y;}
  function lowerThird(F,name,sub){const w=Math.min((F.x1-F.x0)*.74,520),h=clamp((F.y1-F.y0)*.12,40,70),x=F.x0+12,y=F.y1-h-8;g.save();const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#3b1aa8');gr.addColorStop(1,'rgba(20,10,80,0)');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='#ffd54a';g.fillRect(x,y,4,h);
   txt(name,x+16,y+h*.36,h*.42,'#fff',{align:'left',max:w*.9});if(sub)txt(sub,x+16,y+h*.76,h*.24,'#e3d8ff',{align:'left',w:700,max:w*.9});g.restore();}
- // ---- THE CONTESTANT DESK (the real show: one long curved desk round the back of the wheel with a red, a yellow and a blue panel
- // and the LED dot scores; the contestants stand behind it, the top at their waist). R = the part of the canvas to paint; top/bot =
+ // ---- THE CONTESTANTS AT THEIR PODIUMS (GPT's photoreal red, yellow and blue ones with LED dot scores). R = the part of the canvas to paint; top/bot =
  // the part people may use (clear of the pills and the buttons); focus = one player close; pat = Pat beside them (the interview
  // two-shot); tight = the split screen's top band (chest up)
  const SA=require('src/engines/wof/setArt.js');
+ // the photoreal podiums (owner, Dec 23: no more drawn desk): red, yellow, blue, one in front of each contestant, the chrome top at the
+ // waist, the base on the floor a little in front of the feet. h = the contestant's height, fy = where the feet are. Picture px (600x520):
+ // the podium itself is x 17-585, y 13-497, the score window is an opening (win)
+ const POD=(x,fy,h)=>{const k=h*.53/484;return {k,x0:x-301*k,y0:fy+h*.045-497*k,base:fy+h*.045};};
+ function podiumFloor(x,fy,h,i){const p=WS.picture('podium-'+SEAT[i].name),o=POD(x,fy,h),w=568*o.k;if(!p)return;
+  // its reflection on the shiny floor (fading out before the edge of the stage), then the shadow it stands in
+  const y0=o.base-h*.01,st1=h*.011;for(let j=0;j<7;j++){g.save();g.beginPath();g.rect(x-w,y0+j*st1,w*2,st1);g.clip();g.translate(0,2*y0);g.scale(1,-1);g.globalAlpha=.3*(1-j/7);g.drawImage(p,o.x0,o.y0,600*o.k,520*o.k);g.restore();}
+  g.save();g.translate(x,o.base-h*.008);g.scale(1,.13);const r=w*.62,q=g.createRadialGradient(0,0,r*.55,0,0,r);q.addColorStop(0,'rgba(2,0,14,.8)');q.addColorStop(.7,'rgba(2,0,14,.4)');q.addColorStop(1,'rgba(2,0,14,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.restore();}
+ function podium(x,fy,h,i,score,on){const name='podium-'+SEAT[i].name,p=WS.picture(name),o=POD(x,fy,h),k=o.k;if(!p){SA.desk(g,x-284*k,x+284*k,o.y0+13*k,470*k,[x],[score],{active:on?0:-1,t:time,bow:0,pw:560*k});return;}
+  const [wx,wy,ww,wh]=WS.SLOTS[name].win,X=o.x0+(wx-6)*k,Y=o.y0+(wy-6)*k,Wd=(ww+12)*k,Hd=(wh+12)*k,gr=g.createLinearGradient(0,Y,0,Y+Hd);gr.addColorStop(0,'#05060c');gr.addColorStop(.5,'#0c1020');gr.addColorStop(1,'#04050a');g.fillStyle=gr;g.fillRect(X,Y,Wd,Hd);
+  const n=score.length,lh=Math.min(wh*.62,ww*.88*7/(n*6-1))*k;SA.led(g,score,o.x0+(wx+ww/2)*k,o.y0+(wy+wh/2)*k,lh,on?{}:{col:'#cfe0f2',glow:'#5f86b8'});
+  g.fillStyle='rgba(255,255,255,.05)';g.beginPath();g.moveTo(X,Y);g.lineTo(X+Wd*.55,Y);g.lineTo(X+Wd*.3,Y+Hd);g.lineTo(X,Y+Hd);g.fill();/* the glass */
+  g.save();if(on){g.shadowColor='#fff3b0';g.shadowBlur=h*(.05+.015*Math.sin(time*5));}g.drawImage(p,o.x0,o.y0,600*k,520*k);g.restore();}
  const deskScore=c=>money(st.inRound&&!st.bonus?c.round:c.bank);
  function coverIn(R,base){const W=R.x1-R.x0,H=R.y1-R.y0,bd=WS.backdrop(base,W,H);if(!bd.im){g.save();g.translate(R.x0,R.y0);studio(W,H,base);g.restore();return;}
   const k=Math.max(W/bd.im.width,H/bd.im.height),w=bd.im.width*k,h=bd.im.height*k;g.drawImage(bd.im,R.x0+(W-w)/2,R.y0+(H-h)/2,w,h);}
@@ -193,15 +207,13 @@ async function wheelOfFortune(s){
   const iw=bd.im.width,ih=bd.im.height,k=Math.max(W/iw,H/ih,(fy-R.y0)/(fl*ih),(R.y1-fy)/((1-fl)*ih));g.drawImage(bd.im,R.x0+(W-iw*k)/2,fy-fl*ih*k,iw*k,ih*k);}
  function deskScene(R,{focus=-1,pat=false,tight=false,top=R.y0,bot=R.y1}={}){const W=R.x1-R.x0,Hh=bot-top,mid=(R.x0+R.x1)/2;
   let h,fy,xs,pw,list;
-  if(focus>=0){h=Math.min(Hh*(pat?1.05:1.2)*(W>Hh*2.2?1.35:1),W*(pat?.62:.95));fy=top+Hh*.05+h;const x=pat?R.x0+W*.64:mid;xs=[0,1,2].map(j=>x+(j-focus)*Math.max(W*1.4,h*1.5));pw=h*.6;list=[focus];}
-  else{h=Math.min(Hh*(tight?1.3:1),W*(tight?.72:.62));const sp=Math.min(W*.31,h*.78);fy=Math.max(top+Hh*.05+h,tight?0:top+Hh*.55);xs=[mid-sp,mid,mid+sp];pw=sp*.84;list=[0,1,2];}
+  if(focus>=0){h=Math.min(Hh*(pat?1.05:1.2)*(W>Hh*2.2?1.15:1),W*(pat?.8:1.2));fy=top+Hh*.06+h;const x=pat?R.x0+W*.66:mid;xs=[0,1,2].map(j=>x+(j-focus)*Math.max(W*1.4,h*1.5));list=[focus];}
+  else{h=Math.min(Hh*(tight?1.3:.9),W*.51);const sp=Math.min(W*.322,h*.74);fy=Math.max(top+Hh*.05+h,tight?0:top+Hh*.8);xs=[mid-sp,mid,mid+sp];list=[0,1,2];}
   g.save();g.beginPath();g.rect(R.x0,R.y0,W,R.y1-R.y0);g.clip();coverFloor(R,'set-podiums',fy);
-  // floor shadow under the desk
-  {const sg=g.createLinearGradient(0,fy-h*.02,0,fy+h*.08);sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(R.x0,fy-h*.02,W,h*.1);}
-  if(pat&&focus>=0)standIn('pat',xs[focus]-h*.6,fy,h*1.04,st.patPose||'talk');
-  for(const i of list){const c=C[i];PEOPLE.contestant(g,s,c.who,xs[i],fy,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:pat?-1:xs[i]<mid-2?1:xs[i]>mid+2?-1:1,art:{img:WS.picture('body-'+(1+c.body%4)),D:WS.bodyDef(1+c.body%4)},tag:c.short.toUpperCase()});}
-  // the desk: its top at their waist, standing on the floor (the split screen shows only its top, the panels and the scores)
-  const ext=focus>=0?W*3:W*.08;SA.desk(g,Math.min(R.x0-ext,xs[0]-pw),Math.max(R.x1+ext,xs[2]+pw),fy-h*.47,h*.4,xs,C.map(deskScore),{active:st.cur,t:time,bow:focus>=0?0:-.05,pw});
+  for(const i of list)podiumFloor(xs[i],fy,h,i);
+  if(pat&&focus>=0)standIn('pat',xs[focus]-h*.62,fy,h*1.04,st.patPose||'talk');
+  for(const i of list){const c=C[i];PEOPLE.contestant(g,s,c.who,xs[i],fy,h,{body:c.body,pose:c.pose||'stand',mood:c.mood||'normal',t:time,dir:pat?-1:xs[i]<mid-2?1:xs[i]>mid+2?-1:1,art:{img:WS.picture('body-'+(1+c.body%4)),mask:WS.picture('body-'+(1+c.body%4)+'-mask'),key:'wof'+(c.body%4),D:WS.bodyDef(1+c.body%4)},tag:c.short.toUpperCase()});}
+  for(const i of list)podium(xs[i],fy,h,i,deskScore(C[i]),i===st.cur);
   g.restore();}
  // THE SPLIT SCREEN (the show's look for toss-ups, the speed-up and a player's turn): the contestants at the desk on top, the board
  // below; on a short wide screen (a phone on its side) the contestants on the left and the board on the right, so both stay big
@@ -233,6 +245,8 @@ async function wheelOfFortune(s){
    const sz=Math.min(H*.95,W*1.1);g.drawImage(pic,W/2-sz/2,H-sz,sz,sz);if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   if(st.shot==='host'){studio(W,H,'set-wide');const h=Math.min((F.y1-F.y0)*.86,W*.7),fy=F.y1-6;standIn('vanna',W*.62,fy,h*.98,'wave');standIn('pat',W*.4,fy,h,st.patPose||'welcome');if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   if(st.shot==='podiums'||st.shot==='player'||st.shot==='chat'){deskScene({x0:0,y0:0,x1:W,y1:H},{focus:st.shot==='podiums'?-1:st.focus,pat:st.shot==='chat',top:F.y0,bot:F.y1});if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  // a phone on its side while somebody types an answer: the keyboard on the left, the puzzle big on the right
+  if(st.fill&&ui.classList.contains('side')){studio(W,H,st.bonus?'set-bonus':'set-board');g.fillStyle='rgba(4,2,20,.45)';g.fillRect(0,0,W,H);const x0=W*.5,y0=F.y0+6,y1=H-34;lastBoard=null;drawBoard((x0+W-10)/2,y0+(y1-y0)*.46,W-10-x0,(y1-y0)*.8);return;}
   if(st.shot==='split'){splitShot(W,H,F);return;}
   if(st.shot==='bonuswheel'){studio(W,H,'set-bonus');g.fillStyle='rgba(6,3,24,.4)';g.fillRect(0,0,W,H);const r=Math.min((F.x1-F.x0)*.42,(F.y1-F.y0)*.4);
    WA.drawBonusWheel(g,W/2,(F.y0+F.y1)/2+r*.08,r,st.bang||0,{labels:st.benvOpen?RU.BONUS_WHEEL:null,open:st.bspin?-1:(st.benv??-1)});return;}
@@ -286,10 +300,10 @@ async function wheelOfFortune(s){
  const solvedNow=()=>RU.solved(st.lay.cells,st.called);
  function showAll(){for(const c of st.lay.cells)if(RU.isLetter(c.ch)){st.called.add(c.ch);st.turned.add(keyOf(c));}st.lit.clear();}
  // a human solves: tap the letters into the blanks in order (they show on the board in blue), then SOLVE
- async function humanSolve(timer=0,{cancel=true}={}){const blanks=st.lay.cells.filter(c=>RU.isLetter(c.ch)&&!st.turned.has(keyOf(c)));st.fill=new Map();let k=0;
-  const keys={list:[...'QWERTYUIOP','ASDFGHJKL','ZXCVBNM','⌫'],cols:10,onKey:ch=>{if(ch==='⌫'){if(k>0){k--;st.fill.delete(keyOf(blanks[k]));}return;}if(k<blanks.length){st.fill.set(keyOf(blanks[k]),ch);k++;snd.sfx.tick();}}};
+ async function humanSolve(timer=0,{cancel=true}={}){const blanks=st.lay.cells.filter(c=>RU.isLetter(c.ch)&&!st.turned.has(keyOf(c)));st.fill=new Map();ui.classList.toggle('side',s.W>s.H*1.6&&s.H<520);let k=0;
+  const keys={rows:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM⌫'],onKey:ch=>{if(ch==='⌫'){if(k>0){k--;st.fill.delete(keyOf(blanks[k]));}return;}if(k<blanks.length){st.fill.set(keyOf(blanks[k]),ch);k++;snd.sfx.tick();}}};
   const v=await ask({keys,buttons:[['SOLVE','go',false,'gold'],...(cancel?[['BACK','back']]:[])],timer,hintText:'Tap the letters into the blanks, then SOLVE'});
-  const guess=blanks.map(b=>st.fill.get(keyOf(b))||'?').join('');st.fill=null;if(v==='back')return null;
+  const guess=blanks.map(b=>st.fill.get(keyOf(b))||'?').join('');st.fill=null;ui.classList.remove('side');if(v==='back')return null;
   return {ok:guess===blanks.map(b=>b.ch).join(''),timeout:v===null};}
  // the contestants' poses (their own sheets: stand wave clap think point buzz spin1 spin2 cheer sad)
  const poseAll=(p='stand')=>{for(const o of C)o.pose=p;};
@@ -482,10 +496,10 @@ async function wheelOfFortune(s){
   cut('host',{patPose:'talk'});await say('chat-end');}
  // ================= THE SHOW =================
  s.debug={get st(){return st;},C,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},get phase(){return st.shot;},solve(){showAll();}};
- await WS.ready(['logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand','body-1','body-2','body-3','body-4'],6000);
+ await WS.ready(['podium-red','podium-yellow','podium-blue','logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand','body-1','body-2','body-3','body-4'],6000);
  // THE OPEN (the real show): the chant over the logo, the theme, the announcer introduces the three contestants at the desk, then
  // "here are the stars of our show", Pat and Vanna walk out
- cut('logo');snd.crowd('chant-'+(1+Math.floor(R()*2)),.8);await nap(1900);if(busy())return;snd.cue('theme',{vol:.7});await nap(1200);if(busy())return;await say('ann-intro');
+ cut('logo');snd.crowd('chant-'+(1+Math.floor(R()*2)),.8);await nap(2450);if(busy())return;snd.cue('theme',{vol:.7});await nap(1200);if(busy())return;await say('ann-intro');
  for(const [k,c] of C.entries()){if(busy())return;c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});snd.crowd('applause',.3);await say('ann-c'+(k+1));await nap(400);c.pose='stand';}
  if(busy())return;cut('podiums');await say('ann-stars');if(busy())return;
  cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;snd.musicOff(.4);

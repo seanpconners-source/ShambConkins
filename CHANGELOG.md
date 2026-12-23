@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.99.104
+- Wheel of Fortune: the solve keyboard works again: every letter has its own key, laid out like a phone keyboard. On a phone held sideways the keyboard sits beside the puzzle.
+- Wheel of Fortune: the contestants stand behind the real-looking red, yellow and blue podiums, with their scores lit in the windows, instead of the drawn desk.
+- Wheel of Fortune: the crowd chants "WHEEL! OF! FORTUNE!" together, word by word on the beat, then breaks out cheering.
+- Deal or No Deal: tapping a case or the model holding it always picks that one, on every row. Howie walks out on the stage instead of over the audience.
+- Who Wants to Be a Millionaire: you and Regis sit right at the televisions, and the screens are lit. Regis has both hands in the welcome shot.
+- Heads on all the game shows follow the same rule as The Price Is Right: same size, chin on the collar, hands and necks in the colour of the face. A hand on the chin no longer cuts the face in two, and the red velvet top in the family seats is clean.
+- Dan Vega's Mega Money Quiz: Dan, Chunky and the contestants stand on the floor, at a better size, behind bigger podiums.
+
 ## v0.99.103
 - New game show: Deal or No Deal, on channel 4 in the TV guide and in the Arcade. 26 models with 26 cases on the lit steps, the money board, the Banker in his booth, the phone calls, the offer, the red button under its glass lid, keep or swap at the end, your three supporters, and a studio full of ShambConkins characters. Play alone, against the CPU, or two players on one phone. It has its own commercial during the other shows.
 - Who Wants to Be a Millionaire, Fastest Finger: you get a few seconds to read the answers before your clock starts, you can see your time, and the other contestants (and a CPU opponent) are slower.

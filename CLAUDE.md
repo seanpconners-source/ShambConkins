@@ -58,6 +58,10 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
 - Every new game is full screen: call `fullBleed(s)` (`src/engines/fullBleed.js`) right after `s.canvas(...,{fill:true})`.
   Canvas fills the screen, Pause/Exit float top-right, a small ⤢ full-screen toggle sits bottom-centre, touch buttons are
   drawn floating on the canvas, and the game's HUD keeps clear of the top-right pills (`fullBleed` returns `{top}`).
+- Game show heads (owner, Dec 23: "do this like we do Price Is Right... note that somewhere"): ONE rule for every show, in
+  `src/engines/gameshow/heads.js` (size, chin over the neck, skin colour from `<slot>-mask` pictures made by
+  `tools/gameshow/body-masks.py`). A new body sheet: make its mask, use `headAt`/`headSprite`/`bodyFor`, then look at every shot with
+  `tools/gameshow/show-shots.mjs`. Never per-show head sizes, and feet always on the painted floor.
 - EVERY new or replaced Arcade background (`assets/keyart/<slot>`) goes through the Background Picker before it ships
   (owner, Nov 4: "all new backgrounds need to go through the picker"): faces box → measure → assemble → publish to the same
   picker URL → owner locks every screen → `apply.py` → release. Steps in `tools/bg-picker/README.md`. Don't hand-tune placement.
