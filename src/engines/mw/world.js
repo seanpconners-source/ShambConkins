@@ -15,7 +15,15 @@ const {seededRandom}=require("src/utils.js");
 // ---------------------------------------------------------------- geometry buckets
 function pivotOf(o){return o.rp||[(o.x0+o.x1)/2,(o.z0+o.z1)/2];}
 function geo(){return {P:[],N:[],U:[],Cl:[],I:[]};}
-function vtx(g,p,n,u,c){g.P.push(p[0],p[1],p[2]);g.N.push(n[0],n[1],n[2]);g.U.push(u[0],u[1]);g.Cl.push(c[0],c[1],c[2],c[3]??255);return g.P.length/3-1;}
+// RIG: while a number, new vertices are RIGID: terrain.js drape() lifts them all by that height (a building stands level
+// on a slope instead of bending over the hill); g.A[v] = that height, NaN = follows the ground
+let RIG=null;
+function vtx(g,p,n,u,c){g.P.push(p[0],p[1],p[2]);g.N.push(n[0],n[1],n[2]);g.U.push(u[0],u[1]);g.Cl.push(c[0],c[1],c[2],c[3]??255);const v=g.P.length/3-1;
+ if(RIG!==null||g.A){const A=g.A||(g.A=[]);while(A.length<v)A.push(NaN);A[v]=RIG===null?NaN:RIG;}return v;}
+// build something standing on the ground at x0..x1, z0..z1: on a slope it is lifted as one piece to the middle height of
+// the ground under it, and a stone foundation fills down to the lowest ground (the downhill side's basement wall)
+function stand(x0,z0,x1,z1,fn,fg){const f=TR.footprint(x0,z0,x1,z1);if(!(f.hi>.05)||RIG!==null){fn();return;}const base=(f.lo+f.hi)/2;RIG=base;
+ try{fn();if(base-f.lo>.1&&fg)walls(fg,x0+.04,z0+.04,x1-.04,z1-.04,f.lo-base-.8,.05,3,3,[176,170,160,255]);}finally{RIG=null;}}
 function quad(g,a,b,c,d,n,uv=[[0,0],[1,0],[1,1],[0,1]],col=[255,255,255,255]){const i=vtx(g,a,n,uv[0],col),j=vtx(g,b,n,uv[1],col),k=vtx(g,c,n,uv[2],col),l=vtx(g,d,n,uv[3],col);g.I.push(i,j,k,i,k,l);}
 function tri(g,a,b,c,col=[255,255,255,255],uv){const n=norm(cross(sub(b,a),sub(c,a)));const i=vtx(g,a,n,uv?uv[0]:[0,0],col),j=vtx(g,b,n,uv?uv[1]:[0,0],col),k=vtx(g,c,n,uv?uv[2]:[0,0],col);g.I.push(i,j,k);}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
@@ -42,7 +50,7 @@ function cyl(g,cx,y0,cz,r0,r1,h,n,col,{cap=true}={}){for(let i=0;i<n;i++){const 
 function blob(g,cx,cy,cz,r,col,sy=1){// low-poly ball (tree crowns)
  const st=6,sl=4;const P=(i,j)=>{const t=i/st*Math.PI*2,p=j/sl*Math.PI-Math.PI/2;return [cx+Math.cos(t)*Math.cos(p)*r,cy+Math.sin(p)*r*sy,cz+Math.sin(t)*Math.cos(p)*r];};
  for(let i=0;i<st;i++)for(let j=0;j<sl;j++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);const n=norm(sub([(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2],[cx,cy,cz]));quad(g,a,d,c,b,n,undefined,col);}}
-function bake(R,g){if(!g.I.length)return null;const n=g.P.length/3;return R.mesh({pos:new Float32Array(g.P),nrm:new Float32Array(g.N),uv:new Float32Array(g.U),col:new Uint8Array(g.Cl),idx:n>65535?new Uint32Array(g.I):new Uint16Array(g.I)});}
+function bake(R,g){if(!g.I.length)return null;globalThis.__mwTris=(globalThis.__mwTris||0)+g.I.length/3;/* triangle count (tests read it) */const n=g.P.length/3;return R.mesh({pos:new Float32Array(g.P),nrm:new Float32Array(g.N),uv:new Float32Array(g.U),col:new Uint8Array(g.Cl),idx:n>65535?new Uint32Array(g.I):new Uint16Array(g.I)});}
 
 // ---------------------------------------------------------------- textures (painted once)
 function canvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];}
@@ -251,8 +259,14 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // Riverpointe: grass hillside (its drives and lots are drawn on top)
  {const RP=C.IND.RIVERPOINTE;flat(gG,900,610,RP.x1,RP.z1,0,10);}
  // outside the playable box: more town (dark fill streets) and hills, so the edge isn't a cliff
- flat(ga,-1400,-1000,-640,-380,-.02,8,gray(200));flat(ga,-560,-1000,1400,-380,-.02,8,gray(200));flat(ga,-1400,-380,-330,346,-.02,8,gray(200));flat(ga,330,-380,700,190,-.02,8,gray(200));
- flat(gG,-1400,610,-90,1600,-.02,10,gray(220));flat(gG,900,610,1400,1600,-.02,10,gray(220));flat(gG,-90,800,900,1600,-.02,10,gray(220));
+ // (40 m tiles: flat ground = town streets, hillsides = grass with woods, like Cincinnati's hills; all draped on the
+ // real ground, mw/terrain.js)
+ const rf=seededRandom(city.seed+':fill'),wood=(x,z)=>{const y=-.02,r=2.6+rf()*1.6;cyl(Gp,x,y,z,.26,.18,3.2,4,[78,60,44,255],{cap:false});blob(Gp,x,y+3.2+r*.8,z,r,[45+rf()*30|0,82+rf()*40|0,38+rf()*20|0,255],1.1);};// one crown a tree: the hills are wooded, cheaply
+ const fillT=(x0,z0,x1,z1,town)=>{for(let x=x0;x<x1;x+=40)for(let z=z0;z<z1;z+=40){const xa=x,xb=Math.min(x+40,x1),za=z,zb=Math.min(z+40,z1),f=TR.footprint(xa,za,xb,zb);
+   if(town&&f.hi-f.lo<1.6&&f.hi<3)flat(ga,xa,za,xb,zb,-.02,8,gray(200));else{flat(gG,xa,za,xb,zb,-.02,10,f.hi-f.lo>2.5?[150,175,130,255]:gray(220));
+    const cx=(xa+xb)/2,cz=(za+zb)/2,town2=Math.hypot(cx,cz)<840&&cz<340||cx>-620&&cx<620&&cz>630&&cz<1010;if(f.hi-f.lo>4&&!town2){const n=2+(rf()*2|0);for(let k=0;k<n;k++)wood(xa+rf()*(xb-xa),za+rf()*(zb-za));}}}};
+ fillT(-1500,-1300,-640,-380,true);fillT(-560,-1300,1400,-380,true);fillT(-1500,-380,-330,346,true);fillT(330,-380,700,190,true);
+ fillT(-1500,610,-90,1700,false);fillT(900,610,1400,1700,false);fillT(-90,800,900,1700,false);
  // river + banks
  flat(gw,-1400,C.RIVER.z0-6,1400,C.RIVER.z1+6,C.RIVER.y+1.2,30);
  for(const [z,f] of [[346,1],[610,-1]])quad(gc,[-1400,0,z],[1400,0,z],[1400,C.RIVER.y,z],[-1400,C.RIVER.y,z],[0,0,f],[[0,0],[700,0],[700,1.5],[0,1.5]],gray(170));
@@ -308,7 +322,8 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const n=side==='n'?[0,-1]:side==='s'?[0,1]:side==='e'?[1,0]:[-1,0],along=side==='n'||side==='s'?Math.max(b.x0+2,Math.min(b.x1-2,px)):Math.max(b.z0+2,Math.min(b.z1-2,pz));
   const fx=side==='e'?b.x1:side==='w'?b.x0:along,fz=side==='n'?b.z0:side==='s'?b.z1:along;(b.poiSide||(b.poiSide={}))[side]=P;
   poiDoors.push({id:P.id,kind:P.kind,name:P.name,x:fx+n[0]*1.5,z:fz+n[1]*1.5,nx:n[0],nz:n[1],fx,fz,b});}
- for(const b of city.blds){if(b.hidden)continue;const s0=b.rot?snapG():null;const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
+ for(const b of city.blds){if(b.hidden)continue;const fp=b.rot?null:TR.footprint(b.x0,b.z0,b.x1,b.z1),rig=fp&&fp.hi>.05?(fp.lo+fp.hi)/2:null;if(rig!==null){RIG=rig;if(rig-fp.lo>.1&&!b.y0)walls(bk('stone'),b.x0+.04,b.z0+.04,b.x1-.04,b.z1-.04,fp.lo-rig-.8,.05,3,3,[176,170,160,255]);}
+  const s0=b.rot?snapG():null;const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
   let base=y0;if(y0===0)aoStrip(b,CURB+.022);
   if(b.shop&&y0===0){walls(bk('shop'),b.x0,b.z0,b.x1,b.z1,0,4.6,8,4.6,[200+rnd()*55|0,200+rnd()*55|0,200+rnd()*55|0,255],{v0:0});base=4.6;
    // a shop sign over the window on each street-facing side (random shop names)
@@ -352,7 +367,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   if(b.lm==='carew'&&y0===0)for(const [x,z,dx,dz,n] of [[(b.x0+b.x1)/2,b.z0-.05,1,0,[0,0,-1]],[b.x1+.05,(b.z0+b.z1)/2,0,1,[1,0,0]]])sign(Gs,'lm:carew',[x,16,z],dx,dz,16,3.4,n);
   if(b.sign){const key=b.lm==='chili'?'lm:chili':b.lm==='taft'?'lm:taft':b.lm==='paycor'?'lm:paycor':'lm:library';sign(Gs,key,[(b.x0+b.x1)/2,b.lm==='chili'?b.h+.2:b.h-4,b.z0-.08],1,0,14,3,[0,0,-1]);sign(Gs,key,[b.x1+.08,b.lm==='chili'?b.h+.2:b.h-4,(b.z0+b.z1)/2],0,1,14,3,[1,0,0]);}
   if(b.lm==='home')sign(Gs,'lm:home',[b.x1+.08,5.2,b.z0+6],0,1,6,1.4,[1,0,0]);
-  if(s0)rotG(s0,b);
+  if(s0)rotG(s0,b);RIG=null;
  }
  function addShopSigns(b){for(const [side,n] of [['n',[0,0,-1]],['s',[0,0,1]],['e',[1,0,0]],['w',[-1,0,0]]]){
    const len=side==='n'||side==='s'?b.x1-b.x0:b.z1-b.z0;if(len<7||rnd()<.35)continue;if(b.poiSide&&b.poiSide[side])continue;
@@ -505,16 +520,15 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
    if(x1>-340&&x0<340&&z1>-390&&z0<350)continue;if(x1>-700&&x0<-500||z1>-380&&z0<-300&&x0<-300)continue;if(z1>340)continue;if(C.IND.OTR.BOXES.some(b=>x1>b.x0-12&&x0<b.x1+12&&z1>b.z0-12&&z0<b.z1+12))continue;if(x1>246&&x0<334&&z0<-300)continue;if(x1>330&&z1>190)continue;/* Sawyer Point + the river road (mw/eastEnd.js) *//* Over-the-Rhine + the West End, I-71 */const d=Math.hypot((x0+x1)/2,(z0+z1)/2);if(d>820)continue;
    const L={x0:x0+10.5,x1:x1-10.5,z0:z0+10.5,z1:z1-10.5};const tall=d<450?(rnd()<.25?40+rnd()*50:10+rnd()*24):8+rnd()*14;
    const xm=(L.x0+L.x1)/2;for(const [a,b2] of [[L.x0,xm],[xm,L.x1]]){const h=tall*(.6+rnd()*.6),style=st[Math.floor(rnd()*st.length)],[su,sv]=FACADE[style];
-    walls(bk(style),a,L.z0,b2,L.z1,0,h,su,sv,[230+rnd()*25|0,225+rnd()*30|0,220+rnd()*35|0,255],{top:true,topG:roofG});}
+    const tc=[230+rnd()*25|0,225+rnd()*30|0,220+rnd()*35|0,255];stand(a,L.z0,b2,L.z1,()=>walls(bk(style),a,L.z0,b2,L.z1,0,h,su,sv,tc,{top:true,topG:roofG}),bk('stone'));}
    flat(gk,x0+6,z0+6,x1-6,z1-6,.15,4);}
   // Kentucky: rows of small brick houses with roofs up the hill
   for(let x=-600;x<600;x+=16)for(let z=640;z<1000;z+=20){if(x>-90&&x<1090&&z<800)continue;if(rnd()<.35)continue;const h=6+rnd()*5,hx=x+rnd()*3,hz=z+rnd()*3,w=8+rnd()*3,d2=9;
-   walls(bk('ky'),hx,hz,hx+w,hz+d2,0,h,8,6.8,W);const cx=hx+w/2;quad(Gp,[hx-.3,h,hz+d2+.3],[hx+w+.3,h,hz+d2+.3],[hx+w+.3,h+3,hz+d2/2],[hx-.3,h+3,hz+d2/2],[0,.7,.7],undefined,[70,60,58,255]);
-   quad(Gp,[hx+w+.3,h,hz-.3],[hx-.3,h,hz-.3],[hx-.3,h+3,hz+d2/2],[hx+w+.3,h+3,hz+d2/2],[0,.7,-.7],undefined,[70,60,58,255]);void cx;}
-  for(let x=-84;x<886;x+=14)for(const z of [800,820]){if(x>320&&x<370)continue;if(rnd()<.3)continue;const h=7+rnd()*8;walls(bk('ky'),x,z+2,x+12,z+16,0,h,8,6.8,W,{top:true,topG:roofG});}
-  // hills: a rough ring of green ridges round the whole valley (fogged into the sky)
-  const hill=(cx,cz,r,h,col)=>{const n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b2=(i+1)/n*Math.PI*2;tri(Gp,[cx+Math.cos(a)*r,-1,cz+Math.sin(a)*r],[cx,h,cz],[cx+Math.cos(b2)*r,-1,cz+Math.sin(b2)*r],col);}};
-  for(let i=0;i<46;i++){const a=i/46*Math.PI*2,r=900+rnd()*260;if(Math.cos(a)<-.1&&Math.sin(a)<-.2)continue;{const RP=C.IND.RIVERPOINTE,hx=Math.cos(a)*r,hz=300+Math.sin(a)*r*1.1,ex=Math.max(RP.x0-hx,0,hx-RP.x1),ez=Math.max(RP.z0-hz,0,hz-RP.z1);if(Math.hypot(ex,ez)<340)continue;}hill(Math.cos(a)*r,300+Math.sin(a)*r*1.1,180+rnd()*140,70+rnd()*90,[70+rnd()*25|0,95+rnd()*30|0,60+rnd()*20|0,255]);}}
+   stand(hx,hz,hx+w,hz+d2,()=>{walls(bk('ky'),hx,hz,hx+w,hz+d2,0,h,8,6.8,W);quad(Gp,[hx-.3,h,hz+d2+.3],[hx+w+.3,h,hz+d2+.3],[hx+w+.3,h+3,hz+d2/2],[hx-.3,h+3,hz+d2/2],[0,.7,.7],undefined,[70,60,58,255]);
+   quad(Gp,[hx+w+.3,h,hz-.3],[hx-.3,h,hz-.3],[hx-.3,h+3,hz+d2/2],[hx+w+.3,h+3,hz+d2/2],[0,.7,-.7],undefined,[70,60,58,255]);},bk('stone'));}
+  for(let x=-84;x<886;x+=14)for(const z of [800,820]){if(x>320&&x<370)continue;if(rnd()<.3)continue;const h=7+rnd()*8;stand(x,z+2,x+12,z+16,()=>walls(bk('ky'),x,z+2,x+12,z+16,0,h,8,6.8,W,{top:true,topG:roofG}),bk('stone'));}
+  // (the old ring of cone hills round the valley is gone: mw/terrain.js carries the real ground out to the fog)
+ }
  }
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground

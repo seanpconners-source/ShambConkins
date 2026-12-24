@@ -289,7 +289,8 @@ function zoneOf(x,z){if(z>-6800||x>-1500)return null;return z>-10300?'h':'k';}
 function placeName(x,z){if(z>-5500||x>-2300)return null;
  const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;
  if(Math.abs(z-ZT)<20&&x>SKY.x0&&x<SKY.x1)return 'Chicago Skyway';
- if(z>-10360&&Math.abs(x-HX)<80)return z>-6600?'I-65 · Boone County':z>-8000?'I-65 · Tippecanoe County':z>-9300?'I-65 · Jasper County':'I-65 · Lake County';
+ // south of Gary everything is the I-65 corridor (fields, exits, the shoulders), whatever the distance from the road
+ if(z>-10360)return z>-6600?'I-65 · Boone County':z>-8000?'I-65 · Tippecanoe County':z>-9300?'I-65 · Jasper County':'I-65 · Lake County';
  if(x>-3020&&x<-2540&&z>-10890&&z<-10380)return 'Gary, IN';
  if(x>-3020&&x<-2280&&z>-11110&&z<-10910)return 'Gary Works · Gary, IN';
  if(Math.abs(z-ZT)<70)return x>-3400?'I-90 · Gary, IN':'I-90 · Chicago';
@@ -297,7 +298,7 @@ function placeName(x,z){if(z>-5500||x>-2300)return null;
  const lm=LANDMARKS.find(l=>{const c=CELLS_BY.get(l.x0+','+l.z0);return c&&x>=c.x0&&x<=c.x1&&z>=c.z0&&z<=c.z1;});if(lm)return lm.name;
  if(z<CZ.fullerton)return 'Wrigleyville · Chicago';if(z<CZ.north)return 'Lincoln Park · Chicago';if(z<CZ.chicago)return 'Gold Coast · Chicago';
  if(z<CZ.riverN)return x>CX.wabash-6?'Magnificent Mile · Chicago':'River North · Chicago';
- if(z>CZ.roosevelt)return 'South Loop · Chicago';if(x<CX.canal+8)return 'West Loop · Chicago';return 'The Loop · Chicago';}
+ if(z>CZ.roosevelt+320)return x>-3400?'Northwest Indiana':'South Side · Chicago';if(z>CZ.roosevelt)return 'South Loop · Chicago';if(x<CX.canal+8)return 'West Loop · Chicago';return 'The Loop · Chicago';}
 const CELLS_BY=new Map(cells().map(c=>[c.x0+','+c.z0,c]));
 
 Object.assign(exports,{HX,ZJ,ZT,XR,GX,GZ,CX,CZ,LAKE_X,BR,CORE,NS,EW,HWY,REGIONS,WORLD,cells,LANDMARKS,special,fill,WATER,BRIDGES,SKY,heightAt,waterAt,inWater,onBridge,cutBridges,
