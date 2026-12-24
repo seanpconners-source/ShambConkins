@@ -19,6 +19,8 @@ await D(`${ss}.pick(0)`);await wait(2500);
 const st=k=>D(`${ss}.st.${k}`);const game=async sec=>{const t0=await D(`${ss}.time`);for(let i=0;i<2000;i++){await wait(200);/* headless runs the city slowly */if(await D(`${ss}.time`)-t0>=sec)return;}};
 const ok=(c,m)=>{if(!c){errs.push('FLOW: '+m);console.log('FLOW FAIL',m);}else console.log('ok',m);};
 const shot=n=>page.screenshot({path:OUT+`r4-${n}-${W}x${H}.png`});
+// a button press, then a frame or two so the screen redraws (its buttons switch on and off like a real phone's)
+const press=async id=>{await D(`${L}.debug.press('${id}')`);await wait(450);};
 const money=()=>st('money');const store=k=>D(`JSON.parse(localStorage.getItem('sc-mw-v1')||'{}').${k}`);
 await D(`(()=>{const d=${ss};d.st.money=20000;d.st.mission=null;})()`);
 // ---- the big map: tap a place, GO THERE by cab
@@ -28,22 +30,22 @@ const m0=await money();await D(`${ss}.mapButton('sel-go')`);await game(2.5);
 const pl=await D(`[${ss}.player.x,${ss}.player.z]`);ok(Math.hypot(pl[0]+4195,pl[1]+13285)<60,`cab dropped us at Bally's Chicago (${pl.map(Math.round)})`);ok(m0-await money()>50,'the fare was charged');
 // ---- the casino: walk up to a slot machine, its own menu; spin; blackjack; roulette
 ok(await D(`${ss}.venue('chi-ballys')`)==='casino','into the casino');await game(1);await shot('casino');
-await D(`${L}.act('slots')`);for(let i=0;i<4;i++){await D(`${L}.debug.press('spin')`);await game(2.2);}const sp=await D(`${ss}.st.money`);ok(sp>0,'played 4 spins (cash now '+sp+')');await shot('slots');await D(`${L}.close()`);
-await D(`${L}.act('bj')`);await D(`${L}.debug.press('bet:100')`);await D(`${L}.debug.press('deal')`);await game(.2);
-for(let i=0;i<3;i++){const ph=await D(`${L}.debug.ov.phase`);if(ph!=='play')break;await D(`${L}.debug.press('stand')`);}
+await D(`${L}.act('slots')`);for(let i=0;i<4;i++){await press('spin');await game(2.2);}const sp=await D(`${ss}.st.money`);ok(sp>0,'played 4 spins (cash now '+sp+')');await shot('slots');await D(`${L}.close()`);
+await D(`${L}.act('bj')`);await press('bet:100');await press('deal');await game(.2);
+for(let i=0;i<3;i++){const ph=await D(`${L}.debug.ov.phase`);if(ph!=='play')break;await press('stand');}
 const bjm=await D(`${L}.debug.ov.msg`);ok(!!bjm,'blackjack hand settled: '+bjm);await shot('blackjack');await D(`${L}.close()`);
-await D(`${L}.act('roul')`);await D(`${L}.debug.press('chip:50')`);await D(`${L}.debug.press('b:red')`);await D(`${L}.debug.press('b:odd')`);await D(`${L}.debug.press('spin')`);
+await D(`${L}.act('roul')`);await press('chip:50');await press('b:red');await press('b:odd');await wait(600);await press('spin');
 for(let i=0;i<40;i++){await game(.5);if(await D(`!!${L}.debug.ov.msg`))break;}const rm=await D(`${L}.debug.ov.msg`);ok(/RED|BLACK|GREEN/.test(rm||''),'roulette spun: '+rm);await shot('roulette');await D(`${L}.close()`);
 // a station's own menu: stand at the blackjack table
 await D(`${ss}.leaveRoom()`);await game(.5);
 // ---- the bank: deposit; WASTED keeps it, cash drops
 await D(`${ss}.walkTo(30,-6,0)`);await game(.5);ok(await D(`${ss}.venue('cin-53')`)==='bank-hall','into Fifth Third Bank');await game(1);await shot('bank-hall');
-await D(`${L}.act('bank',{name:'Fifth Third Bank'})`);const c0=await money();await D(`${L}.debug.press('dep:1000')`);ok(c0-await money()===1000&&await store('bank')===1000,'deposited $1,000 (saved)');await shot('bank');await D(`${L}.close()`);
+await D(`${L}.act('bank',{name:'Fifth Third Bank'})`);const c0=await money();await press('dep:1000');ok(c0-await money()===1000&&await store('bank')===1000,'deposited $1,000 (saved)');await shot('bank');await D(`${L}.close()`);
 await D(`${ss}.leaveRoom()`);await game(.5);await D(`${ss}.walkTo(30,-6,0)`);await game(.3);
 const before=await money();await D(`${ss}.hurt(500)`);await game(6);const bank1=await store('bank');ok(bank1===1000,'bank safe after WASTED');ok(await money()<before-100,'cash dropped + the hospital bill');
 // ---- loot: the pawn shop buys it
 await D(`${L}.gainLoot('Test')`);await D(`${L}.gainLoot('Test')`);ok((await store('loot')).length===2,'2 loot items saved');
-ok(await D(`${ss}.venue('cin-pawn')`)==='pawn-shop','into Cash America Pawn');await game(1);await D(`${L}.act('sell',{name:'Cash America Pawn'})`);const p0=await money();await D(`${L}.debug.press('sellall')`);
+ok(await D(`${ss}.venue('cin-pawn')`)==='pawn-shop','into Cash America Pawn');await game(1);await D(`${L}.act('sell',{name:'Cash America Pawn'})`);const p0=await money();await press('sellall');
 ok(await money()>p0&&(await store('loot')).length===0,'pawned the loot');await shot('pawn');await D(`${L}.close()`);await D(`${ss}.leaveRoom()`);await game(.5);
 // ---- the nightclub: cover charge, the dance floor
 await D(`${ss}.walkTo(385,676,0)`);await game(.5);const k0=await money();ok(await D(`${ss}.venue('ky-southgate')`)==='nightclub','into Southgate House Revival');ok(k0-await money()===20,'paid the $20 cover');await game(1.5);await shot('club');
@@ -59,7 +61,7 @@ for(let i=0;i<40;i++){await game(.25);if(await D(`${L}.debug.ov.go>0`))break;}fo
 for(let i=0;i<120;i++){await game(.5);if(!(await D(`${L}.active()`)))break;}ok((await store('skills')).str>0,'strength went up: '+(await store('skills')).str);await D(`${ss}.leaveRoom()`);await game(.5);
 // ---- clothes: buy the business suit and wear it
 await D(`${ss}.walkTo(6,-566,0)`);await game(.5);ok(await D(`${ss}.venue('cin-article')`)==='shop-clothes','into Article');await game(1);
-await D(`${L}.act('shop',{name:'Article',stock:[6,9,8,11]})`);const s0=await money();await D(`${L}.debug.press('o:6')`);ok(s0-await money()===400&&(await store('closet')).includes(6)&&await store('outfit')===6,'bought + wearing the business suit');await game(1);await shot('shop');await D(`${L}.close()`);
+await D(`${L}.act('shop',{name:'Article',stock:[6,9,8,11]})`);const s0=await money();await press('o:6');ok(s0-await money()===400&&(await store('closet')).includes(6)&&await store('outfit')===6,'bought + wearing the business suit');await game(1);await shot('shop');await D(`${L}.close()`);
 await D(`${ss}.leaveRoom()`);await game(1.5);await shot('suit');
 // ---- a house: buy the Pendleton rowhouse, sleep = bank interest
 await D(`(()=>{const d=${ss};d.st.money=20000;})()`);await D(`${ss}.walkTo(262,-566,0)`);await game(.5);

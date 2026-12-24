@@ -182,8 +182,11 @@ function bubble(x,text,px,py,size,{dir=1,max=220}={}){x.save();x.font=`800 ${siz
 function button(x,b){const {X,Y,w,h,label,sub,tone='dark',on=true,hot=false}=b;x.save();x.globalAlpha=on?1:.38;
  const g=x.createLinearGradient(0,Y,0,Y+h),c=tone==='gold'?['#ffe07a','#d79a1c']:tone==='green'?['#55d07a','#1f8a3e']:tone==='red'?['#ff7a6a','#b8261a']:tone==='blue'?['#7ab8ff','#1d4fbf']:['#3a3440','#1c1820'];g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);
  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=8;x.shadowOffsetY=3;rr(x,X,Y,w,h,Math.min(h*.32,14));x.fillStyle=g;x.fill();x.shadowColor='transparent';x.lineWidth=hot?3:1.5;x.strokeStyle=hot?'#fff':tone==='dark'?'rgba(255,255,255,.35)':'rgba(0,0,0,.35)';x.stroke();
- x.fillStyle=tone==='gold'?'#2a1800':'#fff';x.textAlign='center';x.textBaseline='middle';const fs=Math.min(h*.42,w*.2,24);x.font=`400 ${fs}px ${FONT}`;x.fillText(label,X+w/2,Y+h/2-(sub?fs*.32:0));
- if(sub){x.font=`800 ${Math.max(8,fs*.42)}px ${BODY}`;x.globalAlpha=on?.85:.3;x.fillText(sub,X+w/2,Y+h/2+fs*.5);}x.restore();return b;}
+ x.fillStyle=tone==='gold'?'#2a1800':'#fff';x.textAlign='center';x.textBaseline='middle';let fs=Math.min(h*.42,w*.2,24);const T=String(label),mw=w-14;x.font=`400 ${fs}px ${FONT}`;let tw=x.measureText(T).width,L=[T];
+ if(tw>mw){// too long for the button: two lines when it is much too long, else a smaller size
+  if(tw>mw*1.25&&T.includes(' ')){const ws=T.split(' ');let bi=1,bd=1e9;for(let i=1;i<ws.length;i++){const d=Math.max(x.measureText(ws.slice(0,i).join(' ')).width,x.measureText(ws.slice(i).join(' ')).width);if(d<bd){bd=d;bi=i;}}L=[ws.slice(0,bi).join(' '),ws.slice(bi).join(' ')];fs=Math.min(h*(sub?.27:.33),fs*mw/Math.max(mw,bd));}else fs*=mw/tw;x.font=`400 ${fs}px ${FONT}`;}
+ if(L.length>1){const y=Y+h/2-(sub?h*.12:0);x.fillText(L[0],X+w/2,y-fs*.55);x.fillText(L[1],X+w/2,y+fs*.55);}else x.fillText(T,X+w/2,Y+h/2-(sub?fs*.32:0));
+ if(sub){x.font=`800 ${Math.max(8,fs*.42)}px ${BODY}`;x.globalAlpha=on?.85:.3;const sw=x.measureText(sub).width;if(sw>mw)x.font=`800 ${Math.max(7,Math.max(8,fs*.42)*mw/sw)}px ${BODY}`;x.fillText(sub,X+w/2,L.length>1?Y+h*.8:Y+h/2+fs*.5);}x.restore();return b;}
 
 // ---------- sound
 // The tables' sound, the way a polished casino app does it (owner, Nov 5: "a static sound in the background the whole time...

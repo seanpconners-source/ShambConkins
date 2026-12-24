@@ -4,6 +4,7 @@
 //             pay rent (doubled for a colour set), pass GO for $200. Eight rounds; richest (cash + deeds) wins.
 //  'auction': Sealed-bid auction. Eight deeds (four colour pairs) come up one at a time; each player secretly bids
 //             (pass the phone), highest bid buys it. Worth = cash + list prices + $300 per completed pair.
+const {lengthOf}=require("src/data/gameLength.js");
 const {clamp,shuffle}=require("src/utils.js");
 const {Fx,snd,noise,jingle,outlined,rr,FONT,PCOL,settle}=require("src/engines/arenaKit.js");
 const {isCpu,isOnline,cpuHotseat,cpuSkill,cpuBlunder}=require("src/engines/cpuKit.js");
@@ -16,12 +17,14 @@ const BOARD=[['GO','go'],['Mediterranean Ave','prop','brown',60,2],['Community C
  .map(([name,kind,group,price,rent],i)=>({i,name,kind,group,price,rent}));
 const CHANCE=[['Advance to GO. Collect $200.','goto',0],['Advance to Boardwalk.','goto',23],['Go back three spaces.','back',3],['Go directly to Jail. Do not pass GO.','jail'],['Bank pays you a dividend of $50.','cash',50],['Your building loan matures. Collect $150.','cash',150],['Speeding fine: pay $15.','cash',-15],['Advance to Illinois Avenue.','goto',15]];
 const CHEST=[['Bank error in your favour. Collect $200.','cash',200],['Doctor’s fee. Pay $50.','cash',-50],['From sale of stock you get $50.','cash',50],['Income tax refund. Collect $20.','cash',20],['It is your birthday. Collect $10 from your rival.','birthday',10],['Pay hospital fees of $100.','cash',-100],['You inherit $100.','cash',100],['Holiday fund matures. Receive $100.','cash',100]];
-const SPEED=['1','2','3','mr','mr','bus'],ROUNDS=8,RENT_X=4;
+const SPEED=['1','2','3','mr','mr','bus'],RENT_X=4;
 const FELT='#cfe9d1',INK='#1d3a24',MONO_RED='#d8262c';
 
 function cellOf(i){if(i<=6)return [6-i,6];if(i<=12)return [0,6-(i-6)];if(i<=18)return [i-12,0];return [6,i-18];}
 
 async function monopoly(s){
+ // 8 rounds on the board; the Arcade also has 20 and a full game to bankruptcy, where the town gets dearer every round after the 8th
+ const ROUNDS=lengthOf(s,8),endless=ROUNDS>=900,dear=r=>r>8?1+(r-8)*.12:1;
  const mode=s.game.monopolyMode==='auction'?'auction':'speed';
  const [c,x]=s.canvas(900,640,{fill:true});s.body.classList.add('drag-arena-body');s.shared=mode==='speed';s.updateScores();
  if(!await settle(s))return;
@@ -53,7 +56,7 @@ async function monopoly(s){
   const startMove=n=>{steps=n;stepT=.15;state='move';};
   const land=()=>{const p=P[turn],sp=BOARD[p.pos];
    if(sp.kind==='prop'){if(owner[sp.i]<0){if(p.cash>=sp.price){state='buy';say(`${sp.name}: buy for ${money(sp.price)}?`,2.5);return;}say(`Not enough cash for ${sp.name}.`);}
-    else if(owner[sp.i]!==turn){const rent=sp.rent*RENT_X*(ownsSet(owner[sp.i],sp.group)?2:1);say(`Rent on ${sp.name}: ${money(rent)} to ${s.players[owner[sp.i]].name}`,2.4);pay(turn,rent,owner[sp.i]);s.react(turn,'sad');s.react(owner[sp.i],'happy');if(state==='end')return;}}
+    else if(owner[sp.i]!==turn){const rent=Math.round(sp.rent*RENT_X*(ownsSet(owner[sp.i],sp.group)?2:1)*dear(round));say(`Rent on ${sp.name}: ${money(rent)} to ${s.players[owner[sp.i]].name}`,2.4);pay(turn,rent,owner[sp.i]);s.react(turn,'sad');s.react(owner[sp.i],'happy');if(state==='end')return;}}
    else if(sp.kind==='chance'||sp.kind==='chest'){const d=sp.kind==='chance'?deck.chance:deck.chest;const k=d.shift();d.push(k);const card=(sp.kind==='chance'?CHANCE:CHEST)[k];cardText=card[0];cardKind=sp.kind;state='card';after={card};return;}
    else if(sp.kind==='tax'){say('Luxury Tax: pay $100.');pay(turn,100);if(state==='end')return;}
    else if(sp.kind==='gojail'){say('Go directly to Jail!');p.pos=6;p.shown=6;p.jail=true;snd(200,.4,{type:'square',vol:.03,to:80});}
@@ -109,7 +112,7 @@ async function monopoly(s){
     if(v==='mr'){x.font=`${dsz*.6}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('🎩',cx,cy);return;}if(v==='bus'){x.font=`${dsz*.6}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText('🚌',cx,cy);return;}
     const n=+v,pts={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]}[n]||[];x.fillStyle=red?'#fff':INK;for(const [a,b] of pts){x.beginPath();x.arc(cx+a*dsz*.26,cy+b*dsz*.26,dsz*.08,0,7);x.fill();}};
    die(dice[0],dcx-dsz*1.25,dcy);die(dice[1],dcx,dcy);die(speed,dcx+dsz*1.25,dcy,true);
-   outlined(x,`ROUND ${Math.min(round,ROUNDS)} / ${ROUNDS}`,bx+size/2,by+size*.6,{size:cell*.2,fill:'#fff',stroke:INK});
+   outlined(x,endless?`ROUND ${round}`:`ROUND ${Math.min(round,ROUNDS)} / ${ROUNDS}`,bx+size/2,by+size*.6,{size:cell*.2,fill:'#fff',stroke:INK});
    // tokens
    for(let i=0;i<2;i++){const [cx0,cy0]=cellOf(P[i].shown),off=P[0].shown===P[1].shown?(i?.2:-.2)*cell:0;s.sprite(x,i,bx+cx0*cell+cell/2+off,by+cy0*cell+cell*.45,cell*.62,{exact:true,mood:P[i].jail?'sad':undefined});}
    // panel: players + actions

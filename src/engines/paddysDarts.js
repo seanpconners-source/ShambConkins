@@ -14,6 +14,7 @@ const R={bull:.037,outer:.094,trebIn:.582,trebOut:.629,dblIn:.953,dbl:1};
 const CRICKET=[20,19,18,17,16,15,25];
 const MODES={x01:{name:'301',sub:'Count down to exactly zero. Go under and the visit is a bust.',cap:10},cricket:{name:'Rickety Cricket’s Cricket',sub:'Close 20 to 15 and the bull. Extra marks score until the other player closes.',cap:12},high:{name:'High Score',sub:'Three visits, three darts each. Biggest total wins.',cap:3}};
 const QUIPS={miss:['Off the wall!','Into the bar stool.','Cricket felt that one.','Wildcard!'],big:['TON!','Paddy’s approves.','Golden God throw!'],bust:['BUST!','The Gang goes bust.']};
+const STORY_MISS=['Off the wall!','Into the bar stool.','That was somebody’s hat.','The wall says ow.'];
 function hitAt(dx,dy){const r=Math.hypot(dx,dy);if(r<=R.bull)return {n:25,m:2,v:50,label:'BULLSEYE!'};if(r<=R.outer)return {n:25,m:1,v:25,label:'OUTER BULL'};if(r>R.dbl)return {n:0,m:0,v:0,label:'MISS'};
  let a=Math.atan2(dx,-dy)*180/Math.PI;a=(a+360+9)%360;const n=ORDER[Math.floor(a/18)];if(r>=R.dblIn)return {n,m:2,v:n*2,label:`DOUBLE ${n}`};if(r>=R.trebIn&&r<=R.trebOut)return {n,m:3,v:n*3,label:`TREBLE ${n}`};return {n,m:1,v:n,label:String(n)};}
 // where to aim for a number and ring, in board units
@@ -58,8 +59,9 @@ async function darts(s){
   const v=g.createRadialGradient(W/2,H*.4,20,W/2,H*.4,Math.max(W,H)*.75);v.addColorStop(0,'#ffcf8a22');v.addColorStop(1,'#0009');g.fillStyle=v;g.fillRect(0,0,W,H);}
  const toScreen=(G,u,v)=>[G.cx+u*G.r,G.cy+v*G.r];
  function drawDart(px,py,k,col){x.save();x.translate(px,py);x.scale(k,k);x.fillStyle='#d8dade';x.fillRect(-1.4,0,2.8,16);x.fillStyle='#8a8d92';x.fillRect(-2.6,14,5.2,14);x.fillStyle='#444';x.fillRect(-1,28,2,9);x.fillStyle=col;x.beginPath();x.moveTo(0,35);x.lineTo(-9,50);x.lineTo(0,46);x.lineTo(9,50);x.closePath();x.fill();x.restore();}
- const wobble=()=>{const amp=.05+.015*Math.min(4,visit);return [(Math.sin(T*2.3)+Math.sin(T*3.7+1.1)*.6)*amp,(Math.cos(T*1.9+.4)+Math.sin(T*4.3)*.5)*amp];};
+ const wobble=()=>{const amp=(.05+.015*Math.min(4,visit))*(s.story?.wob||1);return [(Math.sin(T*2.3)+Math.sin(T*3.7+1.1)*.6)*amp,(Math.cos(T*1.9+.4)+Math.sin(T*4.3)*.5)*amp];};
 
+ const CAP=()=>s.story?.cap||MODES[mode].cap;
  // ---- rules
  function score(hit){const p=turn;shots[p]++;
   if(mode==='high'){pts[p]+=hit.v;visitPts+=hit.v;return;}
@@ -83,10 +85,10 @@ async function darts(s){
  async function throwOne(){const land=await nextDart();if(!s.alive)return 'gone';if(!land)return 'gone';snd.whoosh();flying={u:land[0],v:land[1],t:0};await s.wait(calm?120:300);if(!s.alive)return 'gone';flying=null;
   const hit=hitAt(land[0],land[1]);stuck.push({u:land[0],v:land[1],p:turn});if(hit.v){snd.thunk();vibrate(12);}else snd.miss();
   const res=score(hit);s.setScores(mode==='x01'?[301-remain[0],301-remain[1]]:pts.slice());
-  pop={text:res==='bust'?'BUST!':hit.v===0?QUIPS.miss[Math.floor(Math.random()*QUIPS.miss.length)]:hit.label,t:0,col:res==='bust'||!hit.v?'#ff6a5a':hit.v>=40?'#ffd23f':'#fff',u:land[0],v:land[1]};
+  pop={text:res==='bust'?'BUST!':hit.v===0?(s.story?STORY_MISS:QUIPS.miss)[Math.floor(Math.random()*(s.story?STORY_MISS:QUIPS.miss).length)]:hit.label,t:0,col:res==='bust'||!hit.v?'#ff6a5a':hit.v>=40?'#ffd23f':'#fff',u:land[0],v:land[1]};
   if(res==='bust')snd.bust();else if(hit.v>=50||hit.m===3&&hit.n>=18)snd.crowd(.8);
   return res;}
- async function playVisit(){visitPts=0;visitStart=remain[turn];stuck=[];banner={big:`${name(turn)}’S THROW`,small:mode==='x01'?`${remain[turn]} to go`:`Visit ${visit+1} of ${MODES[mode].cap}`,t:0,dur:calm?.5:1.1};s.react?.(turn,'thinking',1);await s.wait(calm?400:900);
+ async function playVisit(){visitPts=0;visitStart=remain[turn];stuck=[];banner={big:`${name(turn)}’S THROW`,small:mode==='x01'?`${remain[turn]} to go`:`Visit ${visit+1} of ${CAP()}`,t:0,dur:calm?.5:1.1};s.react?.(turn,'thinking',1);await s.wait(calm?400:900);
   for(dartN=0;dartN<3;dartN++){const res=await throwOne();if(!s.alive||res==='gone')return res||'gone';await s.wait(calm?200:550);if(!s.alive)return 'gone';if(res==='won'||res==='bust')return res;}
   if(visitPts>=100){banner={big:visitPts>=180?'ONE HUNDRED AND EIGHTY!':QUIPS.big[0],small:`${visitPts} points`,t:0,dur:1.6};snd.crowd(1.2);s.react?.(turn,'win',1.4);await s.wait(1400);}
   return null;}
@@ -107,7 +109,7 @@ async function darts(s){
   [0,1].forEach(i=>{const X=px+10+i*colW;s.sprite(x,i,X+sz,py+sz*1.5,sz*2.4,{exact:true,mood:turn===i?'thinking':'normal'});chalk(name(i),X+sz*2.4,py+sz*1.5,sz*.9,turn===i?'#ffd23f':'#f2f2ec');chalk(String(mode==='x01'?remain[i]:pts[i]),X+colW/2-10,py+sz*4.1,sz*2.3,turn===i?'#7dff9a':'#f2f2ec','center');});
   chalk(mode==='x01'?`Visit ${visit+1} of ${MODES.x01.cap}`:`Visit ${visit+1} of ${MODES.high.cap}`,px+pw/2,py+ph-sz*2.1,sz*.8,'#ffffffaa','center');chalk('darts: '+'➶'.repeat(Math.max(0,3-dartN)),px+pw/2,py+ph-sz*.9,sz*.85,'#f2f2ec','center');}
  s.frame(dt=>{if(!s.alive)return;T+=dt;const G=geo(),{W,H,cx,cy,r}=G;const wk=W+'x'+H;if(wk!==wallKey){wallKey=wk;buildWall(W,H);}x.setTransform(1,0,0,1,0,0);x.drawImage(wall,0,0);
-  x.save();x.font=`900 ${Math.max(14,Math.min(22,r*.13))}px Georgia,serif`;x.textAlign='left';x.textBaseline='middle';x.shadowColor='#3dff74';x.shadowBlur=14;x.fillStyle='#8dffa8';x.fillText('PADDY’S PUB',12,Math.max(20,(fb.top||40)-16));x.restore();
+  x.save();x.font=`900 ${Math.max(14,Math.min(22,r*.13))}px Georgia,serif`;x.textAlign='left';x.textBaseline='middle';x.shadowColor='#3dff74';x.shadowBlur=14;x.fillStyle='#8dffa8';x.fillText(s.story?.sign||'PADDY’S PUB',12,Math.max(20,(fb.top||40)-16));x.restore();
   const bk=String(Math.round(r));if(bk!==boardKey){boardKey=bk;buildBoard(r);}const bs=r*2.7;x.fillStyle='#0007';x.beginPath();x.arc(cx+4,cy+7,r*1.35,0,7);x.fill();x.drawImage(boardImg,cx-bs/2,cy-bs/2,bs,bs);
   for(const d of stuck){const [X,Y]=toScreen(G,d.u,d.v);drawDart(X,Y,Math.max(.6,r/170),d.p?'#ff6aa0':'#58c8ff');}
   if(flying){flying.t+=dt/(calm?.12:.3);const k=clamp(flying.t,0,1),[tx,ty]=toScreen(G,flying.u,flying.v),X=tx+(1-k)*r*.5,Y=ty+(1-k)*H*.55-Math.sin(k*Math.PI)*r*.28;drawDart(X,Y,Math.max(.6,r/170)*(2.6-1.6*k),turn?'#ff6aa0':'#58c8ff');}
@@ -120,8 +122,8 @@ async function darts(s){
 
  // ---- the match
  if(!net&&!await s.pass(0,'Darts at Paddy’s. Pick a game, then take turns: hold to aim, let go to throw.','To the oche'))return;
- mode=await chooseMode();if(!s.alive)return;phase='play';
- const cap=MODES[mode].cap;let won=-1;
+ mode=s.story?.mode||await chooseMode();if(!s.alive)return;phase='play';
+ const cap=s.story?.cap||MODES[mode].cap;let won=-1;
  outer:for(visit=0;visit<cap;visit++)for(const p of [0,1]){turn=p;const r=await playVisit();if(!s.alive||r==='gone')break outer;if(r==='won'){won=p;break outer;}}
  if(!s.alive)return;
  if(won<0)won=mode==='x01'?(remain[0]===remain[1]?-1:remain[0]<remain[1]?0:1):pts[0]===pts[1]?-1:pts[0]>pts[1]?0:1;

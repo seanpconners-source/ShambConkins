@@ -10,6 +10,7 @@ const {isMovieBond, missingMovieBonds}=require("src/data/movieBonds.js");
 const {normalizeSoloSettings, normalizeSoloBest}=require("src/solo.js");
 const {validHall}=require("src/data/poolHall.js");
 const {validAlley}=require("src/data/bowlAlley.js");
+const {validStory}=require("src/data/paddysCast.js");
 function freshProfile() { return { version: 20, starterPolicy:22, holeItLevel:1, earnedUnlocks:{}, xp: 0, runs: 0, completed: 0, minigames:0, modes:['versus'], boards:['Mashup'], played: [], recentGames: [], recentTrivia: [], triviaDifficultyBag: [], recruitDryStreak:{Sean:0,Amber:0}, pairDiscoveries: [], boardUnlocks: [], shared: ['sean','amber'], rosters: { Sean: ['sean'], Amber: ['amber'] }, itemsSeen: [], itemFinds:{Sean:[],Amber:[]},recentItemFinds:{Sean:[],Amber:[]}, locations: [], settings: { sound: true, music: true, reducedMotion: false, originalLogos:true,drinkStatus:true,devMode:false,touchMode:'auto',flickSensitivity:1 }, wins: {}, best: {}, migrated: false }; }
 // Arcade shelves (ROADMAP M14): the last games started, newest first, and the games starred with the hero's ☆.
 const RECENT_MAX=20;
@@ -62,6 +63,8 @@ function loadProfile() {
   if(saved.poolHall)p.poolHall=validHall(saved.poolHall);
   // Kingpin Bowling alley: cash, upgraded parts, balls, shoes, decor, perks (src/data/bowlAlley.js)
   if(saved.bowlAlley)p.bowlAlley=validAlley(saved.bowlAlley);
+  // Last Call at Paddy's: how far each player's pub story is (src/data/paddysCast.js)
+  if(saved.paddysStory)p.paddysStory=validStory(saved.paddysStory);
   if(Number.isFinite(saved.holeItCoins)&&saved.holeItCoins>=0)p.holeItCoins=Math.min(1e9,Math.floor(saved.holeItCoins));
   // boss tier ladder: bossId → highest tier cleared, 0 Easy .. 3 Extreme (ROADMAP K5)
   if(saved.bossTiers&&typeof saved.bossTiers==='object'&&!Array.isArray(saved.bossTiers))p.bossTiers=Object.fromEntries(Object.entries(saved.bossTiers).filter(([id,v])=>/^[a-z0-9-]{1,40}$/.test(id)&&[0,1,2,3].includes(v)));
@@ -164,7 +167,7 @@ function canRecruit(profile,id,owner=null,reason='encounter') {
  if(id==='loki'&&reason!=='pair')return false;
  const record=CATALOG.characters.find(c=>c.id===id);
  if(!record&&id!=='gordon-ramsay')return false;
- if(record?.unlockBy==='item'&&reason!=='item'||record?.unlockBy==='game-win'&&reason!=='game'||record?.unlockBy==='character-win'&&reason!=='character'||record?.unlockBy==='horror'&&reason!=='horror'||record?.unlockBy==='boss'&&reason!=='boss'||record?.unlockBy==='dogs'&&reason!=='dogs'||record?.unlockBy==='southpark'&&reason!=='southpark'||record?.unlockBy==='dealer'&&reason!=='dealer')return false;
+ if(record?.unlockBy==='item'&&reason!=='item'||record?.unlockBy==='game-win'&&reason!=='game'||record?.unlockBy==='character-win'&&reason!=='character'||record?.unlockBy==='horror'&&reason!=='horror'||record?.unlockBy==='boss'&&reason!=='boss'||record?.unlockBy==='dogs'&&reason!=='dogs'||record?.unlockBy==='southpark'&&reason!=='southpark'||record?.unlockBy==='dealer'&&reason!=='dealer'||record?.unlockBy==='campaign'&&reason!=='campaign')return false;
  if(record?.unlockBy==='lab'){
   if(reason!=='lab'||!owner)return false;
   if(id==='uss-carson'&&!LAB_TEAM.every(c=>availableCharacters(profile,owner).includes(c)))return false;

@@ -7,6 +7,8 @@ const {mul}=require("src/engines/trun/skel.js");
 const A=require("src/engines/golf/art.js");
 const {THEMES}=require("src/engines/golf/courses.js");
 const P=require("src/engines/golf/physics.js");
+const GR=require("src/engines/golf/ground.js");
+const {polyDist}=require("src/engines/golf/courses.js");
 const hex=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];};
 const LIE_COL={tee:[92,160,74],fair:[96,168,72],fringe:[110,178,82],green:[118,190,90],rough:[66,122,48],deep:[50,96,38],sand:[226,206,150],waste:[196,160,104],water:[40,70,80],ob:[52,86,40],path:[170,170,160]};
 const DESERT={fair:[132,170,78],tee:[124,166,74],fringe:[140,180,84],green:[128,186,92],rough:[150,140,84],waste:[202,166,110],deep:[176,140,92],ob:[180,146,98]};
@@ -14,39 +16,23 @@ function createScene(G,hole,theme){
  const T=THEMES[theme]||THEMES.park,cols={...LIE_COL,...(theme==='desert'?DESERT:{})},meshes=[],texes=[];
  const tex=(src,o)=>{const t=G.texture(src,o);texes.push(t);return t;};
  const keep=m=>{meshes.push(m);return m;};
- const vary=(x,z)=>{const n=Math.sin(x*.21+z*.13)*Math.sin(z*.17-x*.07)+.5*Math.sin(x*.9)*Math.cos(z*.8);return 1+n*.04;};
- const colorAt=(x,z,lie,h,fine)=>{let c=cols[lie]||cols.rough,k=vary(x,z);
-  if(lie==='fair'||lie==='tee'){const [,t]=hole._pd(x,z);k*=Math.floor(t/9)%2?1.06:.95;}
-  if(lie==='green'){const u=Math.floor((x-hole.green.x+200)/1.6),w=Math.floor((z-hole.green.z+200)/1.6);k*=(u+w)%2?1.04:.97;}
-  if(lie==='sand'||lie==='waste')k*=1+.03*Math.sin(x*3.1)*Math.cos(z*2.7);
-  return [Math.min(255,c[0]*k),Math.min(255,c[1]*k),Math.min(255,c[2]*k),255];};
- hole._pd=hole._pd||((x,z)=>require("src/engines/golf/courses.js").polyDist(hole.pts,x,z));
- // ---- terrain (coarse) over the hole's box
- const bx0=Math.min(...hole.pts.map(p=>p.x))-125,bx1=Math.max(...hole.pts.map(p=>p.x))+125,bz0=-60,bz1=Math.max(...hole.pts.map(p=>p.z))+70,STEP=3;
- const grid=(x0,x1,z0,z1,step,keepFn,yOff=0)=>{const B=GLm.builder(),nx=Math.ceil((x1-x0)/step)+1,nz=Math.ceil((z1-z0)/step)+1,idx=new Int32Array(nx*nz).fill(-1);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*step,z=z0+j*step;if(keepFn&&!keepFn(x,z))continue;const h=hole.height(x,z),n=hole.normal(x,z),lie=hole.lie(x,z);
-   idx[j*nx+i]=B.v(x,h+yOff,z,n[0],n[1],n[2],x/6,z/6,colorAt(x,z,lie,h,step<1));}
-  for(let j=0;j+1<nz;j++)for(let i=0;i+1<nx;i++){const a=idx[j*nx+i],b=idx[j*nx+i+1],c=idx[(j+1)*nx+i+1],d=idx[(j+1)*nx+i];if(a<0||b<0||c<0||d<0)continue;B.tri(a,c,b);B.tri(a,d,c);}
-  return G.mesh(B.done());};
- const terrain=keep(grid(bx0,bx1,bz0,bz1,STEP));
- const g=hole.green,gr=Math.max(g.a,g.b)+5;
- const greenMesh=keep(grid(g.x-gr,g.x+gr,g.z-gr,g.z+gr,.5,(x,z)=>{const l=hole.lie(x,z);return l==='green'||l==='fringe';},.025));
- const teeMesh=keep(grid(-7,7,-9,9,.5,(x,z)=>hole.lie(x,z)==='tee',.03));
+ // the sky picture wraps right round (it used to stop half way: the other half of the horizon was one stretched column)
+ const skyTex=tex(A.skyCanvas(theme),{repeat:true,wrapT:false}),rippleTex=tex(A.waterCanvas(),{repeat:true});
+ const ground=GR.createGround(G,hole,theme,{sky:skyTex,ripple:rippleTex}),g=hole.green,gr=Math.max(g.a,g.b)+5;
  // far ground under everything (to the horizon)
- const far=(()=>{const B=GLm.builder(),c=hex(T.ground).map(v=>v*.8),y=hole.height(0,0)-6,R=2600,cx=(bx0+bx1)/2,cz=(bz0+bz1)/2;B.quad([cx-R,y,cz-R],[cx-R,y,cz+R],[cx+R,y,cz+R],[cx+R,y,cz-R],[0,1,0],[0,0,1,1],[...c,255]);return keep(G.mesh(B.done()));})();
- // water
- const waterTex=tex(A.waterCanvas(),{repeat:true});
- const water=hole.lakes.length?(()=>{const B=GLm.builder();for(const l of hole.lakes){const y=hole.height(l.x,l.z)+.38,c=Math.cos(l.rot||0),s=Math.sin(l.rot||0),N=40,a=l.a+4,b=l.b+4,ctr=B.v(l.x,y,l.z,0,1,0,l.x/14,l.z/14,[255,255,255,255]);const ring=[];
-   for(let i=0;i<=N;i++){const t=i/N*6.283,u=Math.cos(t)*a,w=Math.sin(t)*b,x=l.x+u*c-w*s,z=l.z+u*s+w*c;ring.push(B.v(x,y,z,0,1,0,x/14,z/14,[255,255,255,255]));}
-   for(let i=0;i<N;i++)B.tri(ctr,ring[i+1],ring[i]);}return keep(G.mesh(B.done()));})():null;
+ const E=ground.edge,far=(()=>{const B=GLm.builder(),c=hex(T.ground).map((v,i)=>theme==='desert'?v*.95:[44,84,52][i]),y=hole.height(0,0)-14,R=3200,cx=(E.x0+E.x1)/2,cz=(E.z0+E.z1)/2;B.quad([cx-R,y,cz-R],[cx-R,y,cz+R],[cx+R,y,cz+R],[cx+R,y,cz-R],[0,1,0],[0,0,1,1],[...c,255]);return keep(G.mesh(B.done()));})();
+ // woods beyond the course (looks only): belts of trees outside the playing area, so no hole ends in a bare horizon
+ const woods=[];{const r=(()=>{let a=(hole.n*7919+theme.length*131)|0;return ()=>{a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return ((q^q>>>14)>>>0)/4294967296;};})(),N=theme==='desert'?170:1500,ks=T.trees;
+  for(let i=0;i<N;i++){const x=E.x0-190+r()*(E.x1-E.x0+380),z=E.z0-150+r()*(E.z1-E.z0+400),[d]=polyDist(hole.pts,x,z);if(d<96||d>300||r()<(d-96)/300)continue;const kind=ks[Math.floor(r()*ks.length)],big=.8+r()*.7,cac=kind.startsWith('cactus'),h=cac?(3+r()*3)*big:kind==='joshua'?6*big:kind==='mesquite'?6*big:(11+r()*9)*big;woods.push({x,z,kind,sh:h,cr:cac?.9*big:kind.startsWith('pine')?2.4*big:3.8*big,y:hole.height(x,z)-.4,far:1});}}
  // trees: crossed quads per kind
- const treeMeshes=[];const byKind=new Map();for(const t of hole.trees){if(!byKind.has(t.kind))byKind.set(t.kind,[]);byKind.get(t.kind).push(t);}
+ const tintOf=t=>{const q=Math.sin(t.x*12.99+t.z*78.2)*43758.5,v=(q-Math.floor(q)),k=(t.far?.8:.86)+v*.14;return [255*Math.min(1,k*(.94+.1*v)),255*k*.98,255*k*(1-.12*v),255];};
+ const treeMeshes=[];const byKind=new Map();for(const t of [...hole.trees,...woods]){if(!byKind.has(t.kind))byKind.set(t.kind,[]);byKind.get(t.kind).push(t);}
  for(const [kind,list] of byKind){const B=GLm.builder(),cac=kind.startsWith('cactus');
   for(const t of list){const y=t.y??hole.height(t.x,t.z),h=t.sh*1.04,w=cac?h*.6:Math.max(t.cr*2.5,h*.62),rot=(t.x*7.3+t.z*3.1)%3.14;
-   for(const a of [rot,rot+Math.PI/2]){const dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2;B.quad([t.x-dx,y-.2,t.z-dz],[t.x+dx,y-.2,t.z+dz],[t.x+dx,y+h,t.z+dz],[t.x-dx,y+h,t.z-dz],[0,1,0],[0,1,1,0],[255,255,255,255]);}}
+   for(const a of [rot,rot+Math.PI/2]){const dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2;B.quad([t.x-dx,y-.2,t.z-dz],[t.x+dx,y-.2,t.z+dz],[t.x+dx,y+h,t.z+dz],[t.x-dx,y+h,t.z-dz],[0,1,0],[0,1,1,0],tintOf(t));}}
   treeMeshes.push({m:keep(G.mesh(B.done())),t:tex(A.treeCanvas(kind)),kind});}
  // sky dome around the camera
- const skyTex=tex(A.skyCanvas(theme)),sky=(()=>{const B=GLm.builder(),R=120,yT=R*.9,yB=-R*.3,N=48,hv=400/512;const rows=[[yT,0],[0,hv],[yB,1]];const idx=[];
+ const sky=(()=>{const B=GLm.builder(),R=120,yT=R*.9,yB=-R*.3,N=48,hv=400/512;const rows=[[yT,0],[0,hv],[yB,1]];const idx=[];
   for(const [y,v] of rows){const row=[];for(let i=0;i<=N;i++){const a=(i%N)/N*6.283185307;row.push(B.v(Math.sin(a)*R,y,Math.cos(a)*R,0,1,0,i/N*2,v,[255,255,255,255]));}idx.push(row);}
   for(let k=0;k<2;k++)for(let i=0;i<N;i++){const a=idx[k][i],b=idx[k][i+1],c=idx[k+1][i+1],d=idx[k+1][i];B.tri(a,b,c);B.tri(a,c,d);}return keep(G.mesh(B.done()));})();
  // flag pole + cup + tee markers (static)
@@ -64,25 +50,24 @@ function createScene(G,hole,theme){
   for(let gz=Math.floor(g.z-gr);gz<=g.z+gr;gz+=1)for(let x=g.x-gr;x<g.x+gr;x+=.5){if(hole.lie(x,gz)!=='green'||hole.lie(x+.5,gz)!=='green')continue;const y0=hole.height(x,gz)+.04,y1=hole.height(x+.5,gz)+.04;B.quad([x,y0,gz-w],[x,y0,gz+w],[x+.5,y1,gz+w],[x+.5,y1,gz-w],[0,1,0],[0,0,1,1],[255,255,255,55]);}
   return B.done();})();G.update(dyn.grid,gridLines);
  const dots=[];{const r=(i)=>((i*9301+49297)%233280)/233280;for(let i=0;i<160;i++){const x=g.x+(r(i)-.5)*2*gr,z=g.z+(r(i+999)-.5)*2*gr;if(hole.lie(x,z)==='green')dots.push({x,z,x0:x,z0:z,t:r(i+7)*3});}}
- const detail=tex(A.detailCanvas(),{repeat:true});
- let flagT=0;
+ let flagT=0,wt=0;const KL=Math.hypot(...GR.KEY),KEYN=GR.KEY.map(v=>v/KL);
  function stepDots(dt){for(const d of dots){const n=hole.normal(d.x,d.z),sx=-n[0],sz=-n[2],s=Math.hypot(sx,sz);d.t+=dt;if(s<.002||d.t>3||hole.lie(d.x,d.z)!=='green'){d.x=d.x0;d.z=d.z0;d.t=0;continue;}const v=Math.min(1.4,.3+s*40);d.x+=n[0]/s*v*dt;d.z+=n[2]/s*v*dt;}}
  function draw(W,H,cam,o={}){const {eye,tgt,fov=50}=cam,view=GLm.lookAt(eye,tgt),proj=GLm.perspective(fov*Math.PI/180,W/H,.1,4000);
-  const fogC=hex(T.sky[1]).map(v=>v/255);
-  if(!G.begin({w:W,h:H,view,proj,eye,key:[-.42,.82,.38],keyCol:[.82,.78,.68],ambTop:[.34,.38,.44],ambBot:[.2,.18,.15],fog:fogC,fogNear:220,fogFar:1500,clear:fogC}))return null;
-  const at=(x,y,z,s=1)=>GLm.at(x,y,z,s);
-  G.draw(sky,at(eye[0],eye[1]*.2,eye[2]),{tex:skyTex,emis:1,noDepth:true,depthWrite:false});
-  G.draw(far,null,{emis:.2});
-  G.draw(terrain,null,{tex:detail,spec:[.05,8]});G.draw(teeMesh,null,{tex:detail});G.draw(greenMesh,null,{tex:detail,spec:[.12,20]});
-  if(water)G.draw(water,null,{tex:waterTex,tint:[.45,.75,.9,1],spec:[1.2,60],alpha:.88,blend:true});
+  const fogC=ground.fogC,LK=ground.look,fogN=theme==='desert'?260:170,fogF=theme==='desert'?1700:1250;
+  if(!G.begin({w:W,h:H,view,proj,eye,key:KEYN,keyCol:LK.sun.map(v=>v*1.05),ambTop:LK.amb,ambBot:LK.bot,fog:fogC,fogNear:fogN,fogFar:fogF,clear:fogC}))return null;
+  const at=(x,y,z,s=1)=>GLm.at(x,y,z,s),vp=mul(proj,view,new Float32Array(16));wt+=o.dt||0;
+  G.draw(sky,at(eye[0],eye[1]*.6,eye[2]),{tex:skyTex,emis:1,noDepth:true,depthWrite:false});
+  G.draw(far,null,{emis:.35});
+  ground.draw(vp,eye,[fogN,fogF],o.q??1);ground.drawWater(vp,eye,[fogN,fogF],wt);
   G.draw(deco,null,{spec:[.4,30]});G.draw(cupMesh,null,{emis:.3});
   // flag cloth: a waving strip at the top of the pole, blowing downwind
   flagT+=o.dt||0;{const wnd=hole.wind||{x:0,z:1},wl=Math.hypot(wnd.x,wnd.z)||1,dx=wnd.x/wl,dz=wnd.z/wl,B=GLm.builder(),N=8,L=.62,Hh=.4,top=cupY+2.28,flap=.1+Math.min(.25,wl*.03);
    for(let i=0;i<N;i++){const f0=i/N,f1=(i+1)/N,w0=Math.sin(flagT*7-f0*5)*flap*f0,w1=Math.sin(flagT*7-f1*5)*flap*f1,x0=cup.x+dx*L*f0-dz*w0,z0=cup.z+dz*L*f0+dx*w0,x1=cup.x+dx*L*f1-dz*w1,z1=cup.z+dz*L*f1+dx*w1;
     B.quad([x0,top-Hh,z0],[x1,top-Hh,z1],[x1,top,z1],[x0,top,z0],[0,1,0],[f0,1,f1,0],[255,255,255,255]);}
    G.update(flagMesh,B.done());G.draw(flagMesh,null,{tex:flagTex,emis:.35,cut:.3});}
+  ground.drawTufts(o.grass||null);
   // trees (cut-out)
-  for(const tm of treeMeshes)G.draw(tm.m,null,{tex:tm.t,cut:.45,emis:.15});
+  for(const tm of treeMeshes)G.draw(tm.m,null,{tex:tm.t,cut:.45,emis:.1,up:1});
   // putting grid
   if(o.grid){G.draw(dyn.grid,null,{emis:1,blend:true,depthWrite:false});stepDots(o.dt||0);const B=GLm.builder(),cr=Math.hypot(eye[0]-g.x,eye[2]-g.z),w=Math.max(.05,cr*.006);
    for(const d of dots){const y=hole.height(d.x,d.z)+.06,n=hole.normal(d.x,d.z),s=Math.hypot(n[0],n[2]),k=Math.min(1,s*25),c=[255,255*(1-k*.6),60+120*(1-k),220];B.quad([d.x-w,y,d.z-w],[d.x-w,y,d.z+w],[d.x+w,y,d.z+w],[d.x+w,y,d.z-w],[0,1,0],[0,0,1,1],c);}
@@ -104,8 +89,8 @@ function createScene(G,hole,theme){
    G.draw(ballMesh,GLm.at(b.x,Math.max(b.y,gy)+r,b.z,r),{tint:b.tint||[1,1,1,1],spec:[.9,60],emis:.25});}
   return {view,proj};}
  function project(x,y,z){return G.project(x,y,z);}
- function dispose(){for(const m of meshes)try{G.freeMesh(m);}catch{}for(const t of texes)try{G.freeTexture(t);}catch{}}
- return {draw,project,dispose,cupY,bounds:{bx0,bx1,bz0,bz1}};}
+ function dispose(){ground.dispose();for(const m of meshes)try{G.freeMesh(m);}catch{}for(const t of texes)try{G.freeTexture(t);}catch{}}
+ return {draw,project,dispose,cupY,bounds:{bx0:E.x0,bx1:E.x1,bz0:E.z0,bz1:E.z1}};}
 // the hole map for the HUD (top-down, north up the screen = toward the green), cached
 function holeMap(hole,theme,W,Hh){const T=THEMES[theme]||THEMES.park,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d'),cols={...LIE_COL,...(theme==='desert'?DESERT:{})};
  const xs=hole.pts.map(p=>p.x),zs=hole.pts.map(p=>p.z),x0=Math.min(...xs)-45,x1=Math.max(...xs)+45,z0=-25,z1=Math.max(...zs)+25,k=Math.min(W/(x1-x0),Hh/(z1-z0)),ox=(W-(x1-x0)*k)/2,oy=(Hh-(z1-z0)*k)/2;

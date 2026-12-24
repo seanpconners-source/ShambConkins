@@ -19,6 +19,30 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner's notes, Dec 24 2026 (the everything round: "DO ALL OF THIS... dont stop until all of this is completed", then release with all unreleased work)
+All built and `[verify]`: released together Dec 24; the owner plays them next.
+- **D1 D2 D3 D10** rebuild the bad games: Paint Can, Cone Chaos, Death Proof, South Park Dodgeball (Super Dodge Ball).
+- **D7** TowerFall: "it was more or less nothing. make it an actual good game".
+- **R61** Bike: "basically broken, make it like all of these real balancing bike games and not nothing like it is now".
+- **R25 R1 R28** Clue rework, Uno animations + music, full-length option for board-style games.
+- **R22** THE TRAITORS, a real game: "an actual fun board game traitors game, challenges, the house, the cast, alan cumming, lala, the
+  roundtable, murder. you are a contestant and you either become a traitor or faithful and you need to play out an entire season. a quicker
+  mode for when it gets called from the main board game, the full season when selected from the arcade. set it up for image templates".
+- **H26** Crash: "like temple run that we have but running towards you instead, look and play just like the rock chase levels".
+- **H25** the fighting game. **R108** HORDE LEVEL 2, 30 min: "lots of fun unique enemies. halo, doom, alien, starship troopers, star wars, star
+  trek, half life, others... images for all: new stage, new props, new player characters, new enemies, new weapons, all of it".
+- **R90 R89 H15 H16** color sort, aquarium, Matrix pipes (already in: hardline-hack, "just needs a revamp"), Lights Out.
+- **R101** PADDY'S PUB CAMPAIGN (1P): new in town, you wander into Paddy's and the gang drags you into their schemes. EVERY Sunny character is an
+  opponent, harder as you go, and joins the roster when beaten. Each challenger = an episode with a title card and a plot that continues and
+  branches on how you do; go through the seasons (S01E01...; Frank arrives in season 2), following the show's actual story; an early season 1
+  boss = the McPoyles in a row (endurance). Pool is the main game, but you walk around the bar and pick darts, beer pong, flip cup, drinks.
+- **R100** GOLF: "other than trees, textures look like a large smeary mess": real free textures or generated ones; more realistic and fun, like the
+  actual Golden Tee; the trackball's spin angles don't work: "curve the shots and do exactly what the actual golden tee game would do".
+- **R116** `[verify]` Flip cup, beer pong and darts makeover ("cups aren't very good 3d... make them super fun and modern"): src/engines/pub/.
+- **R117** `[verify]` Millionaire heads a little higher; Wheel of Fortune: loud crowd right after the chant, announcer says "Say-jack".
+- **R118** `[verify]` Every named Always Sunny character in the pub and the roster (Ben the Soldier, Gail the Snail, Z...). People without a photo have a
+  drawn head until a picture `assets/portraits/sunny-<id>.webp` comes in (list: docs/art-for-gpt/PORTRAITS-TODO.md).
+
 ### Owner's notes, Dec 9 2026 (owner's answers to the questions in, Dec 9)
 ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†’ the rest of the pricing games (R68).
 **The Price Is Right episode**
@@ -89,8 +113,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   - Verified quotes (Wikiquote 'Entrapment' + 'Catherine Zeta-Jones', Dec 12) for characterQuotes.js: Mac: "Rule number one: never carry a gun. If you carry a gun you may be tempted to use it." / "It's never big enough." / "I always pay my debts." / "No. Actually, it's called blackmail. Entrapment is what cops do to thieves." Gin: "You know what, Mac? I don't want to hold the record alone." / "I jumped trains mid-station. When the train slowed down I just... It was perfect." / "I said this is called entrapment." Catherine Zeta-Jones: "I believe it's not what I have done for Swansea, but what Swansea has done for me. I truly love Swansea. I fly the flag wherever I go, and will always call Swansea my home."
   - Plan: keep id bond-laser-vault; new src/engines/trap/sim.js (Node-testable side-view laser gallery in metres: beams bar/lift/slide/sweep/blink, a pose continuum stand > crouch > limbo > flat, drag up/down = pose, left/right = creep, tap = leap) + src/engines/entrapment.js (catsuit body with the player's face, rooms: castle rehearsal, tower, Bedford Palace gold mask, Petronas vault; alarm = back to the room start; 60 s for 2P/board/online, alone = 3 alarms + best); CPU planner also checks each room is solvable; characters gin-baker, robert-macdougal, catherine-zeta-jones in legendsPack5 + source Entrapment.
   Zeta-Jones dipping and contorting under the laser grid. New characters: Catherine Zeta-Jones, Gin Baker, Robert "Mac" MacDougal.
-- **R89** `[idea]` New game: an Insaniquarium-style aquarium game (feed fish, collect coins, fight aliens). Our own art.
-- **R90** `[idea]` New game: the colour sort puzzle like the mobile game (pour liquids between bottles until each is one colour).
+- **R89** `[verify]` (Dec 24: THE LIFE AQUATIC INSANE TANK) New game: an Insaniquarium-style aquarium game (feed fish, collect coins, fight aliens). Our own art.
+- **R90** `[verify]` (Dec 24: BREAKING BAD COLOR SORT) New game: the colour sort puzzle like the mobile game (pour liquids between bottles until each is one colour).
   (The SUR bartending game is H33, later.)
 - **R91** `[idea]` Workaholics, ALL of it, characters first: (1) the cast (Adam, Blake, Ders, Alice, Montez, Karl, Jillian, Waymond...);
   (2) a minigame (TelAmeriCorp telemarketing / office pranks); (3) a TelAmeriCorp / Rancho Cucamonga warp zone with games, items, boss.
@@ -115,8 +139,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 - **R98** `[todo]` BRICKS BREAKER QUEST: lots more stages accurate to the real game (from owner screenshots/videos like 20/75/120/1043/1050).
 - **R99** `[todo]` SITABOUT MINI GOLF (putt-putt): lots more courses, FUN first: real courses + better references, cool shots and
   set-piece ideas (loops, jumps, ramps, moving obstacles, trick holes).
-- **R100** `[todo]` SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
-- **R101** `[todo]` PADDY'S POOL CAMPAIGN MODE: the owner has notes and ideas; get them before planning.
+- **R100** `[verify]` (Dec 24: real ground textures, trackball angles like the cabinet; owner to list courses/modes he wants next) SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
+- **R101** `[verify]` (Dec 24: LAST CALL AT PADDY'S, 43 episodes, 80 regulars, pool/darts/beer pong/flip cup) PADDY'S POOL CAMPAIGN MODE: the owner has notes and ideas; get them before planning.
 - **R102** `[todo]` NEW GAME: a Golf Story knockoff (top-down golf RPG: walk around, talk, quests, golf battles); our own world,
   characters and art (no copy of Golf Story's world, names or art).
 - **R103** `[todo]` MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
@@ -129,7 +153,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
   (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
   or a release: they stay on each phone via Options.
-- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 24: Chicago + Gary + the GTA round in v0.99.109; round 3 in v0.99.114 = OTR/Union Terminal/Soak City/East End + Coney Island/childhood home/hills/real places/stadiums/bars/conventions/gun ranges/Carlos missions/bikes/real radio [verify]; round 4 in v0.99.115 = map fast travel/boats + marinas + boat races/banks + ATMs/pawn/casinos/nightclubs/cabarets/gyms + skills/store outfits + wardrobe/5 houses [verify]; GTA round 2 in v0.99.112 = traffic/people/police/restaurants/hotels/apartments/Kings Island + I-71/weather/phone, all `[verify]`; NEXT = owner plays all three
+- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 24: Chicago + Gary + the GTA round in v0.99.109; round 3 in v0.99.114 = OTR/Union Terminal/Soak City/East End + Coney Island/childhood home/hills/real places/stadiums/bars/conventions/gun ranges/Carlos missions/bikes/real radio [verify]; round 4 in v0.99.116 = map fast travel/boats + marinas + boat races/banks + ATMs/pawn/casinos/nightclubs/cabarets/gyms + skills/store outfits + wardrobe/5 houses [verify]; GTA round 2 in v0.99.112 = traffic/people/police/restaurants/hotels/apartments/Kings Island + I-71/weather/phone, all `[verify]`; NEXT = owner plays all three
   cities, then plan the story together (R106e). Dec 21: see docs/HANDOFF.md START HERE for what's built + what's next; hidden as 'Test Game' in dev mode) (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
   Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
   Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no
@@ -183,7 +207,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     (rgsdev pack, flat colours; their UVs exist if GPT car sheets are wanted later); ambulance/bus/fire truck/limo/box truck not used yet.
     Dec 21: ALL 83 GPT city textures in (batches 1-7, v0.99.98) + fabric outfits. Left: trees (blobs), car paint sheets, phone fps check.
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
-- **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
+- **R107** `[verify]` (the show is in since v0.99.93) WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
   through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
   - **R107a** QUESTIONS: lots and lots more, real WWTBAM-style (easy jokey $100-$1,000, real difficulty climb to $1M, four
     believable answers), checked facts; sorted by ladder step.
@@ -212,7 +236,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   (`tools/gameshow/dan-clips.py <recording> --only=chunky-1,chunky-2`).
 - **R110** `[verify]` DEAL OR NO DEAL (owner, Dec 21): the whole show, opened to everyone in v0.99.103 with all 83 of GPT's pictures in. Not online
   yet (two phones). Spoken names are on-screen only.
-- **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,
+- **R108** `[verify]` (Dec 24: DROP ZONE SIX, 8 marines, 6 worlds, 30 min) LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,
   Halo, all the space soldier stuff... super fun, references galore"). A 30-minute level (the current nights are shorter).
   New weapons (pulse rifle with the ammo counter, smart gun, BFG, plasma, flamethrower, Morita, needler/energy sword
   style), new playable characters (space marines from those films/games), new enemies (bugs: warriors, tankers, plasma bugs;
@@ -237,7 +261,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   Once they're all in: a whole episode just like the show (Contestants' Row, pricing games, Showcase Showdown wheel, Showcase).
 ### Owner's notes, Nov 18 2026
 - **R60** `[verify]` Crappy Crush (crappy-crush): Candy Crush with our item pictures as the pieces. 1P = stage map (19 worlds x 5 stages, goals, stars) or vs CPU; 2P/online = 90 s race where combos dump crap on the other board. Art brief: docs/art-for-gpt/CRAPPY-CRUSH-ART.md (tile + 19 world backgrounds).
-- **R61** `[todo]` (soon) Bike game: "terrible", needs lots of work. ASK: which old apps the owner has in mind.
+- **R61** `[verify]` (Dec 24: RADICAL BIKE TRIALS, a real balance bike, 24 tracks) (soon) Bike game: "terrible", needs lots of work. ASK: which old apps the owner has in mind.
 - **R62** `[verify]` Tetris / Block Battle 1P: Arcade 1P asks CLASSIC (start level 1/5/10/15; a level every 10 lines, guideline gravity, until you top out) or VS CPU (Block Battle as before). Board/online unchanged. tests/tetris.mjs.
 - **R67** `[todo]` (later, owner Nov 20) REZN PINBALL TABLE: a band table for REZN (Chicago psych/doom; like Bucketheadland / Black Sabbath / King Gizzard: own playfield, toys, modes, songs if the owner sends them). The REZN band members (rob-mcwilliams, spencer-ouellette, patrick-dunn, phil-cangelosi) were taken out of the character lineup on Nov 20 (contentPolicy RETIRED_CHARACTERS) and come back with the table, with the owner's pictures and quotes. Their ids are kept for that.
 - **R66** `[todo]` (soon, owner Nov 19) GIFT LINK for a new player (iPhone): a link like /?gift=<secret code> opens an install screen in Safari (no game in the browser; arrow to Share â†’ Add to Home Screen), the installed icon opens with the code (page + manifest start_url carry it), first open greets on the home screen and adds the gift characters to the roster (once per phone, like the Lydia/Hannah gifts in src/gifts.js). Backup: the install screen shows the code; an installed app with an empty save shows "Got a gift code?". WAITING: who, which characters (+ photos), greeting. Test once on a real iPhone before sending.
@@ -247,7 +271,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 ### Owner's notes, Nov 10 2026 (all `[todo]` unless tagged; "ASK" = waiting for the owner's answer)
 
 **Bugs first**
-- **R1** `[verify]` (Nov 11 night: the same hand came from a session seed that stopped changing, every game now deals fresh; the game ended at an 80-move cap a normal game reached, now 300 with a countdown; animations/music still to do) Uno vs CPU: "It was my turn and CPU won", and the same hand is dealt over and over. Also wanted: more animations, clearer progress (whose turn, cards left), table music.
+- **R1** `[verify]` (Dec 24: rebuilt table, animations, music, full game to 500) (Nov 11 night: the same hand came from a session seed that stopped changing, every game now deals fresh; the game ended at an 80-move cap a normal game reached, now 300 with a countdown; animations/music still to do) Uno vs CPU: "It was my turn and CPU won", and the same hand is dealt over and over. Also wanted: more animations, clearer progress (whose turn, cards left), table music.
 - **R2** `[verify]` (Nov 11 night: a red light was counted twice, so crossing first could still lose; rework still to do) Drag race: the owner beats the CPU every time but the game says the CPU wins. Game also "sucks, could be fun": rework after the fix.
 - **R3** `[part]` (Nov 11 night: Spinner Showdown CPU takes its spins; the board look is still to do) Chutes and Ladders: the CPU doesn't play. Board is lame: make it look awesome.
 - **R4** `[verify]` (Nov 11 night) ðŸŽ² Random must pick from ALL games, not from the current category.
@@ -276,13 +300,13 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 - **R21** Who Wants to Be a Millionaire: own logo, background, a Trivia game shows group; real sounds, Regis clips (owner supplies).
 
 **Games to rebuild or make great**
-- **R22** Traitors: Guess Who sucks. Build a dope Traitors game instead. "Find the traitor" is fun but bad: do better. Same game as "Find the traitor". Owner wants a really fun Traitors game but isn't sure of the design: think it through together first.
-- **R23** Deadite Checkers: it's just checkers. Army of Darkness art, animated captures.
-- **R24** Star Trek chess: rename, crazy animated moves (like old animated PC chess). Merge Tri-D mini chess into it as a cooler mode.
-- **R25** Clue games "suck": rework.
+- **R22** `[verify]` (Dec 24: TRAITORS' KEEP, full season in the Arcade, short stay on the board; the old question game stays as its second mode) Traitors: Guess Who sucks. Build a dope Traitors game instead. "Find the traitor" is fun but bad: do better. Same game as "Find the traitor". Owner wants a really fun Traitors game but isn't sure of the design: think it through together first.
+- **R23** `[verify]` Deadite Checkers: it's just checkers. Army of Darkness art, animated captures. (Dec 24: castle battlefield, knights against skeletons, you are the king once crowned, every capture is a little fight; BATTLES FULL/QUICK.)
+- **R24** `[verify]` Star Trek chess: rename, crazy animated moves (like old animated PC chess). Merge Tri-D mini chess into it as a cooler mode. (Dec 24: KOBAYASHI MARU CHESS, 14 different capture fights, PIECES CREW/CHESS; Tri-D = three floating levels, the second mode on the same tile.)
+- **R25** `[verify]` (Dec 24: MURDER AT SHAMB MANOR + EYEWITNESS) Clue games "suck": rework.
 - **R26** Mancala: sprites/art. Fisheye looks weird: keep sometimes, improve.
 - **R27** Pool: no power control, bad graphics, needs sounds and sprites, and a FULL game (not ~5 turns).
-- **R28** Board-style games: a full-game option, not only a number of turns.
+- **R28** `[verify]` (Dec 24: src/data/gameLength.js: quick / full on the board-style games) Board-style games: a full-game option, not only a number of turns.
 - **R29** Tetris: music, a new version, pass-and-play "how long can you last".
 - **R30** Simon: normal + challenge versions; look and sound exactly like the real toy.
 - **R31** Crossy Road: too hard; the screen jump when it scrolls up is jarring.
@@ -553,16 +577,16 @@ New Game menu (section 5)
 ## Phase D â€” rebuild the keepers (section 1, the "execution sucks" games)
 
 Order to be set by the triage. Current candidates:
-- **D1** `[todo]` Home Alone Stairs / Paint Can: good idea, rework into a genuinely fun game.
-- **D2** `[todo]` Cone Chaos: major redesign or replace.
-- **D3** `[todo]` Death Proof: looks cool, play is bad; redesign.
+- **D1** `[verify]` (Dec 24: HOME ALONE BATTLE PLAN, waves up the stairs, fling the cans, tap the traps) Home Alone Stairs / Paint Can: good idea, rework into a genuinely fun game.
+- **D2** `[verify]` (Dec 24: now CONEHEADS RING TOSS) Cone Chaos: major redesign or replace.
+- **D3** `[verify]` (Dec 24: SHIP'S MAST + GOTCHA, two cars side by side) Death Proof: looks cool, play is bad; redesign.
 - **D4** `[verify]` (Nov 4, owner's picks: innings 1/3/9 in the Arcade (board = 1), roster + Major League cast lineups with Harry Doyle calling it, Bat & Field = the real game and the Batting Cage = a Home Run Derby in the same look. Built: engines/griffeyBall.js + baseballRules.js + griffeyArt.js; 9 Major League (1989) characters added; vs CPU and online) Major League Baseball: doesn't work properly. Rebuild in the style of Ken Griffey Jr. Presents MLB (SNES); review batting and fielding games.
 - **D5** `[verify]` (Nov 2 night: floating stick per half + tap/2nd finger/BOMB button, smooth walking with corner sliding, Bomberman bodies; arena look unchanged) Bomberman: controls too hard; SNES Super Bomberman style with character heads.
 - **D6** `[verify]` (Nov 2 night: classic ghost AI + waves + frightened, 75% ghost speed, arcade maze/ghosts/sounds; heads stay as the chompers) Pac-Maze Duel: much closer to classic Pac-Man (maze feel, ghost behavior, power pellets, speeds, sounds).
-- **D7** `[todo]` TowerFall Arrow Arena: confusing, not fun; proper competitive archery game.
+- **D7** `[verify]` (Dec 24: seven towers, duel / four archers / quest of 15 waves) TowerFall Arrow Arena: confusing, not fun; proper competitive archery game.
 - **D8** `[verify]` (v0.99.45: Fight Night = Punch-Out style career, 2P, online) Rocky boxing: two-player Punch-Out!! style.
 - **D9** `[verify]` (v0.99.26-31: 3D Temple Run with Indy + Lara, zones, chasers) (soon; Nov 18) Raiders Boulder Run: huge revamp, a lot more like the real Temple Run. Guy body = Indiana Jones, girl body = Lara Croft (Tomb Raider).
-- **D10** `[todo]` South Park Dodgeball: decent; move toward Super Dodge Ball (NES).
+- **D10** `[verify]` (Dec 24: three on the court, one behind the line, seven teams, like Super Dodge Ball) South Park Dodgeball: decent; move toward Super Dodge Ball (NES).
 - **D11** `[verify]` (Nov 4: reworked rather than removed: real Punto Banco with the squeeze, see G1) Baccarat: rework a lot or remove.
 
 ## Phase E â€” Frank's Level IV and the endings (sections 5 + 6)
@@ -589,7 +613,7 @@ Endings
 
 ## Phase F â€” board strategy (sections 4 + 11)
 
-- **F1** `[todo]` Warp entrances on two of the three paths (today: one pipe per realm). Keep warp travel as is (both go, catch-up, return to where they were).
+- **F1** `[verify]` (since v0.88.6: pipes on 2 of 3 roads) Warp entrances on two of the three paths (today: one pipe per realm). Keep warp travel as is (both go, catch-up, return to where they were).
 - **F2** `[idea]` A special bonus or risk on the path with no warp.
 - **F3** `[todo]` More meaningful path choices; items and spaces matter more to strategy.
 - **F4** `[idea]` Rare Mario Party-style stars / special rewards.
@@ -611,11 +635,11 @@ Endings
   bottom control bar (chip picker, CLEAR / UNDO / REBET / DOUBLE, a big DEAL / SPIN), balance / bet / win always on show,
   seat labels (YOU, the other player, each regular by name), a ? rules sheet, clear win/lose results, a session summary.
   Roulette rebuilt from scratch as a full game: proper betting board, racetrack, history, hot/cold numbers, a real spin.
-- **G14** `[todo]` (owner, Nov 5) **Liar's Dice joins the casino revamp.** Fun now, but it should look like the other tables
+- **G14** `[verify]` (Dec 24: Davy Jones' table on the Flying Dutchman) (owner, Nov 5) **Liar's Dice joins the casino revamp.** Fun now, but it should look like the other tables
   (casinoFront: intro card with the people, phase banner saying whose turn it is and what to do, first-time tour, ? rules
   sheet, summary) and state the turns and rules much more clearly.
 - **G1** `[verify]` (owner's picks Nov 4: drawn Vegas table, themed dealer + regulars + the F10 unlock. All four tables built on `engines/vegasTable.js` (+ `vegasGame.js` scaffold for the last three): BLACKJACK (owner approved the screenshots), BACCARAT (Casino Royale, squeeze the cards, bead road, 10 coups), FIVE-CARD DRAW ($10 ante, $20/$40 limit, draw, side pots, SHOW for pass and play, 8 hands), ROULETTE (spinning wheel and ball, the real layout, own chip colours, 10 spins); all vs CPU and online) Casino games: real Vegas tables, cards dealt, dealer animations, players around the table, atmosphere.
-- **G2** `[todo]` Penalty Kicks: fun already; better graphics, animations, sound, presentation. Owner, Nov 5: "kind of fun,
+- **G2** `[verify]` (rebuilt as Penalty Shootout, v0.99.45) Penalty Kicks: fun already; better graphics, animations, sound, presentation. Owner, Nov 5: "kind of fun,
   but overall really bad. I see a fun game here. Make it happen." Treat as a real rebuild of the presentation and feel.
 - **G3** `[todo]` Mario Kart: backs of heads with helmets, frequent look-backs, wider courses, more interesting play, more stages and many more tracks.
 - **G4** `[part]` Hole.it (owner, Nov 2: good start; the first levels are close, later levels fall apart). Next: study
@@ -624,7 +648,7 @@ Endings
 - **G5** `[todo]` Block Breaker (Bricks Breaker Quest): play and feel closer to the reference. Owner (Nov 2): loves it; the
   parts studied so far are right. Next: study as many real levels as possible, early and late, beginning to end, to
   work out how the real levels are built, then generate lots and lots of our own levels from those rules.
-- **G6** `[todo]` Yahtzee: more authentic play and presentation.
+- **G6** `[verify]` (Dec 24: real tumbling dice, the cup, the paper score sheet, extra Yahtzees +100 and jokers) Yahtzee: more authentic play and presentation.
 - **G7** `[todo]` Horde (Living Dead): better feel, progression, weapons, combat.
 - **G8** `[todo]` DOOM: backs of heads; death animations (head shrinks and sits oddly over the corpse); more varied enemy characters and positions.
 
@@ -690,11 +714,11 @@ Reuse engines with new skins wherever possible.
 - **H7** `[idea]` Overhead off-road racer (Super Off Road style).
 - **H8** `[idea]` Horde variants: aliens, stormtroopers...
 - **H9** `[idea]` More movie games, and more games for each existing warp world.
-- **H15** `[idea]` Matrix hacker pipe game (rotate tiles to connect the flow): hardcore-hacker look, green code rain,
+- **H15** `[verify]` (Dec 24: HARDLINE HACK revamped) Matrix hacker pipe game (rotate tiles to connect the flow): hardcore-hacker look, green code rain,
   frequent cutaways to Morpheus / Neo hacking (drawn and animated in the movie's style: real film clips can't be
   shipped in the game). Take turns, online you watch each other's turns; some sections need both players to connect
   them together; maybe a full online co-op mode.
-- **H16** `[idea]` Lights Out clone with an over-the-top theme like the recent games (Pro Mancala, Hangman).
+- **H16** `[verify]` (Dec 24: CHRISTMAS VACATION LIGHTS OUT) Lights Out clone with an over-the-top theme like the recent games (Pro Mancala, Hangman).
 - **H17** `[idea]` Tower defense: the best ideas of the great TD games, very fun; designed from day one for 1P,
   2P co-op, 2P versus, local and online.
 - **H18** `[idea]` Super Mario Bros.: more worlds (2, 3, 4...) toward a full game, then maybe a Mario 3 / World-style
@@ -710,11 +734,11 @@ Reuse engines with new skins wherever possible.
 - **H12** `[idea]` Sci-Fi warp world: random Star Wars / Star Trek / Alien / Starship Troopers / MIB places; random boss (Vader, Xenomorph Queen, giant Klendathu bug, Edgar). Edgar unlock TBD.
 - **H13** `[todo]` Better Edgar portrait (the real MIB character).
 - **H14** `[idea]` More themed warp worlds later.
-- **H23** `[todo]` (owner, Nov 3) **Rummy** (card game: melds, sets/runs, discard pile; pass and play, vs CPU, online like the other card games).
-- **H24** `[todo]` (owner, Nov 3) **Egyptian Rat Screw** (slap game: real-time slaps on doubles/sandwiches/etc., penalty burns, face-card
+- **H23** `[verify]` (Dec 24: GOLDFINGER'S RUMMY, one hand or first to 25/50) (owner, Nov 3) **Rummy** (card game: melds, sets/runs, discard pile; pass and play, vs CPU, online like the other card games).
+- **H24** `[verify]` (Dec 24: THE GANG PLAYS EGYPTIAN RAT SCREW) (owner, Nov 3) **Egyptian Rat Screw** (slap game: real-time slaps on doubles/sandwiches/etc., penalty burns, face-card
   challenges). Natural fit for two people on one phone: each player slaps their own half of the screen; online = clock-stamped
   slaps like Quick Draw (earliest slap wins). Over-the-top theme to pick (like Pro Mancala / Hangman).
-- **H25** `[idea]` (owner, Nov 3, BIG, owner very excited) **Fighting game**: arcade fighter in the Street Fighter feel plus a brutal,
+- **H25** `[verify]` (Dec 24: SHAMBTAL KOMBAT, six styles, ladder of eight) (owner, Nov 3, BIG, owner very excited) **Fighting game**: arcade fighter in the Street Fighter feel plus a brutal,
   over-the-top Mortal Kombat-style edge (gore, finishers, announcer). Our heads on full fighter bodies. BODY TYPES: a handful of
   fighter archetypes (e.g. ninja, brawler, grappler, speedster, heavy, magic user), each with its own moves and animations; every
   character is mapped to one type, so the whole roster can fight. Mobile first: move by dragging on the left side, 4 big buttons
@@ -724,7 +748,7 @@ Reuse engines with new skins wherever possible.
   real games: we use our own bodies drawn in that style (see P11), owner-made art can drop in. Questions for the owner when we
   start: pixel art vs painted look, how gory, the archetype list, one-phone 2P layout, best-of-3 rounds, names.
 
-- **H26** `[idea]` (owner, Nov 5, very excited) **Run-toward-the-screen platformer** in the Crash Bandicoot feel: run into
+- **H26** `[verify]` (Dec 24: DON'T LOOK BACK, six courses) (owner, Nov 5, very excited) **Run-toward-the-screen platformer** in the Crash Bandicoot feel: run into
   the camera down a jungle path, spin attack, crates, boulder chase. Our character heads with their expressions.
 - **H27** `[idea]` (owner, Nov 5, very excited) **Prince of Persia-style platformer**: the original PC game's feel (rotoscoped
   movement, ledge grabs, careful jumps, traps, sword fights, a clock). Our heads on the hero and the guards.

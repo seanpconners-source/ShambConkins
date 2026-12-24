@@ -512,7 +512,8 @@ async function wheelOfFortune(s){
  await WS.ready(['podium-red','podium-yellow','podium-blue','logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand','body-1','body-2','body-3','body-4'],6000);
  // THE OPEN (the real show): the chant over the logo, the theme, the announcer introduces the three contestants at the desk, then
  // "here are the stars of our show", Pat and Vanna walk out
- cut('logo');snd.crowd('chant-1',.85);await nap(4150);if(busy())return;snd.cue('theme',{vol:.7});await nap(1200);if(busy())return;await say('ann-intro');
+ // (owner, Dec 24: the house goes wild the moment the chant is over; it used to go dead silent there)
+ cut('logo');snd.crowd('chant-1',.85);await nap(3850);if(busy())return;snd.roar(1);await nap(300);if(busy())return;snd.cue('theme',{vol:.7,from:1.1});await nap(2900);if(busy())return;snd.crowdTo(.4,.8);await say('ann-intro');
  for(const [k,c] of C.entries()){if(busy())return;c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});snd.crowd('applause',.3);await say('ann-c'+(k+1));if(busy())return;caption(`<b>Announcer:</b> ${e(c.name)}!`);await snd.name(c.name);await nap(500);c.pose='stand';}
  if(busy())return;cut('podiums');await say('ann-stars');if(busy())return;
  cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;snd.musicOff(.4);
@@ -533,7 +534,7 @@ async function wheelOfFortune(s){
  {const rest=C.filter(c=>c!==top).sort((a,b)=>b.bank-a.bank);for(const [k,c] of rest.entries()){if(busy())return;if(k===0&&!c.bank)continue;
   c.pose='wave';cut('player',{focus:c.i,lt:[c.short.toUpperCase(),money(c.bank)]});await say(k===0?'second':'thanks');}}
  if(!board&&top.player>=0&&s.alive)await bonusRound(top);
- if(busy())return;cut('host',{patPose:'bye'});snd.cue('theme',{vol:.6});snd.crowd('applause',.45);await say('bye');await nap(800);
+ if(busy())return;cut('host',{patPose:'bye'});snd.cue('theme',{vol:.6,from:1.1});snd.crowd('applause',.45);await say('bye');await nap(800);
  const scores=s.players.map((_,i)=>C[i].bank);
  if(s.solo?.alone&&top===C[0]&&top.bank>0)s.solo.won=true;
  s.finish(scores,s.players.map((p,i)=>`${p.name} ${money(C[i].bank)}`).join(' · ')+(top.player<0?` · ${top.short} took the show with ${money(top.bank)}.`:'.'));}

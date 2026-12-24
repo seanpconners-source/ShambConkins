@@ -1,19 +1,27 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.99.115 released (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
-casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before that v0.99.114 (city round 3: OTR,
-Union Terminal, Soak City, the East End with Coney Island, the owner's childhood home, hills, real places, stadiums, bars,
-conventions, gun ranges, Carlos missions, bikes, real radio). Read "START HERE" first. Written for the next
+Last updated Dec 24 2026: v0.99.116 released (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
+casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
+see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
+childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Carlos missions, bikes, real radio). Read "START HERE" first. Written for the next
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
-## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.115
+## ALSO NEW (Dec 24): the everything round, v0.99.115
 
-**Where the code is:** `main` = v0.99.115 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
+Table games, the Paddy's Pub campaign, Traitors' Keep, the fighter, the chase, horde level 2 and ten rebuilt games were released together
+from branch `claude/laughing-carson-52ljnn` (top paragraph of `docs/AI_STATE.md`; roadmap items tagged `[verify]`). Waiting for the owner:
+playing them on a real phone, and pictures (kits in `docs/art-for-gpt/START-HERE.md`; faces for the pub people = `sunny-` rows in
+`PORTRAITS-TODO.md`; Arcade backgrounds/icons/logos for the new games, which go through the Background Picker). The fish.audio key is saved
+on the cloud environment "USS Suite" only: voice jobs run in a session there, never ask the owner for a new key.
+
+## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.116
+
+**Where the code is:** `main` = v0.99.116 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
 branch from main. Nothing city-related is uncommitted or waiting on another branch.
 
-**Round 4 (v0.99.115, owner: "fast travel (click on poe in map)... Outfits. Stores. Restaurants. Houses. Apartments. Bank and
+**Round 4 (v0.99.116, owner: "fast travel (click on poe in map)... Outfits. Stores. Restaurants. Houses. Apartments. Bank and
 cash system. Pawn shops. Night clubs. Bars. Strip clubs... base off of real places... Boats!! Jetskis. Pontoon... Racing.
 Gambling. Eating. Working out. Night and day. Sleeping"):** details in `docs/AI_STATE.md` (first line). New files:
 `mw/boats.js` (water, boat physics, marinas, NPC boats, boat races), `mw/life.js` (every full-screen moment: bank, ATM, pawn,

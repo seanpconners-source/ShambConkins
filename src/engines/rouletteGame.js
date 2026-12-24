@@ -13,15 +13,16 @@
 //    seed; the croupier calls it, the dolly marks it, losers are swept, winners paid with their odds shown;
 //  - the table history (tonight + earlier) with hot and cold numbers; ten spins, or cash out; then the summary card.
 // Break the bank ($1,500+) and the croupier joins your party (G.end, unlockBy 'dealer').
+const {lengthOf}=require("src/data/gameLength.js");
 const {createVegas}=require('src/engines/vegasGame.js');
 const {createFront}=require('src/engines/casinoFront.js');
 const R=require('src/engines/casinoRules.js');
 
-const SPINS=10,MAX=500,CHIP_VALUES=[5,25,100,500],EDGE=.24;
+const MAX=500,CHIP_VALUES=[5,25,100,500],EDGE=.24;
 const OWN=['#ffd23f','#5aa8ff'],REG_COL=['#ff6fae','#6fe38a','#ff9a3c'];
 const COL={red:'#b3141f',black:'#141418',green:'#0d7a3e'};
 
-async function rouletteGame(s){
+async function rouletteGame(s){const SPINS=lengthOf(s,10),endless=SPINS>=900;
  const G=createVegas(s,{seatsUsed:[0,2,4],maxRegulars:3});
  const {x,st,V,FONT,BODY,money,seats}=G,rand=G.rand;
  const regs=seats.filter(q=>q.kind==='extra');regs.forEach((q,i)=>{q.col=REG_COL[i%REG_COL.length];});
@@ -258,12 +259,12 @@ async function rouletteGame(s){
   // the press preview: what this touch would bet on
   const ph=st.press?{...F.phaseInfo,text:R.rLabel(st.press.key),sub:`Pays ${R.rPays(st.press.key)} to 1 · let go to bet ${money(Math.min(st.chip,roomFor(st.ui?.p??0)))}`,p:st.ui?.p}:null;
   const keep=F.phaseInfo;if(ph)F.phaseInfo={...ph,t0:keep?.t0??0,color:'#fff'};F.drawPhase(L.phase.x,L.phase.y,L.phase.w,L.phase.h);F.phaseInfo=keep;
-  drawBar();F.topBar('ROULETTE',`SPIN ${Math.min(st.round,SPINS)} OF ${SPINS}`);
+  drawBar();F.topBar('ROULETTE',`SPIN ${Math.min(st.round,SPINS)}${endless?'':` OF ${SPINS}`}`);
   drawSpinView();G.flightsDraw(20);F.draw();};
  s.debug={engine:'vegas-roulette',st,seats,regs,F,get T(){return G.T;},bot:()=>G.botAct(),layout:()=>L,hits:()=>G.hits,dealerId:G.dealerId,theme:G.theme.id,
   betAt:(px,py)=>{const q=fromS(px,py);return betAt(q.a,q.c);},screenOf:(a,c)=>toS(a,c),cover:R.rCover};
  await G.run(async()=>{lay();await F.intro();F.coachStart();
-  for(st.round=1;st.round<=SPINS;st.round++){if(!humans().length)break;await bettingRound();if(!humans().length&&!st.bets.length)break;await spinAndPay();if([0,1].every(p=>st.out[p]||st.bank[p]<5))break;}
+  for(st.round=1;st.round<=SPINS;st.round++){if(!humans().length)break;await bettingRound();if(!humans().length&&!st.bets.length)break;await spinAndPay();if([0,1][endless?'some':'every'](p=>st.out[p]||st.bank[p]<5))break;}
   st.ui=null;st.betting=null;F.phase('TABLE CLOSED','');for(const p of [0,1])if(!(G.cpu&&p===1)&&st.bank[p]>=G.BUY_IN*1.5)st.impressed[p]=true;
   await F.summary();await G.end('roulette');});}
 Object.assign(exports,{rouletteGame});

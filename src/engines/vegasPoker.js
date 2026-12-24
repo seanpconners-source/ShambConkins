@@ -8,18 +8,19 @@
 // R bet/raise, 1-5 mark cards, Enter draw, S show.
 // vs CPU: seat 4 plays the regulars' brain (hand strength, pot odds, a little bluffing). Online: every choice goes to the
 // other phone in order ({in}|{leave}, {a}, {d}); the regulars decide from the shared seed, so both phones play the same hand.
+const {lengthOf}=require("src/data/gameLength.js");
 const {createVegas}=require('src/engines/vegasGame.js');
 const {pokerRank,compareRank,handName,drawPlan,handStrength}=require('src/engines/casinoRules.js');
 
-const ANTE=10,LIMITS=[20,40],CAP=4,HANDS=8;
+const ANTE=10,LIMITS=[20,40],CAP=4;
 
-async function vegasPoker(s){
+async function vegasPoker(s){const HANDS=lengthOf(s,8),endless=HANDS>=900,ofN=endless?'':` OF ${HANDS}`;
  const G=createVegas(s,{maxRegulars:3}),{x,st,seats,V,money,FONT,BODY,snd}=G;
  Object.assign(st,{hand:0,pot:0,button:4,betRound:0,peek:false,deck:[],toCall:0,level:0,bets:0,winners:[],showdown:false});
  let room=null,felt=null,layKey='';
  const first=p=>String(s.players[p].name).split(' ')[0].toUpperCase(),localUI=m=>st.ui?.mode===m&&G.local(st.ui.p);
- const F=G.useFront({key:'poker',title:'FIVE-CARD DRAW',dealerRole:'DEALER',sub:`Poker · ${money(ANTE)} ante · ${money(LIMITS[0])}/${money(LIMITS[1])} limit · ${HANDS} hands`,
-  goal:`Classic draw poker against the table. Everyone antes ${money(ANTE)}, gets five cards, bets, swaps up to three cards once, bets again, and the best hand takes the pot. Most chips after ${HANDS} hands wins; break the bank (${money(G.BUY_IN*1.5)}+) and ${G.nameOf(G.dealerId)} joins your party.`,
+ const F=G.useFront({key:'poker',title:'FIVE-CARD DRAW',dealerRole:'DEALER',sub:`Poker · ${money(ANTE)} ante · ${money(LIMITS[0])}/${money(LIMITS[1])} limit · ${endless?'until somebody is broke':HANDS+' hands'}`,
+  goal:`Classic draw poker against the table. Everyone antes ${money(ANTE)}, gets five cards, bets, swaps up to three cards once, bets again, and the best hand takes the pot. ${endless?'The table closes when one of you is broke':`Most chips after ${HANDS} hands wins`}; break the bank (${money(G.BUY_IN*1.5)}+) and ${G.nameOf(G.dealerId)} joins your party.`,
   steps:[['Bet or fold','Look at your five cards. CHECK or CALL to stay in, RAISE when your hand is strong, FOLD a bad one.'],['Draw','Tap the cards you want to throw away (up to 3, or 4 when you keep an ace), then DRAW for new ones.'],['Showdown','After the second round of betting the hands are shown. The best poker hand wins the pot.']],
   rules:[['HANDS, BEST FIRST',[['Straight flush','5 in a row, one suit'],['Four of a kind','4 the same'],['Full house','3 + a pair'],['Flush','5 of one suit'],['Straight','5 in a row'],['Three of a kind','3 the same'],['Two pair',''],['One pair',''],['High card','']]],
    ['BETTING',[`Fixed limit: bets and raises are ${money(LIMITS[0])} before the draw and ${money(LIMITS[1])} after it, at most ${CAP} per round. CHECK = bet nothing when nobody has bet. CALL = match the bet. FOLD = give up the hand.`]],
@@ -51,7 +52,7 @@ async function vegasPoker(s){
   if(!seats.some(se=>se.kind==='human'&&se.inHand))return;
   // the button moves to the next live seat
   {const L=live().map(se=>se.i).sort((a,b)=>b-a);const nx=L.find(i=>i<st.button);st.button=nx??L[0];}
-  st.phase='ante';F.phase(`HAND ${st.hand} OF ${HANDS} · ANTE ${money(ANTE)}`,'Everyone puts in the ante, then five cards each');G.sayD('bet',1.8);for(const se of live()){addBank(se,-ANTE);se.total+=ANTE;st.pot+=ANTE;}snd.chips(5);await G.W8(500);
+  st.phase='ante';F.phase(`HAND ${st.hand}${ofN} · ANTE ${money(ANTE)}`,'Everyone puts in the ante, then five cards each');G.sayD('bet',1.8);for(const se of live()){addBank(se,-ANTE);se.total+=ANTE;st.pot+=ANTE;}snd.chips(5);await G.W8(500);
   st.phase='deal';newDeck();for(let k=0;k<5;k++)for(const se of order()){const c=st.deck.pop();Object.assign(c,{t0:G.T,fx:G.L.shoe.x,fy:G.L.shoe.y});se.cards.push(c);snd.card();await G.W8(st.fast?30:120);}
   await G.W8(300);
   if(!await betting(0))return finishHand();
@@ -144,7 +145,7 @@ async function vegasPoker(s){
    G.drawSeat(se,sp.hx,sp.hy,L.ph,{active:act,label:se.kind==='extra'?`${se.name} ${money(se.bank)}`:null});}
   G.flightsDraw(L.cw*.6);drawRail();
   G.dealerSpeech(L.cx-L.hd*.45,L.headY-L.hd*.2,Math.max(11,L.hd*.17),Math.min(200,L.TW*.42));
-  G.hud(`HAND ${Math.max(1,st.hand)} OF ${HANDS}`,`FIVE CARD DRAW · ANTE $${ANTE}`,null);
+  G.hud(`HAND ${Math.max(1,st.hand)}${ofN}`,`FIVE CARD DRAW · ANTE $${ANTE}`,null);
   panel();G.bannerDraw(L.cx,L.y0+L.ry*.5);};
  function panel(){const keep=G.hits;const A=G.panelFrame();G.hits=keep;const u=st.ui,{fs,X0,Wd,top,wide}=A;
   if(!u){A.wait(G.waitMsg(st.phase==='deal'?'DEALING…':st.phase==='showdown'?'SHOWDOWN':st.phase==='result'?'THE POT IS PAID':''));return;}
@@ -159,7 +160,7 @@ async function vegasPoker(s){
   {const bs=G.hits.filter(h=>u.mode==='bet'?'fcr'.includes(h.id):h.id==='draw'||String(h.id).startsWith('card:'));if(bs.length){const x0=Math.min(...bs.map(b=>b.X)),y0=Math.min(...bs.map(b=>b.Y)),x1=Math.max(...bs.map(b=>b.X+b.w)),y1=Math.max(...bs.map(b=>b.Y+b.h));G.L[u.mode==='bet'?'coachBet':'coachDraw']={x:x0,y:y0,w:x1-x0,h:y1-y0};}}}
  s.debug={engine:'vegas-poker',st,seats,get T(){return G.T;},bot:()=>G.botAct(),layout:()=>G.L,hits:()=>G.hits,dealerId:G.dealerId,theme:G.theme.id};
  await G.run(async()=>{lay();snd.riffle();await G.W8(1200);
-  while(st.hand<HANDS&&![0,1].every(p=>st.out[p]||st.bank[p]<ANTE))await playHand();
+  while(st.hand<HANDS&&![0,1][endless?'some':'every'](p=>st.out[p]||st.bank[p]<ANTE))await playHand();
   if(st.hand>=HANDS){G.banner('LAST HAND PLAYED','#ffe9a8',1.6);await G.W8(1200);}
   await G.end('five card draw');});
 }

@@ -20,12 +20,12 @@ const SOLO_IDS={
  'moonraker-lander':'rounds','t800-scan-long':'levels','bond-facility':'rounds','major-league-bats':'cpu','asteroid-drift':'rounds',
  'breakout-party':'rounds','banana-money-grab':'levels',
  // arcadeRounds (arcade.js → soloArcadeRounds)
- 'radical-bike':'rounds','flappy-disaster':'game','crossy-chaos':'rounds','frogger-heads':'rounds','gopher-hunt':'rounds','wind-archery':'rounds',
+ 'radical-bike':'levels','flappy-disaster':'game','crossy-chaos':'rounds','frogger-heads':'rounds','gopher-hunt':'rounds','wind-archery':'rounds',
  // pass-and-play engines run once per round by the launcher (soloTurnRounds); the hand-off to P2 ends the round
- 'taskmaster-fruit-ninja':'turns','angry-heads':'levels','neon-ball-storm':'turns','home-alone-paint-can':'turns','tm-cones':'turns',
- 'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'turns','alien-sonar-grid':'turns','kitchen-service':'turns',
+ 'taskmaster-fruit-ninja':'turns','angry-heads':'levels','neon-ball-storm':'turns','home-alone-paint-can':'levels','tm-cones':'levels',
+ 'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'levels','alien-sonar-grid':'turns','kitchen-service':'turns',
  'space-swarm':'game','taskmaster-micro-relay':'turns','kingpin-bowling':'cpu','lebowski-bowling':'cpu',
- 'major-league-fielding':'cpu','flipadelphia-cup':'turns','office-hockey-shootout':'turns','chutes-spinner-showdown':'cpu',
+ 'major-league-fielding':'cpu','flipadelphia-cup':'cpu','office-hockey-shootout':'turns','chutes-spinner-showdown':'cpu',
  'smb3-spade-slots':'turns',
  // batch 3: CPU opponents (cpuKit / cpuBoards)
  'matrix-ultimate':'cpu','greed-island-mancala':'cpu','deadite-checkers':'cpu','ten-forward-chess':'cpu','office-dots-boxes':'cpu',
@@ -49,7 +49,7 @@ const SOLO_IDS={
  'django-hangman-wanted':'cpu','microgame-rush':'cpu','rush-marathon':'cpu',
  // batch 5: co-op games with a take-turns version (Space Swarm plays solo) keep a CPU teammate (engine sets s.solo.coop +
  // s.solo.won); co-op games without one are played alone. Rainbow Rivals runs leg after leg, Balloon Battle is vs a CPU kart
- 'living-dead-horde':'alone','midwest':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
+ 'living-dead-horde':'alone','traitors-keep':'alone','paddys-story':'alone','midwest':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
 };
 // Purely social games (they need two real people) are hidden from the 1P Arcade list.
 const SOLO_HIDDEN=new Set(['newlywed-spirit','roast-battle','draw-it']);
@@ -87,13 +87,13 @@ async function soloNext(s,{title='Level cleared!',body='',level=1,score=0,label=
 // online (src/netPlay.js: both phones run the 2P game, each plays its own player) are listed in NET_NATIVE.
 const DUEL_KINDS=new Set(['levels','rounds','turns','game','alone']);
 const NET_NATIVE=new Set(['flappy-disaster','angry-heads','banana-money-grab','major-league-fielding','major-league-bats','trivia-mixed','trivia-nick90','trivia-dbz','trivia-hxh','trivia-sitcom','trivia-hardcore','trivia-lightning','trivia-wager','trivia-survival',
- 'paddys-beer-pong','shamb-uno','ten-forward-chess','deadite-checkers',
+ 'paddys-beer-pong','flipadelphia-cup','shamb-uno','ten-forward-chess','deadite-checkers',
  'four-lights','strategema-grid','full-shambyahtzee','cheaters-yahtzee',
- 'blackjack','five-card','roulette','bond-baccarat','traitors-guess-who','battleship-fog',
+ 'blackjack','five-card','roulette','bond-baccarat','traitors-guess-who','traitors-keep','battleship-fog',
  'liars-dice','clue-whodunit','monopoly-speed-die','monopoly-auction',
  'simon-faceoff','price-bid-off','plinko-show','big-wheel','cliff-hangers','clock-game','contestants-row','range-game','safe-crackers','pathfinder','ten-chances','grocery-game','shell-game','lucky-seven','bonkers','switch-game','squeeze-play','three-strikes','hole-in-one','hi-lo','race-game','punch-a-bunch','paddys-darts','django-hangman-showdown','django-hangman-wanted',
  'matrix-ultimate','greed-island-mancala','office-dots-boxes',
- 'trek-mini-chess','wopr-grid','smb3-nspade','sqwordle','words-n-shit','crappy-crush','clue-lineup','django-hangman',
+ 'trek-mini-chess','radical-bike','tm-cones','home-alone-paint-can','color-sort','griswold-lights','insane-aquarium','crash-chase','shamb-fighter','matrix-hardline-hack','goldfinger-rummy','egyptian-rat-screw','wopr-grid','smb3-nspade','sqwordle','words-n-shit','crappy-crush','clue-lineup','django-hangman',
  'taskmaster-curling','bug-artillery','happy-gilmore-golf','color-of-money','paddys-eight-ball','kingpin-bowling','lebowski-bowling','baseketball-shootout','baseketball-hoop-jones',
  'task-tallest-thing','fast-quarter-mile','block-battle','shred-hero','candy-color-dash','chutes-ladder-rush','chutes-spinner-showdown','mcgavin-pro-tour',
  'brawndo-fruit-merge','candy-gumdrop-catch','review-pancakes','terminator-scan','microgame-rush','rush-marathon',

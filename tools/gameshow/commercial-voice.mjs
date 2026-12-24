@@ -16,7 +16,9 @@ const enc=v=>{if(v===null)return Buffer.from([0xc0]);if(v===true)return Buffer.f
  if(Array.isArray(v)){const h=Buffer.alloc(5);h[0]=0xdd;h.writeUInt32BE(v.length,1);return Buffer.concat([h,...v.map(enc)]);}
  const ks=Object.keys(v),h=Buffer.alloc(5);h[0]=0xdf;h.writeUInt32BE(ks.length,1);return Buffer.concat([h,...ks.flatMap(k=>[enc(k),enc(v[k])])]);};
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cm-'));
-async function speak(text,voice,out){const V=CM_VOICES[voice];let body,type;
+// how a name is SAID ("Say-jack"); the captions keep the real spelling
+const spoken=t=>t.replace(/Sajak/g,'Say-jack');
+async function speak(text0,voice,out){const text=spoken(text0);const V=CM_VOICES[voice];let body,type;
  if(V.regis){const m=REGIS_MOODS[V.regis],src=m.like?REGIS_MOODS[m.like]:m;
   body=enc({text:(m.tag||'')+text,format:'mp3',mp3_bitrate:128,normalize:true,latency:'normal',references:src.refs.map(([k,t])=>({audio:fs.readFileSync(path.join(OUT,`wm-regis-${k}.mp3`)),text:t}))});type='application/msgpack';}
  else{body=JSON.stringify({text,reference_id:V.ref,format:'mp3',mp3_bitrate:128,normalize:true,latency:'normal'});type='application/json';}

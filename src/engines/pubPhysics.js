@@ -7,7 +7,7 @@ function flickGain(value){return Number.isFinite(value)&&value>0?clamp(value,.65
 const flipUnit=(W,H)=>Math.min(W*.46,H*.55);
 function projectTable(point,W=680,H=430){const U=flipUnit(W,H),D=Math.min(U*.8,H*.3),scale=1/(1+point.z*.3);return {x:W/2+point.x*U*scale,y:H*.86-point.z*D*scale-point.y*U*scale,scale};}
 function projectBeerTable(point,W=680,H=430){const U=Math.min(W*.32,H*.42),V=Math.min(U*1.7,H*.5),scale=1/(1+point.z*.16);return {x:W/2+point.x*U*scale,y:H*.93-point.z*H*.24*scale-point.y*V*scale,scale};}
-function beerRack(){const cups=[];for(let row=0;row<4;row++)for(let col=0;col<=row;col++)cups.push({x:(col-row/2)*.43,z:2.15+row*.39,removed:false,id:cups.length});return cups;}
+function beerRack(rows=4){const cups=[];for(let row=0;row<rows;row++)for(let col=0;col<=row;col++)cups.push({x:(col-row/2)*.43,z:2.15+row*.39,removed:false,id:cups.length});return cups;}
 // Distance is the main input. A capped speed bonus prevents tiny fast swipes
 // from becoming maximum-power throws. Normalize to the arena for every device.
 function beerFlick(dx,dy,duration,W=680,H=430,gain=1){
@@ -26,9 +26,9 @@ function flipCupMesh(cup,W=680,H=430){const rotation=cup.angle||0,points=[];for(
 const restHeight=angle=>.19*Math.abs(Math.cos(angle))+.115*Math.abs(Math.sin(angle));
 const ease=(from,to,k)=>from+(to-from)*k;
 function beerCamera(W,H){return {U:Math.min(W*.32,H*.42)};}
-async function beerpong(s){const[c,x]=s.canvas(680,430,{fill:true}),racks=[beerRack(),beerRack()],score=[0,0],shots=[0,0],reracks=[false,false],turns=[1,0],MAX_TURNS=25;s.body.classList.add('pub-arena-body');let actor=0,turnShots=0,turnHits=0,bonus=false,phase='aim',ball=null,drag=null,clock=18,message='Flick upward from your head-ball.',settle=0;
+async function beerpong(s){const[c,x]=s.canvas(680,430,{fill:true}),racks=[beerRack(s.story?.rows),beerRack(s.story?.rows)],score=[0,0],shots=[0,0],reracks=[false,false],turns=[1,0],MAX_TURNS=25;s.body.classList.add('pub-arena-body');let actor=0,turnShots=0,turnHits=0,bonus=false,phase='aim',ball=null,drag=null,clock=18,message='Flick upward from your head-ball.',settle=0;
  const fx=makeFx(),scene=pubScene(),spills=[[],[]],sinking=[],trail=[];let rerackHit=null,lastBounces=0,lastHit=null,time=0,sunk=null;
- const beerOpts=()=>({project:projectBeerTable,wallBottom:projectBeerTable({x:0,z:4,y:0},s.W,s.H).y,accent:'#5dff8c',logo:'PADDY’S',lineZ:1.6});
+ const beerOpts=()=>({project:projectBeerTable,wallBottom:projectBeerTable({x:0,z:4,y:0},s.W,s.H).y,accent:'#5dff8c',logo:s.story?.sign||'PADDY’S',lineZ:1.6});
  const cupScreen=(cup,W,H)=>{const top=projectBeerTable({...cup,y:.21},W,H),bottom=projectBeerTable({...cup,y:0},W,H),edge=projectBeerTable({...cup,x:cup.x+.2,y:.21},W,H);return {top,bottom,r:edge.x-top.x};};
  // Online (s.online): each phone throws its own turns. When a throw lands, the shooter's phone sends it with where it
  // ended {sh: the throw, hit: cup index or -1}; a re-rack is {rr}, running out of time {sh:null}. The other phone replays
@@ -40,7 +40,7 @@ async function beerpong(s){const[c,x]=s.canvas(680,430,{fill:true}),racks=[beerR
   if(!hit){const p=ball&&ball.z>=0&&ball.z<4.4&&Math.abs(ball.x)<1.6?projectBeerTable(ball,s.W,s.H):{x:s.W/2,y:s.H*.55};fx.pop(clock<=0?'TIME!':ball?.bounces?'BRICK!':'MISS',p.x,Math.min(p.y,s.H*.8),{color:'#d9d2c3',size:clamp(s.W*.08,24,40)});}
   turnShots++;if(hit)turnHits++;
   // One full match: two shots a turn; sink both and you bring it back for a third (never a fourth).
-  const cleared=score[actor]===10,again=!cleared&&(turnShots<2||turnShots===2&&turnHits===2);bonus=again&&turnShots===2;
+  const cleared=score[actor]===racks[actor].length,again=!cleared&&(turnShots<2||turnShots===2&&turnHits===2);bonus=again&&turnShots===2;
   if(bonus){message='BRING IT BACK!';fx.pop('BRING IT BACK!',s.W/2,s.H*.42,{color:'#7dff8a',size:clamp(s.W*.1,28,58),life:1.6});fx.confetti(s.W,s.H,40);tone(880,.08,.05,'square');}
   if(!await (s.wait?s.wait(bonus?1500:hit?900:650):s.delay(bonus?1500:650)))return;
   if(cleared)return s.finish(score,'Paddy’s Pub · rack cleared · cups '+score[0]+'–'+score[1]);
@@ -76,7 +76,7 @@ async function beerpong(s){const[c,x]=s.canvas(680,430,{fill:true}),racks=[beerR
   const off=fx.offset();x.save();x.translate(off.x,off.y);
   scene(x,W,H,beerOpts());
   for(const spill of spills[actor]){const p=projectBeerTable({...spill,y:0},W,H),r=U*.2*p.scale;x.fillStyle='#3a1f0a55';x.beginPath();x.ellipse(p.x,p.y,r*1.25,r*.45,0,0,Math.PI*2);x.fill();x.strokeStyle='#d98a1c33';x.lineWidth=1.5;x.stroke();}
-  neonSign(x,W,H,'PADDY’S PUB','★ BEER PONG ★',{y:clamp(H*.07,22,48),color:'#5dff8c',t:time});
+  neonSign(x,W,H,s.story?.sign||'PADDY’S PUB','★ BEER PONG ★',{y:clamp(H*.07,22,48),color:'#5dff8c',t:time});
   const oppMood=lastHit===true?'sad':lastHit===false?'win':'thinking',oppSize=clamp(U*.5,40,96),farEdge=projectBeerTable({x:0,z:4,y:0},W,H);s.sprite(x,1-actor,W/2,farEdge.y-oppSize*.42,oppSize,{exact:true,mood:oppMood});
   x.fillStyle='#24140b';x.fillRect(W/2-oppSize*.5,farEdge.y-2,oppSize,3);
   const current=ball||{x:0,z:.08,y:.3+(phase==='aim'?Math.sin(time*3)*.015:0)},items=[];
@@ -105,18 +105,18 @@ async function beerpong(s){const[c,x]=s.canvas(680,430,{fill:true}),racks=[beerR
   s.status(`${s.players[actor].name} · ${bonus?'BRING IT BACK · bonus shot':'shot '+Math.min(2,turnShots+(phase==='aim'?1:0))+'/2'} · cups ${score[0]}–${score[1]} · ${phase==='aim'?theirs()?'throwing on their phone…':Math.ceil(clock)+'s to flick':message}`);s.debug={actor,phase,ball,racks,shots,score,turnShots,turnHits,bonus,message,toss,resolve,project:projectBeerTable,bot:net?()=>{if(actor!==net.me||phase!=='aim'||s.paused)return null;const pw=.9+Math.random()*.45,d=(Math.random()-.5)*.3;toss({x:0,z:.08,y:.3,vx:d*pw*3.6,vy:3.05+pw*.12,vz:pw*3.6,age:0,bounces:0});return 'throw';}:null};});await s.pass(0,'Paddy’s Pub beer pong. Flick your head-ball UP the table into the other player’s ten cups. Two shots per turn; sink both and you bring it back for a third. First to clear all ten cups wins. One re-rack each, and 3D rim/table physics.');
 }
 function flipVerdict(outcome,cup){if(outcome.success)return {pop:['FLIP!','FLIPADELPHIA!','NAILED IT!','FLIP FLIP!'][Math.floor(Math.random()*4)],message:'FLIP FLIP FLIPADELPHIA!'};if(!cup||Math.abs(cup.x)>=1.1)return {pop:'OFF THE EDGE!',message:'Off the edge. Flick straighter.'};if(outcome.error<.4&&Math.abs(cup.vx)>=.95)return {pop:'IT SLID!',message:'Landed but slid off its rim. Less sideways drift.'};if(outcome.error<.9)return {pop:'SO CLOSE!',message:'So close! Tweak the spin a touch.'};return {pop:['WHIFF!','NOPE!','BRICK!'][Math.floor(Math.random()*3)],message:'Not rim-down. Try a different flick.'};}
-async function flipcup(s){const[c,x]=s.canvas(680,430,{fill:true}),score=[0,0],attempts=[0,0];let actor=0,phase='aim',cup=null,drag=null,clock=15,message='Flick up to land RIM-DOWN.',landing=null;
+async function flipcup(s){const FLIPS=s.story?.flips||8;const[c,x]=s.canvas(680,430,{fill:true}),score=[0,0],attempts=[0,0];let actor=0,phase='aim',cup=null,drag=null,clock=15,message='Flick up to land RIM-DOWN.',landing=null;
  const fx=makeFx(),scene=pubScene(),results=[[],[]],trail=[];let time=0,shown=null;
- const flipOpts=()=>({project:projectTable,wallBottom:projectTable({x:0,z:4,y:0},s.W,s.H).y,accent:'#ff9a3d',logo:'FLIPADELPHIA'});
+ const flipOpts=()=>({project:projectTable,wallBottom:projectTable({x:0,z:4,y:0},s.W,s.H).y,accent:'#ff9a3d',logo:s.story?.sign||'FLIPADELPHIA'});
  function flip(shot){if(s.paused||phase!=='aim'||!shot)return;cup=shot;phase='flight';attempts[actor]++;drag=null;sound('shot');trail.length=0;}
- async function finishFlip(outcome){if(phase!=='flight'&&phase!=='aim')return;phase='landed';landing=outcome;const verdict=flipVerdict(outcome,cup);message=verdict.message;results[actor].push(!!outcome.success);
+ async function finishFlip(outcome){if(phase!=='flight'&&phase!=='aim')return;phase='landed';landing=outcome;const verdict=flipVerdict(outcome,cup);if(s.story&&outcome.success){verdict.pop=['FLIP!','LANDED IT!','NAILED IT!','UPSIDE DOWN!'][Math.floor(Math.random()*4)];verdict.message='It stands!';}message=verdict.message;results[actor].push(!!outcome.success);
   if(outcome.success){score[actor]++;sound('win');s.react?.(actor,'win');}else{s.react?.(actor,'sad');sound('lose');}s.setScores(score);
   const W=s.W,H=s.H,at=cup?projectTable({x:cup.x,z:cup.z,y:0},W,H):{x:W/2,y:H*.8},U=flipUnit(W,H);tone(95,.12,.07,'triangle');
   if(cup){const lying=Math.round((cup.angle-Math.PI/2)/Math.PI)*Math.PI+Math.PI/2;shown={angle:cup.angle,target:outcome.success?Math.round((cup.angle-Math.PI)/(Math.PI*2))*Math.PI*2+Math.PI:lying};}
   if(outcome.success){fx.ring(at.x,at.y,U*.2,'#ffe066',.32);fx.burst(at.x,at.y-U*.2,{count:34,colors:['#ffe066','#ff9a3d','#7dff8a','#5fd0ff','#ff5f8f'],speed:U*1.6,up:U*1.4,size:3,gravity:600,life:1});fx.shake(6,.25);vibrate(35);}
   else{fx.burst(at.x,at.y,{count:12,colors:['#c9a77a','#8a6a48'],speed:U*.6,up:U*.3,size:2,life:.5});fx.shake(3,.18);}
   fx.pop(verdict.pop,W/2,H*.38,{color:outcome.success?'#ffe066':'#d9d2c3',size:clamp(W*.1,26,56)});
-  if(!await (s.wait?s.wait(850):s.delay(850)))return;if(attempts.every(n=>n>=8))return s.finish(score,'Flipadelphia · successful flips '+score[0]+'–'+score[1]);actor=1-actor;cup=null;landing=null;shown=null;clock=15;trail.length=0;if(await s.pass(actor,message+' Eight flicks each. A correct landing is upside down with the rim on the table.'))phase='aim';}
+  if(!await (s.wait?s.wait(850):s.delay(850)))return;if(attempts.every(n=>n>=FLIPS))return s.finish(score,'Flipadelphia · successful flips '+score[0]+'–'+score[1]);actor=1-actor;cup=null;landing=null;shown=null;clock=15;trail.length=0;if(await s.pass(actor,message+' Eight flicks each. A correct landing is upside down with the rim on the table.'))phase='aim';}
  s.on(c,'pointerdown',ev=>{if(s.paused||phase!=='aim')return;const p=s.pointer(ev);ev.preventDefault();drag={id:ev.pointerId,start:p,end:p,time:performance.now()};s.capture(ev);});s.on(c,'pointermove',ev=>{if(drag?.id===ev.pointerId)drag.end=s.pointer(ev);});s.on(c,'pointerup',ev=>{if(drag?.id!==ev.pointerId)return;const p=s.pointer(ev),d=drag;flip(Math.hypot(p.x-d.start.x,p.y-d.start.y)<14?flipFlick(0,50,.5,s.W,s.H,1,()=>s.random()):flipFlick(p.x-d.start.x,d.start.y-p.y,(performance.now()-d.time)/1000,s.W,s.H,s.flickSensitivity,()=>s.random()));drag=null;s.release(ev);});const clear=()=>drag=null;s.on(c,'pointercancel',clear);s.resetOnPause?.(clear);s.hint(`Flick sensitivity ${flickGain(s.flickSensitivity).toFixed(2)}× (Settings). Flick UP anywhere on the screen with a firm, deliberate flick: a soft touch under-rotates, a wild one over-rotates. Distance and speed set lift AND spin, and every flip wobbles a little; sideways flicks can knock the cup off the table. Land upside down to score. Alternate after every attempt.`);
  s.frame(dt=>{const W=s.W,H=s.H,U=flipUnit(W,H);time+=dt;
   if(phase==='aim'){clock-=dt;if(clock<=0){attempts[actor]++;void finishFlip({success:false});}}
@@ -124,7 +124,7 @@ async function flipcup(s){const[c,x]=s.canvas(680,430,{fill:true}),score=[0,0],a
   if(shown){shown.angle=ease(shown.angle,shown.target,Math.min(1,dt*(landing?.success?16:9)));}
   fx.step(dt);const off=fx.offset();x.save();x.translate(off.x,off.y);
   scene(x,W,H,flipOpts());
-  neonSign(x,W,H,'FLIPADELPHIA','FLIP · FLIP · FLIP',{y:clamp(H*.07,22,48),color:'#ff9a3d',t:time});
+  neonSign(x,W,H,s.story?.sign||'FLIPADELPHIA',s.story?'FLIP IT':'FLIP · FLIP · FLIP',{y:clamp(H*.07,22,48),color:'#ff9a3d',t:time});
   const farEdge=projectTable({x:0,z:4,y:0},W,H),oppSize=clamp(U*.42,40,90),oppMood=landing?(landing.success?'sad':'win'):'thinking';s.sprite(x,1-actor,W/2,farEdge.y-oppSize*.42,oppSize,{exact:true,mood:oppMood});
   const signBottom=clamp(H*.07,22,48)+clamp(Math.min(W*.085,H*.07),14,34)*1.4,pip=clamp(W*.022,7,12);
   for(const player of [0,1]){const cx0=player===0?pip*1.4:W-pip*1.4-7*pip*2.3,cy=signBottom+pip*.6;x.fillStyle='#120b07c0';x.beginPath();x.roundRect?.(cx0-pip*.9,cy-pip*.95,7*pip*2.3+pip*1.8,pip*3.9,pip*.6);x.fill();x.save();x.font=`800 ${clamp(W*.028,10,14)}px "Trebuchet MS",Arial`;x.textBaseline='middle';x.textAlign=player===0?'left':'right';x.fillStyle=player===actor?'#fff3c0':'#ffffff80';x.fillText(`${s.players[player].name} ${score[player]}`,player===0?cx0-pip*.6:cx0+7*pip*2.3+pip*.6,cy+pip*1.9);x.restore();
@@ -139,9 +139,9 @@ async function flipcup(s){const[c,x]=s.canvas(680,430,{fill:true}),score=[0,0],a
   if(phase==='aim'){if(!drag)flickHint(x,p.x,p.y-U*.28,clamp(U*.1,12,22),time);
    else{x.strokeStyle='#fff4be55';x.lineWidth=2;x.setLineDash([5,6]);x.beginPath();x.moveTo(drag.start.x,drag.start.y);x.lineTo(drag.end.x,drag.end.y);x.stroke();x.setLineDash([]);
     const preview=flipFlick(drag.end.x-drag.start.x,drag.start.y-drag.end.y,(performance.now()-drag.time)/1000,W,H,s.flickSensitivity);if(preview){const power=clamp((preview.power-.15)/1.65,0,1),tip=projectTable({x:preview.vx*.35,z:.2,y:.45+power*.55},W,H);powerArrow(x,{x:p.x,y:p.y-U*.12},tip,power);}}}
-  if(phase==='aim'){const urgent=clock<=5;plate(x,W/2,H-clamp(H*.05,16,26),`${s.players[actor].name.toUpperCase()} · FLIP ${Math.min(8,attempts[actor]+1)}/8 · ${Math.ceil(clock)}s`,{size:clamp(W*.03,11,15),color:urgent?(Math.sin(time*12)>0?'#ff6b6b':'#fff'):'#f7d893',border:urgent?'#ff6b6b':'#7a5530'});}
+  if(phase==='aim'){const urgent=clock<=5;plate(x,W/2,H-clamp(H*.05,16,26),`${s.players[actor].name.toUpperCase()} · FLIP ${Math.min(FLIPS,attempts[actor]+1)}/${FLIPS} · ${Math.ceil(clock)}s`,{size:clamp(W*.03,11,15),color:urgent?(Math.sin(time*12)>0?'#ff6b6b':'#fff'):'#f7d893',border:urgent?'#ff6b6b':'#7a5530'});}
   fx.draw(x);x.restore();
-  s.status(`${s.players[actor].name} · flip ${Math.min(8,attempts[actor]+(phase==='aim'?1:0))}/8 · ${phase==='aim'?Math.ceil(clock)+'s · flick up':message}`);s.debug={actor,phase,cup,score,attempts,flip,finishFlip,landing};});await s.pass(0,'Flipadelphia at Paddy’s. Flip, flip, Flipadelphia! Flick the cup into the air and land it rim-down. Your head rides the rotating cup. Eight alternating attempts each.');
+  s.status(`${s.players[actor].name} · flip ${Math.min(FLIPS,attempts[actor]+(phase==='aim'?1:0))}/${FLIPS} · ${phase==='aim'?Math.ceil(clock)+'s · flick up':message}`);s.debug={actor,phase,cup,score,attempts,flip,finishFlip,landing};});await s.pass(0,'Flipadelphia at Paddy’s. Flip, flip, Flipadelphia! Flick the cup into the air and land it rim-down. Your head rides the rotating cup. Eight alternating attempts each.');
 }
 
 Object.assign(exports,{flickGain,projectTable,projectBeerTable,beerRack,beerFlick,beerStep,flipFlick,flipStep,flipCupMesh,beerpong,flipcup});

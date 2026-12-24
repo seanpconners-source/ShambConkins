@@ -16,6 +16,7 @@ const {sound}=require("src/audio.js");
 const {escapeHTML:e}=require("src/utils.js");
 const AC=()=>require("src/arcadeConsole.js");
 const {modesOf}=require("src/data/gameModes.js");
+const {lengthChips}=require("src/data/gameLength.js");
 
 // Engines that open on their own title/menu screen (Seanic, SMB, Sean of a Gun, The Price Is Right guide, the Pool Hall...):
 // our title screen is never shown for them (owner, Dec 20): Play starts straight on theirs, Exit goes back to the Arcade
@@ -69,7 +70,7 @@ async function titleScreen(opts){
    <div class="sct-logo">${logo?`<img alt="${e(g.title)}" src="${e(logo)}"><i class="sct-shine" style="-webkit-mask-image:url('${e(logo)}');mask-image:url('${e(logo)}')"></i>`:`<h1 class="sct-word">${e(g.title)}</h1>`}</div><p class="sct-src">${e(g.source||'')}</p>
    ${res}
    ${r?'':cast}
-   ${ms?`<div class="sct-modes" role="group" aria-label="${e(ms.word)}"><small>${e(ms.word.toUpperCase())}</small><div>${ms.modes.map(m=>`<button type="button" data-sct-mode-id="${e(m.id)}" class="${m.id===g.id?'on':''}"${m.id!==g.id&&!modeOK(m.id)?' disabled':''}>${e(m.label)}</button>`).join('')}</div></div>`:''}
+   ${ms?`<div class="sct-modes" role="group" aria-label="${e(ms.word)}"><small>${e(ms.word.toUpperCase())}</small><div>${ms.modes.map(m=>`<button type="button" data-sct-mode-id="${e(m.id)}" class="${m.id===g.id?'on':''}"${m.id!==g.id&&!modeOK(m.id)?' disabled':''}>${e(m.label)}</button>`).join('')}</div></div>`:''}${lengthChips(g.id,'sct-modes')}
    <div class="sct-opts">${canPick?`<p class="sct-pick">${cpuKind?coop?'Play on your own, or with a CPU teammate':'Play on your own for a personal best, or take on the CPU':''}</p>`:''}${levels}</div>
    <nav class="sct-links"><button type="button" data-sct-sheet="rules">How to play</button><button type="button" data-sct-sheet="top">Top 10</button></nav>
   </div>

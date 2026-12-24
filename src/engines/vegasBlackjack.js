@@ -10,6 +10,7 @@
 // real hand signals), or use the floating buttons. Keys: 1-4 chips, H S D P, Enter deals.
 // vs CPU: seat 4 plays basic strategy (a few mistakes on Easy). Online: one table on both phones from the seed; every
 // choice is sent in order ({bet}|{leave}, {ins}, {a}), the other phone waits for it, so both deal the same cards.
+const {lengthOf}=require("src/data/gameLength.js");
 const {store}=require('src/state.js');
 const {isCpu,cpuSkill}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
@@ -24,7 +25,7 @@ const BUY_IN=1000,MIN=25,MAX=500,DECKS=3,CUT_LEFT=32,BREAK_BANK=1.5,CHIP_VALUES=
 const STOP=Symbol('stop');
 const {cardVal,total,isBJ,basic}=require('src/engines/blackjackRules.js');
 
-async function vegasBlackjack(s){
+async function vegasBlackjack(s){let shoes=lengthOf(s,1);
  const [c,x]=s.canvas(680,780,{fill:true}),fb=fullBleed(s,{bg:'#0b0709'});
  const net=s.online||null,cpu=isCpu(s);if(net||cpu)s.hotseat=true;s.shared=true;
  const calm=!!store.profile?.settings.reducedMotion,snd=V.tableSound(s);holdMusic(6*3600);s.cleanup(()=>releaseMusic());
@@ -66,7 +67,7 @@ async function vegasBlackjack(s){
   return {x:b.x-sp.tx*(shift+k*fan)+sp.nx*k*L.ch*.06,y:b.y-sp.ty*(shift+k*fan)+sp.ny*k*L.ch*.06,a:b.ang};}
  const dealerPos=k=>{const n=Math.max(2,st.dealer.cards.length);return {x:L.dealerCards.x+(k-(n-1)/2)*L.cw*.62,y:L.dealerCards.y,a:0};};
  // ---- dealing
- function draw1(){if(st.shoe.length<=cutLeft()&&!st.last){st.last=true;banner('CUT CARD · LAST HAND','#ff7a6a',2);sayD('shuffle');}return st.shoe.pop()||{r:1+Math.floor(rand()*13),s:'s'};}
+ function draw1(){if(st.shoe.length<=cutLeft()&&!st.last){st.last=true;banner(shoes>1?'CUT CARD · NEW SHOE NEXT':'CUT CARD · LAST HAND','#ff7a6a',2);sayD('shuffle');}return st.shoe.pop()||{r:1+Math.floor(rand()*13),s:'s'};}
  async function dealTo(hand,up,where){const card=draw1();Object.assign(card,{up,t0:T,fx:L.shoe.x,fy:L.shoe.y,flipT:up?T+.12:null});hand.cards.push(card);st.dealt++;snd.card();st.reach={where,t0:T};await W8(st.fast?60:300);return card;}
  // ---- choices: local finger, the CPU, or the other phone
  function ask(p,mode,opts={}){
@@ -155,7 +156,7 @@ async function vegasBlackjack(s){
   if(st.last||st.out.every(Boolean)||[0,1].every(p=>st.out[p]||st.bank[p]<MIN))return;
   for(const p of [0,1])if(!st.out[p]&&st.bank[p]<MIN){st.out[p]=true;banner(`${seatOf(p).name} IS TAPPED OUT`,'#ff8a7a',2);moodS(seatOf(p),'sad',3);await W8(1200);}
  }
- function over(){return st.last&&st.phase==='result'||[0,1].every(p=>st.out[p]||st.bank[p]<MIN);}
+ function over(){return shoes<=1&&st.last&&st.phase==='result'||[0,1].every(p=>st.out[p]||st.bank[p]<MIN);}
  // ---- input
  const keyMap={'1':5,'2':25,'3':100,'4':500};
  function act(id){if(s.paused)return;if(F.act(id)){snd.tap();return;}const u=st.ui;if(!u)return;snd.tap();
@@ -216,7 +217,7 @@ async function vegasBlackjack(s){
   // HUD: hand and shoe
   const hx=10,hy=(fb.top||40)<50?10:10,left=st.shoe.length,tot=DECKS*52;x.save();x.font=`400 ${Math.max(14,L.hd*.2)}px ${FONT}`;x.fillStyle='#ffe9a8';x.textAlign='left';x.textBaseline='top';x.fillText(st.round?`HAND ${st.round}`:'BLACKJACK',hx,hy);{const tw=x.measureText(st.round?`HAND ${st.round}`:'BLACKJACK').width,qs=Math.max(18,L.hd*.24),qx=hx+tw+8;x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.arc(qx+qs/2,hy+qs*.45,qs/2,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.fillText('?',qx+qs/2,hy+qs*.05);x.textAlign='left';L.qRect={id:'front:rules',X:qx-6,Y:hy-6,w:qs+12,h:qs+12};}
   const bw=Math.min(90,L.W*.2),by=hy+Math.max(18,L.hd*.25);x.fillStyle='rgba(255,255,255,.18)';V.rr(x,hx,by,bw,6,3);x.fill();x.fillStyle=st.last?'#ff7a6a':'#ffd23f';V.rr(x,hx,by,bw*Math.max(0,Math.min(1,(left-cutLeft())/(tot-cutLeft()))),6,3);x.fill();
-  x.font=`800 ${Math.max(9,L.hd*.12)}px ${BODY}`;x.fillStyle=st.last?'#ff9a8a':'rgba(255,255,255,.7)';x.fillText(st.last?'LAST HAND OF THE SHOE':`SHOE · ${DECKS} DECKS · $${MIN}-$${MAX}`,hx,by+10);x.restore();
+  x.font=`800 ${Math.max(9,L.hd*.12)}px ${BODY}`;x.fillStyle=st.last?'#ff9a8a':'rgba(255,255,255,.7)';x.fillText(st.last?shoes>1?'NEW SHOE NEXT':'LAST HAND OF THE SHOE':`SHOE · ${DECKS} DECKS · $${MIN}-$${MAX}`,hx,by+10);x.restore();
   // signal ghost (tap = hit, wave = stand)
   if(signal&&T-signal.t0<.6){const k=(T-signal.t0)/.6;x.save();x.globalAlpha=1-k;x.font=`400 ${Math.max(22,L.hd*.35)}px ${FONT}`;x.fillStyle='#fff';x.textAlign='center';x.fillText(signal.k==='tap'?'HIT':'STAND',L.cx,L.B-L.ph*1.6-k*30);x.restore();}
   drawPanel();if(L.qRect)hits.push(L.qRect);
@@ -279,7 +280,7 @@ async function vegasBlackjack(s){
  // ---- the session
  try{
   lay();snd.ambience(true);snd.music(true);await F.intro();F.coachStart();sayD('hello',2.6);dmood('win',1.5);await W8(600);newShoe();F.phase('NEW SHOE','The dealer shuffles three decks');st.phase='shuffle';snd.riffle();await W8(1300);
-  while(!over()){await round();if(st.last)break;}
+  while(!over()){await round();if(shoes>=900&&[0,1].some(p=>st.out[p]||st.bank[p]<MIN))break;if(st.last){if(--shoes<=0)break;st.last=false;}}
   st.phase='end';st.active=null;
   // the dealer is impressed by anyone who broke the bank
   const recruits=[[],[]];let canRec=()=>false;try{const {canRecruit}=require('src/profile.js');canRec=(id,owner)=>canRecruit(store.profile,id,owner,'dealer');}catch{}
