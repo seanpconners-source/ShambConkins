@@ -67,7 +67,8 @@ const SRC_REL={'The Beatles':'bandmate','*NSYNC':'bandmate','Backstreet Boys':'b
 const known=()=>{const o=new Map();for(const c of require('src/contentPolicy.js').ACTIVE_CATALOG.characters)o.set(c.id,c);return o;};let K=null;
 function familyOf(id,n=3,{rand=Math.random,avoid=[],fill=null,prefer=null}={}){K||=known();const out=[],used=new Set([id,...avoid]);
  const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return prefer?l.sort((a,b)=>prefer.has(b)-prefer.has(a)):l;};/* the ones with a picture first */
- const put=(x,rel)=>{if(out.length<n&&!used.has(x)&&K.has(x)){used.add(x);out.push({id:x,rel});}};
+ const names=new Set([id,...avoid].filter(x=>K.has(x)).map(x=>famName(x).name));/* one persona each: Mick Foley, Mankind and Cactus Jack are the same man */
+ const put=(x,rel)=>{if(out.length<n&&!used.has(x)&&K.has(x)){const nm=famName(x,rel).name;if(names.has(nm)&&!/^(mom|dad)$/.test(rel))return;names.add(nm);used.add(x);out.push({id:x,rel});}};
  const own=F[id]||[];if(own.length){put(own[0][0],own[0][1]);const rest=own.slice(1);for(let i=rest.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}rest.sort((a,b)=>b[2]-a[2]);for(const x of rest)put(x[0],x[1]);}
  // one James Bond: three others, or two and Q
  const look=LOOK.filter(([,l])=>l.includes(id)),src=K.get(id)?.source,mates=[...K.values()].filter(c=>c.source===src).map(c=>c.id);

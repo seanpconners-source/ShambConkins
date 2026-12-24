@@ -16,12 +16,16 @@ const HOUSE=require('src/engines/gameshow/bodies.js');
 const {guestDeck,facePool,shortName}=require('src/engines/gameshow/guests.js');
 const {familyOf,famName}=require('src/data/family.js');
 const {quoteOf}=require('src/data/characterQuotes.js');
-const {SQ_LINES,SHOUT,FAMILY_YELL}=require('src/data/squabbleLines.js');
-const {BOARD,FIVE}=require('src/data/squabbleQuestions.js');
+const {SQ_LINES,SHOUT,FAMILY_YELL,JOKES}=require('src/data/squabbleLines.js');
+const {QUESTIONS}=require('src/data/squabbleQuestions.js'),{SAME}=require('src/data/squabbleWords.js'),{CLIPS}=require('src/data/squabbleVoice.js');
+const {USER_PORTRAITS:USERP,assetBytes}=require('src/data/userPortraits.js');
 const RU=require('src/engines/squabble/rules.js');
 const D=require('src/engines/squabble/draw.js');
 const SQ=require('src/data/squabbleSprites.js');
 const {clamp,txt}=D,money=n=>'$'+Math.round(n).toLocaleString('en-US');
+// questions this phone has played lately: they stay out of the deck until most of the others have had a turn
+const SEEN='sc-fam-seen',SEEN_MAX=1800,seenIds=()=>{try{const l=JSON.parse(localStorage.getItem(SEEN)||'[]');return Array.isArray(l)?l:[];}catch{return [];}};
+const markSeen=q=>{try{localStorage.setItem(SEEN,JSON.stringify([...seenIds().filter(id=>id!==q.id),q.id].slice(-SEEN_MAX)));}catch{}};
 const TYPE_SECS=32,FACE_SECS=24;
 // our own tune: a plucky front-porch theme (synth until assets/music/fam-<cue>.mp3 exists)
 const CUES={theme:{bpm:168,loop:true,notes:[[0,.5],[4,.5],[7,.5],[9,.5],[7,1],[4,.5],[7,.5],[12,1],[9,.5],[7,.5],[4,1],[2,.5],[4,.5],[5,.5],[9,.5],[12,.5],[14,.5],[12,1],[9,1],[7,.5],[9,.5],[7,.5],[4,.5],[2,1],[-5,1],[0,.5],[4,.5],[7,.5],[9,.5],[12,1],[16,.5],[14,.5],[12,.5],[9,.5],[7,1],[5,.5],[4,.5],[2,1],[-1,.5],[2,.5],[0,2]]},
@@ -58,13 +62,17 @@ async function familySquabble(s){
  const taken=new Set(caps.map(c=>c.id)),pool=new Set(facePool()),bodies={};
  const T=caps.map((c,i)=>{const short=i<s.players.length?c.name:shortName(c.name),me={who:c.who,id:c.id,name:c.name,short,rel:'',say:c.name,body:D.bodyOf(c.id,bodies)};
   const kin=familyOf(c.id,4,{rand:rnd,avoid:[...taken],prefer:pool,fill:()=>{for(let k=0;k<60;k++){const d=deck();if(d&&!taken.has(d.id))return d.id;}return null;}}).filter(f=>f.id&&!taken.has(f.id)&&(f.rel!=='friend'||pool.has(f.id)));
-  while(kin.length<4){const d=deck();if(!d)break;if(!taken.has(d.id)&&!kin.some(f=>f.id===d.id))kin.push({id:d.id,rel:'friend'});}
+  while(kin.length<4){const d=deck();if(!d)break;if(!taken.has(d.id)&&!kin.some(f=>f.id===d.id||famName(f.id,f.rel).name===famName(d.id).name))kin.push({id:d.id,rel:'friend'});}
   kin.forEach(f=>taken.add(f.id));const rest=kin.map(f=>{const n=famName(f.id,f.rel);return {who:{id:f.id},id:f.id,name:n.name,short:shortName(n.name),say:n.say,rel:f.rel,body:D.bodyOf(f.id,bodies)};});
   const w=c.name.replace(/\s*\(.*?\)/g,'').split(/\s+/),sur=i<s.players.length||w.length<2?short:w[w.length-1];// a guest family goes by its last name
   return {i,sur,human:c.human,skill:cpu&&i===1?cpuSkill(s):.42+rnd()*.2,name:short,fam:`THE ${sur.toUpperCase()} FAMILY`,m:[me,...rest].map(p=>({...p,pose:'stand',mood:'normal'})),score:0,cash:0,joked:new Set()};});
  const crowdIds=(()=>{const l=facePool().filter(id=>!taken.has(id));for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
- const deal=(l,n)=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);};
- const boards=deal(BOARD,8),fives=deal(FIVE,5);
+ // real surveys (squabbleQuestions.js), opened up with all the words that count. The Quick Five gets short questions with plenty of answers
+ const boards=[],fives=[];{const old=new Set(seenIds()),l=QUESTIONS.filter(q=>!old.has(q.id));for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}
+  const wrong=q=>{const w=[];for(let k=0;k<40&&w.length<8;k++){const t=k%3?JOKES[Math.floor(rnd()*JOKES.length)]:QUESTIONS[Math.floor(rnd()*QUESTIONS.length)].a[0].say;if(!w.includes(t)&&RU.match(q,t)<0)w.push(t);}return w;},open=q=>{const o=RU.survey(q,SAME);o.w=wrong(o);return o;};
+  for(const q of l){if(fives.length<5&&q.a.length>=6&&q.q.length<=78&&/^(Name|Tell me|What)/.test(q.q))fives.push(open(q));else if(boards.length<8)boards.push(open(q));else if(fives.length>=5)break;}}
+ // Lucky reading them: 16 clips to a file, cut out here (a question without one is only the caption)
+ const voices=Promise.all([...boards.slice(0,quick?2:5),...(quick?[]:fives)].map(async q=>{const c=CLIPS.get(q.id),u=c&&USERP['music:fam-qp-'+c[0]];if(!u)return;try{const b=await assetBytes(u);snd.add('q-'+q.id,b.slice(c[1],c[1]+c[2]));}catch{}}));
  // ---- what the shots draw
  const st={shot:'title',t0:0,f:0,k:0,q:null,open:new Set(),flip:new Map(),bank:0,mult:1,strikes:0,x:null,hp:'talk',hx:0,shout:null,banner:null,lt:null,lit:-1,buzz:-1,pair:[0,0],kiss:null,still:0,rows:[],total:0,talk:false,tags:false,walkT:0,mood:'win'};
  let time=0,hurry=false,waiting=0,calm=0,adDraw=null,held=false,buzzWait=null,asking=null,askNow=null,typeNow=null;
@@ -153,13 +161,13 @@ async function familySquabble(s){
  function addX(n=1){st.strikes=Math.min(3,st.strikes+n);st.x={n:st.strikes,t:time,secs:1.7/Math.min(3,FAST())};snd.sfx.thud();snd.sfx.buzz();vibrate([60,40,60]);}
  // the answer goes to the house: Lucky calls it, the shutters open (or the door slams). Returns true when it's up there
  async function reveal(i,{x=true,add=true,fast=false,big=false}={}){cut('board',{hp:'point'});if(!fast)await say(pick(['open-1','open-2','open-3','open-4']));if(gone())return false;await nap(fast?250:650);if(gone())return false;
-  if(i>=0&&!st.open.has(i)){st.open.add(i);st.flip.set(i,time);snd.sfx.whoosh();await nap(280);snd.sfx.ding();if(add)st.bank+=st.q.a[i].pts;snd.crowd(i===0||big?'cheer':'applause',i===0?.5:.4);caption(`<b>${e(st.q.a[i].say)}</b>: ${st.q.a[i].pts} people`);await nap(fast?900:1700);return true;}
+  if(i>=0&&!st.open.has(i)){st.open.add(i);st.flip.set(i,time);snd.sfx.whoosh();await nap(280);snd.sfx.ding();if(add)st.bank+=st.q.a[i].pts;snd.crowd(i===0||big?'cheer':'applause',i===0?.5:.4);caption(`<b>${e(st.q.a[i].say.toUpperCase())}</b>: ${st.q.a[i].pts} people`);await nap(fast?900:1700);return true;}
   if(x){addX();snd.crowd('aww',.45);caption('');await nap(1900);}else{snd.sfx.buzz();snd.crowd('aww',.4);caption('Not up there!');await nap(1300);}return false;}
  // somebody answers: a human types it, a computer family thinks. {i, text}
  async function answer(f,k,secs,who,extra){const t=T[f],m=t.m[k];m.pose='think';m.mood='think';let r;
   if(t.human&&!AUTO()){caption('');const a=await type(who||`${m.short.toUpperCase()} · ${t.fam}`,st.q.q,secs,{keep:true});r=a.text?{i:RU.match(st.q,a.text),text:a.text}:{i:-1,text:''};}
   else{await nap(700+R()*1300);r=RU.cpuAnswer(st.q,st.open,t.skill,R,t.joked);if(extra)r=extra(r);}
-  m.pose='point';m.mood=r.i>=0?'happy':'silly';const line=r.text?(r.text.length>22?r.text+'!':pick(SHOUT).replace('{a}',r.text)):'Uh... I got nothing.';shout(line);caption(`<b>${e(m.short)}:</b> ${e(line)}`);await nap(readMs(line,1500));return r;}
+  m.pose='point';m.mood=r.i>=0?'happy':'silly';const line=r.text?(r.text.length>22?r.text.toUpperCase()+'!':pick(SHOUT).replace('{a}',r.text.toUpperCase())):'Uh... I got nothing.';shout(line);caption(`<b>${e(m.short)}:</b> ${e(line)}`);await nap(readMs(line,1500));return r;}
  // ---- the face-off: resolves which family got the board
  async function faceOff(r){for(let tries=0;tries<3;tries++){if(gone())return -1;const k=(r+tries)%5;st.pair=[Math.min(k,T[0].m.length-1),Math.min(k,T[1].m.length-1)];poses(0,'stand');poses(1,'stand');st.buzz=-1;
    cut('faceoff',{hp:'talk',names:true});snd.crowd('applause',.35);if(tries)await say('nobody');else await say(['faceoff-1','faceoff-2','faceoff-3','faceoff-4'][Math.min(3,st.mult>2?3:st.mult>1?2:r)]);if(gone())return -1;
@@ -173,7 +181,7 @@ async function familySquabble(s){
    const o=1-who;st.buzz=-1;cut('faceoff',{hp:'talk'});st.buzz=o;await say(ok?'beat':'other');if(gone())return -1;const b=await answer(o,st.pair[o],FACE_SECS);if(gone())return -1;const ok2=await reveal(b.i,{x:false});if(gone())return -1;
    if(ok||ok2){const win=!ok2?who:!ok?o:b.i<a.i?o:who;return win;}}
   return R()<.5?0:1;}
- async function round(r){st.q=boards[r];st.open=new Set();st.flip=new Map();st.bank=0;st.strikes=0;st.turn=-1;st.mult=quick?r+1:RU.roundMult(r);snd.musicOff(.4);snd.cue('sting',{vol:.6});if(st.mult>1)banner(st.mult===2?'DOUBLE POINTS':'TRIPLE POINTS');
+ async function round(r){st.q=boards[r];markSeen(st.q);st.open=new Set();st.flip=new Map();st.bank=0;st.strikes=0;st.turn=-1;st.mult=quick?r+1:RU.roundMult(r);snd.musicOff(.4);snd.cue('sting',{vol:.6});if(st.mult>1)banner(st.mult===2?'DOUBLE POINTS':'TRIPLE POINTS');
   let f=await faceOff(r);if(gone()||f<0)return;
   // play or pass
   const lead=T[f];cut('faceoff',{hp:'talk'});st.buzz=f;st.shout=null;await say('choice');if(gone())return;let play=1;if(lead.human&&!AUTO()){caption(`<b>${e(lead.fam)}</b>, it's your board.`);play=await buttons([['PLAY IT',1,'gold'],['PASS',0]]);}else{await nap(900);play=R()<.88?1:0;}if(gone())return;
@@ -192,13 +200,13 @@ async function familySquabble(s){
    const ok=await reveal(st.open.has(a.i)?-1:a.i,{x:false,add:false,big:true});if(gone())return;win=ok?o:f;poses(win,'cheer','win');poses(1-win,'sad','sad');cut('family',{f:win,withHost:true,hp:ok?'shock':'cheer'});snd.crowd('cheer',.6);await say(ok?'stole':'kept');}
   if(gone())return;const pts=st.bank*st.mult;T[win].score+=pts;setScores();snd.sfx.chime();snd.cue('sting',{vol:.6});banner(`${T[win].sur.toUpperCase()} FAMILY +${pts}`,'#9dff8a',2.6);await nap(2700);if(gone())return;
   // what was still behind the shutters, from the bottom up
-  const left=[...Array(n).keys()].filter(i=>!st.open.has(i)).reverse();if(left.length){cut('board',{hp:'point'});if(!quick)await say('rest');for(const i of left){if(gone())return;st.open.add(i);st.flip.set(i,time);snd.sfx.ding();caption(`<b>${e(st.q.a[i].say)}</b>: ${st.q.a[i].pts}`);await nap(quick?700:1250);}await nap(700);}
+  const left=[...Array(n).keys()].filter(i=>!st.open.has(i)).reverse();if(left.length){cut('board',{hp:'point'});if(!quick)await say('rest');for(const i of left){if(gone())return;st.open.add(i);st.flip.set(i,time);snd.sfx.ding();caption(`<b>${e(st.q.a[i].say.toUpperCase())}</b>: ${st.q.a[i].pts}`);await nap(quick?700:1250);}await nap(700);}
   poses(0,'stand');poses(1,'stand');if(gone())return;st.q=null;st.strikes=0;st.turn=-1;cut('wide',{hp:'talk'});caption(`<b>${e(T[0].fam)}</b> ${T[0].score} · <b>${e(T[1].fam)}</b> ${T[1].score}`);await nap(quick?1500:3000);}
  // ---- a commercial, like every show on the channel
  async function commercial(){cut('host',{hp:'talk'});await say('break');if(gone())return;snd.musicOff(.3);caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;const CM=require('src/engines/gameshow/commercials.js'),o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};snd.musicOff(.3);
   const c=CM.pickSpot({airs:'fam',rand:R});if(c.spot)await CM.playSpot(c.spot,o);else await CM.playTpirAd(CM.nextTpirAd(R),o);adDraw=null;if(gone())return;caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;snd.musicOff(.5);cut('host',{hp:'talk'});await say('back');}
  // ---- THE QUICK FIVE
- async function quickFive(f){const t=T[f];st.f=f;st.banner=null;st.rows=fives.map(()=>({}));st.total=0;st.q=null;poses(f,'stand');cut('host',{hp:'cheer'});snd.cue('sting',{vol:.6});await say('five-1');if(gone())return false;
+ async function quickFive(f){fives.forEach(markSeen);const t=T[f];st.f=f;st.banner=null;st.rows=fives.map(()=>({}));st.total=0;st.q=null;poses(f,'stand');cut('host',{hp:'cheer'});snd.cue('sting',{vol:.6});await say('five-1');if(gone())return false;
   for(const turn of [0,1]){const k=turn?0:Math.min(1,t.m.length-1),m=t.m[k];st.k=k;cut('quick',{f,k,hp:'talk',lt:null});caption(`<b>${e(m.short)}</b>${turn?'':' goes first'}`);await nap(1500);if(turn)await say('five-2');if(gone())return false;await say('five-go');if(gone())return false;
    st.hp='card';m.pose='think';m.mood='think';snd.bed('five',.4);const said=fives.map(()=>null),todo=[0,1,2,3,4];let left=RU.FIVE_SECS[turn];
    while(todo.length&&left>0&&!gone()){const n=todo.shift(),q=fives[n],first=turn?st.rows[n]:null;
@@ -210,7 +218,7 @@ async function familySquabble(s){
   const ok=st.total>=RU.FIVE_GOAL;t.cash=ok?RU.FIVE_PRIZE:st.total*RU.FIVE_POINT;setScores();st.mood=ok?'win':'good';poses(f,'cheer','win');snd.cue('win',{vol:.7});snd.crowd('cheer',.65);cut('win',{f,hp:ok?'cheer':'sorry'});banner(ok?'TEN THOUSAND DOLLARS!':`${money(t.cash)}!`,'#9dff8a',4);await say(ok?'five-win':'five-lose');if(gone())return false;await nap(2600);return ok;}
  s.debug={engine:'squabble',st,T,D,get waiting(){return buzzWait?'buzz':askNow?'type':asking?'ask':'';},buzz:f=>buzzWait?.(f),type:v=>typeNow?.(v),pass:()=>askNow?.(''),choose:v=>asking?.(v),skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},fives,boards};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...taken,...crowdIds.map(c=>c.id)],5000);
- await Promise.all([SQ.ready(SQ.SLOT_NAMES.filter(n=>SQ.tierOf(n)<3&&!n.startsWith('body-')),6000),D.readyBodies(6000)]);await faces;if(gone())return;
+ await Promise.all([SQ.ready(SQ.SLOT_NAMES.filter(n=>SQ.tierOf(n)<3&&!n.startsWith('body-')),6000),D.readyBodies(6000),Promise.race([voices,new Promise(r=>setTimeout(r,8000))])]);await faces;if(gone())return;
  // ---- the open
  cut('title');snd.cue('theme',{vol:.6,loop:true});snd.crowd('applause',.45);await nap(1200);await say('ann-open');if(gone())return;
  if(!quick){for(const f of [0,1]){cut('portrait',{f,still:1});await say(f?'ann-versus':'ann-meet');if(gone())return;caption(`<b>Announcer:</b> The ${e(T[f].sur)} family!`);await nap(900);poses(f,'wave','win');T[f].m[0].pose='cheer';st.still=0;snd.crowd('cheer',.45);await hear(snd.name(T[f].m[0].say));await nap(2600);poses(f,'stand');if(gone())return;}

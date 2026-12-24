@@ -72,4 +72,6 @@ const SHOUT=['{a}!','I\'m going to say... {a}!','{a}, Lucky!','Gotta be {a}!','E
 const FAMILY_YELL=['GOOD ANSWER!','GOOD ANSWER! GOOD ANSWER!','THAT\'S IT!','YOU GOT THIS!'];
 // Lucky's voice: a public stock voice on fish.audio ('Old radio': a crisp old-time radio man), nobody's copy
 const SQ_HOST_REF='190fab3282be4b97bf07c272c86814e2';
-Object.assign(exports,{SQ_HOST_REF,SQ_LINES:L,SHOUT,FAMILY_YELL});
+// what a guest family blurts out when they miss, on any question
+const JOKES="A lamp|Goetta|My high school yearbook|The Banker|A drum solo|Taxes|A whole ham|Nicolas Cage|A smaller ham|Jury duty|The moon|My good kidney|Glitter|A coupon|Ballroom dancing|My stepdad Gary|A canoe|Pilates|Soup, but with a fork|The horoscope|My other wife|A trombone|Property tax|A ghost, but a nice one|My lawyer|Turtles|Forklift certification|The nuclear codes|A sword fight|Two raccoons in a coat|My blood type|Gluten|My lucky underwear|A reasonably priced condo|The big one, Harold|A second opinion|Belgium|My cousin Steve|A parole officer|Half a sandwich|The DMV|A stick shift|Mayonnaise|Whatever he said|My emotional support ferret|The metric system|A fog machine|Somebody named Doug|Fourteen eggs|My therapist|A bidet|The splits|Jazz|An off-brand Dracula|Wet socks|My mother-in-law's teeth|The Constitution|A karate chop|Beans, loose|The good scissors".split('|');
+Object.assign(exports,{JOKES,SQ_HOST_REF,SQ_LINES:L,SHOUT,FAMILY_YELL});
