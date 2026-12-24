@@ -136,7 +136,7 @@ async function ratScrew(s){
  G.key=k=>{if(!playing)return st.ui?.mode==='mode'?({1:'m-classic',2:'m-tomb',enter:'m-tomb'})[k]||null:null;if(!shared){if(k===' '||k==='enter'){slap(me);return true;}return null;}if(k==='a'||k===' '||k==='shift'){slap(0);return true;}if(k==='l'||k==='enter'){slap(1);return true;}return null;};
  G.bot=u=>u.mode==='mode'?{mode:'tomb'}:null;
  s.howTo='The cards flip themselves. Slap when two match in a row, or with one card between. First hand down takes the pile; a wrong slap burns a card.';s.setScores([26,26]);
- G.debug({R,get S(){return S;},get slaps(){return slaps;},slap,get now(){return now();},get playing(){return playing;},get spec(){return spec;},set clock(v){acc=v;}});
+ G.debug({R,bot(){st.auto=true;return G.botAct()||(playing?'slap':null);},get S(){return S;},get slaps(){return slaps;},slap,get now(){return now();},get playing(){return playing;},get spec(){return spec;},set clock(v){acc=v;}});
 
  await G.run(async()=>{G.front.coachOn=false;
   if(!board){st.waitMode=!!G.net&&me!==0;const m=await G.ask(0,'mode',{},{mode:'tomb'});mode=m.mode==='classic'?'classic':'tomb';st.waitMode=false;}
