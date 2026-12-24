@@ -56,7 +56,9 @@ async function loadBody(R,name,skm,pic){const M=await skm(name);const F=PR.bindF
  const outfits=[skin?ch.groups.find(g=>g.mat==='skin').t:null],hairs=[hair?ch.groups.find(g=>g.mat==='hair').t:null];
  for(let k=1;k<6;k++){const im=await pic(`trun:${name}-skin-${k}`);outfits.push(im?R.texture(im,{mips:true}):outfits[0]);}
  for(let k=1;k<4;k++){const im=await pic(`trun:${name}-hair-${k}`);hairs.push(im?R.texture(im,{mips:true}):hairs[0]);}
- return {name,M,F,ch,outfits,hairs,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:(()=>{const fp=facePatch(R,F);DEF_FRAME=fp.frame;return fp;})(),hand:'hand_r'};}
+ // the store outfits (6-11) come in the first time somebody wears one (the player buys it, a club's crowd)
+ const want=k=>{if(!(k>5&&k<12)||outfits[k]!==undefined)return;outfits[k]=null;pic(`trun:${name}-skin-${k}`).then(im=>{outfits[k]=im?R.texture(im,{mips:true}):outfits[0];}).catch(()=>{outfits[k]=outfits[0];});};
+ return {name,M,F,ch,outfits,hairs,want,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:(()=>{const fp=facePatch(R,F);DEF_FRAME=fp.frame;return fp;})(),hand:'hand_r'};}
 
 // ---------------------------------------------------------------- people
 let PID=1;

@@ -333,6 +333,7 @@ function setConvention(c){const [name,,booths]=c;CONVENTION.hud=[name,'This week
 const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK,
  'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES,
  'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT,'home-kid':CHILD_HOME,taproom:TAPROOM,concert:CONCERT,station:STATION,convention:CONVENTION};
+Object.assign(ROOMS,require("src/engines/mw/lifeRooms.js").ROOMS);/* round 4: bank, pawn, casino, nightclub, cabaret, gym, houses */
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[
