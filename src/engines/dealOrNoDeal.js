@@ -42,13 +42,17 @@ async function dealOrNoDeal(s){
  const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
  // ---- what the shots draw
  const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,sel:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
- let time=0,hurry=false,waiting=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,selAt=0,decWait=null,readyAt=0,asking=null;
+ let time=0,hurry=false,waiting=0,calm=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,selAt=0,decWait=null,readyAt=0,asking=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
+ // HOLDS (owner, Dec 24: "hold longer on the pacing so it flows a little better"): a line stays up long enough to read it, and a case's
+ // sound is heard out before the camera leaves it. The fast games (board, CPU) keep shorter ones
+ const readMs=(t,min=2100)=>Math.max(min,1100+String(t).length*62);
+ const hearOut=async(min,max)=>{await nap(min);const more=Math.min(max-min,Math.max(fx.left(),snd.crowdLeft()-1.6)*1000);if(more>60&&s.alive)await nap(more);};
  const caption=h=>{cap.innerHTML=h||'';};
  const hostSays=(t,who='host')=>caption(`<b>${WHO[who]}:</b> ${e(t)}`);
  async function say(key,o={}){if(!s.alive)return;const p=snd.say(key,o);hostSays(o.text??p.text,p.who);st.talk=p.who==='host';let done=false;p.then(()=>{done=true;});
-  await new Promise(r=>{waiting++;const f=()=>{if(done||!s.alive||hurry||FAST()>2.5){hurry=false;waiting--;snd.skip();return r();}setTimeout(f,30);};f();});st.talk=false;if(FAST()>2.5)await nap(500);}
+  await new Promise(r=>{waiting++;const f=()=>{if(done||!s.alive||hurry||FAST()>2.5){hurry=false;waiting--;snd.skip();return r();}setTimeout(f,30);};f();});st.talk=false;if(FAST()>2.5)await nap(500);else if(!quick&&s.alive)await nap(280);/* a breath before the next cut */}
  const shout=(text,x=.5)=>{st.shout={text,x};};
  const banner=(text,col='#ffd76a',secs=2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
  // ---- touch: a case on the steps, the button or its lid; any other tap hurries things along
@@ -56,9 +60,9 @@ async function dealOrNoDeal(s){
   if(pickWait){if(time<readyAt)return;const h=D.caseAt(hits,x,y);if(!h||st.picked?.has(h.n))return;
    // the first tap lights her up, a tap on another one moves the light, a second tap on the lit one picks her (owner, Dec 23)
    if(st.sel!==h.n){st.sel=h.n;selAt=time;vibrate(8);fx.lit();caption(`Case <b>${h.n}</b>? Tap it again to pick it.`);return;}
-   if(time-selAt<.15)return;vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;st.sel=0;f(h.n);return;}
-  if(decWait){if(time<readyAt||!btn)return;const v=inB(btn.deal)?1:inB(btn.no)?0:null;if(v!=null){const f=decWait;decWait=null;f(v);}return;}
-  if(waiting&&!asking)hurry=true;});
+   if(time-selAt<.15)return;vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;st.sel=0;calm=time+1;f(h.n);return;}
+  if(decWait){if(time<readyAt||!btn)return;const v=inB(btn.deal)?1:inB(btn.no)?0:null;if(v!=null){const f=decWait;decWait=null;calm=time+1;f(v);}return;}
+  /* a stray extra tap right after picking a case (or answering) must not skip what the contestant says */if(waiting&&!asking&&time>calm)hurry=true;});
  const onKey=ev=>{if(!decWait||s.paused||time<readyAt)return;const k=ev.key.toLowerCase();if(k==='d'||k==='n'){const f=decWait;decWait=null;f(k==='d'?1:0);}};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
  function buttons(list){bar.innerHTML='';return new Promise(res=>{asking=v=>{asking=null;bar.innerHTML='';res(v);};for(const [label,val,cls] of list){const b=document.createElement('button');b.className='dl-btn '+(cls||'');b.textContent=label;b.onclick=()=>{vibrate(10);asking?.(val);};bar.append(b);}});}
  function skipButton(){bar.innerHTML='';const b=document.createElement('button');b.className='dl-btn small';b.textContent='SKIP AHEAD ▸▸';b.onclick=()=>{st.turbo=14;b.remove();};bar.append(b);}
@@ -70,7 +74,7 @@ async function dealOrNoDeal(s){
  const sideTalk=B=>st.shot==='con'&&B.x1-B.x0>B.sh*1.25;
  function speech(text,x,y,maxW,fs,right){g.save();g.font=`900 ${fs}px "SC Nunito",sans-serif`;const words=text.split(' '),lines=[];let ln='';for(const w of words){if(ln&&g.measureText(ln+' '+w).width>maxW-fs*1.4){lines.push(ln);ln=w;}else ln=ln?ln+' '+w:w;}lines.push(ln);
   const w=Math.min(maxW,Math.max(...lines.map(l=>g.measureText(l).width))+fs*1.4),h=lines.length*fs*1.15+fs*.8;if(right!=null)x=right-w/2;x=clamp(x,w/2+6,s.W-w/2-6);g.fillStyle='#fff';g.strokeStyle='#10134a';g.lineWidth=3;g.beginPath();g.roundRect(x-w/2,y,w,h,fs*.7);g.fill();g.stroke();lines.forEach((l,i)=>D.txt(g,l,x,y+fs*.98+i*fs*1.15,fs,'#10134a'));g.restore();return h;}
- function crowd(W,H){const WM=require('src/engines/wm/stage.js'),bd=WM.backdrop(g,W,H,time,'set-audience',{});const m=st.mood||'win',ps=m==='win'?'cheer':m==='sad'?'gasp':'clap';
+ function crowd(W,H){const WM=require('src/engines/wm/stage.js'),pw=.84,px=(1-pw)*clamp((time-st.t0)/7,0,1),/* the camera drifts along the rows */bd=WM.backdrop(g,W,H,time,'set-audience',quick?{}:{focus:[px,.04,px+pw,.96],maxZoom:1.2});const m=st.mood||'win',ps=m==='win'?'cheer':m==='sad'?'gasp':'clap';
   if(bd)HOUSE.house(g,crowdIds,WM.SEATS['set-audience'][bd.shape],bd,st.call?'tense':m==='win'?'win':m==='sad'?'sad':'good',time);else WM.crowd(g,crowdIds.slice(0,W>H?9:5).map(c=>c.id),0,W,H*.92,H*.5,{t:time,mood:()=>m,arms:()=>m==='win'?'cheer':'down'});}
  // name plates under the supporters: the name, and who they are to the contestant
  function benchTags(cx,span,H){const f=st.c.short.replace(/\s*\(CPU\)$/,''),poss=(f+(/s$/i.test(f)?'’':'’s')).toUpperCase(),w=Math.min(span*.29,300),h=clamp(Math.min(w*.3,H*.15),30,62);
@@ -108,14 +112,14 @@ async function dealOrNoDeal(s){
  async function choose(c,label,auto=false,not=[]){st.label=label;st.sel=0;cut('stairs',{hot:0,reveal:null});if(c.human&&!auto&&!AUTO()){snd.skip();caption(`<b>${label}</b>`);readyAt=time+.35;return new Promise(res=>{pickWait=res;});}await nap(auto?160:quick?260:650);return pick(remaining().filter(n=>!not.includes(n)));}
  // one case: she opens it, the amount goes dark on the board, everybody reacts
  async function openCase(c,n,{fast=false,mute=false}={}){const v=st.at[n],good=v<1000,awful=v>=100000,name=MODELS[n-1];st.hot=n;
-  if(fast){caption(`<b>${e(c.short)}:</b> ${e(fillIn(pick(CON.pick),n))}`);await nap(mute?120:420);}
-  else{c.pose='point';c.mood='normal';cut('con');const line=fillIn(pick(CON.pick),n);shout(line);caption(`<b>${e(c.short)}:</b> ${e(line)}`);await nap(1050);if(gone())return;cut('model',{hot:n,lt:[name,'Case '+n]});await say('open');if(gone())return;await nap(v>=200000||st.left.length<9?900:300);}
-  if(gone())return;fx.latch();st.reveal={n,v,k:0,good};await nap(fast?(mute?260:620):650);if(gone())return;
+  if(fast){caption(`<b>${e(c.short)}:</b> ${e(fillIn(pick(CON.pick),n))}`);await nap(mute?120:650);}
+  else{c.pose='point';c.mood='normal';cut('con');const line=fillIn(pick(CON.pick),n);shout(line);caption(`<b>${e(c.short)}:</b> ${e(line)}`);await nap(readMs(line));if(gone())return;cut('model',{hot:n,lt:[name,'Case '+n]});await say('open');if(gone())return;await nap(v>=200000||st.left.length<9?1200:500);}
+  if(gone())return;fx.latch();await nap(fast?(mute?60:200):520);if(gone())return;st.reveal={n,v,k:0,good};await nap(fast?(mute?240:520):750);if(gone())return;
   st.left=st.left.filter(x=>x!==v);st.flash={vs:[v],t0:time,until:time+1.1};fx.dark();caption(`Case <b>${n}</b>: <b>${money(v)}</b>`);
   if(v===1000000)fx.million();else if(awful)fx.bad();else if(good)fx.good();if(!mute)snd.crowd(awful?'aww':good?'cheer':'applause',.4);
-  await nap(fast?(mute?200:560):900);st.gone.add(n);if(gone())return;
+  if(fast)await nap(mute?200:1000);else await hearOut(awful?2600:2000,awful?4200:3200);st.gone.add(n);if(gone())return;
   if(!fast){const m=awful?'sad':good?'win':'normal';st.mood=m;const roll=R();
-   if(awful||good){if(roll<.55){c.pose=awful?'sad':'cheer';c.mood=m;cut('con');const w=pick(awful?CON.high:CON.low);shout(w);caption(`<b>${e(c.short)}:</b> ${e(w)}`);}else if(roll<.8){poses(st.bench,awful?'nervous':'cheer',m);cut('bench',{votes:false});}else cut('crowd');await nap(1000);if(gone())return;}
+   if(awful||good){if(roll<.55){c.pose=awful?'sad':'cheer';c.mood=m;cut('con');const w=pick(awful?CON.high:CON.low);shout(w);caption(`<b>${e(c.short)}:</b> ${e(w)}`);}else if(roll<.8){poses(st.bench,awful?'nervous':'cheer',m);caption('');cut('bench',{votes:false});}else{caption('');cut('crowd');}await nap(st.shot==='con'?2300:st.shot==='bench'?2900:3300);if(gone())return;}
    if(v===1000000){cut('host',{hp:'wince'});await say('million');}else if(R()<.42||awful){cut('host',{hp:awful?'wince':good?'laugh':'talk'});await say(awful?pick(['high-1','high-2','high-3']):good?'low':pick(['mid-1','mid-2']));}
    c.pose='stand';c.mood='normal';poses(st.bench,'stand');}
   st.reveal=null;st.hot=0;}
@@ -129,15 +133,15 @@ async function dealOrNoDeal(s){
  async function theCall(c,r,before,{fast=false}={}){const sw=RU.swing(before,st.left);st.offer=RU.offerFor(st.left,r,rnd);st.round=r;st.lid=st.lidTo=0;st.press=0;st.label=st.hypo?'THE OFFER WOULD HAVE BEEN':"THE BANKER'S OFFER";
   if(st.hypo){cut('offer',{board:false});fx.offer();caption(`The offer would have been <b>${money(st.offer)}</b>`);await nap(1300);return;}
   st.board=false;fx.lights();snd.bed('call',.4);c.pose='nervous';cut('center',{call:true,hp:'talk'});fx.ring();
-  if(!fast){if(r===0&&!st.met){st.met=true;cut('booth');await say('banker-2');if(gone())return;cut('center',{call:true,hp:'talk'});fx.ring();}await say('ring');if(gone())return;await nap(500);cut('host',{call:true,hp:'phone'});await say('hello');if(gone())return;await nap(500);await say('mm-hm');if(gone())return;cut('booth');caption('');await nap(1700);if(gone())return;cut('host',{call:true,hp:'phone'});await say('mm-hm');if(gone())return;await nap(300);if(gone())return;
+  if(!fast){if(r===0&&!st.met){st.met=true;cut('booth');await say('banker-2');if(gone())return;cut('center',{call:true,hp:'talk'});fx.ring();}await say('ring');if(gone())return;await nap(900);cut('host',{call:true,hp:'phone'});await say('hello');if(gone())return;await nap(500);await say('mm-hm');if(gone())return;cut('booth');caption('');await nap(2600);if(gone())return;cut('host',{call:true,hp:'phone'});await say('mm-hm');if(gone())return;await nap(300);if(gone())return;
    cut('center',{call:true,hp:'hangup'});await say(r>=6?'bank-late':sw==='good'?pick(['bank-good','bank-good-2','bank-spite']):sw==='bad'?pick(['bank-bad','bank-bad-2']):pick(['bank-even','bank-even-2']));if(gone())return;if(R()<.4){await say('think-happens');if(gone())return;}await say('offer');}
   else{await nap(700);cut('booth');await nap(700);}
-  if(gone())return;const avg=st.left.reduce((a,b)=>a+b,0)/st.left.length,big=st.offer>=100000||st.offer>=avg*.85;cut('offer');await nap(450);big?fx.offer():fx['offer-low']();snd.crowd(big?'cheer':'aww',.4);const c1=`<b>The Banker offers ${money(st.offer)}</b>`;caption(c1);await nap(fast?1000:1300);if(gone())return;
+  if(gone())return;const avg=st.left.reduce((a,b)=>a+b,0)/st.left.length,big=st.offer>=100000||st.offer>=avg*.85;cut('offer');await nap(450);big?fx.offer():fx['offer-low']();snd.crowd(big?'cheer':'aww',.4);const c1=`<b>The Banker offers ${money(st.offer)}</b>`;caption(c1);await nap(fast?1300:2400);if(gone())return;
   if(!fast){await say(!st.prev?'offer-first':big&&R()<.5?'offer-great':st.offer>st.prev?'offer-up':'offer-down');caption(c1);}st.prev=st.offer;}
  async function decide(c,r,{fast=false,breakNow=false}={}){
   if(breakNow){await commercial();if(gone())return 0;}
   if(!fast){cut('center',{call:true,hp:'arms'});c.pose='think';c.mood='think';if(r%3===1){await say('decision');if(gone())return 0;}await say('deal-q');if(gone())return 0;
-   st.bench.forEach(p=>{p.vote=RU.advice(st.left,st.offer,r,p.nerve)+'!';p.pose=p.vote==='DEAL!'?'cheer':'nodeal';});if(r%2===0||r>4){await say('ask-them');if(gone())return 0;}cut('bench',{call:true,votes:true});snd.crowd('shout',.5);caption(st.bench.map(p=>`<b>${e(p.short)}:</b> ${p.vote}`).join('  '));await nap(2100);if(gone())return 0;}
+   st.bench.forEach(p=>{p.vote=RU.advice(st.left,st.offer,r,p.nerve)+'!';p.pose=p.vote==='DEAL!'?'cheer':'nodeal';});if(r%2===0||r>4){await say('ask-them');if(gone())return 0;}cut('bench',{call:true,votes:true});snd.crowd('shout',.5);caption(st.bench.map(p=>`<b>${e(p.short)}:</b> ${p.vote}`).join('  '));await nap(4200);if(gone())return 0;}
   fx.heart(clamp(62+r*6+(st.offer>100000?14:0),60,130));st.lid=st.lidTo=0;st.press=0;btn=null;
   let v;if(c.human&&!AUTO()){cut('decision',{board:true});caption(`<b>${money(st.offer)}</b> · ${st.left.length} amounts left · Deal, or no deal?`);readyAt=time+.7;
    // Speed Deal: 20 seconds, and running out is NO DEAL
@@ -146,8 +150,8 @@ async function dealOrNoDeal(s){
   else{cut('decision',{board:true});caption(`${e(c.short)} is thinking about <b>${money(st.offer)}</b>...`);await nap(1300);v=RU.wouldDeal(st.left,st.offer,r,c.nerve)?1:0;}
   if(gone())return 0;fx.heartOff();vibrate(v?[40,40,120]:25);
   if(v){st.press=1;fx.button();}else{st.lidTo=1;fx.lid();}await nap(650);if(gone())return v;const w=pick(v?CON.yes:CON.no);caption(`<b>${e(c.short)}:</b> ${e(w)}`);
-  if(v){c.pose='press';c.mood='happy';snd.cue('deal',{vol:.65});snd.crowd('cheer',.55);banner('DEAL · '+money(st.offer),'#7dff8a',2.4);await nap(1500);}
-  else{c.pose='nodeal';c.mood='mad';snd.cue('nodeal',{vol:.55});snd.crowd('cheer',.45);if(!fast){cut('con',{board:false});shout(w);await nap(1200);if(gone())return v;cut('host',{hp:'talk'});await say(pick(['no-deal','no-deal-2']));}else banner('NO DEAL','#ff7a7a',1.2);}
+  if(v){c.pose='press';c.mood='happy';snd.cue('deal',{vol:.65});snd.crowd('cheer',.55);banner('DEAL · '+money(st.offer),'#7dff8a',3.2);await nap(quick?1700:2900);}
+  else{c.pose='nodeal';c.mood='mad';snd.cue('nodeal',{vol:.55});snd.crowd('cheer',.45);if(!fast){cut('con',{board:false});shout(w);await nap(readMs(w,2400));if(gone())return v;cut('host',{hp:'talk'});await say(pick(['no-deal','no-deal-2']));}else banner('NO DEAL','#ff7a7a',1.2);}
   c.pose='stand';c.mood='normal';st.call=false;return v;}
  // SPEED DEAL (the board game; the show did it on its 200th): pick all of the round's cases, then they open together
  async function speedRound(c,need){const picked=[];st.picked=new Set();
@@ -162,7 +166,7 @@ async function dealOrNoDeal(s){
    await theCall(c,r,before,{fast});if(gone())return false;if(st.hypo)continue;
    if(await decide(c,r,{fast,breakNow:first&&r===3})){c.deal=true;c.won=st.offer;return r+1;}if(gone())return false;}
   return true;}
- async function reveal(c,n){const v=st.at[n];st.reveal=null;st.board=false;snd.bed('final',.4);fx.heart(100);cut('own');await nap(1700);if(gone())return v;fx.heartOff();snd.musicOff(.1);fx.latch();st.reveal={n,v,k:0,good:true};caption(`Case <b>${n}</b>: <b>${money(v)}</b>`);await nap(1700);return v;}
+ async function reveal(c,n){const v=st.at[n];st.reveal=null;st.board=false;snd.bed('final',.4);fx.heart(100);cut('own');await nap(2300);if(gone())return v;fx.heartOff();snd.musicOff(.1);fx.latch();st.reveal={n,v,k:0,good:true};caption(`Case <b>${n}</b>: <b>${money(v)}</b>`);await nap(3000);return v;}
  // ---- one contestant's whole game
  async function playFor(c,idx){const fast=quick||!c.human,first=idx===0&&!quick;
   const other=P.find(p=>p!==c);st.c=c;const FAM=require('src/data/family.js').familyOf(c.id,3,{rand:rnd,prefer:new Set(facePool()),fill:()=>guest().id});while(FAM.length<3)FAM.push({id:guest().id,rel:'friend'});
@@ -171,18 +175,18 @@ async function dealOrNoDeal(s){
   void DS.ready(st.bench.map(p=>'body-'+p.body),4000);void HOUSE.warmFaces(st.bench.map(p=>p.id));Object.assign(st,{gone:new Set(),left:VALUES.slice(),own:0,at:RU.dealCases(rnd),board:false,hot:0,reveal:null,call:false,hypo:false,turbo:1,two:null,podium:false,votes:false,prev:0});if(!c.human)skipButton();
   c.pose='wave';c.mood='win';
   // the host brings them out of the audience, like the show; the name comes up on the screen while he says it
-  cut('host',{hp:'point',call:false,board:false});await say('come-out');if(gone())return;snd.cue('entrance',{vol:.5});snd.crowd('applause',.5);cut('crowd',{mood:'win'});banner(c.name.toUpperCase(),'#ffd76a',2);caption(`<b>Announcer:</b> ${e(c.name)}!`);await snd.name(c.name);await nap(fast?500:2400);if(gone())return;
-  cut('center',{hp:'clap',walk:1,lt:[c.name,c.human?`Contestant ${idx+1}`:'The computer\'s turn']});await nap(fast?1200:2200);if(gone())return;
-  if(!fast){cut('center',{hp:'fist',walk:0});await say('fist');if(gone())return;const m=1+Math.floor(R()*3);await say('meet-'+m);if(gone())return;cut('con');c.pose='cheer';const q=m===3?pick(CON.want):quoteOf(c.id,R)||pick(CON.want);shout(q);caption(`<b>${e(c.short)}:</b> ${e(q)}`);await nap(1300+q.length*32);if(gone())return;cut('host',{hp:'laugh'});await say('react-'+(1+Math.floor(R()*3)));if(gone())return;
+  cut('host',{hp:'point',call:false,board:false});await say('come-out');if(gone())return;snd.cue('entrance',{vol:.5});snd.crowd('applause',.5);cut('crowd',{mood:'win'});banner(c.name.toUpperCase(),'#ffd76a',fast?2:4.4);caption(`<b>Announcer:</b> ${e(c.name)}!`);await snd.name(c.name);await nap(fast?900:4200);if(gone())return;
+  cut('center',{hp:'clap',walk:1,lt:[c.name,c.human?`Contestant ${idx+1}`:'The computer\'s turn']});await nap(fast?1300:3000);if(gone())return;
+  if(!fast){cut('center',{hp:'fist',walk:0});await say('fist');if(gone())return;const m=1+Math.floor(R()*3);await say('meet-'+m);if(gone())return;cut('con');c.pose='cheer';const q=m===3?pick(CON.want):quoteOf(c.id,R)||pick(CON.want);shout(q);caption(`<b>${e(c.short)}:</b> ${e(q)}`);await nap(readMs(q,2600));if(gone())return;cut('host',{hp:'laugh'});await say('react-'+(1+Math.floor(R()*3)));if(gone())return;
    await say('supporters');if(gone())return;snd.crowd('applause',.4);// one by one, the closest first: name plate, who they are to the contestant, a wave; then all three together
-   for(const [k,i] of [1,0,2].entries()){const p=st.bench[i];poses(st.bench,'stand','normal');p.pose='wave';p.mood='win';if(k)st.lit=i;else cut('bench',{tags:true,lit:i});caption(`<b>${e(c.short)}:</b> ${k===0?'This is':k===1?'That’s':'And'} my ${e(p.rel)}${p.name.toLowerCase()===p.rel?'':', '+e(p.name)}!`);await snd.name(p.say);await nap(1500);if(gone())return;}
-   st.lit=-1;poses(st.bench,'cheer','win');snd.crowd('cheer',.4);await nap(2600);poses(st.bench,'stand','normal');st.tags=false;if(gone())return;cut('center',{hp:'talk',walk:0});await say('chance');if(gone())return;await say('ready-to-play');if(gone())return;}
+   for(const [k,i] of [1,0,2].entries()){const p=st.bench[i];poses(st.bench,'stand','normal');p.pose='wave';p.mood='win';if(k)st.lit=i;else cut('bench',{tags:true,lit:i});caption(`<b>${e(c.short)}:</b> ${k===0?'This is':k===1?'That’s':'And'} my ${e(p.rel)}${p.name.toLowerCase()===p.rel?'':', '+e(p.name)}!`);await snd.name(p.say);await nap(2500);if(gone())return;}
+   st.lit=-1;poses(st.bench,'cheer','win');snd.crowd('cheer',.4);await nap(4000);poses(st.bench,'stand','normal');st.tags=false;if(gone())return;cut('center',{hp:'talk',walk:0});await say('chance');if(gone())return;await say('ready-to-play');if(gone())return;}
   // the case that stays
-  snd.bed('stairs',.34);cut('host',{hp:'point'});await say(fast?'pick-own-2':'pick-own');if(gone())return;const own=await choose(c,'PICK YOUR CASE');if(gone())return;st.hot=own;const l=fillIn(pick(CON.own),own);caption(`<b>${e(c.short)}:</b> ${e(l)}`);fx.pick();snd.cue('picked',{vol:.45});await nap(fast?500:1000);
-  cut('model',{hot:own,lt:[MODELS[own-1],'Case '+own]});st.carry=true;caption(`${e(MODELS[own-1])} brings case <b>${own}</b> down.`);await nap(fast?700:1700);st.carry=false;if(gone())return;st.own=c.own=own;st.hot=0;cut('center',{hp:'talk',walk:0});if(!fast)await say('own-1');if(gone())return;if(!fast)await say('own-2');if(gone())return;st.board=true;fx.board();cut('host',{hp:'point'});await say('round-0');if(gone())return;
+  snd.bed('stairs',.34);cut('host',{hp:'point'});await say(fast?'pick-own-2':'pick-own');if(gone())return;const own=await choose(c,'PICK YOUR CASE');if(gone())return;st.hot=own;const l=fillIn(pick(CON.own),own);fx.pick();snd.cue('picked',{vol:.45});caption('');await nap(fast?200:900);if(gone())return;c.pose='point';if(!quick)cut('con');shout(l);caption(`<b>${e(c.short)}:</b> ${e(l)}`);await nap(quick?900:fast?1500:readMs(l,2900));c.pose='stand';if(gone())return;
+  cut('model',{hot:own,lt:[MODELS[own-1],'Case '+own]});st.carry=true;caption(`${e(MODELS[own-1])} brings case <b>${own}</b> down.`);await nap(fast?900:2800);st.carry=false;if(gone())return;st.own=c.own=own;st.hot=0;cut('center',{hp:'talk',walk:0});if(!fast)await say('own-1');if(gone())return;if(!fast)await say('own-2');if(gone())return;st.board=true;fx.board();cut('host',{hp:'point'});await say('round-0');if(gone())return;
   const res=await rounds(c,0,{fast,first});if(gone())return;
   if(c.deal){// the play-out: what would have happened
-   st.board=false;cut('win',{mood:'win'});c.pose='cheer';c.mood='win';caption(`<b>${e(c.short)}</b> takes home <b>${money(c.won)}</b>!`);await nap(1800);if(gone())return;const t0=st.turbo;
+   st.board=false;cut('win',{mood:'win'});c.pose='cheer';c.mood='win';caption(`<b>${e(c.short)}</b> takes home <b>${money(c.won)}</b>!`);await nap(quick?1800:3400);if(gone())return;const t0=st.turbo;
    if(!quick){st.hypo=true;cut('host',{hp:'talk'});await say('proveout');if(gone())return;if(res<ROUNDS.length)await rounds(c,res,{fast:true,auto:true});if(gone())return;st.hypo=false;}
    st.turbo=t0;cut('host',{hp:'point'});await say('your-case');if(gone())return;c.had=await reveal(c,own);if(gone())return;const good=c.won>=c.had;good?fx.good():fx.bad();snd.crowd(good?'cheer':'aww',.5);banner(good?'GREAT DEAL!':'IT WAS IN THERE!',good?'#7dff8a':'#ff7a7a');cut('host',{hp:good?'clap':'wince',reveal:null});await say(good?'good-deal':'bad-deal');}
   else{// all the way: the last two cases
@@ -190,16 +194,16 @@ async function dealOrNoDeal(s){
    await say('swap');if(gone())return;if(c.human&&!AUTO()){cut('two');swap=await buttons([[`KEEP CASE ${own}`,0,'gold'],[`SWAP FOR ${last}`,1]]);}else{await nap(900);swap=R()<.35?1:0;}if(gone())return;await say(swap?'swapped':'kept');if(gone())return;
    if(swap){st.own=c.own=last;st.two=own;}c.won=c.had=await reveal(c,st.own);if(gone())return;const big=c.won>=100000;
    if(c.won===1000000)snd.cue('win',{vol:.8});else if(big)snd.cue('win',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
-  if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';if(snd.musicName!=='win')snd.cue(nice?'win':'theme',{vol:nice?.6:.4});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?1700:3000);bar.innerHTML='';st.turbo=1;}
+  if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';if(snd.musicName!=='win')snd.cue(nice?'win':'theme',{vol:nice?.6:.4});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?2200:5200);bar.innerHTML='';st.turbo=1;}
  s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get lastPick(){return lastPick;},caseAt:(x,y)=>D.caseAt(hits,x,y)?.n||0,get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...P.map(c=>c.id),...crowdIds.map(c=>c.id)],5000);
  await DS.ready([...DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3&&!n.startsWith('body-')),...P.map(c=>'body-'+c.body)],6000);await faces;if(gone())return;
  // ---- the open
  cut('title');snd.cue('theme',{vol:.7,loop:true});snd.crowd('applause',.4);await nap(900);await say('ann-open');if(gone())return;
- if(!quick){cut('crowd',{mood:'win'});snd.crowd('cheer',.5);await nap(3800);if(gone())return;cut('wide');snd.crowd('applause',.5);await nap(2400);await say('welcome');if(gone())return;cut('host',{hp:'talk'});await say('ready');if(gone())return;await say('gorgeous');if(gone())return;
-  cut('host',{hp:'point'});await say('ladies');if(gone())return;snd.bed('stairs',.4);st.entering=true;cut('stairs');caption('');await nap(3300);st.entering=false;if(gone())return;cut('host',{hp:'laugh'});await say('hi-models');if(gone())return;cut('stairs',{wave:true});await say('hi-howie');st.wave=false;if(gone())return;cut('host',{hp:'laugh'});await say('love-that');if(gone())return;
+ if(!quick){cut('crowd',{mood:'win'});snd.crowd('cheer',.5);await nap(6400);if(gone())return;cut('wide');snd.crowd('applause',.5);await nap(3200);await say('welcome');if(gone())return;cut('host',{hp:'talk'});await say('ready');if(gone())return;await say('gorgeous');if(gone())return;
+  cut('host',{hp:'point'});await say('ladies');if(gone())return;snd.bed('stairs',.4);st.entering=true;cut('stairs');caption('');await nap(4600);st.entering=false;if(gone())return;cut('host',{hp:'laugh'});await say('hi-models');if(gone())return;cut('stairs',{wave:true});await say('hi-howie');st.wave=false;if(gone())return;cut('host',{hp:'laugh'});await say('love-that');if(gone())return;
   cut('stairs');await say('rules-1');if(gone())return;st.board=true;fx.board();cut('stairs');await say('rules-2');if(gone())return;snd.crowd('cheer',.5);await nap(1800);if(gone())return;st.board=false;cut('booth');await say('banker');if(gone())return;}
  for(const [i,c] of P.entries()){await playFor(c,i);if(gone())return;}
- cut('crowd',{mood:'win'});snd.crowd('applause',.5);await nap(1100);if(gone())return;cut('wide');await say('bye');if(gone())return;
+ cut('crowd',{mood:'win'});snd.crowd('applause',.5);caption('');await nap(quick?1300:4200);if(gone())return;cut('wide');await say('bye');if(gone())return;
  s.finish(s.players.map((_,i)=>Math.round(P[i]?.won||0)),P.map(c=>`${c.short} ${c.deal?'made a deal for':'went all the way for'} ${money(c.won)}${c.deal?` (case ${c.own} had ${money(c.had)})`:''}`).join(' · ')+'.');}
 Object.assign(exports,{dealOrNoDeal});

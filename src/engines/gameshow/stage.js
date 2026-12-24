@@ -190,8 +190,9 @@ function moneyBanner(g,W,H,big,small,a=1,col='#ffe23a'){g.save();g.globalAlpha=a
 // (or hasn't decoded yet) plays the original synth kit below instead: brass + bass + drums bed, crowd, fanfares.
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const TPIR_GAIN={'wheel-dollar':1.16,'showcase-win':.64,'range-game-full':.28,'ding-ding-ding':1.6,'safe-creak':2.24,'safe-slam':1.16,'applause':0.6,'first-chip':0.92,'gay-winner':4.0,'barkers-bargain-bar':0.41,'bell':0.58,'big-winner':0.33,'bumper':0.72,'buzzer-losing-horn-2':0.69,'buzzer-losing-horn':0.46,'buzzer-overbid-2':0.92,'buzzer-overbid':0.92,'buzzer-wrong':0.37,'buzzer':0.57,'check-game':0.38,'cliff-hangers-crash-2':0.52,'cliff-hangers-crash':0.50,'cliff-hangers':0.28,'come-on-down':0.35,'consolation-prize':0.46,'credit-card':0.52,'ding':0.53,'grand-game':0.29,'hurdles-gun-2':1.11,'hurdles-gun':1.02,'hurdles':0.51,'ineligible':0.45,'losing-horn':0.51,'main-street':0.50,'new-car':0.25,'one-away-horn-2':0.51,'one-away-horn':0.35,'pathfinder-bell':0.45,'pathfinder-wrong':0.72,'penny-ante':0.52,'perfect-bid':0.45,'phone-home-game':0.43,'plinko':0.51,'race-game':0.43,'range-game':0.18,'safe-crackers':0.62,'showcase-1':0.42,'showcase-2':0.38,'showcase-3':0.35,'showcase-4':0.23,'showcase-showdown':0.38,'siren':0.44,'super-ball':0.30,'switcharoo':0.46,'theme':0.34,'train-2':0.58,'train-3':0.54,'train':0.55,'tugboat-2':0.69,'tugboat-3':0.64,'tugboat':0.54,'wheel-beep':0.30,'winner':0.48};
+const HC=require('src/engines/gameshow/houseCrowd.js').HOUSE,HOUSE_AS={applause:HC.applause,'crowd-aww':HC.aww,'crowd-cheer':HC.cheer};// the crowd recordings every show shares
 const clipBufs={},clipLoading={};
-function loadClip(a,n){const url=USERP['music:tpir-'+n];if(!url||clipBufs[n]||clipLoading[n]||typeof fetch==='undefined')return;clipLoading[n]=1;
+function loadClip(a,n){const url=USERP['music:'+(n.startsWith('deal-')?'':'tpir-')+n];if(!url||clipBufs[n]||clipLoading[n]||typeof fetch==='undefined')return;clipLoading[n]=1;
  fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{clipBufs[n]=buf;}).catch(()=>{clipLoading[n]=0;});}
 // VOICES AND THE AUDIENCE YELLING (owner, Nov 25: speech soundbites + "more crowd sounds yelling prices and chatter and cheering";
 // he'll find recordings): drop-in recordings assets/music/tpir-<key>.mp3 (or several takes tpir-<key>-1, -2 ... picked at random).
@@ -202,7 +203,7 @@ const VOICE_KEYS=['crowd-yesno','crowd-spinstay','crowd-leftright','say-come-on-
 // the generated voices (src/data/tpirVoice.js, files tpir-v-<key>-<n>): they stand in for a say-* key with no real recording and speak
 // the host's bubble lines; levelled to -16 LUFS by the tool, VGAIN brings them in line with the show clips
 const TV=require("src/data/tpirVoice.js"),SC=require("src/data/tpirScript.js"),VGAIN=.95;
-const takesOf=k=>[k,...[1,2,3,4,5,6,7,8].map(i=>k+'-'+i)].filter(n=>USERP['music:tpir-'+n]);
+const takesOf=k=>[...[k,...[1,2,3,4,5,6,7,8].map(i=>k+'-'+i)].filter(n=>USERP['music:tpir-'+n]),...(k==='applause'?[]:HOUSE_AS[k]||[]).filter(n=>USERP['music:'+n])];
 const SHOW_CLIPS=['theme','applause','gay-winner','come-on-down','bell','ding','buzzer','buzzer-wrong','buzzer-losing-horn','losing-horn','big-winner','winner','wheel-beep'];
 // opts.song = the recording looped under play ('plinko', 'showcase-showdown'); opts.clips = more to load
 // THE HOST AND THE MODELS IN EVERY PRICING GAME (owner, Nov 25: "include Bob Barker and the girls in each of the games...
@@ -265,7 +266,7 @@ function createCast(){const C={hv:0,mv:0,mt:0,joy:0,hostPose:'talk',modelPose:'p
 function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;let A=null,out=null,musicOn=false,musicT=0,timer=null,noiseB=null;
  const ac=()=>{if(!on())return null;A=audioContext();if(!A)return null;if(!out){out=A.createGain();out.gain.value=.55;out.connect(A.destination);}return A;};
  let clipOut=null,bed=null,bedTimer=null,holdTo=0;const playing=new Set();
- const want=[...SHOW_CLIPS,...VOICE_KEYS.flatMap(takesOf),...TV.linesFor(opts.voice).filter(k=>!k.startsWith('ep-ad-')).flatMap(k=>takesOf('v-'+k)),...(opts.song?[opts.song]:[]),...(opts.clips||[])];
+ const want=[...SHOW_CLIPS,...HC.applause,...VOICE_KEYS.flatMap(takesOf),...TV.linesFor(opts.voice).filter(k=>!k.startsWith('ep-ad-')).flatMap(k=>takesOf('v-'+k)),...(opts.song?[opts.song]:[]),...(opts.clips||[])];
  if(on()){const a=audioContext();if(a)want.forEach(n=>loadClip(a,n));}
  // play recording n now (or `at` s later); max = cut it short with a fade. Returns null if it isn't loaded (= use the synth)
  function clip(n,o={}){const a=ac(),b=clipBufs[n];if(!a||!b)return null;if(!clipOut){clipOut=a.createGain();clipOut.gain.value=1;clipOut.connect(a.destination);}
@@ -277,9 +278,9 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
  // THE AUDIENCE: the applause recording layered with itself (owner's pick, Nov 24: 'more audience sounds'). k = how big
  // (0 polite .. 1 roaring): 1-4 copies, each from another point in the clapping, a little faster/slower and spread left/right,
  // so it sounds like a bigger house and never the same twice. Returns false when the recording isn't in (= synth applause).
- function crowd(dur=2,k=.5,o={}){const b=clipBufs.applause;if(!ac()||!b)return false;const n=1+Math.round(k*3),start=o.swell?0:1.1;
-  for(let i=0;i<n;i++){const off=i===0&&o.swell?0:start+Math.random()*Math.max(.1,b.duration-start-dur-1.2);
-   clip('applause',{at:(o.at||0)+i*.05*Math.random(),off,rate:.93+Math.random()*.14,pan:n>1?(i/(n-1)*2-1)*.65:0,vol:(.55+.45*k)/Math.sqrt(n)*1.25,max:dur+.9,fout:.9,fin:o.swell||i===0?0:.18});}
+ function crowd(dur=2,k=.5,o={}){const house=['applause',...HC.applause].filter(c=>clipBufs[c]);if(!ac()||!house.length)return false;const n=1+Math.round(k*3),start=o.swell?0:1.1,r0=Math.floor(Math.random()*house.length);
+  for(let i=0;i<n;i++){const nm=house[(r0+i)%house.length],b=clipBufs[nm],off=i===0&&o.swell?0:Math.min(start,Math.max(0,b.duration-dur-1))+Math.random()*Math.max(.1,b.duration-start-dur-1.2);
+   clip(nm,{at:(o.at||0)+i*.05*Math.random(),off,rate:.93+Math.random()*.14,pan:n>1?(i/(n-1)*2-1)*.65:0,vol:(.55+.45*k)/Math.sqrt(n)*1.25*(nm==='applause'?1:2.1),max:dur+.9,fout:.9,fin:o.swell||i===0?0:.18});}
   return true;}
  // the looped bed: copies overlap by XF seconds with equal fades so the join doesn't click
  const XF=.6;
@@ -328,22 +329,23 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   higher:()=>{tone(523,.09,{type:'square',vol:.05,to:784});tone(784,.12,{type:'square',vol:.05,at:.09,to:1047});},
   lower:()=>{tone(784,.09,{type:'square',vol:.05,to:523});tone(523,.12,{type:'square',vol:.05,at:.09,to:392});}};
  // the show's recordings over the synth versions (each falls back to the synth when its file isn't in)
- const syn={...sfx},rec=(n,o)=>clip(n,o);
+ const syn={...sfx},rec=(n,o)=>clip(n,o),groan=(at=0)=>take('crowd-aww',{at,vol:.95})||syn.aww(at);
  Object.assign(sfx,{
   click:()=>rec('wheel-beep')||syn.click(),                                     // the Big Wheel's clicker
   ding:()=>rec('ding')||syn.ding(),
   buzz:()=>rec('buzzer')||syn.buzz(),
-  slot:v=>{if(v>=10000)return sfx.jackpot(true);if(!v)return rec('losing-horn')?syn.aww(.5):syn.zero();crowd(v>=1000?2.4:v>=500?1.6:1.1,v>=1000?.7:v>=500?.4:.15,{at:.15});if(v>=1000)return rec('bell')||syn.slot(v);return rec('ding',{vol:.7})||syn.slot(v);},
-  over:()=>rec('buzzer-losing-horn')?syn.aww(.5):syn.over(),
+  slot:v=>{if(v>=10000)return sfx.jackpot(true);if(!v)return rec('losing-horn')?groan(.5):syn.zero();crowd(v>=1000?2.4:v>=500?1.6:1.1,v>=1000?.7:v>=500?.4:.15,{at:.15});if(v>=1000)return rec('bell')||syn.slot(v);return rec('ding',{vol:.7})||syn.slot(v);},
+  over:()=>rec('buzzer-losing-horn')?groan(.5):syn.over(),
   dollar:()=>{if(rec('big-winner',{max:7}))return crowd(4,.9)||syn.cheer(3,.14);syn.dollar();crowd(3,.8);},
   jackpot:big=>{if(rec(big?'big-winner':'winner',{max:big?7:6}))return crowd(big?4:3,big?1:.8)||syn.cheer(2.6,.16);syn.jackpot();crowd(3,.8);},
   fanfare:()=>rec('bell')||syn.fanfare(),
   // the announcer's "come on down" cue: the bed waits until it's done
   comeOn:()=>{const c=rec('come-on-down');if(!c)return syn.comeOn();holdTo=c.end;syn.cheer(2.8,.12);if(bed){bedStop();bed=null;if(musicOn&&clipBufs[opts.song])bedStart(holdTo-.4);}},
-  wrong:()=>rec('buzzer-wrong')||(syn.buzz(),syn.aww()),
+  wrong:()=>{const c=rec('buzzer-wrong');if(!c)syn.buzz();if(Math.random()<.6||!c)groan(.25);return c;},
+  aww:(at=0)=>groan(at),
   // the audience (the applause recording, layered): applause(seconds, how big 0..1)
   applause:(dur=2.2,k=.45)=>crowd(dur,k)||syn.applause(dur),
-  cheer:(dur=1.6,vol=.13)=>{if(!crowd(dur+.6,Math.min(1,.55+vol*2)))syn.cheer(dur,vol);else syn.cheer(dur*.8,vol*.35);},
+  cheer:(dur=1.6,vol=.13)=>{const c=take('crowd-cheer',{vol:Math.min(1.3,.7+vol*2)});if(!crowd(dur+.6,Math.min(1,.55+vol*2))&&!c)syn.cheer(dur,vol);},
   // the show's winner: big winner cue + roaring house; now and then (1 in 6) Barker's 'the winner is... gay' line instead
   winner:()=>{if(Math.random()<1/6&&rec('gay-winner')){crowd(5,1,{at:.2});return;}if(rec('winner',{max:6}))return crowd(4.5,1,{at:.2})||syn.cheer(2.6,.16);syn.jackpot();},
   // Plinko: 'And here comes the first Plinko chip' (owner's clip, trimmed before '...actually any')

@@ -692,7 +692,14 @@
   "src/engines/gameshow/promoScenes.js",
   "src/engines/megaquiz/chunkyTime.js",
   "src/data/family.js",
-  "src/engines/megaquiz/danRage.js"
+  "src/engines/megaquiz/danRage.js",
+  "src/engines/gameshow/houseCrowd.js",
+  "src/data/squabbleQuestions.js",
+  "src/engines/squabble/rules.js",
+  "src/data/squabbleSprites.js",
+  "src/data/squabbleLines.js",
+  "src/engines/squabble/draw.js",
+  "src/engines/familySquabble.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

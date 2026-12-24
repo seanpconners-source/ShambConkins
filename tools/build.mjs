@@ -218,7 +218,7 @@ if (fs.existsSync(wmDir)) for (const f of fs.readdirSync(wmDir)) {
 }
 // Wheel of Fortune and Dan Vega's Mega Money Quiz art: assets/wof/<slot> -> wof:<slot> (src/data/wofSprites.js),
 // assets/megaquiz/<slot> -> dv:<slot> (src/data/dvSprites.js).
-for (const [dir, pre] of [['assets/wof', 'wof:'], ['assets/megaquiz', 'dv:']]) {
+for (const [dir, pre] of [['assets/wof', 'wof:'], ['assets/megaquiz', 'dv:'], ['assets/squabble', 'fam:']]) {
   const d = path.join(root, dir);
   if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) {
     const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();

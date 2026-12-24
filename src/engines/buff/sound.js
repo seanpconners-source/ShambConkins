@@ -51,10 +51,15 @@ function say(text,{pitch=150,vol=.1,shout=false}={}){
  const a=ctx();if(!a)return;const parts=(text.match(/[a-z']+|[!?]/gi)||[]).filter(p=>/[a-z]/i.test(p)).slice(0,14);let t=a.currentTime+.02;
  parts.forEach((w,i)=>{const n=Math.max(1,(w.match(/[aeiouy]+/gi)||[]).length);for(let k=0;k<n;k++){const d=shout?.14:.1,f=pitch*(1+.18*Math.sin(i*1.7+k)+(shout?.35:0)+(i===parts.length-1?.25:0));syl(a,t,f,d,vowelOf(w),{vol,wob:7,dep:.05});t+=d+.025;}t+=.04;});
 }
+// the real studio audience (gameshow/houseCrowd.js) for dur s, faded out; false = not in this build (the synth one plays)
+function house(kind,vol,dur){const t=require('src/engines/gameshow/houseCrowd.js').crowdTake('lbb',kind);if(!t||typeof Audio==='undefined')return false;let url;try{url=require('src/data/userPortraits.js').USER_PORTRAITS['music:'+t.key];}catch{}if(!url)return false;
+ const a=new Audio(url),v=Math.min(1,vol*t.gain);a.volume=v;houseLive.add(a);a.addEventListener('ended',()=>houseLive.delete(a));a.play().catch(()=>{});const end=performance.now()+dur*1000;
+ const iv=setInterval(()=>{if(!houseLive.has(a))return clearInterval(iv);const left=(end+500-performance.now())/500;if(left<1)a.volume=Math.max(0,v*left);if(left<=0){a.pause();houseLive.delete(a);clearInterval(iv);}},50);return true;}
+const houseLive=new Set();
 // a crowd clapping for dur s (k = how hard)
-function applause(dur=1.6,k=1){const a=ctx();if(!a)return;const t0=a.currentTime,n=Math.round(dur*28*k);for(let i=0;i<n;i++){hiss(a,t0+Math.random()*dur,.05+Math.random()*.04,{vol:.035+.03*Math.random(),freq:1100+Math.random()*1800,q:1.6});}hiss(a,t0,dur,{vol:.025*k,freq:1600,q:.4});}
-function cheer(k=1){const a=ctx();if(!a)return;const t0=a.currentTime;for(let i=0;i<6;i++)syl(a,t0+Math.random()*.2,180+Math.random()*260,.6+Math.random()*.4,['a','o','e'][i%3],{vol:.03*k,wob:4,dep:.06,f2:300+Math.random()*200});applause(1.4,k);}
-function aww(){const a=ctx();if(!a)return;const t0=a.currentTime;for(let i=0;i<5;i++)syl(a,t0+Math.random()*.1,220+Math.random()*120,.9,'a',{vol:.03,f2:140+Math.random()*40,wob:3});}
+function applause(dur=1.6,k=1){const a=ctx();if(!a||house('applause',.3+.25*k,dur))return;const t0=a.currentTime,n=Math.round(dur*28*k);for(let i=0;i<n;i++){hiss(a,t0+Math.random()*dur,.05+Math.random()*.04,{vol:.035+.03*Math.random(),freq:1100+Math.random()*1800,q:1.6});}hiss(a,t0,dur,{vol:.025*k,freq:1600,q:.4});}
+function cheer(k=1){const a=ctx();if(!a)return;if(house('cheer',.45+.2*k,5)){house('applause',.3*k,4);return;}const t0=a.currentTime;for(let i=0;i<6;i++)syl(a,t0+Math.random()*.2,180+Math.random()*260,.6+Math.random()*.4,['a','o','e'][i%3],{vol:.03*k,wob:4,dep:.06,f2:300+Math.random()*200});applause(1.4,k);}
+function aww(){const a=ctx();if(!a||house('aww',.55,6))return;const t0=a.currentTime;for(let i=0;i<5;i++)syl(a,t0+Math.random()*.1,220+Math.random()*120,.9,'a',{vol:.03,f2:140+Math.random()*40,wob:3});}
 const SFX={
  click(acc){const a=ctx();if(a)tone(a,a.currentTime,acc?1500:1000,.04,{type:'square',vol:acc?.05:.03});},
  swish(){const a=ctx();if(a)hiss(a,a.currentTime,.16,{vol:.08,freq:900,to:3500});},
