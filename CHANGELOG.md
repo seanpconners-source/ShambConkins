@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.108
+- Dan Vega's Mega Money Quiz: Dan changes his face and gestures all through his explanation of the game, and stays on screen for it. The announcer in the booth is now called Dan Vega in the captions too.
+
 ## v0.99.107
 - Dan Vega's Mega Money Quiz: a new, louder announcer in the booth. He calls everything Chunky does and says every contestant's name.
 

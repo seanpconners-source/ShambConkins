@@ -68,16 +68,18 @@ async function megaMoneyQuiz(s){
  // state the shots draw
  const st={shot:'logo',t0:0,cur:0,lit:-1,mega:false,lt:null,banner:null,danPose:'talk',chunky:'stand',focus:-1,ck:{x:0,dx:0,zoom:1},game:null};
  let time=0,hurry=false,adDraw=null,held=false;
- const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,...o,shot,t0:time});};
+ const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,zoom:0,...o,shot,t0:time});};
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
  const caption=html=>{cap.innerHTML=html||'';};
  // wait for whatever is being said; a tap hurries it along
  async function heard(p){let over=false;await Promise.race([p,new Promise(r=>{const f=()=>{if(over)return;if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);over=true;}
- async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Dan Vega'}:</b> ${e(o.text??p.text)}`);await heard(p);}
+ // (owner, Dec 24: the booth announcer is called Dan Vega in the captions too: two different men, one name)
+ // o.acts = [[seconds into the line, fn], ...]: what Dan does on which word; they stop when the line does (or a tap skips it)
+ async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Dan Vega:</b> ${e(o.text??p.text)}`);const acts=(o.acts||[]).map(([at,f])=>setTimeout(()=>{if(s.alive)f();},at*1000));await heard(p);acts.forEach(clearTimeout);}
  // a contestant (or Chunky, i = -1) says something: caption only
  async function quip(i,text){caption(`<b>${i<0?'Chunky':e(C[i].short)}:</b> ${e(text)}`);await heard(snd.line(text,Math.min(3400,900+text.length*48)));}
  // the booth calls a contestant's name
- async function callName(c){caption(`<b>Announcer:</b> ${e(c.short)}!`);await heard(snd.name(c.name));}
+ async function callName(c){caption(`<b>Dan Vega:</b> ${e(c.short)}!`);await heard(snd.name(c.name));}
  const busy=()=>!s.alive;
  const banner=(text,col,secs=1.8)=>{st.banner={text,col,t:time,until:time+secs};};
  // ---- input: tapping a square on the board (when it's a human's pick), else tapping hurries Dan along
@@ -160,7 +162,10 @@ async function megaMoneyQuiz(s){
   g.strokeStyle='#d91f26';g.lineCap='round';g.lineWidth=u*9;g.beginPath();g.moveTo(u*20,-u*52);g.lineTo(u*20+Math.cos(arm)*u*20,-u*52+Math.sin(arm)*u*20);g.stroke();g.beginPath();g.moveTo(-u*20,-u*52);g.lineTo(-u*28,-u*34);g.stroke();
   chunkyFace(0,-u*80,u*22);g.restore();}
  // Dan Vega (picture or drawn stand-in: maroon suit, grey shirt, the yellow zigzag card)
+ let danWas={pose:'',t0:-1,at:-9};
  function dan(x,fy,h,pose='talk',rage=0){let pp=pose,pic=DS.picture('dan-'+pp);if(!pic){pp=RAGE.ALT[pose]||'talk';pic=DS.picture('dan-'+pp)||DS.picture('dan-talk');}
+  // a new pose in the same shot: a small spring up instead of a hard swap
+  if(danWas.pose!==pose||danWas.t0!==st.t0)danWas={pose,t0:st.t0,at:danWas.t0===st.t0?time:-9};const pop=time-danWas.at<.22?1+.022*Math.sin((time-danWas.at)/.22*Math.PI):1;h*=pop;
   if(rage>.05){x+=Math.sin(time*47)*h*.006*rage;fy+=Math.abs(Math.sin(time*31))*-h*.008*rage;}
   if(pic){const k=h/1220;g.drawImage(pic,x-320*k,fy-1250*k,640*k,1280*k);RAGE.danFace(g,pic,pp,x,fy,k,pic===DS.picture('dan-mad')||pic===DS.picture('dan-yell')?rage*.6:rage,time);return;}pose=pp;
   const u=h/100;g.save();g.translate(x,fy);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,0,u*15,u*3,0,0,TAU);g.fill();
@@ -197,7 +202,9 @@ async function megaMoneyQuiz(s){
  function drawShot(W,H){const F=freeRect(W,H);
   if(st.shot==='ad'&&adDraw){adDraw(g,W,H,time);return;}
   if(st.shot==='logo'){backdrop(W,H,'title-bg');logo(W/2,(F.y0+F.y1)/2,Math.min(W*.86,(F.y1-F.y0)*1.4,640));return;}
-  if(st.shot==='host'){const fy=F.y1-6,h=Math.min((fy-F.y0)*.95,W*1.15);floorBackdrop(W,H,'set-host',fy-h*.085);onFloor(W*.5,fy,h,()=>dan(W*.5,fy,h,st.danPose));if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
+  if(st.shot==='host'){const fy=F.y1-6,h=Math.min((fy-F.y0)*.95,W*1.15);
+   /* st.zoom 1 = the camera pushes in to about his waist (2 = already there), so his face reads on a phone */const zp=st.zoom?(st.zoom>1?1:(q=>q*q*(3-2*q))(clamp((time-st.t0)/1.3,0,1))):0,Z=1+(clamp(W*.95/(h*640/1220),1.25,1.7)-1)*zp,top=fy-h*1.02;
+   g.save();g.translate(W/2,top-Math.min(Math.max(0,top-F.y0-4),h*.25)*zp);g.scale(Z,Z);g.translate(-W/2,-top);floorBackdrop(W,H,'set-host',fy-h*.085);onFloor(W*.5,fy,h,()=>dan(W*.5,fy,h,st.danPose));g.restore();if(st.lt)lowerThird(F,st.lt[0],st.lt[1]);return;}
   if(st.shot==='chunky'){const ck=st.ck,G=st.game,chipY=chipsBottom(F),fy=chipY-8,sw=Math.min(W*.8,(fy-F.y0)*.62)*(G?.62:1),head=G?clamp(H*.13,64,120):sw*.36,h=Math.min((fy-F.y0)-head,W*.92),dh=h*.9,gap=Math.min(W*.3,h*.42);
    const gu=ck.guest!=null?C[ck.guest]:null,rg=ck.rage||0,since=ck.shoutAt!=null?time-ck.shoutAt:9,jolt=since<.5?(1-since/.5)*h*.018:0;if(jolt)g.translate(Math.sin(time*70)*jolt,Math.cos(time*83)*jolt);
    // he's yelling: the camera pushes in on the two of them (more where the people are small: a phone on its side)
@@ -279,11 +286,15 @@ async function megaMoneyQuiz(s){
   for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
  const humansBoth=C.filter(c=>c.human).length>1;
  s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),chunkyKeys:CHUNKY.KEYS,tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
- await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','chunky-sad','dan-hype','dan-mad','dan-yell','body-1','body-2','body-3','body-4'],6000);
+ await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','dan-card','dan-point','dan-laugh','chunky-sad','dan-hype','dan-mad','dan-yell','body-1','body-2','body-3','body-4'],6000);
  if(globalThis.__dvLab)return new Promise(()=>{});// tests: no show, only what debug.chunky(key) plays
  // ---- the show
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
- cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('r-hi');if(busy())return;cut('board');await say('r-rules');if(busy())return;cut('chunky',{chunky:'stand',ck:{x:0,dx:0,zoom:1,dan:'point'}});await say('r-warn');
+ // Dan explains the game: a new face or gesture on nearly every phrase (owner, Dec 24), timed to the words in his recordings
+ const face=p=>()=>{if(!held)st.danPose=p;},ckDan=(dan,rage=0)=>()=>{if(!held)st.ck={...st.ck,dan,rage};};
+ cut('host',{danPose:'hype'});snd.crowd('applause',.5);await say('r-hi',{acts:[[.75,face('talk')],[1.6,face('laugh')],[2.35,face('hype')]]});if(busy())return;
+ cut('host',{danPose:'talk',zoom:1});await say('r-rules',{acts:[[1.4,face('card')],[2.35,face('point')],[3.2,()=>cut('board',{danPose:'point'})],[4.75,()=>cut('host',{danPose:'talk',zoom:2})],[5.5,face('hype')]]});if(busy())return;
+ cut('chunky',{chunky:'stand',ck:{x:0,dx:0,zoom:1,dan:'talk'}});await say('r-warn',{acts:[[1.15,ckDan('point')],[2.55,ckDan('shrug')],[3.5,ckDan('wince')],[4.35,ckDan('talk')],[4.85,ckDan('yell',.38)]]});st.ck={...st.ck,dan:'wince',rage:0};
  for(const c of C){c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:'Studio contestant']});snd.crowd('applause',.3);await callName(c);await nap(400);
   if(c.player<0){const q=quoteOf(c.id,R);if(q){caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3400,1200+q.length*40));if(/\b(hell|damn|ass|asshole|shit\w*|f\*+\w*|fuck\w*|bitch\w*|bastard|crap|dick)\b/i.test(q)){cut('host',{danPose:'wince'});await say('r-swear');}else await say('r-react');}}else await nap(700);c.pose='stand';if(busy())return;}
  snd.musicOff(.4);
