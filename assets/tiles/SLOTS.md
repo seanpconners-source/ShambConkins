@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 205 slots: 115 have key art, 119 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 232 slots: 116 have key art, 119 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -13,7 +13,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `kart` | Mario Kart (rainbow-road-kart, kart-grand-prix-pass, kart-time-trial, rainbow-balloon-battle) | family | ✅ / ✅ |
 | `castlevania` | Castlevania (cv-symphony, cv-vampire-killer, cv-candle-hunt) | family | ✅ / ✅ |
 | `sonic` | Seanic the Hedgehog (sonic-ring-rush, sonic-goal-dash, sonic3-zone1, sonic3-zone1-act2, sonic3-zone1-act3, sonic3-test) | family | ✅ / ✅ |
-| `doom` | DOOM (doom, doom-2) | family | ✅ / ✅ |
+| `doom` | DOOM (doom) | family | ✅ / ✅ |
 | `hangman` | Hangman Unchained (django-hangman, django-hangman-showdown, django-hangman-wanted) | family | ✅ / ✅ |
 | `invaders` | Space Invaders (space-swarm, space-swarm-versus, space-swarm-coop) | family | ✅ / ✅ |
 | `tarantino` | Tarantino Night (tarantino-crazy88, kill-bill-duel, tarantino-standoff, tarantino-twist, tarantino-adrenaline, tarantino-bounty, tarantino-chase) | family | ✅ / ✅ |
@@ -21,7 +21,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `bond` | 007 Missions (bond-facility, bond-laser-vault, bond-golden-gun, bond-goldfinger-bomb) | family | ✅ / ✅ |
 | `paddys` | Paddy's Pub (paddys-beer-pong, flipadelphia-cup, paddys-darts) | family | ✅ / ✅ |
 | `casino` | Casino Night (blackjack, five-card, roulette, bond-baccarat, liars-dice) | family | ✅ / ✅ |
-| `trivia` | Trivia Night (trivia-mixed, trivia-hardcore, trivia-lightning, trivia-wager, trivia-survival, trivia-sitcom, trivia-nick90, trivia-dbz, trivia-hxh) | family | ✅ / ✅ |
+| `trivia` | Trivia Night (trivia-mixed, trivia-lightning, trivia-wager, trivia-survival, trivia-sitcom, trivia-nick90, trivia-dbz, trivia-hxh) | family | ✅ / ✅ |
 | `taskmaster` | Taskmaster (taskmaster-micro-relay, taskmaster-sumo, tm-cones) | family | ✅ / ✅ |
 | `trek` | Star Trek Game Night (ten-forward-chess, trek-mini-chess) | family | ✅ / ✅ |
 | `rush` | Microgame Rush (microgame-rush, rush-marathon) | family | ✅ / ✅ |
@@ -39,7 +39,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `shamb-uno` | ShambUNO · Private Card Duel | game | ✅ / ✅ |
 | `traitors-guess-who` | The Traitors · Find the Traitor | game | ✅ / ✅ |
 | `greed-island-mancala` | Tony Hawk’s Pro Mancala | game | ✅ / ✅ |
-| `deadite-checkers` | Army of Darkness · Deadite Checkers | game | ✅ / ✅ |
+| `deadite-checkers` | Deadite Checkers | game | ✅ / ✅ |
 | `office-dots-boxes` | Call of Duty: Modern Stick Dot | game | ✅ / ✅ |
 | `taskmaster-fruit-ninja` | Fruit Ninja | game | ✅ / ✅ |
 | `megatouch-photohunt` | Megatouch · Photo Hunt | game | ✅ / ✅ |
@@ -82,9 +82,10 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `asteroid-drift` | Asteroids · Atari 1979 | game | ✅ / ✅ |
 | `snake-run` | Snake II · Nokia 3310 | game | ✅ / ✅ |
 | `bomber-duel` | Bomb Grid | game | ✅ / ✅ |
-| `pac-maze-duel` | Pac-Maze Duel | game | ✅ / ✅ |
+| `pac-maze-duel` | Pac-Maze | game | ✅ / ✅ |
 | `metal-gear-tank-duel` | Combat · Metal Gear Tank Duel | game | ✅ / ✅ |
 | `full-shambyahtzee` | Full ShambYahtzee | game | ✅ / ✅ |
+| `trivia-hardcore` | Who Wants to Be a Millionaire? | game | · / · |
 | `kitchen-service` | Dinner Service | game | ✅ / ✅ |
 | `rainbow-rivals` | Rainbow Rivals | game | · / ✅ |
 | `block-battle` | Tetris · Block Battle | game | ✅ / ✅ |
@@ -96,10 +97,33 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | · / · |
 | `newlywed-spirit` | The Newlywed Game · Spirit Battery | game | · / ✅ |
 | `roast-battle` | Roast Battle · Crowd Meter | game | · / ✅ |
+| `deal-or-no-deal` | Deal or No Deal | game | ✅ / · |
+| `family-squabble` | Family Squabble | game | · / · |
+| `mega-money-quiz` | Dan Vega's Mega Money Quiz | game | · / · |
+| `wheel-of-fortune` | Wheel of Fortune | game | · / · |
+| `little-buff-boys` | Little Buff Boys | game | · / · |
 | `draw-it` | Pictionary · Draw It | game | · / ✅ |
 | `battleship-fog` | Battleship · Fog of War | game | ✅ / ✅ |
 | `simon-faceoff` | Simon · Face-Off | game | ✅ / ✅ |
-| `price-bid-off` | The Price Is Right · Come On Down! | game | ✅ / ✅ |
+| `price-bid-off` | The Price Is Right | game | ✅ / ✅ |
+| `contestants-row` | Contestants' Row | game | · / · |
+| `range-game` | Range Game | game | · / · |
+| `hi-lo` | Hi-Lo | game | · / · |
+| `three-strikes` | Three Strikes | game | · / · |
+| `hole-in-one` | Hole in One | game | · / · |
+| `squeeze-play` | Squeeze Play | game | · / · |
+| `switch-game` | Switch? | game | · / · |
+| `bonkers` | Bonkers | game | · / · |
+| `lucky-seven` | Lucky Seven | game | · / · |
+| `shell-game` | Shell Game | game | · / · |
+| `grocery-game` | Grocery Game | game | · / · |
+| `ten-chances` | Ten Chances | game | · / · |
+| `pathfinder` | Pathfinder | game | · / · |
+| `safe-crackers` | Safe Crackers | game | · / · |
+| `race-game` | Race Game | game | · / · |
+| `punch-a-bunch` | Punch-a-Bunch | game | · / · |
+| `clock-game` | The Clock Game | game | · / · |
+| `cliff-hangers` | Cliff Hangers | game | · / · |
 | `plinko-show` | Plinko | game | · / · |
 | `big-wheel` | The Big Wheel | game | · / · |
 | `hungry-hungry-heads` | Hungry Hungry Hippos · Hungry Hungry Heads | game | ✅ / ✅ |
@@ -123,14 +147,18 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `sqwordle` | Sqwordle | game | ✅ / ✅ |
 | `words-n-shit` | Words n' Shit | game | ✅ / ✅ |
 | `crappy-crush` | Crappy Crush | game | ✅ / ✅ |
+| `doom-2` | DOOM II: Hell on Earth | game | ✅ / ✅ |
 | `sundown-showdown` | Sundown Showdown | game | ✅ / ✅ |
 | `sean-of-the-dead` | Sean of the Dead | game | ✅ / ✅ |
+| `midwest` | Test Game | game | · / · |
+| `goldfinger-rummy` | Goldfinger’s Rummy | game | · / · |
+| `egyptian-rat-screw` | The Gang Plays Egyptian Rat Screw | game | · / · |
 | `bucketheadland-pinball` | Bucketheadland · Buckethead Pinball | version of pinball | ✅ / ✅ |
 | `major-league-fielding` | Major League Baseball | version of baseball | · / · |
 | `taskmaster-micro-relay` | Taskmaster · Frantic Task Relay | version of taskmaster | · / · |
 | `django-hangman` | Hangman Unchained · Quick Draw | version of hangman | · / · |
 | `matrix-ultimate` | The Matrix · Nine Realities | version of matrix | · / · |
-| `ten-forward-chess` | Star Trek · Ten Forward Chess | version of trek | · / · |
+| `ten-forward-chess` | Star Trek · Kobayashi Maru Chess | version of trek | · / · |
 | `paddys-beer-pong` | Paddy’s Pub · Beer Pong | version of paddys | ✅ / ✅ |
 | `flipadelphia-cup` | Flipadelphia · Flip Cup | version of paddys | ✅ / ✅ |
 | `major-league-bats` | Major League · Home Run Derby | version of baseball | · / · |
@@ -156,11 +184,11 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `trivia-dbz` | World Trivia Tournament | version of trivia | · / · |
 | `trivia-hxh` | Written Exam | version of trivia | · / · |
 | `trivia-sitcom` | Sitcom Brain Damage | version of trivia | · / · |
-| `trivia-hardcore` | Who Wants to Be a Shambillionaire? | version of trivia | · / · |
 | `trivia-lightning` | Lightning Trivia · 60-Second Sprint | version of trivia | · / · |
 | `trivia-wager` | Trivia Casino · Risk & Reward | version of trivia | · / · |
 | `trivia-survival` | Three-Strikes Trivia · Last Brain Standing | version of trivia | · / · |
 | `liars-dice` | Pirates of the Caribbean · Liar’s Dice | version of casino | · / · |
+| `game-show-guide` | The Game Show Channel | version of shows | · / · |
 | `snowball-fight` | South Park · Snowball Fight | version of southpark | · / · |
 | `tarantino-standoff` | Reservoir Dogs · Mexican Standoff | version of tarantino | · / · |
 | `tarantino-twist` | Pulp Fiction · Twist Contest | version of tarantino | · / · |
@@ -176,7 +204,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `sp-dodgeball` | South Park · Dodgeball World Championship | version of southpark | · / · |
 | `sp-cheesy-poofs` | South Park · Cheesy Poofs Catch | version of southpark | · / · |
 | `sp-killed-kenny` | South Park · They Killed Kenny! | version of southpark | · / · |
-| `bond-laser-vault` | Diamonds Are Forever · Laser Vault Heist | version of bond | · / · |
+| `bond-laser-vault` | Entrapment · The Laser Gallery | version of bond | · / · |
 | `bond-golden-gun` | The Man with the Golden Gun · Funhouse Duel | version of bond | · / · |
 | `bond-goldfinger-bomb` | Goldfinger · Stop the Bomb at 007 | version of bond | · / · |
 | `hyrule-rupee-rush` | The Legend of Zelda · Hyrule Rupee Rush | version of hyrule | · / · |
@@ -209,6 +237,5 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `django-hangman-showdown` | Hangman Unchained · Showdown | version of hangman | · / · |
 | `django-hangman-wanted` | Hangman Unchained · Wanted | version of hangman | · / · |
 | `doom` | DOOM | version of doom | ✅ / ✅ |
-| `doom-2` | DOOM II: Hell on Earth | version of doom | ✅ / ✅ |
 | `black-sabbath-pinball` | Black Sabbath · Doom Pinball | version of pinball | ✅ / ✅ |
 | `king-gizzard-pinball` | King Gizzard · Nonagon Infinity Pinball | version of pinball | ✅ / ✅ |

@@ -56,7 +56,8 @@ function createFront(G,spec){const {x,st,V,FONT,BODY,money}=G;
  F.coachTick=()=>{if(!F.coachOn)return null;const steps=spec.coach||[];while(F.coachStep<steps.length&&steps[F.coachStep].done())F.coachStep++,F.coachT=G.T;
   if(F.coachStep>=steps.length){F.coachOn=false;markSeen();return null;}const s=steps[F.coachStep];return s.when&&!s.when()?null:s;};
  function drawCoach(){const s=F.coachTick();if(!s)return;const r=s.rect();if(!r)return;const w=W(),h=H(),pad=6,pulse=(Math.sin((G.T-F.coachT)*5)+1)/2;
-  x.save();x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.rect(0,0,w,h);V.rr(x,r.x-pad,r.y-pad,r.w+pad*2,r.h+pad*2,12);x.fill('evenodd');
+  x.save();x.fillStyle='rgba(0,0,0,.55)';{const X=r.x-pad,Y=r.y-pad,X1=X+r.w+pad*2,Y1=Y+r.h+pad*2,q=12;x.beginPath();x.rect(0,0,w,h);x.moveTo(X+q,Y);x.arcTo(X1,Y,X1,Y1,q);x.arcTo(X1,Y1,X,Y1,q);x.arcTo(X,Y1,X,Y,q);x.arcTo(X,Y,X1,Y,q);x.closePath();x.fill('evenodd');}   // (V.rr starts its own path: that darkened the highlight instead)
+ 
   x.strokeStyle='#ffd23f';x.lineWidth=3+pulse*2;x.shadowColor='#ffd23f';x.shadowBlur=12+pulse*10;V.rr(x,r.x-pad,r.y-pad,r.w+pad*2,r.h+pad*2,12);x.stroke();x.shadowBlur=0;
   const n=F.coachStep+1,size=Math.max(14,Math.min(20,w*.045)),lines=wrapLines(s.text,Math.min(w*.8,320)-24,size*.8),bw=Math.min(w*.86,340),bh=lines.length*size*1.05+size*1.9;
   const above=r.y-bh-18>((G.fb.top||40)+4),by=above?r.y-pad-bh-14:Math.min(h-bh-6,r.y+r.h+pad+14),bx=Math.max(8,Math.min(w-bw-8,r.x+r.w/2-bw/2));

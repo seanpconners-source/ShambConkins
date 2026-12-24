@@ -44,7 +44,8 @@ async function ratScrew(s){
   rulesLabel:'RULES',seatLabel:'OPEN THE TOMB',endTitle:()=>S?.over?.ko?'WRAPPED UP':'THE TOMB IS SEALED',endPhase:'THE RATS WIN AGAIN',lead:()=>S?.over?.winner??-1,
   endRow:p=>({line:`${stats[p].slaps} ${stats[p].slaps===1?'pile':'piles'} slapped`,right:String(S?S.hands[p].length:0),good:S?.over?.winner===p,note:stats[p].best<9999?`Fastest hand ${(stats[p].best/1000).toFixed(2)} s${stats[p].bad?` · ${stats[p].bad} burned`:''}`:stats[p].bad?`${stats[p].bad} burned`:'No piles slapped',tag:'★ KING OF THE RATS'}),endNote:()=>'“Wild card!”'}});
  function G0(){return s.shared!==false&&!s.online&&!s.solo?'Two alike in a row (7 7) or with one between (7 2 7). Slap YOUR half of the screen first and the pile is yours.':'Two alike in a row (7 7) or with one between (7 2 7). Slap anywhere, first, and the pile is yours.';}
- G.multi=true;const {x,st}=G,shared=G.shared();let L={};const wideOf=(W,H)=>W>H*1.12,me=G.net?G.net.me:0,near=G.net?me:0;
+ Object.defineProperty(G,'multi',{get:()=>playing});   // every finger counts, but only once the cards are flipping (before that: buttons)
+ const {x,st}=G,shared=G.shared();let L={};const wideOf=(W,H)=>W>H*1.12,me=G.net?G.net.me:0,near=G.net?me:0;
  st.gangSay=null;const say=(k,secs=2.2)=>{const l=SAY[k];if(!l||st.gangSay&&st.gangSay.until>G.T+.6)return;const [who,text]=l[Math.floor(Math.random()*l.length)];st.gangSay={who,text,until:G.T+secs,t0:G.T};};
  G.layout=(W,H)=>{const wide=wideOf(W,H),top=G.fb.top||44,y0=wide?0:top,cx=W/2,cy=wide?H*.6:(y0+H)/2,cw=Math.round(wide?Math.min(H*.27,W*.13):Math.min(W*.27,(H-y0)*.155)),dw=Math.round(cw*.86),fs=s.body.closest('.game-shell')?.querySelector('.fb-fs');if(fs)fs.style.left='';
   // each side in its own coordinates; `flip` turns the far side round for the person sitting there

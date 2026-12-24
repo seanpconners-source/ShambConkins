@@ -183,7 +183,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     (rgsdev pack, flat colours; their UVs exist if GPT car sheets are wanted later); ambulance/bus/fire truck/limo/box truck not used yet.
     Dec 21: ALL 83 GPT city textures in (batches 1-7, v0.99.98) + fabric outfits. Left: trees (blobs), car paint sheets, phone fps check.
   - **R106i** `[todo]` 2D ART from GPT: logo, loading screens, map, billboards, radio art, mission cards, Arcade art.
-- **R107** `[todo]` WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
+- **R107** `[verify]` (the show is in since v0.99.93) WHO WANTS TO BE A MILLIONAIRE, FINISHED (owner, Dec 20: "this is next!!!!" after the city game slice; talk
   through it first). Today = engine `millionaire` (id trivia-hardcore), DOM over a stage canvas, ladder + lifelines.
   - **R107a** QUESTIONS: lots and lots more, real WWTBAM-style (easy jokey $100-$1,000, real difficulty climb to $1M, four
     believable answers), checked facts; sorted by ladder step.
@@ -275,8 +275,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 
 **Games to rebuild or make great**
 - **R22** Traitors: Guess Who sucks. Build a dope Traitors game instead. "Find the traitor" is fun but bad: do better. Same game as "Find the traitor". Owner wants a really fun Traitors game but isn't sure of the design: think it through together first.
-- **R23** Deadite Checkers: it's just checkers. Army of Darkness art, animated captures.
-- **R24** Star Trek chess: rename, crazy animated moves (like old animated PC chess). Merge Tri-D mini chess into it as a cooler mode.
+- **R23** `[verify]` Deadite Checkers: it's just checkers. Army of Darkness art, animated captures. (Dec 24: castle battlefield, knights against skeletons, you are the king once crowned, every capture is a little fight; BATTLES FULL/QUICK.)
+- **R24** `[verify]` Star Trek chess: rename, crazy animated moves (like old animated PC chess). Merge Tri-D mini chess into it as a cooler mode. (Dec 24: KOBAYASHI MARU CHESS, 14 different capture fights, PIECES CREW/CHESS; Tri-D = three floating levels, the second mode on the same tile.)
 - **R25** Clue games "suck": rework.
 - **R26** Mancala: sprites/art. Fisheye looks weird: keep sometimes, improve.
 - **R27** Pool: no power control, bad graphics, needs sounds and sprites, and a FULL game (not ~5 turns).
@@ -587,7 +587,7 @@ Endings
 
 ## Phase F â€” board strategy (sections 4 + 11)
 
-- **F1** `[todo]` Warp entrances on two of the three paths (today: one pipe per realm). Keep warp travel as is (both go, catch-up, return to where they were).
+- **F1** `[verify]` (since v0.88.6: pipes on 2 of 3 roads) Warp entrances on two of the three paths (today: one pipe per realm). Keep warp travel as is (both go, catch-up, return to where they were).
 - **F2** `[idea]` A special bonus or risk on the path with no warp.
 - **F3** `[todo]` More meaningful path choices; items and spaces matter more to strategy.
 - **F4** `[idea]` Rare Mario Party-style stars / special rewards.
@@ -609,11 +609,11 @@ Endings
   bottom control bar (chip picker, CLEAR / UNDO / REBET / DOUBLE, a big DEAL / SPIN), balance / bet / win always on show,
   seat labels (YOU, the other player, each regular by name), a ? rules sheet, clear win/lose results, a session summary.
   Roulette rebuilt from scratch as a full game: proper betting board, racetrack, history, hot/cold numbers, a real spin.
-- **G14** `[todo]` (owner, Nov 5) **Liar's Dice joins the casino revamp.** Fun now, but it should look like the other tables
+- **G14** `[verify]` (Dec 24: Davy Jones' table on the Flying Dutchman) (owner, Nov 5) **Liar's Dice joins the casino revamp.** Fun now, but it should look like the other tables
   (casinoFront: intro card with the people, phase banner saying whose turn it is and what to do, first-time tour, ? rules
   sheet, summary) and state the turns and rules much more clearly.
 - **G1** `[verify]` (owner's picks Nov 4: drawn Vegas table, themed dealer + regulars + the F10 unlock. All four tables built on `engines/vegasTable.js` (+ `vegasGame.js` scaffold for the last three): BLACKJACK (owner approved the screenshots), BACCARAT (Casino Royale, squeeze the cards, bead road, 10 coups), FIVE-CARD DRAW ($10 ante, $20/$40 limit, draw, side pots, SHOW for pass and play, 8 hands), ROULETTE (spinning wheel and ball, the real layout, own chip colours, 10 spins); all vs CPU and online) Casino games: real Vegas tables, cards dealt, dealer animations, players around the table, atmosphere.
-- **G2** `[todo]` Penalty Kicks: fun already; better graphics, animations, sound, presentation. Owner, Nov 5: "kind of fun,
+- **G2** `[verify]` (rebuilt as Penalty Shootout, v0.99.45) Penalty Kicks: fun already; better graphics, animations, sound, presentation. Owner, Nov 5: "kind of fun,
   but overall really bad. I see a fun game here. Make it happen." Treat as a real rebuild of the presentation and feel.
 - **G3** `[todo]` Mario Kart: backs of heads with helmets, frequent look-backs, wider courses, more interesting play, more stages and many more tracks.
 - **G4** `[part]` Hole.it (owner, Nov 2: good start; the first levels are close, later levels fall apart). Next: study
@@ -622,7 +622,7 @@ Endings
 - **G5** `[todo]` Block Breaker (Bricks Breaker Quest): play and feel closer to the reference. Owner (Nov 2): loves it; the
   parts studied so far are right. Next: study as many real levels as possible, early and late, beginning to end, to
   work out how the real levels are built, then generate lots and lots of our own levels from those rules.
-- **G6** `[todo]` Yahtzee: more authentic play and presentation.
+- **G6** `[verify]` (Dec 24: real tumbling dice, the cup, the paper score sheet, extra Yahtzees +100 and jokers) Yahtzee: more authentic play and presentation.
 - **G7** `[todo]` Horde (Living Dead): better feel, progression, weapons, combat.
 - **G8** `[todo]` DOOM: backs of heads; death animations (head shrinks and sits oddly over the corpse); more varied enemy characters and positions.
 
@@ -708,8 +708,8 @@ Reuse engines with new skins wherever possible.
 - **H12** `[idea]` Sci-Fi warp world: random Star Wars / Star Trek / Alien / Starship Troopers / MIB places; random boss (Vader, Xenomorph Queen, giant Klendathu bug, Edgar). Edgar unlock TBD.
 - **H13** `[todo]` Better Edgar portrait (the real MIB character).
 - **H14** `[idea]` More themed warp worlds later.
-- **H23** `[todo]` (owner, Nov 3) **Rummy** (card game: melds, sets/runs, discard pile; pass and play, vs CPU, online like the other card games).
-- **H24** `[todo]` (owner, Nov 3) **Egyptian Rat Screw** (slap game: real-time slaps on doubles/sandwiches/etc., penalty burns, face-card
+- **H23** `[verify]` (Dec 24: GOLDFINGER'S RUMMY, one hand or first to 25/50) (owner, Nov 3) **Rummy** (card game: melds, sets/runs, discard pile; pass and play, vs CPU, online like the other card games).
+- **H24** `[verify]` (Dec 24: THE GANG PLAYS EGYPTIAN RAT SCREW) (owner, Nov 3) **Egyptian Rat Screw** (slap game: real-time slaps on doubles/sandwiches/etc., penalty burns, face-card
   challenges). Natural fit for two people on one phone: each player slaps their own half of the screen; online = clock-stamped
   slaps like Quick Draw (earliest slap wins). Over-the-top theme to pick (like Pro Mancala / Hangman).
 - **H25** `[idea]` (owner, Nov 3, BIG, owner very excited) **Fighting game**: arcade fighter in the Street Fighter feel plus a brutal,

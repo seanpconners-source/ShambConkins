@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- New game: Goldfinger's Rummy. Ten cards each by the pool in Miami Beach: draw one, lay down sets and runs, throw one away. One hand, or first to 25 or 50. The loser gets painted gold. Two on one phone, against the CPU, or online.
+- New game: The Gang Plays Egyptian Rat Screw. Charlie has turned Paddy's basement into a tomb. The cards flip themselves, faster and faster, and you slap: doubles and sandwiches, or the whole tomb of slap rules. On one phone each of you slaps your own half; online the first hand down wins, to the millisecond. The loser is mummified.
+- Star Trek chess is now Kobayashi Maru Chess: the pieces are people and every capture is a fight (phasers, a bat'leth, the Vulcan nerve pinch, Q's snap and ten more). Set BATTLES to QUICK or PIECES to CHESS for a plain game. Tri-D Chess is its second mode, on three floating levels.
+- Deadite Checkers is the siege from Army of Darkness: knights against skeletons, every jump is a fight, and a crowned man becomes you.
+- Liar's Dice is a real table now: Davy Jones' cabin on the Flying Dutchman, a clear "whose turn and what to do" banner, a first-time tour, rules on the ? button, and a plank for the loser. The rules are the same.
+- Yahtzee: real dice that tumble out of a cup you shake with your finger, and the paper score sheet. A second Yahtzee is worth +100 and is a joker.
+
 ## v0.99.110
 - New game show on the TV guide: Family Squabble (channel 6). A family survey show with the shots, pacing and families of late-70s and early-80s daytime TV, and a set, survey questions and host of its own: Lucky Valentine, who blows a kiss to everybody. Your real family stands with you, framed like a portrait: Sean brings Amber, Loki, Mom and Dad, and movie and TV characters bring their own people. Buzz in at the face-off, type your whole family's answers (typos are fine), watch the shutters open, survive three strikes, steal the other family's points, and play the Quick Five for $10,000. One player or two.
 - Dan Vega's Mega Money Quiz: the announcer reads every question out loud, and the clock waits until he's done. The right answer is no longer always A.

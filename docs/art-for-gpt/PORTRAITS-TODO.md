@@ -1,12 +1,10 @@
 # Characters that still need a portrait
 
-Made by `node tools/gpt-art-todo.mjs` (687 of 858 have one).
+Made by `node tools/gpt-art-todo.mjs` (692 of 879 have one).
 Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, extra faces `<id>.<mood>.png`.
 
 | id (file name) | name | from |
 |---|---|---|
-| `sean` | Sean | ShambConkins |
-| `amber` | Amber | ShambConkins |
 | `mylo` | Mylo | Home |
 | `kc` | KC | Home |
 | `loki` | Loki | Home |
@@ -29,7 +27,6 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `ref-themidnightsociety` | The Midnight Society | Are You Afraid of the Dark? |
 | `ref-tarman` | Tarman | Return of the Living Dead |
 | `ref-commandcenter` | Command Center | Power Rangers |
-| `uss-steve` | Steve | Unlimited Savory Systems |
 | `bond-lazenby` | James Bond · George Lazenby | James Bond |
 | `bond-moore` | James Bond · Roger Moore | James Bond |
 | `bond-dalton` | James Bond · Timothy Dalton | James Bond |
@@ -175,4 +172,23 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `vance` | Vance | The Warriors |
 | `turnbull-ac` | Turnbull AC | The Warriors |
 | `warriors-cop` | The Policewoman | The Warriors |
+| `ernest` | Ernest P. Worrell | Ernest Goes to Camp |
+| `auntie-nelda` | Auntie Nelda | Ernest Scared Stupid |
+| `willie-soke` | Willie T. Soke | Bad Santa |
+| `marcus-skidmore` | Marcus | Bad Santa |
+| `thurman-merman` | Thurman Merman | Bad Santa |
+| `sue-bad-santa` | Sue | Bad Santa |
+| `gin-slagel` | Gin Slagel | Bad Santa |
+| `bob-chipeska` | Bob Chipeska | Bad Santa |
+| `junior-healy` | Junior | Problem Child |
+| `ben-healy` | Ben Healy | Problem Child |
+| `flo-healy` | Flo Healy | Problem Child |
+| `big-ben-healy` | Big Ben Healy | Problem Child |
+| `bow-tie-killer` | The Bow Tie Killer | Problem Child |
+| `igor-peabody` | Mr. Peabody | Problem Child |
+| `michael-douglas` | Michael Douglas | Wall Street |
+| `sean-connery` | Sean Connery | The Untouchables |
+| `gin-baker` | Gin Baker | Entrapment |
+| `robert-macdougal` | Robert "Mac" MacDougal | Entrapment |
+| `catherine-zeta-jones` | Catherine Zeta-Jones | Entrapment |
 | `ml-harry-doyle` | Harry Doyle | Major League (film) |

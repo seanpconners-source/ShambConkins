@@ -23,7 +23,8 @@ const URL=(await appURL());
 async function open(id,w,h,{solo=false}={}){const page=await (await browser.newContext({viewport:{width:w,height:h}})).newPage();page.__e=[];page.on('pageerror',e=>page.__e.push(e.message));
  await page.goto(URL,{timeout:180000});await page.waitForSelector('.title-screen',{timeout:90000});await page.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:90000});
  await page.evaluate(([id,v])=>{const S=window.ShambConkins;if(v)S.store.profile.settings.solo={on:true,who:0,level:'normal'};S.requestGame({id,origin:'arcade',solo:v,quick:true});},[id,solo]);
- await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.st,null,{timeout:20000});
+ await page.waitForFunction(()=>{if(window.ShambConkins.store.session?.debug?.st)return true;const b=[...document.querySelectorAll('#dialog[open] button')].find(b=>!b.disabled&&/^(Start game|START)/i.test(b.textContent.trim()));if(b&&!b.__t){b.__t=1;b.click();}return false;},null,{timeout:20000});   // (the start card with the mode chips shows even on a quick launch)
+ 
  // every table opens on its intro card (casinoFront.js): TAKE A SEAT like a player
  await waitUI(page,'front-intro',20000).catch(()=>{});page.__intro=await D(page,()=>!!window.ShambConkins.store.session?.debug?.hits().find(h=>h.id==='front:seat'));if(page.__intro)await tapHit(page,'front:seat');
  return page;}
