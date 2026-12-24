@@ -423,4 +423,4 @@ function makeWorld(R,course){
 function mul4(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v=0;for(let k=0;k<4;k++)v+=a[k*4+r]*b[c*4+k];o[c*4+r]=v;}return o;}
 function mulScale(m,s){for(let i=0;i<12;i++)if(i%4!==3)m[i]*=s;return m;}
 
-Object.assign(exports,{makeWorld,buildStraight,MB,setProps});
+Object.assign(exports,{makeWorld,buildStraight,MB,setProps,prop,TEX:{stoneTex,cliffTex,woodTex,leafTex,goldTex,rockTex,plankTex,metalTex,glyphTex,sandTex,lavaTex,waterTex,signTex,flameTex}});
