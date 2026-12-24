@@ -66,7 +66,7 @@ function windowMask(src,kind,key){const H=Math.max(16,Math.round(MW*src.height/s
  return {canvas:o,share:on/(MW*H)};}
 // slots: SLOTS of src/data/cityTextures.js ; src: {key: canvas|image} (what each building texture was made from)
 function windowMasks(R,src,slots){const out={};
- for(const [k,s] of Object.entries(src)){const d=slots[k],kind=d?d.kind:k==='chili'?'tile':null;if(!kind||!['tile','front','band'].includes(kind)||k==='garage')continue;
+ for(const [k,s] of Object.entries(src)){const d=slots[k],kind=d?d.kind:k==='chili'||/^(otr\d|mhbrick|findlay)$/.test(k)?'tile':null;if(!kind||!['tile','front','band'].includes(kind)||k==='garage')continue;
   let m;try{m=windowMask(s,kind,k);}catch{continue;}if(m.share<.004)continue;
   const win=GLASS.has(k)?[3,2]:kind==='tile'?[2,2]:kind==='band'?[2,1]:[Math.max(1,Math.round(d.m[0]/3.2)),Math.max(1,Math.round(d.m[1]/3.4))];
   out[k]={tex:R.texture(m.canvas,{repeat:true,mips:true}),win,share:m.share,canvas:m.canvas};}

@@ -21,9 +21,13 @@ const MODELS={// L, Wd, H (cabin top), wheel radius, wheelbase, mass, acc m/s²,
  firetruck:{L:8.6,Wd:2.3,H:3,wr:.42,wb:4.8,mass:14000,acc:3.8,top:34,grip:6.5,steer:.5,brake:9,name:'Fire truck',hp:5000},
  truck:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:7000,acc:4.2,top:32,grip:6.5,steer:.52,brake:10,name:'Box truck',hp:2600},
  semi:{L:12.4,Wd:2.4,H:3.6,wr:.45,wb:8,mass:16000,acc:3.4,top:33,grip:6,steer:.45,brake:8,name:'Semi truck',hp:5000},
+ // two wheels (Dec 24, owner: "Bikes and motorcycles"): a bike-share bicycle and a motorcycle. two = which frame to draw, ww = tyre width,
+ // seat = where the rider sits [height, along]; they lean into turns (stepCar)
+ bike:{L:1.8,Wd:.6,H:1.05,wr:.34,wb:1.08,mass:95,acc:3.4,top:9.5,grip:9,steer:.72,brake:9,name:'Bicycle',hp:150,two:'bike',ww:.05,seat:[.36,-.28]},
+ moto:{L:2.15,Wd:.8,H:1.15,wr:.32,wb:1.45,mass:230,acc:10,top:60,grip:9.6,steer:.62,brake:15,name:'Motorcycle',hp:320,two:'moto',moto:true,ww:.13,seat:[.22,-.22]},
  swat:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:8000,acc:6.2,top:40,grip:7,steer:.55,brake:12,name:'SWAT truck',hp:4500}};
 const PAINTS=[[178,28,30],[24,44,96],[226,226,222],[30,30,32],[120,124,130],[40,100,60],[196,160,40],[90,30,90],[200,90,30],[60,120,170],[150,20,60],[230,200,150],[20,90,100]];
-const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup'];
+const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup','moto','bike'];
 
 // ---------------------------------------------------------------- meshes
 function profile(M,kind){const L=M.L,h=L/2;
@@ -37,9 +41,20 @@ function extrude(gs,poly,hw,colSide,colEdge,top){const n=poly.length,[gSide,gEdg
  for(const s of [-1,1]){const pts=poly.map(([z,y])=>[s*hw,y,z]);for(let i=1;i+1<n;i++){const a=pts[0],b=pts[i],c=pts[i+1];if(s>0)W.tri(gSide,a,c,b,colSide);else W.tri(gSide,a,b,c,colSide);}}
  for(let i=0;i<n;i++){const [z0,y0]=poly[i],[z1,y1]=poly[(i+1)%n],dz=z1-z0,dy=y1-y0,l=Math.hypot(dz,dy)||1,nrm=[0,-dz/l,dy/l];
   const [g,col]=colEdge(i,nrm);W.quad(g,[-hw*(top?.98:1),y0,z0],[hw*(top?.98:1),y0,z0],[hw,y1,z1],[-hw,y1,z1],[0,nrm[1],nrm[2]].map((v,k)=>k===0?0:v),undefined,col);}}
+// the two-wheelers' frames: paint = the frame/tank (tinted per bike), trim = seat, bars, fork, engine (+X = left, +Z = forward)
+function twoMesh(R,M){const paint=W.geo(),trim=W.geo(),dec=W.geo(),P=[255,255,255,255],DK=[26,26,28,255],CH=[176,178,182,255],h=M.wb/2,r=M.wr;
+ const tube=(g,a,b,t,col)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.ceil(l/(t*1.5)));for(let i=0;i<=n;i++){const k=i/n;W.obox(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,t,t,t,0,col);}};/* a tube = a row of little blocks (obox can't pitch) */
+ if(M.two==='bike'){const bb=[0,r*.9,-.05],st=[0,r+.62,-.32],ht=[0,r+.58,h-.22],hb=[0,r+.38,h-.17];
+  tube(paint,bb,st,.025,P);tube(paint,bb,ht,.028,P);tube(paint,st,ht,.024,P);tube(paint,bb,[0,r,-h],.02,P);tube(paint,st,[0,r,-h],.018,P);
+  tube(trim,ht,[0,r,h],.018,CH);W.obox(trim,0,r+.72,-.32,.07,.03,.13,0,DK);W.obox(trim,0,r+.66,h-.24,.28,.018,.02,0,DK);W.obox(trim,0,r*.9,-.05,.05,.07,.07,0,CH);
+  W.obox(paint,0,r+.42,h-.02,.13,.06,.11,0,P);/* the front basket of a share bike */W.obox(trim,0,r+.22,-h+.05,.03,.02,.28,0,CH);}
+ else{W.obox(paint,0,r+.48,.18,.17,.13,.32,0,P);/* tank */W.obox(trim,0,r+.42,-.32,.15,.06,.34,0,DK);/* seat */W.obox(trim,0,r+.12,0,.16,.17,.3,0,[60,60,64,255]);/* engine */
+  W.obox(trim,.2,r-.05,-.35,.04,.04,.4,0,CH);tube(trim,[0,r+.62,h-.16],[0,r,h],.03,CH);W.obox(trim,0,r+.72,h-.2,.36,.02,.02,0,DK);W.obox(paint,0,r+.62,h-.08,.14,.1,.07,0,P);/* headlight cowl */
+  W.obox(paint,0,r+.32,-h+.05,.11,.04,.32,0,P);/* tail */W.obox(trim,0,r+.26,-h-.08,.06,.03,.02,0,[200,20,20,255]);W.obox(trim,0,r+.62,h-.02,.06,.05,.02,0,[255,250,220,255]);}
+ return {paint:W.bake(R,paint),trim:W.bake(R,trim),dec:W.bake(R,dec),M};}
 function buildCarMeshes(R,atlasAt){
  const out={};const WHITE=[255,255,255,255],GLASS=[34,44,56,255],DARK=[28,28,30,255],CHROME=[170,172,176,255];
- for(const [kind,M] of Object.entries(MODELS)){const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
+ for(const [kind,M] of Object.entries(MODELS)){if(M.two){out[kind]=twoMesh(R,M);continue;}const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
   // lower body: sides paint, edges: bottom dark, nose/tail bumpers dark lower edge, rest paint
   extrude([paint,paint],pf.low,hw,WHITE,(i,n)=>{const [z0,y0]=pf.low[i];if(n[1]<-.7)return [trim,DARK];return [paint,WHITE];});
   // cabin: glass all round, roof paint
@@ -100,22 +115,34 @@ function makeCar(kind,x,z,yaw,paint){const M=MODELS[kind];return {id:NEXT++,kind
 // fwd = the way the car faces; rgt = the model's +X axis (the car's LEFT side)
 const fwd=c=>[Math.sin(c.yaw),Math.cos(c.yaw)],rgt=c=>[Math.cos(c.yaw),-Math.sin(c.yaw)];
 // inp {thr -1..1, steer -1..1 (positive = right), hb}
+// AIR (Dec 24, stunt jumps): the car follows the ground until the ground falls away faster than gravity would pull it
+// (the lip of a ramp, a drop) = airborne: no grip, no throttle, gravity on vy; landing reports c.landed = the speed it hit at
+const M2={top:0,acc:0,brake:0};// the car's model numbers with its mods (engine, brakes, turbo) on top
+function stepAir(c,dt,vf){const gy=heightAt(c.x,c.z),G=9.81;
+ if(c.air){c.vy-=G*dt;c.y+=c.vy*dt;c.airT+=dt;const sp=Math.hypot(c.vx,c.vz);c.pitch+=(Math.max(-.6,Math.min(.6,-Math.atan2(c.vy,sp+1)*.7))-c.pitch)*Math.min(1,dt*3);
+  if(c.y<=gy){c.landed=Math.max(c.landed||0,-c.vy);c.y=gy;c.air=false;c.vy=0;c.vyG=0;}return;}
+ const vyG=(gy-c.y)/Math.max(dt,1e-3),pv=c.vyG||0;
+ if((pv>1.2&&Math.abs(vf)>6&&vyG<pv-G*dt*2)||gy<c.y-.4){c.air=true;c.airT=0;c.vy=Math.max(0,Math.min(pv,16));c.y+=c.vy*dt;return;}
+ c.y=gy;c.vyG=vyG;const L=c.M.L*.45,[fx,fz]=fwd(c),slope=(heightAt(c.x+fx*L,c.z+fz*L)-heightAt(c.x-fx*L,c.z-fz*L))/(2*L);c.pitch+=(-Math.atan(slope)-c.pitch)*Math.min(1,dt*10);}
 function stepCar(c,dt,inp){const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx*fx+c.vz*fz,vs=c.vx*rx+c.vz*rz;
+ if(c.air){c.x+=c.vx*dt;c.z+=c.vz*dt;c.yaw+=c.w*dt*.6;c.spin+=vf/M.wr*dt;stepAir(c,dt,vf);c.vf=vf;c.vs=vs;c.brakeLit=false;return;}
+ const MD=c.mods||{},mk=1+.12*(MD.engine|0)+(MD.turbo?.15:0);M2.top=M.top*(1+.06*(MD.engine|0)+(MD.turbo?.06:0));M2.acc=M.acc*mk;M2.brake=M.brake*(1+.2*(MD.brakes|0));
  // velocity lives in the world: the body turns under it and the tyres pull it round at `grip` per second (the handbrake
  // lets go of the rear = the car slides out = a drift)
  const thr=c.dead?0:inp.thr||0,hb=!!inp.hb;c.brakeLit=false;
- if(thr>0){if(vf<-.6){vf=Math.min(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf+=M.acc*thr*Math.max(0,1-Math.max(0,vf)/M.top)*(vf<4?1.25:1)*dt;}
- else if(thr<0){if(vf>.6){vf=Math.max(0,vf+M.brake*thr*dt);c.brakeLit=true;}else vf=Math.max(-M.top*.3,vf+M.acc*.6*thr*dt);}
+ if(thr>0){if(vf<-.6){vf=Math.min(0,vf+M2.brake*thr*dt);c.brakeLit=true;}else vf+=M2.acc*thr*Math.max(0,1-Math.max(0,vf)/M2.top)*(vf<4?1.25:1)*dt;}
+ else if(thr<0){if(vf>.6){vf=Math.max(0,vf+M2.brake*thr*dt);c.brakeLit=true;}else vf=Math.max(-M2.top*.3,vf+M2.acc*.6*thr*dt);}
  else{const d=(.9+.0016*vf*vf)*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;}
  if(hb){const d=4*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
- const grip=(hb?1.1:(Math.abs(vs)>5?M.grip*.5:M.grip))*(c.gripK||1);// gripK < 1 on wet roadsconst kept=Math.exp(-grip*dt);vf+=Math.abs(vs)*(1-kept)*.25*Math.sign(vf||1);vs*=kept;
+ const grip=(hb?1.1:(Math.abs(vs)>5?M.grip*.5:M.grip))*(c.gripK||1);/* gripK < 1 on wet roads */const kept=Math.exp(-grip*dt);vf+=Math.abs(vs)*(1-kept)*.25*Math.sign(vf||1);vs*=kept;
  // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
  const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/30);c.steer+=(target-c.steer)*Math.min(1,dt*8);
  const sp=Math.abs(vf),maxW=sp<1?9:(hb?34:20)/sp;let wT=vf*Math.tan(c.steer)/M.wb;wT=Math.max(-maxW,Math.min(maxW,wT));if(hb&&sp>6)wT*=1.6;
  c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
  c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
- c.spin+=vf/M.wr*dt;c.y=heightAt(c.x,c.z);
- c.roll+=((c.w*vf*.01)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.07,Math.min(.07,c.roll));
+ c.spin+=vf/M.wr*dt;stepAir(c,dt,vf);
+ if(M.two){const lean=-Math.atan2(c.w*vf,9.8)*.85;c.roll+=(lean-c.roll)*Math.min(1,dt*5);c.roll=Math.max(-.6,Math.min(.6,c.roll));}/* two wheels lean into the turn */
+ else{c.roll+=((c.w*vf*.01)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.07,Math.min(.07,c.roll));}
  if(c.hit>0)c.hit-=dt;}
 // OBB corners (for drawing debug / overlap)
 function obb(c,pad=0){const [fx,fz]=fwd(c),[rx,rz]=rgt(c),hl=c.M.L/2+pad,hw=c.M.Wd/2+pad;return {cx:c.x,cz:c.z,ax:[[fx,fz],[rx,rz]],h:[hl,hw]};}
@@ -135,13 +162,15 @@ function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx
 function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;
  const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv>=0)return 0;const j=-(1+e)*rv/(1/ma+1/mb);
  a.vx+=j*h.nx/ma;a.vz+=j*h.nz/ma;b.vx-=j*h.nx/mb;b.vz-=j*h.nz/mb;const [fx,fz]=fwd(b);b.w-=(fx*h.nz-fz*h.nx)*rv*.05;return -rv;}
-function collideWorld(c,city){let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5)continue;const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
+function collideWorld(c,city){let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5||c.air&&c.y>b.top+.1)continue;if(b.kind==='ramp'&&(c.air||c.vx*b.fx+c.vz*b.fz>0))continue;/* a ramp's back only stops cars coming from behind */const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
  for(const ci of city.solid.circ){if(Math.abs(ci.x-c.x)>12||Math.abs(ci.z-c.z)>12)continue;const h=vsCircle(c,ci.x,ci.z,ci.r);if(h)hard=Math.max(hard,resolveStatic(c,h));}
  return hard;}
 // model matrix (column-major): yaw, roll about forward, then translate
-function carMatrix(c,o=new Float32Array(16)){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cr=Math.cos(c.roll),sr=Math.sin(c.roll);
- // R = Ry(yaw) * Rz(roll) (roll about the car's own forward axis: Z)
- o[0]=cy*cr;o[1]=sr;o[2]=-sy*cr;o[3]=0;o[4]=-cy*sr;o[5]=cr;o[6]=sy*sr;o[7]=0;o[8]=sy;o[9]=0;o[10]=cy;o[11]=0;o[12]=c.x;o[13]=c.y;o[14]=c.z;o[15]=1;return o;}
+function carMatrix(c,o=new Float32Array(16)){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cr=Math.cos(c.roll),sr=Math.sin(c.roll),p=c.pitch||0,cp=Math.cos(p),sp=Math.sin(p);
+ // R = Ry(yaw) * Rx(pitch) * Rz(roll); roll about the car's forward axis (Z), pitch about its side axis (X: + = nose down)
+ const A=[cr,sr,0, -sr,cr,0, 0,0,1],X=[1,0,0, 0,cp,sp, 0,-sp,cp],Y=[cy,0,-sy, 0,1,0, sy,0,cy];
+ const mul=(P,Q)=>{const r=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++){let t=0;for(let k=0;k<3;k++)t+=P[k*3+j]*Q[i*3+k];r[i*3+j]=t;}return r;};
+ const R=mul(Y,mul(X,A));o[0]=R[0];o[1]=R[1];o[2]=R[2];o[3]=0;o[4]=R[3];o[5]=R[4];o[6]=R[5];o[7]=0;o[8]=R[6];o[9]=R[7];o[10]=R[8];o[11]=0;o[12]=c.x;o[13]=c.y;o[14]=c.z;o[15]=1;return o;}
 // wheel matrix inside the car: position (x,y,z car space), steer yaw, spin about X, scale (width, radius)
 function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const cs=Math.cos(steer),ss=Math.sin(steer),cp=Math.cos(spin),sp=Math.sin(spin);
  // local = Ry(steer) * Rx(spin) * S(w,r,r)

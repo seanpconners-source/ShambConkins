@@ -7,6 +7,15 @@
 - Deadite Checkers is the siege from Army of Darkness: knights against skeletons, every jump is a fight, and a crowned man becomes you.
 - Liar's Dice is a real table now: Davy Jones' cabin on the Flying Dutchman, a clear "whose turn and what to do" banner, a first-time tour, rules on the ? button, and a plank for the loser. The rules are the same.
 - Yahtzee: real dice that tumble out of a cup you shake with your finger, and the paper score sheet. A second Yahtzee is worth +100 and is a joker.
+
+## v0.99.114
+- More work on an unfinished Test Game.
+
+## v0.99.113
+- TV guide: every game show is on once, and they are spread out, so there is always one or more on the screen to tap. The Price Is Right is only on channel 2, and "Pick a Game" is gone.
+- TV guide: Corncob TV is yellow from end to end, and a tap anywhere on its line tells you what Spectrum did. Coffin Flop is on once instead of twice in a row, and its promo comes up a lot less. Little Buff Boys moved to channel 44.
+- No more "Last game stopped unexpectedly" message when the game starts.
+
 ## v0.99.112
 - More work on an unfinished Test Game.
 

@@ -101,3 +101,126 @@ Real product photos from Wikimedia Commons, resized to 512 px. File name on Comm
 - Alfa Slab One (assets/fonts/alfaslab-latin.woff2): JM Solé, SIL Open Font License 1.1, from Google Fonts.
 - Roboto Condensed Bold (assets/fonts/robotocond-latin.woff2): Christian Robertson / Google, SIL Open Font License 1.1, from Google Fonts.
 - Montserrat ExtraBold (assets/fonts/montserrat-latin.woff2): Julieta Ulanovsky and others, SIL Open Font License 1.1, from Google Fonts.
+
+## City game radio (assets/music/mwr-*)
+
+Real recordings from the Free Music Archive, each under the Creative Commons licence named below (BY = credit the artist; BY-SA = credit and share alike). Loudness-matched and re-encoded to 128k mp3; otherwise unchanged. Station names are the game's own.
+
+- mwr-rock-1.mp3: "Siesta" by Jahzzar (CC BY-SA 3.0), https://freemusicarchive.org/music/Jahzzar/Travellers_Guide/Siesta/
+- mwr-rock-2.mp3: "The last ones" by Jahzzar (CC BY-SA 3.0), https://freemusicarchive.org/music/Jahzzar/Smoke_Factory/The_last_ones/
+- mwr-rock-3.mp3: "Forget About It" by Square People (CC BY 3.0), https://freemusicarchive.org/music/Square_People/Mysteries_and_Secrets_Unzipped_Soundtrack/Square_People_-_Mysteries_and_Secrets_Unzipped-_Soundtrack_-_07_Forget_About_It1/
+- mwr-rock-4.mp3: "Sonzis FM" by Pipe Choir (CC BY 4.0), https://freemusicarchive.org/music/Pipe_Choir/Pipe_Choir/Sonzis_FM/
+- mwr-rock-5.mp3: "Roulette" by Lorenzo's Music (CC BY-SA 3.0), https://freemusicarchive.org/music/Lorenzos_Music/Just_Had_To_Let_You_Know/Lorenzos_Music_-_Just_Had_To_Let_You_Know_-_04_Roulette/
+- mwr-rock-6.mp3: "Exotica" by Juanitos (CC BY 2.0), https://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_06_-_exotica/
+- mwr-hiphop-1.mp3: "Fater Lee" by Black Ant (CC BY 3.0), https://freemusicarchive.org/music/Black_Ant/Free_Beats_Sel_3/Fater_Lee/
+- mwr-hiphop-2.mp3: "Something Elated" by Broke For Free (CC BY 3.0), https://freemusicarchive.org/music/Broke_For_Free/Something_EP/Broke_For_Free_-_Something_EP_-_05_Something_Elated/
+- mwr-hiphop-3.mp3: "Living In Reverse" by Broke For Free (CC BY 3.0), https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_08_Living_In_Reverse/
+- mwr-hiphop-4.mp3: "Dial My Number" by Benedek (CC BY 3.0), https://freemusicarchive.org/music/Benedek/Bonus_Beat_Blast_2011/11_benedek-dial_my_number/
+- mwr-hiphop-5.mp3: "Someone Else's Memories" by Revolution Void (CC BY 3.0), https://freemusicarchive.org/music/Revolution_Void/The_Politics_of_Desire/revolution_void_-_03_-_someone_elses_memories/
+- mwr-hiphop-6.mp3: "Belview" by C. Scott (CC BY 3.0), https://freemusicarchive.org/music/C_Scott/Stage_Theory_Beats_vol_3/CScott_-_Stage_Theory_Beats_vol_3_-_06_Belview1/
+- mwr-country-1.mp3: "RUNNING WATERS" by Jason Shaw (CC BY 3.0), https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/RUNNING_WATERS______________2-46/
+- mwr-country-2.mp3: "SOLO ACOUSTIC GUITAR" by Jason Shaw (CC BY 3.0), https://freemusicarchive.org/music/Jason_Shaw/Audionautix_Acoustic/SOLO_ACOUSTIC_GUITAR_3-11/
+- mwr-country-3.mp3: "Week Seven" by Ben von Wildenhaus (CC BY 3.0), https://freemusicarchive.org/music/BenWildenhaus/Instrumental_Quaalude_vol_1/06_Week_Seven/
+- mwr-country-4.mp3: "Once Tomorrow (Instrumental Version)" by Josh Woodward (CC BY 3.0), https://freemusicarchive.org/music/Josh_Woodward/Breadcrumbs/JoshWoodward-Breadcrumbs-NoVox-09-OnceTomorrow/
+- mwr-country-5.mp3: "Go to the Picnic" by Loyalty Freak Music (PUBLICDOMAIN ZERO 1.0), https://freemusicarchive.org/music/Loyalty_Freak_Music/POSITIVE_ATTITUDE_/Loyalty_Freak_Music_-_POSITIVE_ATTITUDE__-_01_Go_to_the_Picnic/
+- mwr-country-6.mp3: "Crazy Glue (Instrumental Version)" by Josh Woodward (CC BY 3.0), https://freemusicarchive.org/music/Josh_Woodward/The_Wake_1790/JoshWoodward-TheWake-NoVox-04-CrazyGlue/
+- mwr-jazz-1.mp3: "Backed Vibes Clean" by Kevin MacLeod (CC BY 3.0), https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler/Backed_Vibes_Clean_1973/
+- mwr-jazz-2.mp3: "AcidJazz" by Kevin MacLeod (CC BY 3.0), https://freemusicarchive.org/music/Kevin_MacLeod/Jazz_Sampler/AcidJazz_1430/
+- mwr-jazz-3.mp3: "Orbiting A Distant Planet" by Quantum Jazz (CC BY-SA 3.0), https://freemusicarchive.org/music/Quantum_Jazz/End_of_Line/07_-_Quantum_Jazz_-_Orbiting_A_Distant_Planet/
+- mwr-jazz-4.mp3: "Intro" by Quantum Jazz (CC BY-SA 3.0), https://freemusicarchive.org/music/Quantum_Jazz/End_of_Line/01_-_Quantum_Jazz_-_Intro/
+- mwr-jazz-5.mp3: "Eclosion" by Salmo (CC BY 4.0), https://freemusicarchive.org/music/Salmo/Salmo/SALMO_-_Salmo_-_01_Eclosion/
+- mwr-jazz-6.mp3: "Evidence Song" by The Good Lawdz (CC BY-SA 3.0), https://freemusicarchive.org/music/The_Good_Lawdz/A_Lil_Sumthin_Sumthin/The_Good_Lawdz_-_A_Lil_Sumthin_Sumthin_-_05_Evidence_Song/
+- mwr-blues-1.mp3: "Just Had To Let You Know" by Lorenzo's Music (CC BY-SA 3.0), https://freemusicarchive.org/music/Lorenzos_Music/Just_Had_To_Let_You_Know/Lorenzos_Music_-_Just_Had_To_Let_You_Know_-_02_Just_Had_To_Let_You_Know_1869/
+- mwr-blues-2.mp3: "Unexpected Hoedown In Bagging Area" by Doctor Turtle (CC BY 4.0), https://freemusicarchive.org/music/Doctor_Turtle/Flush_Your_Rolex_1416/unexpected_hoedown_in_bagging_area/
+- mwr-blues-3.mp3: "Bathed in Fine Dust" by Andy G. Cohen (CC BY 4.0), https://freemusicarchive.org/music/Andy_G_Cohen/MUL__DIV_1198/Andy_G_Cohen_-_MULDIV_-_07_-_Bathed_in_Fine_Dust/
+- mwr-blues-4.mp3: "Blazing Day" by Cullah (CC BY 4.0), https://freemusicarchive.org/music/MC_Cullah/Cullahnary_School/13_-_Blazing_Day/
+- mwr-blues-5.mp3: "Will You Whisper" by Pierce Murphy (CC BY 4.0), https://freemusicarchive.org/music/Pierce_Murphy/This_Isnt_Magic_It_Is_Just_Music/Pierce_Murphy_-_This_Isnt_Magic_It_Is_Just_Music-_A_Demo_-_11_Will_You_Whisper/
+- mwr-house-1.mp3: "Enthusiast" by Tours (CC BY 3.0), https://freemusicarchive.org/music/Tours/Enthusiast/Tours_-_Enthusiast/
+- mwr-house-2.mp3: "Hachiko (The Faithtful Dog)" by The Kyoto Connection (CC BY-SA 3.0), https://freemusicarchive.org/music/The_Kyoto_Connection/Wake_Up_1957/09_Hachiko_The_Faithtful_Dog/
+- mwr-house-3.mp3: "Suck City" by Black Math (CC BY 3.0), https://freemusicarchive.org/music/Black_Math/Counterfeit_Unrealities/08_Suck_City_1307/
+- mwr-house-4.mp3: "How Exciting" by Revolution Void (CC BY 3.0), https://freemusicarchive.org/music/Revolution_Void/The_Politics_of_Desire/revolution_void_-_07_-_how_exciting/
+- mwr-house-5.mp3: "Searching" by Eric Skiff (CC BY 3.0), https://freemusicarchive.org/music/Eric_Skiff/Resistor_Anthems/eric_skiff_-_06_-_searching/
+- mwr-house-6.mp3: "Dub steps" by Dub Terminator (CC BY-SA 3.0), https://freemusicarchive.org/music/Dub_Terminator/Watch_Your_Dubstep_-_EP/Dub_steps/
+- mwr-soul-1.mp3: "Manic WarLord Mother" by HoliznaCC0 (PUBLICDOMAIN ZERO 1.0), https://freemusicarchive.org/music/holiznacc0/the-noise-barely-fauna/manic-warlord-mother/
+- mwr-soul-2.mp3: "Super Bubbly" by Jesse Spillane (CC BY 4.0), https://freemusicarchive.org/music/Jesse_Spillane/Descent_of_the_Goober_Monster/Jesse_Spillane_-_Descent_of_the_Goober_Monster_-_01_Super_Bubbly/
+- mwr-soul-3.mp3: "B001" by Monroeville Music Center (CC BY 3.0), https://freemusicarchive.org/music/Monroeville_Music_Center/Generic_Product/Monroeville_Music_Center_-_Generic_Product_-_05_B001/
+- mwr-soul-4.mp3: "A004" by Monroeville Music Center (CC BY 3.0), https://freemusicarchive.org/music/Monroeville_Music_Center/Generic_Product/Monroeville_Music_Center_-_Generic_Product_-_04_A004/
+- mwr-soul-5.mp3: "Black Samba" by Juanitos (CC BY-SA 2.0), https://freemusicarchive.org/music/Juanitos/Soul_Africa/03_-_Black_Samba/
+- mwr-soul-6.mp3: "Moonlove Funk" by Cullah (CC BY 4.0), https://freemusicarchive.org/music/MC_Cullah/Cullahsus/01%20-%20Moonlove_Funk/
+- mwr-classical-1.mp3: "Snowing" by Peter Rudenko (CC BY 3.0), https://freemusicarchive.org/music/Peter_Rudenko/15_Etudes/12_-_Peter_Rudenko_-_Snowing/
+- mwr-classical-2.mp3: "Spring Mvt 1 Allegro" by John Harrison with the Wichita State University Chamber Players (CC BY-SA 3.0), https://freemusicarchive.org/music/John_Harrison_with_the_Wichita_State_University_Chamber_Players/The_Four_Seasons_Vivaldi/01_-_Vivaldi_Spring_mvt_1_Allegro_-_John_Harrison_violin/
+- mwr-classical-3.mp3: "Mozart - Eine Kleine Nachtmusik allegro" by Advent Chamber Orchestra (CC BY-SA 3.0), https://freemusicarchive.org/music/Advent_Chamber_Orchestra/Selections_from_the_2005-2006_Season/Advent_Chamber_Orchestra_-_04_-_Mozart_-_A_Little_Night_Music_allegro/
+- mwr-classical-4.mp3: "Summer Mvt 3 Presto" by John Harrison with the Wichita State University Chamber Players (CC BY-SA 3.0), https://freemusicarchive.org/music/John_Harrison_with_the_Wichita_State_University_Chamber_Players/The_Four_Seasons_Vivaldi/06_-_Vivaldi_Summer_mvt_3_Presto_-_John_Harrison_violin/
+- mwr-classical-5.mp3: "Latin Rhythm" by Sunsearcher (CC BY-SA 3.0), https://freemusicarchive.org/music/Sunsearcher/Sunsearcher_Spirit/07_-_Latin_Rhythm/
+- mwr-classical-6.mp3: "Andrew Bisset: Cultural Dis-Ease" by Andrew Bisset (CC BY-SA 3.0), https://freemusicarchive.org/music/Andrew_Bisset/Works_by_Andrew_Bissett/Andrew_Bisset_-_Cultural_Dis-Ease_1299/
+- mwr-lofi-1.mp3: "Oh Wee" by Immortal Beats (CC BY-SA 3.0), https://freemusicarchive.org/music/Immortal_Beats/FrostWire_Creative_Commons_Mixtape_2_Side_B/Immortal_Beats___Oh_Wee__Sample_Your_Mind_EP__FrostClick_FrostWire_Mixtape_Vol_2/
+- mwr-lofi-2.mp3: "Mutations" by Small Colin (CC BY-SA 3.0), https://freemusicarchive.org/music/Small_Colin/Tape_Productions/03_-_Small_Colin_-_Mutations_-_Tape_Productions/
+- mwr-lofi-3.mp3: "Gimme' Back My Shoelaces" by HoliznaCC0 (PUBLICDOMAIN ZERO 1.0), https://freemusicarchive.org/music/holiznacc0/washed-up/gimme-back-my-shoelaces/
+- mwr-lofi-4.mp3: "07to08" by Sawako (CC BY 3.0), https://freemusicarchive.org/music/Sawako/Summer_Tour_Remix_v1/08_07to08/
+- mwr-lofi-5.mp3: "Sluice" by Sawako (CC BY 3.0), https://freemusicarchive.org/music/Sawako/Summer_Tour_Remix_v1/06_Sluice/
+- mwr-lofi-6.mp3: "098" by Zimoun (CC BY 3.0), https://freemusicarchive.org/music/Zimoun/Summer_Tour_Remix_v1/11_098/
+
+## City game sound effects (assets/music/mws-*)
+
+From Freesound.org, all CC0 1.0 (public domain); trimmed, loudness-matched and re-encoded to mp3. Credited anyway, with thanks:
+
+- mws-engine-idle-1.mp3: "car_idle_ext_loop.wav" by AndrewAlexander, https://freesound.org/people/AndrewAlexander/sounds/369054/
+- mws-engine-idle-2.mp3: "Vehicle_Car_Peugeot_308_Idle_Exterior_Loop_Mono_02.wav" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/522225/
+- mws-engine-drive-1.mp3: "Bus Motor/Engine Sound Loop" by qubodup, https://freesound.org/people/qubodup/sounds/54909/
+- mws-engine-drive-2.mp3: "Auto Interior: Start, Shift & Accelerate" by producerdan, https://freesound.org/people/producerdan/sounds/333320/
+- mws-motorbike.mp3: "Motorcycle Startup and Idle" by brucehep, https://freesound.org/people/brucehep/sounds/724080/
+- mws-horn-1.mp3: "Car Horn.wav" by DuranBurrus, https://freesound.org/people/DuranBurrus/sounds/547667/
+- mws-horn-2.mp3: "Car Horn.wav" by BeatsbyCasper, https://freesound.org/people/BeatsbyCasper/sounds/170243/
+- mws-horn-3.mp3: "car horn honking.wav" by 99021905683, https://freesound.org/people/99021905683/sounds/571348/
+- mws-siren-1.mp3: "Police Siren" by TitanKaempfer, https://freesound.org/people/TitanKaempfer/sounds/746302/
+- mws-siren-2.mp3: "European Police siren 2" by chungus43A, https://freesound.org/people/chungus43A/sounds/819893/
+- mws-skid-1.mp3: "Distant car tire screetch" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/737192/
+- mws-skid-2.mp3: "Tires Squeaking.aif" by RutgerMuller, https://freesound.org/people/RutgerMuller/sounds/104026/
+- mws-crash-1.mp3: "car crash short 1" by Logicogonist, https://freesound.org/people/Logicogonist/sounds/807438/
+- mws-crash-2.mp3: "Car Crash (with Glass)" by magnuswaker, https://freesound.org/people/magnuswaker/sounds/592388/
+- mws-crash-3.mp3: "crash" by Feed_, https://freesound.org/people/Feed_/sounds/545692/
+- mws-glass-1.mp3: "Hard Glass Break 3" by ElevatorFan2020, https://freesound.org/people/ElevatorFan2020/sounds/861044/
+- mws-glass-2.mp3: "Breaking Glass 3" by Bricklover, https://freesound.org/people/Bricklover/sounds/560768/
+- mws-pistol-1.mp3: "Pocket Pistol gunshot 2 (Outside of room)" by mahecic, https://freesound.org/people/mahecic/sounds/803497/
+- mws-pistol-2.mp3: "Single Pistol Gunshot 2.wav" by morganpurkis, https://freesound.org/people/morganpurkis/sounds/371440/
+- mws-pistol-3.mp3: "Single Pistol Gunshot 4.2.wav" by morganpurkis, https://freesound.org/people/morganpurkis/sounds/391846/
+- mws-shotgun-1.mp3: "shotgun-one-shot.wav" by DeltaCode, https://freesound.org/people/DeltaCode/sounds/668353/
+- mws-shotgun-2.mp3: "A SPAS 12 Shotgun being shot once // has metallic sort of action // one take" by serøutōnin--deprivəd, https://freesound.org/people/serøutōnin--deprivəd/sounds/882375/
+- mws-smg-1.mp3: "FNP90 burst.mp3" by CraftyIndividual, https://freesound.org/people/CraftyIndividual/sounds/418431/
+- mws-smg-2.mp3: "BigGun.wav" by Willary1, https://freesound.org/people/Willary1/sounds/342184/
+- mws-reload.mp3: "reload-gun.wav" by DeltaCode, https://freesound.org/people/DeltaCode/sounds/686661/
+- mws-punch-1.mp3: "Punch Hit 1.wav" by joe_anderson22, https://freesound.org/people/joe_anderson22/sounds/439747/
+- mws-punch-2.mp3: "shaking-hit-table-hard.wav" by agglow, https://freesound.org/people/agglow/sounds/706380/
+- mws-punch-3.mp3: "hit.wav" by Opticreep, https://freesound.org/people/Opticreep/sounds/255529/
+- mws-punch-4.mp3: "Face/Body Being Punched" by elynch0901, https://freesound.org/people/elynch0901/sounds/464492/
+- mws-explosion-1.mp3: "Experimental_Explosion_8" by SignatureSoundsOrg, https://freesound.org/people/SignatureSoundsOrg/sounds/869468/
+- mws-explosion-2.mp3: "explosion2.wav" by IdkMrGarcia, https://freesound.org/people/IdkMrGarcia/sounds/446624/
+- mws-door-1.mp3: "Car_Door_Closing_Dull_04" by BlondPanda, https://freesound.org/people/BlondPanda/sounds/778421/
+- mws-door-2.mp3: "Car Door Close 2" by AardsReal, https://freesound.org/people/AardsReal/sounds/842580/
+- mws-cash.mp3: "Cash Register (imitation with toaster and bells)" by modusmogulus, https://freesound.org/people/modusmogulus/sounds/794903/
+- mws-splash-1.mp3: "Waboba Moon Ball Water Splash 4" by qubodup, https://freesound.org/people/qubodup/sounds/867459/
+- mws-crowd.mp3: "Spacious Bar Ambience With Music, Medium Crowd 02" by HECKFRICKER, https://freesound.org/people/HECKFRICKER/sounds/729330/
+- mws-city.mp3: "Ciudad de Mexico DF Colonia Roma Busy Street traffic urban city ambience Ed Larez VSNR" by visionear, https://freesound.org/people/visionear/sounds/723607/
+- mws-birds.mp3: "Bird Park Ambience " by nick121087, https://freesound.org/people/nick121087/sounds/234315/
+- mws-rain.mp3: "Slowly Raining Loop" by unfa, https://freesound.org/people/unfa/sounds/177479/
+- mws-thunder-1.mp3: "thunder7.wav" by nednednerb, https://freesound.org/people/nednednerb/sounds/38250/
+- mws-thunder-2.mp3: "Thunder Clap2" by roboroo, https://freesound.org/people/roboroo/sounds/436794/
+- mws-scream-1.mp3: "JirkaScream" by Kalibrk, https://freesound.org/people/Kalibrk/sounds/339309/
+- mws-scream-2.mp3: "Short scream sfx.wav" by NiGo.13, https://freesound.org/people/NiGo.13/sounds/697439/
+- mws-scream-3.mp3: "Gurgled Scream" by jacksonacademyashmore, https://freesound.org/people/jacksonacademyashmore/sounds/402861/
+- mws-helicopter.mp3: "Powerful helicopter sound Bell 407 OK-ALB" by bzamecnik, https://freesound.org/people/bzamecnik/sounds/348991/
+- mws-cheer-1.mp3: "Crowd Cheer 5" by Krizin, https://freesound.org/people/Krizin/sounds/651646/
+- mws-cheer-2.mp3: "rodeo audio cheer distant" by jayfrosting, https://freesound.org/people/jayfrosting/sounds/728774/
+- mws-coin.mp3: "Coin Pickup Sound V 0.2" by Davidsraba, https://freesound.org/people/Davidsraba/sounds/347174/
+- mws-notify.mp3: "Phone Notification" by PearceWilsonKing, https://freesound.org/people/PearceWilsonKing/sounds/413691/
+- mws-bell.mp3: "bicycle bell.wav" by marcolo91, https://freesound.org/people/marcolo91/sounds/156064/
+- mws-footsteps.mp3: "Footsteps - Stone, Rock, Concrete, Cement" by SecureSubset, https://freesound.org/people/SecureSubset/sounds/813622/
+- mws-coaster.mp3: "coaster start up.aiff" by martian, https://freesound.org/people/martian/sounds/19345/
+- mws-bark-1.mp3: "Single Dog Bark" by kwahmah_02, https://freesound.org/people/kwahmah_02/sounds/277058/
+- mws-bark-2.mp3: "Dog Barking Distance - 2.wav" by SpaceJoe, https://freesound.org/people/SpaceJoe/sounds/485961/
+- mws-train.mp3: "Distant Train Horn" by Autobot8299, https://freesound.org/people/Autobot8299/sounds/846266/
+- mws-bar.mp3: "Ambience_Bar_No_Music.wav" by Dokuta_Gerovv, https://freesound.org/people/Dokuta_Gerovv/sounds/661686/
+- mws-pool.mp3: "Water parc or public swimming pool changing area.wav" by BonnyOrbit, https://freesound.org/people/BonnyOrbit/sounds/645853/
+- mws-crowd2.mp3: "Amusement Park "Prater" in Vienna, Austria (4)" by Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/320472/
+- mws-horse.mp3: "Horse Gallop - Loopable.mp3" by HebronTheatre, https://freesound.org/people/HebronTheatre/sounds/197212/
+- mws-casino.mp3: "quarters from machine.wav" by DisasterServices, https://freesound.org/people/DisasterServices/sounds/320006/
