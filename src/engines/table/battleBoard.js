@@ -28,7 +28,7 @@ function battleSounds(){const ok=()=>store.profile?.settings.sound?audioContext(
 
 async function playBoard(s,conf,make){
  let A=null;const B={actors:[],mix:0,want:0,focus:{x:0,y:0,z:0},shake:0,mode:readMode(),dimOf:null};
- const G=createTable(s,conf);A=make(G,B);const {x,st}=G,n=A.n,flip=!!G.net&&G.net.me===1,sfx=battleSounds();B.sfx=sfx;B.flip=flip;
+ const G=createTable(s,conf),sfx=battleSounds(),flip=!!G.net&&G.net.me===1;B.sfx=sfx;B.flip=flip;A=make(G,B);const {x,st}=G,n=A.n;
  let L={},base=null,cam=null,sel=null,drag=null,confirm=null,promo=null,last=null,check=null,busy=false,note='';const lost=[[],[]],repeats=new Map();
  // ---- where things are: square i -> world (x right, z toward the player, y up)
  const rc=i=>{let r=Math.floor(i/n),c=i%n;if(flip){r=n-1-r;c=n-1-c;}return [r,c];};
@@ -65,7 +65,8 @@ async function playBoard(s,conf,make){
  B.beam=async(a,dirIn,secs=.7,col='#9fd8ff')=>{sfx.beam(secs);a.glow={col,q:1};await G.play(secs,k=>{const q=dirIn?k:1-k;a.alpha=Math.max(0,q*1.3-.3);a.glow.q=Math.sin(Math.min(1,(1-q)*1.6)*Math.PI*.5);const [X,Y,u]=B.proj(a.x,a.y,a.z);a.column={X,Y,u,q:Math.sin(k*Math.PI)};},{skip:true});a.glow=a.column=null;a.alpha=dirIn?1:0;};
  const figure=(a,k,X,Y)=>({X,Y,k,dir:a.dir,pose:a.pose,look:a.look,id:a.id,mood:a.mood,t:G.T,alpha:a.alpha,flash:a.flash,weapon:a.weapon,weaponFront:a.weaponFront,wa:a.wa,wl:a.wl,crown:a.crown,roll:a.roll,squash:a.squash,seed:a.seed,z:0,hs:a.hs,open:a.open});
  // resting people are drawn from a small cache (32 of them every frame would be a lot for a phone)
- const cache=new Map();const resting=(a,k)=>{const kk=Math.round(k*40)/40,key=[a.look,a.id,a.seed%15,a.dir,a.crown?1:0,a.weapon,a.mood,kk].join('|');let c=cache.get(key);if(c)return c;if(a.id&&!V.head(a.id,a.mood))return null;const w=Math.ceil(kk*150),h=Math.ceil(kk*190);c=document.createElement('canvas');c.width=w;c.height=h;F.drawFigure(c.getContext('2d'),{...figure(a,kk,w/2,h*.88),t:0});c.kk=kk;if(cache.size>160)cache.clear();cache.set(key,c);return c;};
+ const cache=new Map();const resting=(a,k)=>{const kk=Math.round(k*40)/40,key=[a.look,a.id,a.seed%15,a.dir,a.crown?1:0,a.weapon,a.mood,kk].join('|');let c=cache.get(key);if(c)return c;if(a.id&&!(V.head(a.id,a.mood)?.width>64))return null;   // still the stand-in face: don't keep it
+  const w=Math.ceil(kk*150),h=Math.ceil(kk*190);c=document.createElement('canvas');c.width=w;c.height=h;F.drawFigure(c.getContext('2d'),{...figure(a,kk,w/2,h*.88),t:0});c.kk=kk;if(cache.size>160)cache.clear();cache.set(key,c);return c;};
  const HGT=a=>(A.height||1.02)*a.size;
  function drawActor(a,dim){const [X,Y0,u]=cam.proj(a.x,a.y,a.z),[,Yh]=cam.proj(a.x,a.y+a.h,a.z),Y=Yh,k=u*HGT(a)/108;a.sx=X;a.sy=Y;a.sk=k;const al=a.alpha*dim;if(al<=.01)return;
   if(B.classic&&a.classic&&a.idle){x.save();x.globalAlpha=al;x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(X,Y0,u*.33,u*.33*Math.sin(cam.pitch),0,0,7);x.fill();x.font=`${u*1.02}px "Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",serif`;x.textAlign='center';x.textBaseline='alphabetic';x.lineWidth=u*.09;x.lineJoin='round';x.strokeStyle=a.owner?'#e9dcff':'#2a1600';x.strokeText(a.classic,X,Y+u*.16);x.fillStyle=a.owner?'#5b2f9c':'#ffc64a';x.fillText(a.classic,X,Y+u*.16);x.restore();return;}
