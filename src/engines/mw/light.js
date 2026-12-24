@@ -54,13 +54,16 @@ function windowMask(src,kind,key){const H=Math.max(16,Math.round(MW*src.height/s
  for(let i=0;i<MW*H;i++){let v=0;if(inZ[i]){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],l=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
    const far=Math.abs(r-wr)+Math.abs(gg-wg)+Math.abs(b-wb)>70,frame=l>185&&mx-mn<28,leafy=gg>r+12&&gg>b+8;
    // glass: darker than the wall, or bluish (sky in it), or a warm pane (curtains, a lamp inside); not white frames, not green shutters
-   const glassy=l<wl*.92||b>r+14||(r>=gg&&gg>=b&&l>wl&&mx-mn>30);if(all||(far&&glassy&&!frame&&!leafy))v=1;}
+   const glassy=l<wl*(kind==='tile'?.92:.8)||b>r+14||(kind==='tile'&&r>=gg&&gg>=b&&l>wl&&mx-mn>30);/* photo fronts: no 'warm pane' rule (peach brick lit up at night, Dec 24) */if(all||(far&&glassy&&!frame&&!leafy))v=1;}
   d[i*4+3]=v;}
  // drop specks (stains, mortar): keep only blobs bigger than a small window
  const seen=new Uint8Array(MW*H),minA=MW*H*.0025,st=[];
  for(let i=0;i<MW*H;i++){if(!d[i*4+3]||seen[i])continue;const blobI=[];st.push(i);seen[i]=1;
   while(st.length){const j=st.pop();blobI.push(j);const x=j%MW,y=(j/MW)|0;for(const q of [x>0?j-1:-1,x<MW-1?j+1:-1,y>0?j-MW:-1,y<H-1?j+MW:-1])if(q>=0&&d[q*4+3]&&!seen[q]){seen[q]=1;st.push(q);}}
-  if(blobI.length<minA)for(const j of blobI)d[j*4+3]=0;}
+  let bx0=MW,bx1=0,by0=H,by1=0;for(const j of blobI){const x=j%MW,y=(j/MW)|0;if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;}
+  const fill=blobI.length/((bx1-bx0+1)*(by1-by0+1)),asp=(bx1-bx0+1)/(by1-by0+1);
+  // a window is a filled rectangle; stains, shadows and brick patterns aren't
+  if(blobI.length<minA||(!all&&kind!=='tile'&&(fill<.55||asp>4||asp<.18)))for(const j of blobI)d[j*4+3]=0;}
  let on=0;for(let i=0;i<MW*H;i++){const v=d[i*4+3]?255:0;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;if(v)on++;}
  g.putImageData(im,0,0);const o=document.createElement('canvas');o.width=MW;o.height=H;const og=o.getContext('2d');og.filter='blur(1px)';og.drawImage(c,0,0);
  return {canvas:o,share:on/(MW*H)};}
