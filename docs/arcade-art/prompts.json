@@ -1581,13 +1581,13 @@
  },
  {
   "slot": "trek-mini-chess",
-  "title": "Star Trek · Tri-D Minichess",
+  "title": "Star Trek · Tri-D Chess",
   "source": "Star Trek",
   "kind": "version of trek",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Star Trek · Tri-D Minichess\", a minigame in a party video game that pays tribute to Star Trek. Scene: Five-by-five capture-the-king chess with kings, rooks, knights, and pawns. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Star Trek · Tri-D Minichess\" (Star Trek tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Star Trek · Tri-D Chess\", a minigame in a party video game that pays tribute to Star Trek. Scene: Star Trek’s three-level chess on a small board: king, queen, rook, bishop, knight and five pawns each. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Star Trek · Tri-D Chess\" (Star Trek tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "taskmaster-sumo",

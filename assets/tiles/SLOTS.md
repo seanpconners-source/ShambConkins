@@ -165,7 +165,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `bond-baccarat` | Casino Royale Baccarat-ish | version of casino | · / · |
 | `rink-rivals` | The Mighty Ducks · Air Hockey | version of ducks | · / · |
 | `bond-facility` | GoldenEye 007 · Facility | version of bond | · / · |
-| `trek-mini-chess` | Star Trek · Tri-D Minichess | version of trek | · / · |
+| `trek-mini-chess` | Star Trek · Tri-D Chess | version of trek | · / · |
 | `taskmaster-sumo` | Taskmaster · Sumo Suit Basho | version of taskmaster | · / · |
 | `kill-bill-duel` | Kill Bill · House of Blue Leaves Duel | version of tarantino | · / · |
 | `tm-cones` | Cone Chaos | version of taskmaster | · / · |

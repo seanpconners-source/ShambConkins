@@ -13,7 +13,7 @@ const browser=await launchBrowser();
 async function open(w,h,{solo=false}={}){const page=await (await browser.newContext({viewport:{width:w,height:h}})).newPage();page.__e=[];page.on('pageerror',e=>page.__e.push(e.message));
  await page.goto((await appURL()),{timeout:180000});await page.waitForSelector('.title-screen',{timeout:90000});await page.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:90000});
  await page.evaluate(v=>{const S=window.ShambConkins;if(v)S.store.profile.settings.solo={on:true,who:0,level:'normal'};S.requestGame({id:'blackjack',origin:'arcade',solo:v,quick:true});},solo);
- await page.waitForFunction(()=>window.ShambConkins.store.session?.debug?.engine==='vegas-blackjack',null,{timeout:20000});
+ await page.waitForFunction(()=>{if(window.ShambConkins.store.session?.debug?.engine==='vegas-blackjack')return true;const b=[...document.querySelectorAll('#dialog[open] button')].find(b=>!b.disabled&&/^(Start game|START)/i.test(b.textContent.trim()));if(b&&!b.__t){b.__t=1;b.click();}return false;},null,{timeout:20000});   // (the start card with the mode chips shows even on a quick launch)
  // the intro card (casinoFront.js): it must offer TAKE A SEAT; tap it like a player
  await page.waitForFunction(()=>window.ShambConkins.store.session.debug.st.ui?.mode==='front-intro',null,{timeout:20000});
  const seat=await page.evaluate(()=>window.ShambConkins.store.session.debug.hits().find(h=>h.id==='front:seat'));if(!seat)check(false,'intro: no TAKE A SEAT');
