@@ -597,8 +597,11 @@ async function midwest(s){
    if(ST.money<d.price){say(`That ride is $${d.price}.`,2);return;}cash(-d.price,'');W.phone=null;W.fade={t:2.4,max:2.4};const dist=Math.hypot(d.x-player.x,d.z-player.z);
    setTimeout(()=>{player.x=d.x;player.z=d.z;cam.tx=d.x;cam.tz=d.z;cam.cd=null;W.cellAt=null;W.hour=(W.hour+dist/16/LT.DAY_SECS*24)%24;W.stateNow=PL.stateAt(d.x,d.z);say(`Cab ride to ${d.name}. -$${d.price}`,2.6);SFX.door();},1100);return;}
   if(P2.screen==='mech'){const lc=store.lastCar;if(!lc){say('Drive a car first: the mechanic brings back the last one you drove.',2.6);return;}if(ST.money<50){say('The mechanic wants $50.',2);return;}if(ST.mode!=='foot'||W.inside){say('Call from the street, on foot.',2);return;}
-   const n=traffic.nearestEdge(player.x,player.z,player.yaw);if(!n){say('No road around here for a delivery.',2);return;}const e=n.e,x=e.x0+e.ux*n.s+e.rx*(e.off+1.2),z=e.z0+e.uz*n.s+e.rz*(e.off+1.2);
-   const c2=K.makeCar(lc.kind,x,z,Math.atan2(e.ux,e.uz),lc.paint);c2.parked=true;c2.keep=true;c2.mine=true;traffic.parked.push(c2);W.myCar=c2;cash(-50,'');W.phone=null;say(`Your ${c2.M.name} is parked on the street right here. -$50`,2.8);SFX.door();return;}
+   // the nearest street (within 60 m): parked at the curb on your side, nose the way that side's traffic goes
+   const q=RT.nearestRoad(city,player.x,player.z);if(!q||q.d>60||q.seg.hwy){say('No street around here for a delivery.',2);return;}
+   const A=city.nodes[q.seg.a],B=city.nodes[q.seg.b],L=Math.hypot(B.x-A.x,B.z-A.z)||1,ux=(B.x-A.x)/L,uz=(B.z-A.z)/L,side=Math.sign((player.x-q.x)*-uz+(player.z-q.z)*ux)||1,off=CITY.ROAD/2-1.3;
+   const x=q.x+(-uz)*off*side,z=q.z+ux*off*side,fy=side>0?Math.atan2(-ux,-uz):Math.atan2(ux,uz);
+   const c2=K.makeCar(lc.kind,x,z,fy,lc.paint);c2.parked=true;c2.keep=true;c2.mine=true;traffic.parked.push(c2);W.myCar=c2;cash(-50,'');W.phone=null;say(`Your ${c2.M.name} is parked on the street right here. -$50`,2.8);SFX.door();return;}
   if(P2.screen==='set'){const [k,v]=id.split('=');if(k==='traffic'||k==='people')store.set[k]=+v;else if(k==='weather'){store.set.weather=v;if(v!=='auto'&&W.wx)W.wx.kind=v;}saveStore(store);return;}}
  function drawPhone(g,w,h){const P2=W.phone;if(!P2)return;const pw=Math.min(300,w-24),ph=Math.min(480,h-90),px=(w-pw)/2,py=h-ph-14;
   g.fillStyle='#000c';g.fillRect(0,0,w,h);g.fillStyle='#0d0f14';roundRect(g,px-6,py-6,pw+12,ph+12,26);g.fill();g.fillStyle='#1b2533';roundRect(g,px,py,pw,ph,20);g.fill();
