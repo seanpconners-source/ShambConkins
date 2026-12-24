@@ -87,8 +87,8 @@ try {
 
   // Vault/developer game consumes the same named saved players, including handoff/results.
   await page.evaluate(()=>{
-    const S=window.ShambConkins,g=S.gameRegistry.find(g=>g.engine==='yahtzee');
-    if(!g)throw new Error('Yahtzee minigame missing');
+    const S=window.ShambConkins,g=S.gameRegistry.find(g=>g.engine==='flappy');
+    if(!g)throw new Error('Flappy minigame missing');
     void S.requestGame({id:g.id,origin:'dev'});
   });
   await page.locator('#dialog [data-dialog-choice="0"]').click();
