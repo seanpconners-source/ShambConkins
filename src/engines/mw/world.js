@@ -217,6 +217,14 @@ function atlas(names){const SW=256,SH=64,cols=8,rows=Math.ceil(names.length/cols
 // ---------------------------------------------------------------- the city
 // plaza kinds drawn by the zone dressing (chiWorld.js), not as a plain paved square
 const OWN_PLAZA=new Set(['millennium','buckingham','soldier','marina','navypier','beach','wrigley','weeds','mill']);
+// the breakables still standing in one chunk, as two meshes: bodies, and the lamp heads (lit at night)
+const BRK_CURB=.15;
+function bakeBreakables(R,items){const G=geo(),H=geo(),g45=[45,45,45,255];
+ for(const b of items){const y=b.y+BRK_CURB;
+  if(b.k==='lamp'){cyl(G,b.x,y,b.z,.12,.1,5.4,6,g45,{cap:false});obox(G,b.x+b.ax/2,y+5.25,b.z,.8,.05,.05,0,g45);obox(H,b.x+b.ax,y+5.1,b.z,.35,.08,.18,0,[255,255,255,255]);}
+  else if(b.k==='hydrant'){cyl(G,b.x,y,b.z,.2,.18,.7,6,[200,40,30,255]);cyl(G,b.x,y+.7,b.z,.13,.08,.14,6,[170,30,24,255]);}
+  else if(b.k==='trash')cyl(G,b.x,y,b.z,.3,.3,.9,8,[40,70,50,255]);}
+ return {m:bake(R,G),head:bake(R,H)};}
 function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // zone 'c' = Cincinnati (the old map), 'n' = the road north + Indianapolis (mw/indyWorld.js); `share` = the first world, whose textures and sign atlas are reused
  const Zc=zone==='c',rnd=seededRandom(city.seed+':dress'+zone),B={},bk=k=>B[k]||(B[k]=geo());
@@ -225,7 +233,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const T=share?share.tex:{},SRC=share?share.src:{};if(!share)for(const k of Object.keys(TEX)){SRC[k]=art[k]||TEX[k]();T[k]=R.texture(SRC[k],{repeat:true,mips:true});}
  // owner's real logos (Dec 21): Slow Ride Vintage's round logo (blade sign), Unlimited Savory Systems' roadside sign face
  for(const k of ['srlogo','ussign'])if(!share&&art[k]){SRC[k]=art[k];T[k]=R.texture(art[k],{mips:true});}
- const lampPos=[];
+ const lampPos=[],breaks=[];// breaks: streetlamps, hydrants, trash cans you can knock down (midwest.js)
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
  const shopCols=['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#202020','#7a4a10','#0f5a5a','#6a1f3a'];
@@ -440,9 +448,9 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  for(const n of city.nodes){if(city.nodeOk&&!city.nodeOk(n))continue;const nl=n.links.length,h=C.ROAD/2+C.WALK*.55;
   for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=n.x+sx*h,z=n.z+sz*h;
    if(C.surfaceAt(city,x,z)!=='walk')continue;
-   // pole
-   cyl(Gp,x,CURB,z,.12,.1,5.4,6,gray(45),{cap:false});
-   if(nl>=3&&!n.hwyThru&&((sx<0&&sz<0)||(sx>0&&sz>0))){// signal heads on two corners: one over each street
+   // pole (the traffic-signal poles are baked; streetlamps are BREAKABLE (Dec 24): drawn in chunks by midwest.js, see breaks)
+   const sig=nl>=3&&!n.hwyThru&&((sx<0&&sz<0)||(sx>0&&sz>0));if(sig)cyl(Gp,x,CURB,z,.12,.1,5.4,6,gray(45),{cap:false});
+   if(sig){// signal heads on two corners: one over each street
     for(const [dir,ax,az] of [['ns',0,-sz],['ew',-sx,0]]){const ln=4.6;const ex=x+ax*ln,ez=z+az*ln;obox(Gp,(x+ex)/2,5.3,(z+ez)/2,Math.abs(ax)*ln/2+.06,.06,Math.abs(az)*ln/2+.06,0,gray(40));
      const fx=dir==='ns'?0:-sx,fz=dir==='ns'?-sz:0;// the face looks along the street, at oncoming cars
      const hx=ex,hz=ez;obox(Gp,hx,4.7,hz,.28,.75,.28,0,[30,30,25,255]);
@@ -451,13 +459,13 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
       quad(bulbs[n.grp||0][dir][k],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],nrm);
       quad(bulbs[n.grp||0][dir][k],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],nrm.map(v=>-v));}}}
    else{// street lamp arm
-    const ax=-sx*1.6,az=0;obox(Gp,x+ax/2,5.4,z,.8,.05,.05,0,gray(45));obox(lampHead,x+ax,5.25,z,.35,.08,.18,0,W);lampPos.push([x+ax,5,z]);}
+    const ax=-sx*1.6;breaks.push({k:'lamp',x,z,ax,li:lampPos.length});lampPos.push([x+ax,5,z]);}
    // street blades (both names) on one corner
    if(sx<0&&sz>0){const nmNS=n.streets.find(s=>C.NS.some(q=>q[0]===s)),nmEW=n.streets.find(s=>C.EW.some(q=>q[0]===s));
     if(nmNS){sign(Gs,'st:'+nmNS,[x,3.2,z],0,1,2.4,.6,[1,0,0]);sign(Gs,'st:'+nmNS,[x,3.2,z],0,-1,2.4,.6,[-1,0,0]);}
     if(nmEW){sign(Gs,'st:'+nmEW,[x,3.85,z],1,0,2.4,.6,[0,0,-1]);sign(Gs,'st:'+nmEW,[x,3.85,z],-1,0,2.4,.6,[0,0,1]);}}
-   if(rnd()<.3)cyl(Gp,x+sx*1.4,CURB,z-sz*.3,.2,.18,.7,6,[200,40,30,255]);// hydrant
-   if(rnd()<.25)cyl(Gp,x-sx*.2,CURB,z-sz*1.6,.3,.3,.9,8,[40,70,50,255]);}}
+   if(rnd()<.3)breaks.push({k:'hydrant',x:x+sx*1.4,z:z-sz*.3});// hydrant
+   if(rnd()<.25)breaks.push({k:'trash',x:x-sx*.2,z:z-sz*1.6});}}
  if(Zc){
  // ---- the Roebling bridge: deck, stone towers with twin arches, blue main cables and suspenders, railings
  roebling();
@@ -562,7 +570,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground
  if(Zc){for(const g of [...Object.values(B),gao,lampHead,...Object.values(spinG).filter(()=>false)])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
-  for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
+  for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
  const meshes=[];for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const m=bake(R,g);if(m)meshes.push({m,tex:T[k]||R.white,key:k});}
  meshes.push({m:bake(R,Gp),tex:R.white,key:'plain'});meshes.push({m:bake(R,Gs),tex:atlasTex,key:'sign'});
@@ -572,6 +580,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);
- return {meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
+ for(const b of breaks)if(b.y==null)b.y=0;
+ return {breaks,meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
 
-Object.assign(exports,{TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});
+Object.assign(exports,{bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});

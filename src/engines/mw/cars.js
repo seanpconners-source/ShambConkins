@@ -174,10 +174,19 @@ function vsCircle(c,x,z,r){const o=obb(c),dx=x-c.x,dz=z-c.z,lf=dx*o.ax[0][0]+dz*
 function vsCar(a,b){const oa=obb(a),ob=obb(b),axes=[oa.ax[0],oa.ax[1],ob.ax[0],ob.ax[1]];let best=null;
  for(const [nx,nz] of axes){const dist=(a.x-b.x)*nx+(a.z-b.z)*nz,ov=projO(oa,nx,nz)+projO(ob,nx,nz)-Math.abs(dist);if(ov<=0)return null;if(!best||ov<best.d)best={nx:nx*Math.sign(dist||1),nz:nz*Math.sign(dist||1),d:ov};}return best;}
 // push out + bounce; returns the impact speed (m/s into the wall) for damage/sound
-function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx+c.vz*h.nz;if(vn>=0)return 0;
+// DENTS (Dec 24, owner: "cars should deform and fall apart as they get destroyed"): a hard hit pushes the body in where it
+// was hit: up to 6 dents per car [x,y,z (car metres: +X = the car's left, +Z forward), radius, depth], merged when a hit
+// lands on an old dent. Drawn by the mesh shader (render.js uDent), so every car crumples on its own with no mesh copies.
+function dent(c,dx,dz,sev){if(!c||!c.M||c.M.two||c.M.boat||sev<3.2)return;const [fx,fz]=fwd(c),M=c.M,l=Math.hypot(dx,dz)||1;let lx=(dx*fz-dz*fx)/l,lz=(dx*fx+dz*fz)/l;
+ const t=Math.min((M.Wd/2)/Math.max(1e-3,Math.abs(lx)),(M.L/2)/Math.max(1e-3,Math.abs(lz))),x=lx*t,z=lz*t,y=M.H*.5,depth=Math.min(.42,.05+(sev-3.2)*.028),r=Math.min(1.25,.55+sev*.035);
+ const D=c.dents||(c.dents=[]);let hit=null;for(const q of D)if(Math.hypot(q[0]-x,q[2]-z)<.6){hit=q;break;}
+ if(hit){hit[4]=Math.min(.55,hit[4]+depth*.55);hit[3]=Math.max(hit[3],r);}else{D.push([x,y,z,r,depth,lx,lz]);if(D.length>6){D.sort((a,b)=>b[4]-a[4]);D.length=6;}}
+ c.dentV=(c.dentV||0)+1;c.dmg=(c.dmg||0)+sev;c.lastHit={lx,lz,sev,t:0};
+ if(lz>.6&&sev>9)c.headBroken=Math.min(2,(c.headBroken||0)+1);if(lz<-.6&&sev>9)c.tailBroken=Math.min(2,(c.tailBroken||0)+1);}
+function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx+c.vz*h.nz;if(vn>=0)return 0;if(-vn>3.2)dent(c,-h.nx,-h.nz,-vn);
  c.vx-=(1+e)*vn*h.nx;c.vz-=(1+e)*vn*h.nz;c.vx*=.92;c.vz*=.92;// scrape
  const [fx,fz]=fwd(c);c.w+=(fx*h.nz-fz*h.nx)*vn*.06;return -vn;}
-function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;
+function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;{const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv<-3.2){dent(a,-h.nx,-h.nz,-rv*mb/t*1.6);dent(b,h.nx,h.nz,-rv*ma/t*1.6);}}
  const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv>=0)return 0;const j=-(1+e)*rv/(1/ma+1/mb);
  a.vx+=j*h.nx/ma;a.vz+=j*h.nz/ma;b.vx-=j*h.nx/mb;b.vz-=j*h.nz/mb;const [fx,fz]=fwd(b);b.w-=(fx*h.nz-fz*h.nx)*rv*.05;return -rv;}
 function collideWorld(c,city){if(c.M.boat)return c.bump||0;/* boats meet the shore in mw/boats.js */let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5||c.air&&c.y>b.top+.1)continue;if(b.kind==='ramp'&&(c.air||c.vx*b.fx+c.vz*b.fz>0))continue;/* a ramp's back only stops cars coming from behind */const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
@@ -194,4 +203,4 @@ function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const c
  // local = Ry(steer) * Rx(spin) * S(w,r,r)
  const L=[cs*w,0,-ss*w,0, ss*sp*r,cp*r,cs*sp*r,0, ss*cp*r,-sp*r,cs*cp*r,0, lx,ly,lz,1];const Cm=carMatrix(car);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=Cm[k*4+j]*L[i*4+k];o[i*4+j]=s;}return o;}
-Object.assign(exports,{VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});
+Object.assign(exports,{dent,VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});

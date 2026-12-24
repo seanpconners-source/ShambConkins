@@ -4,7 +4,7 @@
 // vertices all follow one joint, defined in the character's bind pose.
 // API: createRenderer(canvas) -> R | null
 //   R.texture(src,{repeat,mips}) ; R.mesh(arrays,{dynamic}) ; R.update(mesh,arrays) ; R.character(skm, texLookup)
-//   R.begin({w,h,view,proj,eye,sun,sky,ground,fog,fogNear,fogFar,clear}) ; R.draw(mesh,model,{tex,tint,alpha,unlit})
+//   R.begin({w,h,view,proj,eye,sun,sky,ground,fog,fogNear,fogFar,clear}) ; R.draw(mesh,model,{tex,tint,alpha,unlit,dents})
 //   City extras (all off unless given): begin({shadowK,lights:{n,pos,col,dir},stars,moon}), draw(...,{emis,glow,lit,win}) = lit windows, shadowBegin/Draw/End
 //   R.drawChar(char,rig,model,{tint,texs:{mat:texture} per-draw texture swap}) ; R.drawSkinned(geo,rig,model,{tex}) ; R.lost ; R.destroy()
 const {mul}=require("src/engines/trun/skel.js");
@@ -52,7 +52,8 @@ in vec3 vW,vN;in vec2 vU;uniform sampler2D uT;uniform float uCut;out vec4 o;
 void main(){vec4 t=texture(uT,vU);if(t.a<uCut)discard;o=shade(t.rgb,gl_FrontFacing?vN:-vN,vW);}`;
 const VS_MESH=HEAD+`
 in vec3 aP;in vec3 aN;in vec2 aU;in vec4 aC;uniform mat4 uM,uVP;out vec3 vW,vN;out vec2 vU;out vec4 vC;
-void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vC=aC;gl_Position=uVP*w;}`;
+uniform vec4 uDent[6];uniform vec4 uDentP[6];uniform float uDentN;
+void main(){vec3 p=aP;for(int i=0;i<6;i++){if(float(i)>=uDentN)break;float k=1.-length(p-uDent[i].xyz)/uDent[i].w;if(k>0.)p+=uDentP[i].xyz*k*k;}vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vC=aC;gl_Position=uVP*w;}`;
 const FS_MESH=HEAD+LIGHT+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;uniform sampler2D uT,uE;uniform float uCut,uGlow,uLit;uniform vec2 uWin;out vec4 o;
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -161,6 +162,7 @@ function createRenderer(canvas){
    if(o.alpha!=null&&o.alpha<1||o.blend){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(!o.noDepthWrite);}else{gl.disable(gl.BLEND);gl.depthMask(true);}
    if(o.cull){gl.enable(gl.CULL_FACE);}else gl.disable(gl.CULL_FACE);},
   draw(m,model,o={}){const p=P.mesh;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);
+   if(p.u.uDentN){if(o.dents&&o.dents.n){gl.uniform4fv(p.u.uDent,o.dents.c);gl.uniform4fv(p.u.uDentP,o.dents.p);gl.uniform1f(p.u.uDentN,o.dents.n);}else gl.uniform1f(p.u.uDentN,0);}// dents (the city game's crashed cars): up to 6 spheres in model space pushing the surface in
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.emis||white);gl.uniform1i(p.u.uE,1);gl.uniform1f(p.u.uGlow,o.emis?o.glow||0:0);gl.uniform1f(p.u.uLit,o.lit??.5);gl.uniform2fv(p.u.uWin,o.win||[2,2]);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||white);gl.uniform1i(p.u.uT,0);
    gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
