@@ -281,6 +281,7 @@ const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)
 function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
  if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
+ if(IND.KI.inPark(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// Kings Island: the park's walks and lawns, the gate plaza
  return 'road';}
 
 // the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy, 'h' = I-65 on

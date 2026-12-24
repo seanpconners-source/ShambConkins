@@ -271,7 +271,7 @@ const HOTEL_ROOM={id:'hotel-room',name:'Hotel room',generic:true,hud:['HOTEL ROO
  tex:{floor:'home-carpet',wall:'shop-wallW',ceil:'uss-ceil'},openings:[['r',1.5,6.5,.8,2.6,'win']],
  items:[['bed',4.6,2.4,7.0,5.6,1,{head:'r'}],['nightstand',8.2,1.6,8.8,2.2,1],['nightstand',8.2,5.8,8.8,6.4,1],['dresser',3.6,.05,5.6,.6,1],['tv',3.8,.05,5.4,.1,0,{y:1.6}],
   ['desk',.4,6.6,2,7.6,1],['chair',.8,6.0,1.4,6.5,0],['armchair',6.4,6.6,7.4,7.6,1,{back:'b'}],['lamp',.4,.4,.9,.9,1],['art',8.94,3.4,9,4.6,0,{y:1.7}],['rug',2.6,2,4.4,6,0,{col:[180,170,150]}]],
- bed:[5.8,4.0],links:[{box:[0,4.2,.45,5.8],to:'hotel-lobby',at:[14.6,12.8],face:[0,-1],say:'The lobby'}],spawn:[1.2,5],face:[1,0]};
+ bed:[5.8,4.0],links:[{box:[0,4.2,.45,5.8],to:'hotel-lobby',at:[14.6,12.1],face:[0,-1],say:'The lobby'}],spawn:[1.2,5],face:[1,0]};
 const MOTEL_ROOM={id:'motel-room',name:'Motel room',generic:true,hud:['MOTEL','Clean rooms · free ice · bed: sleep till morning','#ff4a6a'],x0:2840,z0:0,W:6,D:8,H:2.8,view:'shop-view',
  tex:{floor:'home-carpet',wall:'shop-wallD',ceil:'uss-ceil'},openings:shopFront(6),
  items:[['bed',.3,3,2.4,6,1,{head:'l',col:[150,120,90]}],['nightstand',.3,6.2,.8,6.8,1],['dresser',4.2,3.4,5.95,4.8,1],['tv',5.85,3.6,5.95,4.6,0,{y:1.4}],['chair',4.6,1.4,5.1,1.9,0],

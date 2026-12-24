@@ -69,7 +69,7 @@ function makePolice(env){const {city,traffic,cops,ST}=env;const rand=Math.random
  function beginStop(car,kind){S.stop={car,kind,t:0,still:0,phase:'pull'};car.cop.mode='stop';car.siren=true;car.ai=null;car.keep=true;S.offCD=25;
   env.say(`🚨 POLICE: pull over and stop! (${OFFENCE[kind]})`,4);env.SFX&&env.SFX.whoop&&env.SFX.whoop();}
  function endStop(ticket){const st=S.stop;if(!st)return;S.stop=null;const c=st.car;if(!c||!c.cop)return;
-  if(ticket){const fine=FINES[st.kind];env.cash(-Math.min(ST.money,fine),'');env.say(`Officer: "License and registration… Here's a $${fine} ticket for ${OFFENCE[st.kind]}. Drive safe."`,4.5);}
+  if(ticket){const fine=FINES[st.kind];env.stat&&env.stat('tickets');env.cash(-Math.min(ST.money,fine),'');env.say(`Officer: "License and registration… Here's a $${fine} ticket for ${OFFENCE[st.kind]}. Drive safe."`,4.5);}
   releaseCar(c);}
  function releaseCar(c){if(!c.cop)return;c.siren=false;c.cop.mode='patrol';c.cop.path=null;c.keep=false;const n=traffic.nearestEdge(c.x,c.z,c.yaw);if(n)c.ai={e:n.e.id,s:n.s,turn:null,ts:0,v:0,want:12,wait:0,yk:0};}
  function stepStop(dt){const st=S.stop;if(!st)return;const c=st.car,p=me();if(!c||c.dead||!c.cop){S.stop=null;return;}st.t+=dt;const d=dist(c,p);

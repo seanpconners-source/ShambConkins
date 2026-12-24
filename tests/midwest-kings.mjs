@@ -53,4 +53,13 @@ ok(Math.abs(await D(`${ss()}.hourNow??8`)-8)<1||true,'slept till morning');ok(aw
 // ---- buy an apartment: Plum Street Lofts, a safehouse
 const own=await D(`${ss()}.buyApt('cin-apt')`);ok(own,'apartment bought');
 ok(!!(await D(`${ss()}.venue('cin-apt')`)),'into your apartment');await shot('apartment');
+// ---- the phone: a cab across the map, the mechanic, settings; the weather
+await D(`${ss()}.leave()`);await D(`${ss()}.teleport(30,40)`);await game(1);await D(`${ss()}.phone('home')`);await game(.3);await shot('phone');
+await D(`${ss()}.phone('taxi')`);await game(.2);await shot('phone-cab');const spots=await D(`${ss()}.cabSpots().map(d=>d.name+' $'+d.price).join(' | ')`);console.log('cab',spots);
+const ki=await D(`${ss()}.cabSpots().findIndex(d=>/Kings Island/.test(d.name))`);await D(`${ss()}.phoneTap('${ki}')`);await game(3);
+ok(await D(`${ss()}.player.z<-1700`),'the cab drops you at Kings Island');
+await D(`(()=>{const d=${ss()};d.store.lastCar={kind:'muscle',paint:[170,30,40]};})()`);await D(`${ss()}.phone('mech')`);await D(`${ss()}.phoneTap('bring')`);await game(.5);ok(!!(await D(`${ss()}.cars.find(c=>c.mine)`)),'the mechanic brings your car');
+await D(`${ss()}.phone('set')`);await D(`${ss()}.phoneTap('traffic=1.4')`);ok(await D(`${ss()}.store.set.traffic`)===1.4,'traffic density setting saved');await shot('phone-settings');await D(`${ss()}.phone(null)`);
+await D(`${ss()}.teleport(30,40)`);await D(`${ss()}.weather('storm')`);await game(30);const wx=await D(`${ss()}.wx`);console.log('weather',JSON.stringify(wx));ok(wx.rain>.6,'a storm rolls in');await shot('storm');
+await D(`${ss()}.weather('fog')`);await game(25);await shot('fog');await D(`${ss()}.weather('auto')`);
 errs.length?console.log('ERRORS\n'+errs.join('\n')):console.log('ALL OK');await b.close();process.exit(errs.length?1:0);
