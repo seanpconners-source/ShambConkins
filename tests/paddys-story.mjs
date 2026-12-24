@@ -1,9 +1,9 @@
-// The pub story (src/data/paddysStory1-3.js) on paper: every line parses, everybody and every place exists, every flag that is read is
-// set somewhere, everyone in the cast can be beaten, and 600 random playthroughs of all 29 episodes reach the end (no browser).
+// The pub story (src/data/paddysStory1-4.js) on paper: every line parses, everybody and every place exists, every flag that is read is
+// set somewhere, everyone in the cast can be beaten, and 600 random playthroughs of all 43 episodes reach the end (no browser).
 import {req} from './load.mjs';
-const SC=req('src/engines/paddys/script.js'),C=req('src/data/paddysCast.js'),EP=[1,2,3].flatMap(n=>req(`src/data/paddysStory${n}.js`)['S'+n]);
+const SC=req('src/engines/paddys/script.js'),C=req('src/data/paddysCast.js'),EP=req('src/data/paddysStory4.js').EPISODES;
 let bad=0;const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)bad++;};
-const PLACES=['bar','street','attic','velvet','backroom','hall','tea','parlor','stage','shore','dinner','plane','court','prison'],GAMES=['pool8','pool9','darts','pong','flip','gauntlet'];
+const PLACES=['bar','street','attic','velvet','backroom','hall','tea','parlor','stage','shore','dinner','plane','court','prison','lot','jazz','eire'],GAMES=['pool8','pool9','darts','pong','flip','gauntlet'];
 const set=new Set(['won','scratched','cash','buzz','rounds']),read=new Set(),probs=[];let lines=0,words=0;
 const walk=(steps,ep)=>{for(const n of steps){if(n.k==='if')for(const [c,b] of n.arms){for(const t of c.split(/[|&]/)){const m=t.trim().match(/^!?(\w+)/);if(m&&m[1]!=='1')read.add(m[1]);}walk(b,ep);}
  else if(n.k==='say'){lines++;words+=n.text.split(' ').length;if(n.id!=='you'&&!C.who(n.id))probs.push(ep.id+' who is '+n.id);if(!['normal','win','sad','angry','think'].includes(n.mood))probs.push(ep.id+' mood '+n.mood);if(n.text.length>210)probs.push(`${ep.id} long line (${n.text.length}): ${n.text.slice(0,40)}`);}

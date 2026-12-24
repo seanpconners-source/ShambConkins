@@ -7,6 +7,7 @@ const {HEAD_FACTS}=require("src/data/headFacts.js");
 const {portraitURL}=require("src/assets.js");
 const {ART}=require("src/data/art.js");
 const {FACE_ART}=require("src/data/faceArt.js");
+const {sunnyFacts}=require("src/sunnyArt.js");
 const {framedFace}=require("src/suppliedPortraits.js");
 require("src/data/userPortraits.js");// puts the owner's portraits into ART
 
@@ -24,6 +25,7 @@ function headFacts(id,mood='normal'){
  if(!url)return null;
  if(memo.has(url))return memo.get(url);
  let a=HEAD_FACTS[keyOf(url)],f=a?{face:{x:a[0],y:a[1],w:a[2],h:a[3]},head:{x:a[4],y:a[5],w:a[6],h:a[7]},look:a[8],conf:a[9],found:!!a[10],aspect:a[11]||1}:null;
+ if(!f)f=sunnyFacts(id,url);// the pub's drawn heads
  // a supplied face shown through a crop frame (suppliedPortraits FACE_FRAMES, e.g. Mrs Doubtfire's normal face): the facts
  // were measured on the whole picture, so map them into the frame (owner, Nov 13: her face jumped to the chest between moods)
  if(!f){const fr=framedFace(url),b=fr&&HEAD_FACTS[fr.key];if(b){const {width:W,height:H,bounds:[L,T,R,B]}=fr.frame,fw=R-L,fh=B-T;

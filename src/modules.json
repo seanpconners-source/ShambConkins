@@ -788,7 +788,10 @@
   "src/engines/pub/flipSim.js",
   "src/engines/pub/flipCup.js",
   "src/engines/pub/dartRules.js",
-  "src/engines/pub/darts3d.js"
+  "src/engines/pub/darts3d.js",
+  "src/data/paddysCrowd.js",
+  "src/data/paddysStory4.js",
+  "src/sunnyArt.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

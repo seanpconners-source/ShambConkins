@@ -5,6 +5,7 @@
 // heckles while they play you (h = yours went wrong, g = theirs went right, o_ = you did well), what they say when you walk up
 // ([from season, text, flag it needs]). Seasons are the show's own: from/until = when they are around, looks / state = how they are
 // dressed and what has happened to them from that season on (Cricket most of all). actor = photo page.
+const {CROWD}=require('src/data/paddysCrowd.js');
 const O=(style,c,c2='#1c1c22',b=1,pants='#23222c')=>({style,c,c2,b,pants});
 const CAST=[
  {id:'charlie',name:'Charlie Kelly',short:'Charlie',icon:'🧀',perk:'scavenger',game:'pool8',skill:.6,o:O('hoodie2','#5a6a4a','#8a9a6a'),h:['Ooh! So close! To something!','It heard you coming.'],g:['It went IN! Everybody look!','I didn\'t even aim! That\'s how you do it!'],o_:['YES! I mean, no! I mean, good one!'],
@@ -35,8 +36,9 @@ const CAST=[
  {id:'sunny-maureen',name:'Maureen Ponderosa',short:'Maureen',icon:'🐈',perk:'explorer',game:'flip',skill:.66,actor:'Catherine Reitman',from:6,o:O('knit','#5a4a6a','#e8c8d8'),h:['Tsk.'],g:['Purrfect.'],o_:['Hiss.'],roam:[[6,'Is Dennis here? I\'m not here to see him. Is he looking?'],[8,'I had a little work done. You can hardly see the whiskers.']]},
  {id:'sunny-jack',name:'Uncle Jack',short:'Uncle Jack',icon:'🧤',perk:'competitor',game:'pool8',skill:.68,actor:'Andrew Friedman (actor)',from:1,o:O('suit','#5a4a3a','#8a3a3a'),h:['Objection. To that.'],g:['Look at the size of that shot.'],o_:['Overruled!'],roam:[[1,'Do my hands look big in this light? Be honest. Be generous, and then honest.'],[11,'I\'ve got a case. It\'s mostly gloves.']]},
  {id:'sunny-barbara',name:'Barbara Reynolds',short:'Barbara',icon:'🍸',perk:'competitor',game:'pool9',skill:.78,actor:'Anne Archer',from:2,until:2,o:O('suit','#d8d0c4','#6a1a3a'),h:['How disappointing. How familiar.'],g:['Naturally.'],o_:['Somebody taught you. It wasn\'t us.'],roam:[[2,'I\'m only here for a martini and to be let down.']]},
- {id:'sunny-rex',name:'Rex',short:'Rex',icon:'🏋️',perk:'survivor',game:'pong',skill:.62,actor:'Travis Schuldt',from:4,o:O('tee','#d8d8e0','#4a4a52',1.2),h:['Shake it off!'],g:['Boom! Protein!'],o_:['Sick, bro! Genuinely!'],roam:[[4,'They said my face was perfect for the billboard, from the neck down!'],[5,'I like it here. Everyone\'s always yelling, but like, together.']]}
+ {id:'sunny-rex',name:'Rex',short:'Rex',icon:'🏋️',perk:'survivor',game:'pong',skill:.62,actor:'T. J. Hoban',from:4,o:O('tee','#d8d8e0','#4a4a52',1.2),h:['Shake it off!'],g:['Boom! Protein!'],o_:['Sick, bro! Genuinely!'],roam:[[4,'They said my face was perfect for the billboard, from the neck down!'],[5,'I like it here. Everyone\'s always yelling, but like, together.']]}
 ];
+CAST.push(...CROWD);// everybody from the edges of the show (paddysCrowd.js)
 const NEW=CAST.filter(c=>c.id.startsWith('sunny-'));
 // what somebody wears and what is wrong with them in season n (looks, state: the latest entry that has started)
 const at=(m,n)=>{let r,b=-1;for(const k in m||{})if(+k<=n&&+k>b){b=+k;r=m[k];}return r;};
@@ -49,10 +51,10 @@ const STORY_CHARACTERS=NEW.map(c=>({id:c.id,name:c.name,source:'Always Sunny',ic
 
 // ---- the save: one story per person (sean / amber) and one for the two of them (both), in profile.paddysStory
 const START_CASH=25;
-const fresh=()=>({v:1,ep:0,cash:START_CASH,f:{},r:{},w:{},beat:{},cue:0,buzz:0,seen:{},n:{m:0,w:0},best:0});
+const fresh=()=>({v:1,ep:0,nx:0,cash:START_CASH,f:{},r:{},w:{},beat:{},cue:0,buzz:0,seen:{},n:{m:0,w:0},best:0});
 const num=(v,lo,hi,d)=>typeof v==='number'&&Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d;
-function validOne(q){const o=fresh();if(!q||typeof q!=='object')return o;o.ep=Math.floor(num(q.ep,0,99,0));o.cash=Math.floor(num(q.cash,0,999999,START_CASH));o.cue=Math.floor(num(q.cue,0,9,0));o.buzz=num(q.buzz,0,6,0);o.best=Math.floor(num(q.best,0,9999999,0));
- const map=(src,fn,max=200)=>{const r={};if(src&&typeof src==='object')for(const k of Object.keys(src).slice(0,max))if(/^[\w-]{1,24}$/.test(k)){const v=fn(src[k]);if(v!==undefined)r[k]=v;}return r;};
+function validOne(q){const o=fresh();if(!q||typeof q!=='object')return o;o.ep=Math.floor(num(q.ep,0,999,0));o.nx=Math.floor(num(q.nx,0,99999,0));o.cash=Math.floor(num(q.cash,0,999999,START_CASH));o.cue=Math.floor(num(q.cue,0,9,0));o.buzz=num(q.buzz,0,6,0);o.best=Math.floor(num(q.best,0,9999999,0));
+ const map=(src,fn,max=900)=>{const r={};if(src&&typeof src==='object')for(const k of Object.keys(src).slice(0,max))if(/^[\w-]{1,24}$/.test(k)){const v=fn(src[k]);if(v!==undefined)r[k]=v;}return r;};
  const plain=v=>typeof v==='number'&&Number.isFinite(v)?v:typeof v==='string'&&v.length<24?v:typeof v==='boolean'?+v:undefined;
  o.f=map(q.f,plain);o.r=map(q.r,v=>typeof v==='number'?num(v,-9,99,0):undefined);o.w=map(q.w,v=>v?1:0);o.beat=map(q.beat,v=>v?1:undefined);o.seen=map(q.seen,plain);o.n={m:Math.floor(num(q.n?.m,0,1e6,0)),w:Math.floor(num(q.n?.w,0,1e6,0))};return o;}
 function validStory(p){const o={};if(p&&typeof p==='object')for(const k of ['sean','amber','both'])if(p[k])o[k]=validOne(p[k]);return o;}

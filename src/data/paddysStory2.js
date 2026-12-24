@@ -107,33 +107,41 @@ end
 sunny-waitress: No.
 # He takes it pretty well. He sings it once more, for the people putting the chairs away.
 `},
-{id:507,title:'THE GANG WRESTLES FOR THE TROOPS',sub:'Beer pong with a man made of muscle',opp:['sunny-rex'],gear:{mac:'wings',dennis:'wings',charlie:'wings',cricket:'neck'},text:`
+{id:507,title:'THE GANG WRESTLES FOR THE TROOPS',sub:'Beer pong with Dee’s soldier',opp:['sunny-ben'],gear:{mac:'wings',dennis:'wings',charlie:'wings',cricket:'neck'},text:`
 @bar mac dennis charlie
 mac(win): We're putting on a wrestling show! For the TROOPS!
 you(think): What are you?
 charlie(win): We're BIRDS!
 # They are birds. They have been arguing for an hour about what kind of birds, and whether birds have a flag.
 = title
-@bar sunny-rex dee frank
-# Rex is here to help. Rex is always here to help. He used to be a model for the billboard. He has been told to stand near the ring and look like a consequence.
-sunny-rex(win): I love the troops! I love birds! This is the best day!
-@hall cricket frank
-# They need a villain. Cricket needs forty dollars.
+@bar dee sunny-ben
+# Dee has been writing to a soldier on the computer. Tonight he is home, and he has come to meet her. He has come in a wheelchair. Dee's face does four things at once.
+ben(win): Hi! I'm Ben! Wow, you look just like your picture! Except the hair, and the face!
+dee(sad): You didn't... mention the...
+ben: Oh, the chair? No, my foot's asleep! They just lent it to me for the ramp!
+# He stands up. He is wearing very short jean shorts. Dee looks as if she would like the chair back.
+@hall cricket frank sunny-da-maniac
+# They also need a real wrestler. The one they could afford lives in his car. And they need a villain. Cricket needs forty dollars.
+da-maniac(angry): I don't DO kids' parties! ...Is there a buffet?
 cricket(think): And it's all pretend, right? The hitting is pretend?
 frank(win): What hitting? I'm the Trash Man! I come out, I throw trash! It's a whole character!
 ? The show starts in an hour.
 - Hide the lids. => hidelids, cricket+3
-- "Cricket, wear a scarf." => scarf, cricket+2
+- Get Da' Maniac some soup. => maniacsoup, sunny-da-maniac+3
 - "What does the Trash Man DO?" => trashman, frank+1
 if trashman
 frank(win): He eats garbage and he throws garbage!
+elif maniacsoup
+da-maniac(sad): Nobody ever asks if there's soup, kid. Everybody just asks for the elbow drop.
 end
-sunny-rex: Dude, warm up with me! Cups! I get nervous in front of people! Mostly in front of birds!
-! pong sunny-rex skill=.58 pot=80
+@bar sunny-ben dee sunny-rex
+# Rex has come to help carry things. He and Ben meet. They like each other so much, so fast, that everybody else has to look away.
+ben(win): Do you want to play cups? I'm not on duty till never!
+! pong ben skill=.58 pot=80
 if won
-sunny-rex(win): That was AWESOME! You beat me SO bad!
+ben(win): That was awesome! You're awesome! Is it alright if I say that a lot?
 else
-sunny-rex(win): Yes! I'm loose! I'm SO loose! Hug me!
+ben(win): I won? Oh, cool! We can say you won! You can have it!
 end
 @hall frank cricket mac
 ~ crash
@@ -144,7 +152,7 @@ else
 # The Trash Man comes out swinging a real trash can. The troops go very quiet. Then somebody asks if there is a doctor.
 cricket(think): I'm okay! I can breathe out of TWO places!
 end
-# The troops say it was the most realistic thing they have seen in years. They say it slowly.
+# The troops say it was the most realistic thing they have seen in years. They say it slowly. Ben claps until his hands hurt.
 `},
 {id:512,title:'THE GANG REIGNITES THE RIVALRY',sub:'Flipadelphia tryouts: three in a row',opp:['dee','mac','dennis'],text:`
 @bar dennis mac dee charlie
