@@ -818,7 +818,15 @@
   "src/data/kits/video.js",
   "src/data/kits/grossman.js",
   "src/data/kits/redrum.js",
-  "src/data/kits/work.js"
+  "src/data/kits/work.js",
+  "src/engines/act/campaign.js",
+  "src/engines/persia/sim.js",
+  "src/engines/persia/bot.js",
+  "src/data/persiaLevels.js",
+  "src/engines/persia/scene.js",
+  "src/engines/shambOfPersia.js",
+  "src/packs/nightPack.js",
+  "src/engines/persia/decor.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

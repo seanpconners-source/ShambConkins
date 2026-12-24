@@ -125,6 +125,15 @@ CLIPS = {  # game name: (source clip, loop)
     'no': ('Idle_No_Loop', True), 'throw': ('OverhandThrow', False), 'charge': ('Shield_Dash', False), 'sitDown': ('Sitting_Enter', False),
     'sitUp': ('Sitting_Exit', False), 'sitTalk': ('Sitting_Talking_Loop', True),
 }
+# more clips for the act-kit games (Dec 24 evening), in their own file so the older games don't load them: anims2.skm.gz
+CLIPS2 = {
+    'swIdle': ('Sword_Idle', True), 'swA': ('Sword_Regular_A', False), 'swARec': ('Sword_Regular_A_Rec', False), 'swB': ('Sword_Regular_B', False), 'swBRec': ('Sword_Regular_B_Rec', False),
+    'swC': ('Sword_Regular_C', False), 'swBlock': ('Sword_Block', False), 'swDash': ('Sword_Dash', False), 'swAtk': ('Sword_Attack', False),
+    'shieldBreak': ('Idle_Shield_Break', False), 'torchIdle': ('Idle_Torch_Loop', True), 'lantern': ('Idle_Lantern_Loop', True), 'drink': ('Consume', False), 'chestOpen': ('Chest_Open', False),
+    'spellIn': ('Spell_Simple_Enter', False), 'spell': ('Spell_Simple_Idle_Loop', True), 'spellShoot': ('Spell_Simple_Shoot', False), 'spellOut': ('Spell_Simple_Exit', False),
+    'zIdle': ('Zombie_Idle_Loop', True), 'zWalk': ('Zombie_Walk_Fwd_Loop', True), 'zScratch': ('Zombie_Scratch', False), 'chop': ('TreeChopping_Loop', True), 'carry': ('Walk_Carry_Loop', True),
+    'kneel': ('Fixing_Kneeling', True), 'railIdle': ('Idle_Rail_Loop', True), 'railCall': ('Idle_Rail_Call', False), 'water': ('Farm_Watering', False), 'harvest': ('Farm_Harvest', False), 'swimIdle': ('Swim_Idle_Loop', True),
+}
 
 
 # ---------------------------------------------------------------- helpers
@@ -640,8 +649,9 @@ def sample(times, vals, t, quat):
     return vals[i] + (vals[j] - vals[i]) * f
 
 
-def build_anims():
-    print('anims')
+def build_anims(CL=None, name='anims.skm.gz'):
+    CL = CL or CLIPS
+    print(name)
     clips = {}
     names = None
     for f in ('anims/UAL1_Standard.glb', 'anims/UAL2_Standard.glb'):
@@ -656,7 +666,7 @@ def build_anims():
         while blob.tell() % 4: blob.write(b'\0')
         o = blob.tell(); blob.write(b); return o
     # rest pelvis height of the animation mannequin: game scales pelvis motion by body/mannequin
-    for gname, (src, loop) in CLIPS.items():
+    for gname, (src, loop) in CL.items():
         ch = clips[src]
         dur = max(v[0][-1] for c in ch.values() for v in c.values())
         frames = max(2, int(round(dur * fps)) + (0 if loop else 1))
@@ -682,7 +692,7 @@ def build_anims():
         out.append(dict(n=gname, src=src, frames=frames, loop=loop, dur=float(dur), rot=put(q), pel=put(pel.astype('<f4').tobytes())))
         print('  %-11s %-20s %3d frames %.2fs' % (gname, src, frames, dur))
     J = dict(fps=fps, joints=names, rest=rest, clips=out)
-    write_skm(os.path.join(OUT, 'anims.skm.gz'), J, blob.getvalue())
+    write_skm(os.path.join(OUT, name), J, blob.getvalue())
 
 
 if __name__ == '__main__':
@@ -696,5 +706,7 @@ if __name__ == '__main__':
         if a.only and n not in a.only.split(','):
             continue
         build_char(n, R, a.tex)
-    if not a.no_anims and (not a.only or 'anims' in a.only):
+    if not a.no_anims and (not a.only or 'anims' in a.only.split(',')):
         build_anims()
+    if not a.no_anims and (not a.only or 'anims2' in a.only.split(',')):
+        build_anims(CLIPS2, 'anims2.skm.gz')
