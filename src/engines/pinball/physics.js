@@ -22,7 +22,7 @@ function createWorld(def,seed=1){
   flippers:def.flippers.map(f=>({...f,a:f.rest,w:0,held:false})),parts:{},rails:def.rails.map(railTable),events:[],random:seededRandom(seed>>>0||1),
   plunger:def.plunger?{...def.plunger,pull:0,y:def.plunger.y}:null,tilted:false,nextBall:1,acc:0};
  for(const [id,p] of Object.entries(def.parts))w.parts[id]={...p,down:false,lit:false,on:p.kind==='diverter'?p.up:p.kind==='flag'?!!p.on:p.kind!=='magnet',flash:0,cool:0,angle:0,spin:p.spin??0,hits:0};
- for(const s of def.segs){const g={...s,dx:s.bx-s.ax,dy:s.by-s.ay};g.l2=g.dx*g.dx+g.dy*g.dy;g.part=s.id?w.parts[s.id]:null;g.e??=(s.kind==='rubber'?.72:s.kind==='bumper'?.7:s.kind==='sling'?.72:.42);g.fr??=(s.kind==='rubber'?.06:.02);w.segs.push(g);
+ for(const s of def.segs){const g={...s,dx:s.bx-s.ax,dy:s.by-s.ay};g.l2=g.dx*g.dx+g.dy*g.dy;g.part=s.id?w.parts[s.id]:null;g.e??=(s.kind==='rubber'?.72:s.kind==='bumper'?.7:s.kind==='sling'?.72:.42);g.fr??=MU[s.kind]??.09;w.segs.push(g);
   const x0=Math.floor((Math.min(s.ax,s.bx)-s.r)/CELL),x1=Math.floor((Math.max(s.ax,s.bx)+s.r)/CELL),y0=Math.floor((Math.min(s.ay,s.by)-s.r)/CELL),y1=Math.floor((Math.max(s.ay,s.by)+s.r)/CELL);
   for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){const k=cx*4096+cy;if(!w.grid.has(k))w.grid.set(k,[]);w.grid.get(k).push(g);}}
  w.lines=def.lines.map(l=>{const dx=l.b[0]-l.a[0],dy=l.b[1]-l.a[1],L=Math.hypot(dx,dy)||1;return {...l,nx:-dy/L,ny:dx/L,dx,dy,L};});
@@ -30,13 +30,18 @@ function createWorld(def,seed=1){
  for(const r of w.rails){if(r.noEntry)continue;const p=railAt(r,0),half=(r.width||40)/2;const a=[p.x-p.ty*half,p.y+p.tx*half],b=[p.x+p.ty*half,p.y-p.tx*half];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;w.lines.push({id:r.id+':entry',kind:'railEntry',rail:r,a,b,dx,dy,L,nx:-dy/L,ny:dx/L});}
  w.holes=def.holes.map(h=>({...h}));w.magnets=def.magnets.map(m=>({...m}));w.sensors=def.sensors.map(s=>({...s}));w.discs=(def.discs||[]).map(d=>({...d}));
  // Toys: moving parts (capsules at their rest pose); the rules set parts[id].tx/ty and the toy glides there.
- w.toys=(def.toys||[]).map(t=>({...t,ox:0,oy:0,vx:0,vy:0,segs:t.segs.map(s=>{const g={...s,kind:'toy',id:t.id,dx:s.bx-s.ax,dy:s.by-s.ay,e:s.e??.35,fr:.03};g.l2=g.dx*g.dx+g.dy*g.dy;g.part=w.parts[t.id];return g;})}));
+ w.toys=(def.toys||[]).map(t=>({...t,ox:0,oy:0,vx:0,vy:0,segs:t.segs.map(s=>{const g={...s,kind:'toy',id:t.id,dx:s.bx-s.ax,dy:s.by-s.ay,e:s.e??.35,fr:MU.toy};g.l2=g.dx*g.dx+g.dy*g.dy;g.part=w.parts[t.id];return g;})}));
  // Captive balls live in their own channel: they collide with everything but never drain or count as balls in play.
  w.captives=(def.captives||[]).map(c=>{const b=newBall(w,c.x,c.y);b.captive=c.id;return b;});
  return w;
 }
+// Grip between the ball and what it touches (Coulomb): the tangential kick is at most mu x the push, and it turns the ball. Once the
+// ball rolls along a guide or a flipper, its surface moves with the wall and nothing slows it any more (b.s = surface speed of the spin).
+// Until Dec 24 2026 every contact step took a fixed share of the speed: a ball rolling down a guide dragged as if through syrup (G9).
+function grip(b,nx,ny,vn,vt,e,mu){const slip=vt-b.s,most=mu*(1+e)*vn,j=clamp(-slip*2/7,-most,most);b.s-=2.5*j;return vt+j;}
+const MU={rubber:.32,sling:.3,bumper:.2,flipper:.16,toy:.2};
 const emit=(w,type,o={})=>{w.events.push({type,t:w.t,...o});};
-function newBall(w,x,y,vx=0,vy=0){return {id:w.nextBall++,x,y,vx,vy,r:BALL_R,z:0,state:'free',rail:null,hold:null,inside:new Set(),ignoreHole:null,ignoreT:0,px:x,py:y,age:0};}
+function newBall(w,x,y,vx=0,vy=0){return {id:w.nextBall++,x,y,vx,vy,r:BALL_R,z:0,s:0,state:'free',rail:null,hold:null,inside:new Set(),ignoreHole:null,ignoreT:0,px:x,py:y,age:0};}
 function addBall(w,x,y,vx=0,vy=0){const b=newBall(w,x,y,vx,vy);w.balls.push(b);return b;}
 // A ball resting on the plunger (or a new ball for the shooter lane).
 function serveBall(w){const p=w.plunger;return addBall(w,(p.x0+p.x1)/2,p.y-BALL_R-.5,0,0);}
@@ -62,7 +67,8 @@ function hitSeg(w,b,s,ox=0,oy=0,mvx=0,mvy=0){
  if(s.pass){const side=(bx-s.ax)*s.pass[0]+(by-s.ay)*s.pass[1],along=rvx*s.pass[0]+rvy*s.pass[1];if(side<0||along>=0){if(along>0&&p)p.flash=.15;return;}}
  b.x=ox+px+nx*reach;b.y=oy+py+ny*reach;
  if(vn>=0)return;
- const tx=rvx-vn*nx,ty=rvy-vn*ny;let out=-vn*s.e;
+ const quiet=-vn<38;let out=quiet?0:-vn*s.e;// a soft touch doesn't rattle: it rolls
+ const vt=grip(b,nx,ny,-vn,-rvx*ny+rvy*nx,quiet?0:s.e,s.fr),tx=-vt*ny,ty=vt*nx;
  if(s.kind==='bumper'&&!w.tilted){if(p.cool<=0){out=Math.max(out,p.kick);p.cool=.06;p.flash=.12;p.hits++;emit(w,'bumper',{id:s.id,ball:b});}}
  else if(s.kind==='sling'&&!w.tilted){if(p.cool<=0&&-vn>60){out=Math.max(out,p.kick);p.cool=.12;p.flash=.12;emit(w,'sling',{id:s.id,ball:b});}}
  else if(s.kind==='drop'){p.down=true;p.flash=.2;emit(w,'drop',{id:s.id,bank:p.bank,index:p.index,ball:b});}
@@ -70,7 +76,9 @@ function hitSeg(w,b,s,ox=0,oy=0,mvx=0,mvy=0){
  else if(s.kind==='toy'){if(p.cool<=0&&-vn>120){p.cool=.3;p.flash=.25;p.hits++;emit(w,'toy',{id:s.id,ball:b,speed:-vn});}}
  else if(s.kind==='diverter'){if(p.cool<=0){p.cool=.3;p.flash=.3;emit(w,'post',{id:s.id,ball:b});}}
  else if(-vn>250)emit(w,'wallHit',{speed:-vn,kind:s.kind,ball:b});
- b.vx=mvx+tx*(1-s.fr)+out*nx;b.vy=mvy+ty*(1-s.fr)+out*ny;
+ b.vx=mvx+tx+out*nx;b.vy=mvy+ty+out*ny;
+ // targets and big toys have uneven faces: no two hits come back quite alike (a flipper could keep one shot going for ever)
+ if(-vn>120&&(s.kind==='toy'||s.kind==='standup')){const q=(w.random()-.5)*(s.kind==='toy'?.95:.34),c=Math.cos(q),u=Math.sin(q),X=b.vx,Y=b.vy;b.vx=X*c-Y*u;b.vy=X*u+Y*c;}
 }
 function hitFlipper(w,b,f){
  const ca=Math.cos(f.a),sa=Math.sin(f.a);let t=((b.x-f.x)*ca+(b.y-f.y)*sa)/f.len;t=t<0?0:t>1?1:t;
@@ -79,8 +87,8 @@ function hitFlipper(w,b,f){
  const cx=px+nx*rr,cy=py+ny*rr,vsx=-f.w*(cy-f.y),vsy=f.w*(cx-f.x);
  b.x=px+nx*reach;b.y=py+ny*reach;
  const rx=b.vx-vsx,ry=b.vy-vsy,vn=rx*nx+ry*ny;if(vn>=0)return;
- const tx=rx-vn*nx,ty=ry-vn*ny,e=Math.abs(f.w)>1?f.e:.12;
- b.vx=vsx+tx*.985-vn*e*nx;b.vy=vsy+ty*.985-vn*e*ny;
+ const live=Math.abs(f.w)>1,e=live?f.e:-vn<60?0:.18,vt=grip(b,nx,ny,-vn,-rx*ny+ry*nx,e,live?.2:MU.flipper);
+ b.vx=vsx-vt*ny-vn*e*nx;b.vy=vsy+vt*nx-vn*e*ny;
  if(-vn>500)emit(w,'flipperHit',{id:f.id,speed:-vn,ball:b});
 }
 function stepBall(w,b,h){
@@ -102,7 +110,7 @@ function stepBall(w,b,h){
   return;
  }
  b.px=b.x;b.py=b.y;
- b.vy+=w.g*h;b.vx*=1-.04*h;b.vy*=1-.04*h;
+ b.vy+=w.g*h;b.vx*=1-.035*h;b.vy*=1-.035*h;b.s*=1-1.2*h;
  // Magnets (rules switch parts[id].on); with parts[id].grab they catch the ball dead and hold it like a hole,
  // then throw it with parts[id].fling after parts[id].holdT seconds.
  if(!b.captive)for(const m of w.magnets){const part=w.parts[m.id];if(!part?.on||b.ignoreHole===m.id)continue;const dx=m.x-b.x,dy=m.y-b.y,d=Math.hypot(dx,dy);
