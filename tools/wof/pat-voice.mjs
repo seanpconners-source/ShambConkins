@@ -18,7 +18,9 @@ const enc=v=>{if(Buffer.isBuffer(v)){const h=Buffer.alloc(5);h[0]=0xc6;h.writeUI
  if(typeof v==='string'){const s=Buffer.from(v,'utf8'),h=Buffer.alloc(5);h[0]=0xdb;h.writeUInt32BE(s.length,1);return Buffer.concat([h,s]);}
  if(Array.isArray(v)){const h=Buffer.alloc(5);h[0]=0xdd;h.writeUInt32BE(v.length,1);return Buffer.concat([h,...v.map(enc)]);}
  const ks=Object.keys(v),h=Buffer.alloc(5);h[0]=0xdf;h.writeUInt32BE(ks.length,1);return Buffer.concat([h,...ks.flatMap(k=>[enc(k),enc(v[k])])]);};
-async function speak(text,j,out){const common={text,format:'mp3',mp3_bitrate:128,normalize:true,latency:'normal'};
+// how a name is SAID (owner, Dec 24: "say-jack", not "sah-jack"); the captions keep the real spelling
+const spoken=t=>t.replace(/Sajak/g,'Say-jack');
+async function speak(text0,j,out){const text=spoken(text0);const common={text,format:'mp3',mp3_bitrate:128,normalize:true,latency:'normal'};
  const ann=j.who==='ann',body=ann?JSON.stringify({...common,reference_id:ANNOUNCER_REF}):enc({...common,references:PAT_MOODS[j.mood].map(([slug,t])=>({audio:fs.readFileSync(path.join(WII,slug+'.mp3')),text:t}))});
  const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Authorization':'Bearer '+KEY,'Content-Type':ann?'application/json':'application/msgpack','model':MODEL},body});
  if(!r.ok)throw new Error(`fish.audio ${r.status}: ${(await r.text()).slice(0,200)}`);

@@ -46,9 +46,9 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
     gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(vv,t+.02);gg.gain.setValueAtTime(vv*.7,t+d*.6);gg.gain.exponentialRampToValueAtTime(.0005,t+d*.98);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+d);}t+=d;}};
   play(start);if(c.loop){let next=start+len;const tick=()=>{if(stopped)return;if(next-a.currentTime<1){play(next);next+=len;}timer=setTimeout(tick,300);};tick();}
   return {g,len:c.loop?Infinity:len+.1,stop(s=.25){stopped=true;clearTimeout(timer);try{g.gain.setTargetAtTime(0,a.currentTime,Math.max(.02,s/3));setTimeout(()=>g.disconnect(),s*1000+200);}catch{}}};}
- function playMusic(name,vol,loop,fade=.25){stopMusic(fade);
+ function playMusic(name,vol,loop,fade=.25,from=0){stopMusic(fade);
   const m={name,vol,a:null,g:null,end:null};const real=url(`${prefix}-${name}`);
-  if(mus()&&real)m.a=make(`${prefix}-${name}`,vol*(ducked?DUCK:1),loop);else if(mus()){const s=synthCue(name,vol);if(s){m.g=s.g;m.syn=s;}}
+  if(mus()&&real){m.a=make(`${prefix}-${name}`,vol*(ducked?DUCK:1),loop);if(m.a&&from){const a=m.a,go=()=>{try{if(a.currentTime<from)a.currentTime=from;}catch{}};go();a.addEventListener('loadedmetadata',go,{once:true});}}else if(mus()){const s=synthCue(name,vol);if(s){m.g=s.g;m.syn=s;}}
   music=m;m.done=new Promise(res=>{let fin=false;m.end=()=>{if(!fin){fin=true;res();}};
    if(m.a){m.a.addEventListener('ended',()=>{if(music===m)music=null;m.end();},{once:true});m.a.addEventListener('error',()=>m.end(),{once:true});}
    else if(m.syn&&m.syn.len<Infinity)setTimeout(()=>{if(music===m)music=null;m.end();},m.syn.len*1000);else if(!m.syn)setTimeout(m.end,200);});
@@ -81,7 +81,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
  sfx.stop=n=>{const a=fileSfx[n];if(a){fadeOut(a,.15);fileSfx[n]=null;}};
  let bedName='';
  return {
-  cue(name,{vol=.75,wait=false,max=12,fade=.25,loop=false}={}){bedName='';const m=playMusic(name,vol,loop,fade);
+  cue(name,{vol=.75,wait=false,max=12,fade=.25,loop=false,from=0}={}){bedName='';const m=playMusic(name,vol,loop,fade,from);// from = skip that many seconds (a recording that starts with silence)
    return wait?Promise.race([m.done,new Promise(r=>setTimeout(r,max*1000))]):Promise.resolve();},
   bed(name='bed',vol=.36){if(name===bedName&&music?.name===name)return;bedName=name;playMusic(name,vol,true,.4);},
   musicOff(s=.3){bedName='';stopMusic(s);},
@@ -89,6 +89,10 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   // (the show's own takes + the house crowd every show shares, houseCrowd.js; a big cheer gets clapping under it)
   crowd(kind='applause',vol=.45){for(const a of crowdA)fadeOut(a,.45);crowdA=[];if(!mus())return;const add=(k,v)=>{const t=crowdTake(prefix,k),a=t&&make(t.key,Math.min(1,v*t.gain),false);if(a)crowdA.push(a);};
    add(kind,vol);if(kind==='cheer'&&vol>=.5&&prefix!=='deal')add('applause',vol*.6);},
+  // the whole house on its feet: two different cheers and clapping at once, over whatever the crowd was still doing
+  roar(vol=1){if(!mus())return;for(const [k,v] of [['cheer',1],['applause',.95],['cheer',.8],['applause',.6]]){const t=crowdTake(prefix,k),a=t&&make(t.key,Math.min(1,vol*v*t.gain),false);if(a)crowdA.push(a);}},
+  // the crowd comes down (or up) to k of what it is now, over s seconds, and keeps going
+  crowdTo(k=.4,s=.6){for(const a of crowdA){const v0=a.volume,n=Math.max(1,Math.round(s*20));let i=0;const iv=setInterval(()=>{i++;try{a.volume=Math.max(0,Math.min(1,v0*(1+(k-1)*Math.min(1,i/n))));}catch{}if(i>=n||a.ended||a.paused)clearInterval(iv);},50);}},
   crowdOff(s=.6){for(const a of crowdA)fadeOut(a,s);crowdA=[];},
   // seconds of the audience's reaction still to come (0 = quiet): a shot can wait for it instead of cutting it off
   crowdLeft(){let m=0;for(const a of crowdA)if(!a.paused&&!a.ended)m=Math.max(m,(a.duration||4)-a.currentTime);return m;},
