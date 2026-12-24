@@ -51,7 +51,7 @@ const BELTERRA={x0:4170,x1:4780,z0:352,z1:672,stand:{x0:4370,x1:4630,z0:404,z1:4
 const LUNKEN={x0:1900,x1:3440,z0:-240,z1:300,terminal:{x0:1910,x1:1990,z0:258,z1:296}};
 const HOME={x0:4370,x1:4472,z0:-338,z1:-207,main:{x0:4428,x1:4440,z0:-291,z1:-273},wing:{x0:4430,x1:4439,z0:-273,z1:-263},ell:{x0:4420,x1:4428,z0:-281,z1:-273},
  shed:{x0:4405,x1:4412,z0:-283,z1:-276},circle:{x:4458,z:-278,rx:8.5,rz:12.5},door:{x:4442,z:-282}};
-const AREAS=[['Little Miami River',X.lmW-6,-760,X.lmE+6,690],['Sawyer Point',288,200,700,346],['Columbia-Tusculum',1400,150,1890,346],['Lunken Airport',1890,-260,3450,346],['Coney Island',3540,346,3950,690],['Riverbend Music Center',3950,346,4165,690],
+const AREAS=[['Little Miami River',X.lmW-6,-760,X.lmE+6,690],['Sawyer Point',288,200,1090,346],['Columbia-Tusculum',1400,150,1890,346],['Lunken Airport',1890,-260,3450,346],['Coney Island',3540,346,3950,690],['Riverbend Music Center',3950,346,4165,690],
  ['Belterra Park',4165,346,4800,690],['Childhood Home',HOME.x0,HOME.z0,HOME.x1,HOME.z1],['Kentucky View Dr',4200,-460,4800,-120],['California',3530,-120,4860,346],['the East End',1090,-560,4860,700]];
 function placeName(x,z){if(!(inside(x,z)||x>=288&&x<=1100&&z>=196&&z<=346))return null;const a=AREAS.find(([,x0,z0,x1,z1])=>x>=x0&&x<x1&&z>=z0&&z<z1);if(!a)return null;
  if(a[0]==='the East End')return 'East End · Cincinnati';return a[0]==='Childhood Home'?'Childhood Home · Kentucky View':a[0]+' · '+(a[0]==='Sawyer Point'?'Riverside Dr':a[0]==='Little Miami River'?'Kellogg Ave':a[0]==='California'||a[0]==='Kentucky View Dr'?'Anderson Twp':'East End');}
@@ -163,6 +163,8 @@ function solids(){const box=[],F=(x0,z0,x1,z1,top,kind='bldg')=>box.push({x0,x1,
  const C=CONEY;fence(C.x0,C.z0,C.gate.x0,C.z0+.4);fence(C.gate.x1,C.z0,C.x1,C.z0+.4);fence(C.x0,C.z0,C.x0+.4,C.z1);fence(C.x1-.4,C.z0,C.x1,C.z1);
  const L=COMO;fence(L.x0-1,L.z0-1,L.x1+1,L.z0-.6,.9);fence(L.x0-1,L.z0-1,L.x0-.6,L.z1,.9);fence(L.x1+.6,L.z0-1,L.x1+1,L.z1,.9);
  const S=RIVERBEND.stage;F(S.x0,S.z0,S.x1,S.z1,1.4,'bldg');
+ // Brew Ha Ha's stage, tent counters, food trucks, porta-johns (the fence stays walk-through: it's a scrim)
+ for(const [a,b,c,d] of require("src/engines/mw/brewHaHa.js").solids())F(a,b,c,d,1.6,'bldg');
  // the racetrack's inner + outer rails: posts every few metres (you can walk/drive through the gaps by the gate only)
  for(let s=0;s<TRACK_L;s+=6){for(const off of [-TRACK.w/2-.6,TRACK.w/2+.6]){const [x,z]=trackAt(s,off);if(off>0&&s>40&&s<110)continue;/* the gap to the paddock by the grandstand */box.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2,top:1.1,kind:'post'});}}
  // the childhood home's lamp post, the big tree
@@ -175,7 +177,7 @@ const RIDES=[{id:'coney-wheel',name:'The Giant Wheel',kind:'wheel',at:[3880,576]
 // crowds (midwest.js keepPeds: people walk loops round these boxes inside the parks)
 const RINGS=[{x0:3712,x1:3930,z0:540,z1:600},{x0:3570,x1:3690,z0:470,z1:556},{x0:3700,x1:3770,z0:450,z1:506},{x0:3992,x1:4130,z0:452,z1:540},{x0:4380,x1:4620,z0:438,z1:446},{x0:3712,x1:3930,z0:508,z1:530}];
 const inParks=(x,z)=>x>CONEY.x0&&x<BELTERRA.x1&&z>CONEY.z0-6&&z<680;
-const LABELS=[['ee:coney','CONEY ISLAND','#b01e24','#fff6d0'],['ee:sunlite','SUNLITE POOL','#0b5f8a','#ffffff'],['ee:moonlite','MOONLITE GARDENS','#20163a','#f2dfb6'],['ee:como','LAKE COMO · PEDAL BOATS','#1a4a6a','#ffffff'],
+const LABELS=[...require("src/engines/mw/brewHaHa.js").LABELS,['ee:coney','CONEY ISLAND','#b01e24','#fff6d0'],['ee:sunlite','SUNLITE POOL','#0b5f8a','#ffffff'],['ee:moonlite','MOONLITE GARDENS','#20163a','#f2dfb6'],['ee:como','LAKE COMO · PEDAL BOATS','#1a4a6a','#ffffff'],
  ['ee:riverbend','RIVERBEND MUSIC CENTER','#101010','#ffffff'],['ee:belterra','BELTERRA PARK','#0a2a4a','#e8c878'],['ee:lunken','LUNKEN AIRPORT','#2a2a2a','#e8e0c8'],['ee:ppb','PURPLE PEOPLE BRIDGE','#4a1a6a','#ffffff'],
  ['ee:sawyer','SAWYER POINT','#1d4a2a','#ffffff'],['ee:wheel','GIANT WHEEL','#b01e24','#ffffff'],['ee:carousel','CAROUSEL','#7a1f6a','#ffe9a8'],['ee:tote','TOTE BOARD','#101010','#f2c21d'],['ee:ctus','COLUMBIA-TUSCULUM · EST. 1788','#1c3e7a','#ffffff'],
  ['ee:california','CALIFORNIA','#1c3e7a','#ffffff'],['ee:anderson','ANDERSON TOWNSHIP','#1c3e7a','#ffffff'],['ee:scrambler','SCRAMBLER','#1a3a8a','#ffd23a'],['ee:dodgem','DODGEM','#1a1a1a','#ff4a3a'],['ee:midway','MIDWAY · GAMES','#7a1f1f','#fff4d6']];

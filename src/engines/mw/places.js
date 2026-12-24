@@ -140,12 +140,16 @@ const POIS=[
  {id:'chi-goldcoast',kind:'apt',name:'Gold Coast Brownstone',at:[-4252,-13497],room:'house-grand',price:30000}];
 // the open-air stands you buy from without going in: Findlay Market's stalls, street carts in each city, Kings Island's
 // stands [id, name, x, z, menu, cart?]
-const VENDORS=[['fm-goetta','Eckerlin Meats',-123,-733,'goetta'],['fm-gelato','Dojo Gelato',-108,-733,'gelato'],['fm-waffle','Taste of Belgium',-93,-733,'waffle'],
+const BH=require("src/engines/mw/brewHaHa.js");
+const VENDORS=[...BH.TENTS.map(([id,name,x,z])=>[id,name,x,z+4.2,'bhbeer']),...BH.TRUCKS.map(([x,z,label],i)=>['bh-truck'+i,label[0]+label.slice(1).toLowerCase()+' truck',x-.5,z-2.6,'bhfood']),['fm-goetta','Eckerlin Meats',-123,-733,'goetta'],['fm-gelato','Dojo Gelato',-108,-733,'gelato'],['fm-waffle','Taste of Belgium',-93,-733,'waffle'],
  ['fm-produce','Fresh produce',-123,-695,'produce'],['fm-pretzel','Mustard pretzels',-108,-695,'pretzel'],['fm-flowers','Flowers',-93,-695,'flowers'],
  ['cin-cart','Hot dogs',10,-20,'hotdog',1],['cin-cart2','Hot dogs',150,248,'hotdog',1],['ind-cart','Hot dogs',-588,-4612,'hotdog',1],['chi-cart','Maxwell Street Polish',-4288.3,-12810,'polish',1],['chi-cart2','Chicago dogs',-4127,-12880,'chidog',1],
  ['ki-stand','Funnel cakes',-20,-2000,'funnel',1],['ki-stand2','Ice cream',40,-2050,'kiice',1]];
 // what's on the menu: [key, label, price, health, extra]
 const MENUS={
+ // Brew Ha Ha (Sawyer Point, mw/brewHaHa.js): every pour stamps the beer passport
+ bhbeer:[['bh-ipa','HAZY IPA',7,8,'drunk'],['bh-lager','LAGER',6,8,'drunk'],['bh-sour','FRUIT SOUR',7,8,'drunk'],['bh-root','ROOT BEER (NO BOOZE)',3,10]],
+ bhfood:[['bh-goetta','GOETTA SLIDERS',8,35],['bh-taco','STREET TACOS',9,38],['bh-slice','PIZZA SLICE',5,25],['bh-coney','CHEESE CONEYS',7,30]],
  chili:[['3way','3-WAY',8,40],['coney','CHEESE CONEY',4,22],['5way','5-WAY',10,55]],
  sweets:[['cone','BLACK RASPBERRY CHIP',5,20],['sundae','SUNDAE',7,28],['shake','MILKSHAKE',6,24]],
  bar:[['beer','DRAFT BEER',6,10,'drunk'],['shot','A SHOT',8,6,'drunk'],['wings','WINGS',11,40],['pool','RACK THE POOL TABLE',2,0]],
@@ -202,7 +206,7 @@ const POI_STYLE={hospital:{col:'#e8263a',glyph:'+',label:'HOSPITAL'},police:{col
  spray:{col:'#b14be8',glyph:'✎',label:'PAINT SHOP'},safe:{col:'#2fbf5a',glyph:'⌂',label:'SAFEHOUSE'},shop:{col:'#e8d02f',glyph:'$',label:'SHOP'},
  food:{col:'#f2a03a',glyph:'☕',label:'FOOD'},conv:{col:'#4ad8a0',glyph:'▣',label:'CONVENTION'},bar:{col:'#c47a2f',glyph:'♪',label:'BAR'},clothes:{col:'#e86fb8',glyph:'♦',label:'CLOTHES'},
  landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'},
- hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'},show:{col:'#e86f6f',glyph:'♫',label:'CONCERT HALL'},station:{col:'#9ad0ff',glyph:'🚆',label:'TRAIN STATION'},vendor:{col:'#ffcf6a',glyph:'•',label:'FOOD STAND'},marina:{col:'#3aa8ff',glyph:'⚓',label:'MARINA'},bank:{col:'#4ad88a',glyph:'$',label:'BANK'},pawn:{col:'#ffcf6a',glyph:'¤',label:'PAWN'},casino:{col:'#ff4a6a',glyph:'♠',label:'CASINO'},club:{col:'#ff4ad8',glyph:'♪',label:'NIGHTCLUB'},cabaret:{col:'#ff6fb8',glyph:'♥',label:'CABARET'},gym:{col:'#7dff5a',glyph:'▲',label:'GYM'}};
+ hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'},show:{col:'#e86f6f',glyph:'♫',label:'CONCERT HALL'},station:{col:'#9ad0ff',glyph:'🚆',label:'TRAIN STATION'},vendor:{col:'#ffcf6a',glyph:'•',label:'FOOD STAND'},marina:{col:'#3aa8ff',glyph:'⚓',label:'MARINA'},fest:{col:'#ffcf3a',glyph:'☺',label:'FESTIVAL'},bank:{col:'#4ad88a',glyph:'$',label:'BANK'},pawn:{col:'#ffcf6a',glyph:'¤',label:'PAWN'},casino:{col:'#ff4a6a',glyph:'♠',label:'CASINO'},club:{col:'#ff4ad8',glyph:'♪',label:'NIGHTCLUB'},cabaret:{col:'#ff6fb8',glyph:'♥',label:'CABARET'},gym:{col:'#7dff5a',glyph:'▲',label:'GYM'}};
 
 // shop signs: [name, room type] per area. room types: mart (store, robbable), diner (food = health), bar (drinks, pool, fights),
 // pawn (guns), clothes (outfits); 'none' = a sign only
