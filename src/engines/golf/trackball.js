@@ -59,7 +59,9 @@ function liveAngles(S){const out={back:null,fwd:null};if(S.state==='address'||S.
  if(S.impact){out.back=S.impact.backAng;out.fwd=S.impact.fwdAng;}return out;}
 // the stroke through impact: speed over the last ~90 ms, back line = address -> bottom, forward line = the last 45% up to impact
 function impact(S,p){const pts=S.pts;let k=pts.length-1;while(k>0&&p.t-pts[k].t<.09)k--;const q=pts[k];
- const dt=Math.max(.012,p.t-q.t),speed=Math.hypot(p.x-q.x,p.y-q.y)/dt;
+ const dt=Math.max(.012,p.t-q.t);let speed=Math.hypot(p.x-q.x,p.y-q.y)/dt;
+ // the fastest stretch of the forward roll counts, so easing off (or a slow frame) right at impact doesn't kill the shot
+ for(let b=pts.length-1,a=b;b>0&&pts[b].y<S.by+.02&&p.t-pts[b].t<.35;b--){a=b;while(a>0&&pts[b].t-pts[a].t<.05)a--;const d=pts[b].t-pts[a].t;if(d>=.03&&pts[a].y<=S.by+.02)speed=Math.max(speed,.94*Math.hypot(pts[b].x-pts[a].x,pts[b].y-pts[a].y)/d);}
  let j=pts.length-1;const yStart=S.by-(S.by-S.y0)*.55;while(j>0&&pts[j].y<yStart)j--;const a=pts[j];
  const fwdAng=Math.atan2(p.x-a.x,Math.max(.01,a.y-p.y)),backAng=Math.atan2(S.bx-S.x0,Math.max(.01,S.by-S.y0));
  const backK=Math.min(1,S.back/1.1),power=Math.min(1.25,speed/FULL_SPEED*(.55+.45*backK));
@@ -69,13 +71,14 @@ const BACKS=['A','B','C'],FWDS=['1','2','3'];
 const letter=(a,set)=>a==null?null:set[Math.abs(a)<Math.PI/8?1:a<0?0:2];
 const COMBOS={A1:'BIG SLICE',A2:'FADE',A3:'PUSH',B1:'PULL FADE',B2:'STRAIGHT',B3:'PUSH DRAW',C1:'PULL',C2:'DRAW',C3:'BIG HOOK'};
 const dz=a=>Math.abs(a)<DZ?0:a-Math.sign(a)*DZ;
+// the forward stroke is the START line (45 degrees on the ball = about 9 on the course); the bend then carries it across
 // the shot from an impact: power, curve (+ right, a slice), push = the start line off the aim (rad, + = left like yaw)
 function toShot(im,{putt=false}={}){const b=letter(im.backAng,BACKS),f=letter(im.fwdAng,FWDS),combo=b+f;
  const start=dz(im.fwdAng);
  if(putt)return {power:Math.min(1.1,im.power),curve:0,push:-start*.04,over:false,combo,name:COMBOS[combo]};
  const over=im.power>1.03,bend=dz(-im.backAng-im.fwdAng);  // the reversed back line minus the forward line
- let curve=Math.max(-1.7,Math.min(1.7,deg(bend)/50));if(over)curve*=1.5;
- return {power:im.power,curve,push:-start*.13,over,combo,name:COMBOS[combo]};}
+ let curve=Math.max(-1.7,Math.min(1.7,deg(bend)/50));if(over)curve*=1.25;
+ return {power:im.power,curve,push:-start*.23,over,combo,name:COMBOS[combo]};}
 // aftertouch: a roll of (dx,dy) R during the flight window -> english [spin, side]
 function english(dx,dy){return [Math.max(-.6,Math.min(.6,dy*.55)),Math.max(-.5,Math.min(.5,dx*.35))];}
 // ball path of a stroke: back in direction backDeg (+ = toward C), forward toward fwdDeg (+ = toward 3), for the CPU's ball and tests

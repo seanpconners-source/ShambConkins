@@ -28,6 +28,9 @@ function polyDist(pts,x,z){let best=1e9,along=0,acc=0,side=0;
   if(d<best){best=d;along=acc+t*L;side=Math.sign((x-a.x)*dz-(z-a.z)*dx)*-1;}acc+=L;}
  return [best,along,side];}
 const inEll=(e,x,z,grow=0)=>{const c=Math.cos(e.rot||0),s=Math.sin(e.rot||0),dx=x-e.x,dz=z-e.z,u=(dx*c+dz*s)/(e.a+grow),v=(-dx*s+dz*c)/(e.b+grow);return u*u+v*v;};
+const ellE=(e,x,z)=>inEll(e,x,z);
+// a bunker's edge wobbles (three-lobed, never a plain ellipse): 1 on the edge, < 1 inside
+const bunkE=(b,x,z)=>{const c=Math.cos(b.rot||0),s=Math.sin(b.rot||0),dx=x-b.x,dz=z-b.z,u=(dx*c+dz*s)/b.a,v=(-dx*s+dz*c)/b.b,th=Math.atan2(v,u),R=1+.15*Math.sin(3*th+b.x*1.7)+.1*Math.sin(2*th+b.z*2.3)+.05*Math.sin(5*th+b.x);return (u*u+v*v)/(R*R);};
 function buildHole(courseId,n,par,theme){const T=THEMES[theme],r=rng(courseId+':'+n+':'+par),N=noise2(courseId+n),N2=noise2(courseId+n+'b');
  // length and shape
  const L=par===3?(140+r()*55):par===4?(305+r()*95):(455+r()*60);
@@ -63,15 +66,17 @@ function buildHole(courseId,n,par,theme){const T=THEMES[theme],r=rng(courseId+':
   // green: replace with a tilted plane + breaks, blended out over 8 m
   const ge=inEll(green,x,z,0);if(ge<2.2){const gp=greenH+tilt.x*(x-green.x)+tilt.z*(z-green.z)+breaks.reduce((s,b)=>s+b.h*Math.exp(-((x-b.x)**2+(z-b.z)**2)/(b.s*b.s)),0);
    const k=ge<=1?1:Math.max(0,1-(Math.sqrt(ge)-1)/(Math.sqrt(2.2)-1));const kk=k*k*(3-2*k);h=h*(1-kk)+gp*kk;}
-  for(const b of bunkers){const e=inEll(b,x,z);if(e<1.4){const k=e<1?1:1-(e-1)/.4;h-=.7*k*k*(1-e*.4);}}
-  for(const l of lakes){const e=inEll(l,x,z,4);if(e<1){const wl=lakeLevel(l)-.4;h=Math.min(h,wl+(1-(1-e))*1.5);}}
+  for(const b of bunkers){if(Math.abs(x-b.x)+Math.abs(z-b.z)>(b.a+b.b)*2.2)continue;const e=bunkE(b,x,z);if(e<1){const k=Math.min(1,(1-e)/.42);h-=.72*k*k*(3-2*k);}else if(e<2){const k=1-Math.abs(e-1.3)/.7;if(k>0)h+=.16*k*k*(3-2*k)*Math.min(1,(e-1)/.12);}}
+  // lakes: a bed below the water line, and a bank that eases back up to the land over 10 m
+  for(const l of lakes){const d=Math.hypot(x-l.x,z-l.z);if(d>Math.max(l.a,l.b)+12)continue;const e=inEll(l,x,z),sd=e<.001?Math.min(l.a,l.b):d*(1/Math.sqrt(e)-1),wl=lakeLevel(l);
+   let k=sd>=0?1:sd<=-10?0:1+sd/10;k=k*k*(3-2*k);if(ge<1.7)k*=Math.max(0,Math.min(1,(ge-1.02)/.68));if(k>0)h=h*(1-k)+(sd>=0?wl+.04-Math.min(1.5,sd*.4):wl+.04-sd*.05)*k;}
   return h;}
  const lvl=new Map();function lakeLevel(l){if(!lvl.has(l))lvl.set(l,baseH(l.x,l.z)-1.2);return lvl.get(l);}
  function normal(x,z){const e=.35,hx=(height(x+e,z)-height(x-e,z))/(2*e),hz=(height(x,z+e)-height(x,z-e))/(2*e),n=Math.hypot(hx,1,hz);return [-hx/n,1/n,-hz/n];}
  const half=95;
  function lie(x,z){const ge=inEll(green,x,z);if(ge<=1)return 'green';if(inEll(green,x,z,2.2)<=1)return 'fringe';
   for(const l of lakes)if(inEll(l,x,z)<=1)return 'water';
-  for(const b of bunkers)if(inEll(b,x,z)<=1)return 'sand';
+  for(const b of bunkers)if(bunkE(b,x,z)<=1)return 'sand';
   if(Math.abs(x)<=5.5&&z>=-7.5&&z<=7.5)return 'tee';
   const [d,t]=polyDist(pts,x,z);if(d>half||z<-30)return 'ob';
   if(t>=fwStart&&d<=fwW(t))return 'fair';
@@ -90,11 +95,11 @@ function buildHole(courseId,n,par,theme){const T=THEMES[theme],r=rng(courseId+':
  const len=Math.round(polyLen(pts)/YD);
  const bx=pts.map(p=>p.x),bz=pts.map(p=>p.z);
  return {course:courseId,n,par,theme,yards:len,pts,green,cup,tee:{x:0,z:0},bunkers,lakes,trees,height,normal,lie,
-  out:(x,z)=>lie(x,z)==='ob',bounds:{x0:Math.min(...bx)-half-10,x1:Math.max(...bx)+half+10,z0:-40,z1:Math.max(...bz)+40},fwStart,fwW,tilt};}
+  waterY:l=>lakeLevel(l),out:(x,z)=>lie(x,z)==='ob',bounds:{x0:Math.min(...bx)-half-10,x1:Math.max(...bx)+half+10,z0:-40,z1:Math.max(...bz)+40},fwStart,fwW,tilt};}
 function polyLen(p){let s=0;for(let i=0;i+1<p.length;i++)s+=Math.hypot(p[i+1].x-p[i].x,p[i+1].z-p[i].z);return s;}
 const cache=new Map();
 function getCourse(id){if(cache.has(id))return cache.get(id);const c=COURSES.find(q=>q.id===id)||COURSES[0],T=THEMES[c.theme];
  const holes=c.pars.map((par,i)=>buildHole(c.id,i+1,par,c.theme));const out={id:c.id,theme:c.theme,...T,holes,par:c.pars.reduce((a,b)=>a+b,0)};cache.set(id,out);return out;}
 // wind for a hole on a given seed (both phones agree)
 function windFor(theme,seed,n){const T=THEMES[theme],r=rng(seed+':wind:'+n),mph=T.wind[0]+r()*(T.wind[1]-T.wind[0]),a=r()*Math.PI*2,ms=mph*.447;return {x:Math.sin(a)*ms,z:Math.cos(a)*ms,mph:Math.round(mph),a};}
-Object.assign(exports,{YD,THEMES,COURSES,getCourse,buildHole,windFor,polyDist,inEll,rng});
+Object.assign(exports,{YD,THEMES,COURSES,getCourse,buildHole,windFor,polyDist,inEll,ellE,bunkE,rng});

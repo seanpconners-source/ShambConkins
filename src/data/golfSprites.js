@@ -24,6 +24,11 @@ const SLOTS={
  'title-bg':{w:1920,h:1080,what:'title screen backdrop: a gorgeous golf hole at golden hour'},
  'tee-marker':{w:128,h:128,what:'one tee marker (a gold golf-ball-shaped marker), transparent'},
  cup:{w:256,h:256,what:'the cup seen from above at an angle: white rim, dark hole, transparent'}};
+// ground textures (seamless 1024 squares, seen from straight above, light from the upper left; tools/golf/make-turf.py drew ours)
+// and grass clumps that stand up (4 clumps side by side, roots on the bottom edge)
+const TURF={fairway:'fairway grass, 2 cm, about 1.7 m across',green:'putting green, very fine, about 1 m across',rough:'rough, 8 cm blades, about 2.4 m across',fescue:'tall wild grass, green and straw, about 3 m across',desert:'hard desert dirt with pebbles, about 3.4 m across',sand:'raked bunker sand, about 2.3 m across',litter:'pine needles and dead leaves, about 2.2 m across'};
+for(const [k,v] of Object.entries(TURF))SLOTS['turf-'+k]={w:1024,h:1024,what:'seamless ground texture: '+v};
+for(const k of ['grass','fescue','dry'])SLOTS['tuft-'+k]={w:1024,h:256,what:`4 clumps of standing grass (${k}), transparent around, roots on the bottom edge`};
 for(const t of TREES)SLOTS['tree-'+t]={w:512,h:768,what:`tree billboard "${t}": trunk base at the bottom centre (256,760), transparent around`};
 const imgs=new Map();let ver=0;
 function picture(name){const url=USER['golf:'+name];if(!url||typeof Image==='undefined')return null;
@@ -31,4 +36,4 @@ function picture(name){const url=USER['golf:'+name];if(!url||typeof Image==='und
 const has=name=>!!USER['golf:'+name];
 function preload(names=Object.keys(SLOTS)){for(const n of names)if(has(n))picture(n);}
 function ready(names=Object.keys(SLOTS),ms=6000){preload(names);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
-Object.assign(exports,{GOLFER,TREES,SLOTS,picture,has,preload,ready,version:()=>ver});
+Object.assign(exports,{GOLFER,TREES,GROUND:[...Object.keys(TURF).map(k=>'turf-'+k),'tuft-grass','tuft-fescue','tuft-dry'],SLOTS,picture,has,preload,ready,version:()=>ver});

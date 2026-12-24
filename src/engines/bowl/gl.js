@@ -6,7 +6,7 @@
 //   G.texture(src,{repeat,mips}) ; G.retexture(t,src) ; G.mesh(arrays) ; G.update(mesh,arrays)
 //   G.begin(frame) ; G.draw(mesh,model,opts) ; G.lost ; G.destroy()
 //   frame: {w,h,view,proj,eye,lights:[[x,y,z,range,r,g,b]..],key,keyCol,ambTop,ambBot,fog,fogNear,fogFar,clear}
-//   opts: {tex,tint,emis,spec:[strength,power],alpha,add,mirror,cull,noDepth,depthWrite}
+//   opts: {tex,tint,emis,up (never flip the normal: billboards),spec:[strength,power],alpha,add,mirror,cull,noDepth,depthWrite}
 const {mul}=require("src/engines/trun/skel.js");
 const {perspective,lookAt,invert}=require("src/engines/trun/render.js");
 const HEAD=`#version 300 es
@@ -16,7 +16,7 @@ in vec3 aP;in vec3 aN;in vec2 aU;in vec4 aC;uniform mat4 uM,uVP,uMir;out vec3 vW
 void main(){vec4 w=uMir*(uM*vec4(aP,1.));vW=w.xyz;vN=mat3(uMir)*(mat3(uM)*aN);vU=aU;vC=aC;gl_Position=uVP*w;}`;
 const FS=HEAD+`
 in vec3 vW,vN;in vec2 vU;in vec4 vC;
-uniform sampler2D uT;uniform vec4 uTint;uniform float uEmis,uAlpha,uMirror,uCut;uniform vec2 uSpec;
+uniform sampler2D uT;uniform vec4 uTint;uniform float uEmis,uAlpha,uMirror,uCut,uUp;uniform vec2 uSpec;
 uniform vec4 uL[8];uniform vec3 uLC[8];uniform int uNL;
 uniform vec3 uAmbTop,uAmbBot,uKey,uKeyCol,uEye,uFogCol;uniform vec2 uFog;
 out vec4 o;
@@ -24,7 +24,7 @@ vec3 lin(vec3 c){return c*c;}
 void main(){
  if(uMirror>.5&&vW.y>.002)discard;
  vec4 t=texture(uT,vU)*vC*uTint;if(t.a<uCut)discard;
- vec3 base=lin(t.rgb),N=normalize(gl_FrontFacing?vN:-vN),V=normalize(uEye-vW);
+ vec3 base=lin(t.rgb),N=normalize(gl_FrontFacing||uUp>.5?vN:-vN),V=normalize(uEye-vW);
  vec3 amb=mix(uAmbBot,uAmbTop,N.y*.5+.5);
  vec3 dif=amb,spc=vec3(0.);
  float kd=max(dot(N,uKey),0.);dif+=uKeyCol*kd;
@@ -49,10 +49,10 @@ function createGL(canvas){
  let VP=new Float32Array(16),F=null,lost=false;const LP=new Float32Array(32),LC=new Float32Array(24);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;G.lost=true;});
  const G={gl,lost:false,white,
-  texture(src,{repeat=false,mips=true}={}){const t=gl.createTexture();G.retexture(t,src,{repeat,mips});return t;},
-  retexture(t,src,{repeat=false,mips=true}={}){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  texture(src,{repeat=false,mips=true,wrapT}={}){const t=gl.createTexture();G.retexture(t,src,{repeat,mips,wrapT});return t;},
+  retexture(t,src,{repeat=false,mips=true,wrapT}={}){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);const w=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrapT===false?gl.CLAMP_TO_EDGE:w);
    if(mips){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}
    else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;},
@@ -77,7 +77,7 @@ function createGL(canvas){
    return true;},
   draw(m,model,o={}){if(!m||!m.n)return;
    gl.uniformMatrix4fv(U.uM,false,model||ID);gl.uniformMatrix4fv(U.uMir,false,o.mirror?MIR:ID);gl.uniform1f(U.uMirror,o.mirror?1:0);
-   gl.uniform4fv(U.uTint,o.tint||[1,1,1,1]);gl.uniform1f(U.uEmis,o.emis||0);gl.uniform1f(U.uAlpha,o.alpha??1);gl.uniform1f(U.uCut,o.cut??.01);
+   gl.uniform4fv(U.uTint,o.tint||[1,1,1,1]);gl.uniform1f(U.uEmis,o.emis||0);gl.uniform1f(U.uAlpha,o.alpha??1);gl.uniform1f(U.uCut,o.cut??.01);gl.uniform1f(U.uUp,o.up?1:0);
    const s=o.spec||[0,1];gl.uniform2f(U.uSpec,s[0],s[1]);
    gl.bindTexture(gl.TEXTURE_2D,o.tex||white);
    if(o.add){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);}
@@ -86,6 +86,8 @@ function createGL(canvas){
    if(o.noDepth)gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST);
    if(o.cull){gl.enable(gl.CULL_FACE);gl.frontFace(o.mirror?gl.CW:gl.CCW);}else gl.disable(gl.CULL_FACE);
    gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
+  // back to this program after a game's own one has drawn (golf/ground.js)
+  resume(){gl.useProgram(p);gl.activeTexture(gl.TEXTURE0);},
   // world point -> screen px (for 2D labels over the 3D view)
   project(x,y,z){const v=VP,w=v[3]*x+v[7]*y+v[11]*z+v[15];if(w<=.01)return null;
    return [(1+(v[0]*x+v[4]*y+v[8]*z+v[12])/w)*F.w/2,(1-(v[1]*x+v[5]*y+v[9]*z+v[13])/w)*F.h/2,w];},

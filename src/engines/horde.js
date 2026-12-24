@@ -254,7 +254,8 @@ async function horde(s){
  }
  // online (Nov 14, owner): leaving the upgrade menu sets off a small explosion round the survivor: damages the nearest
  // enemies, knocks them back a little, and a short shield while they get their bearings
- function pickBlast(p){if(!p||p.down)return;const R=150,dmg=22+p.lvl*5;
+ function pickBlast(p){if(!p||p.down)return;buildHash(); // (a card is picked between frames: the list of who is near may be stale)
+  const R=150,dmg=22+p.lvl*5;
   areaHit(p.x,p.y,R,dmg,p.i,320);fx(0,p.x,p.y,R*.8,.45,'#ffd27a');fx(2,p.x,p.y,R*.5,.18,'#fff');burst(p.x,p.y,16,'#ffd27a',R*1.6,.45,2.6);addShake(6);
   p.inv=Math.max(p.inv,1);sfx('pickblast',100,()=>{tone(110,.3,.07,'sawtooth');tone(70,.4,.06,'square');});}
 
