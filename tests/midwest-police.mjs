@@ -15,7 +15,7 @@ const ss=()=>`window.ShambConkins.store.session.debug`;
 for(let i=0;i<120;i++){if(await D(`${ss()}.phase`)==='pick')break;await wait(500);}
 await D(`${ss()}.pick(0)`);await wait(2500);
 await D(`(()=>{const d=window.ShambConkins.store.session.debug;d.st.money=5000;})()`);
-const st=k=>D(`${ss()}.st.${k}`);const game=async sec=>{const t0=await D(`${ss()}.time`);for(let i=0;i<400;i++){await wait(200);if(await D(`${ss()}.time`)-t0>=sec)return;}};
+const st=k=>D(`${ss()}.st.${k}`);const game=async sec=>{const t0=await D(`${ss()}.time`);for(let i=0;i<1500;i++){await wait(200);/* headless runs the city slowly: up to 5 min */if(await D(`${ss()}.time`)-t0>=sec)return;}};
 const ok=(c,m)=>{if(!c){errs.push('FLOW: '+m);console.log('FLOW FAIL',m);}else console.log('ok',m);};
 const shot=n=>page.screenshot({path:OUT+`police-${n}-${W}x${H}.png`});
 // ---- people: some cross at the crosswalks, some wait at the bus stops

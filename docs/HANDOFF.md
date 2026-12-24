@@ -1,15 +1,24 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.99.112 released (city GTA round 2: traffic, people, police, restaurants/hotels/apartments,
-Kings Island + I-71, weather, the phone). Read "START HERE" first. Written for the next
+Last updated Dec 24 2026: v0.99.114 released (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island,
+the owner's childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Carlos missions, bikes, real radio). Read "START HERE" first. Written for the next
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
-## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.112
+## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.114
 
-**Where the code is:** `main` = v0.99.112 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
+**Where the code is:** `main` = v0.99.114 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
 branch from main. Nothing city-related is uncommitted or waiting on another branch.
+
+**Round 3 (v0.99.114, owner: "add my childhood home... topography... stadiums... more active npcs... bikes and motorcycles...
+Carlos at slow ride vintage should be a mission... good royalty free music and sound effects... bars... convention center...
+real places... gun stores and shooting ranges... Coney Island"):** details in `docs/AI_STATE.md` (first line). New files:
+`mw/otr.js`, `mw/soakCity.js`, `mw/eastEnd.js` + `eeWorld.js` + `eeGame.js` (East End, Coney Island, Riverbend, Belterra,
+Lunken, the childhood home), `mw/terrain.js` (hills), `mw/activities.js` (stunts, races, jobs, discoveries, photo mode),
+`mw/radio.js` + `src/data/cityRadio.js` (real songs), `assets/music/mwr-*` (songs) + `mws-*` (effects), both credited in
+`docs/CREDITS.md`. PRIVACY: the childhood home is "Childhood Home" on Gwendolyn Dr / Kentucky View Dr: street names are OK
+(owner), NEVER a house number, ZIP or address; the owner's screenshots stay out of the repo.
 
 **GTA round 2 (v0.99.112, owner: "flesh this out... gta6 level of fun... realistic traffic and pedestrians, an ai traffic
 that can drive, working streetlights and traffic laws, working police, restaurants, hotels, apartments, kings island"):**
