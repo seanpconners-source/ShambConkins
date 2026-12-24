@@ -84,3 +84,8 @@ Rules for every car picture:
 
 > Make a photo-real game texture sheet, 1024 x 1024 px, for a modern open-world game, of a semi tractor (long-nose American truck) with a plain silver box trailer, no company name. Four straight-on views laid out exactly like the attached template (side with the front to the right, top, front, rear), each filling its box. Body panels in clean WHITE paint (the game tints them). No logos, no brand names, no readable plates. Remove every pink guide.
 
+
+## For Claude: importing
+`python3 -I tools/city/import.py <folder of Model.png files>` writes `assets/city/car-<Model>.webp` (lossless) + the original
+to `assets/originals/city/`. Build: the game picks them up by itself (cars.js `texModels`; `debug.carArt` lists the loaded
+ones). Check a few cars close up in a private build (`debug.spawnCar(kind,x,z,yaw)` + `debug.camAt`).

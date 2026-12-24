@@ -22,7 +22,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 def slots():
     code = ("import {req} from '%s/tests/load.mjs';const T=req('src/data/cityTextures.js');"
-            "console.log(JSON.stringify(T.SLOTS))") % ROOT
+            "const K=req('src/engines/mw/cars.js'),RL=req('src/engines/mw/radioLogos.js');const S=T.SLOTS;"
+            # car sheets (docs/art-for-gpt/city-cars, file <Model>.png or car-<Model>.png) and radio logos (radio-<id>.png)
+            "for(const n of K.CAR_ART)S['car-'+n]={kind:'car',px:[1024,1024],m:[1,1]};"
+            "for(const r of RL.SLOTS)S[r.slot]={kind:'logo',px:[1024,1024],m:[1,1]};"
+            "console.log(JSON.stringify(S))") % ROOT
     out = subprocess.run(['node', '--input-type=module', '-e', code], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
@@ -66,10 +70,10 @@ def main():
     bad = 0
     for f in files:
         base = re.sub(r'(\s*\(\d+\)|[-_ ]?(final|v\d+|fixed))$', '', os.path.splitext(os.path.basename(f))[0], flags=re.I).lower()
-        slot = low.get(base)
+        slot = low.get(base) or low.get('car-' + base)
         if not slot: print(f'?? {os.path.basename(f)}: no slot named {base!r}'); bad += 1; continue
         d = S[slot]; W, H = d['px']
-        im = Image.open(f).convert('RGB'); w, h = im.size
+        im = Image.open(f).convert('RGBA' if d['kind'] == 'logo' else 'RGB'); w, h = im.size
         off = (w / h) / (W / H) - 1
         note = []
         if abs(off) > .08 and not (opt['--crop'] or opt['--stretch']):
