@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.99.113
+- TV guide: every game show is on once, and they are spread out, so there is always one or more on the screen to tap. The Price Is Right is only on channel 2, and "Pick a Game" is gone.
+- TV guide: Corncob TV is yellow from end to end, and a tap anywhere on its line tells you what Spectrum did. Coffin Flop is on once instead of twice in a row, and its promo comes up a lot less. Little Buff Boys moved to channel 44.
+- No more "Last game stopped unexpectedly" message when the game starts.
+
 ## v0.99.112
 - More work on an unfinished Test Game.
 
