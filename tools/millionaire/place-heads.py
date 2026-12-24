@@ -18,7 +18,7 @@ CON={
  'con-a-sit-sad':(382,368,SIT),'con-a-sit-shock':(417,369,SIT),'con-a-sit-think':(416,301,SIT),
  'con-a-stand-check':(289,304,STAND),'con-a-stand-jump':(304,333,STAND),'con-a-stand-shake':(294,304,STAND),'con-a-stand-walk1':(333,295,STAND),'con-a-stand-walk2':(338,295,STAND),
  'con-a-stand-walk3':(353,295,STAND),'con-a-stand-walk4':(324,302,STAND),'con-a-stand-wave':(346,293,STAND),
- 'con-b-cu-happy':(526,600,CU),'con-b-cu-nervous':(546,578,CU),'con-b-cu-neutral':(513,612,CU),'con-b-cu-sad':(499,610,CU),'con-b-cu-shock':(486,605,CU),'con-b-cu-think':(573,565,CU),
+ 'con-b-cu-happy':(526,600,CU),'con-b-cu-nervous':(546,587,CU),'con-b-cu-neutral':(513,612,CU),'con-b-cu-sad':(499,610,CU),'con-b-cu-shock':(486,605,CU),'con-b-cu-think':(573,574,CU),
  'con-b-sit-cheer':(419,360,SIT),'con-b-sit-final':(430,323,SIT),'con-b-sit-happy':(455,330,SIT),'con-b-sit-lean':(315,383,SIT),'con-b-sit-nervous':(435,322,SIT),'con-b-sit-neutral':(451,332,SIT),
  'con-b-sit-sad':(409,365,SIT),'con-b-sit-shock':(406,367,SIT),'con-b-sit-think':(437,325,SIT),
  'con-b-stand-check':(270,372,STAND),'con-b-stand-jump':(304,369,STAND),'con-b-stand-shake':(278,360,STAND),'con-b-stand-walk1':(332,284,STAND),'con-b-stand-walk2':(335,279,STAND),
