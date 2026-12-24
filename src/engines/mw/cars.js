@@ -118,6 +118,26 @@ function parseCarLib(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLe
 function rangeMesh(R,lib,[first,count]){if(!count)return null;const map=new Map(),P=[],N=[],C=[],I=new Uint32Array(count);
  for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);}I[k]=j;}
  return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),idx:map.size>65535?I:new Uint16Array(I)});}
+// CAR PICTURES (Dec 24, owner: "great car models... custom textures for all"): one picture per model, 1024 x 1024, laid out
+// as four straight-on views of that model (CAR_SHEET): the SIDE (front of the car to the RIGHT; both sides use it), the
+// TOP (front to the right, the car's left side up), the FRONT and the REAR. Each face of the model takes the view it faces
+// most. Body panels are painted WHITE so the game can tint each car its own colour; police/taxi/ambulance/fire/bus models
+// carry their real livery colours (not tinted). Templates: tools/city/car-templates.py -> docs/art-for-gpt/city-cars/.
+const CAR_SHEET={side:[0,0,1,.4],top:[0,.42,.62,1],front:[.64,.42,1,.71],rear:[.64,.71,1,1]};
+const CAR_ART=[...new Set(Object.values(VARIANTS).flat())];
+function sheetUV(meta,x,y,z,nx,ny,nz){const L=meta.L,Wd=meta.W,H=meta.H,ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz),cl=v=>Math.max(0,Math.min(1,v));
+ const u0=cl(z/L+.5),xs=cl(x/Wd+.5),yh=cl(y/H);let r,u,v;
+ if(ax>=ay&&ax>=az){r=CAR_SHEET.side;u=u0;v=1-yh;}else if(ay>=az){r=CAR_SHEET.top;u=u0;v=1-xs;}else if(nz>0){r=CAR_SHEET.front;u=xs;v=1-yh;}else{r=CAR_SHEET.rear;u=1-xs;v=1-yh;}
+ return [r[0]+(r[2]-r[0])*u,r[1]+(r[3]-r[1])*v];}
+// a range as its own triangles with sheet UVs (faces don't share corners: each takes its own view); white = no colours
+function sheetMesh(R,lib,[first,count],meta,white){if(!count)return null;const P=new Float32Array(count*3),N=new Float32Array(count*3),U=new Float32Array(count*2),C=white?null:new Uint8Array(count*4);
+ for(let t=0;t<count;t+=3){const vs=[lib.ib[first+t],lib.ib[first+t+1],lib.ib[first+t+2]];const a=vs.map(v=>[lib.f[v*7],lib.f[v*7+1],lib.f[v*7+2]]);
+  const e1=[a[1][0]-a[0][0],a[1][1]-a[0][1],a[1][2]-a[0][2]],e2=[a[2][0]-a[0][0],a[2][1]-a[0][1],a[2][2]-a[0][2]],fn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+  for(let k=0;k<3;k++){const v=vs[k],o=v*7,j=t+k;P.set(a[k],j*3);N.set([lib.f[o+3],lib.f[o+4],lib.f[o+5]],j*3);U.set(sheetUV(meta,a[k][0],a[k][1],a[k][2],fn[0],fn[1],fn[2]),j*2);if(C){const q=v*28+24;C.set([lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]],j*4);}}}
+ return R.mesh({pos:P,nrm:N,uv:U,col:C||undefined});}
+// give the models that have a picture their textured meshes (arts: {Model: canvas|image})
+function texModels(R,lib,models,arts){for(const [name,img] of Object.entries(arts||{})){const mm=models[name];if(!mm||!img)continue;const m=mm.meta;
+ mm.tex=R.texture(img,{mips:true});if(m.livery)mm.trimT=sheetMesh(R,lib,m.trim,m,true);else mm.paintT=sheetMesh(R,lib,m.paint,m,true);}}
 function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
  for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
 // which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
@@ -203,4 +223,4 @@ function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const c
  // local = Ry(steer) * Rx(spin) * S(w,r,r)
  const L=[cs*w,0,-ss*w,0, ss*sp*r,cp*r,cs*sp*r,0, ss*cp*r,-sp*r,cs*cp*r,0, lx,ly,lz,1];const Cm=carMatrix(car);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=Cm[k*4+j]*L[i*4+k];o[i*4+j]=s;}return o;}
-Object.assign(exports,{dent,VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});
+Object.assign(exports,{CAR_SHEET,CAR_ART,sheetUV,texModels,dent,VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});
