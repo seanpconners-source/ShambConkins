@@ -1,6 +1,7 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.99.116 released (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
+Last updated Dec 24 2026: v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
+line of `docs/AI_STATE.md`). Before it v0.99.116 (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
 casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
 see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
 childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Carlos missions, bikes, real radio). Read "START HERE" first. Written for the next
