@@ -13,15 +13,16 @@ const rnd=st=>{let t=st.rng=(st.rng+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t=t+
 function createDriver(s,{sim,seed,opts={},read,onEvent=()=>{},hz=60,delay=2,window:win=24}){
  const net=s.online||null,me=net?net.me:0,them=1-me,D={state:sim.init(seed,opts),tick:0,hz,gone:false,stalls:0,rolls:0,resyncs:0,over:false};
  const h=1/hz;let acc=0;const emitted=new Map();
- const emit=(evs,t,again)=>{for(const e of evs){const k=e[0]+'|'+(e[1]??'')+'|'+(typeof e[2]==='number'?Math.round(e[2]/40):e[2]??''),l=emitted.get(k);if(again&&l!==undefined&&Math.abs(l-t)<=9)continue;emitted.set(k,t);onEvent(e,t);}};
+ const emit=(evs,t,again)=>{for(const e of evs){const k=e[0]+'|'+(e[1]??'')+'|'+(typeof e[2]==='number'?Math.round(e[2]/40):e[2]??''),l=emitted.get(k);if(again&&l!==undefined&&Math.abs(l-t)<=9)continue;emitted.set(k,t);
+  try{onEvent(e,t);}catch(x){console.error('effect '+e[0],x);}}}; // a sound or a splash that fails must not cost this phone a step of the match
  const run=(t,a,b,again)=>{D.state.ev=[];sim.step(D.state,me===0||!net?[dec(a),dec(b)]:[dec(b),dec(a)]);if(!D.quiet)emit(D.state.ev,t,again);};
  if(!net){D.advance=dt=>{acc=Math.min(acc+dt,h*8);let n=0;while(acc>=h&&!D.over){acc-=h;run(D.tick,enc(read(0,D.state)),enc(read(1,D.state)),false);D.tick++;n++;if(D.state.over)D.over=true;}D.alpha=acc/h;return n;};D.stop=()=>{};return D;}
  // ---- online
  const mine=new Map(),theirs=new Map(),used=new Map(),snaps=new Map(),settled=new Map();for(let i=0;i<delay;i++){mine.set(i,IDLE);theirs.set(i,IDLE);}
- let got=delay-1,sent=delay-1,theirTick=0,lead=0,theirLead=0,stopped=false,need=0;
+ let got=delay-1,sent=delay-1,theirTick=0,lead=0,theirLead=0,stopped=false,need=0,overAt=-1; // overAt = the tick this phone's game ended on (-1 = still going)
  const guess=t=>theirs.get(t)??theirs.get(got)??IDLE;
- const step1=again=>{const t=D.tick;snaps.set(t,clone(D.state));if(snaps.size>win*2+140)snaps.delete(snaps.keys().next().value);const g=guess(t);used.set(t,g);run(t,mine.get(t)??IDLE,g,again);D.tick++;};
- const rewind=t0=>{const sn=snaps.get(t0);if(!sn)return;const T=D.tick;D.rolls++;D.state=clone(sn);D.tick=t0;while(D.tick<T)step1(true);};
+ const step1=again=>{const t=D.tick;snaps.set(t,clone(D.state));if(snaps.size>win*2+140)snaps.delete(snaps.keys().next().value);const g=guess(t);used.set(t,g);run(t,mine.get(t)??IDLE,g,again);D.tick++;if(overAt<0&&D.state.over)overAt=D.tick;};
+ const rewind=t0=>{const sn=snaps.get(t0);if(!sn)return;const T=D.tick;D.rolls++;D.state=clone(sn);D.tick=t0;if(overAt>t0)overAt=-1;while(D.tick<T)step1(true);};
  const settle=()=>{// ticks both phones know for sure
   const t=Math.min(got,D.tick-1);if(t%30===0&&!settled.has(t)&&snaps.has(t)){settled.set(t,hash(snaps.get(t)));if(settled.size>24)settled.delete(settled.keys().next().value);if(me===0)net.send({h:[t,settled.get(t)]});}};
  const recv=m=>{if(m.i){const [t0,a,tk,ld]=m.i;theirTick=tk;theirLead=ld;let bad=-1;a.forEach((v,k)=>{const t=t0+k;if(t<=got)return;theirs.set(t,v);got=t;if(t<D.tick&&used.get(t)!==v&&bad<0)bad=t;});if(bad>=0)rewind(bad);for(let t=Math.max(0,got-29);t<=got;t++)if(t%30===0&&!settled.has(t)&&snaps.has(t)&&t<=got){settled.set(t,hash(snaps.get(t)));if(me===0)net.send({h:[t,settled.get(t)]});}}
@@ -34,10 +35,12 @@ function createDriver(s,{sim,seed,opts={},read,onEvent=()=>{},hz=60,delay=2,wind
  D.advance=dt=>{if(D.over)return 0;
   // whoever runs ahead of the other slows a touch, so neither has to guess far
   lead=D.tick-theirTick;const adv=(lead-theirLead)/2;let d=dt;if(adv>1.5)d*=.94;else if(adv>5)d*=.8;acc=Math.min(acc+d,h*8);let n=0;
-  while(acc>=h){if(D.tick-got>win&&!D.gone){D.stalls++;acc=0;break;}acc-=h;const t=D.tick+delay;if(!mine.has(t))mine.set(t,enc(read(me,D.state)));
+  // It's over: play no further (or both phones run on for ever, each a few ticks ahead of what it knows of the other). It counts once
+  // the other player's buttons are in up to that tick; until then a late button may still rewind it and the game goes on.
+  while(acc>=h&&overAt<0){if(D.tick-got>win&&!D.gone){D.stalls++;acc=0;break;}acc-=h;const t=D.tick+delay;if(!mine.has(t))mine.set(t,enc(read(me,D.state)));
    if(D.gone)for(let q=got+1;q<=D.tick+delay;q++){theirs.set(q,IDLE);got=q;}
-   step1(false);n++;for(const q of [mine,theirs,used])if(q.size>win*2+160)q.delete(q.keys().next().value);
-   if(D.state.over&&(got>=D.tick-1||D.gone)){flush();D.over=true;break;}}
+   step1(false);n++;for(const q of [mine,theirs,used])if(q.size>win*2+160)q.delete(q.keys().next().value);}
+  if(overAt>=0){acc=0;flush();if(got>=overAt-1||D.gone)D.over=true;}
   settle();sendT-=dt;if(sendT<=0&&n){sendT=1/32;flush();}D.alpha=acc/h;return n;};
  const flush=()=>{const last=D.tick+delay-1;if(last<=sent)return;const a=[];for(let t=sent+1;t<=last;t++)a.push(mine.get(t)??IDLE);net.send({i:[sent+1,a,D.tick,lead]});sent=last;};
  D.stop=()=>{flush();stopped=true;};D.net={get got(){return got;}};
