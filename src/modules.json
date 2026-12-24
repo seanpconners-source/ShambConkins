@@ -750,7 +750,11 @@
   "src/engines/crash/level.js",
   "src/engines/act/body3d.js",
   "src/engines/crash/scene.js",
-  "src/engines/crashChase.js"
+  "src/engines/crashChase.js",
+  "src/engines/fight/sim.js",
+  "src/engines/fight/poses.js",
+  "src/engines/fight/stages.js",
+  "src/engines/shambFighter.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
