@@ -73,7 +73,7 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  grassAround(-3800,1600,-6900,-1000);flat(gG,-3800,-1000,-1400,1600,-.03,10,gray(225));
  flat(ga,IND.IX0-22,IND.IZ0-22,IND.IX1+22,-4150,0,8);
  const inDT=(x,z)=>x>IND.IX0-22&&x<IND.IX1+22&&z>IND.IZ0-22&&z<-4150;
- for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b];if(inDT((a.x+b.x)/2,(a.z+b.z)/2))continue;const hw=s.hwy?9:6.5;
+ for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b];if(s.dir==='d'||inDT((a.x+b.x)/2,(a.z+b.z)/2))continue;const hw=s.hwy?9:6.5;/* curves: world.js draws them */
   if(s.dir==='ns')flat(ga,a.x-hw,Math.min(a.z,b.z)-hw,a.x+hw,Math.max(a.z,b.z)+hw,0,8);else flat(ga,Math.min(a.x,b.x)-hw,a.z-hw,Math.max(a.x,b.x)+hw,a.z+hw,0,8);
   if(s.hwy)hwyDress(s,a,b);}
  // lots of the suburban / park cells are lawn, not pavement

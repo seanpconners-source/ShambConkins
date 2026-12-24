@@ -52,7 +52,18 @@ const HWY=new Set(['I-74','I-65',...CHI.HWY,...KI.HWY]);
 // where you can be (the edge walls fill everything else in WORLD)
 // Riverpointe (Mom & Dad's complex, Dayton KY) at its real size, south of the river past the old box's east end
 const RIVERPOINTE={x0:880,x1:1300,z0:612,z1:1012,name:'Riverpointe'};
-const REGIONS=[CINCY,RIVERPOINTE,
+// highway CURVES (owner, Dec 24: "The highways tend to just turn 90 degrees suddenly... make the highways more realistic"):
+// at each corner the two straight legs stop R metres short and a circular arc joins them (city.js buildRoads rewires the
+// road graph; arcs are segments with dir 'd'). [corner x, corner z, R, leg A direction, leg B direction, name]
+const CORNERS=[[-600,-336,120,[0,-1],[1,0],'I-74'],[-2600,-4888,150,[0,-1],[1,0],'I-65'],[-2600,-10860,95,[0,1],[-1,0],'I-65'],
+ [-4900,-10860,300,[1,0],[0,-1],'Dan Ryan Expy'],[288,-1760,200,[0,1],[-1,0],'I-71']];// (the Dan Ryan into Congress Pkwy stays a city corner: the Loop's blocks)
+// the arcs as polylines (a point every ~6 m, smooth to draw; city.js makes graph nodes every ~24 m), with the box round each corner kept open (edgeBoxes)
+const CURVES=CORNERS.map(([x,z,R,uA,uB,name])=>{const cx=x+(uA[0]+uB[0])*R,cz=z+(uA[1]+uB[1])*R,pts=[];const a0=Math.atan2(z+uA[1]*R-cz,x+uA[0]*R-cx),a1=Math.atan2(z+uB[1]*R-cz,x+uB[0]*R-cx);
+ let da=a1-a0;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const n=Math.max(12,Math.ceil(Math.abs(da)*R/6/4)*4);
+ for(let i=0;i<=n;i++){const a=a0+da*i/n;pts.push([cx+Math.cos(a)*R,cz+Math.sin(a)*R]);}
+ const xs=[x,x+(uA[0]+uB[0])*R],zs=[z,z+(uA[1]+uB[1])*R];return {x,z,R,uA,uB,name,pts,box:{x0:Math.min(...xs)-40,x1:Math.max(...xs)+40,z0:Math.min(...zs)-40,z1:Math.max(...zs)+40,name,hwy:true}};});
+const onCurve=(x,z,m)=>{for(const c of CURVES){if(x<c.box.x0||x>c.box.x1||z<c.box.z0||z>c.box.z1)continue;const P=c.pts;for(let i=0;i+1<P.length;i++){const [ax,az]=P[i],[bx,bz]=P[i+1],dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l2));if(Math.hypot(ax+dx*t-x,az+dz*t-z)<m)return true;}}return false;};
+const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),
  {x0:-640,x1:-320,z0:-362,z1:-310,name:'9th St'},
  {x0:-690,x1:-510,z0:-4320,z1:-320,name:'I-74',hwy:true},
  {x0:-980,x1:-240,z0:-5060,z1:-4150,name:'Downtown Indianapolis'},
@@ -288,7 +299,7 @@ const WBOX=WATER.map(w=>({x0:Math.min(...w.pts.map(p=>p[0])),x1:Math.max(...w.pt
 function waterAt(x,z){for(let i=0;i<WATER.length;i++){const b=WBOX[i];if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;if(inPoly(WATER[i].pts,x,z))return WATER[i];}return null;}
 const inWater=(x,z)=>!!waterAt(x,z);
 const onBridge=(x,z)=>BRIDGES.some(b=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1);
-function onRoad(x,z,m=7){for(const [,sx,z0,z1] of NS)if(Math.abs(x-sx)<m&&z>z0-m&&z<z1+m&&z1>z0)return true;for(const [,sz,x0,x1] of EW)if(Math.abs(z-sz)<m&&x>x0-m&&x<x1+m&&x1>x0)return true;return false;}
+function onRoad(x,z,m=7){if(onCurve(x,z,m))return true;for(const [,sx,z0,z1] of NS)if(Math.abs(x-sx)<m&&z>z0-m&&z<z1+m&&z1>z0)return true;for(const [,sz,x0,x1] of EW)if(Math.abs(z-sz)<m&&x>x0-m&&x<x1+m&&x1>x0)return true;return false;}
 // x-intervals where the horizontal line z crosses polygon P
 function scan(P,z){const xs=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z))xs.push(xi+(xj-xi)*(z-zi)/(zj-zi));}xs.sort((a,b)=>a-b);const out=[];for(let i=0;i+1<xs.length;i+=2)out.push([xs[i],xs[i+1]]);return out;}
 // a polygon as axis-aligned boxes in `step` m bands (collision for rotated buildings / water); props copied onto each
@@ -331,4 +342,4 @@ function placeName(x,z){
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
  if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:(l.id==='jw'||l.id==='eiteljorg')?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'||l.id==='statehouse'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}
-Object.assign(exports,{EE,OTR,KI,CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});
+Object.assign(exports,{CORNERS,CURVES,onCurve,EE,OTR,KI,CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});

@@ -498,6 +498,35 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
      const c=[x+sd*.06,cy,cz],p0=P(a0),p1=P(a1),nx=(p0[1]-cy)*(p1[2]-cz)-(p0[2]-cz)*(p1[1]-cy),ok=Math.sign(nx)===sd;
      tri(G,c,ok?p0:p1,ok?p1:p0,[255,255,255,255],[[.5,.5],ok?U(a0):U(a1),ok?U(a1):U(a0)]);}}
    else{boxP(Gp,x-.05,3.4,z,x+.05,4.9,z+1.6,[40,40,40,255]);sign(Gs,'lm:slowride',[x+.06,3.5,z+.8],0,1,1.5,1.3,[1,0,0]);sign(Gs,'lm:slowride',[x-.06,3.5,z+.8],0,1,1.5,1.3,[-1,0,0]);}}}
+ // ---- highway curves (indy.js CURVES): a smooth strip along the arc with the interstate's median barrier and lines
+ {const done=new Set(),ga=bk('asphalt'),Y=.025,white=[236,236,230,255],yel=[230,190,40,255];
+  // a ribbon along polyline P at offsets o0..o1 metres right of it, y0..y1 high (a flat stripe when y0 == y1)
+  const ribbon=(g,P,o0,o1,y,col,dash=0,uvS=8)=>{const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l,dx/l];});
+   let run=0;for(let i=0;i+1<P.length;i++){const p=P[i],q=P[i+1],n=N[i],m=N[i+1],L=Math.hypot(q[0]-p[0],q[1]-p[1]);const on=!dash||((run/dash)|0)%4===0;run+=L;if(!on)continue;
+    quad(g,[p[0]+n[0]*o0,y,p[1]+n[1]*o0],[p[0]+n[0]*o1,y,p[1]+n[1]*o1],[q[0]+m[0]*o1,y,q[1]+m[1]*o1],[q[0]+m[0]*o0,y,q[1]+m[1]*o0],[0,1,0],[[0,run/uvS],[(o1-o0)/uvS,run/uvS],[(o1-o0)/uvS,(run+L)/uvS],[0,(run+L)/uvS]],col);}};
+  const fixUp=g=>{};void fixUp;
+  for(const sg of city.segs){const cv=sg.curve;if(!cv||done.has(cv))continue;done.add(cv);
+   const P=[[cv.x+cv.uA[0]*(cv.R+10),cv.z+cv.uA[1]*(cv.R+10)],...cv.pts,[cv.x+cv.uB[0]*(cv.R+10),cv.z+cv.uB[1]*(cv.R+10)]];
+   ribbon(ga,P,-9.2,9.2,0,W);
+   const hw=C.IND.HWY.has(cv.name)||cv.name==='Dan Ryan Expy';if(!hw)continue;
+   for(const sx of [-1,1]){ribbon(Gp,P,sx*.5-.08,sx*.5+.08,Y,yel);ribbon(Gp,P,sx*6-.08,sx*6+.08,Y,white);ribbon(Gp,P,sx*3-.07,sx*3+.07,Y,white,3);}
+   // the concrete median barrier (two faces + top)
+   const Nn=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return [-dz/l,dx/l];});
+   for(let i=0;i+1<P.length;i++){const p=P[i],q=P[i+1],n=Nn[i],m=Nn[i+1],c=gray(185);for(const sx of [-1,1])quad(Gp,[p[0]+n[0]*.25*sx,0,p[1]+n[1]*.25*sx],[q[0]+m[0]*.25*sx,0,q[1]+m[1]*.25*sx],[q[0]+m[0]*.25*sx,.8,q[1]+m[1]*.25*sx],[p[0]+n[0]*.25*sx,.8,p[1]+n[1]*.25*sx],[n[0]*sx,0,n[1]*sx],undefined,c);
+    quad(Gp,[p[0]-n[0]*.25,.8,p[1]-n[1]*.25],[p[0]+n[0]*.25,.8,p[1]+n[1]*.25],[q[0]+m[0]*.25,.8,q[1]+m[1]*.25],[q[0]-m[0]*.25,.8,q[1]-m[1]*.25],[0,1,0],undefined,gray(200));}}}
+ // ---- roads that reach the edge of the map carry on into the distance past a ROAD CLOSED barricade (owner: "Lots of roads
+ // turn into grass suddenly"); a residential dead end gets a turnaround bulb
+ {const EDGE={'Kellogg Ave':1,'Riverside Dr':1,'Sutton Rd':1,'Kings Island Dr':1,'E 82nd St':1},BULB={'Gwendolyn Dr':1};const ga=bk('asphalt');
+  for(const sg of city.segs){for(const [e,o] of [[sg.a,sg.b],[sg.b,sg.a]]){const N=city.nodes[e],O=city.nodes[o];if(N.links.length!==1||!city.nodeOk||!city.nodeOk(N))continue;
+   const dx=N.x-O.x,dz=N.z-O.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l,rx=-uz,rz=ux,h=C.ROAD/2;
+   if(BULB[sg.name]){const n=16;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;quad(ga,[N.x,0.004,N.z],[N.x,0.004,N.z],[N.x+Math.cos(b)*11,0.004,N.z+Math.sin(b)*11],[N.x+Math.cos(a)*11,0.004,N.z+Math.sin(a)*11],[0,1,0],[[N.x/8,N.z/8],[N.x/8,N.z/8],[(N.x+Math.cos(b)*11)/8,(N.z+Math.sin(b)*11)/8],[(N.x+Math.cos(a)*11)/8,(N.z+Math.sin(a)*11)/8]]);}continue;}
+   if(!EDGE[sg.name])continue;
+   // the road on (scenery: 420 m, its centre lines), then the barricade across where you have to stop
+   const L=420,P=(t,o)=>[N.x+ux*t+rx*o,N.z+uz*t+rz*o];
+   for(let t=0;t<L;t+=20){const a=P(t,-h),b=P(t,h),c=P(t+20,h),d=P(t+20,-h);quad(ga,[a[0],0,a[1]],[b[0],0,b[1]],[c[0],0,c[1]],[d[0],0,d[1]],[0,1,0],[[a[0]/8,a[1]/8],[b[0]/8,b[1]/8],[c[0]/8,c[1]/8],[d[0]/8,d[1]/8]]);
+    for(const o of [-.15,.15]){const p=P(t,o-.07),q=P(t,o+.07),r=P(t+20,o+.07),w=P(t+20,o-.07);quad(Gp,[p[0],.02,p[1]],[q[0],.02,q[1]],[r[0],.02,r[1]],[w[0],.02,w[1]],[0,1,0],undefined,[230,190,40,255]);}}
+   for(let o=-h+1;o<=h-1;o+=2.4){const c=P(1.5,o);for(let k=0;k<3;k++)obox(Gp,c[0],.35+k*.32,c[1],.95,.12,.06,Math.atan2(-uz,ux)+Math.PI/2,k%2?[240,240,236,255]:[236,110,20,255]);
+    for(const s2 of [-.85,.85]){const f=P(1.5,o+s2);boxP(Gp,f[0]-.05,0,f[1]-.05,f[0]+.05,1.1,f[1]+.05,gray(60));}}}}}
  if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover});
  else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover});}

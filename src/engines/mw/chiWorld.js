@@ -82,7 +82,7 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  // ---- roads: asphalt per segment (Chicago's core and Gary sit on one paved sheet), highway markings
  const CORE_BOX=[{x0:-4891,x1:BR.x0,z0:-12880,z1:CZ.south},{x0:BR.x1,x1:LAKE_X,z0:CZ.riverS,z1:CZ.south},{x0:-4590,x1:LAKE_X,z0:-13410,z1:CZ.riverN},{x0:-4440,x1:LAKE_X,z0:-14040,z1:-13410},{x0:-3000,x1:HX-9,z0:-10880,z1:-10380}];
  const inCore=(px,pz)=>CORE_BOX.some(b=>px>b.x0&&px<b.x1&&pz>b.z0&&pz<b.z1);
- for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;if(s.bridge||inCore(mx,mz))continue;const hw=s.hwy?9:6.5;
+ for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;if(s.dir==='d'||s.bridge||inCore(mx,mz))continue;const hw=s.hwy?9:6.5;/* curves: world.js draws them */
   if(s.dir==='ns')flat(ga,a.x-hw,Math.min(a.z,b.z)-hw,a.x+hw,Math.max(a.z,b.z)+hw,0,8);
   else if(s.name==='I-90'){const xa=Math.min(a.x,b.x)-hw,xb=Math.max(a.x,b.x)+hw;flat(ga,xa,a.z-hw,SKY.x0,a.z+hw,0,8);flat(ga,SKY.x1,a.z-hw,xb,a.z+hw,0,8);}
   else flat(ga,Math.min(a.x,b.x)-hw,a.z-hw,Math.max(a.x,b.x)+hw,a.z+hw,0,8);

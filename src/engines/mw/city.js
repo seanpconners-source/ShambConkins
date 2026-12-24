@@ -56,6 +56,15 @@ function buildRoads(){
  for(const [nm,x,z0,z1] of NS){const on=nodes.filter(n=>n.x===x&&n.z>=z0&&n.z<=z1).sort((a,b)=>a.z-b.z);
   for(let i=0;i+1<on.length;i++){const s=link(on[i].id,on[i+1].id,nm,'ns');if(x===BRIDGE.x&&on[i].z<=BRIDGE.z0&&on[i+1].z>=BRIDGE.z1)s.bridge=true;}}
  for(const [nm,z,x0,x1] of EW){const on=nodes.filter(n=>n.z===z&&n.x>=x0&&n.x<=x1).sort((a,b)=>a.x-b.x);for(let i=0;i+1<on.length;i++)link(on[i].id,on[i+1].id,nm,'ew');}
+ // highway curves (indy.js CURVES): the corner's two legs stop where the arc starts; the arc is a chain of 'd' segments
+ for(const cv of IND.CURVES){const n=nodes.find(q=>q.x===cv.x&&q.z===cv.z);if(!n||n.links.length!==2)continue;const ends=[];
+  for(const u of [cv.uA,cv.uB]){const sid=n.links.find(id=>{const sg=segs[id],o=nodes[sg.a===n.id?sg.b:sg.a];return Math.sign(o.x-n.x)===u[0]&&Math.sign(o.z-n.z)===u[1];});
+   if(sid==null||segs[sid].len<=cv.R+20)break;ends.push({sg:segs[sid],u});}
+  if(ends.length<2)continue;
+  const tips=ends.map(({sg,u})=>{const id=nodes.length;nodes.push({id,x:cv.x+u[0]*cv.R,z:cv.z+u[1]*cv.R,links:[sg.id],streets:[sg.name],curve:true});if(sg.a===n.id)sg.a=id;else sg.b=id;sg.len-=cv.R;return id;});
+  n.links=[];n.dead=true;const P=cv.pts;let prev=tips[0];
+  for(let i=4;i<P.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P[i][0],z:P[i][1],links:[],streets:[cv.name],curve:true});const sg=link(prev,id,cv.name,'d');sg.hwy=true;sg.curve=cv;prev=id;}
+  const sg=link(prev,tips[1],cv.name,'d');sg.hwy=true;sg.curve=cv;}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
  for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
  // bus stops: about one city block in four, a little past the middle (a shelter on the curb each way; buses pull in)
@@ -290,6 +299,7 @@ function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
 const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)||EW.some(([,sz,x0,x1])=>Math.abs(z-sz)<m&&x>x0-m&&x<x1+m);
 // where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
 function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z)&&!IND.EE.dryBank(x,z)&&!IND.EE.onPPB(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
+ if(IND.onCurve(x,z,6.6))return 'road';// a highway curve (indy.js CURVES) wins over the blocks it cuts the corner of
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
  {const e=IND.EE.surfaceAt(x,z);if(e)return e;}
  if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
