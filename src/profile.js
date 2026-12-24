@@ -10,7 +10,7 @@ const {isMovieBond, missingMovieBonds}=require("src/data/movieBonds.js");
 const {normalizeSoloSettings, normalizeSoloBest}=require("src/solo.js");
 const {validHall}=require("src/data/poolHall.js");
 const {validAlley}=require("src/data/bowlAlley.js");
-const {validCue}=require("src/data/pubCast.js");
+const {validStory}=require("src/data/paddysCast.js");
 function freshProfile() { return { version: 20, starterPolicy:22, holeItLevel:1, earnedUnlocks:{}, xp: 0, runs: 0, completed: 0, minigames:0, modes:['versus'], boards:['Mashup'], played: [], recentGames: [], recentTrivia: [], triviaDifficultyBag: [], recruitDryStreak:{Sean:0,Amber:0}, pairDiscoveries: [], boardUnlocks: [], shared: ['sean','amber'], rosters: { Sean: ['sean'], Amber: ['amber'] }, itemsSeen: [], itemFinds:{Sean:[],Amber:[]},recentItemFinds:{Sean:[],Amber:[]}, locations: [], settings: { sound: true, music: true, reducedMotion: false, originalLogos:true,drinkStatus:true,devMode:false,touchMode:'auto',flickSensitivity:1 }, wins: {}, best: {}, migrated: false }; }
 // Arcade shelves (ROADMAP M14): the last games started, newest first, and the games starred with the hero's ☆.
 const RECENT_MAX=20;
@@ -63,8 +63,8 @@ function loadProfile() {
   if(saved.poolHall)p.poolHall=validHall(saved.poolHall);
   // Kingpin Bowling alley: cash, upgraded parts, balls, shoes, decor, perks (src/data/bowlAlley.js)
   if(saved.bowlAlley)p.bowlAlley=validAlley(saved.bowlAlley);
-  // Last Call at the Crooked Cue: how far each player's pub story is (src/data/pubCast.js)
-  if(saved.crookedCue)p.crookedCue=validCue(saved.crookedCue);
+  // Last Call at Paddy's: how far each player's pub story is (src/data/paddysCast.js)
+  if(saved.paddysStory)p.paddysStory=validStory(saved.paddysStory);
   if(Number.isFinite(saved.holeItCoins)&&saved.holeItCoins>=0)p.holeItCoins=Math.min(1e9,Math.floor(saved.holeItCoins));
   // boss tier ladder: bossId → highest tier cleared, 0 Easy .. 3 Extreme (ROADMAP K5)
   if(saved.bossTiers&&typeof saved.bossTiers==='object'&&!Array.isArray(saved.bossTiers))p.bossTiers=Object.fromEntries(Object.entries(saved.bossTiers).filter(([id,v])=>/^[a-z0-9-]{1,40}$/.test(id)&&[0,1,2,3].includes(v)));

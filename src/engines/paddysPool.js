@@ -47,7 +47,7 @@ async function paddysPool(s){
  const [c,x]=s.canvas(760,560,{fill:true});const fb=fullBleed(s,{bg:'#0b0807'});s.body.classList.add('drag-arena-body');s.controls([]);
  const net=isOnline(s)?s.online:null,me=net?net.me:0,cpu=isCpu(s);if(net)s.hotseat=true;
  const arcade=s.origin==='arcade'&&!net&&!s.solo?.duel;
- // a match inside the pub story (s.story, src/engines/cue/match.js): its own table, cue, race and rules of the house; no pool-hall cash
+ // a match inside the pub story (s.story, src/engines/paddys/match.js): its own table, cue, race and rules of the house; no pool-hall cash
  const story=s.story||null;if(story)game=story.game;
  const P=store.profile;if(P)P.poolHall=HALL.validHall(P.poolHall);
  const hall=P?.poolHall||HALL.freshHall();
