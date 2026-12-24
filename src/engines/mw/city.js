@@ -95,7 +95,8 @@ const LANDMARKS=[
  {id:'pg',name:'P&G Towers',x0:216,z0:-84},
  {id:'cac',name:'Contemporary Arts Center',x0:72,z0:-84},
  {id:'cityhall',name:'City Hall',x0:-288,z0:-336},
- {id:'chili',name:'Queen City Chili',x0:-144,z0:-84},
+ {id:'chili',name:'Empress Chili',x0:-144,z0:-84},
+ {id:'convention',name:'Duke Energy Convention Center',x0:-216,z0:-84},// Elm to Plum, 5th to 6th (real: 525 Elm St)
  {id:'home',name:'Your place',x0:72,z0:-336},
  {id:'park',name:'Smale Riverfront Park',x0:-288,z0:252},
  {id:'ballpark',name:'The Ballpark',x0:144,z0:252},
@@ -221,7 +222,8 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    blds.push({x0:L.x0+2,x1:L.x0+20,z0:L.z0+8,z1:L.z0+24,y0:24,h:6,style:'cac',lm:'cac'});
    blds.push({x0:L.x0+24,x1:L.x1,z0:L.z0,z1:L.z1,h:28,style:'brick',shop:true});blds.push({x0:L.x0,x1:L.x0+24,z0:L.z0+26,z1:L.z1,h:20,style:'brickTan',shop:true});return true;
   case 'cityhall':blds.push({x0:L.x0+4,x1:L.x1-4,z0:L.z0+6,z1:L.z1-6,h:22,style:'hall',roof:'hall',lm:'cityhall'});plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});return true;
-  case 'chili':blds.push({x0:L.x0,x1:L.x0+22,z0:L.z1-18,z1:L.z1,h:7,style:'chili',shop:false,lm:'chili',sign:'QUEEN CITY CHILI'});
+  case 'convention':blds.push({x0:L.x0,x1:L.x1,z0:L.z0+4,z1:L.z1,h:18,style:'glass',shop:false,lm:'convention'});return true;// a long glass hall, the entrance on 5th
+  case 'chili':blds.push({x0:L.x0,x1:L.x0+22,z0:L.z1-18,z1:L.z1,h:7,style:'chili',shop:false,lm:'chili',sign:'EMPRESS CHILI'});
    lots.push({x0:L.x0,x1:L.x0+22,z0:L.z0,z1:L.z1-19,cars:true});
    split({x0:L.x0+23,x1:L.x1,z0:L.z0,z1:L.z1},r=>blds.push({...r,h:14+R()*14,style:pick(['brick','brickTan']),shop:true}));return true;
   case 'home':// your building: a brick walk-up with a garage door on Walnut

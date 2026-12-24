@@ -98,7 +98,7 @@ function cells(){const out=[],xs=[X.delta,X.kemper,X.tusculum,X.stanley],zs=[Z.s
  return out;}
 const PAINT=['painted1','painted2','painted3','painted4'];
 function fill(c,{blds,lots,parks,R}){const L=c.lot;
- if(c.sawyer){c.lm='park';parks.push({...L,kind:'sawyer'});return true;}
+ if(c.sawyer){c.lm='park';blds.push({x0:336,x1:418,z0:L.z0+40,z1:L.z1-6,h:22,style:'concrete',lm:'heritage'});parks.push({...L,x0:424,kind:'sawyer'});return true;}
  if(c.ctus){// Columbia-Tusculum: the painted ladies, 2.5-storey frame Victorians facing the side streets, porches, big gables
   for(const side of [0,1]){let z=L.z0+1;while(z<L.z1-6){const w=Math.min(L.z1-z,8+R()*3),x0=side?L.x1-15:L.x0+1,x1=side?L.x1-1:L.x0+15;
     blds.push({x0,x1,z0:z,z1:z+w-1.4,h:7.4+R()*1.6,style:PAINT[Math.floor(R()*PAINT.length)],roof:'gable',roofCol:[70+R()*30|0,56+R()*20|0,54,255],front:side?'e':'w',porch:true,lady:true});z+=w;}}
@@ -156,7 +156,7 @@ function solids(){const box=[],F=(x0,z0,x1,z1,top,kind='bldg')=>box.push({x0,x1,
  F(330,-900,700,200,40,'edge');F(700,-900,X.delta-6,318,40,'edge');F(X.delta-6,-900,X.stanley+30,Z.strafer-6,40,'edge');F(X.stanley+30,-900,X.wilmer-6,318,40,'edge');
  // Lunken: the fence along Kellogg, the field behind it closed off round the block where the game keeps its indoor
  // rooms (mw/interiors.js, x 2000-3060 z 0-110: no solids may overlap it)
- fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-40,30,'edge');F(X.wilmer-6,140,LUNKEN.x1,248,30,'edge');F(X.wilmer-6,-40,1985,140,30,'edge');F(3075,-40,LUNKEN.x1,140,30,'edge');
+ fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-40,30,'edge');F(X.wilmer-6,140,LUNKEN.x1,248,30,'edge');F(X.wilmer-6,-40,1985,140,30,'edge');F(3200,-40,LUNKEN.x1,140,30,'edge');/* the interiors block x 1985..3200 stays free */
  F(LUNKEN.x1,-900,LM.x0-6,318,30,'edge');
  F(X.lmE+6,-900,X.sutton-26,240,40,'edge');F(BOX.x1-40,-900,BOX.x1+60,674,60,'edge');F(X.lmE+6,-900,BOX.x1,-520,60,'edge');
  // Coney Island's fence (the gate gap), Lake Como's rail, Sunlite's deck rail, the track's rails, Riverbend's stage

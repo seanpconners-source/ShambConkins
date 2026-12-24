@@ -27,10 +27,11 @@ const EW=[['Central Pkwy',Z.pkwy,X.pkwy,X.sycamore],['12th St',Z.twelfth,X.pkwy,
 // where you can be: OTR, the West End (Union Terminal's lawn and plaza)
 const OTR_BOX={x0:-250,x1:262,z0:-806,z1:-372,name:'Over-the-Rhine'};
 const WEST_BOX={x0:-480,x1:-250,z0:-652,z1:-340,name:'West End'};
-const REGIONS=[OTR_BOX,WEST_BOX];
+const TQL_BOX={x0:-480,x1:-252,z0:-812,z1:-652,name:'TQL Stadium'};// FC Cincinnati's stadium (real: Central Pkwy at Wade St)
+const REGIONS=[OTR_BOX,WEST_BOX,TQL_BOX];
 const BOXES=REGIONS;
 const inside=(x,z)=>BOXES.some(b=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1);
-const AREAS=[['Union Terminal',-480,-652,-288,-452],['Findlay Market',-144,-756,-72,-672],['Washington Park',-144,-588,-72,-504],['Music Hall',-216,-588,-144,-504],
+const AREAS=[['TQL Stadium',-480,-812,-252,-652],['Union Terminal',-480,-652,-288,-452],['Findlay Market',-144,-756,-72,-672],['Washington Park',-144,-588,-72,-504],['Music Hall',-216,-588,-144,-504],
  ['the West End',-480,-806,-222,-336],['Over-the-Rhine',-222,-806,262,-372]];
 function placeName(x,z){if(!inside(x,z))return null;const a=AREAS.find(([,x0,z0,x1,z1])=>x>=x0&&x<x1&&z>=z0&&z<z1);return a?a[0]==='Over-the-Rhine'||a[0]==='the West End'?a[0]:a[0]+' · '+(a[0]==='Union Terminal'?'West End':'Over-the-Rhine'):null;}
 
@@ -108,6 +109,7 @@ function landmark(c,{blds,parks,plazas,lots,R}){const L=c.lot,cx=(L.x0+L.x1)/2,c
 
 // Union Terminal + the West End's open ground (called from city.js after the blocks)
 function build({blds,lots,plazas}){const u=UT;
+ blds.push({x0:-462,x1:-292,z0:-796,z1:-678,h:26,style:'concrete',lm:'tql'});lots.push({x0:-470,x1:-262,z0:-674,z1:-656,cars:true});
  // the wings either side of the half dome (stone, two steps down), the concourse block behind
  for(const s of [-1,1]){blds.push({x0:u.x-38,x1:u.x-1,z0:s<0?u.z-u.r-22:u.z+u.r,z1:s<0?u.z-u.r:u.z+u.r+22,h:15,style:'utstone',lm:'ut'});
   blds.push({x0:u.x-32,x1:u.x-2,z0:s<0?u.z-u.r-40:u.z+u.r+22,z1:s<0?u.z-u.r-22:u.z+u.r+40,h:8.5,style:'utstone',lm:'ut'});}

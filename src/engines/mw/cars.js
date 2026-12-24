@@ -21,9 +21,13 @@ const MODELS={// L, Wd, H (cabin top), wheel radius, wheelbase, mass, acc m/s²,
  firetruck:{L:8.6,Wd:2.3,H:3,wr:.42,wb:4.8,mass:14000,acc:3.8,top:34,grip:6.5,steer:.5,brake:9,name:'Fire truck',hp:5000},
  truck:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:7000,acc:4.2,top:32,grip:6.5,steer:.52,brake:10,name:'Box truck',hp:2600},
  semi:{L:12.4,Wd:2.4,H:3.6,wr:.45,wb:8,mass:16000,acc:3.4,top:33,grip:6,steer:.45,brake:8,name:'Semi truck',hp:5000},
+ // two wheels (Dec 24, owner: "Bikes and motorcycles"): a bike-share bicycle and a motorcycle. two = which frame to draw, ww = tyre width,
+ // seat = where the rider sits [height, along]; they lean into turns (stepCar)
+ bike:{L:1.8,Wd:.6,H:1.05,wr:.34,wb:1.08,mass:95,acc:3.4,top:9.5,grip:9,steer:.72,brake:9,name:'Bicycle',hp:150,two:'bike',ww:.05,seat:[.36,-.28]},
+ moto:{L:2.15,Wd:.8,H:1.15,wr:.32,wb:1.45,mass:230,acc:10,top:60,grip:9.6,steer:.62,brake:15,name:'Motorcycle',hp:320,two:'moto',moto:true,ww:.13,seat:[.22,-.22]},
  swat:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:8000,acc:6.2,top:40,grip:7,steer:.55,brake:12,name:'SWAT truck',hp:4500}};
 const PAINTS=[[178,28,30],[24,44,96],[226,226,222],[30,30,32],[120,124,130],[40,100,60],[196,160,40],[90,30,90],[200,90,30],[60,120,170],[150,20,60],[230,200,150],[20,90,100]];
-const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup'];
+const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup','moto','bike'];
 
 // ---------------------------------------------------------------- meshes
 function profile(M,kind){const L=M.L,h=L/2;
@@ -37,9 +41,20 @@ function extrude(gs,poly,hw,colSide,colEdge,top){const n=poly.length,[gSide,gEdg
  for(const s of [-1,1]){const pts=poly.map(([z,y])=>[s*hw,y,z]);for(let i=1;i+1<n;i++){const a=pts[0],b=pts[i],c=pts[i+1];if(s>0)W.tri(gSide,a,c,b,colSide);else W.tri(gSide,a,b,c,colSide);}}
  for(let i=0;i<n;i++){const [z0,y0]=poly[i],[z1,y1]=poly[(i+1)%n],dz=z1-z0,dy=y1-y0,l=Math.hypot(dz,dy)||1,nrm=[0,-dz/l,dy/l];
   const [g,col]=colEdge(i,nrm);W.quad(g,[-hw*(top?.98:1),y0,z0],[hw*(top?.98:1),y0,z0],[hw,y1,z1],[-hw,y1,z1],[0,nrm[1],nrm[2]].map((v,k)=>k===0?0:v),undefined,col);}}
+// the two-wheelers' frames: paint = the frame/tank (tinted per bike), trim = seat, bars, fork, engine (+X = left, +Z = forward)
+function twoMesh(R,M){const paint=W.geo(),trim=W.geo(),dec=W.geo(),P=[255,255,255,255],DK=[26,26,28,255],CH=[176,178,182,255],h=M.wb/2,r=M.wr;
+ const tube=(g,a,b,t,col)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.ceil(l/(t*1.5)));for(let i=0;i<=n;i++){const k=i/n;W.obox(g,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,t,t,t,0,col);}};/* a tube = a row of little blocks (obox can't pitch) */
+ if(M.two==='bike'){const bb=[0,r*.9,-.05],st=[0,r+.62,-.32],ht=[0,r+.58,h-.22],hb=[0,r+.38,h-.17];
+  tube(paint,bb,st,.025,P);tube(paint,bb,ht,.028,P);tube(paint,st,ht,.024,P);tube(paint,bb,[0,r,-h],.02,P);tube(paint,st,[0,r,-h],.018,P);
+  tube(trim,ht,[0,r,h],.018,CH);W.obox(trim,0,r+.72,-.32,.07,.03,.13,0,DK);W.obox(trim,0,r+.66,h-.24,.28,.018,.02,0,DK);W.obox(trim,0,r*.9,-.05,.05,.07,.07,0,CH);
+  W.obox(paint,0,r+.42,h-.02,.13,.06,.11,0,P);/* the front basket of a share bike */W.obox(trim,0,r+.22,-h+.05,.03,.02,.28,0,CH);}
+ else{W.obox(paint,0,r+.48,.18,.17,.13,.32,0,P);/* tank */W.obox(trim,0,r+.42,-.32,.15,.06,.34,0,DK);/* seat */W.obox(trim,0,r+.12,0,.16,.17,.3,0,[60,60,64,255]);/* engine */
+  W.obox(trim,.2,r-.05,-.35,.04,.04,.4,0,CH);tube(trim,[0,r+.62,h-.16],[0,r,h],.03,CH);W.obox(trim,0,r+.72,h-.2,.36,.02,.02,0,DK);W.obox(paint,0,r+.62,h-.08,.14,.1,.07,0,P);/* headlight cowl */
+  W.obox(paint,0,r+.32,-h+.05,.11,.04,.32,0,P);/* tail */W.obox(trim,0,r+.26,-h-.08,.06,.03,.02,0,[200,20,20,255]);W.obox(trim,0,r+.62,h-.02,.06,.05,.02,0,[255,250,220,255]);}
+ return {paint:W.bake(R,paint),trim:W.bake(R,trim),dec:W.bake(R,dec),M};}
 function buildCarMeshes(R,atlasAt){
  const out={};const WHITE=[255,255,255,255],GLASS=[34,44,56,255],DARK=[28,28,30,255],CHROME=[170,172,176,255];
- for(const [kind,M] of Object.entries(MODELS)){const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
+ for(const [kind,M] of Object.entries(MODELS)){if(M.two){out[kind]=twoMesh(R,M);continue;}const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
   // lower body: sides paint, edges: bottom dark, nose/tail bumpers dark lower edge, rest paint
   extrude([paint,paint],pf.low,hw,WHITE,(i,n)=>{const [z0,y0]=pf.low[i];if(n[1]<-.7)return [trim,DARK];return [paint,WHITE];});
   // cabin: glass all round, roof paint
@@ -126,7 +141,8 @@ function stepCar(c,dt,inp){const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx
  c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
  c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
  c.spin+=vf/M.wr*dt;stepAir(c,dt,vf);
- c.roll+=((c.w*vf*.01)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.07,Math.min(.07,c.roll));
+ if(M.two){const lean=-Math.atan2(c.w*vf,9.8)*.85;c.roll+=(lean-c.roll)*Math.min(1,dt*5);c.roll=Math.max(-.6,Math.min(.6,c.roll));}/* two wheels lean into the turn */
+ else{c.roll+=((c.w*vf*.01)-c.roll)*Math.min(1,dt*6);c.roll=Math.max(-.07,Math.min(.07,c.roll));}
  if(c.hit>0)c.hit-=dt;}
 // OBB corners (for drawing debug / overlap)
 function obb(c,pad=0){const [fx,fz]=fwd(c),[rx,rz]=rgt(c),hl=c.M.L/2+pad,hw=c.M.Wd/2+pad;return {cx:c.x,cz:c.z,ax:[[fx,fz],[rx,rz]],h:[hl,hw]};}

@@ -317,9 +317,22 @@ const STATION={id:'station',name:'Station',generic:true,hud:['STATION','Amtrak t
   ['glassCase',1.2,15,4.2,17,1],['glassCase',25.8,15,28.8,17,1],['menuBoard',.05,10,.15,14,0,{y:7,text:'MUSEUM CENTER'}],
   ['plant',.6,.6,1.2,1.2,1],['plant',28.8,.6,29.4,1.2,1],['plant',.6,20.6,1.2,21.2,1],['plant',28.8,20.6,29.4,21.2,1],['rug',13,1,17,16.8,0,{col:[150,120,80]}]],
  people:{clerk:[null,15,19.2,{kit:'m',outfit:1,hair:0,yaw:0}],regular:[null,8,9.8,{kit:'f',outfit:3,hair:2,yaw:Math.PI,sit:true}]},links:[{box:[14,0,16,.5],to:'out'}],spawn:[15,1.4],face:[0,1],clerkAt:[15,16.4]};
+// the convention hall: booths in three rows under the show's banner. setConvention() rewrites the texts (the solids never move).
+const CONV_BOOTHS=[[3,8],[12,8],[21,8],[30,8],[3,15],[12,15],[21,15],[30,15],[3,22],[12,22],[21,22],[30,22]];
+const CONVENTION={id:'convention',name:'Convention Center',generic:true,hud:['CONVENTION CENTER','This weekend: ...','#4ad8a0'],x0:3100,z0:0,W:40,D:30,H:9,view:'shop-view',
+ tex:{floor:'uss-concrete',wall:'shop-panel',ceil:'uss-ceil'},openings:shopFront(40),
+ items:[['reception',16,2.6,24,3.4,1],['menuBoard',16,3.5,24,3.6,0,{y:2.6,text:'REGISTRATION'}],['neonSign',8,29.94,32,30,0,{y:6.4,text:'WELCOME'}],
+  ...CONV_BOOTHS.flatMap(([x,z],i)=>[['reception',x,z,x+6,z+.8,1],['menuBoard',x,z+1.5,x+6,z+1.6,0,{y:2.9,text:'BOOTH '+(i+1),booth:i}],['boxes',x+4.8,z+1.1,x+5.6,z+1.9,1],['plant',x+.2,z+1.1,x+.8,z+1.7,1]]),
+  ['vending',.2,4,1.2,5,1],['vending',.2,6,1.2,7,1],['bench',38.6,6,39.6,10,1],['bench',38.6,14,39.6,18,1],['rug',18,4,22,28,0,{col:[40,60,110]}]],
+ people:{clerk:[null,20,2.0,{kit:'f',outfit:1,hair:2,yaw:0}],regular:[null,6,10.6,{kit:'m',outfit:3,hair:0,yaw:Math.PI}],a1:[null,15,10.8,{kit:'f',outfit:2,hair:1,yaw:Math.PI}],
+  a2:[null,24,11,{kit:'m',outfit:5,hair:2,yaw:Math.PI}],a3:[null,33,10.5,{kit:'f',outfit:4,hair:3,yaw:Math.PI}],a4:[null,8,17.6,{kit:'m',outfit:1,hair:1,yaw:Math.PI}],
+  a5:[null,26,17.8,{kit:'f',outfit:3,hair:0,yaw:Math.PI}],a6:[null,19.5,13,{kit:'m',outfit:2,hair:3,yaw:Math.PI/2}],a7:[null,14,24.6,{kit:'f',outfit:5,hair:2,yaw:Math.PI}],a8:[null,31,24.4,{kit:'m',outfit:4,hair:1,yaw:Math.PI}]},
+ links:shopOut(40),spawn:[20,1.2],face:[0,1],clerkAt:[20,4.2]};
+function setConvention(c){const [name,,booths]=c;CONVENTION.hud=[name,'This weekend · registration desk: day badge, swag, the raffle',c[1]];
+ for(const it of CONVENTION.items){const o=it[6];if(!o)continue;if(it[0]==='neonSign')o.text=name;else if(o.booth!==undefined)o.text=booths[o.booth%booths.length];}}
 const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK,
  'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES,
- 'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT,'home-kid':CHILD_HOME,taproom:TAPROOM,concert:CONCERT,station:STATION};
+ 'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT,'home-kid':CHILD_HOME,taproom:TAPROOM,concert:CONCERT,station:STATION,convention:CONVENTION};
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[
@@ -362,4 +375,4 @@ function roomAt(x,z){for(const r of Object.values(ROOMS))if(x>r.x0-1&&x<r.x0+r.W
 // the link whose box the point is in
 // (a box against an outer wall reaches .35 m further in: the walls keep you that far off them)
 function linkAt(r,x,z){const [lx,lz]=toLocal(r,x,z);for(const L of r.links||[]){let [a,b,c,d]=L.box;if(b<=0)d+=.35;if(d>=r.D)b-=.35;if(a<=0)c+=.35;if(c>=r.W)a-=.35;if(lx>=a&&lx<=c&&lz>=b&&lz<=d)return L;}return null;}
-Object.assign(exports,{ROOMS,ENTRANCES,SLOWRIDE,MOMDAD,toWorld,toLocal,yawOf,partPieces,interiorSolids,roomAt,linkAt,entranceSpot});
+Object.assign(exports,{setConvention,ROOMS,ENTRANCES,SLOWRIDE,MOMDAD,toWorld,toLocal,yawOf,partPieces,interiorSolids,roomAt,linkAt,entranceSpot});

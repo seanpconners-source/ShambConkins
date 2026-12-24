@@ -72,7 +72,7 @@ function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  out.push({x0:-888,x1:-816,z0:-4720,z1:-4552,town:'indy'},{x0:-816,x1:-744,z0:-4720,z1:-4552,town:'indy'});// Government Center + the Statehouse grounds (Market St ends at Capitol, like the real one)
  out.push({x0:-672,x1:-528,z0:-4720,z1:-4552,town:'indy'});// the circle
  out.push({x0:-888,x1:-672,z0:-4300,z1:-4170,town:'indy'});// the stadium, south of South St
- out.push({x0:-976,x1:-888,z0:-4552,z1:-4468,town:'indy',westEdge:true});out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the Eiteljorg + White River State Park// the blue hotel, west of West St, south of Washington (real: 10 S West St)
+ out.push({x0:-976,x1:-888,z0:-4552,z1:-4468,town:'indy',westEdge:true});out.push({x0:-976,x1:-888,z0:-4468,z1:-4300,town:'indy',westEdge:true});out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the Eiteljorg + White River State Park// the blue hotel, west of West St, south of Washington (real: 10 S West St)
  // the north side (true layout): houses on the blocks west of White River Dr; the landmark cells have no sidewalk slab
  const nb=(x0,x1,z0,z1)=>out.push({x0,x1,z0,z1,town:'burbs'});
  nb(MER,XSIDE,Z80,ZA);nb(XSIDE,WRD,Z80,ZA);nb(MER,WRD,ZA,ZB);nb(MER,XTEMPLE,ZB,ZBEACH);nb(XTEMPLE,WRD,ZB,ZBEACH);nb(MER,XTEMPLE,ZBEACH,Z78);nb(XTEMPLE,XN250,ZBEACH,Z78);nb(XN250,WRD,ZBEACH,Z78);
@@ -92,6 +92,8 @@ const LANDMARKS=[
  {id:'fieldhouse',name:'Gainbridge Fieldhouse',x0:-528,z0:-4384},
  {id:'lucas',name:'Lucas Oil Stadium',x0:-888,z0:-4300},
  {id:'jw',name:'JW Marriott',x0:-976,z0:-4552},
+ {id:'victory',name:'Victory Field',x0:-976,z0:-4468},// the Indianapolis Indians' ballpark (real: 501 W Maryland St)
+ {id:'iccindy',name:'Indiana Convention Center',x0:-816,z0:-4468},// Capitol Ave at Maryland
  {id:'eiteljorg',name:'White River State Park',x0:-976,z0:-4720},
  {id:'indyhome',name:'Home',x0:WRD,z0:Z80},
  {id:'wrdeast',name:'White River Dr',x0:WRD,z0:-5880},
@@ -114,6 +116,8 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=
     blds.push({x0:x0+9,x1:x1-9,z0:z0+9,z1:z1-9,y0:134,h:14,style:'stone',lm:'salesforce',roof:'masts'});continue;}
    blds.push({x0,x1,z0,z1,h:18+R()*30,style:pick(['brickTan','stone','brick','deco']),shop:true,row:true});}
   return true;}
+ case 'victory':ctx.parks.push({...L,kind:'ballpark',label:'lm:victory'});return true;
+ case 'iccindy':blds.push({...L,h:17,style:'glass',lm:'iccindy'});return true;
  case 'eiteljorg':// the Eiteljorg Museum (sandstone, low) on Washington St, the state park's lawn north of it
   plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});blds.push({x0:L.x0+10,x1:L.x1-10,z0:L.z1-46,z1:L.z1-8,h:12,style:'brickTan',lm:'eiteljorg'});return true;
  case 'citymarket':// the 1886 market hall on Market St (brick, iron barrel roof) and the City-County Building tower behind it

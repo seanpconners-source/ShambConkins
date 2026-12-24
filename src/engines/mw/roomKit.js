@@ -261,7 +261,7 @@ function FURN(K){const {box,cyl0,face,glowC,col,wh}=K,D=K.D,W=K.W;
    for(let x=x1-1.2;x<x1-.2;x+=.14)box(x,1.04,z0+.02,x+.1,1.04+.1+Math.random()*.08,z0+.14,col(200*Math.random()+55|0,180*Math.random()+40|0,60));},
   rack(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;cyl0(cx,0,cz,.05,.05,1.6,6,col(160,160,160));for(let y=.4;y<1.6;y+=.35)for(let k=0;k<4;k++){const a=k*Math.PI/2,dx=Math.cos(a)*.22,dz=Math.sin(a)*.22;box(cx+dx-.1,y,cz+dz-.1,cx+dx+.1,y+.28,cz+dz+.1,col(80+Math.random()*170|0,60+Math.random()*150|0,40+Math.random()*120|0));}},
   menuBoard(x0,z0,x1,z1,o){const y=o.y||2.3,w=Math.max(x1-x0,z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=z0<.2?[0,0,-1]:x0<.2?[1,0,0]:x1>W-.2?[-1,0,0]:[0,0,1];box(x0,y-.32,z0,x1,y+.32,z1,col(24,24,26));
-   const off=.04*(n===undefined?1:1),px=cx+n[0]*off,pz=cz-n[2]*off;face('txt:'+(o.text||'OPEN'),px,y,pz,w-.1,.55,n);},
+   const off=Math.min(x1-x0,z1-z0)/2+.012,px=cx+n[0]*off,pz=cz-n[2]*off;/* the words sit just in front of the board, not inside it */face('txt:'+(o.text||'OPEN'),px,y,pz,w-.1,.55,n);},
   neonSign(x0,z0,x1,z1,o){const y=o.y||2.3,w=Math.max(x1-x0,z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=z0<.2?[0,0,-1]:x0<.2?[1,0,0]:x1>W-.2?[-1,0,0]:[0,0,1];face('neon:'+(o.text||'OPEN'),cx+n[0]*.03,y,cz-n[2]*.03,w,w/5,n);},
   dinerCounter(x0,z0,x1,z1){box(x0,0,z0,x1,.95,z1,col(196,38,40));box(x0,.95,z0,x1,1.0,z1,col(232,232,226));box(x0,.86,z0-.01,x1,.9,z1+.01,col(210,212,216));for(let x=x0+.6;x<x1-.6;x+=1.6){cyl0(x,1.0,(z0+z1)/2,.12,.12,.02,10,col(230,230,230));cyl0(x,1.02,(z0+z1)/2,.05,.06,.3,8,col(200,200,210,150));}},
   booth(x0,z0,x1,z1){const red=col(176,30,36),c0=z0,c1=z1;box(x0,0,c0,x1,.45,c0+.5,red);box(x0,.45,c0,x1,1.1,c0+.15,red);box(x0,0,c1-.5,x1,.45,c1,red);box(x0,.45,c1-.15,x1,1.1,c1,red);

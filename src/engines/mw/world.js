@@ -197,9 +197,9 @@ function glassTex(a,b,frame){const [c,g]=canvas(512);const gr=g.createLinearGrad
  for(let i=0;i<10;i++){if(Math.random()<.5)continue;g.fillStyle='rgba(240,220,170,.18)';g.fillRect((Math.random()*4|0)*128+4,(Math.random()*2|0)*256+6,120,244);}return c;}
 
 // ---------------------------------------------------------------- text atlas (street blades, shop signs, landmark names)
-const SHOPS=['PADDY\'S PUB','LOS POLLOS HERMANOS','MONK\'S CAFE','J.J.\'S DINER','KRUSTY BURGER','BOB\'S BURGERS','CHOTCHKIE\'S','VIDEO ARCHIVES','BLUTH\'S BANANAS','PORKOPOLIS BBQ',
- 'GOETTA HOUSE','SEVEN HILLS DELI','RHINE PHARMACY','QUEEN CITY DRUGS','RIVERBOAT LIQUOR','ZINZINNATI BRAUHAUS','CONEY KING','BIG PIG PAWN','OTR VINTAGE','FINDLAY MEATS',
- 'MEL\'S DINER','DUNDER MIFFLIN','DUFF BEER','KWIK-E-MART','LUKE\'S DINER','DOUBLE R DINER','JACK RABBIT SLIM\'S','PIZZA PLANET','CENTRAL PERK','THE MAX'];
+const SHOPS=['SKYLINE CHILI','GOLD STAR CHILI','GRAETER\'S','LAROSA\'S','UDF','KROGER','BUSKEN BAKERY','TUCKER\'S','CAMP WASHINGTON CHILI','PORKOPOLIS BBQ',
+ 'GOETTA HOUSE','SEVEN HILLS DELI','RHINE PHARMACY','QUEEN CITY DRUGS','RIVERBOAT LIQUOR','ZINZINNATI BRAUHAUS','QUEEN CITY RADIO','QUEEN CITY PAWN','OTR VINTAGE','FINDLAY MEATS',
+ 'MONTGOMERY INN','HOLTMAN\'S DONUTS','MOLLY MALONE\'S','THE LISTING LOON','ROOKWOOD POTTERY','COLONEL DE GOURMET','EMPRESS CHILI','BLUE ASH CHILI','WKRP IN CINCINNATI','FOUNTAIN SQUARE TATTOO'];
 function atlas(names){const SW=256,SH=64,cols=8,rows=Math.ceil(names.length/cols),[c,g]=canvas(SW*cols,Math.max(64,SH*rows));const at={};
  names.forEach(([key,text,bg,fg],i)=>{const x=(i%cols)*SW,y=Math.floor(i/cols)*SH;g.fillStyle=bg;g.fillRect(x,y,SW,SH);g.strokeStyle=fg;g.lineWidth=3;g.strokeRect(x+4,y+4,SW-8,SH-8);
   g.fillStyle=fg;let fs=38;g.font=`bold ${fs}px "Arial Narrow",Arial,sans-serif`;while(g.measureText(text).width>SW-22&&fs>12){fs--;g.font=`bold ${fs}px "Arial Narrow",Arial,sans-serif`;}
@@ -225,8 +225,8 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],['poi:food','OPEN · EAT IN','#3a1a10','#ffcf6a'],['poi:hotel','HOTEL · VACANCY','#1a1a2a','#e8d08a'],['poi:apt','APARTMENTS','#123a22','#ffffff'],['poi:motel','MOTEL · VACANCY','#2a0a14','#ff4a6a'],
   ...PL.POIS.map(p=>['poiname:'+p.id,p.name.toUpperCase(),'#1a1a1a','#ffffff']),
   ...C.IND.KI.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
-  ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
-  ['lm:ballpark','THE BALLPARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
+  ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','EMPRESS CHILI','#1d4f9b','#f2b51d'],['lm:convention','DUKE ENERGY CONVENTION CENTER','#0a2a4a','#ffffff'],['lm:iccindy','INDIANA CONVENTION CENTER','#1a1a1a','#ffffff'],['lm:heritage','HERITAGE BANK CENTER','#0a2a4a','#ffffff'],['lm:tql','TQL STADIUM','#f05123','#13294b'],['lm:victory','VICTORY FIELD','#c8102e','#ffffff'],['lm:ratefield','RATE FIELD','#000000','#ffffff'],['lm:steelyard','U.S. STEEL YARD','#1b3a6b','#ffffff'],
+  ['lm:ballpark','GREAT AMERICAN BALL PARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
@@ -417,7 +417,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const st=(ax,az,bx,bz,nx,nz)=>{for(let k=0;k<3;k++){const o=k*5,y=2+k*4.2;quad(Gp,[ax+nx*o,y,az+nz*o],[bx+nx*o,y,bz+nz*o],[bx+nx*(o+5),y+4.2,bz+nz*(o+5)],[ax+nx*(o+5),y+4.2,az+nz*(o+5)],[ -nx*.6,.8,-nz*.6],undefined,k===1?[150,30,35,255]:seat);}};
   st(x0+15,z0+15,x1-15,z0+15,0,-1);st(x0+15,z0+15,x0+15,z1-10,-1,0);st(x1-15,z1-10,x1-15,z0+15,1,0);
   for(const [lx,lz] of [[x0+4,z0+4],[x1-4,z0+4],[x0+4,z1-6],[x1-4,z1-6]]){cyl(Gp,lx,0,lz,.5,.4,34,6,gray(200));obox(Gp,lx,35,lz,3,1.5,.6,0,[240,240,230,255]);}
-  addBoard([hz,22,z1-4],[0,0,-1],26,14,ads[0]);sign(Gs,'lm:ballpark',[hz,12.4,z0-.1],1,0,20,3,[0,0,-1]);}
+  addBoard([hz,22,z1-4],[0,0,-1],26,14,ads[0]);sign(Gs,p.label||'lm:ballpark',[hz,12.4,z0-.1],1,0,20,3,[0,0,-1]);}
  // ---- Contemporary Arts Center / the rest have no extra kit
  // ---- streetlamps, traffic lights, street-name blades, hydrants, trash cans at the corners
  const lampHead=geo();// bulbs grouped by colour and by which street they face
