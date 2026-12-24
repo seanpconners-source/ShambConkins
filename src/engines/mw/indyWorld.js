@@ -51,7 +51,7 @@ const TEX={
 const FACADE={solbrick:[4.2,9.8],solsiding:[7.4,9.8],solsidingG:[4,9.8],lcsiding:[10,9.3],lcbrick:[4,9.3],lcgarage:[20,3],bluesiding:[7,6.6],ussmetal:[8,9.5],warehouse:[12,11],glassBlue:[7,8],corn:[8,8],beans:[8,8],gravel:[4,4]};
 // sign labels (text atlas in world.js): [key, text, background, ink]
 const LABELS=[['lm:uss','unlimited SAVORY SYSTEMS','#141a16','#e9dfc4'],['lm:indy','INDIANAPOLIS','#1c3e7a','#ffffff'],['lm:circle','MONUMENT CIRCLE','#22302a','#e8dcb8'],
- ['lm:fieldhouse','FIELDHOUSE','#7a1f1f','#ffe9a8'],['lm:union','UNION STATION','#3a2018','#f0e0c0'],['lm:statehouse','INDIANA STATEHOUSE','#22302a','#ffffff'],['lm:lucas','STADIUM','#1d3f7a','#ffffff'],
+ ['lm:fieldhouse','FIELDHOUSE','#7a1f1f','#ffe9a8'],['lm:union','UNION STATION','#3a2018','#f0e0c0'],['lm:statehouse','INDIANA STATEHOUSE','#22302a','#ffffff'],['lm:citymarket','CITY MARKET','#5a1f14','#ffe9a8'],['lm:lucas','STADIUM','#1d3f7a','#ffffff'],
  ['lm:whitestown','WHITESTOWN BUSINESS PARK','#1d5a2f','#ffffff'],['lm:cincy','CINCINNATI  20','#1d6b3a','#ffffff'],['lm:home','HOME','#3a2a20','#ffd27a'],['lm:solana','SOLANA','#3a2a24','#f3ead6'],['lm:lakeclear','LAKE CLEARWATER','#22323a','#f1efe8'],
  ...IND.EXITS.map(([,t],i)=>['hw:'+i,t,'#1d6b3a','#ffffff'])];
 
@@ -230,7 +230,7 @@ function dressSites(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,
    for(let i=0;i<n;i++){const a0=i/n*Math.PI,a1=(i+1)/n*Math.PI;const o0=-Math.cos(a0)*rr,o1=-Math.cos(a1)*rr,h0=Math.sin(a0)*hh,h1=Math.sin(a1)*hh;
     if(alongX)quad(Gp,[b.x0,y1+h0,cz+o0],[b.x1,y1+h0,cz+o0],[b.x1,y1+h1,cz+o1],[b.x0,y1+h1,cz+o1],[0,.8,-Math.cos((a0+a1)/2)],undefined,col);
     else quad(Gp,[cx+o0,y1+h0,b.z1],[cx+o0,y1+h0,b.z0],[cx+o1,y1+h1,b.z0],[cx+o1,y1+h1,b.z1],[-Math.cos((a0+a1)/2),.8,0],undefined,col);}
-   if(b.lm==='fieldhouse')sign(Gs,'lm:fieldhouse',[cx,12,b.z1+.08],1,0,16,2.4,[0,0,1]);if(b.lm==='lucas')sign(Gs,'lm:lucas',[cx,22,b.z0-.08],-1,0,20,3,[0,0,-1]);}
+   if(b.lm==='fieldhouse')sign(Gs,'lm:fieldhouse',[cx,12,b.z1+.08],1,0,16,2.4,[0,0,1]);if(b.lm==='citymarket')sign(Gs,'lm:citymarket',[cx,6,b.z0-.08],-1,0,14,1.8,[0,0,-1]);if(b.lm==='lucas')sign(Gs,'lm:lucas',[cx,22,b.z0-.08],-1,0,20,3,[0,0,-1]);}
   if(b.roof==='masts')for(const dx of [-3,3])cyl(Gp,cx+dx,y1,cz,.5,.2,26,6,gray(220));
   if(b.roof==='hip'){const o=.5,top=b.lm==='indyhome'?2.6:b.lm==='indyhome-wing'?1.6:2.2,col=b.roofCol||(b.lm&&b.lm.startsWith('indyhome')?[62,64,68,255]:[78,66,60,255]);hip(b.x0-o,b.z0-o,b.x1+o,b.z1+o,y1,top,col);}
   if(b.roof==='gable')gable(b.x0-.3,b.z0-.3,b.x1+.3,b.z1+.3,y1,1.8,b.roofCol||[62,64,68,255],true);

@@ -190,7 +190,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...PL.ALL_SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
   ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],
   ...PL.POIS.map(p=>['poiname:'+p.id,p.name.toUpperCase(),'#1a1a1a','#ffffff']),
-  ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
+  ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
   ['lm:ballpark','THE BALLPARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
@@ -286,7 +286,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
    if(b.roof==='hall')clockTower(b,y1);}
   // big landmark names on their walls
   if(b.lm==='carew'&&y0===0)for(const [x,z,dx,dz,n] of [[(b.x0+b.x1)/2,b.z0-.05,1,0,[0,0,-1]],[b.x1+.05,(b.z0+b.z1)/2,0,1,[1,0,0]]])sign(Gs,'lm:carew',[x,16,z],dx,dz,16,3.4,n);
-  if(b.sign){const key=b.lm==='chili'?'lm:chili':b.lm==='taft'?'lm:taft':'lm:library';sign(Gs,key,[(b.x0+b.x1)/2,b.lm==='chili'?b.h+.2:b.h-4,b.z0-.08],1,0,14,3,[0,0,-1]);sign(Gs,key,[b.x1+.08,b.lm==='chili'?b.h+.2:b.h-4,(b.z0+b.z1)/2],0,1,14,3,[1,0,0]);}
+  if(b.sign){const key=b.lm==='chili'?'lm:chili':b.lm==='taft'?'lm:taft':b.lm==='paycor'?'lm:paycor':'lm:library';sign(Gs,key,[(b.x0+b.x1)/2,b.lm==='chili'?b.h+.2:b.h-4,b.z0-.08],1,0,14,3,[0,0,-1]);sign(Gs,key,[b.x1+.08,b.lm==='chili'?b.h+.2:b.h-4,(b.z0+b.z1)/2],0,1,14,3,[1,0,0]);}
   if(b.lm==='home')sign(Gs,'lm:home',[b.x1+.08,5.2,b.z0+6],0,1,6,1.4,[1,0,0]);
   if(s0)rotG(s0,b);
  }
@@ -335,6 +335,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // ---- trees along wide sidewalks + parks
  function tree(x,z,y=CURB){cyl(Gp,x,y,z,.18,.14,2.6,5,[80,62,45,255],{cap:false});const g=[60+rnd()*30|0,100+rnd()*40|0,45+rnd()*20|0,255];blob(Gp,x,y+3.6,z,1.7+rnd()*.6,g,1.1);blob(Gp,x+.6,y+4.3,z-.3,1.2,g);}
  for(const c of city.cells){if(c.river||c.ky||c.lm==='park')continue;const Wk=c.walk;if(rnd()<.45)for(let x=Wk.x0+8;x<Wk.x1-6;x+=11)if(rnd()<.55)tree(x,Wk.z0+2.2);}
+ for(const p of city.parks)if(p.kind==='field')flat(gG,p.x0,p.z0,p.x1,p.z1,CURB+.02,10);
  for(const p of city.parks)if(p.kind==='park'){flat(gG,p.x0,p.z0,p.x1,p.z1,CURB+.02,10);for(let i=0;i<46;i++)tree(p.x0+4+rnd()*(p.x1-p.x0-8),p.z0+4+rnd()*(p.z1-p.z0-8));
   for(let x=p.x0+10;x<p.x1-10;x+=1)if(Math.sin(x*.07)*12>-100)flat(bk('plaza'),x,(p.z0+p.z1)/2+Math.sin(x*.05)*14-1.5,x+1.05,(p.z0+p.z1)/2+Math.sin(x*.05)*14+1.5,CURB+.04,6);}
  // ---- the ballpark (open to the river like the real one): field, stands round three sides, light towers, scoreboard

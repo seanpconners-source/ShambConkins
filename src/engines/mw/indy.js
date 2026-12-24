@@ -41,7 +41,7 @@ const NS=[
  ...CHI.NS];
 const EW=[
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
- ['Market St',-4636,IX0,-672],['Market St',-4636,-528,IX1],
+ ['Market St',-4636,-744,-672],['Market St',-4636,-528,IX1],
  ['I-65',-4888,CHI.HX,IX0],
  ['E 82nd St',Z82,MER,XCL+120],['E 80th St',Z80,MER,WRD],['',ZA,XSTUB,WRD],['',ZB,XSTUB,XE205],['Beach Ave',ZBEACH,XSTUB,WRD],['E 78th St',Z78,MER,WRD],
  ['Solana Pl',ZSPL,XSOLDR,XSPL_E],['Solana Way',ZSWAY,XSOLDR,XSWAY_E],
@@ -68,10 +68,11 @@ const WORLD={x0:CHI.WORLD.x0,x1:1310,z0:CHI.WORLD.z0,z1:1022};
 // Indy blocks. The four blocks round Meridian & Market are one: Monument Circle.
 function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  for(let i=0;i+1<xs.length;i++)for(let j=0;j+1<zs.length;j++){const x0=xs[i],x1=xs[i+1],z0=zs[j],z1=zs[j+1];
-  if(x0>=-672&&x1<=-528&&z0>=-4720&&z1<=-4552)continue;out.push({x0,x1,z0,z1,town:'indy'});}
+  if(x0>=-672&&x1<=-528&&z0>=-4720&&z1<=-4552)continue;if(x0>=-888&&x1<=-744&&z0>=-4720&&z1<=-4552)continue;out.push({x0,x1,z0,z1,town:'indy'});}
+ out.push({x0:-888,x1:-816,z0:-4720,z1:-4552,town:'indy'},{x0:-816,x1:-744,z0:-4720,z1:-4552,town:'indy'});// Government Center + the Statehouse grounds (Market St ends at Capitol, like the real one)
  out.push({x0:-672,x1:-528,z0:-4720,z1:-4552,town:'indy'});// the circle
  out.push({x0:-888,x1:-672,z0:-4300,z1:-4170,town:'indy'});// the stadium, south of South St
- out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the blue hotel, west of West St
+ out.push({x0:-976,x1:-888,z0:-4552,z1:-4468,town:'indy',westEdge:true});out.push({x0:-976,x1:-888,z0:-4720,z1:-4552,town:'indy',westEdge:true});// the Eiteljorg + White River State Park// the blue hotel, west of West St, south of Washington (real: 10 S West St)
  // the north side (true layout): houses on the blocks west of White River Dr; the landmark cells have no sidewalk slab
  const nb=(x0,x1,z0,z1)=>out.push({x0,x1,z0,z1,town:'burbs'});
  nb(MER,XSIDE,Z80,ZA);nb(XSIDE,WRD,Z80,ZA);nb(MER,WRD,ZA,ZB);nb(MER,XTEMPLE,ZB,ZBEACH);nb(XTEMPLE,WRD,ZB,ZBEACH);nb(MER,XTEMPLE,ZBEACH,Z78);nb(XTEMPLE,XN250,ZBEACH,Z78);nb(XN250,WRD,ZBEACH,Z78);
@@ -84,12 +85,14 @@ function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  return out;}
 const LANDMARKS=[
  {id:'circle',name:'Monument Circle',x0:-672,z0:-4720},
- {id:'salesforce',name:'Salesforce Tower',x0:-528,z0:-4720},
- {id:'statehouse',name:'Indiana Statehouse',x0:-816,z0:-4636},
+ {id:'salesforce',name:'Salesforce Tower',x0:-572,z0:-4720,inCircle:true},// real: the north-east quarter of the Circle's block (drawn by the circle)
+ {id:'citymarket',name:'City Market',x0:-456,z0:-4636},// Market St at Delaware, the City-County Building behind it
+ {id:'statehouse',name:'Indiana Statehouse',x0:-816,z0:-4720},
  {id:'union',name:'Union Station',x0:-672,z0:-4384},
  {id:'fieldhouse',name:'Gainbridge Fieldhouse',x0:-528,z0:-4384},
  {id:'lucas',name:'Lucas Oil Stadium',x0:-888,z0:-4300},
- {id:'jw',name:'JW Marriott',x0:-976,z0:-4720},
+ {id:'jw',name:'JW Marriott',x0:-976,z0:-4552},
+ {id:'eiteljorg',name:'White River State Park',x0:-976,z0:-4720},
  {id:'indyhome',name:'Home',x0:WRD,z0:Z80},
  {id:'wrdeast',name:'White River Dr',x0:WRD,z0:-5880},
  {id:'unionchapel',name:'Union Chapel Park',x0:XUCR,z0:Z82},
@@ -106,12 +109,16 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=
  case 'circle':{// a ring of buildings round the circle, the plaza + monument in the middle (world.js draws the ring road)
   plazas.push({kind:'circle',x:CIRCLE.x,z:CIRCLE.z,r:CIRCLE.r,ring:CIRCLE.ring,x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1});
   const k=CIRCLE.ring+6;for(const [x0,x1] of [[L.x0,CIRCLE.x-k*.55],[CIRCLE.x+k*.55,L.x1]])for(const [z0,z1] of [[L.z0,CIRCLE.z-k*.55],[CIRCLE.z+k*.55,L.z1]]){
+   if(x0>CIRCLE.x&&z1<CIRCLE.z){// Salesforce Tower (Indiana's tallest) on the Circle's north-east corner, like the real one
+    blds.push({x0,x1,z0,z1,h:16,style:'stone',shop:true,row:true});blds.push({x0:x0+5,x1:x1-5,z0:z0+5,z1:z1-5,y0:16,h:118,style:'glassGreen',lm:'salesforce'});
+    blds.push({x0:x0+9,x1:x1-9,z0:z0+9,z1:z1-9,y0:134,h:14,style:'stone',lm:'salesforce',roof:'masts'});continue;}
    blds.push({x0,x1,z0,z1,h:18+R()*30,style:pick(['brickTan','stone','brick','deco']),shop:true,row:true});}
   return true;}
- case 'salesforce':// the tallest: a granite-and-glass tower stepping in near the top, two masts on the roof
-  blds.push({...L,h:16,style:'stone',shop:true});blds.push({x0:L.x0+10,x1:L.x1-10,z0:L.z0+12,z1:L.z1-12,y0:16,h:118,style:'glassGreen',lm:'salesforce'});
-  blds.push({x0:L.x0+16,x1:L.x1-16,z0:L.z0+18,z1:L.z1-18,y0:134,h:14,style:'stone',lm:'salesforce',roof:'masts'});return true;
- case 'statehouse':blds.push({x0:L.x0+5,x1:L.x1-5,z0:L.z0+16,z1:L.z1-16,h:20,style:'hall',roof:'dome',lm:'statehouse'});plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});return true;
+ case 'eiteljorg':// the Eiteljorg Museum (sandstone, low) on Washington St, the state park's lawn north of it
+  plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});blds.push({x0:L.x0+10,x1:L.x1-10,z0:L.z1-46,z1:L.z1-8,h:12,style:'brickTan',lm:'eiteljorg'});return true;
+ case 'citymarket':// the 1886 market hall on Market St (brick, iron barrel roof) and the City-County Building tower behind it
+  blds.push({x0:L.x0+6,x1:L.x1-6,z0:L.z0+2,z1:cz-4,h:9,style:'brick',lm:'citymarket',roof:'barrel'});blds.push({x0:L.x0+8,x1:L.x1-8,z0:cz+4,z1:L.z1-2,h:96,style:'concrete',shop:true});return true;
+ case 'statehouse':blds.push({x0:L.x0+8,x1:L.x1-8,z0:L.z0+30,z1:L.z1-30,h:20,style:'hall',roof:'dome',lm:'statehouse'});plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1,kind:'lawn'});return true;
  case 'union':blds.push({x0:L.x0+4,x1:L.x1-4,z0:L.z0+20,z1:L.z1,h:14,style:'brick',lm:'union',roof:'clock'});lots.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+18,cars:true});return true;
  case 'fieldhouse':blds.push({...L,h:20,style:'brick',lm:'fieldhouse',roof:'barrel',sign:'FIELDHOUSE'});return true;
  case 'lucas':blds.push({x0:L.x0+10,x1:L.x1-10,z0:L.z0+8,z1:L.z1-10,h:32,style:'brickTan',lm:'lucas',roof:'barrel'});return true;
@@ -165,7 +172,7 @@ function uss(c,{blds,lots,plazas}){const u=USS,x1=u.x0+u.w,z1=u.z0+u.d,L=c.lot;
  blds.push({x0:-2219,x1:-2174,z0:-5256,z1:-5221,h:9,style:'warehouse',lm:'bliss'});lots.push({x0:-2214,x1:-2179,z0:-5218,z1:-5172,cars:true});
  blds.push({x0:-2160,x1:-2112,z0:-5300,z1:-5250,h:10,style:'warehouse',lm:'holemaker'});lots.push({x0:-2160,x1:-2112,z0:-5245,z1:-5180,cars:true});}// the field behind
 // White River Dr's east side south of Home: houses facing the road, woods behind them to the river
-function wrdEast(c,{blds,plazas,R,pick}){for(let zr=62;zr<392;zr+=30+R()*10){if(Math.abs(zr-205)<14)continue;const w=9+R()*4,d=10+R()*3;
+function wrdEast(c,{blds,plazas,R,pick}){for(let zr=62;zr<392;zr+=30+R()*10){const w=9+R()*4,d=10+R()*3;if(zr+w>205-9&&zr<205+9)continue;// keep clear of the cross street
   blds.push({x0:WRD+11+R()*4,x1:0,z0:Z_(zr),z1:Z_(zr)+w,h:5.5+R()*3,style:pick(['house','bluesiding','ky','brickTan']),roof:'hip',row:true});const b=blds[blds.length-1];b.x1=b.x0+d;}
  plazas.push({kind:'woods',x0:WRD+30,x1:X_(385),z0:-5876,z1:Z78-4,dense:true,keep:[]});}
 // north of 80th: Union Chapel Park (two ball diamonds, a pavilion), the church by 82nd St with its lot, woods along Keystone
@@ -318,6 +325,6 @@ function placeName(x,z){
   if(x<MER+12)return 'Keystone Ave · Indianapolis';return 'White River';}
  if(z<-4150&&z>-5060&&x>MER-12&&x<MER+12&&z<-4972)return 'Keystone Ave · Indianapolis';
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
- if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:l.id==='jw'?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
+ if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:(l.id==='jw'||l.id==='eiteljorg')?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'||l.id==='statehouse'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}
 Object.assign(exports,{CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});

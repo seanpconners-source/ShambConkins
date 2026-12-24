@@ -88,7 +88,7 @@ const LANDMARKS=[
  {id:'banks',name:'The Banks',x0:0,z0:252},
  {id:'banks2',name:'The Banks',x0:72,z0:252},
  {id:'library',name:'Public Library',x0:0,z0:-336},
- {id:'taft',name:'Taft Theatre',x0:144,z0:-84},
+ {id:'taft',name:'Taft Theatre',x0:216,z0:0},// 317 E 5th: the south side of 5th at Sycamore, across from P&G
  {id:'slowride',name:'Slow Ride Vintage',x0:480,z0:620},
  {id:'marianne',name:'Marianne Theatre',x0:720,z0:620},
  {id:'momdad',name:"Mom & Dad's",x0:900,z0:620},
@@ -154,7 +154,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    [[0,730],[110,730],[150,810],[185,960],[0,960]]])plazas.push({kind:'woods',poly:PS(w),avoid,keep:[],dense:true});}
  function pick(a){return a[Math.floor(R()*a.length)];}
  // Indy's north side: houses with yards along the street(s) of the block; Whitestown: big tan warehouses
- function houses(c,L){const sides=c.town==='river'?['s']:['n','s'];for(const sd of sides){let x=L.x0+2;while(x<L.x1-12){const w=10+R()*4,d=9+R()*3,z0=sd==='s'?L.z1-d-8-R()*6:L.z0+8+R()*6;
+ function houses(c,L){const sides=c.town==='river'?['s']:['n','s'];for(const sd of sides){let x=L.x0+2;while(x<L.x1-12){const w=Math.min(10+R()*4,L.x1-1-x),d=9+R()*3,z0=sd==='s'?L.z1-d-8-R()*6:L.z0+8+R()*6;if(w<9)break;
    blds.push({x0:x,x1:x+w,z0,z1:z0+d,h:5.5+R()*3,style:pick(['house','bluesiding','ky','brickTan']),roof:'hip',row:true});x+=w+8+R()*8;}}}
  function warehouses(c,L){if(c.lm)return;const n=Math.max(1,Math.round((L.z1-L.z0)/150));for(let k=0;k<n;k++){const z0=L.z0+k*(L.z1-L.z0)/n+10,z1=L.z0+(k+1)*(L.z1-L.z0)/n-10;blds.push({x0:L.x0+20,x1:L.x1-20,z0,z1,h:11,style:'warehouse',row:true});}}
  // Bellevue: two- and three-storey 19th-century brick storefronts shoulder to shoulder along Fairfield Ave, houses on the
@@ -217,7 +217,11 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    split({x0:L.x0,x1:L.x1,z0:L.z0+31,z1:L.z1},r=>blds.push({...r,h:16+R()*20,style:pick(STYLES),shop:true}));blds.push({x0:L.x0+27,x1:L.x1,z0:L.z0,z1:L.z0+30,h:30,style:'stone',shop:true});return true;
   case 'slowride':case 'marianne':fairfieldRow(c,L);return true;
   case 'momdad':riverpointe();return true;
-  case 'park':parks.push({...c.walk,kind:'park'});return true;
+  case 'park':{// Smale Riverfront Park, with the Bengals' stadium at its west end (the real one sits at the west end of the riverfront)
+   const W0=c.lot,sx=W0.x0+128,t=7;parks.push({...c.walk,x0:sx+6,kind:'park'});
+   for(const b of [[W0.x0+1,W0.z0+1,sx,W0.z0+1+t],[W0.x0+1,W0.z1-1-t,sx,W0.z1-1],[W0.x0+1,W0.z0+1,W0.x0+1+t,W0.z1-1],[sx-t,W0.z0+1,sx,W0.z1-1]])
+    blds.push({x0:b[0],z0:b[1],x1:b[2],z1:b[3],h:20,style:'concrete',lm:'paycor'});
+   blds.push({x0:sx-60,x1:sx-30,z0:W0.z0+1,z1:W0.z0+1+t,h:24,style:'concrete',lm:'paycor',sign:'PAYCOR STADIUM'});parks.push({x0:W0.x0+1+t,x1:sx-t,z0:W0.z0+1+t,z1:W0.z1-1-t,kind:'field'});return true;}
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
   return false;}

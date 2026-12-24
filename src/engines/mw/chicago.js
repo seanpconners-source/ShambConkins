@@ -54,7 +54,7 @@ const EW=[
  ['Wacker Dr',CZ.wacker,CX.wackerW,CX.lsd],['Lake St',CZ.lake,CX.wackerW,CX.mich],['Randolph St',CZ.randolph,CX.wackerW,CX.lsd],
  ['Washington St',CZ.washington,CX.canal,CX.mich],['Madison St',CZ.madison,CX.canal,CX.mich],['Monroe St',CZ.monroe,CX.wackerW,CX.lsd],
  ['Adams St',CZ.adams,CX.canal,CX.mich],['Jackson Blvd',CZ.jackson,CX.canal,CX.lsd],['Van Buren St',CZ.vanburen,CX.wackerW,CX.mich],
- ['Congress Pkwy',CZ.congress,XR,CX.lsd],['Harrison St',CZ.harrison,CX.wackerW,CX.mich],['Roosevelt Rd',CZ.roosevelt,CX.canal,CX.lsd],
+ ['Congress Pkwy',CZ.congress,XR,CX.columbus],// ends at Columbus Dr, Buckingham Fountain on its axis['Harrison St',CZ.harrison,CX.wackerW,CX.mich],['Roosevelt Rd',CZ.roosevelt,CX.canal,CX.lsd],
  ['McFetridge Dr',CZ.mcfetridge,CX.columbus,CX.lsd]];
 const HWY=['I-90','Dan Ryan Expy'];
 
@@ -87,7 +87,7 @@ function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
  for(let j=0;j+1<LR.length;j++)for(let i=0;i+1<LC.length;i++){let x0=LC[i],x1=LC[i+1];const south=LR[j]>=CZ.jackson;if(south&&x0===CX.lasalle)continue;if(south&&x0===CX.wells)x1=CX.clark;P(x0,x1,LR[j],LR[j+1],{town:'loop'});}
  // Grant Park side (east of Michigan only Wacker, Randolph, Monroe, Jackson, Congress, Roosevelt go through)
  const GR=[CZ.wacker,CZ.randolph,CZ.monroe,CZ.jackson,CZ.congress,CZ.roosevelt];
- for(let j=0;j+1<GR.length;j++){P(CX.mich,CX.columbus,GR[j],GR[j+1],{town:'grant'});P(CX.columbus,CX.lsd,GR[j],GR[j+1],{town:'grant'});}
+ for(let j=0;j+1<GR.length;j++){P(CX.mich,CX.columbus,GR[j],GR[j+1],{town:'grant'});if(GR[j]===CZ.congress)continue;P(CX.columbus,CX.lsd,GR[j],GR[j]===CZ.jackson?CZ.roosevelt:GR[j+1],{town:'grant'});}
  P(CX.mich,CX.columbus,CZ.roosevelt,CZ.south,{town:'campus',noSlab:true});P(CX.columbus,CX.lsd,CZ.roosevelt,CZ.mcfetridge,{town:'campus'});P(CX.columbus,CX.lsd,CZ.mcfetridge,CZ.south,{town:'campus',noSlab:true});
  // the Loop's south edge (south of Roosevelt, west of Michigan): South Loop
  const SC=[CX.wackerW,CX.wells,CX.clark,CX.dearborn,CX.state,CX.wabash,CX.mich];
@@ -128,8 +128,8 @@ const LANDMARKS=[
  {id:'firehouse',name:'Firehouse 51',x0:-4904,z0:CZ.washington},
  {id:'millennium',name:'Millennium Park',x0:CX.mich,z0:CZ.randolph},
  {id:'artinst',name:'The Art Institute of Chicago',x0:CX.mich,z0:CZ.monroe},
- {id:'aon',name:'Aon Center',x0:CX.columbus,z0:CZ.wacker},
- {id:'lakeshoreeast',name:'Lakeshore East',x0:CX.mich,z0:CZ.wacker},
+ {id:'aon',name:'Aon Center',x0:CX.mich,z0:CZ.wacker},// real: west of Columbus, Lake to Randolph (Prudential Plaza beside it on Michigan)
+ {id:'lakeshoreeast',name:'Lakeshore East',x0:CX.columbus,z0:CZ.wacker},// east of Columbus, Aqua on its west edge
  {id:'maggie',name:'Maggie Daley Park',x0:CX.columbus,z0:CZ.randolph},
  {id:'buckingham',name:'Buckingham Fountain',x0:CX.columbus,z0:CZ.jackson},
  {id:'field',name:'The Field Museum',x0:CX.columbus,z0:CZ.roosevelt},
@@ -173,10 +173,10 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick}=ctx,L=c.lot,cx=(L.x0+
   blds.push({x0:L.x0,x1:L.x1-30,z0:L.z0,z1:L.z1,h:22+R()*20,style:'brick',shop:true});return true;
  case 'millennium':plazas.push({kind:'millennium',x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1});return true;
  case 'artinst':blds.push({x0:L.x0+2,x1:L.x0+40,z0:L.z0+6,z1:L.z1-6,h:16,style:'limestone',lm:'artinst'});plazas.push({kind:'lawn',x0:L.x0+40,x1:L.x1,z0:L.z0,z1:L.z1});return true;
- case 'aon':blds.push({x0:cx-16,x1:cx+16,z0:cz-16,z1:cz+16,h:200,style:'aon',lm:'aon'});plazas.push({kind:'plaza',...L});return true;
+ case 'aon':blds.push({x0:L.x1-36,x1:L.x1-4,z0:L.z1-36,z1:L.z1-4,h:200,style:'aon',lm:'aon'});blds.push({x0:L.x0+4,x1:L.x0+30,z0:L.z1-30,z1:L.z1-4,h:120,style:'stone',roof:'flat'});blds.push({x0:L.x0+6,x1:L.x0+28,z0:L.z1-62,z1:L.z1-36,h:140,style:'chiglass',roof:'pyramid'});plazas.push({kind:'plaza',...L});return true;
  case 'lakeshoreeast':blds.push({x0:L.x0+4,x1:L.x0+26,z0:L.z0+4,z1:L.z0+26,h:150,style:'chiglass',lm:'aqua'});blds.push({x0:L.x1-30,x1:L.x1-4,z0:L.z1-30,z1:L.z1-4,h:110,style:'glass'});plazas.push({kind:'lawn',...L});return true;
  case 'maggie':plazas.push({kind:'lawn',...L,trees:true});return true;
- case 'buckingham':plazas.push({kind:'buckingham',x:cx,z:cz,...L});return true;
+ case 'buckingham':plazas.push({kind:'buckingham',x:cx,z:CZ.congress,...L});return true;
  case 'field':blds.push({x0:L.x0+6,x1:L.x1-6,z0:L.z0+20,z1:L.z1-20,h:22,style:'limestone',lm:'field'});plazas.push({kind:'lawn',...L});return true;
  case 'soldier':plazas.push({kind:'soldier',x0:c.x0+8,x1:c.x1-8,z0:c.z0+8,z1:c.z1-4});blds.push({x0:c.x0+22,x1:c.x1-22,z0:c.z0+26,z1:c.z1-20,h:14,style:'limestone',lm:'soldier'});return true;
  case 'shedd':blds.push({x0:c.x0+28,x1:c.x0+78,z0:c.z0+48,z1:c.z0+98,h:14,style:'limestone',lm:'shedd'});blds.push({x0:c.x1-34,x1:c.x1-10,z0:c.z0+16,z1:c.z0+40,h:9,style:'limestone',lm:'adler'});plazas.push({kind:'lawn',x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1});return true;

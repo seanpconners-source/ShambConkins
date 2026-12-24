@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.109
+- More work on an unfinished Test Game.
+
 ## v0.99.108
 - Dan Vega's Mega Money Quiz: Dan changes his face and gestures all through his explanation of the game, and stays on screen for it. The announcer in the booth is now called Dan Vega in the captions too.
 

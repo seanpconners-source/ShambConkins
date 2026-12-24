@@ -1,14 +1,18 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 21 2026: v0.99.99 released. The owner is switching accounts. Read "START HERE" first. Written for the next
+Last updated Dec 24 2026: v0.99.109 released (Chicago + the GTA round). Read "START HERE" first. Written for the next
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
-## START HERE (Dec 21): the open-world city game ("Test Game"), v0.99.99
+## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.109
 
-**Where the code is:** `main` = v0.99.99 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
+**Where the code is:** `main` = v0.99.109 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
 branch from main. Nothing city-related is uncommitted or waiting on another branch.
+
+**What the owner asked last (Dec 24):** "once we have all three cities how we like them, we can start to work on the
+story and plan how the game progresses." So NEXT = the owner plays the three cities + the GTA round, says what to fix,
+then the STORY (R106e): plan with the owner first (missions per city, how you move between them), don't start alone.
 
 **Two sessions, split by area.** A different session owns the GAME SHOWS (Wheel of Fortune, Mega Money Quiz, The Price Is
 Right, Millionaire, Buff Boys, the Game Show Channel). The owner's words: "Dont touch wheel at all. Just doing city stuff
@@ -35,6 +39,27 @@ public, so it only ever says "an unfinished Test Game".
 - All 83 GPT city textures (batches 1-7) and fabric outfits.
 - The owner's real logos: Slow Ride Vintage blade sign; USS monument sign + lobby wall.
 - A 0.9 m Slow Ride door (GPT painted 0.53 m).
+- CHICAGO (v0.99.109): I-65 north ~6 km of farm country (exits, wind farm, Purdue tower, truck stop), GARY (real grid round
+  Broadway, ruins, City Methodist, Union Station, the Jackson 5 house, Gary Works), I-90 + the Skyway hump + the Dan Ryan,
+  the Loop's real streets, the river + bascule bridges, the L with trains, Willis/CBOT/Picasso/Chicago Theatre/Union
+  Station/Millennium Park/Art Institute/Buckingham/Museum Campus/Soldier Field/Marina City/Wrigley Building/Tribune/Mag
+  Mile/Water Tower/Hancock/Lincoln Park/Wrigley Field/Navy Pier/Oak St Beach/Lake Michigan. Data `mw/chicago.js`, look
+  `mw/chiWorld.js`; zones 'h' (I-65 north) and 'k' (Gary + Chicago) are their own world meshes.
+- THE GTA ROUND (v0.99.109, owner: "make it more like the actual gta in as many ways as we can"):
+  - drivers in every traffic car (see-through windows: `glass` range in citycars.bin.gz, `build-cars.py`), carjacking
+    (walk to the door, haul them out; they flee / fight / pull a gun; angry ones drag YOU out and drive off);
+  - fighting: lock-on, jab-cross-hook combos, lunge, hit stop, knockdowns + getting up, dodge roll; street people fight
+    back (fists or guns), block; weapons fists/bat/pistol/shotgun/SMG, body armor (new anim clips hook, getUp, guard, no...);
+  - street life: greetings/insults/bump reactions, TALK (local small talk per city, `src/data/cityLines.js`);
+  - the big map (tap the radar / M): state tabs OH/KY/IN/IL, areas, landmarks, services, shops, waypoints, nearest
+    service buttons, GPS line on the radar + map (`mw/mapView.js`, `mw/route.js` A* with highways cheaper);
+  - services per city (`mw/places.js` POIS): hospitals (Wasted wakes you there), police (Busted), gun shops, paint shops
+    (drive in: repaired, new colour, stars gone), safehouses; signs + doors hung by world.js on the nearest building face;
+  - walk-in shops behind the shop signs (every sign with a room type: `SHOP_LISTS` per area; rooms shop-mart/-diner/-bar/
+    -pawn/-clothes in interiors.js, shared, the clerk's face changes per door): buy food/drinks/guns/armor/outfits, rob
+    the till by holding AIM on the clerk (the gun shop clerk shoots back);
+  - car radio (10 stations on the generative score: `carRadio` in src/audio.js), TAXI and VIGILANTE side jobs (JOB button),
+    a cruiser outside every station, taxis downtown, state-line banners, car names, drunk camera.
 
 **Where things live:**
 
@@ -49,6 +74,10 @@ public, so it only ever says "an unfinished Test Game".
 | `roomKit.js`, `houseInterior.js`, `shopInterior.js` (in `mw/`) | Room builders |
 | `cars.js`, `traffic.js`, `people.js`, `light.js` (in `mw/`) | Cars, traffic, people, lighting |
 | `src/data/cityTextures.js` | 90 texture slots; `assets/city/<slot>.webp` loads as `city:<slot>`. Originals in `assets/originals/city/`. |
+| `src/engines/mw/chicago.js`, `chiWorld.js` | I-65 north, Gary, Chicago: map data / dressing |
+| `src/engines/mw/places.js` | States, area names, services (POIS), shop names per area, room types |
+| `src/engines/mw/route.js`, `mapView.js` | GPS routing, the big map |
+| `src/data/cityLines.js` | What street people say |
 
 Tools:
 - `python3 -I tools/city/import.py <files> [--crop|--stretch] [--fixseam]`: GPT textures in.
@@ -67,6 +96,9 @@ imported; the Art Tally note TALLY-CLAUDE-2026-12-21-2200-CITY-ALL-IN says the c
 - `tests/midwest-places.mjs` (Bellevue, Slow Ride, Mom & Dad's, art 83/83 loaded)
 - `tests/midwest-rooms.mjs` (every room link/entrance + Indy shots)
 - `tests/midwest-light.mjs`
+- GTA round spot checks: a throwaway script like the top of midwest-rooms.mjs + debug hooks `openMap`, `fitState('IL')`,
+  `setWaypoint(x,z)`, `nearestShop('mart')` + `enterShopDoor(q)`, `buyItem('smg')`, `hostile('fist'|'gun')`, `give('pistol')`,
+  `toggleJob()`, `job`, `hurt(n)`, `enterNearest()` (jacks a stopped traffic car).
 
 Screenshots go to `local-test-reports/mw/`. To look at one spot, use `debug.teleport(x,z)` + `debug.camAt(eyeX,eyeY,eyeZ,
 lookX,lookY,lookZ)`; a 10-line throwaway copy of the top of midwest-rooms.mjs works.
@@ -95,11 +127,12 @@ Example spots:
 - Whether it plays OK on the Fold: two map halves, shadows and lights, fps never measured on a phone.
 
 **Next ideas (offer 2-4 when the owner says "continue"):**
+- THE STORY (R106e): the owner's next step; plan it together first.
 - Apartment interiors once photos come.
-- Downtown Indy / Cincinnati matched to real aerials (not done: no aerials sent).
-- More missions + a story (R106e).
-- Garages / safehouse saves (R106f).
-- Radio stations with our own music.
+- Downtown Indy / Cincinnati matched to real aerials (not done: no aerials sent; Fountain Square was moved to the north
+  side of 5th St from public facts, Indy's landmark blocks checked against the real ones).
+- Garages to keep cars (R106f), ambulance/fire side jobs (the models are in citycars.bin.gz, unused), peds crossing at
+  the lights, highway on/off ramps.
 - Dog bodies for Loki/Mylo/KC (R106g).
 - Trees with real models (now vertex-coloured blobs; idea: Quaternius CC0 trees from the trun props).
 - GPT car paint sheets.
