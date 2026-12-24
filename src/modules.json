@@ -729,7 +729,12 @@
   "src/engines/act/kit.js",
   "src/engines/act/rollback.js",
   "src/engines/act/songs.js",
-  "src/engines/trapHouse.js"
+  "src/engines/trapHouse.js",
+  "src/engines/dproof/sim.js",
+  "src/engines/act/versus.js",
+  "src/engines/deathProof.js",
+  "src/engines/spdodge/sim.js",
+  "src/engines/spDodge.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
