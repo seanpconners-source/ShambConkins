@@ -20,7 +20,7 @@ const SOLO_IDS={
  'moonraker-lander':'rounds','t800-scan-long':'levels','bond-facility':'rounds','major-league-bats':'cpu','asteroid-drift':'rounds',
  'breakout-party':'rounds','banana-money-grab':'levels',
  // arcadeRounds (arcade.js → soloArcadeRounds)
- 'radical-bike':'rounds','flappy-disaster':'game','crossy-chaos':'rounds','frogger-heads':'rounds','gopher-hunt':'rounds','wind-archery':'rounds',
+ 'radical-bike':'levels','flappy-disaster':'game','crossy-chaos':'rounds','frogger-heads':'rounds','gopher-hunt':'rounds','wind-archery':'rounds',
  // pass-and-play engines run once per round by the launcher (soloTurnRounds); the hand-off to P2 ends the round
  'taskmaster-fruit-ninja':'turns','angry-heads':'levels','neon-ball-storm':'turns','home-alone-paint-can':'levels','tm-cones':'levels',
  'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'turns','alien-sonar-grid':'turns','kitchen-service':'turns',

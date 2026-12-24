@@ -163,10 +163,10 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  // turns with a hand-off card; online = both at once on their own phones, G.live ({score,...}) shown to the other as G.rival; vs CPU =
  // cpuRun(p) (a number or a promise of one). Ends the game.
  G.live={score:0};G.rival=null;
- G.turns=async(run,{text=null,name='',fmt=v=>Number(v).toLocaleString('en-US'),cpuRun=null,ready='Ready',best='higher'}={})=>{
+ G.turns=async(run,{text=null,name='',fmt=v=>Number(v).toLocaleString('en-US'),cpuRun=null,ready='Ready',best='higher',hz=4}={})=>{
   const {soloFinish}=require('src/solo.js'),{netField}=require('src/engines/netField.js');
   const line=(a,b)=>`${name?name+' · ':''}${names[0]} ${fmt(a)}, ${names[1]} ${fmt(b)}`;
-  if(net){const nf=netField(s,{pack:()=>({...G.live}),unpack:(i,d)=>{G.rival=d;},hz:4});s.frame(dt=>nf.tick(dt));await nf.start('turns');const r=await run(net.me),v=Math.round(r.score);nf.finish(v);
+  if(net){const nf=netField(s,{pack:()=>({...G.live}),unpack:(i,d)=>{G.rival=d;},hz});s.frame(dt=>nf.tick(dt));await nf.start('turns');const r=await run(net.me),v=Math.round(r.score);nf.finish(v);
    const got=nf.remoteDone();let o;void got.then(q=>{o=q;});await G.play({pad:false,frame(){if(o!==undefined)this.end();},draw(x,W,H){x.fillStyle='#0d0b12';x.fillRect(0,0,W,H);G.text(fmt(v),W/2,H*.4,Math.min(W*.16,80),{col:PCOL[net.me]});G.small(`${names[1-net.me]} is still playing${G.rival?': '+fmt(G.rival.score||0):''}`,W/2,H*.55,16,{max:W*.9});}});
    if(o===null)o=G.rival?.score||0;const sc=net.me===0?[v,o]:[o,v];G.finish(sc,line(...sc));return;}
   if(s.solo&&!cpu||s.players.length<2){const r=await run(0);if(!s.alive)throw STOP;G.music(null);if(s.solo)soloFinish(s,Math.round(r.score),r.cleared??1,r.label||'');else s.finish([Math.round(r.score)],r.label||'');return;}

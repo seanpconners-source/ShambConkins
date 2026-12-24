@@ -48,6 +48,7 @@ const {griffeyBall}=require("src/engines/griffeyBall.js");
 // Dec 24 rebuilds (engines/act/kit.js): loaded when the game opens
 const lazyE=(f,n)=>s=>require(f)[n](s);
 const conesort=lazyE("src/engines/ringToss.js","ringToss");
+const bike=lazyE("src/engines/radicalBike.js","radicalBike");
 const slingshot=lazyE("src/engines/trapHouse.js","trapHouse");
 const {chess,triD:minichess}=require("src/engines/trekChess.js");
 const {sword2p}=require("src/engines/blueLeavesDuel.js");
@@ -71,7 +72,7 @@ const {moneygrab}=require("src/engines/bananaTapper.js");
 const {bondmission}=require("src/engines/goldeneyeFacility.js");
 const {battleroyale}=require("src/engines/battleIsland.js");
 const {fruitmerge}=require("src/engines/brawndoMerge.js");
-const {hole,bike,airhockey,bomber}=require("src/engines/mobile.js");
+const {hole,airhockey,bomber}=require("src/engines/mobile.js");
 const {flappy}=require("src/engines/flappyDisaster.js");
 const {frogger,crossyRoad:crossy}=require("src/engines/froggerCrossy.js");
 const {baseball}=require("src/engines/homeRunDerby.js");

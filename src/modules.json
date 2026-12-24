@@ -737,7 +737,9 @@
   "src/engines/spDodge.js",
   "src/engines/arrow/sim.js",
   "src/engines/arrowArena.js",
-  "src/engines/ringToss.js"
+  "src/engines/ringToss.js",
+  "src/engines/bike/sim.js",
+  "src/engines/radicalBike.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
