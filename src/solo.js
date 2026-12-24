@@ -35,7 +35,7 @@ const SOLO_IDS={
  'league-penalties':'cpu','brawndo-fruit-merge':'cpu','terminator-scan':'cpu','review-pancakes':'cpu','tarantino-standoff':'cpu',
  'tarantino-twist':'cpu','tarantino-adrenaline':'cpu','tarantino-crazy88':'cpu','tarantino-bounty':'cpu','tarantino-chase':'cpu',
  'hungry-hungry-heads':'cpu','snowball-fight':'cpu','disc-duel':'cpu','arrow-arena':'cpu','driller-duel':'levels','bubble-battle':'cpu',
- 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','little-buff-boys':'cpu','wheel-of-fortune':'cpu','mega-money-quiz':'cpu','deal-or-no-deal':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
+ 'sp-dodgeball':'cpu','sp-cheesy-poofs':'cpu','sp-killed-kenny':'cpu','bond-laser-vault':'cpu','little-buff-boys':'cpu','wheel-of-fortune':'cpu','mega-money-quiz':'cpu','family-squabble':'cpu','deal-or-no-deal':'cpu','bond-golden-gun':'cpu','bond-goldfinger-bomb':'cpu',
  'hyrule-rupee-rush':'cpu','hyrule-sword-duel':'cpu','chutes-ladder-rush':'cpu','candy-gumdrop-catch':'cpu','candy-color-dash':'cpu',
  'derezzed-cycles':'cpu','bomber-duel':'cpu','pac-maze-duel':'cpu','block-battle':'cpu','shred-hero':'cpu','underdog-dodgeball':'cpu','fight-night':'levels',
  'color-of-money':'cpu','paddys-eight-ball':'cpu','task-tallest-thing':'cpu','bug-artillery':'cpu','taskmaster-curling':'cpu','happy-gilmore-golf':'cpu','space-swarm-versus':'cpu',
@@ -74,7 +74,7 @@ function soloProgress(s,score,level,label=''){if(s?.solo)s.soloProgress={score:M
 // End a solo run: scores [player, 0]; won = cleared at least one level (or beat the CPU).
 // 1P 'cpu' games that also make sense on your own (owner, Nov 23): the launcher asks Play alone / Vs CPU. Alone = one player,
 // kind 'game', the engine plays a whole game for one; won = a new personal best.
-const SOLO_ALONE_ENGINES=new Set(['bowling','trivia','millionaire','wheel','megaquiz','dealshow','buffboys','partyPrice','fruitmerge','pacmaze','entrapment']);
+const SOLO_ALONE_ENGINES=new Set(['bowling','trivia','millionaire','wheel','megaquiz','squabble','dealshow','buffboys','partyPrice','fruitmerge','pacmaze','entrapment']);
 // The TV guide's shows (guideOnly): 1 player is ALWAYS you alone among the show's own contestants, never a "(CPU)" player 2 and never
 // a question (owner, Dec 23: "there's always cpu players anyways... no vs cpu 1p option at all").
 const soloAloneOK=g=>!!g&&soloKind(g)==='cpu'&&SOLO_ALONE_ENGINES.has(g.engine);

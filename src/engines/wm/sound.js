@@ -10,6 +10,7 @@ const {store}=require('src/state.js');
 const {REGIS_VOICE_LINES,REGIS_REAL}=require('src/data/regisVoice.js');
 const {REGIS_LINES}=require('src/data/regisLines.js');
 const {nameKey}=require('src/data/tpirVoice.js');
+const {crowdTake}=require('src/engines/gameshow/houseCrowd.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const LINE=Object.fromEntries(REGIS_VOICE_LINES.map(l=>[l[0],l]));
 const REALT=Object.fromEntries(REGIS_LINES.map(l=>[l[0],l]));
@@ -47,8 +48,8 @@ function createWmSound(rand=Math.random){
   bed(r){const n=r==null?'':BED(r);if(n&&n===bedName&&music?.name===n)return;bedName=n;if(!n){stopMusic(.6);return;}playMusic(n,.42,true,.4);},
   bedOff(s=.6){bedName='';stopMusic(s);},
   musicOff(s=.3){bedName='';stopMusic(s);},
-  // the studio crowd (applause): its own channel, one at a time, under the music and Regis
-  crowd(vol=.42){if(crowdA)fadeOut(crowdA,.2);crowdA=mus()?make('wm-applause',vol,false):null;},
+  // the studio crowd: its own channel, one at a time, under the music and Regis. kind = applause | cheer | aww (houseCrowd.js)
+  crowd(vol=.42,kind='applause'){if(crowdA)fadeOut(crowdA,.45);const t=mus()?crowdTake('wm',kind):null;crowdA=t?make(t.key,Math.min(1,vol*t.gain),false):null;},
   crowdOff(s=.6){if(crowdA)fadeOut(crowdA,s);crowdA=null;},
   get musicName(){return music?.name||'';},
   duck(){},unduck(){},

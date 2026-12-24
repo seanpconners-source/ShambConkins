@@ -9,7 +9,7 @@ FORMAT (little endian): 'CAR1' u32 jsonLen, JSON, pad to 4, blob. JSON:
   models {Name: {L, W, H, paint:[first,count], trim:[first,count], wheel:[first,count], wheels:[[x,y,z],..], wr, ww, livery}}
   verts, vb (offset; verts * 28 bytes = pos f32x3, nrm f32x3, colour u8x4), ib (offset; u32 indices)
 Models in metres, Y up, front = +Z, the car's left = +X, tyres on y=0, centred on x/z (the body; wheels as found).
-paint = the main body colour's triangles in white (the game tints them per car); livery models (police, taxi, ambulance,
+glass = the windows (drawn see-through so the driver shows); paint = the main body colour's triangles in white (the game tints them per car); livery models (police, taxi, ambulance,
 fire truck, bus) keep their own colours, everything in trim. wheel = one wheel normalised to radius 1, width 1, axis X
 (the game scales it by wr/ww, like its drawn wheels). Originals: assets/originals/city/cars (FBX + LICENSE).
 """
@@ -128,8 +128,13 @@ def main(glbdir):
                 pc += put(P + shift, N, I, [255, 255, 255, 255])[1]
         tf = len(IB)
         for P, N, I, m, c in parts:
-            if m != paintM:
+            if m != paintM and m != 'windows':
                 tc += put(P + shift, N, I, srgb(c))[1]
+        # the windows on their own (the game draws them see-through, so you can see who's driving)
+        gf, gc = len(IB), 0
+        for P, N, I, m, c in parts:
+            if m == 'windows':
+                gc += put(P + shift, N, I, srgb(c))[1]
         # one wheel, centred, scaled to radius 1 / width 1
         wf, wc = len(IB), 0
         for P, N, I, m, c in wpr:
@@ -139,7 +144,7 @@ def main(glbdir):
             wc += put(Q, N, I, col)[1]
         lo, hi = allP.min(0) + shift, allP.max(0) + shift
         models[name] = {'L': round(float(hi[2] - lo[2]), 3), 'W': round(float(hi[0] - lo[0]), 3), 'H': round(float(hi[1]), 3),
-                        'paint': [pf, pc], 'trim': [tf, tc], 'wheel': [wf, wc], 'wr': round(wr, 3), 'ww': round(ww, 3),
+                        'paint': [pf, pc], 'trim': [tf, tc], 'glass': [gf, gc], 'wheel': [wf, wc], 'wr': round(wr, 3), 'ww': round(ww, 3),
                         'wheels': [[round(float(v), 3) for v in (t + shift)] for t in wts], 'livery': name in LIVERY,
                         'paintCol': srgb([c for P, N, I, m, c in parts if m == paintM][0]) if paintM else None}
         print(f"{name:20s} L {models[name]['L']:5.2f} W {models[name]['W']:4.2f} H {models[name]['H']:4.2f} wr {wr:.2f} paint {paintM} tris {(pc + tc) // 3}")

@@ -4,7 +4,7 @@ const {fx}=require("src/netHooks.js");
 const {pairPace}=require("src/pairs.js");
 const music=require("src/music.js");
 const pk=require("src/pkmn/pkmnAudio.js");
-let context=null,zone='home',playing=false;
+let context=null,zone='home',playing=false,radioZone=null;
 function audioContext(){if(!store.profile?.settings.sound&&!store.profile?.settings.music)return null;try{context ||= new (window.AudioContext||window.webkitAudioContext)();if(context.state==='suspended')context.resume();return context;}catch{return null;}}
 function tone(frequency=440,duration=.07,volume=.035,type='sine'){const a=audioContext();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=frequency;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);}
 // lastSound: when each sound last played here, so an online board game doesn't play the other phone's copy twice.
@@ -21,7 +21,7 @@ function showTrackName(track){
 }
 music.configureMusic({
  getContext:()=>store.profile?.settings.music?audioContext():null,
- paused:()=>!playing||document.hidden||!!store.session||!store.profile?.settings.music,
+ paused:()=>!(playing||radioZone)||document.hidden||(!!store.session&&!radioZone)||!store.profile?.settings.music,
  pace:()=>store.run?pairPace(store.run):1,
  onTrack:showTrackName,
  scene:()=>sceneProvider?.()
@@ -45,6 +45,9 @@ function installAudioUnlock(){
   if(a.state==='running')off();else a.resume?.().then(()=>{if(a.state==='running')off();}).catch(()=>{});}
  evs.forEach(e=>document.addEventListener(e,unlock,true));
 }
+// a game's own radio (the city game's car stations): plays the generative score in a style while a session runs; null = off
+function carRadio(style){radioZone=style||null;if(radioZone){if(!store.profile?.settings.music||!audioContext()){radioZone=null;return false;}music.setSequencerZone(radioZone);music.startSequencer();return true;}
+ music.setSequencerZone(zone);if(!playing)music.stopSequencer();return false;}
 function stopMusic(){playing=false;music.stopSequencer();music.stopMetal();if(pk.songPlaying()==='route')pk.stopSong();}
 // Hardcore metal riff for a level/boss title card; background music pauses meanwhile.
 // kind: a realm id or 'boss'. Returns the riff length in seconds (0 when music is off).
@@ -71,4 +74,4 @@ function glassSmash(volume=.5){
  for(let i=0;i<9;i++){const at=t+.01+Math.random()*.32,s=a.createOscillator(),g=a.createGain();s.type=i%2?'triangle':'sine';s.frequency.value=2200+Math.random()*4800;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.16+Math.random()*.12,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+.07+Math.random()*.12);s.connect(g);g.connect(out);s.start(at);s.stop(at+.22);}
 }
 const soundRecent=(name,ms=700)=>performance.now()-(lastSound[name]||-1e9)<ms;
-Object.assign(exports,{installAudioUnlock,glassSmash,audioContext,tone,sound,soundRecent,vibrate,setMusicZone,setMusicScene,playFanfare,startMusic,stopMusic,pickupSound,playMetal,stopMetal,holdMusic,releaseMusic,playQuartet,nowPlaying});
+Object.assign(exports,{installAudioUnlock,glassSmash,audioContext,tone,sound,soundRecent,vibrate,setMusicZone,setMusicScene,playFanfare,startMusic,stopMusic,pickupSound,playMetal,stopMetal,holdMusic,releaseMusic,playQuartet,nowPlaying,carRadio});

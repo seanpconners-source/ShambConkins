@@ -272,21 +272,21 @@ async function millionaire(s){
  async function playLadder(i){st.player=i;st.hot={i};st.life={fifty:true,aud:true,tel:true};st.rung=0;const c=P[i];
   for(let r=0;r<LADDER.length;r++){
    const res=await ask(r);if(!s.alive)return 0;wake=null;
-   if(res.walk){st.phase='end';hideQ();cut('two',{mood:'normal'});await say('walk-ok');return r?LADDER[r-1]:0;}
+   if(res.walk){st.phase='end';hideQ();snd.crowd(.45);cut('two',{mood:'normal'});await say('walk-ok');return r?LADDER[r-1]:0;}
    st.sel=res.answer;st.phase='lock';draw('Final answer.');snd.bedOff(.3);snd.cue('final',{vol:.7});cut('con',{mood:'think'});
    if(!autoTurn())await say('lock');const pace=autoTurn()?.6:1;if(!await nap((1200+Math.min(2600,r*200))*pace))return 0;
    cut('regis',{regMood:'stare'});if(!await nap(r>=9?1400:700))return 0;
    const right=res.answer===st.q.correct,btn=a=>ui.querySelector(`[data-a="${a}"]`);btn(st.q.correct)?.classList.add('ok');
-   if(!right){snd.cue('wrong');cut('con',{mood:'sad'});await nap(900);cut('family',{famMood:'sad'});const safe=r>9?32000:r>4?1000:0;
+   if(!right){snd.cue('wrong');snd.crowd(.42,'aww');cut('con',{mood:'sad'});await nap(1500);cut('family',{famMood:'sad'});const safe=r>9?32000:r>4?1000:0;
     await say(st.phoned===res.answer?'wrong-1':'wrong-'+(1+Math.floor(R()*2)),{moment:st.phoned===res.answer?'wrong-phone':'wrong'});hideQ();cut('two',{mood:'sad',regMood:'sad'});
     await say(r>=9?'wrong-big':'wrong-1');await say(safe===32000?'drop-2':safe===1000?'drop-1':'drop-0');return safe;}
-   snd.cue('correct',{vol:.7});scores[i]=LADDER[r];s.setScores(scores);if(net)net.send({p:r+1});
-   cut(R()<.5?'family':'con',{famMood:'win',mood:'win',arms:'cheer'});await nap(sh.name==='family'?2400:800);
+   snd.cue('correct',{vol:.7});if(r>0||R()<.6)snd.crowd(Math.min(.6,.24+r*.028),r>=8?'cheer':'applause');scores[i]=LADDER[r];s.setScores(scores);if(net)net.send({p:r+1});
+   cut(R()<.5?'family':'con',{famMood:'win',mood:'win',arms:'cheer'});await nap(sh.name==='family'?3000:1100);
    await say(r<4&&R()<.4?'right-'+(1+Math.floor(R()*3)):'won-'+(r+1),{moment:r<4?'right':r===14?'won-15':r===10?'won-11':'right',real:.5});
    if(!SAFE.has(r)&&r>=1&&r<=8&&!autoTurn()&&R()<.35){hideQ();cut('two',{mood:'win',regMood:'laugh'});await say(['tease-2','tease-3','react-2','react-6','react-1'][Math.floor(R()*5)],{moment:R()<.5?'wonderful':'tease',real:.4});}
    if(SAFE.has(r)){hideQ();cut('two',{mood:'win',regMood:'smile'});snd.crowd(.4);await say(r===4?'safe-1':'safe-2',{moment:r===4?'safe-1':'safe-2'});}
    if(r===4||r===9)await commercial();if(!s.alive)return 0;}
-  snd.bedOff(.2);snd.cue('correct');hideQ();cut('two',{mood:'win',arms:'cheer',regMood:'shout'});await say('won-15',{moment:'won-15'});return LADDER[14];}
+  snd.bedOff(.2);snd.cue('correct');snd.crowd(.75,'cheer');hideQ();cut('two',{mood:'win',arms:'cheer',regMood:'shout'});await say('won-15',{moment:'won-15'});return LADDER[14];}
 
  // ---- FASTEST FINGER: put four in order, fastest right answer gets the hot seat
  const FF_LOOK=2.5,FF=WM_FASTEST;let ffNo=0;
@@ -311,7 +311,7 @@ async function millionaire(s){
    const a=await ffAsk(p.i,q,items);if(!s.alive)return -1;times[n]={ok:a.order.every((v,k)=>v===q.order[k]),time:a.time};}
   caption('');await say('ff-time');caption(`<b>The order:</b> ${q.order.map((v,k)=>'ABCD'[items.indexOf(v)]+': '+e(v)).join(' · ')}`);await nap(2600);
   cut('ff',{ffTimes:times,ffWin:-1,ffCam:'all',ffBoard:true});await say('ff-reveal');let win=-1;times.forEach((x,n)=>{if(x?.ok&&(win<0||x.time<times[win].time))win=n;});
-  if(win<0){await say('ff-nobody');return -1;}
+  if(win<0){snd.crowd(.35,'aww');await say('ff-nobody');return -1;}
   sh.ffWin=win;snd.cue('walk-on',{vol:.7});const w=ten[win];snd.crowd(.5);cut('ff',{ffTimes:times,ffWin:win,ffCam:{i0:win-1,i1:win+1},lt:[w.name,`${times[win].time.toFixed(2)} seconds`]});await sayName(w.name,'ff-come');return win;}
 
  // ---- the walk-on, the family, a little chat, "let's play"
@@ -325,7 +325,7 @@ async function millionaire(s){
   if(!st.ruled){st.ruled=true;await say('rules');}cut('crane',{logo:0});snd.cue('lets-play',{vol:.8});await say('lets-play',{moment:'lets-play'});}
  // a guest who wins Fastest Finger plays off camera (the show's "later in the show" cut)
  async function guestPlays(w){const amt=[0,1000,1000,1000,4000,8000,16000,32000,32000,64000,125000][Math.floor(R()*11)];st.hot={guest:w};
-  cut('check',{mood:amt>=32000?'win':'normal',check:amt});caption(`<b>Later in the show:</b> ${e(w.name)} played and walked away with ${money(amt)}.`);snd.cue(amt?'correct':'wrong',{vol:.5});await nap(4200);await say('next');}
+  cut('check',{mood:amt>=32000?'win':'normal',check:amt});caption(`<b>Later in the show:</b> ${e(w.name)} played and walked away with ${money(amt)}.`);snd.cue(amt?'correct':'wrong',{vol:.5});snd.crowd(.4,amt?'applause':'aww');await nap(4200);await say('next');}
  const hotGuest=w=>({...w,family:[w.id,w.id,w.id]});
  // the check, the goodbye
  async function goodbye(i,bank){snd.crowd(.45);cut('check',{mood:bank>=32000?'win':bank?'normal':'sad',check:bank});await say(bank>=64000?'check-big':'check');await say('bye-1');}

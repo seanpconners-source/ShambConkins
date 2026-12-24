@@ -74,7 +74,7 @@ function createChunky(K){
    const W=[[`${C[c].short.toUpperCase()} WINS`,0],[`${C[o].short.toUpperCase()} WINS`,1],['SWITCH SCORES',2],[`${C[c].short.toUpperCase()} LOSES`,3]];let at=0,stop=false,slow=0,nextT=.4;
    await game(14,{who:c,title:'WHAT’S CHUNKY POINTING AT?',sub:'Tap to make him stop',tick(t,G){if(!stop&&t>9)stop=true;if(t>=nextT){at=(at+1)%4;snd.sfx.tick();if(stop)slow++;nextT=t+(stop?.22+slow*.16:.2);}G.big=W[at][0];G.done=stop&&slow>=5;},tap(){if(!stop){stop=true;snd.sfx.ding();}},cpu:t=>t>2&&R()<.02});
    act('point');await nap(900);const w=W[at][1];if(w===2){await say('chunky-7');K.swap();banner('SCORES SWITCHED','#ffd23a',2.2);snd.crowd('ooh',.45);await both('shrug',1500);}else{await say(w===0?'ck-point-you':w===1?'ck-point-them':'chunky-6');if(w===1)win(o,v);else win(c,w===0?v*2:-v);}
-   await nap(1200);act('stand');await say('ck-point-5');await nap(900);await say('ck-point-6');await D.mad(['figure','before','summer']);},
+   await nap(1200);act('point',{anim:'lean'});await say('ck-point-5');await nap(1100);act('stand');await say('ck-point-6');await D.mad(['figure','before','summer']);},
   // he runs off with it
   async chase(c,o,v){act('wave',{prop:'💰'});await say('ck-chase-1');await nap(700);act('dance',{x:.8,anim:'run',prop:'💰'});await say('ck-chase-2');act('dance',{x:-.8,anim:'run',prop:'💰',dan:'wince'});await say('ck-chase-3');
    let hits=0,cool=0;await game(10,{who:c,title:'GRAB CHUNKY!',sub:'Tap him as he runs past',tick(t,G,dt){st.ck.x=Math.sin(t*2.1+Math.sin(t*1.3)*.8)*.85;st.ck.anim='run';st.ck.prop='💰';st.ck.dx=Math.sin(t*2.1-.7)*.7;cool-=dt;G.big=`${hits} / 5`;G.done=hits>=5;if((t*4|0)!==((t-dt)*4|0))snd.sfx.thud();},

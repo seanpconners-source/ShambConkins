@@ -15,7 +15,7 @@ const {fullBleed}=require('src/engines/fullBleed.js');
 const {createShowSound}=require('src/engines/gameshow/showSound.js');
 const {guestDeck}=require('src/engines/gameshow/guests.js');
 const {quoteOf}=require('src/data/characterQuotes.js');
-const {DV_LINES}=require('src/data/dvLines.js');
+const {DV_LINES,CHUNKY_VOICE}=require('src/data/dvLines.js');
 const {WM_QUESTIONS}=require('src/data/millionaireQuestions.js');
 const DS=require('src/data/dvSprites.js');
 const PEOPLE=require('src/engines/tpir/people.js');
@@ -64,7 +64,8 @@ async function megaMoneyQuiz(s){
  const chunkyAt=new Set(shuffle([...Array(COLS*ROWS).keys()],s.random).slice(0,CHUNKIES));
  const sq=[...Array(COLS*ROWS).keys()].map(k=>({k,r:Math.floor(k/COLS),c:k%COLS,v:ROWV[Math.floor(k/COLS)],chunky:chunkyAt.has(k),gone:false}));
  const seen=new Set(store.profile.recentTrivia||[]);
- const pickQ=rungs=>{const pool=shuffle(rungs.flatMap(r=>WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)}))),s.random);const q=pool.find(x=>!seen.has(x.id))||pool[0];seen.add(q.id);return q;};
+ const pickQ=rungs=>{const pool=shuffle(rungs.flatMap(r=>WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)}))),s.random);const q=pool.find(x=>!seen.has(x.id))||pool[0];seen.add(q.id);
+  /* the bank keeps the right answer first: deal the four in a random order (kept for a steal) */q.order=shuffle([0,1,2,3],s.random);return q;};
  // state the shots draw
  const st={shot:'logo',t0:0,cur:0,lit:-1,mega:false,lt:null,banner:null,danPose:'talk',chunky:'stand',focus:-1,ck:{x:0,dx:0,zoom:1},game:null};
  let time=0,hurry=false,adDraw=null,held=false;
@@ -77,7 +78,8 @@ async function megaMoneyQuiz(s){
  // o.acts = [[seconds into the line, fn], ...]: what Dan does on which word; they stop when the line does (or a tap skips it)
  async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Dan Vega:</b> ${e(o.text??p.text)}`);const acts=(o.acts||[]).map(([at,f])=>setTimeout(()=>{if(s.alive)f();},at*1000));await heard(p);acts.forEach(clearTimeout);}
  // a contestant (or Chunky, i = -1) says something: caption only
- async function quip(i,text){caption(`<b>${i<0?'Chunky':e(C[i].short)}:</b> ${e(text)}`);await heard(snd.line(text,Math.min(3400,900+text.length*48)));}
+ async function quip(i,text){caption(`<b>${i<0?'Chunky':e(C[i].short)}:</b> ${e(text)}`);const ms=Math.min(3400,900+text.length*48),own=i<0?CHUNKY_VOICE.filter(k=>snd.hasClip(k)):[];
+  if(own.length){const t0=performance.now();await heard(snd.clip(own[Math.floor(R()*own.length)],text));const left=Math.min(1600,ms)-(performance.now()-t0);if(left>0)await nap(left);}else await heard(snd.line(text,ms));}
  // the booth calls a contestant's name
  async function callName(c){caption(`<b>Dan Vega:</b> ${e(c.short)}!`);await heard(snd.name(c.name));}
  const busy=()=>!s.alive;
@@ -87,18 +89,20 @@ async function megaMoneyQuiz(s){
  g.canvas.addEventListener('pointerdown',ev=>{const cr=g.canvas.getBoundingClientRect(),x=(ev.clientX-cr.left)*s.W/cr.width,y=(ev.clientY-cr.top)*s.H/cr.height;
   if(tapHook){tapHook(x,y);return;}
   if(pickWait&&st.shot==='board'){const hit=rects.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h&&!sq[r.k].gone);if(hit){vibrate(10);const f=pickWait;pickWait=null;f(hit.k);return;}}
-  if(snd.talking)hurry=true;});
+  if(snd.talking&&!qbox.childElementCount)hurry=true;});
  // ---- bottom buttons
  let askDone=null;
  function clearPanel(){panel.innerHTML='';hint.textContent='';if(askDone){const d=askDone;askDone=null;d(null);}}
  function ask(buttons,hintText=''){clearPanel();hint.textContent=hintText;return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;askDone=null;panel.innerHTML='';hint.textContent='';res(v);};askDone=fin;
   for(const [label,val,cls] of buttons){const b=document.createElement('button');b.className='dv-btn '+(cls||'');b.textContent=label;b.onclick=()=>{vibrate(10);fin(val);};panel.append(b);}});}
  // ---- the question card: 4 answers, a timer; resolves with the answer index or -1 (time)
- function showQ(q,who,secs,{order=[0,1,2,3]}={}){return new Promise(res=>{let done=false;qbox.innerHTML=`<div class="who">${e(who)}</div><div class="qt">${e(q.q)}</div><div class="qa"></div><div class="dv-timer"><i></i></div>`;
-  const qa=qbox.querySelector('.qa'),bar=qbox.querySelector('i'),t0=performance.now();
-  const fin=v=>{if(done)return;done=true;qa.querySelectorAll('button').forEach(b=>b.disabled=true);res(v);};
+ function showQ(q,who,secs,{order=q.order||[0,1,2,3]}={}){return new Promise(res=>{let done=false;qbox.innerHTML=`<div class="who">${e(who)}</div><div class="qt">${e(q.q)}</div><div class="qa"></div><div class="dv-timer"><i></i></div>`;
+  const qa=qbox.querySelector('.qa'),bar=qbox.querySelector('i');let t0=performance.now(),reading=false;
+  // the booth reads the question out (owner, Dec 24), once: not again for a steal. The clock waits for him (tap an answer any time)
+  if(!q.read){q.read=true;if(snd.hasClip('q-'+q.id)){caption('');reading=true;const p=snd.clip('q-'+q.id,q.q),r0=performance.now();showQ.read=Promise.race([p,new Promise(r=>setTimeout(r,14000))]).then(()=>{reading=false;t0+=performance.now()-r0;});}else showQ.read=null;}else showQ.read=null;
+  const fin=v=>{if(done)return;done=true;if(reading)snd.skip();qa.querySelectorAll('button').forEach(b=>b.disabled=true);res(v);};
   order.filter(i=>q.answers[i]!==undefined).forEach((i,n)=>{const b=document.createElement('button');b.className='dv-btn';b.dataset.a=i;b.textContent=`${'ABCD'[n]}: ${q.answers[i]}`;b.onclick=()=>{vibrate(10);fin(i);};qa.append(b);});
-  const tick=()=>{if(done)return;if(!s.alive){fin(-1);return;}const k=(performance.now()-t0)/1000*FAST/secs;bar.style.transform=`scaleX(${Math.max(0,1-k)})`;if(k>=1){snd.sfx.buzz();fin(-1);return;}requestAnimationFrame(tick);};tick();
+  const tick=()=>{if(done)return;if(!s.alive){fin(-1);return;}const k=reading?0:(performance.now()-t0)/1000*FAST/secs;bar.style.transform=`scaleX(${Math.max(0,1-k)})`;if(k>=1){snd.sfx.buzz();fin(-1);return;}requestAnimationFrame(tick);};tick();
   showQ.fin=fin;});}
  function markQ(q,picked){qbox.querySelectorAll('button').forEach(b=>{const a=+b.dataset.a;if(a===q.correct)b.classList.add('right');else if(a===picked)b.classList.add('wrong');});}
  const hideQ=()=>{qbox.innerHTML='';};
@@ -247,17 +251,17 @@ async function megaMoneyQuiz(s){
  // one question: the caller answers, wrong -> the other can steal. Returns who got it (-1 none)
  async function question(caller,value){const q=st.q;let gotIt=-1;
   const answer=async(c,secs)=>{c.pose='think';if(c.human&&!AUTO()){return await showQ(q,`${c.short} · ${money(value)}`,secs);}
-   showQ(q,`${c.short} · ${money(value)}`,secs);await nap(1600+R()*2200);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));
+   showQ(q,`${c.short} · ${money(value)}`,secs);if(showQ.read&&FAST<2)await showQ.read;await nap(1600+R()*2200);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));
    const pick=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(pick);return pick;};
   cut('host',{danPose:'card'});await nap(250);
   const a=await answer(C[caller],ANSWER);markQ(q,a);
-  if(a===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say('r-right');if(R()<.35)await say('r-good');await nap(900);hideQ();C[caller].mood='normal';return caller;}
-  C[caller].pose='sad';snd.sfx.buzz();await say(a<0?'time':'r-wrong');hideQ();
+  if(a===q.correct){snd.sfx.chime();snd.crowd(value>=400?'cheer':'applause',.45);C[caller].score+=value;C[caller].mood='win';C[caller].pose='cheer';C[1-caller].pose='clap';await say('r-right');if(R()<.35)await say('r-good');await nap(900);hideQ();C[caller].mood='normal';return caller;}
+  C[caller].pose='sad';snd.sfx.buzz();snd.crowd('aww',.35);await say(a<0?'time':'r-wrong');hideQ();
   const o=1-caller;cut('podiums');await say('steal');
   // the other player: steal? (a human chooses; the computer tries when it's fairly sure)
   let go;if(C[o].human&&!AUTO())go=await ask([[`STEAL IT · ${C[o].short.toUpperCase()}`,1,'gold'],['PASS',0]],'Steal for the money?');else{await nap(700);go=R()<.45+C[o].skill*.4;}
   if(go){C[o].pose='buzz';cut('podiums');await nap(600);cut('host',{danPose:'card'});const b=await answer(C[o],STEAL);markQ(q,b);
-   if(b===q.correct){snd.sfx.chime();snd.crowd('applause',.45);C[o].score+=value;C[o].pose='cheer';await say('r-right');await nap(900);hideQ();gotIt=o;return gotIt;}
+   if(b===q.correct){snd.sfx.chime();snd.crowd('cheer',.45);C[o].score+=value;C[o].pose='cheer';await say('r-right');await nap(900);hideQ();gotIt=o;return gotIt;}
    snd.sfx.buzz();await say(b<0?'time':'r-wrong');}
   if(go)C[o].pose='sad';hideQ();await say('nobody');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1500);return -1;}
  // CHUNKY (megaquiz/chunkyTime.js): a long scene with a tap game or a choice in it. Returns who calls next
@@ -280,10 +284,10 @@ async function megaMoneyQuiz(s){
    else{await nap(700);wag[c.i]=Math.round(max*(c.skill>.55?.8:.4)/100)*100;}caption(`<b>${e(c.short)}</b> wagers.`);}
   const answers=[];st.q=q;
   for(const c of C){cut('host',{danPose:'card'});if(c.human&&!AUTO()&&humansBoth){await ask([[`${c.short.toUpperCase()}, ANSWER`,1,'gold']],`Pass the phone to ${c.short}`);}
-   let a;if(c.human&&!AUTO())a=await showQ(q,`${c.short} · final question`,LAST);else{showQ(q,`${c.short} · final question`,LAST);await nap(1800);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));a=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(a);}
+   let a;if(c.human&&!AUTO())a=await showQ(q,`${c.short} · final question`,LAST);else{showQ(q,`${c.short} · final question`,LAST);if(showQ.read&&FAST<2)await showQ.read;await nap(1800);const live=[0,1,2,3].filter(i=>q.answers[i]!==undefined).map(i=>({index:i}));a=live[cpuTriviaPick(sk(c),q,live)]?.index??0;showQ.fin(a);}
    answers[c.i]=a;hideQ();}
   cut('podiums');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1200);
-  for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();await nap(1700);}}
+  for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();snd.crowd(ok?'cheer':'aww',.45);await nap(2300);}}
  const humansBoth=C.filter(c=>c.human).length>1;
  s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),chunkyKeys:CHUNKY.KEYS,tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
  await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','dan-card','dan-point','dan-laugh','chunky-sad','dan-hype','dan-mad','dan-yell','body-1','body-2','body-3','body-4'],6000);

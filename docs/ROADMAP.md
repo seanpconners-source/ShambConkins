@@ -129,7 +129,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
   (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
   or a release: they stay on each phone via Options.
-- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 21: see docs/HANDOFF.md START HERE for what's built + what's next; hidden as 'Test Game' in dev mode) (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
+- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 24: Chicago + Gary + the GTA round in v0.99.109; NEXT = owner plays all three
+  cities, then plan the story together (R106e). Dec 21: see docs/HANDOFF.md START HERE for what's built + what's next; hidden as 'Test Game' in dev mode) (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
   Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
   Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no
   Rockstar names, logos, characters, music or map. Name ideas: Grand Theft Ope, Flyover Country, Midwest Mayhem, Rust Belt
@@ -147,11 +148,15 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
     Indianapolis (Monument Circle, Mass Ave, canal, the Speedway for races), Chicago (the Loop, Sears/Willis Tower, the
     Bean, Navy Pier, Wrigley, the L, Lake Shore Drive). Landmarks hand-built low-poly. Needs the OSM servers allowed in the
     cloud environment.
-  - **R106d** `[todo]` LIFE ON THE STREETS: traffic on the road graph, pedestrians, wanted level + police (cars, roadblocks,
+  - **R106d** `[verify]` (Dec 24, v0.99.109: drivers + carjacking, fights + lock-on, street people who talk/fight back, fists/bat/
+    pistol/shotgun/SMG, armor, hospital/police respawn, the big map + waypoints + GPS; still to do: roadblocks, helicopter,
+    rifle, thrown weapons) LIFE ON THE STREETS: traffic on the road graph, pedestrians, wanted level + police (cars, roadblocks,
     helicopter), guns (pistol, shotgun, SMG, rifle, melee, thrown), auto-aim, health/armor, hospital/jail respawn.
   - **R106e** `[todo]` STORY: missions per city (drive, chase, heist, escort, races, bosses = roster characters), cutscenes
     in the comm-box/talk style, voiced lines with fish.audio, unlocks into the roster like the rest of the game.
-  - **R106f** `[todo]` WORLD STUFF: safehouses (save), garages (keep cars), money, shops (guns, clothes/outfits), robberies
+  - **R106f** `[doing]` (Dec 24, v0.99.109: walk-in shops (stores, diners, bars, gun shops, clothes), store robberies, paint shops,
+    taxi + vigilante jobs, car radio with 10 stations; still to do: garages, gas stations, bank heist, pizza/ambulance/fire jobs,
+    collectibles, rampages, DJ voices) WORLD STUFF: safehouses (save), garages (keep cars), money, shops (guns, clothes/outfits), robberies
     (stores, gas stations, a bank heist), side jobs (taxi, pizza delivery, ambulance, firetruck, vigilante), parody brand
     stores/billboards, collectibles, rampages, our own radio stations (own music + DJ voices; no real songs).
   - **R106g** `[todo]` PLAYABLE CHARACTERS: Sean, Amber, your chosen character (human body + face decal like Boulder
@@ -197,6 +202,12 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   finish it like the other shows: the 70s set, the host at his podium, couples side by side, the "wives leave the stage" round and
   the swap, answer cards held up on the match, banter, the bonus question, theme + crowd, GPT art kit, guide card + promo;
   then a SHOWS row in src/engines/tpir/guide.js. Ask the owner first: which era/host, and solo vs a CPU couple.
+- **R111** `[verify]` FAMILY SQUABBLE (owner, Dec 24: a Family Feud from the 80s with the kissing host). Released in v0.99.110 as our own show:
+  own name, set, questions and host (Lucky Valentine). Told the owner why it isn't a straight copy. Waiting on GPT's 46 pictures
+  (`docs/art-for-gpt/FAMILY-SQUABBLE-ART.md`). Not online yet (two phones).
+- **R112** `[waiting]` CHUNKY'S OWN VOICE (owner, Dec 24: "use the sound from the sketch where he talks right before dan gets pissed"): the
+  code plays `dv-real-chunky-1/-2` under his captions as soon as they exist; the sketch recording is needed to cut them
+  (`tools/gameshow/dan-clips.py <recording> --only=chunky-1,chunky-2`).
 - **R110** `[verify]` DEAL OR NO DEAL (owner, Dec 21): the whole show, opened to everyone in v0.99.103 with all 83 of GPT's pictures in. Not online
   yet (two phones). Spoken names are on-screen only.
 - **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,

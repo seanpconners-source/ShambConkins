@@ -27,8 +27,8 @@ function createDealSfx(){let alive=true,beat=null;const live=new Set(),on=()=>al
   step(){hiss(.03,.05,{hp:2500});}};
  // the real recording(s): deal-sfx-<name>.mp3, more takes as -2, -3...
  const takes=n=>['','-2','-3','-4','-5'].map(k=>USERP['music:deal-sfx-'+n+k]).filter(Boolean);
- const out={};for(const n of Object.keys(synth))out[n]=()=>{if(!on())return;const urls=takes(n),url=urls[Math.floor(Math.random()*urls.length)];if(!url||typeof Audio==='undefined')return synth[n]();
-  const a=new Audio(url);a.volume=.9;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});};
+ let endAt=0;const out={/* seconds until the effect playing now is over */left:()=>Math.max(0,(endAt-performance.now())/1000)};for(const n of Object.keys(synth))out[n]=()=>{if(!on())return;const urls=takes(n),url=urls[Math.floor(Math.random()*urls.length)];if(!url||typeof Audio==='undefined')return synth[n]();
+  const a=new Audio(url);a.volume=.9;live.add(a);a.addEventListener('ended',()=>live.delete(a));endAt=Math.max(endAt,performance.now()+1500);a.addEventListener('loadedmetadata',()=>{if(a.duration<20)endAt=Math.max(endAt,performance.now()+a.duration*1000);});a.play().catch(()=>{});};
  // the heartbeat under a decision, faster as the money gets bigger (bpm)
  out.heart=(bpm=66)=>{out.heartOff();const go=()=>{if(!alive)return;tone(58,.16,.3,{to:38});tone(52,.2,.22,{to:34,at:.24});beat=setTimeout(go,60000/bpm);};go();};
  out.heartOff=()=>{clearTimeout(beat);beat=null;};

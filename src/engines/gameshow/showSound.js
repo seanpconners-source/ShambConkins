@@ -9,13 +9,14 @@
 // Used by Wheel of Fortune (prefix 'wof') and Dan Vega's Mega Money Quiz (prefix 'dv').
 const {store}=require('src/state.js');
 const {audioContext}=require('src/audio.js');
+const {crowdTake}=require('src/engines/gameshow/houseCrowd.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const DUCK=.3;
 // lines = [[key,text,takes,who]]
 function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
  const on=()=>!!store.profile?.settings?.sound,mus=()=>!!store.profile?.settings?.music||on();
  const LINE=Object.fromEntries(lines.map(l=>[l[0],l]));
- let alive=true;const live=new Set();let music=null,voice=null,ducked=false,crowdA=null,synthStop=null;
+ let alive=true;const live=new Set();let music=null,voice=null,ducked=false,crowdA=[],synthStop=null;
  const url=k=>USERP['music:'+k];
  function make(k,vol,loop){if(!alive||!url(k)||typeof Audio==='undefined')return null;const a=new Audio(url(k));a.volume=vol;a.loop=loop;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});return a;}
  function fadeOut(a,s=.25){if(!a)return;const v0=a.volume;let k=0;const n=Math.max(1,Math.round(s*30));const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*(1-k/n));}catch{}if(k>=n){clearInterval(iv);a.pause();live.delete(a);}},1000/30);}
@@ -85,8 +86,12 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   bed(name='bed',vol=.36){if(name===bedName&&music?.name===name)return;bedName=name;playMusic(name,vol,true,.4);},
   musicOff(s=.3){bedName='';stopMusic(s);},
   get musicName(){return music?.name||'';},
-  crowd(kind='applause',vol=.45){if(crowdA)fadeOut(crowdA,.2);const l=['','-2','-3','-4'].map(k=>`${prefix}-${kind}${k}`).filter(url);crowdA=mus()&&l.length?make(l[Math.floor(Math.random()*l.length)],vol,false):null;},
-  crowdOff(s=.6){if(crowdA)fadeOut(crowdA,s);crowdA=null;},
+  // (the show's own takes + the house crowd every show shares, houseCrowd.js; a big cheer gets clapping under it)
+  crowd(kind='applause',vol=.45){for(const a of crowdA)fadeOut(a,.45);crowdA=[];if(!mus())return;const add=(k,v)=>{const t=crowdTake(prefix,k),a=t&&make(t.key,Math.min(1,v*t.gain),false);if(a)crowdA.push(a);};
+   add(kind,vol);if(kind==='cheer'&&vol>=.5&&prefix!=='deal')add('applause',vol*.6);},
+  crowdOff(s=.6){for(const a of crowdA)fadeOut(a,s);crowdA=[];},
+  // seconds of the audience's reaction still to come (0 = quiet): a shot can wait for it instead of cutting it off
+  crowdLeft(){let m=0;for(const a of crowdA)if(!a.paused&&!a.ended)m=Math.max(m,(a.duration||4)-a.currentTime);return m;},
   // the host (or announcer) says line `key` (random take); p.text = the caption
   // a line can also list REAL recordings (L[4] = [[asset key, their words]..]): played most of the time when the build has them
   say(key,{extra=0,text=null}={}){const L=LINE[key];const real=text==null&&L&&L[4]?L[4].filter(r=>url(r[0])):[];
@@ -96,11 +101,14 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   // the announcer says a contestant's name: the show's own (<prefix>-nm-<slug>: Mega Money Quiz) or the game shows' shared one
   // (ann-nm-<slug>), both by tools/gameshow/announcer.mjs; an unknown name = a short beat
   name(n){const nk=require('src/data/tpirVoice.js').nameKey(n),k=url(prefix+'-'+nk)?prefix+'-'+nk:'ann-'+nk,has=on()&&url(k);return speak(has?k:null,has?4000:700);},
+  // a recording by its file name after the prefix (a question read out, Chunky's mumble); the caption's reading time when it isn't in
+  clip(k,text='',ms=null){const has=on()&&url(`${prefix}-${k}`),p=speak(has?`${prefix}-${k}`:null,has?20000:ms??Math.max(900,text.length*48));p.text=text;p.has=!!has;return p;},
+  hasClip:k=>!!url(`${prefix}-${k}`),
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},
   hasLine:k=>!!LINE[k],text:k=>LINE[k]?.[1]||'',
   skip(){stopVoice();},
   get talking(){return !!voice;},
   sfx,
-  stop(){alive=false;stopVoice();stopMusic(0);crowdA=null;for(const a of live)try{a.pause();}catch{}live.clear();}};}
+  stop(){alive=false;stopVoice();stopMusic(0);crowdA=[];for(const a of live)try{a.pause();}catch{}live.clear();}};}
 Object.assign(exports,{createShowSound});

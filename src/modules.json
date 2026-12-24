@@ -706,7 +706,20 @@
   "src/engines/rummyGame.js",
   "src/packs/tablePack.js",
   "src/engines/ratScrewRules.js",
-  "src/engines/ratScrewGame.js"
+  "src/engines/ratScrewGame.js",
+  "src/engines/gameshow/houseCrowd.js",
+  "src/data/squabbleQuestions.js",
+  "src/engines/squabble/rules.js",
+  "src/data/squabbleSprites.js",
+  "src/data/squabbleLines.js",
+  "src/engines/squabble/draw.js",
+  "src/engines/familySquabble.js",
+  "src/engines/mw/chicago.js",
+  "src/engines/mw/chiWorld.js",
+  "src/engines/mw/places.js",
+  "src/engines/mw/route.js",
+  "src/data/cityLines.js",
+  "src/engines/mw/mapView.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
