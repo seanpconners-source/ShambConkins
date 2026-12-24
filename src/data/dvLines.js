@@ -8,7 +8,7 @@ const DV_ANNOUNCER_REF='32cff0c449964e29b640cb6c2b0aaad8';// 'Energetic Game Hos
 const L=[];const add=(key,text,who='ann')=>L.push([key,text,1,who]);
 // real(key, [slug, his words], ...more takes)
 const real=(key,...r)=>L.push(['r-'+key,r[0][1],0,'dan',r.map(([k,t])=>['dv-real-'+k,t])]);
-add('ann-open',"Live from Hollywood, California, it's Dan Vega's Mega Money Quiz!");// the booth's voice (owner, Dec 24); the sketch's own take = dv-real-open, not used
+L.push(['ann-open',"Live from Hollywood, California, it's Dan Vega's Mega Money Quiz!",0,'ann',[['dv-real-open',"Live from Hollywood, California, it's Dan Vega's Mega Money Quiz!"]]]);
 real('hi',['hi',"Hi, I'm Dan Vega! Let's get started!"]);
 real('rules',['rules',"Our contestants will flip a square from our Mega Money Board, and it will show a dollar amount."]);
 real('warn',['warn',"But remember, watch out for the Chunkys! Chunky eats your points, and he gets very mad."]);
