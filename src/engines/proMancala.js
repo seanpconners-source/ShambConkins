@@ -105,7 +105,7 @@ async function proMancala(s){
  const nameOf=i=>s.players[i]?.name||('Player '+(i+1));
  // faces are drawn big here (cards, skaters, pose shots), so ask for sharp 400 px cut-outs (Broforce's default is 72 px)
  const head=(i,mood)=>headOf?headOf(charOf(i),mood||'normal',400):null;
- let state=newMancala(),busy=true,phase='intro',moveNo=0;const cpu=isCpu(s);
+ let pending=null,state=newMancala(),busy=true,phase='intro',moveNo=0;const cpu=isCpu(s);
  const net=netTurns(s,{isTheirs:()=>phase==='play'&&!busy&&state.winner<0&&state.turn===s.online.remote,apply:m=>Number.isInteger(m.p)&&sow(m.p,true)}),theirs=()=>!!net&&state.turn===net.remote;
  // online: the other player's next move is already here while this phone is still showing the last one (they tapped
  // through a cutaway, or took an extra turn): cut cutaways short and play the gems and pauses faster to catch up
@@ -190,41 +190,46 @@ async function proMancala(s){
   return {tricks:out,anim,cut:rng()<.4};}
  function threat(after){// the most the other player can bank at once after this move (captures, store landings)
   const opp=after.turn,st=opp?13:6;let best=0;for(const m of mancalaMoves(after)){const r=mancalaMove(after,m);if(r){const d=r.state.pits[st]-after.pits[st]+(r.extra?2:0);if(d>best)best=d;}}return best;}
- async function sow(index,remote=false){if(!remote&&s.paused||!s.alive||busy||phase!=='play'||theirs()&&!remote)return;const before=state,move=mancalaMove(state,index);if(!move)return;
-  if(net&&!remote)net.send({p:index});busy=true;moveNo++;const me=before.turn,mine=me?13:6,rng=A.rnd(moveNo*131+index*17+7),pl=plan(before,index,move,rng);
+ // whatever goes wrong while a move is being shown (a lost picture, a sound, a chat sheet over it), the move itself always counts and the
+ // board is free again afterwards (I4b: "it says it's my turn but the game is locked")
+ let busyT=0,nudged=false;async function sow(index,remote=false){const before=state,next=busy?null:mancalaMove(state,index)?.state;try{await playMove(index,remote);}catch(e){if(e===STALE)return;s.crumb?.('mancala move '+(e?.message||e));console.error(e);if(!s.alive||!next)return;unlock(state===before?next:state);}}
+ function unlock(st){state=st;flyers.length=0;if(cut)endCut();syncStones();s.setScores([state.pits[6],state.pits[13]]);combo=null;if(state.winner>=0){void endRun();return;}turnBanner();busy=false;}
+ const STALE={};
+ async function playMove(index,remote=false){if(!remote&&s.paused||!s.alive||busy||phase!=='play'||theirs()&&!remote)return;const before=state,move=mancalaMove(state,index);if(!move)return;busyT=0;pending=move.state;
+  if(net&&!remote)net.send({p:index});busy=true;moveNo++;const mine0=moveNo;const me=before.turn,mine=me?13:6,rng=A.rnd(moveNo*131+index*17+7),pl=plan(before,index,move,rng);
   const n=before.pits[index],step=n<=6?.15:n<=12?.115:.085,from=pitPos(index);
   // lift the gems out of the bowl and sow them, one bowl after another
   const hand=stones[index].splice(0);S.sfx('ollie');S.sfx('flip');setTimeout(()=>S.sfx('catch'),260);
   const special=P[me].ready&&(move.extra||move.captured);
   move.trail.forEach((to,k)=>{const st=hand[k]||newStone();fly(st,{x:from.x+(Math.random()-.5)*from.rx*.6,y:from.y+(Math.random()-.5)*from.ry*.6},to,{delay:k*step,land:()=>{S.sfx('clack');
    if(to===mine){popNear(to,'+'+(to===move.trail[move.trail.length-1]?500:250),{col:['#fff35c','#ff9d00']});if(k%2===0&&Math.random()<.5)pop(pickOf(GOOD),{px:lay.hu*1.2});}}});});
-  await until(()=>!flyers.length);if(!s.alive)return;
+  await until(()=>!flyers.length);if(moveNo!==mine0)throw STALE;if(!s.alive)return;
   // capture: the last gem and everything opposite grind into the store; the robbed skater slams
   if(move.captured){const last=move.trail[move.trail.length-1],opp=12-last,victim=1-me;S.sfx('grind',.9);
    const take=[...stones[last].splice(0),...stones[opp].splice(0)];const src=[pitPos(last),pitPos(opp)];
    take.forEach((st,k)=>fly(st,k===0?src[0]:src[1],mine,{delay:k*.06,dur:.42,land:()=>S.sfx('clack',2)}));sparkBurst(pitPos(opp).x,pitPos(opp).y,22,320);
    pop('STOLEN!',{big:true,col:['#ffffff','#ff2d55']});pop(pickOf(GOOD));setMood(me,'win');setMood(victim,'angry',3);S.sfx('grunt');P[victim].cardShake=.7;P[victim].bails++;P[victim].meter*=.5;
-   shake=Math.max(shake,8);vibrate(40);await until(()=>!flyers.length);if(!s.alive)return;
+   shake=Math.max(shake,8);vibrate(40);await until(()=>!flyers.length);if(moveNo!==mine0)throw STALE;if(!s.alive)return;
    comboAdd(me,pl.tricks);pl.tricks=[];
-   await cutTo(me,'steal',{grind:true,gtype:pl.anim.gtype});if(!s.alive)return;pop(pickOf(BAD),{bad:true});await cutTo(victim,'bail',{name:'bail',bail:true,h:.55},true);if(!s.alive)return;}
+   await cutTo(me,'steal',{grind:true,gtype:pl.anim.gtype});if(moveNo!==mine0)throw STALE;if(!s.alive)return;pop(pickOf(BAD),{bad:true});await cutTo(victim,'bail',{name:'bail',bail:true,h:.55},true);if(moveNo!==mine0)throw STALE;if(!s.alive)return;}
   state=move.state;
   if(special){pl.tricks.push({name:'SPECIAL: '+SPECIALS[Math.floor(rng()*SPECIALS.length)],pts:3000});P[me].specials++;}
   comboAdd(me,pl.tricks);if(special&&combo)combo.usedSpecial=true;
   if(special){S.sfx('special');flash=.5;pop('SPECIAL TRICK!!',{big:true,col:['#ffffff','#38f2ff'],dur:1.8,rot:-.05});}
   // game over: sweep what's left into the stores
   if(state.winner>=0){for(let i=0;i<14;i++)if(i!==6&&i!==13&&stones[i].length){const dst=i<6?6:13,src=pitPos(i);stones[i].splice(0).forEach((st,k)=>fly(st,src,dst,{delay:k*.05+(i%7)*.08,dur:.5,land:()=>S.sfx('clack')}));}
-   await until(()=>!flyers.length);syncStones();s.setScores([state.pits[6],state.pits[13]]);await landCombo();if(!s.alive)return;await wait(s,700);return endRun();}
+   await until(()=>!flyers.length);syncStones();s.setScores([state.pits[6],state.pits[13]]);await landCombo();if(moveNo!==mine0)throw STALE;if(!s.alive)return;await wait(s,700);return endRun();}
   syncStones();s.setScores([state.pits[6],state.pits[13]]);s.react?.(state.turn,move.extra?'happy':'thinking');
   if(move.extra){// COMBO!!!
    combo.chain++;const lv=combo.chain;S.sfx('combo',lv);shake=Math.max(shake,8+lv*3);flash=.35;vibrate(30+lv*15);
    pop(COMBO_WORDS[Math.min(COMBO_WORDS.length-1,lv-1)],{big:true,px:lay.hu*(2.6+lv*.45),x0:lay.W/2,y0:lay.H*.45,col:['#ffffff','#ffd000'],dur:1.8,rot:(Math.random()-.5)*.2});
    pop(pickOf(GOOD),{big:true});pop(pickOf(GOOD));setMood(me,'win');setMood(1-me,lv>1?'angry':'sad');P[me].cardKick=1;
-   sparkBurst(pitPos(mine).x,pitPos(mine).y,26,380);await wait(s,behind()?120:450);await cutTo(me,special?'special':'combo',special?{name:'special',special:true,spin:2.5,h:1.6,grab:true}:pl.anim);busy=false;return;}
+   sparkBurst(pitPos(mine).x,pitPos(mine).y,26,380);await wait(s,behind()?120:450);await cutTo(me,special?'special':'combo',special?{name:'special',special:true,spin:2.5,h:1.6,grab:true}:pl.anim);if(moveNo!==mine0)throw STALE;busy=false;return;}
   // the turn is over: land the combo, or slam if this move hands the other player a big one
   const gained=state.pits[mine]-before.pits[mine],danger=threat(state);
   if(gained===0&&danger>=3)await bailCombo(danger>=6?'YOU JUST SET THEM UP!':'SLOPPY LANDING!');
   else{if(special||pl.cut)await cutTo(me,special?'special':'trick',special?{name:'special',special:true,spin:2.5,h:1.6,grab:true}:pl.anim);await landCombo();}
-  if(!s.alive)return;turnBanner();busy=false;}
+  if(moveNo!==mine0)throw STALE;if(!s.alive)return;turnBanner();busy=false;}
  function syncStones(){for(let i=0;i<14;i++){const d=state.pits[i]-stones[i].length;if(d>0)for(let k=0;k<d;k++)stones[i].push(newStone());else if(d<0)stones[i].splice(d);incoming[i]=0;}}
  function turnBanner(){const i=state.turn,who=theirs()?'THEIR TURN':nameOf(i).toUpperCase()+"'S TURN";banner={text:who,sub:theirs()?'PLAYING ON THEIR PHONE':cpu&&i===1?'':'TAP A GLOWING BOWL',t:0,dur:1.7,p:i};clearUnder(bannerRect(i));
   s.active=i;s.updateScores?.();if(!cpu&&!net)lockT=.55;S.sfx('whoosh',.35,true);}
@@ -466,11 +471,16 @@ async function proMancala(s){
  const wordW=(k,px)=>{const b=wordBox(WORD[k]);return px*1.1*b.sw/b.sh;};
  // drawn a little brighter than the file (the dark intro dims them next to the Arcade logo), with a white flash as each word lands
  function putWord(k,xx,yy,px,{rot=-.06,scale=1,hit=0}={}){const im=WORD[k],b=wordBox(im),h=px*1.1*scale,w=h*b.sw/b.sh,fl=!hit?0:introT<hit?.25:clamp(1-(introT-hit)/.35,0,1);x.save();x.translate(xx,yy);x.rotate(rot);
-  if('filter' in x)x.filter=`brightness(${(1.18+fl*.9).toFixed(2)}) saturate(1.08)`;x.drawImage(im,b.sx,b.sy,b.sw,b.sh,-w/2,-h/2,w,h);x.restore();}
+  // brightened once per size into its own canvas: a canvas filter on every frame is what made this intro crawl on a PC (R5)
+  const u=Math.min(b.sw,Math.ceil(px*1.1*b.sw/b.sh*1.6*dprW())),key=Math.round(u/24);let q=im._lit;if(!q||q.key!==key){const cv=document.createElement('canvas');cv.width=Math.max(2,Math.round(u));cv.height=Math.max(2,Math.round(u*b.sh/b.sw));const g=cv.getContext('2d');if('filter' in g)g.filter='brightness(1.18) saturate(1.08)';g.drawImage(im,b.sx,b.sy,b.sw,b.sh,0,0,cv.width,cv.height);q=im._lit={key,cv};}
+  x.drawImage(q.cv,-w/2,-h/2,w,h);if(fl>.01){x.globalCompositeOperation='lighter';x.globalAlpha*=Math.min(1,fl*.8);x.drawImage(q.cv,-w/2,-h/2,w,h);}x.restore();}
+ const dprW=()=>Math.min(2,globalThis.devicePixelRatio||1);
+ // the dots behind the words: one small repeating tile (they used to be 57,000 little squares a frame on a 1080p screen)
+ let dotTile=null;const dots=()=>{if(!dotTile){const cv=document.createElement('canvas');cv.width=cv.height=48;const g=cv.getContext('2d');g.scale(4,4);g.fillStyle='rgba(255,255,255,.04)';for(let yy=0;yy<12;yy+=6)for(let xx=(yy/6%2)*3;xx<12;xx+=6)g.fillRect(xx,yy,1.5,1.5);dotTile=x.createPattern(cv,'repeat');dotTile.setTransform?.(new DOMMatrix().scale(.25));}return dotTile;};
  function drawIntro(dt){const W=lay.W,H=lay.H,hu=Math.min(W,H)/20;introAudio();
   const out=clamp((introT-(INTRO_END-.55))/.55,0,1);x.save();x.globalAlpha=1-out;x.fillStyle='#07070a';x.fillRect(0,0,W,H);
   x.save();x.translate(W/2,H/2);x.rotate(introT*(introT>BOOM?.9:.25));const rays=16;for(let k=0;k<rays;k++){x.fillStyle=k%2?(introT>BOOM?'rgba(255,60,0,.3)':'rgba(255,90,0,.16)'):'rgba(255,200,0,.08)';x.beginPath();x.moveTo(0,0);x.arc(0,0,Math.max(W,H),k/rays*TAU,(k+.5)/rays*TAU);x.closePath();x.fill();}x.restore();
-  x.fillStyle='rgba(255,255,255,.04)';for(let yy=0;yy<H;yy+=6)for(let xx=(yy/6%2)*3;xx<W;xx+=6)x.fillRect(xx,yy,1.5,1.5);
+  x.fillStyle=dots();x.fillRect(0,0,W,H);
   // Every line is measured on this device (phones without Impact fall back to wider fonts) and sized to fit: TONY HAWK'S,
   // then [PRO] MANCALA, then the EXTREME EDITION!! banner, stacked above the face-off cards.
   const cx=W/2,fly=(t0,dur=.3)=>clamp((introT-t0)/dur,0,1),tw=(s,px)=>{x.font=A.font(px);return x.measureText(s).width*.84+px*.3;},tww=(k,s,px)=>wordOK(k)?wordW(k,px):tw(s,px);
@@ -536,7 +546,7 @@ async function proMancala(s){
 
  // ---------------------------------------------------------------- frame
  let fsTick=0;
- s.frame(dt=>{T+=dt;relayout();if(cut&&behind()&&cut.t>.2)endCut();chooseK+=((phase==='play'&&!busy&&!cut&&localTurn()&&state.winner<0?1:0)-chooseK)*Math.min(1,dt*6);if(fsTick--<=0){fsTick=30;placeFs();}const W=lay.W,H=lay.H;
+ s.frame(dt=>{T+=dt;relayout();if(phase==='play'&&busy&&pending&&(busyT+=dt)>20){if(!nudged){nudged=true;flyers.length=0;if(cut)endCut();}/* first let the move finish by itself */else if(busyT>26){const st=pending;pending=null;moveNo+=1000;unlock(st);}}if(!busy){busyT=0;nudged=false;}if(cut&&behind()&&cut.t>.2)endCut();chooseK+=((phase==='play'&&!busy&&!cut&&localTurn()&&state.winner<0?1:0)-chooseK)*Math.min(1,dt*6);if(fsTick--<=0){fsTick=30;placeFs();}const W=lay.W,H=lay.H;
   const cw=Math.round(W*dpr),ch=Math.round(H*dpr);if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}x.setTransform(dpr,0,0,dpr,0,0);
   for(let i=waits.length-1;i>=0;i--)if(waits[i].f()||!s.alive){waits[i].r();waits.splice(i,1);}
   if(phase==='intro'){startIntro();const mt=introClock?music.time():null;if(mt!=null&&mt!==lastMt){lastMt=mt;mtStall=0;introT=Math.max(introT,mt-introClock.t0);}else{mtStall+=dt;if(!introClock||mtStall>.15)introT+=dt;}}
