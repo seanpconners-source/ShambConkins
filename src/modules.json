@@ -723,7 +723,13 @@
   "src/engines/mw/police.js",
   "src/engines/mw/kingsIsland.js",
   "src/data/squabbleWords.js",
-  "src/data/squabbleVoice.js"
+  "src/data/squabbleVoice.js",
+  "src/engines/act/sfx.js",
+  "src/engines/act/art.js",
+  "src/engines/act/kit.js",
+  "src/engines/act/rollback.js",
+  "src/engines/act/songs.js",
+  "src/engines/trapHouse.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

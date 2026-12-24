@@ -44,7 +44,10 @@ const {vegasPoker}=require("src/engines/vegasPoker.js");
 const {vegasRoulette}=require("src/engines/vegasRoulette.js");
 const {rouletteGame}=require("src/engines/rouletteGame.js");
 const {griffeyBall}=require("src/engines/griffeyBall.js");
-const {slingshot,conesort}=require("src/engines/restored.js");
+const {conesort}=require("src/engines/restored.js");
+// Dec 24 rebuilds (engines/act/kit.js): loaded when the game opens
+const lazyE=(f,n)=>s=>require(f)[n](s);
+const slingshot=lazyE("src/engines/trapHouse.js","trapHouse");
 const {chess,triD:minichess}=require("src/engines/trekChess.js");
 const {sword2p}=require("src/engines/blueLeavesDuel.js");
 const {sumo}=require("src/engines/sumoSuit.js");

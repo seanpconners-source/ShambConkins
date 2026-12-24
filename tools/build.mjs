@@ -198,6 +198,15 @@ if (fs.existsSync(poDir)) for (const f of fs.readdirSync(poDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(webp|png)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('po:' + m[1].toLowerCase(), MIME[ext], ext, path.join(poDir, f));
 }
+// Newer games' art, one folder per game: assets/art/<key>/<slot>.(webp|png) -> art:<key>:<slot> (slots in src/data/art/<key>.js).
+const artRoot = path.join(root, 'assets/art');
+if (fs.existsSync(artRoot)) for (const key of fs.readdirSync(artRoot)) {
+  const dir = path.join(artRoot, key); if (!fs.statSync(dir).isDirectory()) continue;
+  for (const f of fs.readdirSync(dir)) {
+    const m = f.match(/^([a-z0-9-]+)\.(webp|png|jpg)$/i), ext = m && m[2].toLowerCase();
+    if (m) drop('art:' + key + ':' + m[1].toLowerCase(), MIME[ext], ext, path.join(dir, f));
+  }
+}
 // Penalty Shootout art: assets/penalty/<slot>.(webp|png) -> pk:<slot> (slots in src/data/pkSprites.js).
 const pkDir = path.join(root, 'assets/penalty');
 if (fs.existsSync(pkDir)) for (const f of fs.readdirSync(pkDir)) {
