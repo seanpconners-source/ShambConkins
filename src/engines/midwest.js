@@ -513,10 +513,16 @@ async function midwest(s){
   else if(id.startsWith('near:')){const q=nearestPOI(id.slice(5));if(q){setWaypoint(q.x,q.z,q.name);MAP.cx=q.x;MAP.cz=q.z;MAP.k=Math.max(MAP.k,.35);}}}
  // the GPS line: to your waypoint, else to the job you're on; re-planned when you stray off it
  function gpsTarget(){const at=acts&&acts.target();if(at&&(acts.race||!ST.wp))return {x:at.x,z:at.z,mission:true,moving:at.moving};if(ST.wp)return ST.wp;const m=ST.mission&&missionTarget();if(m)return {x:m[0],z:m[1],mission:true};const j=jobTarget();return j?{x:j.x,z:j.z,mission:true,moving:j.moving}:null;}
- function updateRoute(dt){if(W.inside){return;}const tg=gpsTarget();if(!tg){ST.route=null;ST.routeFor=null;return;}const key=tg.moving?Math.round(tg.x/30)+','+Math.round(tg.z/30):tg.x.toFixed(0)+','+tg.z.toFixed(0);ST.routeT-=dt;
-  const off=ST.route?RT.distToPath(ST.route,player.x,player.z).d:1e9;if(ST.routeFor!==key||(ST.routeT<=0&&off>26)){ST.route=RT.route(city,player.x,player.z,tg.x,tg.z);ST.routeFor=key;ST.routeT=1.5;}
-  else if(ST.route&&off<26)ST.route=RT.trimPath(ST.route,player.x,player.z);
-  if(ST.wp&&Math.hypot(player.x-ST.wp.x,player.z-ST.wp.z)<(ST.mode==='car'?24:8)){say('You have arrived'+(ST.wp.name?': '+ST.wp.name:'')+'.',2.4);SFX.pass();ST.wp=null;ST.route=null;ST.routeFor=null;}}
+ function updateRoute(dt){if(W.inside){return;}const tg=gpsTarget();if(!tg){ST.route=null;ST.routeFor=null;ST.gps=null;ST.gpsNext=null;return;}const key=tg.moving?Math.round(tg.x/30)+','+Math.round(tg.z/30):tg.x.toFixed(0)+','+tg.z.toFixed(0);ST.routeT-=dt;
+  // like a car GPS: the line starts where you are on it and shrinks as you drive; off it for most of a second (28 m in a
+  // car, 16 on foot) = "Recalculating" from where you are, preferring the way you're heading
+  const car=ST.mode==='car'&&ST.car,lim=car?28:16;
+  const plan=why=>{const sp=car?Math.hypot(ST.car.vx,ST.car.vz):0,bias=car&&sp>3?[ST.car.vx/sp,ST.car.vz/sp,140]:null;ST.gps=RT.makeGps(RT.route(city,player.x,player.z,tg.x,tg.z,bias));ST.routeFor=key;ST.routeT=1;ST.offT=0;if(why&&ST.gps)ST.recalcT=1.6;};
+  if(ST.routeFor!==key||!ST.gps)plan();
+  else{RT.gpsFollow(ST.gps,player.x,player.z);if(ST.gps.off>lim){ST.offT=(ST.offT||0)+dt;if(ST.offT>.8&&ST.routeT<=0)plan(true);}else ST.offT=0;if(tg.moving&&ST.routeT<=0)plan();}
+  if(ST.gps){RT.gpsFollow(ST.gps,player.x,player.z);ST.route=RT.gpsLine(ST.gps);ST.routeLeft=RT.gpsLeft(ST.gps)+ST.gps.off;ST.gpsNext=RT.gpsNext(ST.gps);}else{ST.route=null;ST.gpsNext=null;}
+  if(ST.recalcT>0)ST.recalcT-=dt;
+  if(ST.wp&&Math.hypot(player.x-ST.wp.x,player.z-ST.wp.z)<(ST.mode==='car'?24:8)){say('You have arrived'+(ST.wp.name?': '+ST.wp.name:'')+'.',2.4);SFX.pass();ST.wp=null;ST.route=null;ST.routeFor=null;ST.gps=null;ST.gpsNext=null;}}
  const fmtDist=m=>{const mi=m/1609*4;return mi<.1?Math.round(m*3.28*4/10)*10+' ft':mi.toFixed(mi<10?1:0)+' mi';};// the map is about a quarter of real size: show real-ish distances
  // ---- side jobs (Dec 24): TAXI (in a taxi: pick up fares, drive them where they're going) and VIGILANTE (in a police car:
  // run down the suspect's car). The JOB button starts/ends one; getting out ends it.
@@ -1301,7 +1307,22 @@ async function midwest(s){
   g.strokeStyle='#000';g.lineWidth=3;g.beginPath();g.arc(rx,ry,rr,0,7);g.stroke();g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('N',rx+Math.sin(-cam.yaw-Math.PI)*(rr-8),ry-Math.cos(-cam.yaw-Math.PI)*(rr-8)+3);
    // the time of day under the radar
    const tm=LT.clock(W.hour);g.font='bold 12px sans-serif';g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(tm,rx,ry+rr+15);g.fillStyle=W.day&&W.day.night>.5?'#b8c8ff':'#ffe6a8';g.fillText(tm,rx,ry+rr+15);
-   if(ST.route){const dl=RT.pathLen(ST.route),tx=(ST.wp?'◆ ':'! ')+fmtDist(dl);g.font='bold 11px sans-serif';g.strokeText(tx,rx,ry+rr+29);g.fillStyle=ST.wp?'#d7a6ff':'#ffd23a';g.fillText(tx,rx,ry+rr+29);}
+   if(ST.route){const dl=ST.routeLeft||RT.pathLen(ST.route),tx=(ST.wp?'◆ ':'! ')+fmtDist(dl);g.font='bold 11px sans-serif';g.strokeText(tx,rx,ry+rr+29);g.fillStyle=ST.wp?'#d7a6ff':'#ffd23a';g.fillText(tx,rx,ry+rr+29);
+    // turn-by-turn, like a car GPS: the next instruction (arrow, distance, the road), or Recalculating
+    const nx=ST.gpsNext;if(nx||ST.recalcT>0){const by=ry+rr+37,bw=Math.max(rr*2+12,128),bx=Math.max(4,rx-bw/2),bh=36;g.fillStyle='#0a0f18d8';g.beginPath();g.roundRect?g.roundRect(bx,by,bw,bh,8):g.rect(bx,by,bw,bh);g.fill();
+     const col=ST.wp?'#d7a6ff':'#ffd23a';
+     if(ST.recalcT>0){g.fillStyle=col;g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('Recalculating…',bx+bw/2,by+22);}
+     else{const ax=bx+18,ay=by+18,k=nx.kind;g.save();g.translate(ax,ay);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=3;g.lineCap='round';g.lineJoin='round';
+      const turn=k==='left'?-1:k==='right'?1:k==='slight-left'?-.5:k==='slight-right'?.5:0;
+      if(k==='arrive'){g.beginPath();g.arc(0,-2,6,0,7);g.stroke();g.beginPath();g.arc(0,-2,2,0,7);g.fill();g.beginPath();g.moveTo(0,4);g.lineTo(0,11);g.stroke();}
+      else if(k==='uturn'){g.beginPath();g.moveTo(4,11);g.lineTo(4,-3);g.arc(-1,-3,5,0,Math.PI,true);g.lineTo(-6,6);g.stroke();g.beginPath();g.moveTo(-10,3);g.lineTo(-6,9);g.lineTo(-2,3);g.fill();}
+      else{g.beginPath();g.moveTo(0,11);g.lineTo(0,1);const ex=turn*9,ey=-8+Math.abs(turn)*4;g.quadraticCurveTo(0,ey,ex,ey);g.stroke();const an=Math.atan2(ey-(ey),ex)||(turn?0:-Math.PI/2),dir=turn?(turn>0?0:Math.PI):-Math.PI/2;void an;
+       g.save();g.translate(turn?ex:0,turn?ey:-9);g.rotate(dir);g.beginPath();g.moveTo(5,0);g.lineTo(-2,-5);g.lineTo(-2,5);g.fill();g.restore();}
+      g.restore();
+      const verb=k==='arrive'?'Arrive':k==='uturn'?'U-turn':k==='continue'?'Continue':k==='slight-left'?'Keep left':k==='slight-right'?'Keep right':k==='left'?'Turn left':'Turn right';
+      g.textAlign='left';g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(fmtDist(nx.dist)+' · '+verb,bx+34,by+15);g.fillStyle='#cfd6e4';g.font='11px sans-serif';
+      const nm=k==='arrive'?(ST.wp&&ST.wp.name||'your destination'):nx.name?'onto '+nx.name:'';let t2=nm;while(t2.length>4&&g.measureText(t2).width>bw-40)t2=t2.slice(0,-2);if(t2!==nm)t2+='…';g.fillText(t2,bx+34,by+29);}
+     g.textAlign='center';}}
    btnRects.push({id:'map',x:rx,y:ry,r:rr*.95});
    if(W.phase==='play'&&!W.ride){const qx=rx+rr+20,qy=ry+rr-8;g.fillStyle='#000b';g.beginPath();g.arc(qx,qy,17,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.font='18px sans-serif';g.fillStyle='#fff';g.fillText('📱',qx,qy+6);btnRects.push({id:'phone',x:qx,y:qy,r:19});}}
   // money, health, stars, weapon (top right, under the pills)
