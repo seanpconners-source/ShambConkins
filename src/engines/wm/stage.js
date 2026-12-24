@@ -11,7 +11,9 @@ const {NECKS}=require('src/data/wmNecks.js');
 // Faces on GPT's headless bodies: src/engines/gameshow/heads.js (one rule for every show). wear(): the neck in the collar's hole, the
 // body, the head with its chin on the spot placed for this body (src/data/wmNecks.js: [x, chin y, face width]), then the hand that belongs in front.
 const maskOf=n=>WS.picture(n+'-mask');
-function wear(g,id,mood,nk,at,k,dir,body,front=null){const [x,y]=at(nk[0],nk[1]);drawNeck(g,id,x,y,nk[2]*k);body();headAt(g,id,mood,x,y,nk[2]*k,dir);if(front)front();}
+// CHIN_UP: every head sits this share of a face width higher than the measured spot (owner, Dec 24: "the heads are a little low")
+const CHIN_UP=.16;
+function wear(g,id,mood,nk,at,k,dir,body,front=null){const [x,y0]=at(nk[0],nk[1]),y=y0-nk[2]*k*CHIN_UP;drawNeck(g,id,x,y,nk[2]*k*.82);body();headAt(g,id,mood,x,y,nk[2]*k,dir);if(front)front();}
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=n=>'$'+n.toLocaleString('en-US');
 function txt(g,str,x,y,size,col,{font='"SC Nunito",sans-serif',w=900,max=0,align='center'}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
