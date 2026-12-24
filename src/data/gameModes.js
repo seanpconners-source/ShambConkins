@@ -14,7 +14,7 @@ const MODE_SETS=[
  ['casino','Casino Night','Table',[['blackjack','Blackjack'],['five-card','Poker'],['roulette','Roulette'],['bond-baccarat','Baccarat'],['liars-dice',"Liar's Dice"]]],
  ['rush','Microgame Rush','Mode',[['microgame-rush','Rush'],['rush-marathon','Marathon']]],
  ['hyrule','The Legend of Zelda','Mode',[['hyrule-rupee-rush','Rupee Rush'],['hyrule-sword-duel','Sword Duel']]],
- ['clue','Clue','Mode',[['clue-whodunit','Whodunit'],['clue-lineup','Lineup']]],
+ ['clue','Clue','Mode',[['clue-whodunit','Whodunit'],['clue-lineup','Eyewitness']]],
  ['monopoly','Monopoly','Mode',[['monopoly-speed-die','Speed Die'],['monopoly-auction','Auction']]],
  ['candy','Candy Land','Mode',[['candy-gumdrop-catch','Gumdrop Catch'],['candy-color-dash','Color Card Dash']]],
  ['baseball','Major League Baseball','Mode',[['major-league-fielding','Bat & Field'],['major-league-bats','Home Run Derby']]],

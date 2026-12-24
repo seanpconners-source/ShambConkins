@@ -174,7 +174,8 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
   const sc=[0,0];for(const p of [0,1]){G.live={score:0};await G.pass(p,text?text(p,sc[0]):p?`${names[0]} scored ${fmt(sc[0])}. Your turn, ${names[1]}!`:`${names[0]} goes first.`,ready);G.turn=p;const r=await run(p);sc[p]=Math.round(r.score);s.setScores(sc);}
   G.finish(sc,line(...sc));};
  G.finish=(scores,text)=>{tune?.stop();s.finish(scores,text);};
- G.pass=async(p,text,btn='Ready')=>{if(!await s.pass(p,text,btn))throw STOP;};
+ // the hand-over card names the player who should take the phone (both = a card for the two of them)
+ G.pass=async(p,text,btn='Ready',both=false)=>{const q=s.shared;s.shared=both&&q;let ok;try{const r=s.pass(p,text,btn);s.shared=q;ok=await r;}finally{s.shared=q;}if(!ok)throw STOP;};
  // debug.bot() = tests/online-native.mjs and the fuzzer: this phone plays itself from here on
  s.debug={G,st,bot:()=>{if(st.auto)return 0;st.auto=true;if(G.scene?.enter)G.scene.act?.(G.scene.enter);return 'auto';},get net(){return G.driver?.net?{tick:G.driver.tick,rolls:G.driver.rolls,resyncs:G.driver.resyncs,stalls:G.driver.stalls}:undefined;},get scene(){return G.scene;},hits:()=>G.hits,get pad(){return pad;}};
  return G;}
