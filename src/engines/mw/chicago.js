@@ -66,6 +66,7 @@ const REGIONS=[
  {x0:-4960,x1:-2540,z0:-10920,z1:-10800,name:'I-90',hwy:true},
  {x0:-4960,x1:-4840,z0:-12480,z1:-10800,name:'Dan Ryan Expy',hwy:true},
  {x0:-4910,x1:-4730,z0:-12880,z1:-12010,name:'West Loop'},
+ {x0:-4840,x1:-4660,z0:-11720,z1:-11520,name:'Rate Field'},// the White Sox (real: 35th St at the Dan Ryan)
  {x0:-4760,x1:LAKE_X,z0:-13070,z1:-12010,name:'The Loop'},
  {x0:-4590,x1:LAKE_X,z0:-13410,z1:-13060,name:'River North'},
  {x0:-4440,x1:LAKE_X,z0:-14040,z1:-13400,name:'North Side'},
@@ -81,6 +82,7 @@ function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
  for(let i=0;i+1<gx.length;i++)for(let j=0;j+1<gz.length;j++)P(gx[i],gx[i+1],gz[j],gz[j+1],{town:'gary'});
  for(let j=0;j+1<gz.length;j++)P(gx[gx.length-1],HX-4,gz[j],gz[j+1],{town:'garyeast'});
  P(-3000,-2300,-11100,-10915,{town:'mill',noSlab:true});
+ P(-4840,-4660,-11720,-11540,{town:'sox',open:'w'});// Rate Field, east of the Dan Ryan at 35th St
  // the Loop (LaSalle stops at Jackson: the Board of Trade's block runs Wells to Clark)
  const LC=[CX.wackerW,CX.wells,CX.lasalle,CX.clark,CX.dearborn,CX.state,CX.wabash,CX.mich];
  const LR=[CZ.wacker,CZ.lake,CZ.randolph,CZ.washington,CZ.madison,CZ.monroe,CZ.adams,CZ.jackson,CZ.vanburen,CZ.congress,CZ.harrison,CZ.roosevelt];
@@ -153,11 +155,15 @@ const LANDMARKS=[
  {id:'hotelgary',name:'Hotel Gary',x0:-2780,z0:-10820},
  {id:'palace',name:'Palace Theater (abandoned)',x0:-2780,z0:-10660},
  {id:'jackson5',name:'The Jackson 5 house',x0:-2940,z0:-10500},
- {id:'garyworks',name:'Gary Works',x0:-3000,z0:-11100}];
+ {id:'garyworks',name:'Gary Works',x0:-3000,z0:-11100},
+ {id:'steelyard',name:'U.S. Steel Yard',x0:-2940,z0:-10820},// the RailCats' ballpark by the toll road
+ {id:'ratefield',name:'Rate Field',x0:-4840,z0:-11720}];
 
 // what stands on the landmark cells. ctx = {blds,parks,lots,plazas,R,pick,split}
 function special(c,lm,ctx){const {blds,lots,plazas,R,pick}=ctx,L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
  switch(lm.id){
+ case 'steelyard':ctx.parks.push({...L,kind:'ballpark',label:'lm:steelyard'});return true;
+ case 'ratefield':ctx.parks.push({...L,kind:'ballpark',label:'lm:ratefield'});return true;
  case 'willis':{// nine square tubes bundled 3 x 3, dropping off at different heights (floors x 2.2 m), the black skin
   const s=(L.x1-L.x0)/3,t=Math.min(s,(L.z1-L.z0)/3),x0=cx-1.5*s,z0=cz-1.5*t;const F=[[50,90,66],[66,108,108],[50,90,90]];
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)blds.push({x0:x0+i*s,x1:x0+(i+1)*s,z0:z0+j*t,z1:z0+(j+1)*t,h:F[j][i]*2.2,style:'blackglass',lm:j===1&&i===1?'willis':'willis-tube',su:s/2,sv:8});
