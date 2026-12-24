@@ -68,8 +68,10 @@ async function midwest(s){
   // missing = the drawn signs
   for(const k of ['srlogo','ussign']){const lg=await pic('city:'+k);if(lg)art[k]=lg;}
   {const ads=ids.filter(id=>adTex[id]);world=WB.buildWorld(R,CITY.cityPart(city,'c'),{ads,art,zone:'c'});loadK=.8;loadMsg='Building the road to Indianapolis…';await new Promise(r=>setTimeout(r,20));
-   worldN=WB.buildWorld(R,CITY.cityPart(city,'n'),{ads,art,zone:'n',share:world});
-   world.box={x0:-1500,x1:1500,z0:-1000,z1:1700};worldN.box={x0:-3800,x1:600,z0:-6900,z1:-300};worlds=[world,worldN];}loadK=.85;
+   worldN=WB.buildWorld(R,CITY.cityPart(city,'n'),{ads,art,zone:'n',share:world});loadK=.82;loadMsg='Building I-65 to Gary…';await new Promise(r=>setTimeout(r,20));
+   const worldH=WB.buildWorld(R,CITY.cityPart(city,'h'),{ads,art,zone:'h',share:world});loadK=.84;loadMsg='Building Chicago…';await new Promise(r=>setTimeout(r,20));
+   const worldK=WB.buildWorld(R,CITY.cityPart(city,'k'),{ads,art,zone:'k',share:world});
+   world.box={x0:-1500,x1:1500,z0:-1000,z1:1700};worldN.box={x0:-3800,x1:600,z0:-6900,z1:-300};worldH.box={x0:-3800,x1:-1400,z0:-10300,z1:-4800};worldK.box={x0:-5800,x1:-1300,z0:-15000,z1:-10300};worlds=[world,worldN,worldH,worldK];}loadK=.85;
   try{masks=LT.windowMasks(R,world.src,require("src/data/cityTextures.js").SLOTS);}catch(e){console.warn('window masks',e);}
   {const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);blob=R.texture(cv,{mips:true});
    const q=WB.geo();WB.quad(q,[-1,0,1],[1,0,1],[1,0,-1],[-1,0,-1],[0,1,0],[[0,1],[1,1],[1,0],[0,0]]);flatQuad=WB.bake(R,q);}
@@ -455,6 +457,9 @@ async function midwest(s){
   for(const m of wd.meshes){const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
   if(wd.ao)R.draw(wd.ao,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
   for(const b of wd.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
+  // turning things (wind turbines, the Ferris wheel) and the L trains going round the Loop
+  if(wd.spin)for(const sp of wd.spin){if(Math.abs(sp.x-eye[0])+Math.abs(sp.z-eye[2])>1100)continue;R.draw(wd.spinM[sp.key],spinMat(sp.x,sp.y,sp.z,sp.yaw,sp.a0+t*sp.w),{});}
+  if(wd.movers)for(const mv of wd.movers){if(Math.abs(mv.path[0][0]-eye[0])+Math.abs(mv.path[0][1]-eye[2])>1600)continue;for(let k=0;k<mv.cars;k++){const q=pathAt(mv,mv.off+t*mv.speed-k*mv.gap);R.draw(wd.movM[mv.key],G.placeY(q.x,mv.y,q.z,q.yaw),{});}}
   if(wd.lamps)R.draw(wd.lamps,I,{unlit:1,tint:day.lamps>0?[1+day.lamps*.5,.95+day.lamps*.3,.8+day.lamps*.1,1]:[.62,.62,.58,1]});
   // traffic lights
   const tt=traffic.t;for(const d of ['ns','ew']){const st=TR.light(d,tt);for(const k of ['r','y','g']){const m=wd.bulbMesh[d+k];if(!m)continue;const on=st===k,col=k==='r'?[1,.12,.08,1]:k==='y'?[1,.75,.1,1]:[.2,1,.35,1];R.draw(m,I,{unlit:1,tint:on?col:[.12,.12,.12,1]});}}}
@@ -483,6 +488,10 @@ async function midwest(s){
  // simple meshes for markers, pickups and effects
  const unitBox=(()=>{const g=WB.geo();WB.boxP(g,-1,-1,-1,1,1,1,[255,255,255,255]);return WB.bake(R,g);})();
  const cylMesh=(()=>{const g=WB.geo();WB.cyl(g,0,0,0,1,1,1,24,[255,255,255,255],{cap:false});return WB.bake(R,g);})();
+ // a spinner's matrix: placed at x,y,z, faced by yaw, turned a round its own z axis
+ function spinMat(x,y,z,yaw,a){const c=Math.cos(yaw),s=Math.sin(yaw),ca=Math.cos(a),sa=Math.sin(a),o=new Float32Array(16);o[0]=c*ca;o[1]=sa;o[2]=-s*ca;o[4]=-c*sa;o[5]=ca;o[6]=s*sa;o[8]=s;o[10]=c;o[12]=x;o[13]=y;o[14]=z;o[15]=1;return o;}
+ // a point d metres along a mover's closed path, and the heading there
+ function pathAt(mv,d){d=((d%mv.len)+mv.len)%mv.len;let i=1;while(i<mv.cum.length-1&&mv.cum[i]<d)i++;const P=mv.path,a=P[i-1],b=P[i%P.length],k=(d-mv.cum[i-1])/((mv.cum[i]-mv.cum[i-1])||1);return {x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,yaw:Math.atan2(b[0]-a[0],b[1]-a[1])};}
  function boxM(x,y,z,yaw,sx,sy,sz){const c0=Math.cos(yaw),s0=Math.sin(yaw),o=new Float32Array(16);o[0]=c0*sx;o[2]=-s0*sx;o[5]=sy;o[8]=s0*sz;o[10]=c0*sz;o[12]=x;o[13]=y;o[14]=z;o[15]=1;return o;}
  function segM(x0,y0,z0,x1,y1,z1,r){const dx=x1-x0,dy=y1-y0,dz=z1-z0,l=Math.hypot(dx,dy,dz)||1,ax=[dx/l,dy/l,dz/l];let up=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];
   const b=nrm([ax[1]*up[2]-ax[2]*up[1],ax[2]*up[0]-ax[0]*up[2],ax[0]*up[1]-ax[1]*up[0]]),cc=[b[1]*ax[2]-b[2]*ax[1],b[2]*ax[0]-b[0]*ax[2],b[0]*ax[1]-b[1]*ax[0]],o=new Float32Array(16);

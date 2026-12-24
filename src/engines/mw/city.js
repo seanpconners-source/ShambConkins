@@ -33,7 +33,7 @@ const LICKING={x0:330,x1:360,bz0:612,bz1:628};// the drivable/walkable box (wall
 const KY={z0:612};
 
 // deck height over the river (a gentle hump); 0 everywhere else
-function heightAt(x,z){if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
+function heightAt(x,z){if(z<-10300)return IND.CHI.heightAt(x,z);if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
 const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
 
 // ---------------------------------------------------------------- road graph: intersections + segments
@@ -41,10 +41,12 @@ function buildRoads(){
  const nodes=[],key=new Map(),at=(x,z)=>{const k=x+','+z;let n=key.get(k);if(n==null){n=nodes.length;nodes.push({id:n,x,z,links:[],streets:[]});key.set(k,n);}return n;};
  for(const [nn,x,z0,z1] of NS)for(const [en,z,x0,x1] of EW)if(x>=x0&&x<=x1&&z>=z0&&z<=z1){const n=at(x,z);nodes[n].streets.push(nn,en);}
  const segs=[];
- const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:false,hwy:IND.HWY.has(name)};segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
+ const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:IND.CHI.onBridge((nodes[a].x+nodes[b].x)/2,(nodes[a].z+nodes[b].z)/2),hwy:IND.HWY.has(name)};segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
  for(const [nm,x,z0,z1] of NS){const on=nodes.filter(n=>n.x===x&&n.z>=z0&&n.z<=z1).sort((a,b)=>a.z-b.z);
   for(let i=0;i+1<on.length;i++){const s=link(on[i].id,on[i+1].id,nm,'ns');if(x===BRIDGE.x&&on[i].z<=BRIDGE.z0&&on[i+1].z>=BRIDGE.z1)s.bridge=true;}}
  for(const [nm,z,x0,x1] of EW){const on=nodes.filter(n=>n.z===z&&n.x>=x0&&n.x<=x1).sort((a,b)=>a.x-b.x);for(let i=0;i+1<on.length;i++)link(on[i].id,on[i+1].id,nm,'ew');}
+ // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
+ for(const n of nodes)n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;
  return {nodes,segs};}
 
 // ---------------------------------------------------------------- blocks and what stands on them
@@ -59,7 +61,7 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  // Riverpointe (Mom & Dad's complex) at its real size: one open cell east of Dayton Ave (drives, no sidewalk slab)
  cells.push({x0:900,x1:1300,z0:620,z1:1010,ky:true,town:'riverpointe',noSlab:true});
  cells.push(...IND.cells());
- for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
+ for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;if(c.keep){c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;continue;}c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
  // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
  // their own sidewalk, so the city doesn't end in an empty lot
  const H=ROAD/2,E2=[{x0:-330,x1:330,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
@@ -97,6 +99,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
  const lmAt=new Map(LANDMARKS.map(l=>[l.x0+','+l.z0,l]));
  for(const c of cells){const L=c.lot,lm=lmAt.get(c.x0+','+c.z0);c.lm=lm?.id||null;
   if(lm&&(special(c,lm)||IND.special(c,lm,{blds,parks,lots,plazas,R,pick,split})))continue;
+  if(c.town&&IND.CHI.fill(c,{blds,parks,lots,plazas,R,pick,split}))continue;// Gary + Chicago (mw/chicago.js)
   if(c.town==='north')continue;// the true-layout north side: only its landmark cells hold anything
   if(c.town==='river'||c.town==='burbs'){houses(c,L);continue;}
   if(c.town==='park'){warehouses(c,L);continue;}
@@ -241,6 +244,12 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.WATER)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.cutBridges(q));
  for(const br of IND.BRIDGES){const alongX=br.x1-br.x0>br.z1-br.z0;if(alongX)box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.1,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.1,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.1,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.1,kind:'fence'});}
+ // Chicago: the river and its branches + the Calumet (the lake needs no walls: the map's edge stops you at the shore),
+ // the bascule bridges' railings, the L's columns
+ for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
+ for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
+  else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
+ box.push(...IND.CHI.solids());
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
@@ -255,14 +264,16 @@ function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
 // on a street of the map (Cincinnati/KY + Indy)
 const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)||EW.some(([,sz,x0,x1])=>Math.abs(z-sz)<m&&x>x0-m&&x<x1+m);
 // where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
-function surfaceAt(city,x,z){if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
+function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
  if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
  return 'road';}
 
-// the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy
-function cityPart(city,zone){const inC=(x,z)=>IND.inCincy(x,z)===(zone==='c');const mid=o=>inC((o.x0+o.x1)/2,(o.z0+o.z1)/2);
+// the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy, 'h' = I-65 on
+// north to Gary, 'k' = Gary + Chicago
+const zoneOf=(x,z)=>IND.inCincy(x,z)?'c':IND.CHI.zoneOf(x,z)||'n';
+function cityPart(city,zone){const inC=(x,z)=>zoneOf(x,z)===zone;const mid=o=>inC((o.x0+o.x1)/2,(o.z0+o.z1)/2);
  return {...city,zone,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
   parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):p.pts?inC(...p.pts[0]):p.poly?inC(...p.poly[0]):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
 function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.solid.box.push(...require("src/engines/mw/interiors.js").interiorSolids());city.index=solidIndex(city.solid);return city;}
-Object.assign(exports,{makeCity,cityPart,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});
+Object.assign(exports,{makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});

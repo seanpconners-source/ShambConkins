@@ -692,7 +692,9 @@
   "src/engines/gameshow/promoScenes.js",
   "src/engines/megaquiz/chunkyTime.js",
   "src/data/family.js",
-  "src/engines/megaquiz/danRage.js"
+  "src/engines/megaquiz/danRage.js",
+  "src/engines/mw/chicago.js",
+  "src/engines/mw/chiWorld.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

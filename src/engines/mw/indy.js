@@ -8,6 +8,7 @@
 // White River = HOME (the owner's house, a wooded lot; NO address anywhere in the game, it is just "Home"); west on I-65
 // to Whitestown's business park = UNLIMITED SAVORY SYSTEMS (the owner's work). Hand-placed from public knowledge and the
 // owner's own photos/plans (kept off the repo). Pure data, no DOM; city.js merges it into the map.
+const CHI=require("src/engines/mw/chicago.js");// the road on to Gary and Chicago (merged in below)
 const CINCY={x0:-330,x1:1090,z0:-378,z1:800};// the old map (everything else is 'north')
 const MER=-600;// Meridian St = the line of I-74 coming in from the south
 const XS=[['West St',-888],['Senate Ave',-816],['Capitol Ave',-744],['Illinois St',-672],['Meridian St',MER],['Pennsylvania St',-528],['Delaware St',-456],['Alabama St',-384],['East St',-312]];
@@ -36,15 +37,17 @@ const NS=[
  ['Solana Dr',XSOLDR,Z78,ZSWAY],['Clearwater Ln',XCL,Z82,ZCL_N],
  // dead ends (one node each, no segment): the side streets stop short of Keystone, Solana Pl / Solana Way curve away
  ['',XSTUB,ZA,ZA],['',XSTUB,ZB,ZB],['',XSTUB,ZBEACH,ZBEACH],['',XE205,ZB,ZB],['',XSPL_E,ZSPL,ZSPL],['',XSWAY_E,ZSWAY,ZSWAY],['',XCL+120,Z82,Z82],
- ['Fieldstone Dr',PERRY,-5400,-4888],['Park Dr',-2080,-5400,-5160]];
+ ['Fieldstone Dr',PERRY,-5400,-4888],['Park Dr',-2080,-5400,-5160],
+ ...CHI.NS];
 const EW=[
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
  ['Market St',-4636,IX0,-672],['Market St',-4636,-528,IX1],
- ['I-65',-4888,PERRY,IX0],
+ ['I-65',-4888,CHI.HX,IX0],
  ['E 82nd St',Z82,MER,XCL+120],['E 80th St',Z80,MER,WRD],['',ZA,XSTUB,WRD],['',ZB,XSTUB,XE205],['Beach Ave',ZBEACH,XSTUB,WRD],['E 78th St',Z78,MER,WRD],
  ['Solana Pl',ZSPL,XSOLDR,XSPL_E],['Solana Way',ZSWAY,XSOLDR,XSWAY_E],
- ['Whitestown Pkwy',-5400,PERRY,-2080],['Perry Blvd',-5160,PERRY,-2080]];
-const HWY=new Set(['I-74','I-65']);
+ ['Whitestown Pkwy',-5400,PERRY,-2080],['Perry Blvd',-5160,PERRY,-2080],
+ ...CHI.EW];
+const HWY=new Set(['I-74','I-65',...CHI.HWY]);
 
 // where you can be (the edge walls fill everything else in WORLD)
 // Riverpointe (Mom & Dad's complex, Dayton KY) at its real size, south of the river past the old box's east end
@@ -58,8 +61,9 @@ const REGIONS=[CINCY,RIVERPOINTE,
  {x0:-660,x1:60,z0:-5800,z1:-5300,name:'White River'},
  {x0:-660,x1:-20,z0:-5300,z1:-5040,name:'Solana'},
  {x0:-2340,x1:-880,z0:-4960,z1:-4820,name:'I-65',hwy:true},
- {x0:-2580,x1:-2040,z0:-5470,z1:-4820,name:'Whitestown'}];
-const WORLD={x0:-2640,x1:1310,z0:-6760,z1:1022};
+ {x0:-2580,x1:-2040,z0:-5470,z1:-4820,name:'Whitestown'},
+ ...CHI.REGIONS];
+const WORLD={x0:CHI.WORLD.x0,x1:1310,z0:CHI.WORLD.z0,z1:1022};
 
 // Indy blocks. The four blocks round Meridian & Market are one: Monument Circle.
 function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
@@ -76,6 +80,7 @@ function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
  lm(XSOLDR,-200,Z78,ZSPL);lm(MER,XSOLDR,Z78,ZSWAY);lm(XSOLDR,-260,ZSWAY,-5040);lm(XSOLDR,-260,ZSPL,ZSWAY);lm(LC_O[0]-200,XCL,LC_O[1]-50,Z82);
  // Whitestown business park along the plant's street
  out.push({x0:-2540,x1:PERRY,z0:-5420,z1:-4888,town:'park'},{x0:PERRY,x1:-2080,z0:-5400,z1:-5160,town:'park'},{x0:PERRY,x1:-2080,z0:-5160,z1:-4888,town:'park'});
+ out.push(...CHI.cells());
  return out;}
 const LANDMARKS=[
  {id:'circle',name:'Monument Circle',x0:-672,z0:-4720},
@@ -94,7 +99,7 @@ const LANDMARKS=[
  {id:'solanawest',name:'Solana at the Crossings',x0:MER,z0:Z78},
  {id:'lakeclear',name:'Lake Clearwater',x0:LC_O[0]-200,z0:LC_O[1]-50},
  {id:'crossing',name:'Keystone at the Crossing',x0:MER,z0:-6680},
-];
+ ...CHI.LANDMARKS];
 // what stands on the Indy cells that are landmarks. ctx = {blds,parks,lots,plazas,R,pick,split}
 function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
  switch(lm.id){
@@ -120,7 +125,7 @@ function special(c,lm,ctx){const {blds,lots,plazas,R,pick,split}=ctx,L=c.lot,cx=
  case 'solanawest':solanaWest(c,ctx);return true;
  case 'wrdeast':wrdEast(c,ctx);return true;
  case 'unionchapel':unionChapel(c,ctx);return true;}
- return false;}
+ return CHI.special(c,lm,ctx);}
 // HOME (owner's Street View + floor plan + aerial, Dec 21): a two-storey blue-gray lap-siding house with a hip roof, a
 // one-storey wing on its left with a white-railed deck, a covered front porch on white square columns, a detached garage
 // on the left (north), the circle drive with its gravel island in front, the above-ground pool behind on the right, a
@@ -302,6 +307,7 @@ function edgeBoxes(top=9){const xs=[...new Set([WORLD.x0,WORLD.x1,...REGIONS.fla
 const inCincy=(x,z)=>x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
 // a place name for the HUD
 function placeName(x,z){
+ {const n=CHI.placeName(x,z);if(n)return n;}
  if(x<-2000)return 'Whitestown, IN';
  if(z<-5040&&x>-700){const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;
   if(x>LC_O[0]-230&&x<LC_O[0]+80&&z>LC_O[1]-80&&z<LC_O[1]+110)return x>XCL+4&&z>LC_O[1]-40?'82 Flats':'Lake Clearwater';
@@ -314,4 +320,4 @@ function placeName(x,z){
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
  if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:l.id==='jw'?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}
-Object.assign(exports,{CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});
+Object.assign(exports,{CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});
