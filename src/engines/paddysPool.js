@@ -47,6 +47,8 @@ async function paddysPool(s){
  const [c,x]=s.canvas(760,560,{fill:true});const fb=fullBleed(s,{bg:'#0b0807'});s.body.classList.add('drag-arena-body');s.controls([]);
  const net=isOnline(s)?s.online:null,me=net?net.me:0,cpu=isCpu(s);if(net)s.hotseat=true;
  const arcade=s.origin==='arcade'&&!net&&!s.solo?.duel;
+ // a match inside the pub story (s.story, src/engines/cue/match.js): its own table, cue, race and rules of the house; no pool-hall cash
+ const story=s.story||null;if(story)game=story.game;
  const P=store.profile;if(P)P.poolHall=HALL.validHall(P.poolHall);
  const hall=P?.poolHall||HALL.freshHall();
  const save=()=>{if(P){P.poolHall=hall;try{saveProfile(P);}catch{}}};
@@ -68,7 +70,7 @@ async function paddysPool(s){
  };
  const showDecor=id=>loadout.decor.includes(id);
  // ---------------------------------------------------------------- loadout + table
- let loadout=HALL.loadout(hall),T=PH.buildTable(loadout.table.feel),theirCue=loadout.cue;
+ let loadout=story?HALL.loadout({...HALL.freshHall(),...story.hall}):HALL.loadout(hall),T=PH.buildTable(loadout.table.feel),theirCue=loadout.cue;
  {const r=hall.room||{},w=loadout.table.look&&loadout.table.look.wear;PS.preloadPool(['logo','table-'+loadout.table.id,'hall-table-'+loadout.table.id,'cue-'+loadout.cue.id,w?'wear-'+w:'','floor-'+r.reno,'wall-'+r.reno,'hall-'+r.reno,'hall-bar-'+r.bar,'hall-light-'+r.light,r.tv?'hall-tv-'+r.tv:'',...(hall.decor||[]).map(d=>'decor-'+d)]);}
  const cueOf=p=>net?(p===me?loadout.cue:theirCue):loadout.cue;
  // ---------------------------------------------------------------- state
@@ -131,7 +133,7 @@ async function paddysPool(s){
  function aimAtRack(){const cb=cueBall(),head=S.balls.filter(b=>b.on&&b.id).sort((a,b)=>a.x-b.x)[0];if(head)S.angle=Math.atan2(head.y-cb.y,head.x-cb.x);}
  const targetIds=()=>{const on=S.balls.filter(b=>b.on&&b.id).map(b=>b.id);return RU.targets(S.m,on);};
  function banner(text,sub='',col='#ffd23f',dur=1.8){S.banner.push({text,sub,col,dur,t0:null});}
- function quip(kind){if(Math.random()<.45&&kind!=='win'&&kind!=='runout')return;const list=QUIPS[kind];if(!list)return;const [id,line]=list[Math.floor(Math.random()*list.length)];S.quip={id,line,t0:t,dur:3.2};}
+ function quip(kind){if(story){story.on?.(kind);return;}if(Math.random()<.45&&kind!=='win'&&kind!=='runout')return;const list=QUIPS[kind];if(!list)return;const [id,line]=list[Math.floor(Math.random()*list.length)];S.quip={id,line,t0:t,dur:3.2};}
  function earn(p,key,n=1){const v=Math.round(HALL.CASH[key]*n*(perk('tip-jar')?1+HALL.TIP:1));if(!v)return;S.cash[p][key]=(S.cash[p][key]||0)+v;}
  // ---------------------------------------------------------------- shooting
  function shotParams(){const st=cueOf(S.m.turn).stats,dir=[Math.cos(S.angle),Math.sin(S.angle)];return {dir,speed:Math.max(8,S.power*330*st.power),side:S.side,vert:S.vert};}
@@ -181,7 +183,7 @@ async function paddysPool(s){
    if(legalPots)sfx.cheer();}
   for(const id of out.respot){const b=S.balls.find(q=>q.id===id);if(b)PH.spotBall(S.balls,b);}
   const cb=cueBall();if(!cb.on){cb.on=true;cb.x=-HX/2;cb.y=0;cb.vx=cb.vy=0;if(!PH.freeSpot(S.balls,cb.x,cb.y,0))for(let k=1;k<30&&!PH.freeSpot(S.balls,cb.x,cb.y,0);k++)cb.y=(k%2?1:-1)*Math.ceil(k/2)*2.4;}
-  if(out.foul){S.foulMsg=out.foul;banner(out.foul==='Scratch'?'SCRATCH!':'FOUL',out.foul==='Scratch'?`${name(1-who)}: ball in hand`:`${out.foul} · ${name(1-who)}: ball in hand`,'#ff5a4a',2.2);quip(out.foul==='Scratch'?'scratch':'foul');sfx.boo();vibrate([20,40,20]);}
+  if(out.foul){if(story&&out.foul==='Scratch'&&who===0)story.scratched=true;S.foulMsg=out.foul;banner(out.foul==='Scratch'?'SCRATCH!':'FOUL',out.foul==='Scratch'?`${name(1-who)}: ball in hand`:`${out.foul} · ${name(1-who)}: ball in hand`,'#ff5a4a',2.2);quip(out.foul==='Scratch'?'scratch':'foul');sfx.boo();vibrate([20,40,20]);}
   else if(!out.keep&&out.winner===null){if(Math.random()<.3)quip('miss');}
   const wasBreak=m.isBreak,run=m.runOut[who];
   RU.apply(m,out);
@@ -212,7 +214,7 @@ async function paddysPool(s){
  const waits=[];const wait=sec=>new Promise(r=>waits.push({at:t+sec,r}));
  // ---------------------------------------------------------------- match end: cash summary
  function finishMatch(){
-  const m=S.m,w=m.over;earn(w,'match');
+  const m=S.m,w=m.over;if(story){s.finish(m.racks.slice(),`${name(w)} wins ${m.racks[w]}-${m.racks[1-w]}`);return;}earn(w,'match');
   const mult=cpu?(HALL.CPU_K[s.solo?.level]||1):1;
   const tot=[0,1].map(p=>Math.round(Object.values(S.cash[p]).reduce((a,b)=>a+b,0)*(cpu&&p===0?mult:1)));
   const mine=[0,1].filter(p=>human(p));let gain=0;for(const p of mine)gain+=tot[p];
@@ -571,6 +573,8 @@ async function paddysPool(s){
  // ---------------------------------------------------------------- frame
  s.frame(dt=>{t+=dt;easeAim(dt);layout();
   for(let i=waits.length-1;i>=0;i--)if(t>=waits[i].at){waits[i].r();waits.splice(i,1);}
+  // one drink too many: the cue sways while you aim
+  if(story?.sway&&S.phase==='aim'&&S.m&&S.m.turn===0&&!s.paused){const q=(Math.sin(t*1.3)+Math.sin(t*2.1+1)*.6)*story.sway*.02;S.angle+=q-(S.sw||0);S.sw=q;}
   if(!s.paused&&S.m){
    if(S.phase==='roll')rollStep(dt);
    else if(S.phase==='aim'){
@@ -586,12 +590,12 @@ async function paddysPool(s){
    play:()=>{if(hallEl)hallEl.querySelector('[data-act=play]')?.click();},bot:net?()=>{s.debug._bot=true;return 'bot';}:s.debug?.bot,
    aimAt:id=>{const b=S.balls.find(q=>q.id===id),cb=cueBall();if(b)S.angle=Math.atan2(b.y-cb.y,b.x-cb.x);},skip:()=>{if(S.phase==='summary'&&!S.ended){S.ended=true;endGame();}}};
  });
- s.hint(`PADDY'S POOL · ${game==='eight'?'8-BALL':'9-BALL'}: drag on the table to swing the cue round the cue ball (tap a ball to aim at it), use FINE AIM for tiny turns, pull the POWER bar and let go to shoot. The cue-ball button sets spin: top = follow, bottom = draw, sides = english. ${game==='eight'?'Sink your group (solids or stripes), then call a pocket and sink the 8.':'Always hit the lowest ball first; sink the 9 to win the rack.'} Fouls give ball in hand: drag the cue ball.`);
+ s.hint(`${story?'THE HOUSE TABLE':"PADDY'S POOL"} · ${game==='eight'?'8-BALL':'9-BALL'}: drag on the table to swing the cue round the cue ball (tap a ball to aim at it), use FINE AIM for tiny turns, pull the POWER bar and let go to shoot. The cue-ball button sets spin: top = follow, bottom = draw, sides = english. ${game==='eight'?'Sink your group (solids or stripes), then call a pocket and sink the 8.':'Always hit the lowest ball first; sink the 9 to win the rack.'} Fouls give ball in hand: drag the cue ball.`);
  // ---------------------------------------------------------------- go
  layout();
  if(arcade){if(s.game?.id!=='paddys-eight-ball')hall.set.game=game;await hallScreen();} // Paddy's Pool tile (owner, Nov 18): keep the last pick
  if(arcade)game=hall.set.game;const gameNow=game;
- const race=arcade?hall.set.race:net?1:1;
+ const race=story?story.race||1:arcade?hall.set.race:net?1:1;
  if(net){if(me===0){const st={t:loadout.table.id,f:loadout.felt.id,b:loadout.balls.id};net.send({setup:st});S.setupDone=true;}net.send({cue:loadout.cue.id});const t0=t;await until(()=>S.setupDone||t-t0>6);}
  if(showDecor('jukebox'))snd.music(true);s.cleanup(()=>snd.music(false));
  S.m=RU.newMatch(gameNow,{race,breaker:rackRand(0)()<.5?0:1});S.turnsThisRack=[0,0];newRack();S.phase='intro';

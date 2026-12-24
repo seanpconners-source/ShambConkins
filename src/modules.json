@@ -771,7 +771,15 @@
   "src/engines/manorWhodunit.js",
   "src/engines/manorWitness.js",
   "src/engines/unoTable.js",
-  "src/data/gameLength.js"
+  "src/data/gameLength.js",
+  "src/data/pubStory1.js",
+  "src/data/pubStory2.js",
+  "src/data/pubStory3.js",
+  "src/data/pubCast.js",
+  "src/engines/cue/script.js",
+  "src/engines/cue/art.js",
+  "src/engines/cue/match.js",
+  "src/engines/crookedCue.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

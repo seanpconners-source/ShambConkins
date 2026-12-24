@@ -34,6 +34,7 @@ for (const c of C) {
   else if (rec.unlockBy === 'dogs') ok = ['kc','mylo'].includes(c.id);
   else if (rec.unlockBy === 'southpark') ok = req('src/data/southPark.js').SOUTH_PARK_IDS.includes(c.id);
   else if (rec.unlockBy === 'dealer') ok = Object.values(req('src/data/casinoDealers.js').TABLES).some(t => t.dealer === c.id); // break the bank at their table
+  else if (rec.unlockBy === 'campaign') ok = req('src/data/pubCast.js').CAST.some(q => q.id === c.id) && ['1','2','3'].some(n => req(`src/data/pubStory${n}.js`)['S'+n].some(e => e.opp.includes(c.id))); // beat them in the pub story
   if (!ok && !pairTargets.has(c.id)) unreachable.push(`${c.id} (${rec.unlockBy || 'random'}) ways=[${[...ways]}]`);
 }
 console.log(C.length, 'characters;', unreachable.length, 'without a working unlock path');

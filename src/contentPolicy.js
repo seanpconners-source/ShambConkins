@@ -3,6 +3,7 @@ const {TACTICAL_ITEMS, CASINO_TRIVIA}=require("src/data/tacticalItems.js");
 const {MIGHTY_DUCKS_CHARACTER, MIGHTY_DUCKS_TRIVIA}=require("src/data/mightyDucksPack.js");
 const {TRAVEL_ITEMS}=require("src/data/travelItems.js");
 const {LAB_CHARACTERS}=require("src/data/savoryLab.js");
+const {CUE_CHARACTERS}=require("src/data/pubCast.js");
 const {ADVANCED_TRIVIA}=require("src/data/advancedTrivia.js");
 const {EXPANDED_TRIVIA_V42}=require("src/data/expandedTriviaV42.js");
 const {PARTY_TRIVIA}=require("src/data/partyTrivia.js");
@@ -42,6 +43,8 @@ ACTIVE_CATALOG.trivia.push(...CASINO_TRIVIA);
 ACTIVE_CATALOG.items=ACTIVE_CATALOG.items.map(balanceItem);
 ACTIVE_CATALOG.characters.push(MIGHTY_DUCKS_CHARACTER);
 ACTIVE_CATALOG.characters.push(...LAB_CHARACTERS);
+// the regulars of our own pub story, Last Call at the Crooked Cue: beaten there, they join the roster (unlockBy campaign)
+ACTIVE_CATALOG.characters.push(...CUE_CHARACTERS);
 ACTIVE_CATALOG.trivia.push(...MIGHTY_DUCKS_TRIVIA);
 ACTIVE_CATALOG.trivia.push(...ADVANCED_TRIVIA);
 ACTIVE_CATALOG.trivia.push(...PARTY_TRIVIA,...EXPANDED_TRIVIA_V42,...LEGENDS_TRIVIA,...TRIVIA3,...WARP_TRIVIA);
