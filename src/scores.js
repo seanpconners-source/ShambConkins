@@ -13,6 +13,8 @@ function base(){
  if(l&&l.protocol==='https:'&&/(^|\.)loki-mylo\.work$|\.workers\.dev$/.test(l.hostname))return `https://${l.host}`;
  return DEFAULT_HOST;
 }
+// Is this copy played from the game's site (or a test pointed at a local one)? A build opened anywhere else keeps to itself.
+function onSite(){try{if(localStorage.getItem('sc-net-host'))return true;}catch{}return !!globalThis.location&&location.protocol==='https:'&&base()===`https://${location.host}`;}
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch{return null;}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 // One id per install, only for the site's rate limit (not shown anywhere).
@@ -46,4 +48,4 @@ function flushScores(){seedScores();return flushing||=(async()=>{const out=get(O
 async function submitScore(game,run){const e=entry(game,run);if(!e.name||!e.score)return null;
  try{const r=await send(e);void flushScores();return r;}
  catch(err){if(!/answered 4(00|13)/.test(err.message)){const out=get(OUT)||[];out.push(e);put(OUT,out.slice(-50));}return null;}}
-Object.assign(exports,{submitScore,loadTop,cachedTop,flushScores});
+Object.assign(exports,{onSite,siteCall:call,installId,submitScore,loadTop,cachedTop,flushScores});

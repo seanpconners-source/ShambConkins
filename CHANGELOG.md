@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.100.2
+- New character: Derrick, with five faces of his own.
+- For 24 hours, everyone who opens the game (online, with this update) gets him, to keep. After that he turns up like everybody else: beat a game, meet him at The Garage.
+
 ## v0.100.1
 - Online on two phones: Shambtal Kombat, TowerFall Arrow Arena, Death Proof and South Park Dodgeball now finish properly. After the last point both phones could stay on the final picture for good.
 - Shambtal Kombat: a finishing move no longer makes one phone fall a step behind the other.

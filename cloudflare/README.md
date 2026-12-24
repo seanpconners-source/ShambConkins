@@ -69,6 +69,9 @@ a real-time game sends ~15-30 messages a second per phone, far below that.
 A seat whose phone has said nothing for 60 s (phones ping every 10 s) is freed when a third phone needs it.
 
 
+## Timed character drops
+`/gifts/<id>` (ids in `DROPS`, worker.js): GET = `{start, until, open}`, POST = start the window if it hasn't started (it starts once and never moves). Kept in the `Scores` object (table `drops`). The game: `src/drops.js` + `DROPS` in `src/gifts.js`, test `tests/drops.mjs`.
+
 ## High scores (ROADMAP I13)
 `/scores/<game id>`: GET = that game's top 10, POST (text/plain JSON `{name, score, character, v, install}`) = keep that name's best and answer the new top 10 with the rank. All tables live in one Durable Object (`Scores`, SQLite, binding `SCORES`, migration `scores-v1`). Junk guards: whole numbers 0 to 10 billion, names cut to 16 characters, one entry per name per game, 40 posts an hour per install. The game: `src/scores.js`.
 

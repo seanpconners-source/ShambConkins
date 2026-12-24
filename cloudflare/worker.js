@@ -18,6 +18,7 @@
 //   /lobby            friends online (ROADMAP N1): one WebSocket per open game into the Lobby Durable Object below, for
 //                     presence (free / playing / on the board) and invites between friend codes.
 //   /scores/<game>    shared high-score tables (class Scores below).
+//   /gifts/<id>       timed character drops (DROPS below, src/drops.js): GET = is the window open, POST = start it (once).
 import { DurableObject } from 'cloudflare:workers';
 const REPO = 'seanpconners-source/ShambConkins';
 const TAG_TTL = 300;           // seconds before asking GitHub for a newer release again
@@ -31,7 +32,7 @@ const ICON = /^\/icons\/([a-z0-9-]+\.png)$/;
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (req.method !== 'GET' && req.method !== 'HEAD' && !(url.pathname.startsWith('/scores/') && (req.method === 'POST' || req.method === 'OPTIONS'))) return new Response('Method not allowed', { status: 405 });
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !(/^\/(scores|gifts)\//.test(url.pathname) && (req.method === 'POST' || req.method === 'OPTIONS'))) return new Response('Method not allowed', { status: 405 });
     let path = url.pathname.replace(/\/+$/, '') || '/';
     if (path === '/index.html') path = '/';   // the offline cache (sw.js) asks for the game by this name
     const room = path.match(/^\/room\/([^/]{1,80})$/);
@@ -39,6 +40,8 @@ export default {
     if (path === '/lobby') return lobbySocket(req, env);
     const board = path.match(/^\/scores\/([a-z0-9-]{1,64})$/);
     if (board) return scoresRequest(req, env, board[1]);
+    const drop = path.match(/^\/gifts\/([a-z0-9-]{1,40})$/);
+    if (drop) return DROPS[drop[1]] ? scoresRequest(req, env, `drop/${drop[1]}`) : text('Not found', 404);
     try {
       if (path === '/version') return text(await latestTag(env, ctx));
       const icon = path.match(ICON), app = APP_FILES[path] || (icon && [icon[1], 'image/png', 'public, max-age=86400']);
@@ -326,6 +329,11 @@ export class Lobby extends DurableObject {
 // 40 submissions an hour per install id. Open to any origin (a downloaded copy of the game posts from file://);
 // text/plain keeps the browser from sending a preflight.
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
+// ---- timed character drops (owner, Dec 24) ----
+// /gifts/<id>: GET → {start, until, open} (start null = not started yet); POST → starts the window if it hasn't been (the
+// owner's phone, src/gifts.js ownerPhone) and answers the same. It starts once and never moves. Kept in the Scores object
+// (table drops; asked for as game "drop/<id>", which no game id can be).
+const DROPS = { derrick: { hours: 24 } };
 async function scoresRequest(req, env, game) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (!env.SCORES) return new Response(JSON.stringify({ error: 'no scores here' }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -338,11 +346,19 @@ export class Scores extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS scores (game TEXT, name TEXT, score INTEGER, character TEXT, at INTEGER, v TEXT, PRIMARY KEY (game, name))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS drops (id TEXT PRIMARY KEY, start INTEGER, until INTEGER)');
     this.rate = new Map();
+  }
+  drop(id, begin) {
+    const now = Date.now(), row = () => this.sql.exec('SELECT start, until FROM drops WHERE id = ?', id).toArray()[0];
+    if (begin && !row()) this.sql.exec('INSERT INTO drops (id, start, until) VALUES (?, ?, ?)', id, now, now + DROPS[id].hours * 3600000);
+    const r = row();
+    return r ? { start: r.start, until: r.until, open: now < r.until } : { start: null, until: null, open: false };
   }
   top(game) { return this.sql.exec('SELECT name, score, character, at, v FROM scores WHERE game = ? ORDER BY score DESC, at ASC LIMIT 10', game).toArray(); }
   async fetch(req) {
     const game = new URL(req.url).pathname.slice(1), json = (o, status = 200) => new Response(JSON.stringify(o), { status });
+    if (game.startsWith('drop/')) return json(this.drop(game.slice(5), req.method === 'POST'));
     if (req.method !== 'POST') return json({ top: this.top(game) });
     if (req.headers.get('content-length') > 2000) return json({ error: 'too big' }, 413);
     let m; try { m = JSON.parse(await req.text()); } catch { return json({ error: 'bad json' }, 400); }
