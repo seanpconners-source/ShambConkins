@@ -6,7 +6,8 @@
 // Price Is Right show (show:ad-<id> pictures, shrunk). Street-name blades, shop signs and landmark signs come from one
 // text atlas.
 const C=require("src/engines/mw/city.js");
-const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");// Gary + Chicago + the road north
+const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");
+const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
 
 // ---------------------------------------------------------------- geometry buckets
@@ -186,7 +187,9 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // labels
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
  const shopCols=['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#202020','#7a4a10','#0f5a5a','#6a1f3a'];
- const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
+ const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...PL.ALL_SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
+  ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],
+  ...PL.POIS.map(p=>['poiname:'+p.id,p.name.toUpperCase(),'#1a1a1a','#ffffff']),
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
   ['lm:ballpark','THE BALLPARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS];
@@ -238,6 +241,15 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const roofG=bk('roof');
  const aoStrip=(b,y)=>{const o=1.5,a=[0,0,0,112],z=[0,0,0,0],U=[0,1,0];const e=[[b.x0,b.z1,b.x1,b.z1,0,o],[b.x1,b.z1,b.x1,b.z0,o,0],[b.x1,b.z0,b.x0,b.z0,0,-o],[b.x0,b.z0,b.x0,b.z1,-o,0]];
   for(const [ax,az,bx,bz,dx,dz] of e){const i=vtx(gao,[ax,y,az],U,[0,0],a),j=vtx(gao,[bx,y,bz],U,[0,0],a),k=vtx(gao,[bx+dx,y,bz+dz],U,[0,0],z),l=vtx(gao,[ax+dx,y,az+dz],U,[0,0],z);gao.I.push(i,k,j,i,l,k);}};
+ // the services: each POI's door goes on the nearest street face of a building in this part of the map
+ const poiDoors=[],shopDoors=[];
+ for(const P of PL.POIS){if(!P.at)continue;const [px,pz]=P.at;let best=null,bd=14;
+  for(const b of city.blds){if(b.hidden||b.y0||b.rot||b.lm)continue;const cx=Math.max(b.x0,Math.min(b.x1,px)),cz=Math.max(b.z0,Math.min(b.z1,pz)),d=Math.hypot(px-cx,pz-cz);if(d<bd){bd=d;best=b;}}
+  if(!best)continue;const b=best,dn=pz-b.z0<0?0:1;void dn;
+  const side=pz<=b.z0?'n':pz>=b.z1?'s':px>=b.x1?'e':px<=b.x0?'w':[['n',pz-b.z0],['s',b.z1-pz],['w',px-b.x0],['e',b.x1-px]].sort((a,c)=>a[1]-c[1])[0][0];
+  const n=side==='n'?[0,-1]:side==='s'?[0,1]:side==='e'?[1,0]:[-1,0],along=side==='n'||side==='s'?Math.max(b.x0+2,Math.min(b.x1-2,px)):Math.max(b.z0+2,Math.min(b.z1-2,pz));
+  const fx=side==='e'?b.x1:side==='w'?b.x0:along,fz=side==='n'?b.z0:side==='s'?b.z1:along;(b.poiSide||(b.poiSide={}))[side]=P;
+  poiDoors.push({id:P.id,kind:P.kind,name:P.name,x:fx+n[0]*1.5,z:fz+n[1]*1.5,nx:n[0],nz:n[1],fx,fz,b});}
  for(const b of city.blds){if(b.hidden)continue;const s0=b.rot?snapG():null;const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
   let base=y0;if(y0===0)aoStrip(b,CURB+.022);
   if(b.shop&&y0===0){walls(bk('shop'),b.x0,b.z0,b.x1,b.z1,0,4.6,8,4.6,[200+rnd()*55|0,200+rnd()*55|0,200+rnd()*55|0,255],{v0:0});base=4.6;
@@ -279,9 +291,12 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   if(s0)rotG(s0,b);
  }
  function addShopSigns(b){for(const [side,n] of [['n',[0,0,-1]],['s',[0,0,1]],['e',[1,0,0]],['w',[-1,0,0]]]){
-   const len=side==='n'||side==='s'?b.x1-b.x0:b.z1-b.z0;if(len<7||rnd()<.35)continue;const i=Math.floor(rnd()*SHOPS.length),w=Math.min(len-1.5,8),h=w/4;
+   const len=side==='n'||side==='s'?b.x1-b.x0:b.z1-b.z0;if(len<7||rnd()<.35)continue;if(b.poiSide&&b.poiSide[side])continue;
+   const list=PL.SHOP_LISTS[PL.shopListAt((b.x0+b.x1)/2,(b.z0+b.z1)/2)],pick=list[Math.floor(rnd()*list.length)],i=PL.ALL_SHOPS.indexOf(pick[0]),w=Math.min(len-1.5,8),h=w/4;
    const p=side==='n'?[(b.x0+b.x1)/2,3.4,b.z0-.06]:side==='s'?[(b.x0+b.x1)/2,3.4,b.z1+.06]:side==='e'?[b.x1+.06,3.4,(b.z0+b.z1)/2]:[b.x0-.06,3.4,(b.z0+b.z1)/2];
    const d=side==='n'?[-1,0]:side==='s'?[1,0]:side==='e'?[0,-1]:[0,1];sign(Gs,'shop:'+i,p,d[0],d[1],w,h,n);
+   // a door you can walk into (the room type behind the sign: mart, diner, bar, pawn, clothes)
+   if(pick[1]!=='none'&&!b.rot)shopDoors.push({name:pick[0],type:pick[1],x:p[0]+n[0]*1.45,z:p[2]+n[2]*1.45,nx:n[0],nz:n[2],fx:p[0],fz:p[2]});
    // awning
    const aw=[[120,30,30],[30,60,120],[30,100,50],[120,90,30],[60,60,60]][i%5];const o=1.6;
    if(side==='n')quad(Gp,[b.x0+.5,4.3,b.z0],[b.x1-.5,4.3,b.z0],[b.x1-.5,3.7,b.z0-o],[b.x0+.5,3.7,b.z0-o],[0,.9,-.4],undefined,[...aw,255]);
@@ -296,6 +311,16 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const cx=(x0+x1)/2,cz=(z0+z1)/2;for(let i=0;i<4;i++){const c4=[[x0-1,z1+1],[x1+1,z1+1],[x1+1,z0-1],[x0-1,z0-1]],p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],top,p[1]],[q[0],top,q[1]],[cx,top+12,cz],[70,90,80,255]);}
   cyl(Gp,cx,top-4,z0-.05,2.2,2.2,.1,12,[240,236,220,255]);// clock face (north)
   const hip=(b.x1-b.x0)/2,cz2=(b.z0+b.z1)/2,cx2=(b.x0+b.x1)/2;for(let i=0;i<4;i++){const c4=[[b.x0,b.z1],[b.x1,b.z1],[b.x1,b.z0],[b.x0,b.z0]],p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],y1,p[1]],[q[0],y1,q[1]],[cx2,y1+Math.min(9,hip*.5),cz2],[110,70,55,255]);}}
+ // ---- the services' fronts: name board + what it is, a canopy, the door (a big roll-up door at the paint shops)
+ for(const d of poiDoors){if(d.kind==='safe')continue;const n=[d.nx,0,d.nz],al=d.nx===0,cn={hospital:[236,236,232,255],police:[28,46,104,255],guns:[34,34,36,255],spray:[86,40,132,255]}[d.kind]||W;
+  const span=(a,b,o0,o1,y0,y1,c)=>{if(al)boxP(Gp,a,y0,Math.min(d.fz+d.nz*o0,d.fz+d.nz*o1),b,y1,Math.max(d.fz+d.nz*o0,d.fz+d.nz*o1),c);else boxP(Gp,Math.min(d.fx+d.nx*o0,d.fx+d.nx*o1),y0,a,Math.max(d.fx+d.nx*o0,d.fx+d.nx*o1),y1,b,c);};
+  const c0=al?d.fx:d.fz,big=d.kind==='spray';
+  span(c0-(big?2.6:1.1),c0+(big?2.6:1.1),.01,.06,0,big?3.6:2.4,big?[70,72,76,255]:[40,52,60,255]);// the door
+  if(big)for(let y=.4;y<3.5;y+=.45)span(c0-2.6,c0+2.6,.06,.08,y,y+.05,[110,112,116,255]);
+  span(c0-2.6,c0+2.6,0,1.7,2.75,2.9,cn);// canopy
+  sign(Gs,'poiname:'+d.id,[d.fx+d.nx*.09,3.05,d.fz+d.nz*.09],0,0,Math.min(9,6.5),1.05,n);
+  sign(Gs,'poi:'+d.kind,[d.fx+d.nx*1.72,2.92,d.fz+d.nz*1.72],0,0,4.2,.7,n);
+  if(d.kind==='hospital'){span(c0-.6,c0+.6,.05,.12,5.0,6.2,[200,20,30,255]);span(c0-.2,c0+.2,.06,.14,4.6,6.6,[200,20,30,255]);}}
  // ---- Fountain Square: plaza, the Tyler Davidson Fountain, trees, and the big screen on the hotel across the square
  const bronze=[70,120,100,255],granite=[150,140,130,255];
  for(const p of city.plazas)if(p.kind==='fountain'){const x=p.fx,z=p.fz,y=CURB;
@@ -306,7 +331,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   cyl(Gp,x,y+6.8,z,.55,.35,2.2,8,bronze);blob(Gp,x,y+9.3,z,.4,bronze);obox(Gp,x,y+8.6,z,1.6,.13,.13,0,bronze);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])obox(Gp,x+dx*3,y+4.6,z+dz*3,.25,.5,.25,0,bronze);
   for(let i=0;i<8;i++){const t=i/8*Math.PI*2,r=11;if(Math.abs(Math.cos(t))<.3)continue;tree(x+Math.cos(t)*r*1.6,z+Math.sin(t)*r*.6,y);}
-  boxP(Gp,x-5.4,y,p.z0+.15,x+5.4,y+.5,p.z0+.65,granite);sign(Gs,'lm:fountain',[x,y+.5,p.z0+.12],1,0,10,1.1,[0,0,-1]);}
+  if(p.face){boxP(Gp,x-5.4,y,p.z1-.65,x+5.4,y+.5,p.z1-.15,granite);sign(Gs,'lm:fountain',[x,y+.5,p.z1-.12],-1,0,10,1.1,[0,0,1]);}else{boxP(Gp,x-5.4,y,p.z0+.15,x+5.4,y+.5,p.z0+.65,granite);sign(Gs,'lm:fountain',[x,y+.5,p.z0+.12],1,0,10,1.1,[0,0,-1]);}}
  // ---- trees along wide sidewalks + parks
  function tree(x,z,y=CURB){cyl(Gp,x,y,z,.18,.14,2.6,5,[80,62,45,255],{cap:false});const g=[60+rnd()*30|0,100+rnd()*40|0,45+rnd()*20|0,255];blob(Gp,x,y+3.6,z,1.7+rnd()*.6,g,1.1);blob(Gp,x+.6,y+4.3,z-.3,1.2,g);}
  for(const c of city.cells){if(c.river||c.ky||c.lm==='park')continue;const Wk=c.walk;if(rnd()<.45)for(let x=Wk.x0+8;x<Wk.x1-6;x+=11)if(rnd()<.55)tree(x,Wk.z0+2.2);}
@@ -431,6 +456,6 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const bulbMesh={};for(const d of ['ns','ew'])for(const k of ['r','y','g'])bulbMesh[d+k]=bake(R,bulbs[d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);
- return {meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM};}
+ return {meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
 
 Object.assign(exports,{TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});

@@ -26,7 +26,7 @@ await page.keyboard.down('w');await wait(3500);await page.screenshot({path:OUT+`
 console.log('car',await D(`(()=>{const c=${ss()}.st.car;return c&&[c.x|0,c.z|0,c.vf.toFixed(1),c.health|0]})()`));
 await page.screenshot({path:OUT+`drive2-${W}x${H}.png`});
 // Fountain Square from the street
-await D(`${ss()}.teleport(-4,-30)`);await D(`${ss()}.look(Math.PI,.15)`);await wait(1500);await page.screenshot({path:OUT+`square-${W}x${H}.png`});
+await D(`${ss()}.teleport(30,8)`);await D(`${ss()}.look(Math.PI,.15)`);await wait(1500);await page.screenshot({path:OUT+`square-${W}x${H}.png`});
 await D(`${ss()}.teleport(72,330)`);await D(`${ss()}.look(0,.1)`);await wait(1500);await page.screenshot({path:OUT+`bridge-${W}x${H}.png`});
 await D(`${ss()}.wanted(2)`);await wait(6000);await page.screenshot({path:OUT+`cops-${W}x${H}.png`});
 console.log('cops',await D(`${ss()}.cops.length`),'cars',await D(`${ss()}.cars.length`),'peds',await D(`${ss()}.peds.length`));
@@ -41,11 +41,14 @@ if(await st('mode')==='car')await page.keyboard.press('f');await wait(500);
 console.log('mission',await st('mission'));
 await D(`${ss()}.spawnCar('sedan',40,-120,0)`);await D(`${ss()}.teleport(37.6,-120)`);await wait(300);await D(`${ss()}.enterNearest()`);for(let i=0;i<16&&await st('mode')!=='car';i++)await wait(250);// getting in (and dragging a driver out) takes a moment
 ok(await st('mode')==='car','in a car');await wait(500);ok(await st('missionStep')>=1||(await st('doneM')).size>0,'welcome step 1 (got wheels)');
-await D(`${ss()}.teleport(24,30)`);await wait(1500);ok(await D(`${ss()}.st.doneM.has('welcome')`),'welcome passed at Fountain Square');
+await D(`${ss()}.teleport(24,-26)`);await wait(1500);ok(await D(`${ss()}.st.doneM.has('welcome')`),'welcome passed at Fountain Square');
 await page.keyboard.press('f');await wait(600);ok(await st('mode')==='foot','out of the car');
-await D(`${ss()}.teleport(24,12)`);await wait(800);ok(await st('hasGun'),'picked up the pistol');
+await D(`${ss()}.teleport(24,-14)`);await wait(800);ok(await st('hasGun'),'picked up the pistol');
 // rob the Kwik-E-Mart
-const m0=await st('money');await D(`${ss()}.teleport(-40,-160)`);await D(`(()=>{const s=${ss()}.st;s.weapon=1;})()`);for(let i=0;i<6;i++){await game(1);if(process.env.DBG)console.log(JSON.stringify(await D(`(()=>{const d=${ss()};return [d.player.x.toFixed(1),d.player.z.toFixed(1),d.st.mode,d.st.weapon,d.st.rob,d.st.mission,d.markers().map(m=>m.kind+'@'+m.x+','+m.z)]})()`)));}ok(await st('money')>m0,'robbery paid');ok(await st('wanted')>=2,'robbery brought stars');
+// rob a store: walk in through a shop door, hold the pistol on the clerk (Dec 24: robberies happen inside now)
+const m0=await st('money');const shop=await D(`(()=>{const d=${ss()};d.teleport(-40,-160);const q=d.nearestShop('mart');if(!q)return null;d.enterShopDoor(q);return q.name})()`);console.log('store',shop);await game(.6);await page.screenshot({path:OUT+`store-${W}x${H}.png`});
+await D(`${ss()}.give('pistol')`);await page.keyboard.down('j');for(let i=0;i<5;i++)await game(1);await page.keyboard.up('j');await page.screenshot({path:OUT+`robbery-${W}x${H}.png`});ok(await st('money')>m0,'robbery paid');ok(await st('wanted')>=2,'robbery brought stars');
+await D(`${ss()}.leaveShop()`);ok(!(await D(`${ss()}.inside`)),'back out on the street');
 await game(7);ok(await D(`${ss()}.cops.length`)>0,'cops came');await page.screenshot({path:OUT+`chase-${W}x${H}.png`});
 await D(`(()=>{const s=${ss()}.st;s.cuff=2;})()`);await wait(400);ok(await st('busted'),'busted');await game(4.5);ok(await st('wanted')===0&&await st('hp')===100,'back home after busted');
 // chili delivery

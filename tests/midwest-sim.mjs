@@ -37,7 +37,7 @@ for(const s of city.segs){const A=city.nodes[s.a],B=city.nodes[s.b],x=(A.x+B.x)/
  let blocked=0;for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b];for(let k=.05;k<1;k+=.05){const x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k;for(const bx of city.index.near(x,z,1))if(x>bx.x0&&x<bx.x1&&z>bx.z0&&z<bx.z1&&bx.top>0){blocked++;break;}}}
  if(blocked){console.log('FAIL roads blocked',blocked);bad++;}
  for(const id of ['circle','statehouse','indyhome','uss'])if(!city.cells.find(c=>c.lm===id)){console.log('FAIL no cell',id);bad++;}
- const IN=req('src/engines/mw/interiors.js');for(const r of Object.values(IN.ROOMS))for(const L of r.links||[]){if(L.to==='out'?!IN.ENTRANCES.find(e=>e.id===L.exit):!IN.ROOMS[L.to]){console.log('FAIL link',r.id,L.to,L.exit);bad++;}}
+ const IN=req('src/engines/mw/interiors.js');for(const r of Object.values(IN.ROOMS))for(const L of r.links||[]){if(L.to==='out'?!r.generic&&!IN.ENTRANCES.find(e=>e.id===L.exit):!IN.ROOMS[L.to]){console.log('FAIL link',r.id,L.to,L.exit);bad++;}}
  for(const e of IN.ENTRANCES){if(!IN.ROOMS[e.room]||!city.blds.find(b=>b.lm===e.lm)){console.log('FAIL entrance',e.id);bad++;}}
  // where you appear in a room (its spawn, any link's `at`) is clear of every link box and solid thing
  const chk=(id,at,why)=>{const r=IN.ROOMS[id],L=[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]].map(([dx,dz])=>IN.linkAt(r,...IN.toWorld(r,at[0]+dx,at[1]+dz))).find(q=>q);if(L){console.log('FAIL',why,id,at,'is in the link to',L.to);bad++;}

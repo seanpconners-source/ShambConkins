@@ -204,7 +204,37 @@ const USSP={id:'uss-plant',name:'Unlimited Savory Systems · the plant',hud:['UN
  ],
  links:[{box:[0,16.1,.45,18],to:'uss-office',at:[32.6,7],face:[-1,0],say:'The office'}],
  spawn:[1.6,17],face:[1,0]};
-const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK};
+// ---- THE SHOPS behind the street's shop signs (Dec 24, owner: "more enterable buildings"): one room per kind, shared by
+// every door of that kind (the HUD shows the sign's name, the clerk changes per door). A door's own 'out' is wherever you
+// came in (the game remembers the street door). Front wall = the shop window + glass door, the clerk behind the counter.
+const shopFront=(W)=>[['f',.5,W/2-1,.9,2.7,'win'],['f',W/2-.6,W/2+.6,0,2.25,'door'],['f',W/2+1,W-.5,.9,2.7,'win']];
+const shopOut=W=>[{box:[W/2-.9,0,W/2+.9,.5],to:'out'}];
+const SHOP_MART={id:'shop-mart',name:'Store',generic:true,hud:['STORE','Snacks heal a little · hold a gun on the clerk to rob it','#ffd23a'],x0:2400,z0:0,W:12,D:10,H:3.3,view:'shop-view',
+ tex:{floor:'shop-tile',wall:'shop-wallW',ceil:'uss-ceil'},openings:shopFront(12),
+ items:[['aisle',2.2,3.2,9.2,4.0,1],['aisle',2.2,5.4,9.2,6.2,1],['aisle',2.2,7.6,9.2,8.1,1],['cooler',.05,2.2,.75,9.2,1],['cooler',9.6,9.3,11.95,9.95,1],
+  ['register',.8,1.4,4.2,2.1,1],['rack',10.6,1.6,11.6,2.4,1],['vending',10.9,3.2,11.8,4.0,1],['menuBoard',.8,2.6,4.2,2.7,0,{y:2.4,text:'LOTTO · ICEE · SMOKES'}],['plant',11.2,.4,11.7,.9,1]],
+ people:{clerk:[null,2.4,2.65,{kit:'m',outfit:1,hair:1,yaw:0}]},links:shopOut(12),spawn:[6,1.2],face:[0,1],clerkAt:[2.4,2.0]};
+const SHOP_DINER={id:'shop-diner',name:'Diner',generic:true,hud:['DINER','Sit, eat, heal up · $10 a plate','#ff8a3a'],x0:2440,z0:0,W:14,D:10,H:3.3,view:'shop-view',
+ tex:{floor:'shop-checker',wall:'shop-wallD',ceil:'uss-ceil'},openings:shopFront(14),
+ items:[['dinerCounter',4,6.0,13.9,6.8,1],...[5,6.6,8.2,9.8,11.4].map(x=>['stool',x,5.25,x+.45,5.7,0]),['menuBoard',4.5,9.85,13,9.95,0,{y:2.3,text:'BURGERS · PIE · COFFEE · SHAKES'}],
+  ['booth',.2,1.2,2.4,2.9,1],['booth',.2,3.6,2.4,5.3,1],['booth',.2,6.0,2.4,7.7,1],['kitchen',4,8.6,13.9,9.95,1],['jukebox',12.6,1.0,13.6,1.8,1],['plant',.4,8.6,.9,9.1,1]],
+ people:{clerk:[null,8.6,7.6,{kit:'f',outfit:2,hair:2,yaw:0}]},links:shopOut(14),spawn:[7,1.2],face:[0,1],clerkAt:[8.6,5.0]};
+const SHOP_BAR={id:'shop-bar',name:'Bar',generic:true,hud:['BAR','Drinks $8 · pool · darts · trouble','#c47a2f'],x0:2480,z0:0,W:14,D:11,H:3.5,view:'shop-view',
+ tex:{floor:'ih-darkwood',wall:'shop-brick',ceil:'shop-tin'},openings:shopFront(14),
+ items:[['bar',12.2,2.5,13.0,9.5,1],...[3,4.4,5.8,7.2,8.6].map(z=>['stool',11.3,z,11.75,z+.45,0]),['backBar',13.4,2.5,13.95,9.5,1],['poolTable',3,4.0,4.4,6.6,1],
+  ['dartboard',.0,8.2,.06,9.0,0,{y:1.7}],['booth',.2,1.2,2.2,2.9,1],['tv',13.5,.6,13.95,2.0,0,{y:2.3}],['neonSign',4,10.9,10,10.95,0,{y:2.3,text:'COLD BEER'}],['jukebox',.2,10.0,1.2,10.9,1],['table',7,8.2,8,9.2,1]],
+ people:{clerk:[null,12.9,6.0,{kit:'m',outfit:3,hair:3,yaw:-Math.PI/2}],regular:[null,11.4,7.6,{kit:'m',outfit:4,hair:0,yaw:Math.PI/2,sit:true}]},links:shopOut(14),spawn:[7,1.2],face:[0,1],clerkAt:[11.2,6.0]};
+const SHOP_PAWN={id:'shop-pawn',name:'Gun shop',generic:true,hud:['GUNS','Pistol · Shotgun · SMG · Armor · Ammo','#f08a2c'],x0:2520,z0:0,W:12,D:9,H:3.3,view:'shop-view',
+ tex:{floor:'uss-concrete',wall:'shop-panel',ceil:'uss-ceil'},openings:shopFront(12),
+ items:[['glassCase',1.5,4.2,10.5,5.0,1],['gunWall',.5,8.85,11.5,8.95,0,{y:1.8}],['gunWall',.05,1.5,.15,7.5,0,{y:1.8,side:'l'}],['rack',10.8,1.4,11.7,2.4,1],
+  ['boxes',.5,.5,1.2,1.2,1],['menuBoard',3,8.8,9,8.85,0,{y:2.85,text:'NO REFUNDS · CASH ONLY'}]],
+ people:{clerk:[null,6,6.4,{kit:'m',outfit:5,hair:1,yaw:0}]},links:shopOut(12),spawn:[6,1.2],face:[0,1],clerkAt:[6,3.6]};
+const SHOP_CLOTHES={id:'shop-clothes',name:'Clothes',generic:true,hud:['CLOTHES','New look $150 · stand at the counter','#e86fb8'],x0:2560,z0:0,W:12,D:10,H:3.3,view:'shop-view',
+ tex:{floor:'md-lvp',wall:'shop-wallW',ceil:'uss-ceil'},openings:shopFront(12),
+ items:[['hangRail',.1,2,.6,9,1],['hangRail',11.4,2,11.9,9,1],['hangRail',4,4,4.5,8,1],['hangRail',7.5,4,8,8,1],['register',4.6,8.6,7.4,9.3,1],['mirror',2,9.9,3.2,9.95,0],['plant',.4,.4,.9,.9,1],['rug',4.6,1.6,7.4,3.6,0,{col:[150,60,90]}]],
+ people:{clerk:[null,6,9.6,{kit:'f',outfit:4,hair:0,yaw:0}]},links:shopOut(12),spawn:[6,1.2],face:[0,1],clerkAt:[6,7.9]};
+const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK,
+ 'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES};
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[

@@ -80,7 +80,7 @@ function rangeMesh(R,lib,[first,count]){if(!count)return null;const map=new Map(
  for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);}I[k]=j;}
  return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),idx:map.size>65535?I:new Uint16Array(I)});}
 function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
- for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),wheel:rangeMesh(R,lib,m.wheel)};}return out;}
+ for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
 // which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
 function carModel(c,models){if(!models)return null;const v=VARIANTS[c.kind];if(!v)return null;const mm=models[v[c.id%v.length]];if(!mm)return null;
  const m=mm.meta,sz=c.M.L/m.L;return {mm,sx:(c.M.Wd+.22)/m.W,sy:sz,sz};}

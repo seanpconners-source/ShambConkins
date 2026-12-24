@@ -74,7 +74,7 @@ const cellAt=(cells,x0,z0)=>cells.find(c=>c.x0===x0&&c.z0===z0);
 const STYLES=['brick','brickTan','glass','glassGreen','stone','concrete'];
 // landmark blocks: which cell and what
 const LANDMARKS=[
- {id:'fountain',name:'Fountain Square',x0:0,z0:0},
+ {id:'fountain',name:'Fountain Square',x0:0,z0:-84},// north side of 5th between Vine and Walnut (Carew Tower is across 5th, south-west)
  {id:'carew',name:'Carew Tower',x0:-72,z0:0},
  {id:'gat',name:'Great American Tower',x0:216,z0:84},
  {id:'scripps',name:'Scripps Center',x0:72,z0:84},
@@ -185,9 +185,9 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
    const x0=side?L.x0+depth:L.x0,x1=side?L.x1:L.x0+depth;blds.push({x0,x1,z0:z,z1:z+w,h:h0+R()*(h1-h0),style:R()<.8?style:pick(['brick','brickTan']),shop:R()<.45,row:true});z+=w;}}}
  function special(c,lm){const L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
   switch(lm.id){
-  case 'fountain':// the square on the north half, a hotel/office on the south half
-   plazas.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+(L.z1-L.z0)*.55,kind:'fountain',fx:cx,fz:L.z0+(L.z1-L.z0)*.3});
-   blds.push({x0:L.x0,x1:L.x1,z0:L.z0+(L.z1-L.z0)*.55,z1:L.z1,h:58,style:'stone',shop:true});return true;
+  case 'fountain':// the square on the south half, open to 5th St; the Fifth Third tower behind it on the north half
+   plazas.push({x0:L.x0,x1:L.x1,z0:L.z1-(L.z1-L.z0)*.55,z1:L.z1,kind:'fountain',fx:cx,fz:L.z1-(L.z1-L.z0)*.3,face:1});
+   blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z1-(L.z1-L.z0)*.55,h:58,style:'stone',shop:true});return true;
   case 'carew':// art deco: wide base, tower with setbacks, stepped crown
    blds.push({...L,h:24,style:'deco',shop:true,lm:'carew'});
    blds.push({x0:L.x0+10,x1:L.x1-6,z0:L.z0+6,z1:L.z1-14,y0:24,h:70,style:'deco',lm:'carew'});
