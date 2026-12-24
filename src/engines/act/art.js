@@ -18,4 +18,11 @@ function artSet(key,SLOTS){const url=n=>USER[`art:${key}:${n}`];
  return {key,SLOTS,has,pic,ready,cell,bg,sprite};}
 // every backdrop slot in the three screen shapes
 const bg3=(name,what)=>({[name]:{w:1920,h:1080,what:what+' (16:9)'},[name+'-tall']:{w:1080,h:1920,what:what+' (phone upright: same scene, composed tall)'},[name+'-fold']:{w:1504,h:1670,what:what+' (nearly square, open Galaxy Fold)'}});
-Object.assign(exports,{artSet,bg3});
+// short makers for the tables in src/data/kits/: tex = seamless texture, obj = one thing on a transparent background, card = a full picture,
+// icon = 256 px button picture, sheet = a row (or rows of `cols`) of poses in equal cells
+const tex=(name,what,size=1024)=>({[name]:{w:size,h:size,kind:'tex',what}});
+const obj=(name,w,h,what,o={})=>({[name]:{w,h,kind:'obj',what,...o}});
+const card=(name,what,w=1280,h=720)=>({[name]:{w,h,kind:'card',what}});
+const icon=(name,what,size=256)=>({[name]:{w:size,h:size,kind:'icon',what}});
+const sheet=(name,cell,poses,what,o={})=>{const cols=o.cols||poses.length;return {[name]:{w:cell[0]*cols,h:cell[1]*Math.ceil(poses.length/cols),kind:'sheet',cell,poses,what,...o}};};
+Object.assign(exports,{artSet,bg3,tex,obj,card,icon,sheet});

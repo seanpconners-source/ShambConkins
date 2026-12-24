@@ -1,0 +1,19 @@
+// I Love Lucy: Speed It Up a Little!: drop-in pictures (assets/art/lucy/<slot>), everything in black and white.
+const {bg3,tex,obj,card,sheet}=require('src/engines/act/art.js');
+const KIT={key:'lucy',doc:'LUCY-CHOCOLATES-ART',dir:'lucy-templates',title:'I Love Lucy: Speed It Up a Little!',look:'A 1950s black-and-white television comedy: pure greyscale, soft studio light, film grain, rounded 50s shapes, a little glow on the highlights. NO COLOUR anywhere. Our own factory, uniforms and faces-free bodies.'};
+const POSE=['ready','reach-l','reach-r','wrap','stuff','hat','blouse','panic','innocent','full'];
+const CHOC=['a round swirl chocolate','a square chocolate with a white zigzag','a heart-shaped chocolate','a dome chocolate with a nut on top','an oval chocolate with stripes','a chocolate cherry with a stem','a flat caramel square','a tall chocolate truffle rolled in sprinkles'];
+const SLOTS={
+ ...bg3('factory','A 1950s candy factory wrapping room seen from the front: tiled wall, a big round clock without hands, pipes, a door at the left, a small serving hatch at the right; the lower 40% is empty for the conveyor belt'),
+ ...bg3('title','Title picture: a satin heart cushion on ruffled satin, soft spotlight, the middle of the heart empty for the logo'),
+ ...obj('logo',1600,700,'The game logo as elegant 1950s script lettering in white with a soft shadow, exactly these words: Speed It Up a Little!',{text:1}),
+ ...sheet('worker-p1',[512,640],POSE,'A candy factory worker from the waist up, facing us, NO HEAD (the game adds a real person’s face): white 1950s uniform dress and apron, empty hands. The poses: ready with hands on the belt, reaching left, reaching right, wrapping, pushing sweets toward the mouth, lifting the hat, stuffing sweets down the front of the uniform, arms up in panic, hands folded innocently, cheeks-full pose with hands over the mouth.',{cols:5,foot:[256,640],face:[256,130,170]}),
+ ...sheet('worker-p2',[512,640],POSE,'The second worker, from the waist up, NO HEAD: same uniform with a different collar and a rounder build, same ten poses in the same places.',{cols:5,foot:[256,640],face:[256,130,170]}),
+ ...sheet('boss',[512,768],['walk1','walk2','point','inspect','angry','pleased'],'The stern factory supervisor, whole body, a tall woman in a dark 1950s suit dress with a clipboard and tight hair, our own face: walking twice, pointing, inspecting with narrowed eyes, furious, pleased nod.',{cols:6,foot:[256,750]}),
+ ...obj('hat',512,384,'A big puffy white baker’s hat, front view, empty inside, standing upright.'),...obj('hat-full',512,384,'The same baker’s hat bulging with sweets, a few peeking out.'),
+ ...tex('belt','Seamless dark rubber conveyor belt with thin cross ribs, from the front and slightly above.',512),...obj('roller',256,256,'The round steel end roller of a conveyor belt, side view.'),
+ ...sheet('choc',[192,192],CHOC.map((_,i)=>'c'+(i+1)),'Eight different chocolates, one per cell, seen from the front and slightly above: '+CHOC.join('; ')+'.'),
+ ...sheet('wrapped',[192,192],CHOC.map((_,i)=>'c'+(i+1)),'The same eight chocolates, each wrapped in twisted wax paper, still recognisable by shape.'),
+ ...obj('paper',256,256,'One square sheet of white wax paper, slightly curled, from above.'),...obj('tray',768,256,'A shallow metal tray for finished sweets, front view.'),...obj('tv',1920,1440,'A 1950s television set from the front, big wooden cabinet, two knobs at the right; the screen area is fully transparent.'),
+ ...card('end-good','Ending picture without faces: the wrapping room spotless, a neat mountain of wrapped sweets, a bow on top.'),...card('end-bad','Ending picture without faces: the wrapping room drowned in chocolates, a hat floating on top.'),...card('end-fired','Ending picture without faces: two uniforms and hats hang on a hook beside an open door with a dark street outside.')};
+Object.assign(exports,{KIT,SLOTS,POSE,CHOC});
