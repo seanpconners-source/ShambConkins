@@ -49,7 +49,7 @@ const SOLO_IDS={
  'django-hangman-wanted':'cpu','microgame-rush':'cpu','rush-marathon':'cpu',
  // batch 5: co-op games with a take-turns version (Space Swarm plays solo) keep a CPU teammate (engine sets s.solo.coop +
  // s.solo.won); co-op games without one are played alone. Rainbow Rivals runs leg after leg, Balloon Battle is vs a CPU kart
- 'living-dead-horde':'alone','midwest':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
+ 'living-dead-horde':'alone','traitors-keep':'alone','midwest':'alone','bucketheadland-pinball':'game','space-swarm-coop':'cpu','rainbow-rivals':'levels','rainbow-balloon-battle':'cpu',
 };
 // Purely social games (they need two real people) are hidden from the 1P Arcade list.
 const SOLO_HIDDEN=new Set(['newlywed-spirit','roast-battle','draw-it']);
@@ -89,7 +89,7 @@ const DUEL_KINDS=new Set(['levels','rounds','turns','game','alone']);
 const NET_NATIVE=new Set(['flappy-disaster','angry-heads','banana-money-grab','major-league-fielding','major-league-bats','trivia-mixed','trivia-nick90','trivia-dbz','trivia-hxh','trivia-sitcom','trivia-hardcore','trivia-lightning','trivia-wager','trivia-survival',
  'paddys-beer-pong','shamb-uno','ten-forward-chess','deadite-checkers',
  'four-lights','strategema-grid','full-shambyahtzee','cheaters-yahtzee',
- 'blackjack','five-card','roulette','bond-baccarat','traitors-guess-who','battleship-fog',
+ 'blackjack','five-card','roulette','bond-baccarat','traitors-guess-who','traitors-keep','battleship-fog',
  'liars-dice','clue-whodunit','monopoly-speed-die','monopoly-auction',
  'simon-faceoff','price-bid-off','plinko-show','big-wheel','cliff-hangers','clock-game','contestants-row','range-game','safe-crackers','pathfinder','ten-chances','grocery-game','shell-game','lucky-seven','bonkers','switch-game','squeeze-play','three-strikes','hole-in-one','hi-lo','race-game','punch-a-bunch','paddys-darts','django-hangman-showdown','django-hangman-wanted',
  'matrix-ultimate','greed-island-mancala','office-dots-boxes',

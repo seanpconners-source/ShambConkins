@@ -759,7 +759,12 @@
   "src/engines/horde/spaceProps.js",
   "src/engines/horde/spaceData.js",
   "src/engines/horde/spaceRun.js",
-  "src/engines/golf/ground.js"
+  "src/engines/golf/ground.js",
+  "src/engines/keep/sim.js",
+  "src/data/keepLines.js",
+  "src/engines/keep/art.js",
+  "src/engines/keep/missions.js",
+  "src/engines/traitorsKeep.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

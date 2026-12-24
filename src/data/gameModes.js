@@ -6,6 +6,7 @@
 const MODE_SETS=[
  ['hangman','Hangman Unchained','Mode',[['django-hangman','Quick Draw'],['django-hangman-showdown','Showdown'],['django-hangman-wanted','Wanted']]],
  ['invaders','Space Invaders','Mode',[['space-swarm','Solo'],['space-swarm-versus','Versus'],['space-swarm-coop','Co-op']]],
+ ['traitors','The Traitors','Game',[['traitors-keep','Traitors’ Keep'],['traitors-guess-who','Find the Traitor']]],
  ['horde','Horde','Level',[['living-dead-horde','1 · The Living Dead'],['drop-zone-six','2 · Drop Zone Six']]],
  ['kart','Mario Kart','Cup',[['rainbow-road-kart','Grand Prix'],['kart-grand-prix-pass','GP Pass & Play'],['kart-time-trial','Time Trials'],['rainbow-balloon-battle','Balloon Battle']]],
  ['seanic','Seanic the Hedgehog','Act',[['sonic3-zone1','Act 1'],['sonic3-zone1-act2','Act 2'],['sonic3-zone1-act3','Act 3']]],
