@@ -74,7 +74,7 @@ async function arcadegolf(s){
   mode='pick';await new Promise(res=>{pickDone=()=>res();});if(net)net.send({setup:set});}
  let pickDone=null,frozen=null;
  // 3D picture size: starts sharp, steps down when this device can't keep up (the HUD stays sharp)
- let glK=1,perf={n:0,sum:0,wait:30};function autoRes(raw){if(perf.wait-->0)return;perf.n++;perf.sum+=Math.min(raw,.25);if(perf.n<30)return;const a=perf.sum/perf.n;perf={n:0,sum:0,wait:12};if(a>.024&&glK>.42)glK=Math.max(.42,glK*(a>.05?.7:.85));}
+ let glK=1,perf={n:0,sum:0,wait:30};function autoRes(raw){/* counted in frames on a fast phone, in time on a slow one: it finds its level within ~2 s */if(perf.hold)return;perf.gone=(perf.gone||0)+raw;if(perf.wait-->0&&perf.gone<.8)return;perf.wait=0;perf.n++;perf.sum+=Math.min(raw,.25);if(perf.n<30&&!(perf.sum>.75&&perf.n>2))return;const a=perf.sum/perf.n;perf={n:0,sum:0,wait:12};if(a>.024&&glK>.42)glK=a>.12?.42:Math.max(.42,glK*(a>.05?.7:.85));}
  // ---- the round
  async function play(){layout();await GS.ready(['logo','title-bg','golfer-p1','golfer-p2','trackball','flag','ground-detail','water'],4000);
   await pickCourse();if(!s.alive)return;
@@ -359,7 +359,7 @@ async function arcadegolf(s){
   const sc=tot.map(v=>Math.max(1,200-(v-par)*10));if(sc[0]===sc[1]&&PL[0].gsp!==PL[1].gsp)sc[PL[0].gsp>PL[1].gsp?0:1]++;const rel=v=>{const d=v-par;return d===0?'E':d>0?'+'+d:String(d);};
   s.finish(sc,`${course.name}: ${names[0]} ${tot[0]} (${rel(tot[0])}) · ${names[1]} ${tot[1]} (${rel(tot[1])})${PL[0].gsp+PL[1].gsp?` · Great Shot points ${PL[0].gsp} to ${PL[1].gsp}`:''}`);}
  s.debug={get mode(){return mode;},PL,get hole(){return hole;},get cur(){return cur;},get shot(){return shot;},set autopilot(v){autopilot=!!v;},get L(){return L;},get swingState(){return swing&&swing.state;},get impact(){return swing&&swing.impact;},get combo(){return comboTag;},get tbOpen(){return tbOpen;},openTB:()=>openTB(),set fast(v){fastK=Math.max(1,+v||1);},get autopilot(){return autopilot;},
-  at:(q,lie)=>{const p=PL[cur];p.ball={x:q.x,z:q.z};p.lie=lie||hole.lie(q.x,q.z);p.strokes=Math.max(p.strokes,1);initAim(p);},setClub:id=>{clubI=Math.max(0,clubsFor(PL[cur].lie).findIndex(c=>c.id===id));},freeze:c=>{frozen=c;},res:v=>{glK=v;perf.wait=1e9;},get cam(){return cam;},get landCam(){return landCam;},get buildMs(){return buildMs;},
+  at:(q,lie)=>{const p=PL[cur];p.ball={x:q.x,z:q.z};p.lie=lie||hole.lie(q.x,q.z);p.strokes=Math.max(p.strokes,1);initAim(p);},setClub:id=>{clubI=Math.max(0,clubsFor(PL[cur].lie).findIndex(c=>c.id===id));},freeze:c=>{frozen=c;},res:v=>{glK=v;perf.wait=1e9;perf.hold=true;},get cam(){return cam;},get landCam(){return landCam;},get buildMs(){return buildMs;},
   place:(i,dx,dz)=>{const p=PL[i],c0=hole.cup;p.ball={x:c0.x+dx,z:c0.z+dz};p.lie=hole.lie(p.ball.x,p.ball.z);p.strokes=Math.max(p.strokes,1);if(i===cur)initAim(p);},
   pick:(co,n,st)=>{set.course=co||set.course;set.holes=n||set.holes;if(st!=null)set.start=st;const f=pickDone;pickDone=null;f?.();},swing:(pw=.9,cv=0)=>botSwing(pw,cv),aim:(y)=>{yaw=y;},skipFly:()=>{flyU=1;},
   bot:net?()=>{if(!autopilot){autopilot=true;fastK=5;return 'auto';}if(mode==='pick'&&pickDone){s.debug.pick(null,3);return 'pick';}if(mode==='fly')flyU=1;if(mode==='result'&&result)result.tap=true;if(mode==='card'&&card)card.tap=true;return '';}:null};

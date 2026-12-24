@@ -15,15 +15,18 @@ const KEY=[-.42,.82,.38],HEAD='#version 300 es\nprecision highp float;precision 
 const VS=HEAD+`in vec3 aP;in vec3 aN;uniform mat4 uVP;out vec3 vW,vN;void main(){vW=aP;vN=aN;gl_Position=uVP*vec4(aP,1.);}`;
 const FS=HEAD+`in vec3 vW,vN;uniform sampler2DArray uA;uniform sampler2D uM,uM2,uSh;uniform vec4 uBox;uniform vec3 uEye,uKey,uSun,uAmb,uBot,uFogC,uTint[7];uniform vec2 uFog,uDir;uniform float uQ,uDeep,uTile[7],uAvg[7];out vec4 o;
 vec2 DX,DY;
-vec3 tex(int l,vec2 p,float s){float k=1./s;return textureGrad(uA,vec3(p*k,float(l)),DX*k,DY*k).rgb;}
-vec3 lay(int l,vec2 p,float dist,float n){float s=uTile[l];if(uQ<.5){vec3 c=tex(l,p,s);c*=1.+(tex(l,p.yx,s*13.).g/uAvg[l]-1.)*mix(.4,1.1,smoothstep(12.,120.,dist));return c*uTint[l];}vec2 q=mat2(.79,.61,-.61,.79)*p,r=mat2(.35,.94,-.94,.35)*p;
- vec3 a=tex(l,p,s),b=tex(l,q+.4,s*2.9);vec3 c=mix(a,b,.28+.34*n);
- float g=tex(l,r,s*8.7).g/uAvg[l]-1.,h=tex(l,q,s*31.).g/uAvg[l]-1.;
+// tex = the grain you see up close (angle filtering: up to 8 reads each); wide = the big soft patterns, one plain read at the right
+// sharpness: same look, a fraction of the cost (Dec 24: every pixel used to do ~20 of the expensive kind)
+float LD;vec3 tex(int l,vec2 p,float s){float k=1./s;return textureGrad(uA,vec3(p*k,float(l)),DX*k,DY*k).rgb;}
+vec3 wide(int l,vec2 p,float s){return textureLod(uA,vec3(p/s,float(l)),max(0.,LD-log2(s))).rgb;}
+vec3 lay(int l,vec2 p,float dist,float n){float s=uTile[l];if(uQ<.5){vec3 c=tex(l,p,s);c*=1.+(wide(l,p.yx,s*13.).g/uAvg[l]-1.)*mix(.4,1.1,smoothstep(12.,120.,dist));return c*uTint[l];}vec2 q=mat2(.79,.61,-.61,.79)*p,r=mat2(.35,.94,-.94,.35)*p;
+ vec3 a=tex(l,p,s),b=wide(l,q+.4,s*2.9);vec3 c=mix(a,b,.28+.34*n);
+ float g=wide(l,r,s*8.7).g/uAvg[l]-1.,h=wide(l,q,s*31.).g/uAvg[l]-1.;
  c*=1.+g*mix(.35,.95,smoothstep(8.,60.,dist))+h*mix(.2,1.05,smoothstep(40.,190.,dist));return c*uTint[l];}
 float sd(float v){return (v*255.-128.)/8.;}
-void main(){vec2 p=vW.xz;DX=dFdx(p);DY=dFdy(p);vec2 uv=(p-uBox.xy)*uBox.zw;
+void main(){vec2 p=vW.xz;DX=dFdx(p);DY=dFdy(p);LD=log2(max(sqrt(length(DX)*length(DY)),1e-5)*float(textureSize(uA,0).x));vec2 uv=(p-uBox.xy)*uBox.zw;
  vec4 m=texture(uM,uv),m2=texture(uM2,uv),sh=texture(uSh,uv);float dist=length(uEye-vW),px=length(DX)+length(DY);
- float n1=tex(2,p,6.3).g,n2=tex(3,p.yx,23.).g,n=clamp((n1+n2)*1.25-.35,0.,1.);
+ float n1=wide(2,p,6.3).g,n2=wide(3,p.yx,23.).g,n=clamp((n1+n2)*1.25-.35,0.,1.);
  float sf=sd(m.r),sg=sd(m.g),ss=sd(m.b),sr=sd(m.a),sw=sd(m2.g);
  float aa=.07+px*.7;
  // rough and what lies beyond it
