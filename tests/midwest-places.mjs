@@ -1,4 +1,4 @@
-// The city game's walk-in places: Bellevue's Fairfield Ave block, Slow Ride Vintage (enter, Carlos, buy an outfit, leave),
+// The city game's walk-in places: Bellevue's Fairfield Ave block, Slow Ride Vintage (enter, Carlos's racks: buy the leather jacket, leave),
 // the riverside townhomes. node tests/midwest-places.mjs [WxH]  (screens in local-test-reports/mw, OUT= to change)
 import {launchBrowser,appURL} from './lib.mjs';
 const [W,H]=(process.argv[2]||'844x390').split('x').map(Number),OUT=process.env.OUT||'local-test-reports/mw/';
@@ -28,7 +28,7 @@ const R='window.ShambConkins.store.session.debug';
 for(const [n,a] of Object.entries({photo:[2000.8,1.7,2.0,2006.6,1.2,12.2],back:[2003.7,2.2,12.3,2003.7,1.2,2],counter:[2006,1.8,6,2001.5,1.2,2.5],window:[2003,1.7,7,2006.5,1.2,12.6]}))await shot('in-'+n,a);
 await D(`${ss}.camAt()`);
 const c=await D(`(()=>{const c=${ss}.carlos;return [c.x,c.z]})()`);await D(`${ss}.teleport(${c[0]},${c[1]-1.6})`);await wait(800);
-console.log('near',await D(`${ss}.st.nearCarlos`));const o0=await D(`${ss}.player.outfit`);const m0=await D(`${ss}.st.money`);await D(`${ss}.buy()`);const m1=await D(`${ss}.st.money`);console.log('outfit',o0,'->',await D(`${ss}.player.outfit`),'money',await D(`${ss}.st.money`));
+console.log('near',await D(`${ss}.st.nearCarlos`));const o0=await D(`${ss}.player.outfit`);const m0=await D(`${ss}.st.money`);await D(`${ss}.buy()`);/* Carlos's racks (Slow Ride Vintage): the leather jacket, $350 */const racks=await D(`${ss}.life.debug.ov&&${ss}.life.debug.ov.kind`);await D(`${ss}.life.debug.press('o:9')`);const m1=await D(`${ss}.st.money`);await D(`${ss}.life.close()`);console.log('racks',racks);console.log('outfit',o0,'->',await D(`${ss}.player.outfit`),'money',await D(`${ss}.st.money`));
 await wait(600);await page.screenshot({path:OUT+`bv-carlos-${W}x${H}.png`});
 await D(`${ss}.leaveShop()`);await wait(1200);console.log('inside after leave',await D(`${ss}.inside`));await page.screenshot({path:OUT+`bv-out-${W}x${H}.png`});
 const fails=[];const outside=await D(`${ss}.inside`);if(outside)fails.push('still inside after leaving');
@@ -41,5 +41,5 @@ const L=(lx,y,lz)=>[2100+8.1-lx,y,14-lz];// the house is built mirrored (lx from
 for(const [n,e,t] of [['entry',L(1.7,1.7,1.0),L(4,1.2,9)],['fireplace',L(6.5,1.7,10),L(0,1.1,12)],['kitchen',L(2.5,1.7,12.8),L(7,1.1,7.5)],['river',L(4,1.7,6.5),L(4,1.2,14)],['island',L(3,1.7,8.3),L(8,1,8)],['front',L(4,1.7,6),L(4,1.1,0)]])
  await shot('home-'+n,[...e,...t]);
 await D(`${ss}.camAt()`);await D(`${ss}.teleport(2107.8,13.1)`);await wait(1500);console.log('home after leave',await D(`${ss}.inside`));if(await D(`${ss}.inside`))fails.push('still in the house after the door');
-if(await D(`${ss}.player.outfit`)===o0)fails.push('outfit did not change');if(m0-m1!==150)fails.push('outfit cost wrong');// (new places you walk past pay a discovery bonus, so only the buy itself is checked)
+if(await D(`${ss}.player.outfit`)===o0)fails.push('outfit did not change');if(m0-m1!==350)fails.push('outfit cost wrong');if(racks!=='shop')fails.push("Carlos's racks didn't open");// (new places you walk past pay a discovery bonus, so only the buy itself is checked)
 console.log('errors',errs,await D(`${ss}.err()`));await b.close();if(errs.length||fails.length){console.log('FAIL',fails);process.exit(1);}console.log('midwest-places OK');
