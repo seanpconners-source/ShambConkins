@@ -833,7 +833,14 @@
   "src/engines/mega/build.js",
   "src/data/megaStages.js",
   "src/engines/mega/art.js",
-  "src/engines/megaShamb.js"
+  "src/engines/megaShamb.js",
+  "src/engines/metal/sim.js",
+  "src/engines/metal/bosses.js",
+  "src/data/metalStages.js",
+  "src/engines/metal/pilot.js",
+  "src/engines/metal/art.js",
+  "src/engines/metal/scene.js",
+  "src/engines/louderThanHell.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
