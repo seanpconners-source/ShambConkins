@@ -132,6 +132,20 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
 - **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
   built around all the minigames. Then it can be the menu headline again (R80).
 
+### Owner's order, Dec 24 2026 evening: options 6-25, ALL of them ("professional perfect polished modern game standard... sprites and images for everything... templates for all... when finished with absolutely all of it, release to main")
+Answers to the questions asked first: platformer = ARABIAN PALACE (our own, closest to the original feel) · rail shooter = HEAVY METAL
+(80s airbrushed album cover) · Mega Man-style = EVIL MOVIE MACHINES as the bosses · golf RPG = WHOLE ROSTER WORLD (every region another
+movie or show, golf settles everything) · Newlywed = 70s SET, you two against famous couples, alone with a CPU spouse · Seanic Zone 2 =
+NEON CASINO CITY · baseball = fix ALL of batting, pitching, fielding + running, looks + atmosphere · off-road racer = MAD MAX wasteland.
+Order of work: art kits first (owner makes pictures meanwhile), then the games. One line per item, `[doing]` until it is built and tested:
+- **R120** `[doing]` platformer (H27) · **R121** `[doing]` golf RPG (R102) · **R122** `[doing]` Mega Man-style + its warp world (H21) ·
+  **R123** `[doing]` Heavy Metal rail shooter (H20) · **R124** `[doing]` wasteland off-road racer (H7) · **R125** `[doing]` army gate runner (H5) ·
+  **R126** `[doing]` Lucy's chocolate factory (H2) · **R127** `[doing]` SUR bartending (H33) · **R128** `[doing]` movie link + box office + Boggle
+  (H31, H32, H29) · **R129** `[doing]` Seanic Zone 2 (R96) · **R130** `[doing]` more pricing games (R68) · **R131** `[doing]` Newlywed Game (R109) ·
+  **R132** `[doing]` more Sitabout courses (R99) · **R133** `[doing]` more Pro Tour courses + modes (R100) · **R134** `[doing]` Workaholics (R91) ·
+  **R135** `[doing]` Pokémon battles online (I9) · **R136** `[doing]` outfits (K8-K12) · **R137** `[doing]` pinball feel (G9) ·
+  **R138** `[doing]` baseball (R103, R41-R43) · **R139** `[doing]` Pro Mancala intro on PC + chat lock-up (R5, I4b).
+
 ### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
 - **R96** `[todo]` SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
   + boss, music and GPT art kit (same whole-sheet style).
