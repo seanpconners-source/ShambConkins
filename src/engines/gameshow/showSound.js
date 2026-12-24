@@ -17,7 +17,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
  const on=()=>!!store.profile?.settings?.sound,mus=()=>!!store.profile?.settings?.music||on();
  const LINE=Object.fromEntries(lines.map(l=>[l[0],l]));
  let alive=true;const live=new Set();let music=null,voice=null,ducked=false,crowdA=[],synthStop=null;
- const url=k=>USERP['music:'+k];
+ const added=new Map(),url=k=>added.get(k)||USERP['music:'+k];// added = clips cut out of a pack (add())
  function make(k,vol,loop){if(!alive||!url(k)||typeof Audio==='undefined')return null;const a=new Audio(url(k));a.volume=vol;a.loop=loop;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});return a;}
  function fadeOut(a,s=.25){if(!a)return;const v0=a.volume;let k=0;const n=Math.max(1,Math.round(s*30));const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*(1-k/n));}catch{}if(k>=n){clearInterval(iv);a.pause();live.delete(a);}},1000/30);}
  const setLevel=()=>{if(music?.a)try{music.a.volume=music.vol*(ducked?DUCK:1);}catch{}if(music?.g)try{music.g.gain.value=music.vol*.5*(ducked?DUCK:1);}catch{}};
@@ -104,11 +104,13 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   // a recording by its file name after the prefix (a question read out, Chunky's mumble); the caption's reading time when it isn't in
   clip(k,text='',ms=null){const has=on()&&url(`${prefix}-${k}`),p=speak(has?`${prefix}-${k}`:null,has?20000:ms??Math.max(900,text.length*48));p.text=text;p.has=!!has;return p;},
   hasClip:k=>!!url(`${prefix}-${k}`),
+  // a clip that isn't a file of its own (Family Squabble's questions come 16 to a file): its mp3 bytes
+  add(k,bytes){if(!alive||typeof Blob==='undefined')return;added.set(`${prefix}-${k}`,URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));},
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},
   hasLine:k=>!!LINE[k],text:k=>LINE[k]?.[1]||'',
   skip(){stopVoice();},
   get talking(){return !!voice;},
   sfx,
-  stop(){alive=false;stopVoice();stopMusic(0);crowdA=[];for(const a of live)try{a.pause();}catch{}live.clear();}};}
+  stop(){alive=false;stopVoice();stopMusic(0);crowdA=[];for(const a of live)try{a.pause();}catch{}live.clear();for(const u of added.values())URL.revokeObjectURL(u);added.clear();}};}
 Object.assign(exports,{createShowSound});

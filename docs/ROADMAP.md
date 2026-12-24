@@ -205,6 +205,8 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
 - **R111** `[verify]` FAMILY SQUABBLE (owner, Dec 24: a Family Feud from the 80s with the kissing host). Released in v0.99.110 as our own show:
   own name, set, questions and host (Lucky Valentine). Told the owner why it isn't a straight copy. Waiting on GPT's 46 pictures
   (`docs/art-for-gpt/FAMILY-SQUABBLE-ART.md`). Not online yet (two phones).
+- **R113** `[verify]` REAL SURVEYS for Family Squabble (owner, Dec 24: not our own survey, use ProtoQA's main part). v0.99.111: 2,666 real
+  questions and numbers, all voiced. Not heard by ears.
 - **R112** `[waiting]` CHUNKY'S OWN VOICE (owner, Dec 24: "use the sound from the sketch where he talks right before dan gets pissed"): the
   code plays `dv-real-chunky-1/-2` under his captions as soon as they exist; the sketch recording is needed to cut them
   (`tools/gameshow/dan-clips.py <recording> --only=chunky-1,chunky-2`).

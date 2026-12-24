@@ -17,9 +17,15 @@ function fit(T,phrase){const K=words(phrase);if(!T.length||!K.length)return 0;co
  if(inK&&j.length>=3){const share=j.length/kj.length;return share>=.45?.5+.3*share:0;}return 0;}
 // which answer is it? -> index in q.a or -1. Exact beats loose; the higher answer wins a tie
 function match(q,text){const T=words(text);let best=-1,top=.55;q.a.forEach((a,i)=>{const s=Math.max(...[a.say,...a.syn].map(p=>fit(T,p)));if(s>top+1e-9){top=s;best=i;}});return best;}
+// open a survey question up for play: every answer with all the other words that count for it (its own, the halves of "purse/wallet", and
+// the shared table SAME, squabbleWords.js). A word that would land on another answer, or take a word away from one, is left out.
+function survey(raw,SAME){const q={...raw,a:raw.a.map(a=>({...a,syn:[]}))},ok=()=>q.a.every((a,i)=>match(q,a.say)===i),add=(i,w)=>{const a=q.a[i];if(!w||w===a.say||a.syn.includes(w)||match(q,w)===i&&fit(words(w),a.say)>=.9)return;
+  if(q.a.some((b,j)=>j!==i&&[b.say,...b.syn].some(p=>words(p).join('')===words(w).join(''))))return;a.syn.push(w);if(match(q,w)!==i||!ok())a.syn.pop();};
+ raw.a.forEach((a,i)=>a.syn.forEach(w=>add(i,w)));raw.a.forEach((a,i)=>{if(a.say.includes('/'))a.say.split('/').forEach(w=>add(i,w.trim()));});
+ raw.a.forEach((a,i)=>{for(const k of [a.say.toLowerCase(),...a.say.toLowerCase().split('/')])for(const w of SAME.get(k.trim())||[])add(i,w);});return q;}
 // what a computer family says: an answer still on the board (popular ones first) or a miss. known = how many are open already
 function cpuAnswer(q,open,skill,rand,used=new Set()){const left=q.a.map((a,i)=>i).filter(i=>!open.has(i)),p=Math.max(.12,.5+skill*.4-open.size*.075);
  if(left.length&&rand()<p){let sum=left.reduce((s,i)=>s+q.a[i].pts+3,0),r=rand()*sum;for(const i of left){r-=q.a[i].pts+3;if(r<=0)return {i,text:q.a[i].say};}return {i:left[0],text:q.a[left[0]].say};}
  const w=(q.w||[]).filter(x=>!used.has(x));if(w.length){const t=w[Math.floor(rand()*w.length)];used.add(t);return {i:-1,text:t};}return {i:-1,text:['Uh... a sandwich?','I panicked. A lamp.','My cousin Steve.','Pass. Can I say pass?'][Math.floor(rand()*4)]};}
 const roundMult=r=>MULT[Math.min(r,MULT.length-1)];
-Object.assign(exports,{GOAL,MULT,STRIKES,FIVE_GOAL,FIVE_PRIZE,FIVE_POINT,FIVE_SECS,words,match,cpuAnswer,roundMult});
+Object.assign(exports,{GOAL,MULT,STRIKES,FIVE_GOAL,FIVE_PRIZE,FIVE_POINT,FIVE_SECS,words,match,survey,cpuAnswer,roundMult});

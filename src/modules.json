@@ -719,7 +719,9 @@
   "src/engines/mw/places.js",
   "src/engines/mw/route.js",
   "src/data/cityLines.js",
-  "src/engines/mw/mapView.js"
+  "src/engines/mw/mapView.js",
+  "src/data/squabbleWords.js",
+  "src/data/squabbleVoice.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
