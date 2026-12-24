@@ -51,12 +51,12 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",hud:["MOM & DAD'S",'Dayton, KY · f
   ['fridge',5.0,6.3,5.92,7.08,1],
   ['baseNorth',5.92,6.3,7.5,6.92,1],// counter run along the powder-room wall
   ['baseEast',7.48,6.3,8.1,9.7,1],// counter run along the party wall: range, sink, dishwasher
-  ['island',4.4,7.6,6.2,9.05,1],
+  ['island',4.55,7.95,6.1,9.0,1],// (Dec 24: smaller, so you can walk between it, the fridge and the column)
   ['column',3.95,9.75,4.3,10.1,1],// square column at the kitchen corner (owner's photos of the same model unit)
-  ['sofa',3.35,10.5,4.25,13.2,1],// GUESS: sofa facing the fireplace
+  ['sofa',3.0,11.0,3.9,13.2,1],// GUESS: sofa facing the fireplace (clear of the column, so the kitchen joins the living room)
   ['coffee',1.75,11.3,2.6,12.5,1],// GUESS
   ['chair',1.0,13.0,1.9,13.85,1],// GUESS: armchair in the river corner
-  ['dining',1.2,7.7,3.0,9.3,1],// GUESS: dining table + six chairs under the pendant
+  ['dining',1.0,7.7,2.7,9.2,1],// GUESS: dining table + six chairs under the pendant
   ['hearth',0,11.05,.42,12.85,1],
  ],
  frontDoor:[.45,1.35],// on the lx 0 (east) wall, lz from the street corner
@@ -65,11 +65,11 @@ const MOMDAD={id:'momdad',name:"Mom & Dad's",hud:["MOM & DAD'S",'Dayton, KY · f
   {box:[0,.4,.3,1.4],to:'out',exit:'momdad'},
   {box:[1.25,.35,2.45,1.25],to:'momdad-up',at:[1.85,5.1],face:[0,1],say:'Upstairs'},
   {box:[2.55,.35,3.75,1.25],to:'momdad-down',at:[3.15,5.2],face:[0,1],say:'Downstairs'},
-  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[5.35,4.9],face:[0,-1],say:'The garage'},
+  {box:[4.5,0,5.4,.5],to:'momdad-garage',at:[5.3,4.85],face:[0,-1],say:'The garage'},
   {box:[4.0,13.55,7.6,14],to:'momdad-deck',at:[5.8,1.3],face:[0,1],say:'The deck'},
  ],
  people:{dad:['chris-parent',1.6,10.3,{kit:'m',outfit:5,hair:3,yaw:-Math.PI/2}],mom:['angie-parent',4.0,6.9,{kit:'f',outfit:2,hair:2,yaw:Math.PI*.75}]},
- spawn:[.95,1.9],face:[0,1]};
+ spawn:[.75,2.05],face:[0,1]};
 // The rest of the house (Dec 21): nobody has photos of these floors yet, so all of it is a GUESS after the usual plan of
 // these three-storey riverside townhomes. Same mirrored listing coordinates as the main floor.
 const WALL='home-wall',CEIL='home-ceil';
@@ -94,7 +94,7 @@ const MD_UP={id:'momdad-up',name:"Mom & Dad's · upstairs",hud:["MOM & DAD'S",'U
   ['bed',6.4,1.0,8.1,2.6,1,{head:'r',col:[180,196,214]}],['nightstand',7.6,.4,8.1,.95,1],['desk',2.7,.1,4.0,.65,1],['chair',3.1,.7,3.6,1.2,0],['dresser',4.8,4.1,6.3,4.6,1],
   ['bookcase',0,5.0,.4,6.2,1],['art',0,6.8,.05,7.6,0,{y:1.5}],['plant',4.6,5.0,5.0,5.4,1],
  ],
- links:[{box:[1.3,3.7,2.4,4.45],to:'momdad',at:[.95,1.9],face:[0,1],say:'Downstairs'}],
+ links:[{box:[1.3,3.7,2.4,4.45],to:'momdad',at:[.75,2.05],face:[0,1],say:'Downstairs'}],
  spawn:[1.85,5.1],face:[0,1]};
 const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S",'Walk-out basement · sliders to the patio','#ff8ad8'],x0:2140,z0:0,W:8.1,D:14,H:2.45,mirror:true,
  tex:{floor:'md-lvp',wall:WALL,ceil:CEIL},
@@ -110,9 +110,9 @@ const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S
   // bedroom (guest), full bath, the mechanical room
   ['bed',0,.3,1.6,2.4,1,{head:'f',col:[214,206,190]}],['nightstand',1.65,.1,2.2,.6,1],['dresser',0,3.4,.5,4.5,1],
   ['shower',7.0,4.75,8.1,5.9,1],['vanity',5.7,6.5,6.8,7.1,1],['toilet',7.4,6.4,8.1,7.1,1],
-  ['furnace',7.2,.2,8.0,1.0,1],['heater',7.25,1.3,7.85,1.9,1],['shelf',4.0,.05,6.8,.55,1],['boxes',4.0,2.6,5.0,3.6,1],['boxes',6.4,3.4,7.3,4.4,1],['xmas',5.2,2.9,6.1,3.9,1],
+  ['furnace',7.2,.2,8.0,1.0,1],['heater',7.25,1.3,7.85,1.9,1],['shelf',4.0,.05,6.8,.55,1],['boxes',4.0,.6,4.9,1.4,1],['boxes',6.4,3.4,7.3,4.4,1],['xmas',5.6,1.6,6.5,2.5,1],// (Dec 24: the boxes had blocked the storage room's door)
  ],
- links:[{box:[2.6,3.7,3.7,4.45],to:'momdad',at:[4.4,.95],face:[1,0],say:'Upstairs'},{box:[4.0,13.55,7.6,14],to:'out',exit:'momdad-patio'}],
+ links:[{box:[2.6,3.7,3.7,4.45],to:'momdad',at:[4.35,1.8],face:[1,0],say:'Upstairs'},{box:[4.0,13.55,7.6,14],to:'out',exit:'momdad-patio'}],
  spawn:[3.15,5.2],face:[0,1]};
 // the two-car garage (owner, Dec 21: "2 car garage"; the aerial: garages + driveways on the street side, decks on the
 // back over the grass), in front of the west part of the unit. Not mirrored: lx 0 = its west wall, lz 0 = the
@@ -120,10 +120,10 @@ const MD_DOWN={id:'momdad-down',name:"Mom & Dad's · basement",hud:["MOM & DAD'S
 const MD_GARAGE={id:'momdad-garage',name:"Mom & Dad's · garage",hud:["MOM & DAD'S",'The two-car garage · the big door goes out to the street','#ff8ad8'],x0:2100,z0:30,W:6.2,D:6.4,H:2.7,
  tex:{floor:'md-garagefloor',wall:'md-drywall',ceil:'md-drywall'},
  openings:[['f',.65,5.55,0,2.15,'garage'],['b',4.9,5.8,0,2.05,'door']],
- items:[['car',.4,.7,2.3,5.3,1,{paint:[150,24,30]}],['car',3.0,.7,4.9,5.3,1,{paint:[196,198,202]}],['wbench',.1,5.75,2.4,6.4,1],['bins',2.5,5.95,3.4,6.4,1],
-  ['shelf',5.75,.8,6.2,3.4,1],['fridge2',3.6,5.8,4.2,6.4,1]],
+ items:[['car',.4,.7,2.3,5.3,1,{paint:[150,24,30]}],['car',2.95,.7,4.65,5.2,1,{paint:[196,198,202]}],['wbench',.1,5.75,2.4,6.4,1],['bins',2.5,5.95,3.4,6.4,1],
+  ['shelf',5.85,.8,6.2,3.4,1],['fridge2',3.6,5.8,4.2,6.4,1]],
  links:[{box:[4.9,5.9,5.8,6.4],to:'momdad',at:[4.95,1.3],face:[0,1],say:'Into the house'},{box:[.65,0,5.55,.35],to:'out',exit:'momdad-garage'}],
- spawn:[5.35,4.9],face:[0,-1]};
+ spawn:[5.3,4.85],face:[0,-1]};
 // the deck off the great room (the real house has one on the river side: you can see it from the street map)
 const MD_DECK={id:'momdad-deck',name:"Mom & Dad's · deck",hud:["MOM & DAD'S",'The deck over the river · the sliders go back in','#ff8ad8'],x0:2160,z0:0,W:8.1,D:3.4,H:3,mirror:true,outdoor:true,
  tex:{floor:'md-deck',wall:'md-siding'},edges:{f:'house',b:'rail',l:'rail',r:'none'},backdrop:'home-view',
@@ -141,21 +141,21 @@ const HOMEI={id:'indyhome',name:'Home',hud:['HOME','Indianapolis · front door, 
  tex:{floor:'ih-wood',wall:'ih-wall',ceil:CEIL},
  floors:[[0,6.9,2.8,8.9,'md-tile'],[2.8,8.0,8.1,10.1,'md-tile'],[8.1,8.9,13.55,13.55,'ih-darkwood'],[7.6,0,13.55,4.5,'ih-carpet'],[0,8.9,8.1,13.55,'md-concrete']],
  openings:[['f',.45,1.65,0,2.05,'door'],['f',3.0,6.4,.75,2.1,'win'],['f',9.0,12.6,.75,2.1,'win'],['l',1.0,2.5,.9,2.05,'win'],['r',1.0,3.6,.9,2.05,'win'],['r',9.4,13.2,.5,2.2,'win'],['b',8.6,13.2,.5,2.2,'win'],['b',10.2,11.0,0,2.05,'door']],
- parts:[[0,6.8,4.7,6.9],[2.8,6.9,2.9,8.0,[[7.15,7.85]]],[2.8,7.95,8.1,8.05,[[3.0,3.8],[5.6,6.4]]],[2.8,8.05,2.9,10.1],[5.35,8.05,5.45,10.1,[[8.4,9.2]]],[2.8,10.05,8.1,10.15,[[6.2,7.2]]],[8.05,10.1,8.15,13.55],[0,8.85,2.8,8.95],
+ parts:[[0,6.8,4.7,6.9],[2.8,6.9,2.9,8.0,[[7.0,7.9]]],[2.8,7.95,8.1,8.05,[[3.0,3.8],[5.6,6.4]]],[2.8,8.05,2.9,10.1],[5.35,8.05,5.45,10.1,[[8.4,9.2]]],[2.8,10.05,8.1,10.15,[[6.2,7.2]]],[8.05,10.1,8.15,13.55],[0,8.85,2.8,8.95],
   [7.55,0,7.65,4.5,[[2.9,4.0]]],[7.6,4.45,13.55,4.55],[7.6,5.65,12.3,5.75],[8.1,8.85,13.55,8.95,[[8.3,9.1],[11.7,12.8]]]],
  items:[
   // living room: the stone fireplace on the west wall, the sectional, coffee table, the armchair, the dining table by the front windows
   ['fireplaceStone',0,2.9,.45,6.7,1],['tvWall',0,3.9,.06,5.7,0,{y:1.85}],['sectional',1.6,5.6,4.5,6.75,1,{back:'b',col:[46,44,42]}],['sofa',3.65,3.5,4.5,5.6,1,{back:'r',col:[46,44,42]}],
-  ['coffee',2.4,4.3,3.0,5.3,1],['armchair',3.0,2.3,3.8,3.2,1,{back:'f',col:[52,50,48]}],['rug',1.5,3.0,4.5,6.0,0,{col:[120,96,80]}],['table',3.7,.5,5.2,2.0,1],['lamp',.3,.3,.6,.6,1],
+  ['coffee',2.4,4.3,3.0,5.3,1],['armchair',2.1,1.85,2.9,2.65,1,{back:'f',col:[52,50,48]}],['rug',1.5,3.0,4.5,6.0,0,{col:[120,96,80]}],['table',4.5,.55,5.9,1.85,1],// (Dec 24, owner: stuck by the couch and table: the table, armchair, sofa and sectional had walled the front door in; a 1 m walkway now)['lamp',.3,.3,.6,.6,1],
   // the pantry closet between the living room and the studio, the hall bookcase
-  ['closetBox',6.7,2.7,7.55,4.4,1],['bookcase',7.7,4.55,9.6,4.95,1],
+  ['closetBox',6.9,.2,7.55,2.5,1],['bookcase',7.65,.35,8.0,2.4,1],// (Dec 24: the pantry box stood in the studio door and the bookcase closed the hall to the kitchen: both moved)
   // kitchen: the peninsula with four stools, the counters, range, sink, fridge, the little dining table by the sunroom doors
-  ['counter',7.0,6.85,7.4,8.8,1],['stool',6.45,7.0,6.85,7.4,0],['stool',6.45,7.5,6.85,7.9,0],['stool',6.45,8.0,6.85,8.4,0],['stool',6.45,8.45,6.85,8.8,0],
-  ['counter',7.4,8.3,10.7,8.85,1,{sink:8.6}],['counter',7.5,5.75,11.0,6.35,1,{range:9.7}],['fridgeSS',11.0,5.75,12.2,6.45,1],['rug',8.2,6.6,11.0,7.9,0,{col:[96,104,120]}],['table',12.1,7.0,13.3,8.3,1],
+  ['counter',7.0,7.35,7.4,8.8,1],['stool',6.45,7.4,6.85,7.75,0],['stool',6.45,7.8,6.85,8.15,0],['stool',6.45,8.2,6.85,8.55,0],['stool',6.45,8.6,6.85,8.95,0],
+  ['counter',7.4,8.3,10.7,8.85,1,{sink:8.6}],['counter',7.5,5.75,11.0,6.35,1,{range:9.7}],['fridgeSS',11.0,5.75,12.2,6.45,1],['rug',8.2,6.6,11.0,7.9,0,{col:[96,104,120]}],['table',12.3,6.75,13.4,7.85,1],
   // the studio: DJ decks on the east wall, the desk + gaming chair in the front corner, sofa, rug, speakers
   ['djBooth',12.85,1.6,13.55,3.6,1],['desk',11.8,.15,13.4,.9,1],['chair',12.3,.95,12.9,1.5,0],['sofa',9.7,3.6,11.4,4.45,1,{back:'b',col:[110,60,40]}],['rug',9.0,1.0,12.5,3.4,0,{col:[150,140,124]}],['speaker',13.1,.95,13.5,1.4,1],['speaker',13.1,3.75,13.5,4.2,1],
   // half bath, laundry, mud room
-  ['toilet',.3,8.4,.85,8.85,1],['vanity',1.9,8.3,2.75,8.85,1],['washer',4.7,8.1,5.3,8.7,1],['dryer',4.7,8.7,5.3,9.3,1],['shelf',3.0,9.5,5.3,10.0,1],['bench',6.0,8.15,7.6,8.55,1],
+  ['toilet',.3,8.4,.85,8.85,1],['vanity',1.9,8.3,2.75,8.85,1],['washer',4.7,8.1,5.3,8.7,1],['dryer',4.7,8.7,5.3,9.3,1],['shelf',3.0,9.5,5.3,10.0,1],['bench',7.3,9.65,8.0,10.0,1],
   // sunroom: rockers, a table, plants
   ['patioChair',9.3,10.0,9.8,10.5,0],['patioChair',12.4,10.0,12.9,10.5,0],['patioTable',10.4,10.8,11.4,11.8,1],['plant',8.4,13.0,8.8,13.4,1],['plant',13.0,13.0,13.4,13.4,1],['armchair',12.4,11.8,13.4,12.8,1,{back:'r',col:[160,150,130]}],
  ],
@@ -375,5 +375,6 @@ function interiorSolids(){const out=[];
 function roomAt(x,z){for(const r of Object.values(ROOMS))if(x>r.x0-1&&x<r.x0+r.W+1&&z>r.z0-1&&z<r.z0+r.D+2)return r;return null;}
 // the link whose box the point is in
 // (a box against an outer wall reaches .35 m further in: the walls keep you that far off them)
+function linkNear(r,x,z,m){const [lx,lz]=toLocal(r,x,z);for(const L of r.links||[]){let [a,b,c,d]=L.box;if(b<=0)d+=.35;if(d>=r.D)b-=.35;if(a<=0)c+=.35;if(c>=r.W)a-=.35;if(Math.hypot(Math.max(a-lx,0,lx-c),Math.max(b-lz,0,lz-d))<m)return L;}return null;}
 function linkAt(r,x,z){const [lx,lz]=toLocal(r,x,z);for(const L of r.links||[]){let [a,b,c,d]=L.box;if(b<=0)d+=.35;if(d>=r.D)b-=.35;if(a<=0)c+=.35;if(c>=r.W)a-=.35;if(lx>=a&&lx<=c&&lz>=b&&lz<=d)return L;}return null;}
-Object.assign(exports,{setConvention,ROOMS,ENTRANCES,SLOWRIDE,MOMDAD,toWorld,toLocal,yawOf,partPieces,interiorSolids,roomAt,linkAt,entranceSpot});
+Object.assign(exports,{setConvention,ROOMS,ENTRANCES,SLOWRIDE,MOMDAD,toWorld,toLocal,yawOf,partPieces,interiorSolids,roomAt,linkAt,linkNear,entranceSpot});

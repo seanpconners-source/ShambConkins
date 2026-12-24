@@ -53,59 +53,55 @@ function solids(){const box=[],F=(x0,z0,x1,z1,top=2.2,kind='fence')=>box.push({x
  for(const c of COASTERS){const st=c.station;F(st.x0,st.z0,st.x1,st.z1,1.1,'fence');}
  box.push(...SC.solids());return box;}
 
-// ---------------------------------------------------------------- the coasters: control points [x, height, z]
-// Every track is a closed Catmull-Rom loop sampled each metre; s = 0 at the station. lift = the chain hill (control
-// point indexes), brake = the run into the station. Speeds come from the energy (gravity + friction), never under 2.5 m/s.
+// ---------------------------------------------------------------- the coasters (Dec 24 rebuild)
+// Built element by element like the real rides (coasterTrack.js: loops, rolls, dive loops, banked turns, helixes,
+// round the riders' heartline). s = 0 at the station; ['lift',v] = the chain at v m/s. The order of the elements
+// follows each ride's real layout; the shapes are fitted into each ride's own corner of the park.
+const CT=require("src/engines/mw/coasterTrack.js");
 const COASTERS=[
- {id:'beast',name:'The Beast',area:'Rivertown',style:'wood',col:[150,112,74],train:[190,40,40],cars:6,mu:.018,
-  pts:[[150,2,-1848],[120,2,-1848],[106,2,-1862],[106,6,-1885],[106,18,-1912],[106,30,-1935],[107,24,-1950],[108,3,-1985],[104,6,-2010],[100,3,-2040],[104,10,-2070],[108,3,-2100],
-   [104,5,-2130],[112,8,-2170],[135,4,-2206],[175,9,-2222],[220,4,-2220],[262,7,-2205],[276,4,-2170],[272,9,-2130],[276,4,-2095],[270,6,-2055],[272,22,-2010],[266,18,-1985],[250,6,-1960],
-   [222,3,-1930],[196,10,-1915],[184,16,-1895],[196,13,-1876],[220,10,-1880],[230,7,-1902],[218,5,-1922],[196,4,-1918],[186,3,-1895],[198,2.5,-1870],[200,2,-1852],[180,2,-1846]],
-  lift:[3,5],lift2:[21,22]},
- {id:'racer',name:'The Racer',area:'Coney Mall',style:'wood',col:[238,232,220],train:[30,70,170],cars:5,mu:.016,
-  pts:[[-250,2,-1840],[-250,2,-1852],[-250,8,-1868],[-250,20,-1890],[-250,27,-1905],[-250,22,-1918],[-250,3,-1945],[-250,18,-1980],[-250,3,-2012],[-250,13,-2042],[-250,3,-2068],
-   [-250,8,-2090],[-241,9,-2102],[-232,8,-2090],[-232,3,-2072],[-232,11,-2046],[-232,3,-2020],[-232,8,-1992],[-232,2.5,-1962],[-232,2,-1920],[-232,2,-1870],[-232,2,-1842],[-241,2,-1828]],
-  lift:[2,4]},
- {id:'orion',name:'Orion',area:'Area 72',style:'steel',col:[40,150,190],train:[230,230,235],cars:8,mu:.009,
-  pts:[[-110,3,-2180],[-110,3,-2196],[-110,20,-2212],[-110,55,-2248],[-110,91,-2286],[-110,86,-2300],[-110,45,-2322],[-110,4,-2350],[-110,30,-2392],[-110,60,-2420],[-110,30,-2448],[-110,4,-2478],
-   [-108,20,-2516],[-100,35,-2556],[-90,36,-2578],[-70,30,-2560],[-68,4,-2500],[-70,30,-2445],[-70,4,-2405],[-70,18,-2365],[-70,3,-2330],[-70,10,-2290],[-70,4,-2250],[-70,4,-2205],[-70,3,-2180],[-90,3,-2164]],
-  lift:[2,4]},
- {id:'diamondback',name:'Diamondback',area:'Rivertown',style:'steel',col:[46,112,92],train:[240,200,40],cars:8,mu:.009,
-  pts:[[150,3,-2262],[150,3,-2276],[150,20,-2292],[150,48,-2322],[150,70,-2348],[150,66,-2360],[150,30,-2378],[150,3,-2400],[150,26,-2432],[150,50,-2452],[150,26,-2474],[150,3,-2496],
-   [150,20,-2522],[152,34,-2540],[160,22,-2575],[175,20,-2588],[190,22,-2575],[192,3,-2545],[190,26,-2512],[190,3,-2476],[190,16,-2442],[190,1.6,-2405],[190,9,-2372],[190,3,-2340],[190,3,-2300],[190,3,-2270],[172,3,-2250]],
-  lift:[2,4],splash:[180,200,-2420,-2390]},
- {id:'banshee',name:'Banshee',area:'Action Zone',style:'steel',col:[120,50,160],train:[60,60,70],cars:7,mu:.01,invert:true,
-  pts:[[-210,6,-2212],[-226,6,-2214],[-248,16,-2216],[-276,36,-2218],[-296,51,-2220],[-310,46,-2228],[-322,12,-2252],[-346,6,-2286],[-390,22,-2300],[-424,34,-2322],[-440,12,-2366],[-442,8,-2420],
-   [-420,24,-2470],[-386,30,-2540],[-340,12,-2570],[-290,8,-2556],[-246,24,-2512],[-232,18,-2460],[-258,8,-2412],[-300,18,-2382],[-330,10,-2342],[-312,8,-2296],[-276,7,-2262],[-246,6,-2240],[-222,6,-2226],[-206,6,-2220]],
-  lift:[2,4]}];
-
-// Catmull-Rom through the points (closed), then even samples every metre from the first point
-function sampleTrack(c){const P=c.pts,n=P.length,raw=[];const cr=(a,b,d,e,t)=>{const t2=t*t,t3=t2*t;return .5*((2*b)+(-a+d)*t+(2*a-5*b+4*d-e)*t2+(-a+3*b-3*d+e)*t3);};
- const seg=[];for(let i=0;i<n;i++){const a=P[(i-1+n)%n],b=P[i],d=P[(i+1)%n],e=P[(i+2)%n];for(let k=0;k<20;k++){const t=k/20;raw.push([cr(a[0],b[0],d[0],e[0],t),cr(a[1],b[1],d[1],e[1],t),cr(a[2],b[2],d[2],e[2],t)]);seg.push(i+t);}}
- raw.push(raw[0]);seg.push(n);
- const cum=[0];for(let i=1;i<raw.length;i++){const a=raw[i-1],b=raw[i];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]));}
- const L=cum[cum.length-1],N=Math.max(8,Math.floor(L)),X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),SG=new Float32Array(N);
- let j=0;for(let i=0;i<N;i++){const s=i*L/N;while(j<cum.length-2&&cum[j+1]<s)j++;const k=(s-cum[j])/((cum[j+1]-cum[j])||1),a=raw[j],b=raw[j+1];X[i]=a[0]+(b[0]-a[0])*k;Y[i]=Math.max(.6,a[1]+(b[1]-a[1])*k);Z[i]=a[2]+(b[2]-a[2])*k;SG[i]=seg[j]+(seg[j+1]-seg[j])*k;}
- return {X,Y,Z,SG,N,L,ds:L/N};}
-// speeds along the track: chain lifts at 4 m/s, brakes for the last 30 m, energy elsewhere; dwell in the station
-function speedProfile(c,T){const g=9.81,V=new Float32Array(T.N),inLift=i=>{const q=T.SG[i];return (c.lift&&q>=c.lift[0]&&q<c.lift[1])||(c.lift2&&q>=c.lift2[0]&&q<c.lift2[1]);};
- let E=.5*2*2+g*T.Y[0];for(let i=0;i<T.N;i++){const y=T.Y[i];if(inLift(i)){V[i]=c.id==='beast'&&c.lift2&&T.SG[i]>=c.lift2[0]?3.2:4;E=.5*V[i]*V[i]+g*y;continue;}
-  E-=c.mu*g*T.ds;let v=Math.sqrt(Math.max(0,2*(E-g*y)));const vmin=c.lift&&T.SG[i]<c.lift[0]?5:2.5;// tyre drives push the train out of the station at 5 m/s
-  if(v<vmin){v=vmin;E=.5*v*v+g*y;}V[i]=v;}
- const brake=Math.min(T.N-1,Math.round(30/T.ds));for(let k=0;k<brake;k++){const i=T.N-1-k;V[i]=Math.min(V[i],2+k*.25);}
- return V;}
-// a frame along the track: forward, right, up (world up tilted with the slope; no banking)
-function frameAt(T,s){const N=T.N,f=((s/T.ds)%N+N)%N,i=Math.floor(f),k=f-i,j=(i+1)%N,a=(i+N-1)%N,b=(j+1)%N;
- const x=T.X[i]+(T.X[j]-T.X[i])*k,y=T.Y[i]+(T.Y[j]-T.Y[i])*k,z=T.Z[i]+(T.Z[j]-T.Z[i])*k;
- let fx=T.X[b]-T.X[a],fy=T.Y[b]-T.Y[a],fz=T.Z[b]-T.Z[a];const fl=Math.hypot(fx,fy,fz)||1;fx/=fl;fy/=fl;fz/=fl;
- const h=Math.hypot(fx,fz)||1e-6,rx=-fz/h,rz=fx/h;// right: level, square to the track
- return {x,y,z,fx,fy,fz,rx,ry:0,rz,ux:-fx*fy/h,uy:h,uz:-fz*fy/h};}// up = right x forward: square to both, tilted back on a climb
+ // THE BEAST (wooden, 1979): first lift, the drop into the ravine, the long run through the woods with S-bends and
+ // hills, the second lift and the 45 degree drop into the 540 degree helix, the run home.
+ {id:'beast',name:'The Beast',area:'Rivertown',style:'wood',col:[150,112,74],train:[190,40,40],cars:6,start:[150,2,-1848],dir:[-1,0],heart:1.1,mu:.017,els:[
+  ['s',8],['t',90,14,0],['lift',3.6],['climb',30,25,14],['lift',0],['s',4],['drop',30,40,20,34],['s',16],['hill',6,14,40],['s',10],['t',-20,80,10],['t',20,80,10],['s',6],
+  ['t',90,30,22],['s',2],['t',90,30,22],['s',30],['hill',5,12,40],['s',20],['t',20,80,10],['t',-20,80,10],['s',30],
+  ['t',-90,25,18],['s',2],['t',-90,25,18],['s',6],['lift',3.2],['climb',38,24,16],['lift',0],['s',4],['drop',22,45,18,30],['helix',540,20,-14,48],['lv',20],['s',80]]},
+ // THE RACER (wooden, 1972): out and back, an 88 ft drop and camelbacks.
+ {id:'racer',name:'The Racer',area:'Coney Mall',style:'wood',col:[238,232,220],train:[30,70,170],cars:5,start:[-250,2,-1840],dir:[0,-1],heart:1.1,mu:.016,els:[
+  ['s',6],['lift',3.6],['climb',26,26,14],['lift',0],['s',2],['drop',25,40,18,30],['hill',14,28,30],['hill',9,24,28],['s',4],
+  ['t',180,10,25],['s',4],['hill',8,22,28],['hill',5,18,26],['s',20]]},
+ // ORION (B&M giga, 2020): 300 ft chain lift, 85 degree drop, the 202 ft high-banked turnaround, a speed hill, the
+ // 147 ft camelback, the figure-8 helix that dives back under the lift, a left turn, the brakes. ~91 mph.
+ {id:'orion',name:'Orion',area:'Area 72',style:'steel',col:[40,150,190],train:[230,230,235],cars:8,start:[-110,3,-2180],dir:[0,-1],heart:1.1,mu:.0085,els:[
+  ['s',12],['lift',4.3],['climb',88,45,18],['lift',0],['s',4],['drop',86,85,26,52],['s',24],
+  ['p',30,50],['s',58],['tp',90,30,72,30,0,'in'],['tp',90,30,72,0,-30,'out'],['s',30],['lv',50],['s',14],
+  ['hill',17,24,60],['s',14],['hill',42,36,70],['s',10],
+  ['p',18,40],['tp',200,22,68,18,0,'in'],['tp',160,22,68,0,-6,'out'],['lv',30],['tp',-150,24,66,-6,-10,'both'],['lv',30],['s',12],['t',-90,30,40],['s',20]]},
+ // DIAMONDBACK (B&M hyper, 2009): 230 ft lift, 215 ft drop at 74 degrees, a camelback, the banked turnaround, camelbacks
+ // back, the splashdown on its lake, the turn home. ~80 mph.
+ {id:'diamondback',name:'Diamondback',area:'Rivertown',style:'steel',col:[46,112,92],train:[240,200,40],cars:8,splash:true,start:[150,3,-2262],dir:[0,-1],heart:1.1,mu:.009,els:[
+  ['s',8],['lift',4.2],['climb',67,45,16],['lift',0],['s',2],['drop',64,74,24,46],['s',2],
+  ['hill',38,40,40],['s',2],['tp',90,22,70,14,0,'in'],['tp',90,22,70,0,-14,'out'],['lv',30],['s',2],
+  ['hill',30,34,44],['s',4],['hill',16,28,38],['s',8],['drop',3,10,30,40],['s',22],['hill',6,14,40],['s',2],['t',180,22,45],['s',2]]},
+ // BANSHEE (B&M inverted, 2014): 167 ft lift, the twisting first drop, dive loop, vertical loop, zero-g roll, pretzel
+ // knot (2 inversions), second vertical loop, inline twist = 7 inversions, back under its own lift. ~68 mph.
+ {id:'banshee',name:'Banshee',area:'Action Zone',style:'steel',col:[120,50,160],train:[60,60,70],cars:7,invert:true,start:[-210,6,-2212],dir:[-1,0],heart:-1.3,mu:.01,els:[
+  ['s',12],['lift',4.2],['climb',48,40,14],['lift',0],['s',4],
+  ['tp',90,26,55,-10,-48,'both'],['s',10],['p',48,30],['s',22],
+  ['dive',13,16,14],['lv',22],['s',30],['loop',14,6],['s',14],['t',-180,24,62],['s',6],
+  ['zerog',34],['s',22],['t',-90,24,60],['s',10],
+  ['dive',12,14,-14],['lv',22],['s',8],['immel',12,14,12],['lv',22],['s',6],['drop',28,40,18,28],['s',6],
+  ['t',-90,24,60],['s',10],['loop',12,-6],['s',10],['twist',26],['s',8],['t',-90,50,55],['s',154],['t',-180,8,25],['s',1]]},
+];
+const sampleTrack=c=>CT.build(c),speedProfile=c=>CT.speeds(c.T,c),frameAt=CT.frame;
 const tracks=COASTERS.map(c=>{const T=sampleTrack(c);const F0=frameAt(T,0);
  // the station: a platform box beside the start of the track (the side away from the track's right), the RIDE spot on it
  const back=frameAt(T,-12),fwd=frameAt(T,6),x0=Math.min(back.x,fwd.x)-4,x1=Math.max(back.x,fwd.x)+4,z0=Math.min(back.z,fwd.z)-4,z1=Math.max(back.z,fwd.z)+4;
  c.station={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1)};
  const side=-1;c.entry={x:F0.x+F0.rx*side*4.6,z:F0.z+F0.rz*side*4.6,yaw:Math.atan2(-F0.rx*side,-F0.rz*side)};
- c.T=T;c.V=speedProfile(c,T);return T;});
+ c.T=T;c.V=speedProfile(c);
+ // the splash lake: where the track runs lowest on the way back (Diamondback)
+ if(c.splash===true){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;let i=Math.floor(T.N*.6);while(i<T.N&&T.Y[i]>=2.7)i++;for(;i<T.N&&T.Y[i]<2.7;i++){x0=Math.min(x0,T.X[i]);x1=Math.max(x1,T.X[i]);z0=Math.min(z0,T.Z[i]);z1=Math.max(z1,T.Z[i]);}/* the first low run on the way back */c.splash=x1>x0||z1>z0?[x0-9,x1+9,z0-4,z1+4]:null;}
+ return T;});
 for(const c of COASTERS){// keep the station platform off the track itself: a thin strip on the entry side only
  const F0=frameAt(c.T,0),side=-1,along=Math.abs(F0.fx)>Math.abs(F0.fz);
  if(along){const z=F0.z+F0.rz*side*3.4;c.station={x0:F0.x-14,x1:F0.x+14,z0:Math.min(z,z+F0.rz*side*2)-.1,z1:Math.max(z,z+F0.rz*side*2)+.1,plat:true};}
@@ -177,21 +173,56 @@ function dress(x){const {bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard
  // Flight of Fear's hangar sign, the pond under Diamondback's last valley
  sign(Gs,'ki:fof',[70,10,-2195.9],1,0,24,2.4,[0,0,1]);
  for(const c of COASTERS)if(c.splash){const [x0,x1,z0,z1]=c.splash;flat(gW,x0,z0,x1,z1,.2,8);boxP(Gp,x0-.4,0,z0-.4,x1+.4,.5,z0,gray(150));boxP(Gp,x0-.4,0,z1,x1+.4,.5,z1+.4,gray(150));}
- // the coasters: rails, ties, a spine on the steel ones, supports (wooden bents with cross bracing / steel columns),
- // the station roof over the platform, a sign
- for(const c of COASTERS){const T=c.T,col=[...c.col,255],dark=c.col.map(v=>v*.7|0).concat(255),wood=c.style==='wood',ga=wood?2:2,lift=c.lift;
-  let pr=null;for(let s=0;s<=T.L+.01;s+=ga){const F=frameAt(T,s%T.L),up=[F.ux,F.uy,F.uz],o=c.invert?-1:1;
-   const L=[F.x-F.rx*.62,F.y,F.z-F.rz*.62],R=[F.x+F.rx*.62,F.y,F.z+F.rz*.62];
-   if(pr){beam(quad,Gp,pr[0],L,.06,.06,gray(wood?120:200),up);beam(quad,Gp,pr[1],R,.06,.06,gray(wood?120:200),up);if(!wood)beam(quad,Gp,pr[2],[F.x-F.ux*.55,F.y-F.uy*.55,F.z-F.uz*.55],.22,.22,col,up);}
-   if(wood)beam(quad,Gp,[F.x-F.rx*.9,F.y-.12,F.z-F.rz*.9],[F.x+F.rx*.9,F.y-.12,F.z+F.rz*.9],.1,.06,dark,[F.fx,F.fy,F.fz]);
-   else if(((s/ga)|0)%2===0)beam(quad,Gp,[F.x-F.rx*.7,F.y-.1,F.z-F.rz*.7],[F.x+F.rx*.7,F.y-.1,F.z+F.rz*.7],.06,.06,col,[F.fx,F.fy,F.fz]);
-   pr=[L,R,[F.x-F.ux*.55,F.y-F.uy*.55,F.z-F.uz*.55]];void o;
-   // supports
-   if(wood&&((s/ga)|0)%2===0&&F.y>1.2){const top=F.y-.2;for(const sr of [-1.4,1.4])beam(quad,Gp,[F.x+F.rx*sr,0,F.z+F.rz*sr],[F.x+F.rx*sr,top,F.z+F.rz*sr],.11,.11,col);
-    for(let y=2.5;y<top;y+=3){beam(quad,Gp,[F.x-F.rx*1.4,y,F.z-F.rz*1.4],[F.x+F.rx*1.4,y,F.z+F.rz*1.4],.06,.06,col,[0,0,1]);beam(quad,Gp,[F.x-F.rx*1.4,y-2.5,F.z-F.rz*1.4],[F.x+F.rx*1.4,Math.min(top,y),F.z+F.rz*1.4],.05,.05,col,[F.fx,0,F.fz]);}}
-   else if(!wood&&((s/ga)|0)%6===0&&F.y>2){const topY=c.invert?F.y+2.2:F.y-.8;cyl(Gp,F.x,0,F.z,.45,.4,topY,8,col);if(c.invert)beam(quad,Gp,[F.x,topY,F.z],[F.x,F.y,F.z],.2,.2,col);}}
-  // chain lift: a dark strip up the middle of the lift hill
-  if(lift){const SG=T.SG;for(let i=0;i<T.N;i+=2){if(SG[i]<lift[0]||SG[i]>=lift[1])continue;const F=frameAt(T,i*T.ds),G=frameAt(T,(i+2)*T.ds);beam(quad,Gp,[F.x,F.y+.03,F.z],[G.x,G.y+.03,G.z],.12,.02,gray(40),[F.ux,F.uy,F.uz]);}}
+ // the coasters (Dec 24 rebuild): two rails, B&M's box spine on the steel ones (under the rails, or over them on the
+ // inverted Banshee), ties, the chain + catwalk up each lift, and the supports. A support never passes through the
+ // space the train and its riders sweep (owner: "on the Banshee you clip through the poles"): every column and arm is
+ // tested against that space along the whole ride and moved to the other side, bent round, or left out.
+ for(const c of COASTERS){const T=c.T,col=[...c.col,255],dark=c.col.map(v=>v*.7|0).concat(255),wood=c.style==='wood',inv=!!c.invert,N=T.N;
+  const P=i=>{i=((i%N)+N)%N;return [T.X[i],T.Y[i],T.Z[i]];},U=i=>{i=((i%N)+N)%N;return [T.UX[i],T.UY[i],T.UZ[i]];},F=i=>{i=((i%N)+N)%N;return [T.FX[i],T.FY[i],T.FZ[i]];};
+  const Rv=i=>{const f=F(i),u=U(i);return [f[1]*u[2]-f[2]*u[1],f[2]*u[0]-f[0]*u[2],f[0]*u[1]-f[1]*u[0]];};
+  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+  // the swept space: the middle of the cars and riders at every metre, 1.7 m round it
+  const eo=inv?-1.55:1.05,cell=new Map(),ck=(x,z)=>Math.floor(x/6)+','+Math.floor(z/6);
+  for(let i=0;i<N;i++){const e=add(P(i),U(i),eo),k=ck(e[0],e[2]);let l=cell.get(k);if(!l)cell.set(k,l=[]);l.push(e);const t=P(i),k2=ck(t[0],t[2]);let l2=cell.get('t'+k2);if(!l2)cell.set('t'+k2,l2=[]);l2.push([t[0],t[1],t[2],i]);}
+  const near=(x,z,pre)=>{const out=[];const cx=Math.floor(x/6),cz=Math.floor(z/6);for(let a2=-1;a2<=1;a2++)for(let b2=-1;b2<=1;b2++){const l=cell.get(pre+(cx+a2)+','+(cz+b2));if(l)out.push(...l);}return out;};
+  // is the segment a-b clear of the train space (and of other parts of the track, skipping the piece it holds up)?
+  const clear=(a,b,own)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(1,Math.ceil(L/1.2));
+   for(let k=0;k<=n;k++){const q=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,a[2]+(b[2]-a[2])*k/n];
+    for(const e of near(q[0],q[2],''))if(Math.hypot(e[0]-q[0],e[1]-q[1],e[2]-q[2])<1.75)return false;
+    for(const t of near(q[0],q[2],'t')){if(Math.abs(t[3]-own)<10||N-Math.abs(t[3]-own)<10)continue;if(Math.hypot(t[0]-q[0],t[1]-q[1],t[2]-q[2])<1.3)return false;}}
+   return true;};
+  // rails, spine, ties
+  const ga=1.5;let pr=null;
+  for(let s0=0;s0<=T.L+.01;s0+=ga){const i=Math.round(s0/T.ds)%N,p=P(i),u=U(i),r=Rv(i),f=F(i);const spD=inv?.55:-.55;
+   const L=add(p,r,-.6),R=add(p,r,.6),SP=add(p,u,spD);
+   if(pr){beam(quad,Gp,pr[0],L,.055,.055,gray(wood?110:205),u);beam(quad,Gp,pr[1],R,.055,.055,gray(wood?110:205),u);
+    if(!wood)beam(quad,Gp,pr[2],SP,.28,.28,col,r);else beam(quad,Gp,pr[2],add(p,u,-.22),.5,.12,dark,u);}
+   if(((s0/ga)|0)%2===0){if(wood)beam(quad,Gp,add(add(p,u,-.1),r,-.95),add(add(p,u,-.1),r,.95),.09,.06,dark,f);
+    else{beam(quad,Gp,L,SP,.05,.05,col,f);beam(quad,Gp,R,SP,.05,.05,col,f);}}
+   pr=[L,R,wood?add(p,u,-.22):SP];}
+  // supports
+  const every=wood?2.5:7;let made=0,skipped=0;
+  for(let s0=6;s0<T.L-6;s0+=every){const i=Math.round(s0/T.ds)%N,p=P(i),u=U(i),r=Rv(i);if(p[1]<1.4)continue;
+   const rh=Math.hypot(r[0],r[2])||1,rx=r[0]/rh,rz=r[2]/rh;
+   if(wood){if(u[1]<.6)continue;const top=p[1]-.3,legs=[-1.5,1.5].map(o2=>[p[0]+rx*o2,p[2]+rz*o2]);
+    if(!legs.every(([x,z])=>clear([x,.2,z],[x,top-.4,z],i))){skipped++;continue;}
+    for(const [x,z] of legs)beam(quad,Gp,[x,0,z],[x,top,z],.12,.12,col);
+    for(let y=2.6;y<top-.4;y+=3){beam(quad,Gp,[legs[0][0],y,legs[0][1]],[legs[1][0],y,legs[1][1]],.07,.07,col,[0,1,0]);beam(quad,Gp,[legs[0][0],y-2.4,legs[0][1]],[legs[1][0],Math.min(top-.4,y),legs[1][1]],.05,.05,col,[0,1,0]);}
+    made++;continue;}
+   const sp=inv?u:[-u[0],-u[1],-u[2]];// which way the spine faces
+   if(sp[1]<-.55){// spine underneath: a column straight down to it, else a leg from one side bent in to it
+    const A=add(p,sp,.85),h=A[1],rr=.28+h*.004;
+    if(clear([A[0],.2,A[2]],[A[0],h-.6,A[2]],i)){cyl(Gp,A[0],0,A[2],rr*1.15,rr,h,8,col);made++;continue;}
+    let ok=false;for(const sd of [1,-1]){const Q=[p[0]+rx*sd*3.4,h-1.8,p[2]+rz*sd*3.4];if(clear([Q[0],.2,Q[2]],Q,i)&&clear(Q,A,i)){cyl(Gp,Q[0],0,Q[2],rr*1.15,rr,Q[1],8,col);beam(quad,Gp,Q,A,rr*.8,rr*.8,col);ok=true;break;}}
+    ok?made++:skipped++;continue;}
+   if(sp[1]>.55){// spine on top (the inverted coaster): a column beside the train, up past the rail, an arm over to the spine
+    const A=add(p,sp,.85),top=A[1]+1.3;let ok=false;
+    for(const sd of [1,-1]){const Q=[p[0]+rx*sd*3.1,top,p[2]+rz*sd*3.1];if(clear([Q[0],.2,Q[2]],Q,i)&&clear(Q,A,i)){const rr=.32+top*.004;cyl(Gp,Q[0],0,Q[2],rr*1.15,rr,top,8,col);beam(quad,Gp,Q,A,rr*.85,rr*.85,col);ok=true;break;}}
+    ok?made++:skipped++;continue;}}
+  c.supports={made,skipped};
+  // chain lift: the chain up the middle and a catwalk with a handrail on one side
+  for(let i=0;i<N-2;i+=2){if(!(T.LIFT[i]>0))continue;const p=P(i),q=P(i+2),u=U(i),r=Rv(i);beam(quad,Gp,add(p,u,.04),add(q,u,.04),.13,.02,gray(40),u);
+   if(!wood){const w0=add(add(p,r,1.35),u,-.25),w1=add(add(q,r,1.35),u,-.25);beam(quad,Gp,w0,w1,.35,.03,gray(150),u);beam(quad,Gp,add(add(p,r,1.68),u,.7),add(add(q,r,1.68),u,.7),.025,.025,gray(190),u);if(i%6===0)beam(quad,Gp,add(add(p,r,1.68),u,-.25),add(add(p,r,1.68),u,.7),.02,.02,gray(190),[1,0,0]);}}
   // station: a platform beside the track, a roof over both, a sign
   const st=c.station,F0=frameAt(T,0);boxP(Gp,st.x0,0,st.z0,st.x1,.9,st.z1,gray(170));
   const rx0=Math.min(st.x0,F0.x-2),rx1=Math.max(st.x1,F0.x+2),rz0=Math.min(st.z0,F0.z-2),rz1=Math.max(st.z1,F0.z+2);
@@ -211,7 +242,7 @@ if(nearTrack(px,pz,4.5))continue;tree(px,pz,0);}
 function makeRides(){const trains=COASTERS.map(c=>({c,s:0,v:0,dwell:2+Math.random()*8,laps:0,splash:0}));
  const drop={y:2,v:0,phase:'load',t:4};
  function stepTrain(tr,dt,riding){const c=tr.c,T=c.T;if(tr.dwell>0){tr.dwell-=dt;tr.v=0;return;}
-  const i=Math.floor(((tr.s/T.ds)%T.N+T.N)%T.N);tr.v=c.V[i];tr.s+=tr.v*dt;
+  const i=Math.floor(((tr.s/T.ds)%T.N+T.N)%T.N);tr.v=c.V[i];tr.lift=T.LIFT[i]>0;tr.s+=tr.v*dt;
   if(c.splash){const F=frameAt(T,tr.s%T.L),[x0,x1,z0,z1]=c.splash;if(F.x>x0&&F.x<x1&&F.z>z0&&F.z<z1&&F.y<2.4)tr.splash=.9;}if(tr.splash>0)tr.splash-=dt;
   if(tr.s>=T.L){tr.s-=T.L;tr.laps++;tr.dwell=riding?0:6+Math.random()*8;return 'lap';}}
  function stepDrop(dt){const d=drop;d.t-=dt;if(d.phase==='load'){d.y=2;if(d.t<=0){d.phase='up';}}else if(d.phase==='up'){d.y+=7*dt;if(d.y>=88){d.y=88;d.phase='hold';d.t=2.5+Math.random()*2;}}

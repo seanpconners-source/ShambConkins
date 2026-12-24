@@ -152,7 +152,9 @@ function stepCar(c,dt,inp){if(c.M.boat&&exports.boatStep)return exports.boatStep
  if(hb){const d=4*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
  const grip=(hb?1.1:(Math.abs(vs)>5?M.grip*.5:M.grip))*(c.gripK||1);/* gripK < 1 on wet roads */const kept=Math.exp(-grip*dt);vf+=Math.abs(vs)*(1-kept)*.25*Math.sign(vf||1);vs*=kept;
  // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
- const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/30);c.steer+=(target-c.steer)*Math.min(1,dt*8);
+ // the wheel angle the input asks for shrinks with speed (a real driver needs little lock on the highway), more on two
+ // wheels (a bike steers by leaning); the wheel follows the hand quickly at low speed, more calmly at speed
+ const vk=Math.abs(vf),lock=M.steer/(1+vk/(M.two?18:30)+(M.two?(vk/40)**2:0));const target=-(inp.steer||0)*lock;c.steer+=(target-c.steer)*Math.min(1,dt*(vk<8?10:6));
  const sp=Math.abs(vf),maxW=sp<1?9:(hb?34:20)/sp;let wT=vf*Math.tan(c.steer)/M.wb;wT=Math.max(-maxW,Math.min(maxW,wT));if(hb&&sp>6)wT*=1.6;
  c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
  c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
