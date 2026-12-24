@@ -372,7 +372,7 @@ async function netGame(game,duel,valid){
 // An online duel's games start from the same seed on both phones (round = the turns-game round).
 function duelSeed(session,duel,game,round){session.seed=`${duel.seed}-${game.id}-${round}`;session.random=seededRandom(session.seed);}
 // Single-attempt pass-and-play games (one ball, flip, pitch or shot per round): keep 60% of the last round.
-const SOLO_FACTOR={'bucketheadland-pinball':.6,'major-league-fielding':.6,'flipadelphia-cup':.6,'office-hockey-shootout':.6,'chutes-spinner-showdown':.6,'smb3-spade-slots':.6};
+const SOLO_FACTOR={'bucketheadland-pinball':.6,'major-league-fielding':.6,'office-hockey-shootout':.6,'chutes-spinner-showdown':.6,'smb3-spade-slots':.6};
 // Solo run result: record the best, recruit like an arcade win (only for the human, players[0]), show one card.
 // Boss tier ladder (ROADMAP K5): profile.bossTiers[bossId] = highest tier cleared (0 Easy .. 3 Extreme). A win counts on
 // the board and in Boss Select and clears every tier below it; the next tier then opens in Boss Select. curDifficulty is

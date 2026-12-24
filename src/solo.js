@@ -25,7 +25,7 @@ const SOLO_IDS={
  'taskmaster-fruit-ninja':'turns','angry-heads':'levels','neon-ball-storm':'turns','home-alone-paint-can':'levels','tm-cones':'levels',
  'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'levels','alien-sonar-grid':'turns','kitchen-service':'turns',
  'space-swarm':'game','taskmaster-micro-relay':'turns','kingpin-bowling':'cpu','lebowski-bowling':'cpu',
- 'major-league-fielding':'cpu','flipadelphia-cup':'turns','office-hockey-shootout':'turns','chutes-spinner-showdown':'cpu',
+ 'major-league-fielding':'cpu','flipadelphia-cup':'cpu','office-hockey-shootout':'turns','chutes-spinner-showdown':'cpu',
  'smb3-spade-slots':'turns',
  // batch 3: CPU opponents (cpuKit / cpuBoards)
  'matrix-ultimate':'cpu','greed-island-mancala':'cpu','deadite-checkers':'cpu','ten-forward-chess':'cpu','office-dots-boxes':'cpu',
@@ -87,7 +87,7 @@ async function soloNext(s,{title='Level cleared!',body='',level=1,score=0,label=
 // online (src/netPlay.js: both phones run the 2P game, each plays its own player) are listed in NET_NATIVE.
 const DUEL_KINDS=new Set(['levels','rounds','turns','game','alone']);
 const NET_NATIVE=new Set(['flappy-disaster','angry-heads','banana-money-grab','major-league-fielding','major-league-bats','trivia-mixed','trivia-nick90','trivia-dbz','trivia-hxh','trivia-sitcom','trivia-hardcore','trivia-lightning','trivia-wager','trivia-survival',
- 'paddys-beer-pong','shamb-uno','ten-forward-chess','deadite-checkers',
+ 'paddys-beer-pong','flipadelphia-cup','shamb-uno','ten-forward-chess','deadite-checkers',
  'four-lights','strategema-grid','full-shambyahtzee','cheaters-yahtzee',
  'blackjack','five-card','roulette','bond-baccarat','traitors-guess-who','traitors-keep','battleship-fog',
  'liars-dice','clue-whodunit','monopoly-speed-die','monopoly-auction',

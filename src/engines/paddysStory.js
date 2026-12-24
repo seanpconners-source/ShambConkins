@@ -106,7 +106,7 @@ async function paddysStory(s){
     if(vis(330)){const L=Object.keys(S.beat).slice(-8);L.forEach((id,i)=>{const X=282+(i%4)*32,Y=112+Math.floor(i/4)*74;g.save();g.translate(X,Y);g.rotate(((i*37)%9-4)*.03);g.fillStyle='#fffaf0';g.fillRect(-12,-14,24,29);g.restore();G.face(id,X,Y,15);g.fillStyle='#d8302a';g.beginPath();g.arc(X,Y-14,2.4,0,7);g.fill();});}
     A.R.neons(g,season(),T,vis);
     // behind the counter, then the counter, then everybody else
-    const P2=[...spots].sort((a,b)=>(a.how==='back'?0:1)-(b.how==='back'?0:1));for(const q of P2){if(q.how!=='back'||!vis(q.X))continue;A.person(g,{G,id:q.who,X:q.X,Y:328,k:1.42,dir:hub.x<q.X?-1:1,T:T+q.X,mood:mood(q.who)});}
+    const P2=[...spots].sort((a,b)=>(a.how==='back'?0:1)-(b.how==='back'?0:1));for(const q of P2){if(q.how!=='back'||!vis(q.X))continue;A.person(g,{G,id:q.who,X:q.X,Y:290,k:1.42,dir:hub.x<q.X?-1:1,T:T+q.X,mood:mood(q.who)});}
     if(vis(840)||vis(1040)||vis(1240))A.R.counter(g,season());if(vis(1392))A.R.jukebox(g,T);
     for(const q of P2){if(q.how==='back'||!vis(q.X))continue;A.person(g,{G,id:q.who,X:q.X,Y:q.how==='booth'?352:334+((q.X*7)%9),k:q.how==='booth'?1.3:1.42,dir:Math.abs(hub.x-q.X)<140?(hub.x<q.X?-1:1):((q.X*13)%2?1:-1),T:T+q.X,mood:mood(q.who)});}
     const you=()=>{for(let p=G.np>1?1:0;p>=0;p--)A.person(g,{G,id:pid(p),X:hub.x-(p?hub.dir*42:0),Y:352-(p?5:0),k:1.46,dir:hub.dir,walk:this.moving?hub.walk+p*.3:-1,T});};
@@ -147,7 +147,7 @@ async function paddysStory(s){
 
  // ================================================================ go
  const titleArt=(g,W,H)=>{A.NOW.plain=true;if(!A.ART.bg(g,'title',W,H))A.place(g,'street',W,H,G.T,S);A.NOW.plain=false;G.dim(.18);};
- const logo=(g,X,Y,w,ts)=>{const im=A.ART.pic('logo');if(im){const h=w*im.height/im.width;g.drawImage(im,X-w/2,Y-h/2,w,h);return true;}const z=Math.min(w*.17,ts*1.5);G.small('LAST CALL AT',X,Y-z*1.02,z*.34,{col:'#ffe6b0',edge:'#000'});if(!A.R.put(g,'decor-neon-paddys',X,Y-z*.02,Math.min(w*.6,ts*2.7),{shadow:0}))A.neon(g,'PADDY’S PUB',X,Y,z,'#5aff8a',G.T,{tilt:-.03});return true;};
+ const logo=(g,X,Y,w,ts)=>{const im=A.ART.pic('logo');if(im){const h=w*im.height/im.width;g.drawImage(im,X-w/2,Y-h/2,w,h);return true;}const z=Math.min(w*.17,ts*1.5);const sw=Math.min(w*.6,ts*2.7),flat=Y-z*1.02<24;if(flat)G.small('LAST CALL AT',X-sw/2-12,Y,z*.36,{col:'#ffe6b0',edge:'#000',al:'right'});else G.small('LAST CALL AT',X,Y-z*1.02,z*.34,{col:'#ffe6b0',edge:'#000'});if(!A.R.put(g,'decor-neon-paddys',X,Y-z*.02,sw,{shadow:0}))A.neon(g,'PADDY’S PUB',X,Y,z,'#5aff8a',G.T,{tilt:-.03});return true;};
  if(globalThis.__pubStart)globalThis.__pubStart(S);
  s.debug={...s.debug,get S(){return S;},EP,V,hub,fight,playEp:async i=>{S.ep=i;},go,G,A,stage,pub:true};
  await G.run(async()=>{song('title');await A.ART.ready(['logo'],1500);
