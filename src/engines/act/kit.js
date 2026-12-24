@@ -84,7 +84,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  const sfx=createSfx(s,{prefix}),names=s.players.map(p=>String(p.name).replace(/\s*\(CPU\)$/,''));
  let tune=null,tuneName='';const st={auto:false,fast:false};
  const G={s,c,x,fb,net,cpu,calm,sfx,st,STOP,FONT,BODY,PCOL,V,T:0,names,NAMES:names.map(n=>n.toUpperCase()),chars:s.players.map(p=>p.character),scene:null,hits:[],fx:makeFx(calm),makeFx:()=>makeFx(calm),
-  solo:s.solo||null,alone:s.players.length<2,board:s.origin==='board'||!!s.solo?.board,skill:()=>cpuSkill(s),rand:()=>s.random(),clamp,lerp,ease,back,star:(...a)=>star(x,...a),
+  solo:s.solo||null,alone:s.players.length<2,board:s.origin==='board'||!!s.solo?.board,skill:()=>cpuSkill(s),rand:()=>s.random(),clamp,lerp,ease,back,star:(X,Y,R,q,...a)=>{if(typeof q==='string'){star(x,X,Y,R,R*.45);x.fillStyle=q;x.fill();}else star(x,X,Y,R,q,...a);},
   // how many people play on THIS phone, and which player each of them is
   np:net||cpu||s.players.length<2||s.solo?1:2,me:net?net.me:0,
   get W(){return s.W;},get H(){return s.H;},get top(){return fb.top||44;},get tall(){return s.H>s.W*1.05;}};

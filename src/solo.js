@@ -23,7 +23,7 @@ const SOLO_IDS={
  'radical-bike':'levels','flappy-disaster':'game','crossy-chaos':'rounds','frogger-heads':'rounds','gopher-hunt':'rounds','wind-archery':'rounds',
  // pass-and-play engines run once per round by the launcher (soloTurnRounds); the hand-off to P2 ends the round
  'taskmaster-fruit-ninja':'turns','angry-heads':'levels','neon-ball-storm':'turns','home-alone-paint-can':'levels','tm-cones':'levels',
- 'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'turns','alien-sonar-grid':'turns','kitchen-service':'turns',
+ 'paper-route':'turns','warehouse-shift':'turns','matrix-hardline-hack':'levels','alien-sonar-grid':'turns','kitchen-service':'turns',
  'space-swarm':'game','taskmaster-micro-relay':'turns','kingpin-bowling':'cpu','lebowski-bowling':'cpu',
  'major-league-fielding':'cpu','flipadelphia-cup':'turns','office-hockey-shootout':'turns','chutes-spinner-showdown':'cpu',
  'smb3-spade-slots':'turns',
@@ -93,7 +93,7 @@ const NET_NATIVE=new Set(['flappy-disaster','angry-heads','banana-money-grab','m
  'liars-dice','clue-whodunit','monopoly-speed-die','monopoly-auction',
  'simon-faceoff','price-bid-off','plinko-show','big-wheel','cliff-hangers','clock-game','contestants-row','range-game','safe-crackers','pathfinder','ten-chances','grocery-game','shell-game','lucky-seven','bonkers','switch-game','squeeze-play','three-strikes','hole-in-one','hi-lo','race-game','punch-a-bunch','paddys-darts','django-hangman-showdown','django-hangman-wanted',
  'matrix-ultimate','greed-island-mancala','office-dots-boxes',
- 'trek-mini-chess','goldfinger-rummy','egyptian-rat-screw','wopr-grid','smb3-nspade','sqwordle','words-n-shit','crappy-crush','clue-lineup','django-hangman',
+ 'trek-mini-chess','radical-bike','tm-cones','home-alone-paint-can','color-sort','griswold-lights','insane-aquarium','matrix-hardline-hack','goldfinger-rummy','egyptian-rat-screw','wopr-grid','smb3-nspade','sqwordle','words-n-shit','crappy-crush','clue-lineup','django-hangman',
  'taskmaster-curling','bug-artillery','happy-gilmore-golf','color-of-money','paddys-eight-ball','kingpin-bowling','lebowski-bowling','baseketball-shootout','baseketball-hoop-jones',
  'task-tallest-thing','fast-quarter-mile','block-battle','shred-hero','candy-color-dash','chutes-ladder-rush','chutes-spinner-showdown','mcgavin-pro-tour',
  'brawndo-fruit-merge','candy-gumdrop-catch','review-pancakes','terminator-scan','microgame-rush','rush-marathon',

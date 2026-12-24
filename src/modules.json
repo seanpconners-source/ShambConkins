@@ -739,7 +739,14 @@
   "src/engines/arrowArena.js",
   "src/engines/ringToss.js",
   "src/engines/bike/sim.js",
-  "src/engines/radicalBike.js"
+  "src/engines/radicalBike.js",
+  "src/engines/act/puzzle.js",
+  "src/engines/colorSort.js",
+  "src/engines/griswoldLights.js",
+  "src/engines/hardlineHack.js",
+  "src/packs/actPack.js",
+  "src/engines/insaneTank.js",
+  "src/engines/tank/sim.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

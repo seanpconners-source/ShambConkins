@@ -1,4 +1,4 @@
-const {sokoban, pipeconnect}=require("src/engines/puzzles.js");
+const {sokoban, }=require("src/engines/puzzles.js");
 const {connect4, reversi, blackjack, poker, roulette, yahtzee}=require("src/engines/tabletop.js");
 const {trivia}=require("src/engines/trivia.js");
 const {millionaire}=require("src/engines/millionaire.js");
@@ -49,6 +49,7 @@ const {griffeyBall}=require("src/engines/griffeyBall.js");
 const lazyE=(f,n)=>s=>require(f)[n](s);
 const conesort=lazyE("src/engines/ringToss.js","ringToss");
 const bike=lazyE("src/engines/radicalBike.js","radicalBike");
+const pipeconnect=lazyE("src/engines/hardlineHack.js","hardlineHack");
 const slingshot=lazyE("src/engines/trapHouse.js","trapHouse");
 const {chess,triD:minichess}=require("src/engines/trekChess.js");
 const {sword2p}=require("src/engines/blueLeavesDuel.js");
