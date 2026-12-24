@@ -9,6 +9,9 @@
 // Characters face +Z, their left is +X.
 const S=require('src/engines/trun/skel.js'),GR=require('src/engines/trun/render.js'),PR=require('src/engines/trun/props.js'),WD=require('src/engines/trun/world.js');
 const HF=require('src/headFacts.js');
+const HE=require('src/engines/gameshow/heads.js');
+// the head picture, and where the chin goes from the head joint (metres up the neck, forward)
+const PIC=448,CX=224,CY=404,FW=128,CHIN=[-.092,.045];
 const RAD=Math.PI/180,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const qx=(a,b)=>{const [ax,ay,az,aw]=a,[bx,by,bz,bw]=b;return [aw*bx+ax*bw+ay*bz-az*by,aw*by-ax*bz+ay*bw+az*bx,aw*bz+ax*by-ay*bx+az*bw,aw*bw-ax*bx-ay*by-az*bz];},qc=q=>[-q[0],-q[1],-q[2],q[3]];
 const qe=([x,y,z])=>{let q=[0,0,0,1];for(const [a,v] of [[0,x],[1,y],[2,z]])if(v){const s=Math.sin(v*RAD/2),r=[0,0,0,Math.cos(v*RAD/2)];r[a]=s;q=qx(r,q);}return q;};
@@ -81,7 +84,7 @@ function createStage(G){
  St.bits=dt=>{for(let i=L3.length-1;i>=0;i--){const b=L3[i];b.t+=dt;if(b.t>b.life){L3.splice(i,1);continue;}b.v[1]-=b.g*dt;for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;if(b.floor!=null&&b.p[1]<b.floor){b.stain?.(b);L3.splice(i,1);continue;}const q=1-b.t/b.life;St.board(b.tex,b.p[0],b.p[1],b.p[2],b.size*(b.tex===St.DROP?1:1.4-q*.4),b.size*(b.tex===St.DROP?1:1.4-q*.4),{anchor:.5,alpha:Math.min(1,q*1.8),tint:[...b.c,1]});}};
  // ---- somebody
  const xf=(rig,j,v,w)=>{const m=rig.skin,o=j*12;return [0,1,2].map(r=>m[o+r*4]*v[0]+m[o+r*4+1]*v[1]+m[o+r*4+2]*v[2]+m[o+r*4+3]*w);};St.xf=xf;
- St.actor=({body:key='citym',skin=null,char=null,headK=1.5,scale=1,mood='normal',tint=null,seed=0}={})=>{const B=bodies[key];if(!B)throw new Error('body '+key);const rig=S.makeRig(B.M,clips),hc=B.facts.head.c,cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d'),tex=R.texture(cv,{mips:true});let last='',md=mood,base=mood,mt=0,tries=0,facts=null;
+ St.actor=({body:key='citym',skin=null,char=null,headK=1.5,scale=1,mood='normal',tint=null,seed=0}={})=>{const B=bodies[key];if(!B)throw new Error('body '+key);const rig=S.makeRig(B.M,clips),cv=document.createElement('canvas');cv.width=PIC;cv.height=PIC;const g=cv.getContext('2d'),tex=R.texture(cv,{mips:true});let last='',md=mood,base=mood,mt=0,tries=0,facts=null;
   const A={rig,B,char,scale,headK,last:'',yaw:0,x:0,y:0,z:0,
    play(n,o){if(A.last!==n||o?.restart){rig.play(n,o);A.last=n;}else if(o?.speed)rig.setSpeed(o.speed);return A;},mood(m,secs=0){if(secs){md=m;mt=secs;}else{base=m;if(mt<=0)md=m;}return A;},skin(n){skin=n;return A;},
    update(dt){if(mt>0){mt-=dt;if(mt<=0)md=base;}rig.update(dt);},
@@ -93,11 +96,11 @@ function createStage(G){
     // the head joint is shrunk away, so directions come from the neck above it
     const ni=rig.jointIndex('neck_01'),M=A.M,nd=v=>{const q=xf(rig,ni,v,0),k=[0,1,2].map(r=>M[r]*q[0]+M[4+r]*q[1]+M[8+r]*q[2]),l=Math.hypot(...k)||1;return k.map(e=>e/l);},up=nd([0,1,0]),fw=nd([0,0,1]);void dir;const jn=A.joint('Head');
     const R3=St.right,U3=St.up,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],side=dot(fw,R3),d=side>.3?1:side<-.3?-1:0,roll=Math.atan2(-dot(up,R3),dot(up,U3));void p;
-    const k=char+'|'+md+'|'+d+'|'+facts;if(k!==last||(!facts&&(tries++%20===0))){const w=104,q=HF.faceSprite(char,md,w,d);g.clearRect(0,0,256,256);if(q){facts=1;let kk=1;try{const e=HF.faceGeom(char,md,100,0,0);if(e){const m=Math.max(e.head.h/200,e.head.w/205);if(m>1)kk=1/m;}}catch{}g.save();g.translate(128,146);g.scale(kk,kk);g.drawImage(q.cv,q.x,q.y);g.restore();}else{const hd=G.V.head(char,md);if(hd)g.drawImage(hd,10,16,236,236);}R.retexture(tex,cv);last=char+'|'+md+'|'+d+'|'+facts;}
-    const fw0=.158*headK*sc,w=fw0*256/104,lift=.118*sc*(.55+.45*headK),to=[St.eye[0]-jn[0],St.eye[1]-jn[1],St.eye[2]-jn[2]],tl=Math.hypot(...to)||1,q=.13*sc*headK;
-    const X=jn[0]+up[0]*lift+to[0]/tl*q,Y=jn[1]+up[1]*lift+to[1]/tl*q,Z=jn[2]+up[2]*lift+to[2]/tl*q;
-    // the face's middle is at 146/256 from the top of the picture
-    St.board(tex,X,Y,Z,w,w,{roll,anchor:1-146/256,alpha:alpha*.999,unlit:.72,noDepthWrite:false,...(flash?{tint:[1+flash*2,1+flash*2,1+flash*2,1]}:{})});A.headAt=[X,Y,Z];A.headR=w*.3;}};
+    // the shows' head rule (gameshow/heads.js): everybody's face the same width (cartoons and big hair evened out), the chin sits down over the
+    // top of the neck. The picture: chin at (CX,CY), the face FW wide
+    const k=char+'|'+md+'|'+d+'|'+facts;if(k!==last||(!facts&&(tries++%20===0))){const FM=HF.headFacts(char,md)?md:'normal';g.clearRect(0,0,PIC,PIC);if(HF.headFacts(char,FM)&&HE.headAt(g,char,FM,CX,CY,FW,d,{skull:true}))facts=1;else{const hd=G.V.head(char,md);if(hd)g.drawImage(hd,CX-FW*1.05,CY-FW*1.95,FW*2.1,FW*2.1);}R.retexture(tex,cv);last=char+'|'+md+'|'+d+'|'+facts;}
+    const w=.158*headK*sc*PIC/FW,to=[St.eye[0]-jn[0],St.eye[1]-jn[1],St.eye[2]-jn[2]],tl=Math.hypot(...to)||1,q=.13*sc*headK,at=e=>jn[e]+up[e]*CHIN[0]*sc+fw[e]*CHIN[1]*sc+to[e]/tl*q,X=at(0),Y=at(1),Z=at(2);
+    St.board(tex,X,Y,Z,w,w,{roll,anchor:1-CY/PIC,alpha:alpha*.999,unlit:.72,noDepthWrite:false,...(flash?{tint:[1+flash*2,1+flash*2,1+flash*2,1]}:{})});const hu=.105*headK*sc;A.headAt=[X+up[0]*hu,Y+up[1]*hu,Z+up[2]*hu];A.headR=.117*headK*sc;}};
   rig.play('idle',{fade:0});rig.update(seed);A.last='idle';St.actors.push(A);return A;};
  return St;}
 Object.assign(exports,{createStage});

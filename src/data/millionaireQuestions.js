@@ -492,4 +492,6 @@ const WM_QUESTIONS=Array.from({length:15},()=>[]);
 for(const [r,q,...answers] of WM_OTDB)WM_QUESTIONS[r-1].push({id:'wo'+r+'-'+hash(q),q,answers,correct:0,rung:r-1,src:'otdb'});
 // Fastest Finger: {id,q,order:[first..last]}
 const WM_FASTEST=rows(FASTEST).map(([q,...order])=>({id:'ff-'+hash(q),q,order}));
-Object.assign(exports,{WM_QUESTIONS,WM_FASTEST,WM_LADDER:LADDER});
+// the order of a question's answers on A B C D: always the same for one question, because Regis reads them out (tools/millionaire/regis-questions.mjs)
+function orderOf(q){const o=[0,1,2,3];let h=2166136261;for(const c of q.id)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;for(let i=3;i>0;i--){h=Math.imul(h^(h>>>13),1540483477)>>>0;const j=(h>>>7)%(i+1);[o[i],o[j]]=[o[j],o[i]];}return o;}
+Object.assign(exports,{orderOf,WM_QUESTIONS,WM_FASTEST,WM_LADDER:LADDER});

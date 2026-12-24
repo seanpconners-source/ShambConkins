@@ -34,5 +34,68 @@
    0.62
   ],
   "look": 0
+ },
+ "photo:char:master-roshi": {
+  "face": [
+   0.17,
+   0.16,
+   0.66,
+   0.68
+  ],
+  "look": 0
+ },
+ "char:master-roshi:silly": {
+  "face": [
+   0.17,
+   0.18,
+   0.62,
+   0.64
+  ],
+  "look": 0
+ },
+ "char:master-roshi:win": {
+  "face": [
+   0.17,
+   0.2,
+   0.64,
+   0.62
+  ],
+  "look": 0
+ },
+ "photo:char:frieza": {
+  "face": [
+   0.12,
+   0.42,
+   0.7,
+   0.56
+  ],
+  "look": 1
+ },
+ "photo:char:meowth": {
+  "face": [
+   0.21,
+   0.32,
+   0.55,
+   0.66
+  ],
+  "look": 0
+ },
+ "char:meowth:silly": {
+  "face": [
+   0.13,
+   0.3,
+   0.69,
+   0.67
+  ],
+  "look": -1
+ },
+ "char:meowth:win": {
+  "face": [
+   0.04,
+   0.36,
+   0.94,
+   0.62
+  ],
+  "look": 0
  }
 }
