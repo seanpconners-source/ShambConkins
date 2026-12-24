@@ -106,6 +106,10 @@ CLIPS = {  # game name: (source clip, loop)
     'sit': ('Sitting_Idle_Loop', True), 'talk': ('Idle_Talking_Loop', True), 'interact': ('Interact', False),
     'crouch': ('Crouch_Idle_Loop', True), 'crouchWalk': ('Crouch_Fwd_Loop', True), 'phone': ('Idle_TalkingPhone_Loop', True),
     'foldArms': ('Idle_FoldArms_Loop', True), 'push': ('Push_Loop', True), 'walkFormal': ('Walk_Formal_Loop', True),
+    # city game fights + street life (Dec 24): hook punch, getting up off the ground, guard, shaking the head, a throw, a shoulder charge
+    'hook': ('Melee_Hook', False), 'hookRec': ('Melee_Hook_Rec', False), 'getUp': ('LayToIdle', False), 'guard': ('Idle_Shield_Loop', True),
+    'no': ('Idle_No_Loop', True), 'throw': ('OverhandThrow', False), 'charge': ('Shield_Dash', False), 'sitDown': ('Sitting_Enter', False),
+    'sitUp': ('Sitting_Exit', False), 'sitTalk': ('Sitting_Talking_Loop', True),
 }
 
 

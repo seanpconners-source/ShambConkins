@@ -1,0 +1,92 @@
+"use strict";
+// City game: the places the game is played between (Dec 24, owner: "a map when clicking on the compass with each area and you
+// can switch between states. waypoints... points of interest... more enterable buildings... like the actual GTA").
+// Pure data + small helpers, no DOM:
+//  STATES   the four states on the map (tabs), stateAt(x,z) = which one a point is in (the Illinois line is the sign on I-90)
+//  AREAS    the names written on the big map (towns, neighbourhoods, highways)
+//  POIS     the services: hospitals (Wasted = you wake up at the nearest), police stations (Busted), gun shops, paint
+//           shops (drive in: new colour, no stars), safehouses. Each sits on a sidewalk; world.js hangs a sign on the
+//           nearest building face and the game puts the door/marker there.
+//  SHOP_LISTS  the shop signs per area (pop-culture names that fit the place) and the room type behind each door
+// Names are parodies / pop culture (ER's County General is in Chicago, Ron Swanson's Pawnee is in Indiana, Al Bundy sold
+// shoes in Chicago); no real addresses.
+const STATES=[
+ {id:'OH',name:'OHIO',box:{x0:-720,x1:420,z0:-1150,z1:370},col:'#c8102e'},
+ {id:'KY',name:'KENTUCKY',box:{x0:-160,x1:1330,z0:330,z1:1040},col:'#2a5ab8'},
+ {id:'IN',name:'INDIANA',box:{x0:-3150,x1:720,z0:-11120,z1:-880},col:'#d9a520'},
+ {id:'IL',name:'ILLINOIS',box:{x0:-5020,x1:-3380,z0:-14120,z1:-10680},col:'#1e7a3c'}];
+const IL_LINE=-3400;// the WELCOME TO ILLINOIS sign on I-90
+function stateAt(x,z){if(x<IL_LINE&&z<-10500)return 'IL';if(z>352&&x>-330)return 'KY';if(z>-900&&x>-720)return 'OH';return 'IN';}
+// [name, x, z, size] size 1 = city, 2 = neighbourhood, 3 = road
+const AREAS=[
+ ['CINCINNATI',-20,-130,1],['Over-the-Rhine',-420,-345,2],['Downtown',0,40,2],['The Banks',60,300,2],['Ohio River',-180,480,3],
+ ['COVINGTON',0,700,2],['NEWPORT',380,690,2],['BELLEVUE',600,690,2],['DAYTON',860,730,2],['Riverpointe',1090,812,2],
+ ['I-74',-600,-1800,3],['Batesville',-600,-1300,3],['Greensburg',-600,-2100,3],['Shelbyville',-600,-3000,3],
+ ['INDIANAPOLIS',-600,-4700,1],['Mile Square',-600,-4450,2],['White River',-200,-5700,2],['Keystone at the Crossing',-150,-6450,2],['Solana',-330,-5170,2],
+ ['I-65',-1500,-4890,3],['Whitestown',-2300,-5150,2],['Lebanon',-2600,-5400,3],['Lafayette · Purdue',-2600,-6200,3],['Remington',-2600,-7100,3],
+ ['Rensselaer',-2600,-7900,3],['Fair Oaks',-2600,-8700,3],['Merrillville',-2600,-9900,3],
+ ['GARY',-2820,-10640,1],['Gary Works',-2660,-10960,2],['I-90',-3200,-10860,3],['Chicago Skyway',-4215,-10860,3],['Dan Ryan',-4900,-11600,3],
+ ['CHICAGO',-4400,-12750,1],['The Loop',-4380,-12780,2],['South Loop',-4400,-12230,2],['West Loop',-4800,-12700,2],['River North',-4400,-13230,2],
+ ['Magnificent Mile',-4140,-13280,2],['Gold Coast',-4150,-13560,2],['Lincoln Park',-4250,-13750,2],['Wrigleyville',-4380,-13980,2],
+ ['Navy Pier',-3800,-13280,2],['Museum Campus',-4000,-12140,2],['Grant Park',-4080,-12650,2],['Lake Michigan',-3600,-12600,1],
+ ['Chinatown',-4700,-11950,2],['Bridgeport',-4820,-11600,2]];
+// services. kind: hospital | police | guns | spray | safe. at = the sidewalk spot (door goes on the nearest building face)
+const POIS=[
+ // Ohio + Kentucky
+ {id:'cin-hosp',kind:'hospital',name:'Riverfront General',at:[-180,-328]},
+ {id:'cin-pd',kind:'police',name:'Cincinnati Police · District 1',at:[-252,-244]},
+ {id:'cin-guns',kind:'guns',name:'Big Pig Pawn & Guns',at:[170,-8]},
+ {id:'cin-spray',kind:'spray',name:"Spray 'n' Pray",at:[252,176]},
+ {id:'cin-safe',kind:'safe',name:'Your place',at:[66,-302]},
+ {id:'ky-hosp',kind:'hospital',name:'St. Elsewhere of Kentucky',at:[30,628]},
+ {id:'ky-pd',kind:'police',name:'Newport Police',at:[392,628]},
+ // Indiana
+ {id:'ind-hosp',kind:'hospital',name:'Pawnee General',at:[-780,-4964]},
+ {id:'ind-pd',kind:'police',name:'IMPD Downtown',at:[-348,-4544]},
+ {id:'ind-guns',kind:'guns',name:"Swanson's Guns & Wood",at:[-420,-4376]},
+ {id:'ind-spray',kind:'spray',name:'Pit Stop Paint & Body',at:[-852,-4460]},
+ {id:'ind-safe',kind:'safe',name:'Home',at:null},// placed by the game (the house's front door)
+ {id:'gary-hosp',kind:'hospital',name:'Gary General',at:[-2788,-10620]},
+ {id:'gary-pd',kind:'police',name:'Gary Police',at:[-2772,-10780]},
+ {id:'gary-guns',kind:'guns',name:'Cash & Guns',at:[-2900,-10428]},
+ {id:'gary-spray',kind:'spray',name:"Gary's Paint",at:[-2852,-10500]},
+ // Illinois
+ {id:'chi-hosp',kind:'hospital',name:'County General',at:[-4800,-12408]},
+ {id:'chi-pd',kind:'police',name:'CPD 1st District',at:[-4272,-12250]},
+ {id:'chi-guns',kind:'guns',name:"Elwood's Arms",at:[-4390,-13168]},
+ {id:'chi-spray',kind:'spray',name:"Bueller's Body Shop",at:[-4880,-12796]}];
+const POI_STYLE={hospital:{col:'#e8263a',glyph:'+',label:'HOSPITAL'},police:{col:'#2f6fe8',glyph:'★',label:'POLICE'},guns:{col:'#e8862f',glyph:'⌖',label:'GUNS'},
+ spray:{col:'#b14be8',glyph:'✎',label:'PAINT SHOP'},safe:{col:'#2fbf5a',glyph:'⌂',label:'SAFEHOUSE'},shop:{col:'#e8d02f',glyph:'$',label:'SHOP'},
+ food:{col:'#f2a03a',glyph:'☕',label:'FOOD'},bar:{col:'#c47a2f',glyph:'♪',label:'BAR'},clothes:{col:'#e86fb8',glyph:'♦',label:'CLOTHES'},
+ landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'}};
+
+// shop signs: [name, room type] per area. room types: mart (store, robbable), diner (food = health), bar (drinks, pool, fights),
+// pawn (guns), clothes (outfits); 'none' = a sign only
+const SHOP_LISTS={
+ cincy:[["PADDY'S PUB",'bar'],['LOS POLLOS HERMANOS','diner'],["MONK'S CAFE",'diner'],["J.J.'S DINER",'diner'],['KRUSTY BURGER','diner'],["BOB'S BURGERS",'diner'],
+  ["CHOTCHKIE'S",'diner'],['VIDEO ARCHIVES','mart'],["BLUTH'S BANANAS",'mart'],['PORKOPOLIS BBQ','diner'],['GOETTA HOUSE','diner'],['SEVEN HILLS DELI','diner'],
+  ['RHINE PHARMACY','mart'],['QUEEN CITY DRUGS','mart'],['RIVERBOAT LIQUOR','mart'],['ZINZINNATI BRAUHAUS','bar'],['CONEY KING','diner'],['BIG PIG PAWN','pawn'],
+  ['OTR VINTAGE','clothes'],['FINDLAY MEATS','mart'],["MEL'S DINER",'diner'],['DUNDER MIFFLIN','none'],['DUFF BEER','bar'],['KWIK-E-MART','mart'],
+  ["LUKE'S DINER",'diner'],['DOUBLE R DINER','diner'],["JACK RABBIT SLIM'S",'diner'],['PIZZA PLANET','diner'],['CENTRAL PERK','diner'],['THE MAX','diner'],
+  ['WKRP IN CINCINNATI','none'],['FOUNTAIN SQUARE TATTOO','none']],
+ indy:[["PAUNCH BURGER",'diner'],['THE SNAKEHOLE LOUNGE','bar'],['SCOOPS AHOY','diner'],["BENNY'S BURGERS",'diner'],["MELVALD'S GENERAL STORE",'mart'],['PALACE ARCADE','mart'],
+  ['RENT-A-SWAG','clothes'],['SWEETUMS CANDY','mart'],["TOM'S BISTRO",'diner'],['THE BULGE','bar'],['FAMILY VIDEO','mart'],['HOOSIER PAWN','pawn'],
+  ['STARCOURT OUTLET','clothes'],['THE PIT','bar'],['INDY 500 SUBS','diner'],['PAWNEE PHARMACY','mart'],['ENTERTAINMENT 720','none'],['GRYZZL','none'],
+  ["JJ'S DINER",'diner'],['HAWKINS HARDWARE','mart'],['BRICKYARD BAR','bar'],['MILE SQUARE MART','mart']],
+ highway:[['FAIR OAKS CAFE','diner'],['ADULT SUPERSTORE','none'],['FIREWORKS','mart'],['TRUCK STOP DINER','diner'],['BAIT & TACKLE','mart'],['CORN DOG HUT','diner']],
+ gary:[['J5 RECORDS','mart'],['CHECKS CASHED','mart'],['LIQUOR','mart'],['PAWN & GOLD','pawn'],['WIGS & MORE','clothes'],['FISH & CHICKEN','diner'],
+  ['THE MUSIC MAN LOUNGE','bar'],['FOR LEASE','none'],['CLOSED','none'],['DOLLAR DEAL','mart'],['BUY GOLD','pawn'],['STEEL CITY BAR','bar']],
+ chicago:[['THE ORIGINAL BEEF','diner'],['SOUL FOOD CAFE','diner'],["RAY'S MUSIC EXCHANGE",'mart'],["BOB'S COUNTRY BUNKER",'bar'],['CHEZ QUIS','diner'],
+  ["LITTLE NERO'S PIZZA",'diner'],["STAN MIKITA'S DONUTS",'diner'],['CHAMPIONSHIP VINYL','mart'],['THE ALIBI ROOM','bar'],['KASH & GROCERY','mart'],["MOLLY'S",'bar'],
+  ["GARY'S SHOES",'clothes'],["CALVIN'S BARBERSHOP",'clothes'],['MAGIC CITY PAWN','pawn'],['DEEP DISH DELI','diner'],['LOOP DRUGS','mart'],['THE BLUES BAR','bar'],
+  ['WINDY CITY OUTFITTERS','clothes'],['SUPER FANS SPORTS BAR','bar'],['OLD STYLE TAP','bar']]};
+// which list an area's shops use
+function shopListAt(x,z){if(z<-10300)return x>IL_LINE?'gary':'chicago';if(x<-1400&&z<-5480)return 'highway';if(z<-4150)return 'indy';if(z<-400)return 'highway';return 'cincy';}
+const ROOM_TYPES={mart:'shop-mart',diner:'shop-diner',bar:'shop-bar',pawn:'shop-pawn',clothes:'shop-clothes'};
+// every shop name once (world.js makes one sign texture per name)
+const ALL_SHOPS=[...new Set(Object.values(SHOP_LISTS).flat().map(s=>s[0]))];
+
+// the nearest service of a kind to a point (respawns, the map's 'find nearest')
+function nearestPoi(kind,x,z,pois=POIS){let best=null,bd=1e18;for(const p of pois){if(p.kind!==kind||!p.at)continue;const d=(p.at[0]-x)**2+(p.at[1]-z)**2;if(d<bd){bd=d;best=p;}}return best;}
+
+Object.assign(exports,{STATES,IL_LINE,stateAt,AREAS,POIS,POI_STYLE,SHOP_LISTS,shopListAt,ROOM_TYPES,ALL_SHOPS,nearestPoi});

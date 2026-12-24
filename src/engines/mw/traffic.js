@@ -25,7 +25,7 @@ function bez(p,t){const u=1-t;return [u*u*p.ax+2*u*t*p.cx+t*t*p.bx,u*u*p.az+2*u*
 
 // highway lanes are faster (I-74, I-65: the road to Indianapolis)
 const wantOn=e=>e.seg.hwy?26+Math.random()*6:10+Math.random()*3;
-function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nodes.filter(n=>n.links.length>=3).map(n=>n.id));
+function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nodes.filter(n=>n.links.length>=3&&!n.hwyThru).map(n=>n.id));
  const T={E,cars:[],parked:[],signal,t:0,light,
   // place parked cars along some curbs (stealable), once
   park(){const out=[];for(const s of city.segs){if(s.bridge||s.hwy||rand()<.6)continue;const A=city.nodes[s.a],B=city.nodes[s.b];const n=Math.floor(s.len/14);

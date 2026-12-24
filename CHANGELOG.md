@@ -1,11 +1,14 @@
 # Changelog
 
-## v0.99.109
+## v0.99.110
 - New game show on the TV guide: Family Squabble (channel 6). A family survey show with the shots, pacing and families of late-70s and early-80s daytime TV, and a set, survey questions and host of its own: Lucky Valentine, who blows a kiss to everybody. Your real family stands with you, framed like a portrait: Sean brings Amber, Loki, Mom and Dad, and movie and TV characters bring their own people. Buzz in at the face-off, type your whole family's answers (typos are fine), watch the shutters open, survive three strikes, steal the other family's points, and play the Quick Five for $10,000. One player or two.
 - Dan Vega's Mega Money Quiz: the announcer reads every question out loud, and the clock waits until he's done. The right answer is no longer always A.
 - Dan Vega's Mega Money Quiz: "Oh my God" is no longer cut off, Chunky really has his arm up when Dan tells him to put it down, and Dan stops talking about himself as if he were somebody else.
 - Deal or No Deal takes its time: longer on the crowd, on what the player says when picking a case, on the open case (its sound plays out) and on the family.
 - Every game show has a real studio crowd now: the applause, cheers and groans from Deal or No Deal are shared with the other shows.
+
+## v0.99.109
+- More work on an unfinished Test Game.
 
 ## v0.99.108
 - Dan Vega's Mega Money Quiz: Dan changes his face and gestures all through his explanation of the game, and stays on screen for it. The announcer in the booth is now called Dan Vega in the captions too.
