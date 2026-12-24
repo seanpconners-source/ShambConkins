@@ -120,7 +120,7 @@ function makeActivities(env){const {ST,W}=env,store=env.store;
  A.step=function(dt){stepTips(dt);stepDiscover();stepStunt(dt);stepRace(dt);stepEvent(dt);if(A.disc&&!ST.big){A.disc.t-=dt;if(A.disc.t<=0)A.disc=null;}};
  A.cancel=function(){if(A.event){const E=A.event;for(const q of [E.v,E.t,E.m,E.h])if(q&&q.scen==='ev'){q.scenT=0;q.scen=null;}}A.event=null;A.race=null;A.stunt=null;A.slow=1;};
  // ---- the 2D bits: the help box (top left, under the radar), the discovery toast, the race clock
- A.draw=function(g,w,h,top,busy){if(A.tipBox){const b=A.tipBox,bw=Math.min(300,w*.46),pad=10;g.globalAlpha=Math.min(1,b.t*2)*.92;g.font='13px sans-serif';const lines=wrap(g,b.text,bw-pad*2);const bh=lines.length*17+pad*2,bx=10,by=top;
+ A.draw=function(g,w,h,top,busy,left=10){if(A.tipBox){const b=A.tipBox,bw=Math.min(300,w*.46,w-left-12),pad=10;g.globalAlpha=Math.min(1,b.t*2)*.92;g.font='13px sans-serif';const lines=wrap(g,b.text,bw-pad*2);const bh=lines.length*17+pad*2,bx=left,by=top;
    g.fillStyle='#0b0f16';rr(g,bx,by,bw,bh,8);g.fill();g.fillStyle='#e8eef6';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,bx+pad,by+pad+13+i*17));g.globalAlpha=1;}
   if(A.disc&&!busy){const d=A.disc;g.globalAlpha=Math.min(1,d.t*1.5);g.textAlign='center';g.font='bold 13px sans-serif';g.fillStyle='#9fd6ff';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('NEW PLACE DISCOVERED',w/2,h*.2);g.fillText('NEW PLACE DISCOVERED',w/2,h*.2);
    g.font='italic bold 24px Georgia,serif';g.fillStyle='#fff';g.strokeText(d.text,w/2,h*.2+28);g.fillText(d.text,w/2,h*.2+28);g.font='bold 13px sans-serif';g.fillStyle='#7dff5a';g.strokeText('+$'+d.pay,w/2,h*.2+48);g.fillText('+$'+d.pay,w/2,h*.2+48);g.globalAlpha=1;}
