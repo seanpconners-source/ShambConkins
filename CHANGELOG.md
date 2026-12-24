@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.115
 **Paddy's Pub**
 - New game: Last Call at Paddy's, a whole campaign for one player. You get off a broken-down bus, walk into the pub for one drink, and the gang has plans for you. 43 episodes from season 1 on, each with its real episode's trouble in the background and a match in it: pool, darts, beer pong or flip cup. Frank turns up at the start of season 2, and Rickety Cricket goes downhill the way he does on the show. Win or lose, the story goes on and remembers it; there are four endings. Between episodes you can walk around the pub, play for money, drink, pick a song and talk to people.
 - 80 regulars from the show play against you, from the gang to Ben the Soldier, Gail the Snail, Bill Ponderosa, the Waitress, the Lawyer, the McPoyles, Z and Green Man. Beat somebody and they join your roster.
