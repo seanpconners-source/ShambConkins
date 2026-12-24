@@ -11,7 +11,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pop=k=>{k=clamp(k,0,1);return 1+M
 // start loading; true when everything for this show is in
 function load(show,w=800,h=800){let ok=true;const m=S(show);for(const [n,bg] of NEED[show]||[]){if(bg){const b=m.backdrop(n,w,h);if(!b.im)ok=false;}else if(m.has(n)&&!m.picture(n))ok=false;}return ok;}
 // Family Squabble's: its logo, the house opening on an answer, Lucky's kiss (squabble/draw.js: its pictures once they're in)
-function squabbleScene(g,shot,x,y,w,h,t){const D=require('src/engines/squabble/draw.js'),B=require('src/data/squabbleQuestions.js').BOARD;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);
+function squabbleScene(g,shot,x,y,w,h,t){const D=require('src/engines/squabble/draw.js'),B=require('src/data/squabbleQuestions.js').QUESTIONS;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);
  if(shot===0){D.backdrop(g,w,h,t,'title-bg');D.logo(g,w/2,h*.44,Math.min(w*.84,h*1.2)*pop(t/.45),t);}
  else if(shot===1){D.backdrop(g,w,h,t,'set-board');const q=B.find(b=>b.a.length===6)||B[0],o={q,open:new Set([0,2,3].filter((_,i)=>t>.5+i*.7)),flip:new Map([[0,.5],[2,1.2],[3,1.9]]),bank:0,mult:1},bw=Math.min(w*.94,h*1.1),bh=Math.min(h*.84,bw*1.0);D.houseBoard(g,(w-bw)/2,(h-bh)*.4,bw,bh,t,o);}
  else{D.backdrop(g,w,h,t,'set-host');const hh=Math.min(h*1.5,w*1.9);D.host(g,w/2,h*.1+hh,hh,t<.5?'laugh':'kiss',t,false);if(t>.7)D.hearts(g,w*.55,h*.3,w*.96,h*.08,t-.7,Math.min(w,h)*.06);}

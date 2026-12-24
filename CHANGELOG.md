@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.99.111
+- Family Squabble plays with real surveys now: 2,666 questions that real people were asked, with the real number of people who gave each answer (it had 91 questions with made-up numbers). Lucky reads every one of them out loud, and questions you've had lately stay out of the deck.
+- The board understands many more ways to say the same thing: "vehicle" counts for "car", "tp" for "toilet paper", "cop" for "police officer".
+- The questions come from ProtoQA (CC BY 4.0), credited under About.
+- Game show families no longer have the same person in them several times under different names (three Mick Foleys, for one).
+
 ## v0.99.110
 - New game show on the TV guide: Family Squabble (channel 6). A family survey show with the shots, pacing and families of late-70s and early-80s daytime TV, and a set, survey questions and host of its own: Lucky Valentine, who blows a kiss to everybody. Your real family stands with you, framed like a portrait: Sean brings Amber, Loki, Mom and Dad, and movie and TV characters bring their own people. Buzz in at the face-off, type your whole family's answers (typos are fine), watch the shutters open, survive three strikes, steal the other family's points, and play the Quick Five for $10,000. One player or two.
 - Dan Vega's Mega Money Quiz: the announcer reads every question out loud, and the clock waits until he's done. The right answer is no longer always A.
