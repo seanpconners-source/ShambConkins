@@ -1230,8 +1230,22 @@ async function midwest(s){
    else if(f.kind==='smoke'){const k=1.4-f.t,sv=f.dark?.12:.3;R.draw(unitBox,boxM(f.x,f.y,f.z,f.t,.3+k*.5,.3+k*.5,.3+k*.5),{tint:[sv,sv,sv,.5*f.t],unlit:.4,alpha:.5*f.t,noDepthWrite:true});}
    else if(f.kind==='fire'){const k=f.t;R.draw(unitBox,boxM(f.x,f.y,f.z,f.t*5,.25+k*.3,.25+k*.3,.25+k*.3),{tint:[1,.5+k*.4,.1,.8],unlit:1,alpha:.8,noDepthWrite:true});}
    else if(f.kind==='boom'){const k=.6-f.t;R.draw(unitBox,boxM(f.x,f.y,f.z,0,1+k*12,1+k*10,1+k*12),{tint:[1,.7,.2,f.t],unlit:1,alpha:f.t,noDepthWrite:true});}}
+  drawGlows(eye,day);
   if(W.photo&&W.photo.snap){W.photo.snap=false;snapPhoto();}
   drawHUD(t);}
+ // ---- light halos (Dec 24): the cheap stand-in for bloom. Every lit lamp, head light and tail light gets a soft additive
+ // sprite facing the camera, so lights read as bright at night the way a camera sees them.
+ const glows=[];
+ function glow(M,x,y,z,s,c){if(glows.length>160)return;glows.push([M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14],s,c]);}
+ function drawGlows(eye,day){const nt=day?day.lamps:0;if(nt>.05&&!W.inside){let n=0;const cx=cam.tx,cz=cam.tz;
+   for(const wd of nearWorlds(cx,cz,200))for(const l of wd.lampPos){if(l[1]<-999)continue;const dx=l[0]-cx,dz=l[2]-cz;if(dx*dx+dz*dz>150*150)continue;if(++n>90)break;glows.push([l[0],l[1]+.05,l[2],1.7*nt,[1,.82,.55]]);}}
+  if(!glows.length)return;
+  for(const [x,y,z,s,c] of glows){const tx=eye[0]-x,ty=eye[1]-y,tz=eye[2]-z,d=Math.hypot(tx,ty,tz)||1;const f=[tx/d,ty/d,tz/d];
+   // grows a little with distance so far lights still read, fades out very close
+   const sz=s*(.6+Math.min(2.2,d/40)),a=Math.min(1,d/3)*.55;let r=[f[2],0,-f[0]];const rl=Math.hypot(r[0],r[2])||1;r=[r[0]/rl,0,r[2]/rl];const u=[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]];
+   const M=new Float32Array([r[0]*sz,r[1]*sz,r[2]*sz,0, f[0],f[1],f[2],0, -u[0]*sz,-u[1]*sz,-u[2]*sz,0, x+f[0]*.35,y+f[1]*.35,z+f[2]*.35,1]);
+   R.draw(flatQuad,M,{tex:blob,tint:[c[0],c[1],c[2],a],unlit:1,add:true,cut:0,shadow:0});}
+  glows.length=0;}
  // Kings Island's trains (cars along the track, riders' heads, lap bars) and the drop tower's ring of seats
  function frameM(x,y,z,F,hx,hy,hz){const o=new Float32Array(16);o[0]=-F.rx*hx;o[1]=-F.ry*hx;o[2]=-F.rz*hx;o[4]=F.ux*hy;o[5]=F.uy*hy;o[6]=F.uz*hy;o[8]=F.fx*hz;o[9]=F.fy*hz;o[10]=F.fz*hz;o[12]=x;o[13]=y;o[14]=z;o[15]=1;return o;}
  function drawKI(day){const lit=day&&day.night>.5;
@@ -1328,9 +1342,9 @@ async function midwest(s){
    for(const [lx,lz,front] of Mm.boat?[]:Mm.two?[[0,Mm.wb/2,1],[0,-Mm.wb/2,0]]:[[Mm.Wd/2-.1,Mm.wb/2,1],[-Mm.Wd/2+.1,Mm.wb/2,1],[Mm.Wd/2-.1,-Mm.wb/2,0],[-Mm.Wd/2+.1,-Mm.wb/2,0]])
     R.draw(carM.wheel,K.wheelMatrix(c2,lx,Mm.wr,lz,front?c2.steer:0,c2.spin,Mm.ww||.24,Mm.wr),{tint:burnt?[.2,.2,.2,1]:[1,1,1,1]});}
   // lights: headlights + tail lights glow at night, brake lights when braking
-  const nt=day?day.lamps:0;if(nt>0&&!burnt)for(const sx of [-1,1]){const hb=(c2.headBroken||0)>=(sx>0?1:2),tb=(c2.tailBroken||0)>=(sx>0?1:2);if(!hb)R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.33,.7,Mm.L/2+.02,0,.16,.06,.02)),{tint:[1.3,1.25,1.05,1],unlit:1});
-   if(!c2.brakeLit&&!tb)R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.36,.75,-Mm.L/2-.02,0,.13,.05,.02)),{tint:[.55,.04,.03,1],unlit:1});}
-  if(c2.brakeLit&&!burnt)R.draw(unitBox,mulM(base,boxM(0,.72,-Mm.L/2-.03,0,Mm.Wd*.42,.05,.02)),{tint:[1,.1,.08,1],unlit:1});
+  const nt=day?day.lamps:0;if(nt>0&&!burnt)for(const sx of [-1,1]){const hb=(c2.headBroken||0)>=(sx>0?1:2),tb=(c2.tailBroken||0)>=(sx>0?1:2);if(!hb){R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.33,.7,Mm.L/2+.02,0,.16,.06,.02)),{tint:[1.3,1.25,1.05,1],unlit:1});glow(base,sx*Mm.Wd*.33,.7,Mm.L/2+.3,.9*nt,[1,.92,.75]);}
+   if(!c2.brakeLit&&!tb){R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.36,.75,-Mm.L/2-.02,0,.13,.05,.02)),{tint:[.55,.04,.03,1],unlit:1});glow(base,sx*Mm.Wd*.36,.75,-Mm.L/2-.25,.45*nt,[1,.12,.08]);}}
+  if(c2.brakeLit&&!burnt){R.draw(unitBox,mulM(base,boxM(0,.72,-Mm.L/2-.03,0,Mm.Wd*.42,.05,.02)),{tint:[1,.1,.08,1],unlit:1});glow(base,0,.72,-Mm.L/2-.3,.8,[1,.1,.06]);}
   // turn signals: amber corners on that side, front and back (the model's +X is the car's left)
   if(c2.blink&&!burnt&&(t*3.2|0)%2){const sx=c2.blink==='l'?1:-1;for(const fz of [1,-1])R.draw(unitBox,mulM(base,boxM(sx*Mm.Wd*.44,.72,fz*(Mm.L/2+.03),0,.1,.06,.03)),{tint:[1.4,.75,.1,1],unlit:1});}
   // ambulance / fire truck / SWAT: a light bar flashing red and white (red and blue for the SWAT truck)
