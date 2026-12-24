@@ -80,7 +80,7 @@ async function paddysPool(s){
  const rackRand=n=>{let h=2166136261;for(const ch of String(s.seed||'pool')+':'+n){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}let a=h>>>0;return()=>{a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296;};};
  const cueBall=()=>S.balls[0];
  const human=p=>!(cpu&&p===1)&&!(net&&p!==me);
- const myTurn=()=>S.m&&human(S.m.turn);
+ const myTurn=()=>S.m&&human(S.m.turn),coachOn=()=>S.coach&&S.phase==='aim'&&myTurn();// the first-time tips wait for your own first shot (the other player used to break behind them)
  const name=p=>s.players[p]?.name||`Player ${p+1}`;
  const COLP=['#ffcf3f','#5fd0ff'];
  // ---------------------------------------------------------------- layout
@@ -244,7 +244,7 @@ async function paddysPool(s){
  s.on(c,'pointerdown',ev=>{if(!s.alive||s.paused)return;layout();const p=s.pointer(ev);ev.preventDefault();
   if(S.phase==='summary'){if(t-S.summary.t0>1&&!S.ended){S.ended=true;endGame();}return;}
   if(S.replay){S.replay=null;return;}
-  if(S.coach){S.coach=false;hall.set.seen=true;save();return;}
+  if(coachOn()){S.coach=false;hall.set.seen=true;save();return;}
   if(S.phase==='hall')return;
   // Fast Forward (house upgrade): a tap while the balls roll runs them 3x
   if(S.phase==='roll'&&perk('fast-forward')){S.ff=!S.ff;sfx.tap();return;}
@@ -443,7 +443,7 @@ async function paddysPool(s){
   if(S.phase==='roll'&&S.ff){x.fillStyle='rgba(255,210,63,.95)';x.font='900 15px system-ui';x.textAlign='left';x.fillText('▶▶ 3x',12,L.hudY+L.hudH+22);}
   if(S.replay){x.fillStyle='rgba(220,30,30,.9)';x.font='900 15px system-ui';x.textAlign='left';x.fillText('● REPLAY',12,L.hudY+L.hudH+22);if(t-S.replay.t0>S.replay.frames.length/30+.6)S.replay=null;}
   if(S.spinOpen)drawSpinBig();
-  if(S.coach)drawCoach();
+  if(coachOn())drawCoach();
   if(S.rackWin)drawRackWin();
   if(S.phase==='summary')drawSummary();
  }
@@ -532,8 +532,8 @@ async function paddysPool(s){
  }
  function drawCoach(){x.save();x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,0,W,H);const tip=(tx,ty,ax,ay,text)=>{x.strokeStyle='#ffd23f';x.lineWidth=3;x.beginPath();x.moveTo(tx,ty);x.lineTo(ax,ay);x.stroke();x.fillStyle='#ffd23f';x.beginPath();x.arc(ax,ay,5,0,6.28);x.fill();x.font='800 14px system-ui';const lines=text.split('\n'),w=Math.max(...lines.map(l=>x.measureText(l).width))+22,hh=lines.length*18+12;const bx=Math.max(6,Math.min(W-w-6,tx-w/2)),by=ty-hh/2;x.fillStyle='rgba(20,14,8,.95)';ART.rr(x,bx,by,w,hh,10);x.fill();x.strokeStyle='#ffd23f';x.lineWidth=1.5;x.stroke();x.fillStyle='#fff';x.textAlign='left';lines.forEach((l,i)=>x.fillText(l,bx+11,by+22+i*18));};
   const cb=ws(cueBall().x,cueBall().y);tip(W/2,L.cy-(L.rot?L.k*16:L.k*10),cb.x,cb.y-14,'Drag anywhere on the table:\nthe cue swings round the ball.\nTap a ball to aim straight at it.');
-  const pb=L.power;tip(pb.vert?pb.x+pb.w+90:pb.x+pb.w/2,pb.vert?pb.y+pb.h/2:pb.y-50,pb.x+pb.w/2,pb.y+pb.h/2,'Pull the POWER bar,\nlet go to shoot.');
-  tip(L.spin.x+(L.rot?60:-90),L.spin.y-(L.rot?70:-40),L.spin.x,L.spin.y,'SPIN: top = follow,\nbottom = draw, sides = english.');
+  const pb=L.power;tip(pb.vert?pb.x+pb.w+90:pb.x+pb.w/2,pb.vert?pb.y+pb.h/2:pb.y-166,pb.x+pb.w/2,pb.y+pb.h/2,'Pull the POWER bar,\nlet go to shoot.');
+  tip(L.spin.x+(L.rot?60:-90),pb.vert?L.spin.y-(L.rot?70:-40):Math.min(L.spin.y,pb.y)-108,L.spin.x,L.spin.y,'SPIN: top = follow,\nbottom = draw, sides = english.');
   const wh=L.wheel;tip(wh.vert?wh.x-80:wh.x+wh.w/2-40,wh.vert?wh.y+wh.h*.7:wh.y-60,wh.x+wh.w/2,wh.y+wh.h/2,'FINE AIM for tiny turns.');
   x.fillStyle='#fff';x.font='800 13px system-ui';x.textAlign='center';x.fillText('Tap anywhere to play',W/2,H-12);x.restore();}
  function drawSpinBig(){const sp=spinBig();x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);const bg=x.createRadialGradient(sp.x-sp.r*.3,sp.y-sp.r*.35,sp.r*.1,sp.x,sp.y,sp.r);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#bdb5a0');x.fillStyle=bg;x.beginPath();x.arc(sp.x,sp.y,sp.r,0,6.28);x.fill();
