@@ -88,6 +88,9 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
   // how many people play on THIS phone, and which player each of them is
   np:net||cpu||s.players.length<2||s.solo?1:2,me:net?net.me:0,
   get W(){return s.W;},get H(){return s.H;},get top(){return fb.top||44;},get tall(){return s.H>s.W*1.05;}};
+ G.exists=id=>{try{return !!require('src/characters.js').character(id);}catch{return false;}};
+ // a roster character with an own picture and a known face; r = 0..1 (seeded, so both phones pick the same)
+ let cast=null;G.randomChar=(r=G.rand(),ok=()=>true)=>{if(!cast){try{const {ACTIVE_CATALOG}=require('src/contentPolicy.js'),{isRasterArt,USER_PORTRAITS:U}=require('src/data/userPortraits.js');cast=ACTIVE_CATALOG.characters.filter(c=>isRasterArt(U['photo:char:'+c.id])&&HF.headFacts(c.id,'normal'));}catch{cast=[];}}const L=cast.filter(c=>!G.chars.includes(c.id)&&ok(c));return L.length?L[Math.floor(r*L.length)%L.length].id:'dwight';};
  G.nameOf=id=>{try{return require('src/characters.js').character(id)?.name||id;}catch{return id;}};
  // ---- time
  let hitT=0,slowK=1,slowT=0,shakeA=0,flashC='',flashT=0,flashD=1,acc=0;
@@ -140,7 +143,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  // ---- screens
  // a list of big buttons under a title: items [{id,label,sub,tone,on,icon}] -> the chosen id. draw(x,W,H,k) paints the backdrop
  G.menu=({title='',sub='',items,draw=null,foot='',logo=null,cols=0,auto=null,y0=null})=>G.play({pad:false,enter:items.find(i=>i.on!==false)?.id,
-  frame(){if(st.auto&&this.t>(st.fast?.06:.3))this.end((auto||items.find(i=>i.on!==false)).id??auto);},
+  frame(){if(st.auto&&this.t>(st.fast?.06:.3)){const a=typeof auto==='function'?auto():auto;this.end((a||items.find(i=>i.on!==false)).id??a);}},
   act(id){if(items.some(i=>i.id===id)){sfx.play('select');this.end(id);}},
   draw(x,W,H){draw?draw(x,W,H,this.t):(x.fillStyle='#0d0b12',x.fillRect(0,0,W,H));const tall=H>W,n=items.length,cl=cols||(tall?(n>7?2:1):n>3?Math.min(3,Math.ceil(n/2)):1),rows=Math.ceil(n/cl);
    const ts=Math.min(W*.13,H*.13,86),ty=y0??Math.max(G.top+ts*.75,tall?H*.17:H*.15);if(logo&&logo(x,W/2,ty,Math.min(W*.86,H*1.1),ts)){}else if(title)G.text(title,W/2,ty,ts,{edge:'rgba(0,0,0,.8)',max:W*.92,col:'#fff'});if(sub)G.small(sub,W/2,ty+ts*.82,Math.max(12,ts*.22),{max:W*.9,edge:'rgba(0,0,0,.7)'});

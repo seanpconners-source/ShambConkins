@@ -734,7 +734,9 @@
   "src/engines/act/versus.js",
   "src/engines/deathProof.js",
   "src/engines/spdodge/sim.js",
-  "src/engines/spDodge.js"
+  "src/engines/spDodge.js",
+  "src/engines/arrow/sim.js",
+  "src/engines/arrowArena.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
