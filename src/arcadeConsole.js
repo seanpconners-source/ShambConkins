@@ -34,7 +34,7 @@ const FAMILIES=[
  ['paddys',"Paddy's Pub",'Beer pong, flip cup, darts','charlie',['paddys-beer-pong','flipadelphia-cup','paddys-darts']],
  ['casino','Casino Night','Cards, wheels and dice',null,['blackjack','five-card','roulette','bond-baccarat','liars-dice']],
  ['trivia','Trivia Night','Eight quiz nights',null,['trivia-mixed','trivia-lightning','trivia-wager','trivia-survival','trivia-sitcom','trivia-nick90','trivia-dbz','trivia-hxh']],
- ['taskmaster','Taskmaster','Three tasks',null,['taskmaster-micro-relay','taskmaster-sumo','tm-cones']],
+ ['taskmaster','Taskmaster','Two tasks',null,['taskmaster-micro-relay','taskmaster-sumo']],
  ['trek','Star Trek Game Night','Chess and Tri-D chess',null,['ten-forward-chess','trek-mini-chess']],// Strategema (Reversi) and Four Lights (Connect 4) have their own tiles (owner, Nov 10: R20)
  ['rush','Microgame Rush','Rush and Marathon',null,['microgame-rush','rush-marathon']],
  ['hyrule','The Legend of Zelda','Rupee Rush and Sword Duel',null,['hyrule-rupee-rush','hyrule-sword-duel']],
@@ -68,7 +68,7 @@ const COLLECTIONS=[
  // GAME SHOWS (owner, Dec 21): ONE tile, the Game Show Channel (the TV guide) = the only way into The Price Is Right,
  // Millionaire, Little Buff Boys and the rest (their games are guideOnly in gameRegistry); Trivia Night is its own tile
  ['!game-show-guide'],['@trivia'],
- ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead']],
+ ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead','tm-cones']],
  ['@casino'],['@pinball'],['@bosses']];
 // A collection that is just one franchise ('@casino') puts that franchise on the top shelf as it is.
 const GROUP=new Map();// key -> {key,title,sub,hero,cover,kids:[{f:key}|{id}],collection}
