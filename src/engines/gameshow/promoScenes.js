@@ -10,7 +10,13 @@ const S=show=>show==='wm'?WM:WS;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pop=k=>{k=clamp(k,0,1);return 1+Math.sin(k*Math.PI)*.1-(1-k)*.35;};
 // start loading; true when everything for this show is in
 function load(show,w=800,h=800){let ok=true;const m=S(show);for(const [n,bg] of NEED[show]||[]){if(bg){const b=m.backdrop(n,w,h);if(!b.im)ok=false;}else if(m.has(n)&&!m.picture(n))ok=false;}return ok;}
-function scene(g,show,shot,x,y,w,h,t=0){const m=S(show);if(!m)return false;const bg=(n,z=1,py=.5)=>{const b=m.backdrop(n,w,h).im;if(!b)return false;const k=Math.max(w/b.width,h/b.height)*z;g.drawImage(b,x+(w-b.width*k)/2,y+(h-b.height*k)*py,b.width*k,b.height*k);return true;};
+// Family Squabble's: its logo, the house opening on an answer, Lucky's kiss (squabble/draw.js: its pictures once they're in)
+function squabbleScene(g,shot,x,y,w,h,t){const D=require('src/engines/squabble/draw.js'),B=require('src/data/squabbleQuestions.js').BOARD;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);
+ if(shot===0){D.backdrop(g,w,h,t,'title-bg');D.logo(g,w/2,h*.44,Math.min(w*.84,h*1.2)*pop(t/.45),t);}
+ else if(shot===1){D.backdrop(g,w,h,t,'set-board');const q=B.find(b=>b.a.length===6)||B[0],o={q,open:new Set([0,2,3].filter((_,i)=>t>.5+i*.7)),flip:new Map([[0,.5],[2,1.2],[3,1.9]]),bank:0,mult:1},bw=Math.min(w*.94,h*1.1),bh=Math.min(h*.84,bw*1.0);D.houseBoard(g,(w-bw)/2,(h-bh)*.4,bw,bh,t,o);}
+ else{D.backdrop(g,w,h,t,'set-host');const hh=Math.min(h*1.5,w*1.9);D.host(g,w/2,h*.1+hh,hh,t<.5?'laugh':'kiss',t,false);if(t>.7)D.hearts(g,w*.55,h*.3,w*.96,h*.08,t-.7,Math.min(w,h)*.06);}
+ g.restore();return true;}
+function scene(g,show,shot,x,y,w,h,t=0){if(show==='squabble')return squabbleScene(g,shot,x,y,w,h,t);const m=S(show);if(!m)return false;const bg=(n,z=1,py=.5)=>{const b=m.backdrop(n,w,h).im;if(!b)return false;const k=Math.max(w/b.width,h/b.height)*z;g.drawImage(b,x+(w-b.width*k)/2,y+(h-b.height*k)*py,b.width*k,b.height*k);return true;};
  const words=(s,cy,size,t0,col='#ffe14a')=>{const k=(t-t0)/.35;if(k<=0)return;g.save();g.globalAlpha=clamp(k*2,0,1);const q=size*pop(k);g.font=`${q}px ${BIG}`;const mw=g.measureText(s).width,f=mw>w*.92?w*.92/mw:1;g.translate(x+w/2,y+h*cy);g.scale(f,f);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=q*.16;g.strokeStyle='#0a0438';g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore();};
  const put=(im,cx,cy,ww,k=1)=>{if(!im)return;const q=ww/im.width*k;g.drawImage(im,x+w*cx-im.width*q/2,y+h*cy-im.height*q/2,im.width*q,im.height*q);};
  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();let ok=true;const fs=Math.min(w*.1,h*.11);

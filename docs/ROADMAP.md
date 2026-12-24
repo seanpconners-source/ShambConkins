@@ -197,6 +197,12 @@ ORDER (owner, Dec 9): R84 iPhone fixes â†’ the Price Is Right fixes (R69-R79) â†
   finish it like the other shows: the 70s set, the host at his podium, couples side by side, the "wives leave the stage" round and
   the swap, answer cards held up on the match, banter, the bonus question, theme + crowd, GPT art kit, guide card + promo;
   then a SHOWS row in src/engines/tpir/guide.js. Ask the owner first: which era/host, and solo vs a CPU couple.
+- **R111** `[verify]` FAMILY SQUABBLE (owner, Dec 24: a Family Feud from the 80s with the kissing host). Released in v0.99.109 as our own show:
+  own name, set, questions and host (Lucky Valentine). Told the owner why it isn't a straight copy. Waiting on GPT's 46 pictures
+  (`docs/art-for-gpt/FAMILY-SQUABBLE-ART.md`). Not online yet (two phones).
+- **R112** `[waiting]` CHUNKY'S OWN VOICE (owner, Dec 24: "use the sound from the sketch where he talks right before dan gets pissed"): the
+  code plays `dv-real-chunky-1/-2` under his captions as soon as they exist; the sketch recording is needed to cut them
+  (`tools/gameshow/dan-clips.py <recording> --only=chunky-1,chunky-2`).
 - **R110** `[verify]` DEAL OR NO DEAL (owner, Dec 21): the whole show, opened to everyone in v0.99.103 with all 83 of GPT's pictures in. Not online
   yet (two phones). Spoken names are on-screen only.
 - **R108** `[todo]` LIVING DEAD HORDE: NEW SPACE MARINE STAGE (owner, Dec 20: "mashup of Starship Troopers, Alien(s), Doom,

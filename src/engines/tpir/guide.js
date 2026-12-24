@@ -50,7 +50,7 @@ const SHOWS={
  wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune'},
  deal:{title:'DEAL OR NO DEAL',slot:'10:00 AM  ·  CH 4  ·  KNBC',ch:'CH 04',game:'deal-or-no-deal'},
  dv:{title:'MEGA MONEY QUIZ',slot:'7:00 PM  ·  CH 47  ·  TRSP',ch:'CH 47',game:'mega-money-quiz'},
- squabble:{title:'FAMILY SQUABBLE',slot:'9:30 AM  ·  CH 6  ·  PORCH',ch:'CH 06',game:'family-squabble'},
+ squabble:{title:'FAMILY SQUABBLE',slot:'9:00 AM  ·  CH 6  ·  PORCH',ch:'CH 06',game:'family-squabble'},
  buff:{title:'LITTLE BUFF BOYS',slot:'10:00 AM  ·  CH 69  ·  CORN',ch:'CH 69',game:'little-buff-boys'}};
 const onAir=kind=>{const sh=SHOWS[kind];if(!sh)return false;if(store.profile?.settings?.devMode)return true;const G=require("src/gameRegistry.js").GAMES.find(g=>g.id===sh.game);return !!G&&!G.devOnly;};
 const showOf=pick=>SHOWS[pick==='episode'?'tpir':pick]||null;
@@ -107,7 +107,7 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
   else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire')||SS.picture('keyart:trivia-hardcore');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else if(!PSC.load('wm',w,h)||!PSC.scene(g,'wm',f<.42?0:2,x,y,w,h,f<.42?f*per:(f-.42)*per))drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
   else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys')||SS.picture('keyart:little-buff-boys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
   else if(kind==='deal'){const pic=SS.picture('guide-promo-deal');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawDeal(x,y,w,h,f,t);lines=DEAL_LINES[n%DEAL_LINES.length];}
-  else if(kind==='squabble'){const pic=SS.picture('guide-promo-squabble');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawSquabble(x,y,w,h,f,t);lines=SQ_LINES[n%SQ_LINES.length];}
+  else if(kind==='squabble'){const pic=SS.picture('guide-promo-squabble');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else PSC.scene(g,'squabble',f<.34?0:f<.68?1:2,x,y,w,h,(f<.34?f:f<.68?f-.34:f-.68)*per);lines=SQ_LINES[n%SQ_LINES.length];}
   else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else if(!PSC.load('wof',w,h)||!PSC.scene(g,'wof',1,x,y,w,h,f*per))drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
   else{let pic=slots.length?SS.picture(slots[tk%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
@@ -128,7 +128,6 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
  // DEAL OR NO DEAL stand-in (until guide-promo-deal is in): three models on the lit steps, the middle case opening on the million
  function drawDeal(x,y,w,h,f,t){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);const D=require("src/engines/deal/draw.js");D.backdrop(g,w,h,t,'title-bg');[[.2,7],[.8,19],[.5,26]].forEach(([k,n])=>{const mid=n===26,op=mid?clamp((f-.45)*6,0,1):0;D.model(g,w*k,h*(mid?1.12:1.02),h*(mid?1.05:.86),n,{n,pose:op>0?'open':'stand',v:op>0?1000000:null,open:op,t});});g.restore();}
  // WHEEL OF FORTUNE stand-in: the wheel turning slowly
- function drawSquabble(x,y,w,h,f,t){const D=require('src/engines/squabble/draw.js');g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);D.backdrop(g,w,h,t,'title-bg');if(f<.5)D.logo(g,w/2,h*.4,Math.min(w*.8,h*1.2),t);else{D.host(g,w/2,h*1.5,h*1.35,f<.72?'kiss':'cheer',t,false);D.hearts(g,w*.55,h*.4,w*.95,h*.1,(f-.5)*5.5,h*.07);}g.restore();}
  function drawWheel(x,y,w,h,f,t){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle='#0a1a50';g.fillRect(x,y,w,h);const cx=x+w/2,cy=y+h*.48,r=Math.min(w,h)*.42,a0=t*.6,C=['#e83a3a','#f0d030','#3a8ae8','#3ac85a','#e8883a','#b03ae8'];
   for(let i=0;i<24;i++){g.fillStyle=C[i%6];g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,a0+i*TAU/24,a0+(i+1)*TAU/24);g.closePath();g.fill();}g.fillStyle='#e8e8f0';g.beginPath();g.arc(cx,cy,r*.18,0,TAU);g.fill();g.restore();}
  // COFFIN FLOP stand-in (until guide-promo-coffinflop is in): a funeral parlour, the coffin's stand gives way and the body flops out

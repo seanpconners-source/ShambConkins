@@ -44,7 +44,7 @@ const CSS=`.sq-ui{position:absolute;left:0;right:0;bottom:0;z-index:4;display:fl
 
 async function familySquabble(s){
  const [,g]=s.canvas(720,780,{fill:true}),fb=fullBleed(s,{bg:'#1c0a02'});
- const cpu=isCpu(s),quick=s.origin==='board';s.hotseat=true;
+ const cpu=isCpu(s),quick=s.origin==='board'||!!globalThis.__sqQuick;s.hotseat=true;
  const R=Math.random,rnd=s.random,snd=createShowSound('fam',SQ_LINES,R,CUES),pick=l=>l[Math.floor(R()*l.length)];
  const FAST=()=>(globalThis.__sqFast||1),AUTO=()=>!!globalThis.__sqAuto;
  const css=document.createElement('style');css.textContent=CSS;document.head.append(css);s.body.style.position='relative';
@@ -217,8 +217,8 @@ async function familySquabble(s){
   cut('wide',{hx:0,hp:'talk'});snd.crowd('applause',.5);cut('wide',{hx:1,hp:'cheer'});await say('ann-host');if(gone())return;await nap(1600);st.hx=0;snd.musicOff(1.2);cut('host',{hp:'talk'});snd.crowd('cheer',.5);await say('hello');if(gone())return;st.hp='laugh';await say('joke-'+(1+Math.floor(R()*4)));if(gone())return;cut('crowd',{mood:'win'});caption('');snd.crowd('cheer',.4);await nap(3600);if(gone())return;
   // Lucky meets both families: everybody by name, then a kiss
   snd.bed('meet',.3);for(const f of [0,1]){const t=T[f];poses(f,'clap','win');cut('family',{f,withHost:true,hp:'talk'});await say('meet-'+(f+1));if(gone())return;poses(f,'stand');
-   for(let k=0;k<t.m.length;k++){const m=t.m[k];poses(f,'stand');m.pose='wave';m.mood='win';if(k)Object.assign(st,{lit:k});else cut('family',{f,withHost:true,hp:'talk',tags:true,lit:0});const line=k?`${pick(['This is','That\'s','And'])} my ${m.rel||'friend'}${m.name.toLowerCase()===m.rel?'':', '+m.name}!`:`I'm ${m.short}!`;caption(`<b>${e(t.name)}:</b> ${e(line)}`);await hear(snd.name(m.say));await nap(k?1300:1500);if(gone())return;}
-   st.lit=-1;poses(f,'cheer','win');snd.crowd('applause',.4);const q=quoteOf(t.m[0].id,R);if(q&&q.length<110){cut('family',{f,withHost:true,hp:'laugh',lit:0});t.m[0].pose='point';shout(q);caption(`<b>${e(t.name)}:</b> ${e(q)}`);await nap(readMs(q,2600));if(gone())return;await say('react-'+(1+Math.floor(R()*3)));if(gone())return;}
+   for(let k=0;k<t.m.length;k++){const m=t.m[k];poses(f,'stand');m.pose='wave';m.mood='win';if(k)Object.assign(st,{lit:k});else cut('family',{f,withHost:true,hp:'talk',tags:true,lit:0});const line=k?`${pick(['This is','That\'s','And'])} my ${m.rel||'friend'}${m.name.toLowerCase()===m.rel?'':', '+m.name.split(/\s+[·\/]\s+/)[0]}!`:`I'm ${m.short}!`;caption(`<b>${e(t.name)}:</b> ${e(line)}`);await hear(snd.name(m.say));await nap(k?1300:1500);if(gone())return;}
+   st.lit=-1;poses(f,'cheer','win');snd.crowd('applause',.4);const q=quoteOf(t.m[0].id,R);if(q&&q.length<110){cut('family',{f,withHost:true,hp:'laugh',lit:0});t.m[0].pose='point';shout(q);caption(`<b>${e(t.name)}:</b> ${e(q)}`);await nap(readMs(q,2600));if(gone())return;st.shout=null;t.m[0].pose='stand';await say('react-'+(1+Math.floor(R()*3)));if(gone())return;}
    cut('family',{f,withHost:true,hp:'kiss',lit:-1});kiss();poses(f,'cheer','silly');snd.crowd('cheer',.45);await say('kiss-'+(f+1));await nap(1200);poses(f,'stand');if(gone())return;}
   snd.musicOff(.6);cut('host',{hp:'talk'});await say('rules');if(gone())return;}
  // ---- the rounds

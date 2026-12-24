@@ -12,7 +12,7 @@ async function tap(pick){for(let k=0;k<200;k++){const p=await page.evaluate(q=>{
 for(const solo of [true,false]){const who=solo?'1 player':'2 players';
  await page.evaluate(on=>{window.ShambConkins.store.profile.settings.solo={on,who:0,level:'normal'};window.ShambConkins.requestGame({id:'game-show-guide',origin:'arcade',solo:on,quick:true});},solo);
  check(await guide(),who+': the TV guide opens');
- for(const [pick,id,end] of [['wheel','wheel-of-fortune','exit'],['deal','deal-or-no-deal','finish'],['buff','little-buff-boys','finish'],['dv','mega-money-quiz','finish'],['wm','trivia-hardcore','finish']]){
+ for(const [pick,id,end] of [['wheel','wheel-of-fortune','exit'],['deal','deal-or-no-deal','finish'],['buff','little-buff-boys','finish'],['dv','mega-money-quiz','finish'],['squabble','family-squabble','exit'],['wm','trivia-hardcore','finish']]){
   check(await tap(pick),`${who}: a tap on ${id}`);await page.waitForTimeout(300);
   check(await page.evaluate(()=>window.ShambConkins.store.session?.debug?.phase!=='pick'),`${who}: no PLAY ALONE / VS CPU question`);
   await page.waitForFunction(i=>{return window.ShambConkins.store.session?.game.id===i;},id,{timeout:20000}).catch(()=>{});
