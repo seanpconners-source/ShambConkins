@@ -1,12 +1,38 @@
 # Changelog
 
 ## Unreleased
-- New game: Goldfinger's Rummy. Ten cards each by the pool in Miami Beach: draw one, lay down sets and runs, throw one away. One hand, or first to 25 or 50. The loser gets painted gold. Two on one phone, against the CPU, or online.
-- New game: The Gang Plays Egyptian Rat Screw. Charlie has turned Paddy's basement into a tomb. The cards flip themselves, faster and faster, and you slap: doubles and sandwiches, or the whole tomb of slap rules. On one phone each of you slaps your own half; online the first hand down wins, to the millisecond. The loser is mummified.
-- Star Trek chess is now Kobayashi Maru Chess: the pieces are people and every capture is a fight (phasers, a bat'leth, the Vulcan nerve pinch, Q's snap and ten more). Set BATTLES to QUICK or PIECES to CHESS for a plain game. Tri-D Chess is its second mode, on three floating levels.
-- Deadite Checkers is the siege from Army of Darkness: knights against skeletons, every jump is a fight, and a crowned man becomes you.
-- Liar's Dice is a real table now: Davy Jones' cabin on the Flying Dutchman, a clear "whose turn and what to do" banner, a first-time tour, rules on the ? button, and a plank for the loser. The rules are the same.
+**Paddy's Pub**
+- New game: Last Call at Paddy's, a whole campaign for one player. You get off a broken-down bus, walk into the pub for one drink, and the gang has plans for you. 43 episodes from season 1 on, each with its real episode's trouble in the background and a match in it: pool, darts, beer pong or flip cup. Frank turns up at the start of season 2, and Rickety Cricket goes downhill the way he does on the show. Win or lose, the story goes on and remembers it; there are four endings. Between episodes you can walk around the pub, play for money, drink, pick a song and talk to people.
+- 80 regulars from the show play against you, from the gang to Ben the Soldier, Gail the Snail, Bill Ponderosa, the Waitress, the Lawyer, the McPoyles, Z and Green Man. Beat somebody and they join your roster.
+- Flip Cup, Beer Pong and Darts are made again in real 3D: glassy cups that tumble and land on their rims, balls that rattle round a rim and splash, a proper dart board, and Paddy's own bar around you. New ways to play, a meter that shows how hard you flicked, first-time tips, better opponents.
+
+**New games**
+- Traitors' Keep: fourteen guests in a castle, and three of them are Traitors, maybe you. Challenges by day, the round table every evening, murder at night. A full season of six episodes in the Arcade, a short stay on the board.
+- Shambtal Kombat: a one-on-one fighter. The whole roster fights in one of six styles, with combos, throws, supers and a ladder of eight fights with somebody big at the top.
+- Don't Look Back: you run at the screen and something enormous runs after you. Six courses, crates, a boulder, a bear and worse.
+- Drop Zone Six, horde level 2: eight marines, six worlds, one dropship home. 30 minutes, new weapons, new creatures, new bosses.
+- Breaking Bad Color Sort, The Life Aquatic Insane Tank (an aquarium with your roster's heads on the fish) and Christmas Vacation Lights Out.
+- Goldfinger's Rummy: ten cards each by the pool in Miami Beach. One hand, or first to 25 or 50. The loser gets painted gold. Two on one phone, against the CPU, or online.
+- The Gang Plays Egyptian Rat Screw: the cards flip themselves, faster and faster, and you slap doubles, sandwiches, or the whole tomb of slap rules. Online the first hand down wins, to the millisecond. The loser is mummified.
+
+**Made again from scratch**
+- TowerFall Arrow Arena: seven towers, three arrows, dodges, stomps, chests; a duel, four archers, or a quest against fifteen waves.
+- Radical Bike Trials: a real balance bike. Lean, wheelie, flip, land flat. 24 tracks in four worlds.
+- Home Alone Battle Plan: fling the paint cans and set off the traps as the Wet Bandits come up the stairs.
+- Coneheads Ring Toss (was Cone Chaos), Death Proof Ship's Mast, and South Park Dodgeball, now played like the Nintendo classic with three on the court and one behind the line.
+- Clue: Murder at Shamb Manor (walk the house, question, keep your notebook) and Eyewitness.
+- The Matrix Hardline Hack: turn the relays and light every phone before the call is traced; agents turn them back.
+- Star Trek chess is now Kobayashi Maru Chess: the pieces are people and every capture is a fight. Set BATTLES to QUICK or PIECES to CHESS for a plain game. Tri-D Chess is its second mode, on three floating levels.
+- Deadite Checkers is the siege from Army of Darkness: every jump is a fight, and a crowned man becomes you.
+- Liar's Dice is a real table in Davy Jones' cabin, with a clear "whose turn and what to do" banner and a plank for the loser.
 - Yahtzee: real dice that tumble out of a cup you shake with your finger, and the paper score sheet. A second Yahtzee is worth +100 and is a joker.
+
+**Better**
+- Shooter McGavin's Pro Tour: real grass, sand and water instead of smears, and the trackball works like the one on the cabinet: the angle you pull back and the angle you push through draw, fade, hook and slice the ball.
+- Shamb Uno: the cards fly, the table has its own music, and there is a full game to 500.
+- Board-style games can be played at full length, not only for a number of turns.
+- Who Wants to Be a Millionaire: heads sit a little higher on the shoulders.
+- Wheel of Fortune: the audience goes wild right after the "Wheel! Of! Fortune!" chant (it went dead silent there), and the announcer says Pat's name right: SAY-jack.
 
 ## v0.99.114
 - More work on an unfinished Test Game.
