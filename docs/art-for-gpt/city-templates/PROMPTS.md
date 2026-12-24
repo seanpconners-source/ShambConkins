@@ -465,3 +465,220 @@ Made by `node tools/city-templates.mjs` from `src/data/cityTextures.js`. Rules f
 **1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
 
 > Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of a black rayon skirt fabric with a small scattered floral print (pink and white flowers, green leaves, each flower 2-3 cm), straight on, slight drape, no seams. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+## Batch 8
+
+### `chili`  Chili parlor / diner wall
+**1024 x 1024 px** = 9 m wide x 9 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Upper wall of a small mid-century Cincinnati chili parlor or diner building: cream glazed brick with a band of red glazed tile, two aluminium-framed windows across, two floors. Generic, no names or signs. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `otr1`  Over-the-Rhine Italianate (red brick)
+**1024 x 1088 px** = 7 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1088 px, of: Repeating upper-floor wall of an 1870s Over-the-Rhine Italianate tenement on Vine or Main St, Cincinnati: soft red brick, tall narrow two-over-two windows with ornate cast-iron or pressed-metal hood moulds painted cream, stone sills, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `otr2`  Over-the-Rhine Italianate (painted)
+**1024 x 1088 px** = 7 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1088 px, of: Same Over-the-Rhine tenement wall as "otr1" but the brick is painted a historic colour (deep forest green or teal) with cream window hoods and black shutters, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `otr3`  Over-the-Rhine Italianate (rehab)
+**1024 x 1088 px** = 7 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1088 px, of: Over-the-Rhine tenement wall freshly rehabbed: cleaned orange-red brick, new black-framed windows, limestone lintels with incised lines, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `otr4`  Over-the-Rhine Italianate (worn)
+**1024 x 1088 px** = 7 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1088 px, of: Over-the-Rhine tenement wall not yet rehabbed: weathered dark brick with mortar loss, paint ghosts, one window boarded with old plywood, the other a dusty two-over-two sash, rusty fire-escape bolts, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `mhbrick`  Music Hall red brick
+**1024 x 1024 px** = 8 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Wall of Cincinnati Music Hall (1878, High Victorian Gothic): deep red brick with bands of buff and black brick, a tall pointed-arch window with stone tracery and a smaller pointed window beside it, stone string course at the bottom edge. Two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `utstone`  Union Terminal limestone
+**1024 x 912 px** = 9 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 912 px, of: Wall of Cincinnati Union Terminal (1933 Art Deco): smooth pale Indiana limestone in large ashlar blocks, fine joints, a vertical fluted Deco pilaster at each edge, no windows (or one tall slot window in the middle). Two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `findlay`  Findlay Market hall
+**1024 x 1024 px** = 6 m wide x 6 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Wall of Findlay Market's 1855 market house in Over-the-Rhine: painted cast-iron columns and panels in cream and dark green, a row of glass clerestory windows above, iron trusses showing. Two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `cbrick`  Chicago common brick
+**1024 x 992 px** = 7 m wide x 6.8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 992 px, of: Repeating wall of a Chicago two- or three-flat / walk-up: tan-yellow Chicago common brick, limestone sills and lintels, one-over-one windows, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `cbrick2`  Chicago red-face brick
+**1024 x 992 px** = 7 m wide x 6.8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 992 px, of: Like "cbrick" but dark red face brick with a band of limestone at the floor line, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `painted1`  Columbia-Tusculum painted lady (lilac)
+**1024 x 1152 px** = 6.4 m wide x 7.2 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1152 px, of: Wall of a Victorian "painted lady" frame house in Columbia-Tusculum, Cincinnati's oldest neighbourhood: horizontal clapboard painted lilac with cream and plum trim, fish-scale shingle band, tall narrow windows with ornate trim, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `painted2`  Columbia-Tusculum painted lady (teal)
+**1024 x 1152 px** = 6.4 m wide x 7.2 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1152 px, of: As "painted1" but clapboard painted teal with mustard and cream trim, decorative brackets. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `painted3`  Columbia-Tusculum painted lady (rose)
+**1024 x 1152 px** = 6.4 m wide x 7.2 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1152 px, of: As "painted1" but clapboard painted dusty rose with sage green and white trim. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `painted4`  Columbia-Tusculum painted lady (yellow)
+**1024 x 1152 px** = 6.4 m wide x 7.2 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1152 px, of: As "painted1" but clapboard painted butter yellow with white and forest green trim. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `blackglass`  Chicago black glass tower
+**1024 x 1360 px** = 6 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1360 px, of: Curtain wall of a Mies-style Chicago tower (like Willis Tower / the Federal Center): black anodized steel mullions and dark bronze-tinted glass, tall I-beam mullions, two bays across, two floors, faint reflections of the sky. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `chiglass`  Chicago blue-green glass tower
+**1024 x 1168 px** = 7 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1168 px, of: Curtain wall of a newer Chicago river-front tower: blue-green reflective glass in large panels with thin silver mullions, two bays across, two floors, a soft reflection of clouds. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `aon`  Aon Center white stone
+**1024 x 1360 px** = 6 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1360 px, of: Wall of the Aon Center, Chicago: white granite-clad vertical chevron piers with narrow dark glass slots between them, very vertical, two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `terracotta`  Chicago white terracotta
+**1024 x 1264 px** = 6 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1264 px, of: Wall of a 1920s Chicago Loop office building: glazed white/cream terracotta with ornate relief bands and a pair of Chicago windows (wide fixed pane, narrow sashes each side), two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `limestone`  Chicago Loop limestone
+**1024 x 1024 px** = 8 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Wall of a classical Chicago Loop building (Art Institute / Board of Trade era): grey-buff Bedford limestone ashlar, tall windows with carved surrounds, two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `brownstone`  Gold Coast brownstone
+**1024 x 1408 px** = 6 m wide x 8.25 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1408 px, of: Front wall of a Chicago Gold Coast brownstone row house: chocolate-brown sandstone, tall windows with carved lintels and a bay window feel, black iron details, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `garybrick`  Gary, Indiana: abandoned brick
+**1024 x 944 px** = 8 m wide x 7.4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 944 px, of: Upper wall of an abandoned 1920s commercial building on Broadway in Gary, Indiana: faded red brick with soot streaks, windows broken or boarded with grey plywood, a tree sapling in a crack, two windows across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `garystore`  Gary: boarded storefront
+**1024 x 592 px** = 8 m wide x 4.6 m tall. Ground-floor shop front 4.6 m tall: bottom edge = the sidewalk, top 13% = a plain sign band with no words.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 592 px, of: Ground floor of an abandoned Gary storefront: plywood over the display windows with faded paint and no readable graffiti words, a rusted steel roll-down door, broken tile at the base. Bottom edge = sidewalk. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `garysiding`  Gary: worn frame house
+**1024 x 704 px** = 8 m wide x 5.5 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 704 px, of: Wall of an old frame house in Gary, Indiana: grey-white vinyl or asbestos siding, a few panels missing, one window boarded, a sagging gutter, two windows across, one floor tall copy. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `burnt`  Burnt-out house
+**1024 x 704 px** = 8 m wide x 5.5 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 704 px, of: Wall of a fire-damaged abandoned house: charred black siding, soot above the window openings, empty window holes, two windows across, one floor tall copy. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `garystone`  Gary: stone civic building
+**1024 x 1024 px** = 8 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Wall of an abandoned Neoclassical civic building in Gary (like City Methodist Church or the old Union Station): grey limestone stained with water streaks, tall arched windows with the glass gone, two bays across, two floors. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `garyunion`  Gary Union Station (ruin)
+**1024 x 1664 px** = 8 m wide x 13 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1664 px, of: One bay of Gary's abandoned 1910 Union Station: grey concrete made to look like stone, a tall arched window two storeys high with the glass gone and dark inside, cornice cracks, water stains. Ground (bottom) to roof line (top). Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `j5`  Jackson 5 family home, Gary
+**1024 x 432 px** = 8 m wide x 3.4 m tall. One whole building front, used once: bottom edge = top of the shop front below it (or the ground), top edge = the roof line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 432 px, of: The front of the small house in Gary, Indiana where the Jackson family grew up (a well-known landmark on Jackson St): one storey, white horizontal clapboard siding, one window with white trim on the left, a plain brown wooden front door on the right, a tiny stoop light. Bottom edge = the ground, top edge = the eaves. No house number, no plaques with words. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `rust`  Steel mill: rusted corrugated steel
+**1024 x 1024 px** = 8 m wide x 8 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Wall of a Gary Works steel-mill shed: rusted corrugated steel panels in orange-brown and grey, streaks, a few patched sheets, no windows. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `sand`  Lake Michigan beach sand
+**1024 x 1024 px** = 6 m wide x 6 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Lake Michigan beach sand seen straight down: pale tan, fine, a few footprints smoothed out, tiny pebbles. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `ivy`  Ivy wall (Wrigley)
+**1024 x 1024 px** = 4 m wide x 4 m tall. Repeating wall: exactly 2 windows/bays across and 2 floors tall; seamless left-right AND top-bottom; bottom edge = a floor line.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Dense Boston ivy covering a brick wall, as on the outfield wall of Wrigley Field: overlapping green leaves, a little brick showing through in places. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `weeds`  Vacant lot weeds
+**1024 x 1024 px** = 6 m wide x 6 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Overgrown vacant lot seen straight down: patchy tall weeds and grass, bare dirt, a few broken bricks and gravel, no rubbish with words. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `dirt`  Dirt / gravel lot
+**1024 x 1024 px** = 8 m wide x 8 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Packed dirt and gravel lot seen straight down: brown-grey, tyre ruts softened, small stones. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `pool`  Swimming pool water
+**1024 x 1024 px** = 6 m wide x 6 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Clear blue swimming pool water seen straight down over white plaster: caustic light ripples, very even, no people. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `plank`  Wooden boardwalk / deck planks
+**1024 x 1024 px** = 3 m wide x 3 m tall. Seen from straight above, north up, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Weathered wooden deck planks seen straight down (Purple People Bridge walk, piers, docks): grey-brown boards running top to bottom, gaps between boards, nail heads. Exactly 10 boards across. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-tile`  Shop: vinyl floor tile
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Shop floor seen straight down: off-white commercial vinyl composition tiles, 4 x 4 tiles across this picture, faint grey speckle, scuffs near where people walk. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-checker`  Shop: black & white checker floor
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Black and white checkerboard floor tiles seen straight down (diner / barber / record shop), 4 x 4 squares across this picture, glossy, slightly worn. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-wallW`  Shop: plain painted wall
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Plain painted drywall in warm white, eggshell finish, very subtle roller texture, a couple of faint scuffs. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-wallD`  Shop: diner wall (cream + red stripe)
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Diner wall: cream upper wall with a red stripe and a white subway-tile wainscot below it, straight on. The stripe and the tile line run across the picture at the same height on both edges. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-brick`  Shop: exposed brick wall
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Exposed old red brick interior wall of an Over-the-Rhine shop or bar, straight on, running bond, dark mortar, a few paint traces. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-tin`  Shop: pressed-tin ceiling
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Pressed-tin ceiling seen straight up: square embossed panels with a floral medallion each, painted antique cream with some age, 4 x 4 panels across this picture. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-panel`  Shop: wood panel wall
+**1024 x 1024 px** = 2 m wide x 2 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Dark wooden plank wall panelling (pawn shop / bar), vertical boards, straight on, 10 boards across this picture, varnish worn. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-guns`  Gun shop: pegboard wall
+**1024 x 512 px** = 2 m wide x 1 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: Brown pegboard wall behind a gun store counter, straight on, regular holes, a few empty metal hooks. NO guns or logos in the picture (the game hangs its own). Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `shop-view`  Shop: street outside the windows
+**1024 x 512 px** = 8 m wide x 4 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: The view out of a downtown Cincinnati shop window at street level: across a two-lane street to a row of brick storefronts with awnings, a parked car or two, a tree, soft daylight, slightly out of focus. No readable signs. One picture (not tiled). Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.

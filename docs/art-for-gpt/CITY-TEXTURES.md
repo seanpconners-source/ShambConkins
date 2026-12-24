@@ -116,6 +116,17 @@ to roof line (top edge); the game stands the bays side by side and adds doors, g
   floor** (tuck-under garages with tan doors, 3D) and **brick corner towers**, **cool medium-gray lap siding** on the two
   upper floors, white windows and trim, brown shingle roofs full of cross gables (3D); detached gray garage rows in the lot.
 
+## Batch 8: everything else the city still paints in code (Dec 24)
+The owner wants every surface to be a real picture. Batch 8 = 43 slots: Over-the-Rhine tenements (`otr1`-`otr4`), Music Hall
+(`mhbrick`), Union Terminal (`utstone`), Findlay Market (`findlay`), the chili parlors (`chili`), Columbia-Tusculum's painted
+ladies (`painted1`-`painted4`), Chicago (`cbrick`, `cbrick2`, `blackglass`, `chiglass`, `aon`, `terracotta`, `limestone`,
+`brownstone`, `ivy`, `sand`), Gary (`garybrick`, `garystore`, `garysiding`, `burnt`, `garystone`, `garyunion`, `j5` = the
+Jackson family's house, `rust` = the steel mill), ground (`dirt`, `weeds`, `pool`, `plank`) and the shop rooms every store
+shares (`shop-*`). Same rules as above. Do the Cincinnati ones first (`otr*`, `mhbrick`, `utstone`, `findlay`, `painted*`), then
+Chicago, then Gary.
+
+Car paint and radio logos have their own kits: `docs/art-for-gpt/city-cars/` and `docs/art-for-gpt/radio-logos/`.
+
 ## Hand back
 Upload to Drive **ShambConkins Art / City Textures — Batch N** and add an `UPLOADS-GPT-<date-time>.md` note to Art Tally
 (one line per file), or the owner puts them in **`art-inbox/city/`** on GitHub. Then tell Claude **"import the city textures"**.

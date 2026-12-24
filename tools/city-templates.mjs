@@ -14,8 +14,10 @@ const oi = args.indexOf('--only'), only = oi >= 0 ? new RegExp(args.splice(oi, 2
 const outDir = path.resolve(args[0] || path.join(root, 'docs/art-for-gpt/city-templates'));
 fs.mkdirSync(outDir, {recursive: true}); if (standin) fs.mkdirSync(standin, {recursive: true});
 const mods = {'src/data/userPortraits.js': 'exports.USER_PORTRAITS={};'};
-for (const f of ['src/utils.js', 'src/engines/mw/indy.js', 'src/engines/mw/city.js', 'src/engines/mw/interiors.js', 'src/engines/mw/indyWorld.js', 'src/engines/mw/world.js', 'src/engines/mw/shopInterior.js', 'src/engines/mw/houseInterior.js', 'src/engines/mw/roomKit.js', 'src/data/cityTextures.js'])
+for (const f of ['src/utils.js', 'src/engines/mw/indy.js', 'src/engines/mw/city.js', 'src/engines/mw/interiors.js', 'src/engines/mw/indyWorld.js', 'src/engines/mw/chiWorld.js', 'src/engines/mw/terrain.js', 'src/data/cityTerrain.js', 'src/engines/mw/world.js', 'src/engines/mw/shopInterior.js', 'src/engines/mw/houseInterior.js', 'src/engines/mw/roomKit.js', 'src/data/cityTextures.js'])
  mods[f] = fs.readFileSync(path.join(root, f), 'utf8');
+// pull in everything those require too (world.js grew: terrain, Chicago, the East End...)
+for (let more = true; more;) {more = false; for (const t of Object.values(mods)) for (const m of t.matchAll(/require\("(src\/[^"]+)"\)/g)) if (!(m[1] in mods) && fs.existsSync(path.join(root, m[1]))) {mods[m[1]] = fs.readFileSync(path.join(root, m[1]), 'utf8'); more = true;}}
 const browser = await chromium.launch(browserLaunchOptions());
 const page = await browser.newPage();
 await page.setContent('<canvas id=c></canvas>');
