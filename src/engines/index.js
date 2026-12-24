@@ -14,7 +14,7 @@ const {proMancala:mancala}=require("src/engines/proMancala.js");
 const {guesswho}=require("src/engines/guessWho.js");
 const {beerpong,flipcup}=require("src/engines/pubPhysics.js");
 const {fruitslice}=require("src/engines/fruitSlice.js");
-const {uno}=require("src/engines/uno.js");
+const uno=s=>require("src/engines/unoTable.js").unoTable(s);
 const {microrelay}=require("src/engines/microRelay.js");
 const {pinball}=require("src/engines/pinball.js");
 const {baseballfield}=require("src/engines/baseballField.js");

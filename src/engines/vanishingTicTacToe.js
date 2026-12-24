@@ -1,5 +1,6 @@
 // WarGames · Vanishing Tic-Tac-Toe on the WOPR. Each player may only have THREE heads on the board: placing a
 // fourth makes your oldest one vanish (it pulses before it goes). No draws, just mind games. First to two wins.
+const {lengthOf}=require("src/data/gameLength.js");
 const {clamp}=require("src/utils.js");
 const {vibrate}=require("src/audio.js");
 const {label,rr,makeFx,makeShake,sfx,voice}=require("src/engines/tarantinoKit.js");
@@ -9,7 +10,7 @@ const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const QUOTES=['SHALL WE PLAY A GAME?','A STRANGE GAME.','THE ONLY WINNING MOVE IS NOT TO PLAY.','HOW ABOUT A NICE GAME OF CHESS?','DEFCON 3','DEFCON 2','GREETINGS, PROFESSOR FALKEN.'];
 
 // Online (s.online): each phone places its own heads; the other phone's moves arrive as {i: square}.
-async function tictactoe(s){
+async function tictactoe(s){const need=lengthOf(s,2);
  const [c,x]=s.canvas(620,700,{fill:true});s.body.classList.add('drag-arena-body');s.shared=true;s.updateScores();
  const fx=makeFx(),shake=makeShake(),wins=[0,0];
  let board=Array(9).fill(null),marks=[[],[]],turn=0,starter=0,game=1,moves=0,phase='play',line=null,endT=0,t=0,quote=QUOTES[0],typed=0,born=Array(9).fill(0);
@@ -22,7 +23,7 @@ async function tictactoe(s){
   const mine=marks[turn];if(mine.length>=3){const old=mine.shift();board[old]=null;const p=centre(old);fx.spark(p.x,p.y,12,turn?'#ff9fc6':'#78b6ff',200);voice(300,.15,.04,'sine',{slide:.5});}
   board[i]=turn;mine.push(i);born[i]=t;moves++;sfx.click();voice(turn?660:520,.08,.05,'square');
   const w=LINES.find(l=>l.every(k=>board[k]===turn));
-  if(w){line=w;wins[turn]++;s.setScores(wins);phase='won';endT=2;sfx.fanfare();shake.kick(8);vibrate(40);s.react(turn,'happy');s.react(1-turn,'sad');const a=centre(w[0]),b=centre(w[2]);fx.confetti((a.x+b.x)/2,(a.y+b.y)/2,40);quote=wins[turn]>=2?'WINNER: '+s.players[turn].name.toUpperCase():QUOTES[1+game%6];typed=0;return true;}
+  if(w){line=w;wins[turn]++;s.setScores(wins);phase='won';endT=2;sfx.fanfare();shake.kick(8);vibrate(40);s.react(turn,'happy');s.react(1-turn,'sad');const a=centre(w[0]),b=centre(w[2]);fx.confetti((a.x+b.x)/2,(a.y+b.y)/2,40);quote=wins[turn]>=need?'WINNER: '+s.players[turn].name.toUpperCase():QUOTES[1+game%6];typed=0;return true;}
   if(moves>=30){phase='won';line=null;endT=2;quote=QUOTES[2];typed=0;return true;}
   turn=1-turn;return true;}
  const centre=i=>({x:L.ox+(i%3+.5)*L.cell,y:L.oy+(Math.floor(i/3)+.5)*L.cell});
@@ -30,7 +31,7 @@ async function tictactoe(s){
  s.on(c,'pointerdown',ev=>{if(s.paused||!s.alive||isCpu(s)&&turn===1||theirs())return;ev.preventDefault();const i=cellAt(s.pointer(ev));if(i>=0)place(i);});
  s.on(document,'keydown',ev=>{const n=+ev.key;if(n>=1&&n<=9&&!(isCpu(s)&&turn===1)&&!theirs()){ev.preventDefault();place(n-1);}});
 
- function nextGame(){if(wins[0]>=2||wins[1]>=2||game>=5){if(s.alive)s.finish([...wins],wins[0]===wins[1]?`The WOPR calls it a draw, ${wins[0]}–${wins[1]}.`:`${s.players[wins[0]>wins[1]?0:1].name} beats the WOPR’s game ${Math.max(...wins)}–${Math.min(...wins)}.`);return;}
+ function nextGame(){if(wins[0]>=need||wins[1]>=need||game>=need*2+1){if(s.alive)s.finish([...wins],wins[0]===wins[1]?`The WOPR calls it a draw, ${wins[0]}–${wins[1]}.`:`${s.players[wins[0]>wins[1]?0:1].name} beats the WOPR’s game ${Math.max(...wins)}–${Math.min(...wins)}.`);return;}
   game++;starter=1-starter;turn=starter;board=Array(9).fill(null);marks=[[],[]];moves=0;line=null;phase='play';quote=QUOTES[3+game%4];typed=0;}
 
  function draw(){const {W,H,ox,oy,size,cell}=L;x.save();shake.apply(x);
@@ -38,7 +39,7 @@ async function tictactoe(s){
   const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'#0a2a1a');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H);
   // terminal text
   const fs=clamp(W*.04,12,22),q=quote.slice(0,Math.floor(typed));label(x,q+(Math.floor(t*2)%2?'_':''),W/2,H*.07,fs,{fill:'#5fff9a',stroke:'transparent',font:'monospace'});
-  for(let i=0;i<2;i++){const px=i?W-14:14,al=i?'right':'left',on=turn===i&&phase==='play';label(x,`${s.players[i].name.toUpperCase()} ${'■'.repeat(wins[i])}${'□'.repeat(2-wins[i])}`,px,H*.14,fs*.9,{align:al,fill:i?'#ff9fc6':'#78b6ff',alpha:on?1:.55});
+  for(let i=0;i<2;i++){const px=i?W-14:14,al=i?'right':'left',on=turn===i&&phase==='play';label(x,`${s.players[i].name.toUpperCase()} ${need>5?wins[i]+' / '+need:'■'.repeat(wins[i])+'□'.repeat(Math.max(0,need-wins[i]))}`,px,H*.14,fs*.9,{align:al,fill:i?'#ff9fc6':'#78b6ff',alpha:on?1:.55});
    if(on)label(x,theirs()?'ON THEIR PHONE':'YOUR MOVE',px,H*.14+fs*1.2,fs*.7,{align:al,fill:'#5fff9a'});}
   // grid
   x.strokeStyle='#5fff9a';x.lineWidth=3;x.shadowColor='#5fff9a';x.shadowBlur=10;for(let k=1;k<3;k++){x.beginPath();x.moveTo(ox+k*cell,oy+8);x.lineTo(ox+k*cell,oy+size-8);x.stroke();x.beginPath();x.moveTo(ox+8,oy+k*cell);x.lineTo(ox+size-8,oy+k*cell);x.stroke();}x.shadowBlur=0;

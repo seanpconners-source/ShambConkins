@@ -5,13 +5,14 @@
 // the third-card rules decide who draws. A bead road on the felt records the coups. Ten coups a shoe, or color up.
 // Regulars from the table's film sit in the empty seats and bet too. vs CPU: seat 4 bets mostly banker. Online: every
 // choice ({bet,side}|{leave}, {sq}) goes to the other phone in order; both deal the same shoe from the seed.
+const {lengthOf}=require("src/data/gameLength.js");
 const {createVegas}=require('src/engines/vegasGame.js');
 const {bacValue,bacTotal,bankerDraws}=require('src/engines/casinoRules.js');
 
-const MIN=25,MAX=500,COUPS=10,CHIP_VALUES=[5,25,100,500];
+const MIN=25,MAX=500,CHIP_VALUES=[5,25,100,500];
 const SIDES={player:{label:'PLAYER',pays:'1 to 1',col:'#3b82f6',win:1},banker:{label:'BANKER',pays:'19 to 20',col:'#ef4444',win:.95},tie:{label:'TIE',pays:'8 to 1',col:'#22c55e',win:8}};
 
-async function vegasBaccarat(s){
+async function vegasBaccarat(s){const COUPS=lengthOf(s,10),endless=COUPS>=900;
  const G=createVegas(s,{themeId:'bond'}),{x,st,seats,V,money,FONT,BODY,snd}=G;
  Object.assign(st,{lastBet:[MIN,MIN],lastSide:['banker','banker'],shoe:[],hands:{player:[],banker:[]},road:[],squeeze:null,result:null,side:['banker','banker']});
  let room=null,felt=null,layKey='';
@@ -112,7 +113,7 @@ async function vegasBaccarat(s){
   const who=q.who;G.pill(who?`${who.name} SQUEEZES THE ${SIDES[q.side].label}`:`THE DEALER TURNS THE ${SIDES[q.side].label}`,L.cx,cy-h/2-18,'#fff',q.side==='player'?'#2563eb':'#dc2626',Math.max(11,L.cw*.26));
   if(st.ui?.mode==='squeeze')G.pill('DRAG UP TO PEEL',L.cx,cy+h/2+18,'#2a1800','#ffd23f',Math.max(11,L.cw*.26));}
  // the bead road: one dot per coup, down then across, under the coup counter
- function drawRoad(){const L=G.L,r=Math.max(3.5,Math.min(5.5,L.cw*.1)),x0=12,y0=58,rows=5;x.save();x.fillStyle='rgba(0,0,0,.45)';V.rr(x,x0-4,y0-4,Math.ceil(COUPS/rows)*r*2.5+8,rows*r*2.5+8,5);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.stroke();
+ function drawRoad(){const L=G.L,r=Math.max(3.5,Math.min(5.5,L.cw*.1)),x0=12,y0=58,rows=5;x.save();x.fillStyle='rgba(0,0,0,.45)';V.rr(x,x0-4,y0-4,Math.ceil(Math.min(50,COUPS)/rows)*r*2.5+8,rows*r*2.5+8,5);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.stroke();
   st.road.forEach((w,i)=>{const cx=x0+r+Math.floor(i/rows)*r*2.5,cy=y0+r+(i%rows)*r*2.5;x.fillStyle=SIDES[w].col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();});x.restore();}
  G.render=()=>{const L=lay(),{W,H}=L;x.setTransform(1,0,0,1,0,0);x.drawImage(room,0,0,W,H);
   V.drawDealer(x,L,G.theme,G.dealerId,st.dmoodT>G.T?st.dmood:'normal',{x:L.cx+L.hd*.62,y:L.y0+L.hd*.1},G.T);x.drawImage(felt,0,0,W,H);
@@ -131,7 +132,7 @@ async function vegasBaccarat(s){
    G.drawSeat(se,sp.hx,sp.hy,L.ph,{active:act});}
   G.flightsDraw(L.cw*.62);drawRoad();drawSqueeze();
   G.dealerSpeech(L.cx-L.hd*.45,L.headY-L.hd*.2,Math.max(11,L.hd*.17),Math.min(200,L.TW*.42));
-  G.hud(`COUP ${Math.max(1,st.round)} OF ${COUPS}`,`BACCARAT · $${MIN}-$${MAX}`,null);
+  G.hud(`COUP ${Math.max(1,st.round)}${endless?'':` OF ${COUPS}`}`,`BACCARAT · $${MIN}-$${MAX}`,null);
   panel();G.bannerDraw(L.cx,L.y0+L.ry*.62);};
  function panel(){const A=G.panelFrame(),u=st.ui,{fs,X0,Wd,top,wide}=A;
   if(!u){A.wait(G.waitMsg(st.phase==='deal'?'DEALING…':st.phase==='result'?'SETTLING UP':st.phase==='shuffle'?'A FRESH EIGHT-DECK SHOE':''));return;}
@@ -147,7 +148,7 @@ async function vegasBaccarat(s){
   G.L.coachSides={x:X0,y:sy,w:A.Wd,h:sh};G.L.coachChips={x:X0,y:sy+sh+A.pad*.6,w:A.Wd,h:Math.max(20,btnTop-A.pad-(sy+sh+A.pad*.6))};{const d=G.hits.find(h=>h.id==='deal');G.L.coachDeal=d?{x:d.X,y:d.Y,w:d.w,h:d.h}:null;}}
  s.debug={engine:'vegas-baccarat',st,seats,get T(){return G.T;},bot:()=>G.botAct(),layout:()=>G.L,hits:()=>G.hits,dealerId:G.dealerId,theme:G.theme.id};
  await G.run(async()=>{lay();newShoe();st.phase='shuffle';snd.riffle();await G.W8(1300);
-  while(st.round<COUPS&&![0,1].every(p=>st.out[p]||st.bank[p]<MIN))await coup();
+  while(st.round<COUPS&&![0,1][endless?'some':'every'](p=>st.out[p]||st.bank[p]<MIN)){if(st.shoe.length<40){st.phase='shuffle';snd.riffle();await G.W8(1300);newShoe();}await coup();}
   if(st.round>=COUPS){G.banner('THE SHOE IS DONE','#ffe9a8',1.6);await G.W8(1200);}
   await G.end('baccarat');});
 }
