@@ -14,7 +14,14 @@ const MODELS={// L, Wd, H (cabin top), wheel radius, wheelbase, mass, acc m/s²,
  pickup:{L:5.4,Wd:2.0,H:1.85,wr:.4,wb:3.3,mass:2100,acc:6.5,top:40,grip:7.5,steer:.58,brake:14,name:'Pickup',hp:1300},
  van:{L:5.2,Wd:2.0,H:2.2,wr:.36,wb:3.2,mass:2300,acc:5.8,top:36,grip:7,steer:.58,brake:13,name:'Van',hp:1400},
  cruiser:{L:4.9,Wd:1.9,H:1.47,wr:.35,wb:2.9,mass:1700,acc:9.5,top:52,grip:9,steer:.62,brake:17,name:'Police cruiser',hp:1300},
- taxi:{L:4.8,Wd:1.86,H:1.47,wr:.34,wb:2.8,mass:1450,acc:7.4,top:44,grip:8.5,steer:.62,brake:16,name:'Taxi',hp:900}};
+ taxi:{L:4.8,Wd:1.86,H:1.47,wr:.34,wb:2.8,mass:1450,acc:7.4,top:44,grip:8.5,steer:.62,brake:16,name:'Taxi',hp:900},
+ // the big ones (Dec 24): city buses, ambulances, fire trucks, box trucks and semis on the interstate, the SWAT truck
+ bus:{L:12.2,Wd:2.5,H:3.1,wr:.5,wb:7,mass:12000,acc:3.2,top:26,grip:6,steer:.5,brake:9,name:'City bus',hp:4000},
+ ambulance:{L:5.6,Wd:2.05,H:2.6,wr:.38,wb:3.4,mass:3500,acc:6.5,top:42,grip:7.5,steer:.56,brake:13,name:'Ambulance',hp:1800},
+ firetruck:{L:8.6,Wd:2.3,H:3,wr:.42,wb:4.8,mass:14000,acc:3.8,top:34,grip:6.5,steer:.5,brake:9,name:'Fire truck',hp:5000},
+ truck:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:7000,acc:4.2,top:32,grip:6.5,steer:.52,brake:10,name:'Box truck',hp:2600},
+ semi:{L:12.4,Wd:2.4,H:3.6,wr:.45,wb:8,mass:16000,acc:3.4,top:33,grip:6,steer:.45,brake:8,name:'Semi truck',hp:5000},
+ swat:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:8000,acc:6.2,top:40,grip:7,steer:.55,brake:12,name:'SWAT truck',hp:4500}};
 const PAINTS=[[178,28,30],[24,44,96],[226,226,222],[30,30,32],[120,124,130],[40,100,60],[196,160,40],[90,30,90],[200,90,30],[60,120,170],[150,20,60],[230,200,150],[20,90,100]];
 const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup'];
 
@@ -71,7 +78,8 @@ function buildCarMeshes(R,atlasAt){
 // ---------------------------------------------------------------- real models (rgsdev's CC0 vehicles pack, tools/city/build-cars.py)
 // each kind picks one of its models by car id; the drawn boxes above stay as the fallback when the file is missing
 const VARIANTS={sedan:['Sedan','Sedan','SUV'],hatch:['Hatchback'],muscle:['Muscle','Muscle_2','Sports','Roadster'],pickup:['Pickup'],van:['Van'],
- cruiser:['Police_Sedan','Police_SUV','Police_Muscle','Police_Sports'],taxi:['Taxi']};
+ cruiser:['Police_Sedan','Police_SUV','Police_Muscle','Police_Sports'],taxi:['Taxi'],
+ bus:['Bus'],ambulance:['Ambulance'],firetruck:['Firetruck'],truck:['Truck'],semi:['Truck_with_trailer'],swat:['Truck']};
 function parseCarLib(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);if(String.fromCharCode(u8[0],u8[1],u8[2],u8[3])!=='CAR1')throw new Error('not a car file');
  const jl=dv.getUint32(4,true),meta=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl))),base=8+jl,buf=u8.buffer.slice(u8.byteOffset+base,u8.byteOffset+u8.byteLength);
  return {meta,f:new Float32Array(buf,0,meta.verts*7),c:new Uint8Array(buf,0,meta.verts*28),ib:new Uint32Array(buf,meta.ib,meta.indices)};}

@@ -75,16 +75,30 @@ function ringPos(r,t){const w=r.x1-r.x0,d=r.z1-r.z0,L=2*(w+d);t=((t%L)+L)%L;
 function stepPed(p,dt,env){p.t+=dt;if(p.dead){p.deadT+=dt;if(p.anim!=='die')play(p,'die',{fade:.08});if(p.ragdoll>0){fly(p,dt,env);}return;}
  if(p.hitT>0){p.hitT-=dt;if(p.ragdoll>0){fly(p,dt,env);return;}}
  // fear: a threat close by (gunshot, car on the sidewalk, a fight) makes them run away from it
- for(const th of env.threats){const d=Math.hypot(th.x-p.x,th.z-p.z);if(d<th.r){p.fear=Math.max(p.fear,6+Math.random()*3);p.fleeFrom=[th.x,th.z];if(p.role==='ped'&&Math.random()<.02*th.k)env.scream(p);}}
+ for(const th of env.threats){const d=Math.hypot(th.x-p.x,th.z-p.z);if(d<th.r){p.fear=Math.max(p.fear,6+Math.random()*3);p.fleeFrom=[th.x,th.z];p.cross=null;if(p.scen!=='bus'||!p.board)p.scen=null;if(p.role==='ped'&&Math.random()<.02*th.k)env.scream(p);}}
  if(p.fear>0){p.fear-=dt;const [fx,fz]=p.fleeFrom;let ax=p.x-fx,az=p.z-fz;const l=Math.hypot(ax,az)||1;ax/=l;az/=l;
   const want=Math.atan2(ax,az);turnTo(p,want,dt*6);p.speed=5.6;play(p,'run',{speed:1});move(p,dt,env);if(p.fear<=0&&p.ring){p.ringT=nearestT(p.ring,p.x,p.z);}return;}
  if(p.role==='cop'){return;}// the game drives cops
  if(p.wait>0){p.wait-=dt;p.speed=0;play(p,p.talkT>0?'talk':p.phone?'phone':'idle');return;}
- // walk the ring; at a corner sometimes cross to the next block
+ // a scene (Dec 24): chatting with a friend, on the phone, waiting for the bus, dancing; then back to walking
+ if(p.scen){p.scenT-=dt;
+  if(p.scen==='bus'&&env.busAt){const b=p.board||env.busAt(p.x,p.z);if(b){p.board=b;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);turnTo(p,Math.atan2(dx,dz),dt*6);p.speed=1.6;play(p,'walk');move(p,dt,env);if(d<2.2||b.gone||!(b.ai&&b.ai.dwell>0))p.gone=true;return;}}
+  if(p.scenT>0){p.speed=0;if(p.scenYaw!=null)turnTo(p,p.scenYaw,dt*3);play(p,p.scenAnim||'idle',{speed:p.scenSpeed||1});return;}
+  p.scen=null;p.scenAnim=null;if(p.ring)p.ringT=nearestT(p.ring,p.x,p.z);}
+ // crossing the street at the crosswalk: wait for WALK at a signal (or for a gap in traffic), then go across
+ if(p.cross){const X=p.cross;if(X.state==='wait'){p.speed=0;turnTo(p,Math.atan2(X.tx-p.x,X.tz-p.z),dt*5);play(p,'idle');X.t+=dt;
+   const ok=env.walkOk?env.walkOk(X):true;if(ok||X.t>45){X.state='go';}return;}
+  const dx=X.tx-p.x,dz=X.tz-p.z,d=Math.hypot(dx,dz);turnTo(p,Math.atan2(dx,dz),dt*8);const hurry=env.walkOk&&X.sig&&!env.walkOk(X,true);p.speed=hurry?2.6:1.45;play(p,hurry?'jog':'walk',{speed:hurry?1:1});
+  const vx=Math.sin(p.yaw)*p.speed,vz=Math.cos(p.yaw)*p.speed;p.x+=vx*dt;p.z+=vz*dt;p.vx=vx;p.vz=vz;p.y=C.heightAt(p.x,p.z)+curbAt(env.city,p.x,p.z);
+  if(d<.6){p.ring=X.ring;p.ringT=X.ringT;p.cross=null;}return;}
+ // walk the ring; at a corner sometimes cross to the next block (straight on, over the crosswalk)
  if(!p.ring){p.speed=0;play(p,'idle');return;}
- const L=ringLen(p.ring);p.ringT+=p.ringDir*1.35*dt;const [tx,tz]=ringPos(p.ring,p.ringT+p.ringDir*.8);
- const want=Math.atan2(tx-p.x,tz-p.z);turnTo(p,want,dt*5);p.speed=1.35;play(p,'walk',{speed:.95});move(p,dt,env,true);
- if(Math.random()<dt*.012){p.wait=3+Math.random()*6;p.phone=Math.random()<.4;}void L;}
+ const L=ringLen(p.ring),t0=p.ringT,sp=p.jog?3.1:1.35;p.ringT+=p.ringDir*sp*dt;
+ if(env.crossAt&&Math.random()<.32){const r=p.ring,w=r.x1-r.x0,d=r.z1-r.z0,cs=[0,w,w+d,2*w+d];const a=((t0%L)+L)%L,b=((p.ringT%L)+L)%L;
+  for(const k of cs){const hit=p.ringDir>0?(a<=k&&b>k)||(a>b&&(k>=a||k<b)):(a>=k&&b<k)||(b>a&&(k<=a||k>b));if(!hit)continue;const X=env.crossAt(p,k);if(X){p.cross=X;return;}}}
+ const [tx,tz]=ringPos(p.ring,p.ringT+p.ringDir*.8);
+ const want=Math.atan2(tx-p.x,tz-p.z);turnTo(p,want,dt*5);p.speed=sp;play(p,p.jog?'jog':'walk',{speed:p.jog?1:.95});move(p,dt,env,true);
+ if(!p.jog&&Math.random()<dt*.012){p.wait=3+Math.random()*6;p.phone=Math.random()<.4;}}
 function nearestT(r,x,z){let best=0,bd=1e9;const L=ringLen(r);for(let t=0;t<L;t+=1){const [px,pz]=ringPos(r,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best=t;}}return best;}
 function turnTo(p,want,k){let d=want-p.yaw;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;p.yaw+=Math.max(-k,Math.min(k,d));}
 // move along the facing at p.speed, sliding along buildings

@@ -233,10 +233,28 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const yellow=[230,190,40,255],white=[236,236,230,255];
  const zebra=(x0,z0,x1,z1,alongX)=>{if(alongX)for(let x=x0+.4;x<x1-.4;x+=1.2)mk(x,z0,x+.6,z1,white);else for(let z=z0+.4;z<z1-.4;z+=1.2)mk(x0,z,x1,z+.6,white);};
  for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],h=C.ROAD/2+.5,R2=C.ROAD/2;if(s.bridge||s.hwy)continue;
+  if(s.oneway){// one-way: a white dashed line between its two lanes, no stop line across the far half
+   if(s.dir==='ns'){const z0=a.z+h,z1=b.z-h;for(let z=z0+4;z<z1-4;z+=9)mk(a.x-.07,z,a.x+.07,z+3,white);zebra(a.x-R2,z0,a.x+R2,z0+3,true);zebra(a.x-R2,z1-3,a.x+R2,z1,true);
+    if(s.oneway==='ab')mk(a.x-R2+.3,z1-3.9,a.x+R2-.3,z1-3.4,white);else mk(a.x-R2+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);}
+   else{const x0=a.x+h,x1=b.x-h;for(let x=x0+4;x<x1-4;x+=9)mk(x,a.z-.07,x+3,a.z+.07,white);zebra(x0,a.z-R2,x0+3,a.z+R2,false);zebra(x1-3,a.z-R2,x1,a.z+R2,false);
+    if(s.oneway==='ab')mk(x1-3.9,a.z-R2+.3,x1-3.4,a.z+R2-.3,white);else mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z+R2-.3,white);}
+   continue;}
   if(s.dir==='ns'){const z0=a.z+h,z1=b.z-h;mk(a.x-.22,z0,a.x-.07,z1,yellow);mk(a.x+.07,z0,a.x+.22,z1,yellow);
    zebra(a.x-R2,z0,a.x+R2,z0+3,true);zebra(a.x-R2,z1-3,a.x+R2,z1,true);mk(a.x+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);mk(a.x-R2+.3,z1-3.9,a.x-.3,z1-3.4,white);}
   else{const x0=a.x+h,x1=b.x-h;mk(x0,a.z-.22,x1,a.z-.07,yellow);mk(x0,a.z+.07,x1,a.z+.22,yellow);
    zebra(x0,a.z-R2,x0+3,a.z+R2,false);zebra(x1-3,a.z-R2,x1,a.z+R2,false);mk(x1-3.9,a.z+.3,x1-3.4,a.z+R2-.3,white);mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z-.3,white);}}
+ // ---- bus stop shelters (city.js marks the blocks; the bus pulls in beside them): glass sides, a back panel, a roof,
+ // a bench and the blue bus-stop sign
+ for(const s of city.segs){if(!s.busStop)continue;const A=city.nodes[s.a],B=city.nodes[s.b];
+  for(const [P,Q,t] of [[A,B,s.busStop],[B,A,s.busStop]]){const L=Math.hypot(Q.x-P.x,Q.z-P.z),ux=(Q.x-P.x)/L,uz=(Q.z-P.z)/L,rx=-uz,rz=ux,o=C.ROAD/2+1.5;
+   const x=P.x+(Q.x-P.x)*t+rx*o,z=P.z+(Q.z-P.z)*t+rz*o;if(C.surfaceAt(city,x,z)!=='walk')continue;const yaw=Math.atan2(-uz,ux),Y=CURB;
+   const frame=gray(60),glassC=[150,190,210,255];
+   obox(Gp,x+rx*1.05,Y+1.2,z+rz*1.05,1.6,1.05,.04,yaw,glassC);// back panel (glass)
+   for(const sd of [-1,1])obox(Gp,x+ux*sd*1.6+rx*.55,Y+1.2,z+uz*sd*1.6+rz*.55,.04,1.05,.5,yaw,glassC);// side panels
+   obox(Gp,x+rx*.55,Y+2.33,z+rz*.55,1.75,.06,.62,yaw,frame);// roof
+   for(const sd of [-1,1])for(const fz of [.08,1.05])cyl(Gp,x+ux*sd*1.6+rx*fz,Y,z+uz*sd*1.6+rz*fz,.05,.05,2.3,5,frame,{cap:false});
+   obox(Gp,x+rx*.8,Y+.45,z+rz*.8,1.2,.04,.2,yaw,[120,90,60,255]);obox(Gp,x+rx*.8,Y+.22,z+rz*.8,1.1,.22,.03,yaw,frame);// bench
+   const px=x-ux*2.6+rx*.0,pz=z-uz*2.6;cyl(Gp,px,Y,pz,.05,.05,2.7,5,gray(150),{cap:false});obox(Gp,px,Y+2.5,pz,.3,.22,.03,yaw,[30,90,190,255]);}}
  // ---- buildings
  const roofG=bk('roof');
  const aoStrip=(b,y)=>{const o=1.5,a=[0,0,0,112],z=[0,0,0,0],U=[0,1,0];const e=[[b.x0,b.z1,b.x1,b.z1,0,o],[b.x1,b.z1,b.x1,b.z0,o,0],[b.x1,b.z0,b.x0,b.z0,0,-o],[b.x0,b.z0,b.x0,b.z1,-o,0]];
@@ -353,7 +371,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  // ---- Contemporary Arts Center / the rest have no extra kit
  // ---- streetlamps, traffic lights, street-name blades, hydrants, trash cans at the corners
  const lampHead=geo();// bulbs grouped by colour and by which street they face
- const bulbs={ns:{r:geo(),y:geo(),g:geo()},ew:{r:geo(),y:geo(),g:geo()}};
+ const bulbs=[0,1,2,3].map(()=>({ns:{r:geo(),y:geo(),g:geo()},ew:{r:geo(),y:geo(),g:geo()}}));// per signal group (city.js signalGroup)
  for(const n of city.nodes){if(city.nodeOk&&!city.nodeOk(n))continue;const nl=n.links.length,h=C.ROAD/2+C.WALK*.55;
   for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=n.x+sx*h,z=n.z+sz*h;
    if(C.surfaceAt(city,x,z)!=='walk')continue;
@@ -365,8 +383,8 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
      const hx=ex,hz=ez;obox(Gp,hx,4.7,hz,.28,.75,.28,0,[30,30,25,255]);
      for(const [k,dy] of [['r',.45],['y',0],['g',-.45]]){const c=[hx+(dir==='ew'?fx*.3:0)+(dir==='ns'?0:0),4.7+dy,hz+(dir==='ns'?fz*.3:0)];
       const off=dir==='ns'?[.17,0]:[0,.17],nrm=dir==='ns'?[0,0,fz]:[fx,0,0];
-      quad(bulbs[dir][k],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],nrm);
-      quad(bulbs[dir][k],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],nrm.map(v=>-v));}}}
+      quad(bulbs[n.grp||0][dir][k],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],nrm);
+      quad(bulbs[n.grp||0][dir][k],[c[0]+off[0],c[1]-.17,c[2]+off[1]],[c[0]-off[0],c[1]-.17,c[2]-off[1]],[c[0]-off[0],c[1]+.17,c[2]-off[1]],[c[0]+off[0],c[1]+.17,c[2]+off[1]],nrm.map(v=>-v));}}}
    else{// street lamp arm
     const ax=-sx*1.6,az=0;obox(Gp,x+ax/2,5.4,z,.8,.05,.05,0,gray(45));obox(lampHead,x+ax,5.25,z,.35,.08,.18,0,W);lampPos.push([x+ax,5,z]);}
    // street blades (both names) on one corner
@@ -454,7 +472,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const lamps=bake(R,lampHead),ao=bake(R,gao);
  // what casts sun shadows (the ground buckets don't)
  const casters=meshes.filter(m=>!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
- const bulbMesh={};for(const d of ['ns','ew'])for(const k of ['r','y','g'])bulbMesh[d+k]=bake(R,bulbs[d][k]);
+ const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);
  return {meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}

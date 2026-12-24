@@ -36,17 +36,26 @@ const KY={z0:612};
 function heightAt(x,z){if(z<-10300)return IND.CHI.heightAt(x,z);if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
 const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
 
+// each intersection's lights run on one of 4 offsets (a quarter of the cycle apart), so the city doesn't flip all at once
+// and a run of green lights rolls along a street like a timed downtown grid
+function signalGroup(n){return ((Math.round(n.x/60)+Math.round(n.z/70)*3)%4+4)%4;}
 // ---------------------------------------------------------------- road graph: intersections + segments
 function buildRoads(){
  const nodes=[],key=new Map(),at=(x,z)=>{const k=x+','+z;let n=key.get(k);if(n==null){n=nodes.length;nodes.push({id:n,x,z,links:[],streets:[]});key.set(k,n);}return n;};
  for(const [nn,x,z0,z1] of NS)for(const [en,z,x0,x1] of EW)if(x>=x0&&x<=x1&&z>=z0&&z<=z1){const n=at(x,z);nodes[n].streets.push(nn,en);}
  const segs=[];
- const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:IND.CHI.onBridge((nodes[a].x+nodes[b].x)/2,(nodes[a].z+nodes[b].z)/2),hwy:IND.HWY.has(name)};segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
+ const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:IND.CHI.onBridge((nodes[a].x+nodes[b].x)/2,(nodes[a].z+nodes[b].z)/2),hwy:IND.HWY.has(name)};
+  // one-way streets (only where the direction is confirmed: Chicago's Loop, Dearborn northbound and Clark southbound,
+  // the river to Roosevelt). 'ab' = only from a to b. Segments run a -> b in growing x / z order (north is -z).
+  {const zm=(nodes[a].z+nodes[b].z)/2;if(zm>IND.CHI.CZ.riverS&&zm<IND.CHI.CZ.roosevelt){if(name==='Dearborn St')s.oneway='ba';else if(name==='Clark St')s.oneway='ab';}}
+  segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
  for(const [nm,x,z0,z1] of NS){const on=nodes.filter(n=>n.x===x&&n.z>=z0&&n.z<=z1).sort((a,b)=>a.z-b.z);
   for(let i=0;i+1<on.length;i++){const s=link(on[i].id,on[i+1].id,nm,'ns');if(x===BRIDGE.x&&on[i].z<=BRIDGE.z0&&on[i+1].z>=BRIDGE.z1)s.bridge=true;}}
  for(const [nm,z,x0,x1] of EW){const on=nodes.filter(n=>n.z===z&&n.x>=x0&&n.x<=x1).sort((a,b)=>a.x-b.x);for(let i=0;i+1<on.length;i++)link(on[i].id,on[i+1].id,nm,'ew');}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
- for(const n of nodes)n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;
+ for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
+ // bus stops: about one city block in four, a little past the middle (a shelter on the curb each way; buses pull in)
+ for(const s of segs)if(!s.hwy&&!s.bridge&&s.len>50&&s.len<400&&((s.id*7)%4===0))s.busStop=.6;
  return {nodes,segs};}
 
 // ---------------------------------------------------------------- blocks and what stands on them
@@ -280,4 +289,4 @@ function cityPart(city,zone){const inC=(x,z)=>zoneOf(x,z)===zone;const mid=o=>in
  return {...city,zone,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
   parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):p.pts?inC(...p.pts[0]):p.poly?inC(...p.poly[0]):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
 function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.solid.box.push(...require("src/engines/mw/interiors.js").interiorSolids());city.index=solidIndex(city.solid);return city;}
-Object.assign(exports,{makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});
+Object.assign(exports,{signalGroup,makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});
