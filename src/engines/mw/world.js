@@ -188,8 +188,9 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const streetNames=[...new Set([...C.NS.map(s=>s[0]),...C.EW.map(s=>s[0])])];
  const shopCols=['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#202020','#7a4a10','#0f5a5a','#6a1f3a'];
  const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...PL.ALL_SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
-  ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],
+  ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],['poi:food','OPEN · EAT IN','#3a1a10','#ffcf6a'],['poi:hotel','HOTEL · VACANCY','#1a1a2a','#e8d08a'],['poi:apt','APARTMENTS','#123a22','#ffffff'],['poi:motel','MOTEL · VACANCY','#2a0a14','#ff4a6a'],
   ...PL.POIS.map(p=>['poiname:'+p.id,p.name.toUpperCase(),'#1a1a1a','#ffffff']),
+  ...C.IND.KI.LABELS,
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','QUEEN CITY CHILI','#1d4f9b','#f2b51d'],
   ['lm:ballpark','THE BALLPARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS];
@@ -330,7 +331,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   cyl(Gp,cx,top-4,z0-.05,2.2,2.2,.1,12,[240,236,220,255]);// clock face (north)
   const hip=(b.x1-b.x0)/2,cz2=(b.z0+b.z1)/2,cx2=(b.x0+b.x1)/2;for(let i=0;i<4;i++){const c4=[[b.x0,b.z1],[b.x1,b.z1],[b.x1,b.z0],[b.x0,b.z0]],p=c4[i],q=c4[(i+1)%4];tri(Gp,[p[0],y1,p[1]],[q[0],y1,q[1]],[cx2,y1+Math.min(9,hip*.5),cz2],[110,70,55,255]);}}
  // ---- the services' fronts: name board + what it is, a canopy, the door (a big roll-up door at the paint shops)
- for(const d of poiDoors){if(d.kind==='safe')continue;const n=[d.nx,0,d.nz],al=d.nx===0,cn={hospital:[236,236,232,255],police:[28,46,104,255],guns:[34,34,36,255],spray:[86,40,132,255]}[d.kind]||W;
+ for(const d of poiDoors){if(d.kind==='safe')continue;const n=[d.nx,0,d.nz],al=d.nx===0,cn={hospital:[236,236,232,255],police:[28,46,104,255],guns:[34,34,36,255],spray:[86,40,132,255],food:[140,40,30,255],hotel:[40,36,60,255],apt:[30,90,60,255],motel:[160,30,60,255]}[d.kind]||W;
   const span=(a,b,o0,o1,y0,y1,c)=>{if(al)boxP(Gp,a,y0,Math.min(d.fz+d.nz*o0,d.fz+d.nz*o1),b,y1,Math.max(d.fz+d.nz*o0,d.fz+d.nz*o1),c);else boxP(Gp,Math.min(d.fx+d.nx*o0,d.fx+d.nx*o1),y0,a,Math.max(d.fx+d.nx*o0,d.fx+d.nx*o1),y1,b,c);};
   const c0=al?d.fx:d.fz,big=d.kind==='spray';
   span(c0-(big?2.6:1.1),c0+(big?2.6:1.1),.01,.06,0,big?3.6:2.4,big?[70,72,76,255]:[40,52,60,255]);// the door
@@ -433,7 +434,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
      const c=[x+sd*.06,cy,cz],p0=P(a0),p1=P(a1),nx=(p0[1]-cy)*(p1[2]-cz)-(p0[2]-cz)*(p1[1]-cy),ok=Math.sign(nx)===sd;
      tri(G,c,ok?p0:p1,ok?p1:p0,[255,255,255,255],[[.5,.5],ok?U(a0):U(a1),ok?U(a1):U(a0)]);}}
    else{boxP(Gp,x-.05,3.4,z,x+.05,4.9,z+1.6,[40,40,40,255]);sign(Gs,'lm:slowride',[x+.06,3.5,z+.8],0,1,1.5,1.3,[1,0,0]);sign(Gs,'lm:slowride',[x-.06,3.5,z+.8],0,1,1.5,1.3,[-1,0,0]);}}}
- if(zone==='n')IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});
+ if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover});
  else IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls

@@ -73,7 +73,7 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;if(c.keep){c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;continue;}c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
  // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
  // their own sidewalk, so the city doesn't end in an empty lot
- const H=ROAD/2,E2=[{x0:-330,x1:330,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
+ const H=ROAD/2,E2=[{x0:-330,x1:288-H-4,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
  for(const e of E2){const walk={x0:e.x0,x1:e.x1,z0:e.z0,z1:e.z1},lot={...walk};if(e.side==='n')lot.z1-=WALK;if(e.side==='w')lot.x1-=WALK;if(e.side==='e')lot.x0+=WALK;
   cells.push({...walk,walk,lot,edge:e.side,cx:(e.x0+e.x1)/2,cz:(e.z0+e.z1)/2});}
  return cells;}
@@ -234,6 +234,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
   return false;}
+ IND.KI.build({blds,parks,lots,plazas});// Kings Island: gate, International Street, the hangar, the front lot
  return {cells,blds,parks,lots,plazas};}
 
 // ---------------------------------------------------------------- collision: axis-aligned boxes in XZ (+ height) and circles
@@ -262,7 +263,7 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
  for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
- box.push(...IND.CHI.solids());
+ box.push(...IND.CHI.solids(),...IND.KI.solids());
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off

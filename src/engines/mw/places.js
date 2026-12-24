@@ -11,16 +11,17 @@
 // Names are parodies / pop culture (ER's County General is in Chicago, Ron Swanson's Pawnee is in Indiana, Al Bundy sold
 // shoes in Chicago); no real addresses.
 const STATES=[
- {id:'OH',name:'OHIO',box:{x0:-720,x1:420,z0:-1150,z1:370},col:'#c8102e'},
+ {id:'OH',name:'OHIO',box:{x0:-720,x1:420,z0:-2700,z1:370},col:'#c8102e'},
  {id:'KY',name:'KENTUCKY',box:{x0:-160,x1:1330,z0:330,z1:1040},col:'#2a5ab8'},
  {id:'IN',name:'INDIANA',box:{x0:-3150,x1:720,z0:-11120,z1:-880},col:'#d9a520'},
  {id:'IL',name:'ILLINOIS',box:{x0:-5020,x1:-3380,z0:-14120,z1:-10680},col:'#1e7a3c'}];
 const IL_LINE=-3400;// the WELCOME TO ILLINOIS sign on I-90
-function stateAt(x,z){if(x<IL_LINE&&z<-10500)return 'IL';if(z>352&&x>-330)return 'KY';if(z>-900&&x>-720)return 'OH';return 'IN';}
+function stateAt(x,z){if(x<IL_LINE&&z<-10500)return 'IL';if(z>352&&x>-330)return 'KY';if(z>-900&&x>-720)return 'OH';if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
 // [name, x, z, size] size 1 = city, 2 = neighbourhood, 3 = road
 const AREAS=[
  ['CINCINNATI',-20,-130,1],['Over-the-Rhine',-420,-345,2],['Downtown',0,40,2],['The Banks',60,300,2],['Ohio River',-180,480,3],
  ['COVINGTON',0,700,2],['NEWPORT',380,690,2],['BELLEVUE',600,690,2],['DAYTON',860,730,2],['Riverpointe',1090,812,2],
+ ['I-71',300,-1100,3],['KINGS ISLAND',-90,-2230,1],['Mason',160,-1730,3],['International Street',0,-1890,3],['Coney Mall',-200,-1960,3],['Action Zone',-330,-2420,3],['Area 72',-60,-2420,3],['Rivertown',200,-2120,3],
  ['I-74',-600,-1800,3],['Batesville',-600,-1300,3],['Greensburg',-600,-2100,3],['Shelbyville',-600,-3000,3],
  ['INDIANAPOLIS',-600,-4700,1],['Mile Square',-600,-4450,2],['White River',-200,-5700,2],['Keystone at the Crossing',-150,-6450,2],['Solana',-330,-5170,2],
  ['I-65',-1500,-4890,3],['Whitestown',-2300,-5150,2],['Lebanon',-2600,-5400,3],['Lafayette · Purdue',-2600,-6200,3],['Remington',-2600,-7100,3],
@@ -54,11 +55,53 @@ const POIS=[
  {id:'chi-hosp',kind:'hospital',name:'County General',at:[-4800,-12408]},
  {id:'chi-pd',kind:'police',name:'CPD 1st District',at:[-4272,-12250]},
  {id:'chi-guns',kind:'guns',name:"Elwood's Arms",at:[-4390,-13168]},
- {id:'chi-spray',kind:'spray',name:"Bueller's Body Shop",at:[-4880,-12796]}];
+ {id:'chi-spray',kind:'spray',name:"Bueller's Body Shop",at:[-4880,-12796]},
+ // ---- the famous places to eat, sleep and live (Dec 24, owner: "restaurants. hotels. apartments... realistic"): real
+ // restaurants and hotels on (the scaled version of) their real blocks; room = the room behind the door, menu = ITEMS key;
+ // apartments: price to buy, then a safehouse. (Street numbers only to place them on the right block; none are shown.)
+ // Cincinnati
+ {id:'cin-skyline',kind:'food',name:'Skyline Chili',at:[8,-126],room:'rest-chili',menu:'chili'},// Vine St between 6th and 7th
+ {id:'cin-goldstar',kind:'food',name:'Gold Star Chili',at:[8,48],room:'rest-chili',menu:'chili'},// Vine between 4th and 5th
+ {id:'cin-graeters',kind:'food',name:"Graeter's Ice Cream",at:[80,-42],room:'rest-sweets',menu:'sweets'},// Walnut by Fountain Square
+ {id:'cin-arnolds',kind:'food',name:"Arnold's Bar & Grill",at:[180,-244],room:'rest-steak',menu:'tavern'},// E 8th St, the city's oldest bar
+ {id:'cin-montgomery',kind:'food',name:'Montgomery Inn',at:[236,244],room:'rest-steak',menu:'ribs'},// the Ribs King, by the river
+ {id:'cin-hotel',kind:'hotel',name:'The Cincinnatian Hotel',at:[10,-76],room:'hotel-lobby',price:120},// Vine & 6th
+ {id:'cin-apt',kind:'apt',name:'Plum Street Lofts',at:[-208,128],room:'apt-loft',price:4500},
+ {id:'ky-hotel',kind:'hotel',name:'Hotel Covington',at:[-64,700],room:'hotel-lobby',price:110},// Madison Ave, Covington
+ {id:'ky-goldstar',kind:'food',name:'Dixie Chili',at:[392,700],room:'rest-chili',menu:'chili'},// Monmouth St, Newport
+ // Indianapolis
+ {id:'ind-stelmo',kind:'food',name:'St. Elmo Steak House',at:[-664,-4510],room:'rest-steak',menu:'steak'},// S Illinois St
+ {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-592,-4340],room:'rest-pizza',menu:'deli'},
+ {id:'ind-hotel',kind:'hotel',name:'The Alexander Hotel',at:[-448,-4340],room:'hotel-lobby',price:130},// S Delaware St
+ {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-448,-4790],room:'apt-loft',price:5000},
+ // Chicago
+ {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-4416,-13312],room:'rest-pizza',menu:'beef'},// Clark & Ontario
+ {id:'chi-malnatis',kind:'food',name:"Lou Malnati's",at:[-4560,-13200],room:'rest-pizza',menu:'pizza'},// N Wells St
+ {id:'chi-uno',kind:'food',name:'Pizzeria Uno',at:[-4200,-13280],room:'rest-pizza',menu:'pizza'},// Wabash & Ohio
+ {id:'chi-billygoat',kind:'food',name:'Billy Goat Tavern',at:[-4144,-13190],room:'rest-steak',menu:'goat'},// lower Michigan Ave
+ {id:'chi-palmer',kind:'hotel',name:'Palmer House',at:[-4244,-12712],room:'hotel-lobby',price:180},// E Monroe St
+ {id:'chi-drake',kind:'hotel',name:'The Drake',at:[-4128,-13482],room:'hotel-lobby',price:220},// Michigan & Oak
+ {id:'chi-apt',kind:'apt',name:'River North Condo',at:[-4488,-13180],room:'apt-loft',price:9000},
+ {id:'gary-apt',kind:'apt',name:'Broadway Walk-Up',at:[-2760,-10520],room:'apt-loft',price:1500},
+ // Kings Island's International Street (both real: Graeter's and LaRosa's have shops in the park)
+ {id:'ki-graeters',kind:'food',name:"Graeter's · Kings Island",at:[24,-1896],room:'rest-sweets',menu:'sweets'},
+ {id:'ki-larosas',kind:'food',name:"LaRosa's Pizzeria",at:[-24,-1896],room:'rest-pizza',menu:'pizza'}];
+// what's on the menu: [key, label, price, health, extra]
+const MENUS={
+ chili:[['3way','3-WAY',8,40],['coney','CHEESE CONEY',4,22],['5way','5-WAY',10,55]],
+ sweets:[['cone','BLACK RASPBERRY CHIP',5,20],['sundae','SUNDAE',7,28],['shake','MILKSHAKE',6,24]],
+ tavern:[['burger','BURGER',12,45],['beer','LOCAL BEER',6,10,'drunk'],['goetta','GOETTA',7,30]],
+ ribs:[['ribs','SLAB OF RIBS',24,80],['chips','SARATOGA CHIPS',5,18],['beer','BEER',6,10,'drunk']],
+ steak:[['shrimp','SHRIMP COCKTAIL',18,35],['steak','PRIME RIB',45,100],['martini','MARTINI',14,8,'drunk']],
+ deli:[['pastrami','PASTRAMI ON RYE',14,55],['soup','MATZO BALL SOUP',8,30],['pie','PIE',6,22]],
+ beef:[['beef','ITALIAN BEEF',10,50],['dog','CHICAGO DOG',6,30],['cake','CHOCOLATE CAKE',6,22]],
+ pizza:[['deep','DEEP DISH',22,90],['slice','THIN SLICE',5,24],['beer','OLD STYLE',5,10,'drunk']],
+ goat:[['cheez','CHEEZBORGER',8,40],['chips','CHIPS',3,12],['pepsi','PEPSI',3,8]]};
 const POI_STYLE={hospital:{col:'#e8263a',glyph:'+',label:'HOSPITAL'},police:{col:'#2f6fe8',glyph:'★',label:'POLICE'},guns:{col:'#e8862f',glyph:'⌖',label:'GUNS'},
  spray:{col:'#b14be8',glyph:'✎',label:'PAINT SHOP'},safe:{col:'#2fbf5a',glyph:'⌂',label:'SAFEHOUSE'},shop:{col:'#e8d02f',glyph:'$',label:'SHOP'},
  food:{col:'#f2a03a',glyph:'☕',label:'FOOD'},bar:{col:'#c47a2f',glyph:'♪',label:'BAR'},clothes:{col:'#e86fb8',glyph:'♦',label:'CLOTHES'},
- landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'}};
+ landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'},
+ hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'}};
 
 // shop signs: [name, room type] per area. room types: mart (store, robbable), diner (food = health), bar (drinks, pool, fights),
 // pawn (guns), clothes (outfits); 'none' = a sign only
@@ -89,4 +132,4 @@ const ALL_SHOPS=[...new Set(Object.values(SHOP_LISTS).flat().map(s=>s[0]))];
 // the nearest service of a kind to a point (respawns, the map's 'find nearest')
 function nearestPoi(kind,x,z,pois=POIS){let best=null,bd=1e18;for(const p of pois){if(p.kind!==kind||!p.at)continue;const d=(p.at[0]-x)**2+(p.at[1]-z)**2;if(d<bd){bd=d;best=p;}}return best;}
 
-Object.assign(exports,{STATES,IL_LINE,stateAt,AREAS,POIS,POI_STYLE,SHOP_LISTS,shopListAt,ROOM_TYPES,ALL_SHOPS,nearestPoi});
+Object.assign(exports,{MENUS,STATES,IL_LINE,stateAt,AREAS,POIS,POI_STYLE,SHOP_LISTS,shopListAt,ROOM_TYPES,ALL_SHOPS,nearestPoi});
