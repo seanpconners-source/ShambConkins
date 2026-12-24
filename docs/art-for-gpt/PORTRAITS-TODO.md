@@ -1,6 +1,6 @@
 # Characters that still need a portrait
 
-Made by `node tools/gpt-art-todo.mjs` (692 of 879 have one).
+Made by `node tools/gpt-art-todo.mjs` (692 of 952 have one).
 Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, extra faces `<id>.<mood>.png`.
 
 | id (file name) | name | from |
@@ -27,6 +27,79 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `ref-themidnightsociety` | The Midnight Society | Are You Afraid of the Dark? |
 | `ref-tarman` | Tarman | Return of the Living Dead |
 | `ref-commandcenter` | Command Center | Power Rangers |
+| `sunny-waitress` | The Waitress | Always Sunny |
+| `sunny-liam` | Liam McPoyle | Always Sunny |
+| `sunny-ryan` | Ryan McPoyle | Always Sunny |
+| `sunny-margaret` | Margaret McPoyle | Always Sunny |
+| `sunny-lawyer` | The Lawyer | Always Sunny |
+| `sunny-bill` | Bill Ponderosa | Always Sunny |
+| `sunny-gail` | Gail the Snail | Always Sunny |
+| `sunny-bruce` | Bruce Mathis | Always Sunny |
+| `sunny-bonnie` | Bonnie Kelly | Always Sunny |
+| `sunny-mrs-mac` | Mrs. Mac | Always Sunny |
+| `sunny-luther` | Luther Mac | Always Sunny |
+| `sunny-maureen` | Maureen Ponderosa | Always Sunny |
+| `sunny-jack` | Uncle Jack | Always Sunny |
+| `sunny-barbara` | Barbara Reynolds | Always Sunny |
+| `sunny-rex` | Rex | Always Sunny |
+| `sunny-terrell` | Terrell | Always Sunny |
+| `sunny-trey` | Trey | Always Sunny |
+| `sunny-tammy` | Tammy | Always Sunny |
+| `sunny-carmen` | Carmen | Always Sunny |
+| `sunny-ernie` | Ernie | Always Sunny |
+| `sunny-pop-pop` | Pop-Pop | Always Sunny |
+| `sunny-nikki` | Nikki Potnick | Always Sunny |
+| `sunny-thunderson` | Bobby Thunderson | Always Sunny |
+| `sunny-brianna` | Brianna Thunderson | Always Sunny |
+| `sunny-fatty-magoo` | Ingrid Nelson | Always Sunny |
+| `sunny-lil-kev` | Lil’ Kev | Always Sunny |
+| `sunny-duncan` | Duncan | Always Sunny |
+| `sunny-hwang` | Mr. Hwang | Always Sunny |
+| `sunny-doyle` | Doyle McPoyle | Always Sunny |
+| `sunny-jackie` | Jackie Denardo | Always Sunny |
+| `sunny-gladys` | Gladys | Always Sunny |
+| `sunny-korman` | Lyle Korman | Always Sunny |
+| `sunny-ben` | Ben the Soldier | Always Sunny |
+| `sunny-da-maniac` | Da’ Maniac | Always Sunny |
+| `sunny-art-sloan` | Art Sloan | Always Sunny |
+| `sunny-donna` | Aunt Donna | Always Sunny |
+| `sunny-brad-fisher` | Brad Fisher | Always Sunny |
+| `sunny-schmitty` | Schmitty | Always Sunny |
+| `sunny-nick` | Nick | Always Sunny |
+| `sunny-z` | Z | Always Sunny |
+| `sunny-macintyre` | Principal MacIntyre | Always Sunny |
+| `sunny-roxy` | Roxy | Always Sunny |
+| `sunny-gino` | Gino Reynolds | Always Sunny |
+| `sunny-shadynasty` | Shadynasty | Always Sunny |
+| `sunny-adriano` | Adriano Calvanese | Always Sunny |
+| `sunny-tim-murphy` | Tim Murphy | Always Sunny |
+| `sunny-pappy` | Pappy McPoyle | Always Sunny |
+| `sunny-ruby` | Ruby Taft | Always Sunny |
+| `sunny-trevor` | Trevor Taft | Always Sunny |
+| `sunny-dr-jinx` | Dr. Jinx | Always Sunny |
+| `sunny-country-mac` | Country Mac | Always Sunny |
+| `sunny-psycho-pete` | Psycho Pete | Always Sunny |
+| `sunny-royal` | Royal McPoyle | Always Sunny |
+| `sunny-mandy` | Mandy | Always Sunny |
+| `sunny-cindy` | Cindy | Always Sunny |
+| `sunny-shelley` | Shelley Kelly | Always Sunny |
+| `sunny-donald` | Uncle Donald | Always Sunny |
+| `sunny-bunny` | Bunny Kelly | Always Sunny |
+| `sunny-candy` | Candy Kelly | Always Sunny |
+| `sunny-sam` | Sam | Always Sunny |
+| `sunny-waiter` | The Waiter | Always Sunny |
+| `sunny-pepe` | Pepe Silvia | Always Sunny |
+| `sunny-carol` | Carol in HR | Always Sunny |
+| `sunny-green-man` | Green Man | Always Sunny |
+| `sunny-dayman` | The Dayman | Always Sunny |
+| `sunny-nightman` | The Nightman | Always Sunny |
+| `sunny-martina` | Martina Martinez | Always Sunny |
+| `sunny-vic-vinegar` | Vic Vinegar | Always Sunny |
+| `sunny-hugh-honey` | Hugh Honey | Always Sunny |
+| `sunny-toboggan` | Dr. Mantis Toboggan | Always Sunny |
+| `sunny-trash-man` | The Trash Man | Always Sunny |
+| `sunny-lefevre` | Brian LeFevre | Always Sunny |
+| `sunny-ongo` | Ongo Gablogian | Always Sunny |
 | `bond-lazenby` | James Bond · George Lazenby | James Bond |
 | `bond-moore` | James Bond · Roger Moore | James Bond |
 | `bond-dalton` | James Bond · Timothy Dalton | James Bond |

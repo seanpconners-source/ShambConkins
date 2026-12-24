@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 232 slots: 116 have key art, 119 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 240 slots: 116 have key art, 119 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -22,7 +22,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `paddys` | Paddy's Pub (paddys-beer-pong, flipadelphia-cup, paddys-darts) | family | ✅ / ✅ |
 | `casino` | Casino Night (blackjack, five-card, roulette, bond-baccarat, liars-dice) | family | ✅ / ✅ |
 | `trivia` | Trivia Night (trivia-mixed, trivia-lightning, trivia-wager, trivia-survival, trivia-sitcom, trivia-nick90, trivia-dbz, trivia-hxh) | family | ✅ / ✅ |
-| `taskmaster` | Taskmaster (taskmaster-micro-relay, taskmaster-sumo, tm-cones) | family | ✅ / ✅ |
+| `taskmaster` | Taskmaster (taskmaster-micro-relay, taskmaster-sumo) | family | ✅ / ✅ |
 | `trek` | Star Trek Game Night (ten-forward-chess, trek-mini-chess) | family | ✅ / ✅ |
 | `rush` | Microgame Rush (microgame-rush, rush-marathon) | family | ✅ / ✅ |
 | `hyrule` | The Legend of Zelda (hyrule-rupee-rush, hyrule-sword-duel) | family | ✅ / ✅ |
@@ -36,7 +36,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `matrix` | The Matrix (matrix-ultimate, matrix-hardline-hack) | family | ✅ / ✅ |
 | `terminator` | Terminator (terminator-scan, t800-scan-long) | family | ✅ / ✅ |
 | `pokemon` | Pokémon Battles (pkmn-wild, pkmn-trainer) | family | ✅ / ✅ |
-| `shamb-uno` | ShambUNO · Private Card Duel | game | ✅ / ✅ |
+| `shamb-uno` | Shamb Uno | game | ✅ / ✅ |
 | `traitors-guess-who` | The Traitors · Find the Traitor | game | ✅ / ✅ |
 | `greed-island-mancala` | Tony Hawk’s Pro Mancala | game | ✅ / ✅ |
 | `deadite-checkers` | Deadite Checkers | game | ✅ / ✅ |
@@ -53,13 +53,14 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `sewer-clash` | Turtle Sewer Clash | game | ✅ / ✅ |
 | `derezzed-cycles` | TRON Legacy · Derezzed Light Cycles | game | ✅ / ✅ |
 | `brawndo-fruit-merge` | Brawndo Fruit Merge | game | ✅ / ✅ |
-| `home-alone-paint-can` | Paint Can Physics | game | ✅ / ✅ |
+| `home-alone-paint-can` | Home Alone · Battle Plan | game | ✅ / ✅ |
 | `league-penalties` | The League · Penalty Shootout | game | ✅ / ✅ |
 | `fast-quarter-mile` | Fast & Furious · Quarter-Mile Drag Race | game | ✅ / ✅ |
 | `snake-v-snake` | Slither · Snake vs. Snake | game | ✅ / ✅ |
 | `banana-money-grab` | Arrested Development · Banana Stand Tapper | game | ✅ / ✅ |
 | `baseketball-shootout` | BASEketball Shootout | game | ✅ / ✅ |
 | `raiders-ball-run` | Boulder Run | game | ✅ / ✅ |
+| `tm-cones` | Coneheads · Ring Toss | game | · / · |
 | `paper-route` | Paper Route | game | ✅ / ✅ |
 | `warriors-brawl` | The Warriors · Come Out to Play | game | ✅ / ✅ |
 | `battle-royale-island` | Battle Royale · The Island | game | ✅ / ✅ |
@@ -94,6 +95,14 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `fight-night` | Rocky · Fight Night | game | ✅ / ✅ |
 | `gopher-hunt` | Caddyshack · Gopher Hunt | game | ✅ / ✅ |
 | `wind-archery` | Brave · Wind Archery | game | ✅ / ✅ |
+| `color-sort` | Breaking Bad · Color Sort | game | · / · |
+| `griswold-lights` | Christmas Vacation · Lights Out | game | · / · |
+| `insane-aquarium` | The Life Aquatic · Insane Tank | game | · / · |
+| `crash-chase` | Don’t Look Back | game | · / · |
+| `shamb-fighter` | Shambtal Kombat | game | · / · |
+| `paddys-story` | Last Call at Paddy’s | game | · / · |
+| `traitors-keep` | Traitors’ Keep | game | · / · |
+| `drop-zone-six` | Drop Zone Six · Horde Level 2 | game | · / · |
 | `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | · / · |
 | `newlywed-spirit` | The Newlywed Game · Spirit Battery | game | · / ✅ |
 | `roast-battle` | Roast Battle · Crowd Meter | game | · / ✅ |
@@ -168,10 +177,9 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `trek-mini-chess` | Star Trek · Tri-D Chess | version of trek | · / · |
 | `taskmaster-sumo` | Taskmaster · Sumo Suit Basho | version of taskmaster | · / · |
 | `kill-bill-duel` | Kill Bill · House of Blue Leaves Duel | version of tarantino | · / · |
-| `tm-cones` | Cone Chaos | version of taskmaster | · / · |
 | `terminator-scan` | Skynet Identification | version of terminator | · / · |
 | `color-of-money` | Paddy's Pool · 9-Ball | version of pool | ✅ / ✅ |
-| `matrix-hardline-hack` | Hardline Hack | version of matrix | · / · |
+| `matrix-hardline-hack` | The Matrix · Hardline Hack | version of matrix | · / · |
 | `paddys-darts` | Paddy’s Darts | version of paddys | ✅ / ✅ |
 | `office-hockey-shootout` | The Mighty Ducks · Hockey Shootout | version of ducks | · / · |
 | `space-swarm` | Space Invaders · Mars Attacks! | version of invaders | · / · |
@@ -195,7 +203,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `tarantino-adrenaline` | Pulp Fiction · Adrenaline Shot | version of tarantino | · / · |
 | `tarantino-crazy88` | Kill Bill · Crazy 88 | version of tarantino | · / · |
 | `tarantino-bounty` | Django Unchained · Bounty Hunter | version of tarantino | · / · |
-| `tarantino-chase` | Death Proof · Stunt Chase | version of tarantino | · / · |
+| `tarantino-chase` | Death Proof · Ship’s Mast | version of tarantino | · / · |
 | `microgame-rush` | Microgame Rush | version of rush | · / · |
 | `rush-marathon` | Microgame Rush · Marathon | version of rush | · / · |
 | `cv-vampire-killer` | Castlevania · Vampire Killer Dash | version of castlevania | · / · |
@@ -209,8 +217,8 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `bond-goldfinger-bomb` | Goldfinger · Stop the Bomb at 007 | version of bond | · / · |
 | `hyrule-rupee-rush` | The Legend of Zelda · Hyrule Rupee Rush | version of hyrule | · / · |
 | `hyrule-sword-duel` | The Legend of Zelda · Hyrule Sword Duel | version of hyrule | · / · |
-| `clue-whodunit` | Clue · Whodunit | version of clue | · / · |
-| `clue-lineup` | Clue · Lineup | version of clue | · / · |
+| `clue-whodunit` | Clue · Murder at Shamb Manor | version of clue | · / · |
+| `clue-lineup` | Clue · Eyewitness | version of clue | · / · |
 | `monopoly-speed-die` | Monopoly · Speed Die | version of monopoly | · / · |
 | `monopoly-auction` | Monopoly · Sealed-Bid Auction | version of monopoly | · / · |
 | `chutes-spinner-showdown` | Strands & Ladders | version of chutes | · / · |

@@ -42,3 +42,10 @@ game draws today). Send GPT the template with the prompt below. **Make each pict
 ## Notes
 - The golfer is drawn about a third of the screen tall, so the sheet's detail shows: give it clean shapes and shading.
 - Trees are billboards: the game stands two crossed copies on each tree spot, so the tree should look right from the front.
+
+## Ground, seen close up (Dec 24)
+The course is drawn with these textures now; ours were painted by `tools/golf/make-turf.py`. A better photo-real one can replace any of them:
+`assets/golf/<slot>.webp`. Straight from above, soft light from the upper left, no shadows of anything outside the picture, **seamless on all four
+sides**, 1024x1024: `turf-fairway` (mown grass, 1.7 m across), `turf-green` (putting green, very fine, 1 m), `turf-rough` (8 cm blades, 2.4 m),
+`turf-fescue` (tall wild grass, green and straw), and the others listed in `src/data/golfSprites.js` (TURF: name = what it shows).
+Standing grass, 1024x256, transparent, 4 clumps side by side with their roots on the bottom edge: `tuft-grass`, `tuft-fescue`, `tuft-dry`.
