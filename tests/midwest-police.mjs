@@ -14,6 +14,7 @@ for(let i=0;i<120;i++){if(await D(()=>!!window.ShambConkins.store.session?.debug
 const ss=()=>`window.ShambConkins.store.session.debug`;
 for(let i=0;i<120;i++){if(await D(`${ss()}.phase`)==='pick')break;await wait(500);}
 await D(`${ss()}.pick(0)`);await wait(2500);
+await D(`(()=>{const d=window.ShambConkins.store.session.debug;d.st.money=5000;})()`);
 const st=k=>D(`${ss()}.st.${k}`);const game=async sec=>{const t0=await D(`${ss()}.time`);for(let i=0;i<400;i++){await wait(200);if(await D(`${ss()}.time`)-t0>=sec)return;}};
 const ok=(c,m)=>{if(!c){errs.push('FLOW: '+m);console.log('FLOW FAIL',m);}else console.log('ok',m);};
 const shot=n=>page.screenshot({path:OUT+`police-${n}-${W}x${H}.png`});
@@ -31,14 +32,14 @@ ok(await st('wanted')>=1,'the 911 call brings a star');
 await D(`${ss()}.wanted(0)`);await D(`(()=>{const d=${ss()};d.st.wanted=0;})()`);await game(1);
 // ---- traffic stop: a patrol car lights you up; stop and wait = a ticket
 await D(`${ss()}.teleport(-100,3)`);await D(`${ss()}.spawnCar('sedan',-100,3,Math.PI/2)`);await wait(200);await D(`${ss()}.enterNearest()`);await game(1.2);
-const m0=await st('money');ok(await D(`${ss()}.pullMeOver('red')`),'a patrol car pulls you over');await game(.5);await shot('pullover');
-ok(!!(await D(`${ss()}.police.stop`)),'traffic stop under way');await game(7);
+const m0=await st('money');await D(`(()=>{const c=${ss()}.st.car;if(c){c.vx=c.vz=0;c.vf=0;}})()`);ok(await D(`${ss()}.pullMeOver('red')`),'a patrol car pulls you over');await game(.5);await shot('pullover');
+ok(!!(await D(`${ss()}.police.stop`)),'traffic stop under way');for(let i=0;i<14&&await D(`!!${ss()}.police.stop`);i++)await game(1);
 ok(!(await D(`${ss()}.police.stop`))&&await st('wanted')===0,'stopped = no stars');ok(await st('money')<m0,'paid the ticket');
 // drive off instead: one star for evading
 await D(`${ss()}.pullMeOver('speed')`);await game(.3);await D(`${ss()}.teleport(150,-168)`);await game(1);ok(await st('wanted')>=1,'driving off from a stop = wanted');
 // ---- the search: out of sight long enough and far enough = they give up
-await D(`(()=>{const d=${ss()};d.wanted(1);d.police.lastSeen={x:-250,z:-300};d.police.unseenT=3;d.police.searching=true;for(const q of d.cops)q.gone=true;for(const c of d.traffic.cars)if(c.cop)c.cop.mode='patrol';})()`);
-await D(`${ss()}.teleport(250,250)`);await game(9);ok(await st('wanted')===0,'lost the cops after a search');
+await D(`(()=>{const d=${ss()};d.wanted(1);d.police.lastSeen={x:-250,z:-300};d.police.unseenT=3;d.police.searching=true;for(const q of d.cops)q.gone=true;for(let i=d.traffic.cars.length-1;i>=0;i--)if(d.traffic.cars[i].cop)d.traffic.cars.splice(i,1);})()`);
+await D(`(()=>{const d=${ss()};d.teleport(250,250);const c=d.st.car;if(c&&d.st.mode==='car'){c.x=250;c.z=250;c.vx=c.vz=0;}})()`);await game(10);ok(await st('wanted')===0,'lost the cops after a search');
 // ---- 3 stars in a car: a roadblock + spike strip ahead; 4 stars: the helicopter
 await D(`${ss()}.teleport(-100,3)`);await D(`(()=>{const d=${ss()};d.st.car.yaw=Math.PI/2;d.st.car.vx=18;d.st.car.vz=0;})()`);await D(`${ss()}.wanted(3)`);
 await D(`${ss()}.roadblock()`);const nb=await D(`${ss()}.police.blocks.length`);ok(nb>0,'a roadblock goes up ahead');

@@ -75,8 +75,12 @@ function makePolice(env){const {city,traffic,cops,ST}=env;const rand=Math.random
  function stepStop(dt){const st=S.stop;if(!st)return;const c=st.car,p=me();if(!c||c.dead||!c.cop){S.stop=null;return;}st.t+=dt;const d=dist(c,p);
   const sp=ST.mode==='car'&&ST.car?Math.hypot(ST.car.vx,ST.car.vz):Math.hypot(p.vx||0,p.vz||0);
   if(st.phase==='pull'){const [fx,fz]=ST.mode==='car'&&ST.car?K.fwd(ST.car):[Math.sin(p.yaw),Math.cos(p.yaw)];driveTo(c,p.x-fx*9,p.z-fz*9,d>30?24:Math.max(3,d-6),dt,false);
-   if(d<30&&sp<1.2){st.still+=dt;if(st.still>2){st.phase='ticket';st.tt=0;env.say('Officer: "Stay in the vehicle…"',2.2);}}else st.still=Math.max(0,st.still-dt);
-   if(d>95||st.t>16){endStop(false);start(1,'Evading a traffic stop',true);}}
+   if(sp<1.2)st.waited=(st.waited||0)+dt;else st.waited=0;
+   if(d<45&&sp<1.2){st.still+=dt;if(st.still>2){st.phase='ticket';st.tt=0;env.say('Officer: "Stay in the vehicle…"',2.2);}}else st.still=Math.max(0,st.still-dt);
+   // you pulled over but the car never made it to you (stuck, blocked): it waves you on, no star
+   if(st.waited>14){endStop(false);env.say('The cruiser gives up and waves you on.',2.4);return;}
+   // driving away from it (or ignoring it for a long time while moving) = evading
+   if(d>95||(st.t>16&&sp>3)){endStop(false);start(1,'Evading a traffic stop',true);}}
   else{driveTo(c,c.x,c.z,0,dt,false);st.tt+=dt;if(sp>6&&d>25){endStop(false);start(1,'Evading a traffic stop',true);return;}if(st.tt>2.4)endStop(true);}}
  // ---- driving a police car: follow the streets (route over the road graph) to the target; ram it when close
  function driveTo(c,tx,tz,maxV,dt,ram){const cp=c.cop||(c.cop={});const d=Math.hypot(tx-c.x,tz-c.z);let ax=tx,az=tz;
