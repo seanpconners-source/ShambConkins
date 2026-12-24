@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Dan Vega's Mega Money Quiz: a new, louder announcer in the booth. He calls everything Chunky does and says every contestant's name.
+
 ## v0.99.106
 - Dan Vega's Mega Money Quiz: Dan Vega speaks. The show opens with the sketch's own "Live from Hollywood, California", and Dan's real lines run the board, turn over the squares and yell at Chunky.
 - Dan is furious that Chunky still hasn't worked out what he does. Every time Chunky comes out Dan lets him have it: red in the face, steam out of his ears, the camera pushes in and his words hit the screen. There are eight different meltdowns, and he gets madder every time.

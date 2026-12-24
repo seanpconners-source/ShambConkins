@@ -93,8 +93,9 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
    const useReal=real.length&&(!(L[2]>0)||rand()<.65),r=useReal?real[Math.floor(rand()*real.length)]:null;
    const t=r?r[1]:text??(L?L[1]:'');const clip=r?r[0]:L&&L[2]>0?`${prefix}-v-${key}-${1+Math.floor(rand()*L[2])}`:null;
    const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1100,t.length*60))+extra);p.text=t;p.who=L?L[3]:'host';return p;},
-  // the game shows' announcer says a contestant's name (ann-nm-<slug>, tools/gameshow/announcer.mjs); an unknown name = a short beat
-  name(n){const k='ann-'+require('src/data/tpirVoice.js').nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:700);},
+  // the announcer says a contestant's name: the show's own (<prefix>-nm-<slug>: Mega Money Quiz) or the game shows' shared one
+  // (ann-nm-<slug>), both by tools/gameshow/announcer.mjs; an unknown name = a short beat
+  name(n){const nk=require('src/data/tpirVoice.js').nameKey(n),k=url(prefix+'-'+nk)?prefix+'-'+nk:'ann-'+nk,has=on()&&url(k);return speak(has?k:null,has?4000:700);},
   // a line with no recording: caption only, timed to reading speed
   line(text,ms){const p=speak(null,ms??Math.max(1100,text.length*60));p.text=text;return p;},
   hasLine:k=>!!LINE[k],text:k=>LINE[k]?.[1]||'',
