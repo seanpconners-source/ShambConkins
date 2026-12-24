@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.99.117
+- Online on two phones: Shambtal Kombat, TowerFall Arrow Arena, Death Proof and South Park Dodgeball now finish properly. After the last point both phones could stay on the final picture for good.
+- Shambtal Kombat: a finishing move no longer makes one phone fall a step behind the other.
+
 ## v0.99.116
 - More work on an unfinished Test Game.
 
