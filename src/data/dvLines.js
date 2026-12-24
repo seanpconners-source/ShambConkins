@@ -1,9 +1,10 @@
 // DAN VEGA'S MEGA MONEY QUIZ (I Think You Should Leave): what is said. [key, text, takes, who, real]
 // DAN VEGA only ever says the sketch's REAL lines (keys r-*, the owner's recording, Dec 23): assets/music/dv-real-<slug>.mp3, cut by
 // tools/gameshow/dan-clips.py. His voice is not copied for new lines (he is a real actor). Everything else on the show = the ANNOUNCER in the booth
-// (who 'ann', the game shows' stock announcer voice, ANNOUNCER_REF; made free by tools/gameshow/announcer.mjs ->
-// assets/music/dv-v-<key>-1.mp3), who also says every contestant's name (showSound name()). The booth's lines are OUR lines in the
+// (who 'ann', this show's own voice DV_ANNOUNCER_REF; made free by tools/gameshow/announcer.mjs -> assets/music/dv-v-<key>-1.mp3),
+// who also says every contestant's name (dv-nm-<slug>, showSound name()). The booth's lines are OUR lines in the
 // sketch's spirit: a very sincere sports announcer calling whatever Chunky does while Dan loses his mind.
+const DV_ANNOUNCER_REF='32cff0c449964e29b640cb6c2b0aaad8';// 'Energetic Game Host' on fish.audio, the owner's generic announcer (Dec 24); this show only
 const L=[];const add=(key,text,who='ann')=>L.push([key,text,1,who]);
 // real(key, [slug, his words], ...more takes)
 const real=(key,...r)=>L.push(['r-'+key,r[0][1],0,'dan',r.map(([k,t])=>['dv-real-'+k,t])]);
@@ -133,4 +134,4 @@ add('final',"Final question. Mega money. Wager whatever you want.");
 add('winner',"We have a winner!");add('bye',"Thanks for watching Dan Vega's Mega Money Quiz! See you next week! Chunky, say bye!");
 add('break',"We'll be right back after this!");add('back',"And we're back!");
 const DV_LINES=L;
-Object.assign(exports,{DV_LINES});
+Object.assign(exports,{DV_LINES,DV_ANNOUNCER_REF});
