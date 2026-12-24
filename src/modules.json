@@ -704,7 +704,9 @@
   "src/engines/trekChess.js",
   "src/engines/rummyRules.js",
   "src/engines/rummyGame.js",
-  "src/packs/tablePack.js"
+  "src/packs/tablePack.js",
+  "src/engines/ratScrewRules.js",
+  "src/engines/ratScrewGame.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

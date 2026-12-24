@@ -4,7 +4,7 @@
 // meld on the table to add to it, tap or drag to the pile to throw one away.
 // Two on one phone: hands stay face down until SHOW MY CARDS. Online both phones deal the same deck from the seed; moves:
 // {len} (player 1 picks the length), {d:'s'|'p'}, {m:[cards]}, {l:[card,meld]}, {x:card}.
-const {createTable}=require("src/engines/table/tableGame.js");
+const {createTable,gild}=require("src/engines/table/tableGame.js");
 const V=require("src/engines/vegasTable.js");
 const R=require("src/engines/rummyRules.js");
 
@@ -88,7 +88,6 @@ async function rummy(s){
    if(k<1){x.fillStyle='#ffd23f';for(let i=0;i<7;i++){const px=X-z*.32+z*.64*i/6,py=Y-z*.95+((t*z*1.7+i*41)%(z*.5+cut*.5));x.beginPath();x.ellipse(px,py,z*.014,z*.05,0,0,7);x.fill();}x.fillStyle='#e8a820';V.rr(x,X-z*.34,Y-z*1.02,z*.68,z*.16,z*.05);x.fill();x.strokeStyle='#8a5a14';x.lineWidth=2;x.stroke();G.fit('24K GOLD',X,Y-z*.94,z*.1,z*.6,'#4a2c04');}
    else for(let i=0;i<8;i++){const a=i*2.4,p=(G.T*1.6+i*.37)%1,r=z*.05*Math.sin(p*Math.PI),px=X+Math.cos(a)*z*.32,py=Y+Math.sin(a*1.7)*z*.36;x.fillStyle='#fff';x.beginPath();for(let j=0;j<8;j++){const q=j%2?r*.28:r;x.lineTo(px+Math.cos(j*Math.PI/4)*q,py+Math.sin(j*Math.PI/4)*q);}x.fill();}}
   x.restore();G.stroke(k>=1?'GOLDFINGERED!':'',W/2,Y+z*.72,Math.min(56,W*.12),'#ffd23f');if(k>=1)G.stroke(`${G.NAMES[1-paint.p]} WINS ${score[1-paint.p]} TO ${score[paint.p]}`,W/2,Y+z*.72+Math.min(46,W*.1),Math.min(24,W*.055),'#fff');}
- const GILD=new Map();function gild(hc){let c=GILD.get(hc);if(c)return c;c=document.createElement('canvas');c.width=hc.width;c.height=hc.height;const g=c.getContext('2d');g.drawImage(hc,0,0);try{const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const v=(p[i]*.35+p[i+1]*.5+p[i+2]*.15)/255,q=Math.min(1,Math.pow(v,.8)*1.12);p[i]=Math.min(255,52+q*225);p[i+1]=Math.min(255,24+q*196);p[i+2]=Math.min(255,q*q*q*130);}g.putImageData(d,0,0);}catch{g.globalCompositeOperation='source-atop';g.fillStyle='rgba(232,180,40,.7)';g.fillRect(0,0,c.width,c.height);}GILD.set(hc,c);return c;}
 
  // ---- hands on the cards
  const cardAt=q=>{const n=near();for(let i=order[n].length-1;i>=0;i--){const c=order[n][i],k=cards.get(c);if(k&&Math.abs(q.x-k.x)<k.w/2&&Math.abs(q.y-k.y)<k.w*.74)return c;}return null;},onPile=q=>Math.abs(q.x-L.pile.x)<L.pw*.75&&Math.abs(q.y-L.pile.y)<L.pw*.95,onStock=q=>Math.abs(q.x-L.stock.x)<L.pw*.62&&Math.abs(q.y-L.stock.y)<L.pw*.85,meldAt=q=>spots.findIndex(p=>p&&q.x>p.x-8&&q.x<p.x+p.mw+8&&Math.abs(q.y-p.y)<p.w*.78);
