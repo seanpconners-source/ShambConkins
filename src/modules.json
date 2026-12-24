@@ -697,7 +697,10 @@
   "src/engines/table/tunes.js",
   "src/engines/table/tableGame.js",
   "src/engines/liarsDiceGame.js",
-  "src/engines/yahtzeeGame.js"
+  "src/engines/yahtzeeGame.js",
+  "src/engines/table/figures.js",
+  "src/engines/table/battleBoard.js",
+  "src/engines/deaditeCheckers.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
