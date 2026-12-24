@@ -709,7 +709,17 @@
   "src/engines/mw/police.js",
   "src/engines/mw/kingsIsland.js",
   "src/data/squabbleWords.js",
-  "src/data/squabbleVoice.js"
+  "src/data/squabbleVoice.js",
+  "src/engines/mw/otr.js",
+  "src/engines/mw/soakCity.js",
+  "src/engines/mw/ramps.js",
+  "src/engines/mw/activities.js",
+  "src/data/cityRadio.js",
+  "src/engines/mw/radio.js",
+  "src/engines/mw/terrain.js",
+  "src/engines/mw/eastEnd.js",
+  "src/engines/mw/eeWorld.js",
+  "src/engines/mw/eeGame.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

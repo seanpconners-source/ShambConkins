@@ -11,6 +11,7 @@
 
 const GZ=-1800;// the front gate line (turnstiles), the park north of it
 const ROAD_Z=-1760;// Kings Island Dr
+const SC=require("src/engines/mw/soakCity.js");// Soak City, the water park east of Rivertown
 const PARK={x0:-470,x1:290,z0:-2600,z1:GZ};// inside the fence
 const BOX={x0:-480,x1:300,z0:-2610,z1:-1700};// the region you can be in (park + gate plaza + parking)
 const TOWER={x:0,z:-2050,h:96,base:20};// the Eiffel Tower (a third of the real one's 324 m with the antenna: 96 m)
@@ -20,14 +21,14 @@ const FOUNT={x0:-14,x1:14,z0:-2012,z1:-1966};
 const NS=[['I-71',288,ROAD_Z,-336],['',-20,ROAD_Z,ROAD_Z]];
 const EW=[['Kings Island Dr',ROAD_Z,-20,288]];
 const HWY=['I-71'];
-const REGIONS=[{x0:262,x1:314,z0:-1790,z1:-360,name:'I-71',hwy:true},{...BOX,name:'Kings Island'}];
-const inPark=(x,z)=>x>BOX.x0&&x<BOX.x1&&z>BOX.z0&&z<BOX.z1;
-const insideFence=(x,z)=>x>PARK.x0&&x<PARK.x1&&z>PARK.z0&&z<PARK.z1;
+const REGIONS=[{x0:262,x1:314,z0:-1790,z1:-360,name:'I-71',hwy:true},{...BOX,name:'Kings Island'},SC.SOAK];
+const inPark=(x,z)=>x>BOX.x0&&x<BOX.x1&&z>BOX.z0&&z<BOX.z1||SC.inside(x,z);
+const insideFence=(x,z)=>x>PARK.x0&&x<PARK.x1&&z>PARK.z0&&z<PARK.z1||SC.inside(x,z);
 
 // the park's areas (map labels, the HUD place name)
 const AREAS=[['International Street',-28,-1965,28,GZ],['Coney Mall',-300,-2130,-60,GZ],['Action Zone',-470,-2600,-170,-2140],['Area 72',-170,-2600,30,-2150],
  ['Rivertown',30,-2600,290,-1990],['Rivertown',60,-1990,290,GZ],['Royal Fountain',-60,-2130,60,-1960]];
-function placeName(x,z){if(x>262&&x<314&&z>-1790&&z<-360)return 'I-71';if(!inPark(x,z))return null;if(z>GZ)return 'Kings Island · Front Gate';
+function placeName(x,z){if(x>262&&x<314&&z>-1790&&z<-360)return 'I-71';if(SC.inside(x,z))return 'Kings Island · Soak City';if(!inPark(x,z))return null;if(z>GZ)return 'Kings Island · Front Gate';
  const a=AREAS.find(([,x0,z0,x1,z1])=>x>=x0&&x<x1&&z>=z0&&z<z1);return 'Kings Island · '+(a?a[0]:'the midway');}
 
 // ---------------------------------------------------------------- buildings: gate booths, International Street, hangar
@@ -39,18 +40,18 @@ function build(ctx){const {blds,lots,plazas}=ctx;
  rows.forEach(([z0,z1],i)=>{blds.push({x0:-62,x1:-28,z0,z1,h:9+i*1.5,style:sty[i],shop:true,ki:'intl'});blds.push({x0:28,x1:62,z0,z1,h:10+(2-i)*1.5,style:sty[(i+1)%3],shop:true,ki:'intl'});});
  // Flight of Fear's hangar (Area 72), the coasters' stations
  blds.push({x0:40,x1:100,z0:-2250,z1:-2196,h:15,style:'concrete',lm:'fof'});
- lots.push({x0:-16,x1:272,z0:-1755,z1:-1706,cars:true});void plazas;}// the front lot
+ lots.push({x0:-16,x1:272,z0:-1755,z1:-1706,cars:true});void plazas;SC.build(ctx);}// the front lot
 
 // solids: the fence round the park with a gap at the gate (turnstile posts too close together for a car), the tower's
 // feet, the fountain's basin, the drop tower, the coaster stations' platforms
 function solids(){const box=[],F=(x0,z0,x1,z1,top=2.2,kind='fence')=>box.push({x0,x1,z0,z1,top,kind});
- F(PARK.x0,GZ-.3,-44,GZ+.3);F(44,GZ-.3,PARK.x1,GZ+.3);F(PARK.x0-.3,PARK.z0,PARK.x0+.3,GZ);F(PARK.x1-.3,PARK.z0,PARK.x1+.3,GZ);F(PARK.x0,PARK.z0-.3,PARK.x1,PARK.z0+.3);
+ F(PARK.x0,GZ-.3,-44,GZ+.3);F(44,GZ-.3,PARK.x1,GZ+.3);F(PARK.x0-.3,PARK.z0,PARK.x0+.3,GZ);F(PARK.x1-.3,PARK.z0,PARK.x1+.3,SC.GATE.z0);F(PARK.x1-.3,SC.GATE.z1,PARK.x1+.3,GZ);F(PARK.x0,PARK.z0-.3,PARK.x1,PARK.z0+.3);
  for(let x=-13;x<=13;x+=2)F(x-.15,GZ-.6,x+.15,GZ+.6,1.1,'post');
  const T=TOWER;for(const sx of [-1,1])for(const sz of [-1,1])F(T.x+sx*T.base-2.5,T.z+sz*T.base-2.5,T.x+sx*T.base+2.5,T.z+sz*T.base+2.5,9,'bldg');
  F(FOUNT.x0,FOUNT.z0,FOUNT.x1,FOUNT.z1,.6);
  F(DROP.x-2.6,DROP.z-2.6,DROP.x+2.6,DROP.z+2.6,96,'bldg');
  for(const c of COASTERS){const st=c.station;F(st.x0,st.z0,st.x1,st.z1,1.1,'fence');}
- return box;}
+ box.push(...SC.solids());return box;}
 
 // ---------------------------------------------------------------- the coasters: control points [x, height, z]
 // Every track is a closed Catmull-Rom loop sampled each metre; s = 0 at the station. lift = the chain hill (control
@@ -112,12 +113,12 @@ for(const c of COASTERS){// keep the station platform off the track itself: a th
  c.station.top=.9;}
 // the other rides: the Eiffel Tower's elevator, the drop tower
 const RIDES=[...COASTERS.map(c=>({id:c.id,name:c.name,kind:'coaster',x:c.entry.x,z:c.entry.z})),
- {id:'eiffel',name:'Eiffel Tower',kind:'tower',x:TOWER.x,z:TOWER.z+TOWER.base+3},{id:'drop',name:'Drop Tower',kind:'drop',x:DROP.x+4.5,z:DROP.z+4.5}];
+ {id:'eiffel',name:'Eiffel Tower',kind:'tower',x:TOWER.x,z:TOWER.z+TOWER.base+3},{id:'drop',name:'Drop Tower',kind:'drop',x:DROP.x+4.5,z:DROP.z+4.5},...SC.RIDES];
 
 // the park's walks for the crowd (rectangles walked round like a city block's sidewalk)
 const RINGS=[{x0:-24,x1:24,z0:-1958,z1:-1806},{x0:-22,x1:22,z0:-2018,z1:-1962},{x0:-64,x1:64,z0:-2112,z1:-1962},{x0:-196,x1:-70,z0:-2120,z1:-1988},
  {x0:-280,x1:-200,z0:-2110,z1:-1830},{x0:70,x1:140,z0:-2110,z1:-1962},{x0:-170,x1:120,z0:-2190,z1:-2118},{x0:-300,x1:-170,z0:-2240,z1:-2130},{x0:120,x1:240,z0:-2260,z1:-2230},
- {x0:-60,x1:60,z0:-1796,z1:-1770}];
+ {x0:-60,x1:60,z0:-1796,z1:-1770},...SC.RINGS];
 
 // ---------------------------------------------------------------- the look (world.js, zone 'n')
 function beam(quad,g,a,b,hw,hh,col,up=[0,1,0]){let fx=b[0]-a[0],fy=b[1]-a[1],fz=b[2]-a[2];const fl=Math.hypot(fx,fy,fz);if(fl<1e-4)return;fx/=fl;fy/=fl;fz/=fl;
@@ -128,7 +129,7 @@ function beam(quad,g,a,b,hw,hh,col,up=[0,1,0]){let fx=b[0]-a[0],fy=b[1]-a[1],fz=
 const LABELS=[['ki:gate','KINGS ISLAND','#1b2f6a','#ffd23a'],['ki:intl','INTERNATIONAL STREET','#1b2f6a','#ffffff'],['ki:exit','KINGS ISLAND EXIT 24','#1e6a3a','#ffffff'],['ki:mason','MASON · KINGS ISLAND','#1e6a3a','#ffffff'],
  ['ki:fof','FLIGHT OF FEAR','#101418','#3ad8ff'],['ki:soak','KINGS ISLAND PARKING','#1b2f6a','#ffffff'],['ki:tower','EIFFEL TOWER','#3a2a1c','#ffe1a0'],['ki:drop','DROP TOWER','#1a1a1a','#ff8a2a'],
  ...COASTERS.map(c=>['ki:'+c.id,c.name.toUpperCase(),'#141414','#'+c.col.map(v=>Math.min(255,v+60).toString(16).padStart(2,'0')).join('')]),
- ...['GIFTS','ICE CREAM','PIZZA','CANDY','PHOTOS','FUNNEL CAKES'].map((t,i)=>['ki:shop'+i,t,['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#7a4a10','#0f5a5a'][i],'#fff4d6'])];
+ ...['GIFTS','ICE CREAM','PIZZA','CANDY','PHOTOS','FUNNEL CAKES'].map((t,i)=>['ki:shop'+i,t,['#7a1f1f','#1f3f7a','#1f5a2f','#5a1f6a','#7a4a10','#0f5a5a'][i],'#fff4d6']),...SC.LABELS];
 function dress(x){const {bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
  const gG=bk('grass'),gP=bk('plaza'),gW=bk('water'),gA=bk('asphalt');
  // ground: grass under the park and along I-71 (Cincinnati's grass stops at the old box), plaza walks, the gate plaza
@@ -139,12 +140,12 @@ function dress(x){const {bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard
  cyl(Gp,301,0,-1500,.12,.12,6.2,6,gray(150));cyl(Gp,307,0,-1500,.12,.12,6.2,6,gray(150));boxP(Gp,300,3.6,-1500,308,6.4,-1499.92,[30,100,58,255]);sign(Gs,'ki:exit',[304,3.75,-1499.9],1,0,7.6,2.5,[0,0,1]);
  cyl(Gp,301,0,-900,.12,.12,6.2,6,gray(150));cyl(Gp,307,0,-900,.12,.12,6.2,6,gray(150));boxP(Gp,300,3.6,-900,308,6.4,-899.92,[30,100,58,255]);sign(Gs,'ki:mason',[304,3.75,-899.9],1,0,7.6,2.5,[0,0,1]);
  for(const fx of [266,310]){for(let z=-1780;z<-380;z+=4)boxP(Gp,fx-.06,0,z,fx+.06,1.3,z+.12,[110,90,70,255]);boxP(Gp,fx-.02,1,-1780,fx+.02,1.03,-380,gray(150));}
- for(let z=-1760;z<-420;z+=34+rnd()*40)tree(rnd()<.5?262-rnd()*4:314+rnd()*4,z,0);
+ for(let z=-1760;z<-420;z+=34+rnd()*40)tree(rnd()<.5&&z<-812?262-rnd()*4:314+rnd()*4,z,0);
  for(let i=0;i<3&&ads&&ads.length;i++){const z=-600-i*380,bx=322;cyl(Gp,bx,0,z-3,.25,.25,8,6,gray(90));cyl(Gp,bx,0,z+3,.25,.25,8,6,gray(90));addBoard([bx,8,z],[-1,0,0],12,6.75,ads[(i*5+2)%ads.length]);}
  // the fence round the park (green railings), the gate arch with its sign both ways, turnstiles
  const green=[40,80,52,255];const rail=(x0,z0,x1,z1)=>{const al=Math.abs(x1-x0)>Math.abs(z1-z0),L=al?Math.abs(x1-x0):Math.abs(z1-z0);for(let k=0;k<=L;k+=3){const px=al?Math.min(x0,x1)+k:x0,pz=al?z0:Math.min(z0,z1)+k;boxP(Gp,px-.07,0,pz-.07,px+.07,2.2,pz+.07,green);}
   for(const y of [.4,1.2,2.1])al?boxP(Gp,Math.min(x0,x1),y,z0-.03,Math.max(x0,x1),y+.05,z0+.03,green):boxP(Gp,x0-.03,y,Math.min(z0,z1),x0+.03,y+.05,Math.max(z0,z1),green);};
- rail(PARK.x0,GZ,-44,GZ);rail(44,GZ,PARK.x1,GZ);rail(PARK.x0,PARK.z0,PARK.x0,GZ);rail(PARK.x1,PARK.z0,PARK.x1,GZ);rail(PARK.x0,PARK.z0,PARK.x1,PARK.z0);
+ rail(PARK.x0,GZ,-44,GZ);rail(44,GZ,PARK.x1,GZ);rail(PARK.x0,PARK.z0,PARK.x0,GZ);rail(PARK.x1,PARK.z0,PARK.x1,SC.GATE.z0);rail(PARK.x1,SC.GATE.z1,PARK.x1,GZ);rail(PARK.x0,PARK.z0,PARK.x1,PARK.z0);
  for(const sx of [-1,1]){boxP(Gp,sx*15-.6,0,GZ-.6,sx*15+.6,11,GZ+.6,[230,224,210,255]);blob(Gp,sx*15,11.6,GZ,1.1,[210,170,60,255],.8);}
  boxP(Gp,-15,8.4,GZ-.5,15,11,GZ+.5,[27,47,106,255]);sign(Gs,'ki:gate',[0,8.6,GZ+.52],1,0,26,2.2,[0,0,1]);sign(Gs,'ki:gate',[0,8.6,GZ-.52],-1,0,26,2.2,[0,0,-1]);
  for(let xx=-13;xx<=13;xx+=2){boxP(Gp,xx-.15,0,GZ-.6,xx+.15,1.05,GZ+.6,gray(170));boxP(Gp,xx+.15,.8,GZ-.05,xx+.9,.86,GZ+.05,gray(200));}
@@ -199,10 +200,12 @@ function dress(x){const {bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard
    sign(Gs,'ki:'+c.id,[e.x-nx*1.4,2.2,e.z-nz*1.4],0,0,Math.min(8,c.name.length*.7+1.4),.8,[-nx,0,-nz]);sign(Gs,'ki:'+c.id,[e.x-nx*1.6,2.2,e.z-nz*1.6],0,0,Math.min(8,c.name.length*.7+1.4),.8,[nx,0,nz]);}}
  // the woods The Beast runs through (Rivertown), trees round the edges of the park, flower beds by the tower
  const nearTrack=(px,pz,m)=>{for(const c of COASTERS){const T=c.T;for(let i=0;i<T.N;i+=3)if(Math.abs(T.X[i]-px)<m&&Math.abs(T.Z[i]-pz)<m)return true;}return false;};
- for(let k=0;k<420;k++){const px=86+rnd()*200,pz=-2240+rnd()*420;if(px<140&&pz>-1975&&pz<-1900)continue;if(nearTrack(px,pz,4.5))continue;tree(px,pz,0);}
+ for(let k=0;k<420;k++){const px=86+rnd()*200,pz=-2240+rnd()*420;if(px<140&&pz>-1975&&pz<-1900)continue;if(pz>SC.GATE.z0-4&&pz<SC.GATE.z1+4&&px>150)continue;// the walk to Soak City
+if(nearTrack(px,pz,4.5))continue;tree(px,pz,0);}
  for(let k=0;k<220;k++){const e=rnd(),px=e<.5?PARK.x0+3+rnd()*(PARK.x1-PARK.x0-6):(rnd()<.5?PARK.x0+2+rnd()*6:PARK.x1-2-rnd()*6),pz=e<.5?(rnd()<.5?PARK.z0+2+rnd()*6:GZ-3-rnd()*5):PARK.z0+rnd()*(GZ-PARK.z0);
   if(Math.abs(px)<70&&pz>-2140)continue;if(nearTrack(px,pz,5))continue;tree(px,pz,0);}
- for(const sx of [-1,1])for(const sz of [-1,1])for(let k=0;k<6;k++)blob(Gp,TOWER.x+sx*(30+rnd()*12),.3,TOWER.z+sz*(20+rnd()*12),.8,[[200,40,60,255],[240,200,40,255],[150,60,190,255]][k%3],.4);}
+ for(const sx of [-1,1])for(const sz of [-1,1])for(let k=0;k<6;k++)blob(Gp,TOWER.x+sx*(30+rnd()*12),.3,TOWER.z+sz*(20+rnd()*12),.8,[[200,40,60,255],[240,200,40,255],[150,60,190,255]][k%3],.4);
+ SC.dress({...x,beam});}
 
 // ---------------------------------------------------------------- live: trains, the drop tower's gondola, riding
 function makeRides(){const trains=COASTERS.map(c=>({c,s:0,v:0,dwell:2+Math.random()*8,laps:0,splash:0}));
@@ -218,4 +221,4 @@ function makeRides(){const trains=COASTERS.map(c=>({c,s:0,v:0,dwell:2+Math.rando
  function carPose(tr,k){const c=tr.c,F=frameAt(c.T,((tr.s-k*2.6)%c.T.L+c.T.L)%c.T.L),o=c.invert?-1.25:.62;return {x:F.x+F.ux*o,y:F.y+F.uy*o,z:F.z+F.uz*o,F};}
  return {trains,drop,stepTrain,stepDrop,carPose};}
 
-Object.assign(exports,{GZ,ROAD_Z,PARK,BOX,TOWER,DROP,NS,EW,HWY,REGIONS,AREAS,COASTERS,RIDES,RINGS,LABELS,inPark,insideFence,placeName,build,solids,dress,frameAt,makeRides,sampleTrack,speedProfile});
+Object.assign(exports,{SC,GZ,ROAD_Z,PARK,BOX,TOWER,DROP,NS,EW,HWY,REGIONS,AREAS,COASTERS,RIDES,RINGS,LABELS,inPark,insideFence,placeName,build,solids,dress,frameAt,makeRides,sampleTrack,speedProfile});

@@ -8,7 +8,7 @@
 // White River = HOME (the owner's house, a wooded lot; NO address anywhere in the game, it is just "Home"); west on I-65
 // to Whitestown's business park = UNLIMITED SAVORY SYSTEMS (the owner's work). Hand-placed from public knowledge and the
 // owner's own photos/plans (kept off the repo). Pure data, no DOM; city.js merges it into the map.
-const CHI=require("src/engines/mw/chicago.js");const KI=require("src/engines/mw/kingsIsland.js");// Kings Island + I-71 (mw/kingsIsland.js)// the road on to Gary and Chicago (merged in below)
+const CHI=require("src/engines/mw/chicago.js");const KI=require("src/engines/mw/kingsIsland.js");const OTR=require("src/engines/mw/otr.js");const EE=require("src/engines/mw/eastEnd.js");/* the East End along Kellogg Ave */// Over-the-Rhine + the West End (Union Terminal)// Kings Island + I-71 (mw/kingsIsland.js)// the road on to Gary and Chicago (merged in below)
 const CINCY={x0:-330,x1:1090,z0:-378,z1:800};// the old map (everything else is 'north')
 const MER=-600;// Meridian St = the line of I-74 coming in from the south
 const XS=[['West St',-888],['Senate Ave',-816],['Capitol Ave',-744],['Illinois St',-672],['Meridian St',MER],['Pennsylvania St',-528],['Delaware St',-456],['Alabama St',-384],['East St',-312]];
@@ -38,7 +38,7 @@ const NS=[
  // dead ends (one node each, no segment): the side streets stop short of Keystone, Solana Pl / Solana Way curve away
  ['',XSTUB,ZA,ZA],['',XSTUB,ZB,ZB],['',XSTUB,ZBEACH,ZBEACH],['',XE205,ZB,ZB],['',XSPL_E,ZSPL,ZSPL],['',XSWAY_E,ZSWAY,ZSWAY],['',XCL+120,Z82,Z82],
  ['Fieldstone Dr',PERRY,-5400,-4888],['Park Dr',-2080,-5400,-5160],
- ...CHI.NS,...KI.NS];
+ ...CHI.NS,...KI.NS,...OTR.NS,...EE.NS];
 const EW=[
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
  ['Market St',-4636,-744,-672],['Market St',-4636,-528,IX1],
@@ -46,7 +46,7 @@ const EW=[
  ['E 82nd St',Z82,MER,XCL+120],['E 80th St',Z80,MER,WRD],['',ZA,XSTUB,WRD],['',ZB,XSTUB,XE205],['Beach Ave',ZBEACH,XSTUB,WRD],['E 78th St',Z78,MER,WRD],
  ['Solana Pl',ZSPL,XSOLDR,XSPL_E],['Solana Way',ZSWAY,XSOLDR,XSWAY_E],
  ['Whitestown Pkwy',-5400,PERRY,-2080],['Perry Blvd',-5160,PERRY,-2080],
- ...CHI.EW,...KI.EW];
+ ...CHI.EW,...KI.EW,...OTR.EW,...EE.EW];
 const HWY=new Set(['I-74','I-65',...CHI.HWY,...KI.HWY]);
 
 // where you can be (the edge walls fill everything else in WORLD)
@@ -62,8 +62,8 @@ const REGIONS=[CINCY,RIVERPOINTE,
  {x0:-660,x1:-20,z0:-5300,z1:-5040,name:'Solana'},
  {x0:-2340,x1:-880,z0:-4960,z1:-4820,name:'I-65',hwy:true},
  {x0:-2580,x1:-2040,z0:-5470,z1:-4820,name:'Whitestown'},
- ...CHI.REGIONS,...KI.REGIONS];
-const WORLD={x0:CHI.WORLD.x0,x1:1310,z0:CHI.WORLD.z0,z1:1022};
+ ...CHI.REGIONS,...KI.REGIONS,...OTR.REGIONS,...EE.REGIONS];
+const WORLD={x0:CHI.WORLD.x0,x1:EE.BOX.x1,z0:CHI.WORLD.z0,z1:1022};
 
 // Indy blocks. The four blocks round Meridian & Market are one: Monument Circle.
 function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
@@ -311,10 +311,10 @@ function edgeBoxes(top=9){const xs=[...new Set([WORLD.x0,WORLD.x1,...REGIONS.fla
  out.push({x0:WORLD.x0-40,x1:WORLD.x0,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},{x0:WORLD.x1,x1:WORLD.x1+40,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},
   {x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z0-40,z1:WORLD.z0,top,kind:'edge'},{x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z1,z1:WORLD.z1+40,top,kind:'edge'});
  return out;}
-const inCincy=(x,z)=>x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
+const inCincy=(x,z)=>OTR.inside(x,z)||EE.inside(x,z)||x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
 // a place name for the HUD
 function placeName(x,z){
- {const n=CHI.placeName(x,z)||KI.placeName(x,z);if(n)return n;}
+ {const n=CHI.placeName(x,z)||KI.placeName(x,z)||OTR.placeName(x,z)||EE.placeName(x,z);if(n)return n;}
  if(x<-2000)return 'Whitestown, IN';
  if(z<-5040&&x>-700){const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;
   if(x>LC_O[0]-230&&x<LC_O[0]+80&&z>LC_O[1]-80&&z<LC_O[1]+110)return x>XCL+4&&z>LC_O[1]-40?'82 Flats':'Lake Clearwater';
@@ -327,4 +327,4 @@ function placeName(x,z){
  if(z<-4320&&z>-4960&&x<-880&&x>-2400)return 'I-65';
  if(z<=-4150){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:(l.id==='jw'||l.id==='eiteljorg')?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'||l.id==='statehouse'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  if(x<-330&&z<-322)return z>-1000?'I-74 · Ohio':z>-2400?'I-74 · Indiana':'I-74 · Shelby County';return null;}
-Object.assign(exports,{KI,CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});
+Object.assign(exports,{EE,OTR,KI,CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});

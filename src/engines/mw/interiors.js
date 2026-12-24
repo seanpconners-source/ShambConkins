@@ -277,6 +277,14 @@ const MOTEL_ROOM={id:'motel-room',name:'Motel room',generic:true,hud:['MOTEL','C
  items:[['bed',.3,3,2.4,6,1,{head:'l',col:[150,120,90]}],['nightstand',.3,6.2,.8,6.8,1],['dresser',4.2,3.4,5.95,4.8,1],['tv',5.85,3.6,5.95,4.6,0,{y:1.4}],['chair',4.6,1.4,5.1,1.9,0],
   ['shower',4.4,6.4,5.95,7.95,1],['toilet',2.9,7.4,3.4,7.95,1],['vanity',.3,7.4,1.6,7.95,1],['art',.0,1.2,.06,2,0,{y:1.6}],['rug',2.6,2,3.8,6,0,{col:[110,80,60]}]],
  people:{clerk:[null,5,1.6,{kit:'m',outfit:1,hair:3,yaw:-Math.PI/2}]},bed:[1.4,4.5],links:shopOut(6),spawn:[3,1.2],face:[0,1],clerkAt:[4.3,1.8]};
+const CHILD_HOME={id:'home-kid',name:'Childhood Home',generic:true,hud:['CHILDHOOD HOME','Bed: sleep + save · closet: change clothes · fridge: eat','#e8c878'],x0:3060,z0:0,W:16,D:12,H:2.9,view:'shop-view',
+ tex:{floor:'home-carpet',wall:'shop-wallW',ceil:'uss-ceil'},openings:[['f',1.2,3.2,.9,2.4,'win'],['f',W2(16),W2(16)+1.2,0,2.25,'door'],['f',10.4,12.4,.9,2.4,'win'],['l',3,5.4,.9,2.4,'win'],['r',6,8.4,.9,2.4,'win']],
+ items:[['fireplaceStone',0,4.2,.45,7.8,1],['sofa',2.6,4.6,3.6,7.6,1,{back:'l',col:[120,96,70]}],['armchair',5.6,3.2,6.6,4.2,1],['coffee',3.9,5.2,5.1,7,1],['rug',2.4,3.8,7,8.4,0,{col:[140,60,50]}],
+  ['tv',7.4,5.4,8,7,1],['bookcase',.05,9.4,.5,11.6,1],['lamp',1,3.2,1.5,3.7,1],['art',.04,5.2,.1,6.8,0,{y:1.6}],['stairs',13.6,.4,15.6,4.4,1],
+  ['table',11,6.4,13,8,1],['fridgeSS',15.2,8.6,15.95,9.4,1],['counter',13.4,10.95,15.95,11.95,1,{sink:14.2,range:15.2}],
+  ['bed',8.6,9.2,10.6,11.95,1,{head:'b',col:[40,70,140]}],['nightstand',10.8,11.2,11.4,11.9,1],['desk',5.6,10.9,7.6,11.9,1],['chair',6.2,10.2,7,10.8,1],
+  ['bengals',8,11.94,9.4,12,0,{y:1.6}],['art',10.6,11.94,11.8,12,0,{y:1.7}],['closetBox',3,10.6,4.8,11.95,1],['plant',15.2,.3,15.8,.9,1]],
+ bed:[9.6,10.4],closet:[3.9,10.2],fridge:[15,9],links:[{box:[W2(16)-.1,0,W2(16)+1.3,.5],to:'out'}],spawn:[W2(16)+.6,1.2],face:[0,1]};
 const APT_LOFT={id:'apt-loft',name:'Apartment',generic:true,hud:['YOUR APARTMENT','Bed: sleep + save · closet: change clothes · fridge: eat','#2fbf5a'],x0:2880,z0:0,W:13,D:11,H:3.6,view:'shop-view',
  tex:{floor:'md-lvp',wall:'shop-brick',ceil:'shop-tin'},openings:[['f',.5,5.6,.9,2.9,'win'],['f',W2(13),W2(13)+1.2,0,2.25,'door'],['f',8.2,12.5,.9,2.9,'win'],['r',2,9,.9,2.9,'win']],
  items:[['sectional',.3,1.4,3.4,4.6,1,{back:'l',col:[70,80,96]}],['coffee',3.8,2.2,5,3.8,1],['tvWall',.05,6,.15,8,0,{y:1.5}],['rug',3.2,1.6,6.4,4.4,0,{col:[150,140,120]}],
@@ -284,9 +292,34 @@ const APT_LOFT={id:'apt-loft',name:'Apartment',generic:true,hud:['YOUR APARTMENT
   ['nightstand',3.8,10.2,4.4,10.9,1],['dresser',8.4,10.3,10.4,10.95,1],['closetBox',.05,9.6,1.6,10.95,1],['bookcase',12.4,.6,12.95,2.4,1],['plant',12.3,3.2,12.9,3.8,1],['art',4,10.94,5.4,11,0,{y:1.9}],['lamp',3.6,.5,4.1,1,1]],
  bed:[6.1,9.4],closet:[.9,9.1],fridge:[12.0,7.4],links:[{box:[W2(13)-.1,0,W2(13)+1.3,.5],to:'out'}],spawn:[W2(13)+.6,1.2],face:[0,1]};
 function W2(w){return w/2-.6;}
+// ---- OVER-THE-RHINE + THE TRAINS (Dec 24, round 3; owner: "Over-the-Rhine (Findlay Market, Music Hall), Union Terminal"):
+// Rhinegeist's taproom (beer at the bar), Music Hall's lobby (the box office: a ticket = the concert, a couple of hours
+// gone), a station hall used by Union Terminal and the Union Stations in Indianapolis and Chicago (the Amtrak window:
+// a ticket takes the train to another city; Union Terminal's also sells the museum)
+const TAPROOM={id:'taproom',name:'Taproom',generic:true,hud:['TAPROOM','Local beer at the bar · long tables · the tanks','#f2f2f2'],x0:2920,z0:0,W:18,D:14,H:5,view:'shop-view',
+ tex:{floor:'uss-concrete',wall:'shop-brick',ceil:'shop-tin'},openings:shopFront(18),
+ items:[['bar',4,10.6,14,11.4,1],...[5,6.5,8,9.5,11,12.5].map(x=>['stool',x,9.8,x+.45,10.25,0]),['backBar',4,12.9,14,13.95,1],
+  ['tank',.3,9.6,2.3,11.6,1],['tank',.3,12,2.3,13.9,1],['tank',15.7,9.6,17.7,11.6,1],['tank',15.7,12,17.7,13.9,1],
+  ['steelTable',3,3,9,4,1],['steelTable',10,3,16,4,1],['steelTable',3,6.2,9,7.2,1],['steelTable',10,6.2,16,7.2,1],
+  ['neonSign',5,13.94,13,14,0,{y:3.4,text:'RHINEGEIST'}],['menuBoard',.05,4,.15,8,0,{y:2.6,text:'TRUTH IPA · CIDER · LAGER'}],['dartboard',17.94,5,18,6,0,{y:1.7}],['plant',.4,.4,1,1,1],['plant',17,.4,17.6,1,1]],
+ people:{clerk:[null,9,12.2,{kit:'m',outfit:4,hair:2,yaw:0}],regular:[null,6.5,9.2,{kit:'f',outfit:2,hair:1,yaw:Math.PI,sit:true}]},links:shopOut(18),spawn:[9,1.2],face:[0,1],clerkAt:[9,9.3]};
+const CONCERT={id:'concert',name:'Music Hall',generic:true,hud:['MUSIC HALL','The box office: tonight\'s concert','#f2dfb6'],x0:2960,z0:0,W:20,D:14,H:7,view:'shop-view',
+ tex:{floor:'ih-darkwood',wall:'shop-panel',ceil:'shop-tin'},openings:shopFront(20),
+ items:[['reception',7,10.2,13,11,1],['menuBoard',6,13.85,14,13.95,0,{y:3.4,text:'TONIGHT · CINCINNATI SYMPHONY ORCHESTRA'}],['rug',8.5,1.2,11.5,10,0,{col:[130,30,40]}],
+  ['art',.0,3,.06,5,0,{y:2.4}],['art',.0,7,.06,9,0,{y:2.4}],['art',19.94,3,20,5,0,{y:2.4}],['art',19.94,7,20,9,0,{y:2.4}],['sofa',.4,10,1.4,13,1,{back:'l',col:[110,30,40]}],['sofa',18.6,10,19.6,13,1,{back:'r',col:[110,30,40]}],
+  ['lamp',1,1,1.6,1.6,1],['lamp',18.4,1,19,1.6,1],['plant',3,12.9,3.6,13.5,1],['plant',16.4,12.9,17,13.5,1],['menuBoard',14.5,10.95,16.5,11.05,0,{y:2.4,text:'BOX OFFICE'}]],
+ people:{clerk:[null,10,11.9,{kit:'f',outfit:1,hair:3,yaw:0}],regular:[null,18.9,11.5,{kit:'m',outfit:5,hair:0,yaw:-Math.PI/2,sit:true}]},links:shopOut(20),spawn:[10,1.2],face:[0,1],clerkAt:[10,9.4]};
+const STATION={id:'station',name:'Station',generic:true,hud:['STATION','Amtrak tickets at the window · trains to the other cities','#cbbfa6'],x0:3000,z0:0,W:30,D:22,H:12,view:'shop-view',
+ tex:{floor:'shop-checker',wall:'shop-wallW',ceil:'uss-ceil'},openings:[['f',2,13,1.2,5,'win'],['f',14.2,15.8,0,2.6,'door'],['f',17,28,1.2,5,'win']],
+ items:[['reception',9,17.4,21,18.3,1],['menuBoard',9,21.85,21,21.95,0,{y:3.2,text:'AMTRAK · THE CARDINAL · CINCINNATI · INDIANAPOLIS · CHICAGO'}],['menuBoard',22.5,18.25,26.5,18.35,0,{y:2.6,text:'DEPARTURES · ON TIME'}],
+  ...[5.5,9,12.5].flatMap(z=>[['bench',5,z,12,z+.6,1],['bench',18,z,25,z+.6,1]]),
+  ...[2.6,3.4,4.2,5,5.8].flatMap(y=>[['art',.0,3,.06,19,0,{y}],['art',29.94,3,30,19,0,{y}]]),
+  ['glassCase',1.2,15,4.2,17,1],['glassCase',25.8,15,28.8,17,1],['menuBoard',.05,10,.15,14,0,{y:7,text:'MUSEUM CENTER'}],
+  ['plant',.6,.6,1.2,1.2,1],['plant',28.8,.6,29.4,1.2,1],['plant',.6,20.6,1.2,21.2,1],['plant',28.8,20.6,29.4,21.2,1],['rug',13,1,17,16.8,0,{col:[150,120,80]}]],
+ people:{clerk:[null,15,19.2,{kit:'m',outfit:1,hair:0,yaw:0}],regular:[null,8,9.8,{kit:'f',outfit:3,hair:2,yaw:Math.PI,sit:true}]},links:[{box:[14,0,16,.5],to:'out'}],spawn:[15,1.4],face:[0,1],clerkAt:[15,16.4]};
 const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK,
  'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES,
- 'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT};
+ 'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT,'home-kid':CHILD_HOME,taproom:TAPROOM,concert:CONCERT,station:STATION};
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[

@@ -6,6 +6,8 @@
 // city (no map data copied). Pure data + helpers, no DOM: Node tests can load it.
 // Space: metres, X = east, Z = south (north is -Z), Y up. Ground is y 0 except the bridge deck (heightAt).
 const {seededRandom}=require("src/utils.js");
+const RP=require("src/engines/mw/ramps.js");
+const TR=require("src/engines/mw/terrain.js");
 const IND=require("src/engines/mw/indy.js");
 
 const ROAD=12,WALK=4.5,LANE=2.75;// carriageway width, sidewalk width, lane centre offset from the street's middle
@@ -33,7 +35,9 @@ const LICKING={x0:330,x1:360,bz0:612,bz1:628};// the drivable/walkable box (wall
 const KY={z0:612};
 
 // deck height over the river (a gentle hump); 0 everywhere else
-function heightAt(x,z){if(z<-10300)return IND.CHI.heightAt(x,z);if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
+function heightAt(x,z){const rp=RP.rampAt(x,z);if(rp>0)return rp;/* stunt ramps (mw/ramps.js) */if(z<-10300)return IND.CHI.heightAt(x,z);if(x>292&&z<-1832&&z>-2310&&x<532)return IND.KI.SC.depthAt(x,z);// Soak City's pools (you wade)
+ if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}
+ if(x>330){const d=IND.EE.deckAt(x,z);if(d>0)return d;const p=IND.EE.poolDepth(x,z);if(p<0)return p;}/* the Purple People Bridge, Sunlite Pool (you wade) */return TR.terrainAt(x,z);/* the hills (mw/terrain.js) */}
 const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
 
 // each intersection's lights run on one of 4 offsets (a quarter of the cycle apart), so the city doesn't flip all at once
@@ -69,11 +73,12 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  cells.push({x0:800,x1:900,z0:620,z1:700,ky:true,town:'dayton'},{x0:800,x1:900,z0:700,z1:792,ky:true,town:'dayton'});
  // Riverpointe (Mom & Dad's complex) at its real size: one open cell east of Dayton Ave (drives, no sidewalk slab)
  cells.push({x0:900,x1:1300,z0:620,z1:1010,ky:true,town:'riverpointe',noSlab:true});
- cells.push(...IND.cells());
+ cells.push(...IND.cells(),...IND.OTR.cells(),...IND.EE.cells());
  for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;if(c.keep){c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;continue;}c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
  // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
  // their own sidewalk, so the city doesn't end in an empty lot
- const H=ROAD/2,E2=[{x0:-330,x1:288-H-4,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
+ // (north of 9th St is Over-the-Rhine now: mw/otr.js gives its blocks and its own edge rows)
+ const H=ROAD/2,E2=[{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:325,side:'e'}];
  for(const e of E2){const walk={x0:e.x0,x1:e.x1,z0:e.z0,z1:e.z1},lot={...walk};if(e.side==='n')lot.z1-=WALK;if(e.side==='w')lot.x1-=WALK;if(e.side==='e')lot.x0+=WALK;
   cells.push({...walk,walk,lot,edge:e.side,cx:(e.x0+e.x1)/2,cz:(e.z0+e.z1)/2});}
  return cells;}
@@ -108,6 +113,8 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
  const lmAt=new Map(LANDMARKS.map(l=>[l.x0+','+l.z0,l]));
  for(const c of cells){const L=c.lot,lm=lmAt.get(c.x0+','+c.z0);c.lm=lm?.id||null;
   if(lm&&(special(c,lm)||IND.special(c,lm,{blds,parks,lots,plazas,R,pick,split})))continue;
+  if(c.town==='east'&&IND.EE.fill(c,{blds,parks,lots,plazas,R}))continue;// the East End (mw/eastEnd.js)
+  if((c.town==='otr'||c.edgeRow)&&IND.OTR.fill(c,{blds,parks,lots,plazas,R}))continue;// Over-the-Rhine + the West End (mw/otr.js)
   if(c.town&&IND.CHI.fill(c,{blds,parks,lots,plazas,R,pick,split}))continue;// Gary + Chicago (mw/chicago.js)
   if(c.town==='north')continue;// the true-layout north side: only its landmark cells hold anything
   if(c.town==='river'||c.town==='burbs'){houses(c,L);continue;}
@@ -235,6 +242,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
   return false;}
  IND.KI.build({blds,parks,lots,plazas});// Kings Island: gate, International Street, the hangar, the front lot
+ IND.OTR.build({blds,parks,lots,plazas});IND.EE.build({blds,parks,lots,plazas});// Union Terminal, its plaza, the lawn and the lot in front
  return {cells,blds,parks,lots,plazas};}
 
 // ---------------------------------------------------------------- collision: axis-aligned boxes in XZ (+ height) and circles
@@ -245,10 +253,11 @@ function solids(city){const box=[],circ=[];
  for(const p of city.parks)if(p.kind==='ballpark'){const w=p;box.push({x0:w.x0+6,x1:w.x1-6,z0:w.z0+8,z1:w.z1-4,top:26,kind:'stadium'});}
  // the river: walls along both banks except the bridge gap; bridge railings
  const r=RIVER,bx=BRIDGE.x,bw=BRIDGE.w/2;
- box.push({x0:-400,x1:bx-bw,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'},{x0:bx+bw,x1:WORLD.x1+40,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'});
+ const pp=IND.EE.PPB;box.push({x0:-400,x1:bx-bw,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'},{x0:bx+bw,x1:pp.x-pp.w/2,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'},{x0:pp.x+pp.w/2,x1:IND.EE.LM.x0,z0:r.z0-6,z1:r.z1+6,top:-1,kind:'river'});
  box.push({x0:LICKING.x0,x1:LICKING.x1,z0:LICKING.bz1,z1:WORLD.z1+40,top:-1,kind:'river'});
  // world edge: everything in WORLD that isn't one of the regions you can be in (Cincinnati, the road, Indy...)
  const W=WORLD;box.push(...IND.edgeBoxes(9));
+ box.push(...IND.OTR.solids(),...RP.solids());{const e=IND.EE.solids();box.push(...e.box);circ.push(...e.circ);}// Union Terminal's dome, the fountain, the rail yard fence
  // Indy: the monument (Monument Circle), the White River behind the homes
  for(const p of city.plazas)if(p.kind==='circle')circ.push({x:p.x,z:p.z,r:9,top:6,kind:'monument'});
  // Home's above-ground pool, the trailers parked along the plant's driveway
@@ -267,7 +276,7 @@ function solids(city){const box=[],circ=[];
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
- box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'},{x0:330,x1:W.x1,z0:-420,z1:r.z0-6,top:9,kind:'edge'});
+ box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'});// (the Ohio side east of Broadway: the East End, mw/eastEnd.js, closes its own bluffs)
  return {box,circ};}
 
 // a coarse grid over the boxes so a lookup only tests nearby ones
@@ -278,10 +287,12 @@ function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
 // on a street of the map (Cincinnati/KY + Indy)
 const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)||EW.some(([,sz,x0,x1])=>Math.abs(z-sz)<m&&x>x0-m&&x<x1+m);
 // where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
-function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
+function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z)&&!IND.EE.dryBank(x,z)&&!IND.EE.onPPB(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
+ {const e=IND.EE.surfaceAt(x,z);if(e)return e;}
  if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
  if(IND.KI.inPark(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// Kings Island: the park's walks and lawns, the gate plaza
+ if(IND.OTR.inside(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// the West End's lawn + Union Terminal's plaza
  return 'road';}
 
 // the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy, 'h' = I-65 on
