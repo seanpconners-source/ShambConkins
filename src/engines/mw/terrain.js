@@ -51,7 +51,14 @@ function drape(g){if(!g||!g.I.length)return;const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.
   U.push((U[a*2]+U[b*2])/2,(U[a*2+1]+U[b*2+1])/2);Cl.push((Cl[a*4]+Cl[b*4])/2,(Cl[a*4+1]+Cl[b*4+1])/2,(Cl[a*4+2]+Cl[b*4+2])/2,(Cl[a*4+3]+Cl[b*4+3])/2);return i;};
  const out=[],n0=nv();
  const len=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+2]-P[b*3+2]);
+ // adaptive: a triangle is split only while the ground under it bends more than TOL (or it is very long); walls (steep faces)
+ // are split only when they are long. Flat stretches stay big, so the hills cost far fewer triangles.
+ const TH=[],th=v=>TH[v]!==undefined?TH[v]:(TH[v]=terrainAt(P[v*3],P[v*3+2])),TOL=.1,steep=(a,b,c)=>{const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2];
+  const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;return Math.abs(ny/l)<.5;};
  const split=(a,b,c,res,depth)=>{const ab=len(a,b),bc=len(b,c),ca=len(c,a),m=Math.max(ab,bc,ca);if(m<=res||depth>14){out.push(a,b,c);return;}
+  if(steep(a,b,c)&&m<=res*4){out.push(a,b,c);return;}
+  if(m<=res*5){const em=(p,q)=>Math.abs(terrainAt((P[p*3]+P[q*3])/2,(P[p*3+2]+P[q*3+2])/2)-(th(p)+th(q))/2)<TOL,cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
+   if(em(a,b)&&em(b,c)&&em(c,a)&&Math.abs(terrainAt(cx,cz)-(th(a)+th(b)+th(c))/3)<TOL){out.push(a,b,c);return;}}
   if(m===ab){const d=mid(a,b);split(a,d,c,res,depth+1);split(d,b,c,res,depth+1);}else if(m===bc){const d=mid(b,c);split(a,b,d,res,depth+1);split(a,d,c,res,depth+1);}else{const d=mid(c,a);split(a,b,d,res,depth+1);split(d,b,c,res,depth+1);}};
  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];let f=null;for(const v of [a,b,c]){f=inBox(P[v*3],P[v*3+2]);if(f)break;}
   if(!f){const cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;f=inBox(cx,cz);}
