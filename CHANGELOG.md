@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.99.112
+- More work on an unfinished Test Game.
+
 ## v0.99.111
 - Family Squabble plays with real surveys now: 2,666 questions that real people were asked, with the real number of people who gave each answer (it had 91 questions with made-up numbers). Lucky reads every one of them out loud, and questions you've had lately stay out of the deck.
 - The board understands many more ways to say the same thing: "vehicle" counts for "car", "tp" for "toilet paper", "cop" for "police officer".
