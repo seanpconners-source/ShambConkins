@@ -34,7 +34,7 @@ const save = (name, data) => fs.writeFileSync(path.join(outDir, name + '.png'), 
 const ZOOMS = standin ? [1] : [1, 2];
 
 // ---------------------------------------------------------------- sheets
-const sheetNames = await page.evaluate(() => Object.keys(require('src/data/hordeSprites.js').SHEETS).filter(n => n !== 'survivor-p2'));
+const sheetNames = await page.evaluate(() => Object.entries(require('src/data/hordeSprites.js').SHEETS).filter(([n, d]) => n !== 'survivor-p2' && !d.space).map(e => e[0]));
 for (const name of sheetNames) for (const zoom of ZOOMS) {
   const data = await page.evaluate(({name, zoom, standin}) => {
     const HS = require('src/data/hordeSprites.js'), HD = require('src/engines/hordeData.js'), TAU = Math.PI * 2;
@@ -97,7 +97,7 @@ for (const name of sheetNames) for (const zoom of ZOOMS) {
 }
 
 // ---------------------------------------------------------------- pictures
-const picNames = await page.evaluate(() => Object.keys(require('src/data/hordeSprites.js').PICTURES));
+const picNames = await page.evaluate(() => Object.entries(require('src/data/hordeSprites.js').PICTURES).filter(e => !e[1].space).map(e => e[0]));
 for (const name of picNames) for (const zoom of ZOOMS) {
   const data = await page.evaluate(({name, zoom, standin}) => {
     const HS = require('src/data/hordeSprites.js'), HD = require('src/engines/hordeData.js'), TAU = Math.PI * 2;

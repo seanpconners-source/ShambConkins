@@ -6,7 +6,7 @@ const {audioContext}=require('src/audio.js');
 const {store}=require('src/state.js');
 let USER={};try{USER=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const R={
- tap:[['o','triangle',620,520,.05,.18]],select:[['o','square',520,520,.05,.09],['o','square',780,780,.09,.09,.05]],back:[['o','square',420,260,.1,.09]],
+ clink:[['o','sine',2600,2400,.07,.12],['o','triangle',3900,3700,.04,.06]],tap:[['o','triangle',620,520,.05,.18]],select:[['o','square',520,520,.05,.09],['o','square',780,780,.09,.09,.05]],back:[['o','square',420,260,.1,.09]],
  tick:[['o','square',1500,1200,.02,.06]],tock:[['o','triangle',700,560,.04,.16]],ding:[['o','sine',1320,1310,.5,.2],['o','sine',2640,2630,.3,.07]],buzz:[['o','sawtooth',130,110,.4,.16],['o','square',98,92,.4,.09]],
  coin:[['o','square',988,988,.06,.1],['o','square',1319,1319,.22,.1,.06]],gem:[['o','sine',1200,1700,.09,.14],['o','sine',1800,2400,.16,.09,.05]],fruit:[['o','triangle',640,980,.07,.2],['n','bandpass',2600,1800,.05,.07]],
  power:[['o','square',330,330,.07,.09],['o','square',440,440,.07,.09,.07],['o','square',554,554,.07,.09,.14],['o','square',659,880,.24,.1,.21]],

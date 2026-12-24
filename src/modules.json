@@ -754,7 +754,11 @@
   "src/engines/fight/sim.js",
   "src/engines/fight/poses.js",
   "src/engines/fight/stages.js",
-  "src/engines/shambFighter.js"
+  "src/engines/shambFighter.js",
+  "src/engines/horde/spaceArt.js",
+  "src/engines/horde/spaceProps.js",
+  "src/engines/horde/spaceData.js",
+  "src/engines/horde/spaceRun.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

@@ -1,4 +1,4 @@
-// RUN AT THE SCREEN (Crash Bandicoot's chase levels): course, rules and a test bot, pure. The runner goes toward +z, the camera backs away in
+// RUN AT THE SCREEN (a chase toward the camera): course, rules and a test bot, pure. The runner goes toward +z, the camera backs away in
 // front of him, and something enormous is behind. x = -HW..HW across the path. Our own courses; every one is finished by the bot in
 // tests/action-sims.mjs. Pieces are laid at fixed z, so both players of a duel meet exactly the same things.
 const HW=2.3,DT=1/120,GR=21,JV=8.1,clamp=(v,a,b)=>v<a?a:v>b?b:v;

@@ -26,6 +26,15 @@ const ENEMY_SIZES={shambler:46,runner:42,crawler:38,bloater:72,bat:34,spitter:48
 // BODY_K) a 46-unit shambler only came up to the survivor's shoulders. Feet stay on the same spot; hitboxes unchanged.
 const ENEMY_ART_K=1.5;
 for(const [id,sz] of Object.entries(ENEMY_SIZES)){const w=sz*PX;SHEETS['enemy-'+id]={frame:[w,w],foot:[w/2,Math.round(w*44/48)],rows:{walk:4},enemy:id,sz};}
+// HORDE LEVEL 2 (Drop Zone Six, src/engines/horde/): the same kinds of slots, looked up with the theme 'space'. Enemies as
+// above ([size,1] = a second row `alt`: the pod open, the chair spinning, the Overtime Unit on its hands), marine-<class> like
+// survivor-p1 (no head, no arms: the game adds the face, the arms and the gun), s<sector>-<prop>-<n> props (260x280, ground
+// point at 130,260), ground-s<sector> (512 seamless), ship (600x380), icon-<id> glyphs. Brief: docs/art-for-gpt/DROP-ZONE-SIX-ART.md
+const SPACE_ENEMIES={grub:38,scythe:58,needle:46,boiler:64,siege:92,juggerbug:170,clinger:38,stalker:62,pod:[48,1],spitjaw:62,matron:92,matriarch:168,cinder:54,wisp:42,hog:68,stoker:54,bell:78,brute:92,foreman:172,acolyte:52,mirror:60,templar:70,puff:34,husk:56,giant:100,cathedral:184,scrubber:44,clerk:52,guard:54,bunny:36,chair:[52,1],vendor:66,auditor:60,barista:92,helpdesk:182,blindspot:62,overtime:[58,1],lampfish:54,thresher:62,thinktank:200};
+for(const [id,v] of Object.entries(SPACE_ENEMIES)){const sz=Array.isArray(v)?v[0]:v,w=sz*PX;SHEETS['enemy-'+id]={frame:[w,w],foot:[w/2,Math.round(w*44/48)],rows:Array.isArray(v)?{walk:4,alt:4}:{walk:4},enemy:id,sz,space:1};}
+const MARINES=['rifleman','shield','brawler','nuker','newguy','monk','scientist','freelancer'];
+for(const id of MARINES)SHEETS['marine-'+id]={...SHEETS['survivor-p1'],neckRows:null,space:1};
+const SPACE_PROPS={big:2,mid:2,crate:1,barrel:3,lamp:2,bush:1,bones:1,rubble:1};
 // WEAPON + EFFECT SHEETS (Nov 13, owner: 'cool sprites for the nails, the chainsaw swipe, the shells, the explosions... all of
 // it'). Top-down like the rest of the map, transparent, frames left to right in one row. `pivot` = the point that sits on
 // the spot the game gives (blast centre, the player for the swipe, the barrel end for the muzzle flash, the ground for
@@ -103,6 +112,11 @@ for(const id of ICON_IDS)PICTURES['icon-'+id]={kind:'icon',icon:id,size:[128,128
 Object.assign(PICTURES,{'proj-shell':{kind:'shot',size:[32,16]},'proj-nail':{kind:'shot',size:[48,12]},
  'shot-spit':{kind:'shot',size:[32,32]},'shot-fire':{kind:'shot',size:[32,32]},'shot-curse':{kind:'shot',size:[32,32]}});
 
+for(let i=1;i<=6;i++){PICTURES['ground-s'+i]={kind:'ground',size:[512,512],space:1};for(const [k,n] of Object.entries(SPACE_PROPS))for(let v=1;v<=n;v++)PICTURES[`s${i}-${k}-${v}`]={kind:'sprop',size:[260,280],foot:[130,260],space:1};}
+PICTURES.ship={kind:'building',size:[600,380],foot:[300,360],space:1};
+const SPACE_ICONS=['rifle','smart','knocker','bigone','arc','splinter','disc','laser','flame','sentry','junk','nuke','strike','drones','field','charge','stim','plate','battery','patch','coolant','crystal','driver','core','tractor','dice','intel','boots','wallet','beacon','ration'];
+for(const id of SPACE_ICONS)PICTURES['icon-'+id]={kind:'icon',icon:id,size:[128,128],space:1};
+
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const imgs=new Map();
 const has=name=>!!USER['horde:'+name];
@@ -126,7 +140,7 @@ function targetW(name,w){
  if(d.kind==='fx')return Math.min(w,d.size[0]);        // rain pictures: keep template px             // drawn 12-24 px
  const tw=d.frame?Math.max(...Object.values(d.rows))*d.frame[0]:d.size[0];   // template px (PX per world unit)
  if(d.fx)return Math.min(w,tw);                   // effects are drawn up to template size or bigger: keep template px
- const k=d.enemy?ENEMY_ART_K:/^survivor-/.test(base)?SURVIVOR_K:1;          // drawn this many times the template size
+ const k=d.enemy?ENEMY_ART_K:/^(survivor|marine)-/.test(base)?SURVIVOR_K:1;          // drawn this many times the template size
  return Math.min(w,Math.ceil(tw/PX*k*OUT_PX));
 }
 function shrink(name,img){
@@ -157,4 +171,4 @@ function frameRect(sh,row,f){
 }
 // Neck spot [x,y] (template px) of frame f of a row, or null when the sheet has none.
 function neckAt(def,row,f){const r=def.neckRows&&def.neckRows[row];if(!r||!r.length)return null;return r[((f%r.length)+r.length)%r.length];}
-Object.assign(exports,{PX,SHEETS,PICTURES,ENEMY_SIZES,ENEMY_ART_K,ICON_IDS,SURVIVOR_K,has,picture,loadHorde,sheet,frameRect,neckAt,release});
+Object.assign(exports,{SPACE_ENEMIES,MARINES,SPACE_PROPS,SPACE_ICONS,PX,SHEETS,PICTURES,ENEMY_SIZES,ENEMY_ART_K,ICON_IDS,SURVIVOR_K,has,picture,loadHorde,sheet,frameRect,neckAt,release});
