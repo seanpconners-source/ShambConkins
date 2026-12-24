@@ -48,3 +48,10 @@ key setup. Steps:
 
 STATUS, Dec 20: the clips are in, but the key saved on the "USS Suite" cloud environment is refused (401 Invalid Token).
 The owner needs to save a working key again in that environment's settings (Network secrets, host api.fish.audio).
+
+## Regis reads the questions (`assets/music/wm-qp-<n>.mp3`)
+
+One clip per question ("the question. A: .. B: .. C: .. D: .."), 2,692 questions and 28 Fastest Finger ones, made like his other
+lines (real clips as the sample, free model). Eight clips to a file because the website may hold 20,000 files; where each one starts
+and when he says each letter is in `src/data/regisQuestions.js`. Changed or new questions:
+`NODE_USE_ENV_PROXY=1 node tools/millionaire/regis-questions.mjs` makes what's missing and packs again (needs the fish.audio key).

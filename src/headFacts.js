@@ -116,5 +116,5 @@ function skinOf(id){if(TONES.has(id))return TONES.get(id);const sp=faceSprite(id
   if(r.length>6){r.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const m=r.slice(Math.floor(r.length*.5),Math.floor(r.length*.85)+1);c=[0,1,2].map(i=>m.reduce((s,v)=>s+v[i],0)/m.length);}}catch{}
  TONES.set(id,c);return c;}
 function drawNeck(g,id,x,y,w){const c=skinOf(id),s=(a,b,d)=>`rgb(${[c[0]*a,c[1]*b,c[2]*d].map(Math.round).join(',')})`,gr=g.createLinearGradient(0,y-w*.1,0,y+w*.42);gr.addColorStop(0,s(.55,.45,.42));gr.addColorStop(1,s(.86,.77,.73));g.fillStyle=gr;
- g.beginPath();g.moveTo(x-w*.34,y-w*.5);g.lineTo(x-w*.34,y-w*.02);g.quadraticCurveTo(x-w*.35,y+w*.2,x-w*.47,y+w*.34);g.lineTo(x+w*.47,y+w*.34);g.quadraticCurveTo(x+w*.35,y+w*.2,x+w*.34,y-w*.02);g.lineTo(x+w*.34,y-w*.5);g.fill();}
+ /* narrow at the top: it must never look out beside a slim jaw */g.beginPath();g.moveTo(x-w*.16,y-w*.4);g.quadraticCurveTo(x-w*.33,y-w*.24,x-w*.34,y-w*.02);g.quadraticCurveTo(x-w*.35,y+w*.2,x-w*.47,y+w*.34);g.lineTo(x+w*.47,y+w*.34);g.quadraticCurveTo(x+w*.35,y+w*.2,x+w*.34,y-w*.02);g.quadraticCurveTo(x+w*.33,y-w*.24,x+w*.16,y-w*.4);g.fill();}
 Object.assign(exports,{drawNeck,skinOf,skinReady,headFacts,lookDir,flipFor,faceFit,drawFace,faceGeom,faceHeight,drawFaceById,faceSprite,facesLoading});

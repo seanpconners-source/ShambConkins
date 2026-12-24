@@ -10,7 +10,9 @@ const {store}=require('src/state.js');
 const {REGIS_VOICE_LINES,REGIS_REAL}=require('src/data/regisVoice.js');
 const {REGIS_LINES}=require('src/data/regisLines.js');
 const {nameKey}=require('src/data/tpirVoice.js');
+const {CLIPS}=require('src/data/regisQuestions.js');
 const {crowdTake}=require('src/engines/gameshow/houseCrowd.js');
+const {assetBytes}=require('src/data/userPortraits.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const LINE=Object.fromEntries(REGIS_VOICE_LINES.map(l=>[l[0],l]));
 const REALT=Object.fromEntries(REGIS_LINES.map(l=>[l[0],l]));
@@ -22,7 +24,8 @@ function createWmSound(rand=Math.random){
  let alive=true;const live=new Set();
  // music: {a, name, vol, end(res)} ; voice: {a, done()}
  let music=null,voice=null,ducked=false,crowdA=null;
- const url=k=>USERP['music:'+k];
+ const cuts=new Map();// Regis reading a question, cut out of its pack: id -> promise of {k,cues,end} (null = no voice for it)
+ const own={},url=k=>own[k]||USERP['music:'+k];
  function make(k,vol,loop){if(!alive||!url(k)||typeof Audio==='undefined')return null;const a=new Audio(url(k));a.volume=vol;a.loop=loop;live.add(a);a.addEventListener('ended',()=>live.delete(a));a.play().catch(()=>{});return a;}
  function fadeOut(a,s=.25){if(!a)return;const v0=a.volume;let k=0;const n=Math.max(1,Math.round(s*30));const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*(1-k/n));}catch{}if(k>=n){clearInterval(iv);a.pause();live.delete(a);}},1000/30);}
  const level=m=>m?m.vol*(ducked?DUCK:1):0;
@@ -62,7 +65,14 @@ function createWmSound(rand=Math.random){
    const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1200,text.length*62))+extra);p.text=text;return p;},
   // a contestant's name, said like "<name>," (wm-v-nm-<slug>), on the voice channel
   name(n){const k='wm-v-'+nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:600);},
+  // Regis reading question `id` (src/data/regisQuestions.js, 8 to a file): load() gets it ready ahead of time, read() plays it.
+  // {cues:[when he says A, B, C, D], end, t = seconds into it, done = resolves at the end or when it's cut}
+  load(id){const c=CLIPS.get(id),u=c&&USERP['music:wm-qp-'+c[0]];if(!u||!on())return Promise.resolve(null);
+   if(!cuts.has(id))cuts.set(id,(async()=>{try{const b=await assetBytes(u);if(!alive)return null;const k='q:'+id;own[k]=URL.createObjectURL(new Blob([b.slice(c[1],c[1]+c[2])],{type:'audio/mpeg'}));return {k,cues:c.slice(4,-1).map(v=>v/100),end:c[c.length-1]/100};}catch{cuts.delete(id);return null;}})());
+   return cuts.get(id);},
+  async read(id,wait=2500){const q=await Promise.race([this.load(id),new Promise(r=>setTimeout(()=>r(null),wait))]);if(!q||!alive||!on())return null;
+   const done=speak(q.k,q.end*1000+2500),a=voice?.a;return a?{cues:q.cues,end:q.end,done,get t(){return a.currentTime;}}:null;},
   skip(){stopVoice();},
   get talking(){return !!voice?.a;},
-  stop(){alive=false;stopVoice();stopMusic(0);crowdA=null;for(const a of live)try{a.pause();}catch{}live.clear();}};}
+  stop(){alive=false;stopVoice();stopMusic(0);crowdA=null;for(const a of live)try{a.pause();}catch{}live.clear();for(const k in own)URL.revokeObjectURL(own[k]);}};}
 Object.assign(exports,{createWmSound,WM_BED:BED});

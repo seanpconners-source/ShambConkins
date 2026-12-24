@@ -1,8 +1,21 @@
 # Changelog
 
-## v0.99.117
+## v0.100.1
 - Online on two phones: Shambtal Kombat, TowerFall Arrow Arena, Death Proof and South Park Dodgeball now finish properly. After the last point both phones could stay on the final picture for good.
 - Shambtal Kombat: a finishing move no longer makes one phone fall a step behind the other.
+
+## v0.100.0
+**Who Wants to Be a Millionaire**
+- Regis reads every question and all four answers out loud, and each answer comes up as he says it, like on the show. All 2,692 questions and the Fastest Finger ones. A tap shows everything at once.
+- Heads are right: the family, the crowd, the ten at Fastest Finger, the hot seat and the walk-on all follow one rule, the same size for everybody, with the chin on the collar.
+- Hands are whole again: no more cut-off fingers, square edges or white scraps on the family and the crowd.
+- Regis walks out from the wings with real steps instead of rocking on the spot.
+- The logo stays up longer so the theme can play, and the end theme plays out before the curtain.
+- Phone a Friend, the audience's chart and the cheque line up with their pictures.
+
+**Shambtal Kombat**
+- On the ladder and in One Fight the other fighter is a real opponent now. Your buttons used to drive both of them.
+- Fighters and the people watching have heads that fit: the same size for everybody, sitting on the neck.
 
 ## v0.99.116
 - More work on an unfinished Test Game.

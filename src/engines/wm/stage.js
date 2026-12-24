@@ -11,9 +11,7 @@ const {NECKS}=require('src/data/wmNecks.js');
 // Faces on GPT's headless bodies: src/engines/gameshow/heads.js (one rule for every show). wear(): the neck in the collar's hole, the
 // body, the head with its chin on the spot placed for this body (src/data/wmNecks.js: [x, chin y, face width]), then the hand that belongs in front.
 const maskOf=n=>WS.picture(n+'-mask');
-// CHIN_UP: every head sits this share of a face width higher than the measured spot (owner, Dec 24: "the heads are a little low")
-const CHIN_UP=.16;
-function wear(g,id,mood,nk,at,k,dir,body,front=null){const [x,y0]=at(nk[0],nk[1]),y=y0-nk[2]*k*CHIN_UP;drawNeck(g,id,x,y,nk[2]*k*.82);body();headAt(g,id,mood,x,y,nk[2]*k,dir);if(front)front();}
+function wear(g,id,mood,nk,at,k,dir,body,front=null){const [x,y]=at(nk[0],nk[1]);drawNeck(g,id,x,y,nk[2]*k*.82);body();headAt(g,id,mood,x,y,nk[2]*k,dir,{even:.5,skull:true});if(front)front();}
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const money=n=>'$'+n.toLocaleString('en-US');
 function txt(g,str,x,y,size,col,{font='"SC Nunito",sans-serif',w=900,max=0,align='center'}={}){g.save();g.font=`${w} ${size}px ${font}`;g.textAlign=align;g.textBaseline='middle';
@@ -77,7 +75,7 @@ const layOf=(base,bd)=>LAY[base]?.[bd?.shape||'wide'];
 const SEATS={'set-family':{wide:{x:[.2,.51,.82],rows:[[.27,.66]]},tall:{x:[.19,.5,.82],rows:[[.52,.69]]},fold:{x:[.18,.5,.83],rows:[[.46,.77]]}},
  'set-audience':{wide:{x:[.117,.27,.425,.578,.73,.883],rows:[[.074,.227],[.3,.458],[.537,.694],[.768,.93]]},tall:{x:[.12,.32,.51,.7,.89],rows:[[.1,.2],[.29,.39],[.487,.594],[.703,.813]]},
   fold:{x:[.1,.216,.333,.449,.562,.678,.798,.918],rows:[[.063,.174],[.3,.42],[.557,.689],[.829,.958]]}}};
-// GPT's crowd strips: 8 poses of one waist-up person, 256 px apart; face circle at (128,110) d 92, waist at the bottom (512)
+// GPT's crowd strips: 8 poses of one waist-up person, 320 px apart (tools/millionaire/strip-cells.py), 256 px of person each; face circle at (128,110) d 92, waist at the bottom (512)
 const STRIP={ff:4,family:3,aud:4},POSE={ff:{normal:0,type:1,think:2,look:3,win:4,sad:5,clap:6,gasp:7},family:{normal:0,clap:1,nervous:2,win:3,sad:4,wave:5,think:6,point:7},
  aud:{normal:0,think:0,clap:1,vote:2,gasp:3,laugh:4,win:5,cheer:5,nervous:6,stand:7,sad:3}};
 const hashId=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h);};
@@ -86,10 +84,10 @@ const WOMEN={ff:[2,4],family:[1],aud:[2,4]},MEN={ff:[1,3],family:[2,3],aud:[1,3]
 const stripN=(group,id)=>{const b=lookOf(id).build,l=b==='f'?WOMEN[group]:b==='m'?MEN[group]:null;return l?l[hashId(id)%l.length]:1+hashId(id)%STRIP[group];};
 const stripOf=(group,id)=>WS.picture(`${group}-body-${stripN(group,id)}`);
 // one waist-up person from a strip: (x, waist y), cell height h
-function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16,dir=-1,wear1=-1){const n=stripN(group,id),nm=`${group}-body-${n}`,pic=WS.picture(nm);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512,
+function stripPerson(g,group,id,x,y,h,pose,mood,fade=.16,dir=-1,wear1=-1){const n=stripN(group,id),nm=`${group}-body-${n}`,pic=WS.picture(nm);if(!pic)return false;const cell=POSE[group][pose]??POSE[group][mood]??0,k=h/512,cw=pic.width/8,/* the person's own 256 px in the middle of the cell */
   suit=group==='ff'&&n>=3,H=Math.ceil(h/24)*24,
   // the same few bodies in different colours of clothes, never the same as the person beside them; hands and neck in the face's colour
-  b=bodyFor(nm+'/'+cell,pic,maskOf(nm),[cell*256,0,256,512],H/2,H,{id,dye:wear1<0?null:(suit?SUITS:DYE)[(wear1*3+1)%(suit?SUITS:DYE).length],suit:suit?1:0,fade,one:true}),put=c=>()=>g.drawImage(c,x-128*k,y-h,256*k,h);
+  b=bodyFor(nm+'/'+cell,pic,maskOf(nm),[cell*cw,0,cw,512],H*cw/512,H,{id,dye:wear1<0?null:(suit?SUITS:DYE)[(wear1*3+1)%(suit?SUITS:DYE).length],suit:suit?1:0,fade}),put=c=>()=>g.drawImage(c,x-cw/2*k,y-h,cw*k,h);
  wear(g,id,mood,NECKS[nm][cell],(px,py)=>[x+(px-128)*k,y-h+py*k],k,dir,put(b.cv),b.front&&put(b.front));return true;}
 // the camera focus for a seated group: the heads of row 0 (family) or all rows, picture fractions
 function seatFocus(base,shape,n=99){const sp=SEATS[base]?.[shape];if(!sp)return null;const rows=sp.rows.slice(0,Math.max(1,Math.ceil(n/sp.x.length)));
@@ -134,9 +132,11 @@ function conBody(g,id,nm,pic,mood,x0,y0,k,fl,dir){const q=Math.min(1,Math.ceil(k
   put=c=>()=>{g.save();g.translate(x0,y0);g.scale(fl,1);g.drawImage(c,0,0,pic.width*k,pic.height*k);g.restore();};
  wear(g,id,mood,NECKS[nm],(px,py)=>[x0+fl*px*k,y0+py*k],k,dir,put(b.cv),b.front&&put(b.front));}
 const CON_K=1.06;// GPT drew the contestants a little smaller than Regis
+const CON_STEP=.16;// the ground one of their walking pictures covers (their heights)
 const SHIRTS=['#2f6bd8','#c23b4e','#3a9a5b','#8a5ad8','#d88a2f','#2fa3b3','#6b6b78','#b3477d'];
-function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,arms='down',body=null,t=0}={}){
- if(arms==='walk')arms='walk'+(1+Math.floor(t*4.5)%4);const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
+function person(g,id,x,y,h,{seated=true,cu=false,mood='normal',dir=-1,shirt=0,arms='down',body=null,t=0,gone=null}={}){
+ if(arms==='walk')arms='walk'+[1,2,3,2][Math.floor((gone??t*.72)/CON_STEP)%4];// the 4th picture is the 1st stride again: 1 2 3 2 is the whole cycle
+ const kind=cu?'cu':seated?'sit':'stand',pic=body?WS.picture(`con-${body}-${kind}-${arms}`)||WS.picture(`con-${body}-${kind}-neutral`):null;
  if(pic){const nm=WS.picture(`con-${body}-${kind}-${arms}`)?`con-${body}-${kind}-${arms}`:`con-${body}-${kind}-neutral`,k=h*CON_K/pic.height,fl=kind==='stand'?(dir>0?1:-1):(dir<0?1:-1);
   conBody(g,id,nm,pic,mood,x-fl*pic.width/2*k,y-pic.height*k,k,fl,dir);return;}
  const u=h/10,c=SHIRTS[shirt%SHIRTS.length];g.save();g.translate(x,y);
@@ -221,11 +221,21 @@ function ffRow(g,bd,ids,{pose=()=>null,mood=()=> 'normal',t=0,glow=-1,label=()=>
 // the walk-down: the contestant walks in from the left, Regis waits on the right (both standing, in the foreground)
 function walkShot(g,bd,base,c,p,{t=0,talk=false,regMood='welcome',conArms=null,mood='win'}={}){const L=layOf(base,bd);if(!bd||!L)return false;const hp=L.h*bd.ph,[,fy]=bd.map(.5,L.floor);
  const [hx]=bd.map(L.host,L.floor),[x0]=bd.map(L.from,L.floor),x=x0+(hx-hp*.42-x0)*p;
- regis(g,hx,fy,hp,{seated:false,dir:-1,talk,t,mood:regMood});if(c)person(g,c.id,x,fy,hp,{seated:false,mood,arms:conArms||(p<1?'walk':'shake'),shirt:c.shirt,body:c.body,dir:1,t});return true;}
-// Regis alone on the stage floor (the open): walks from the right to the middle, then welcomes everybody
-function hostShot(g,bd,base,p,{t=0,talk=false,mood='welcome'}={}){const L=layOf(base,bd);if(!bd||!L)return false;const hp=L.h*bd.ph,[,fy]=bd.map(.5,L.floor),[x1]=bd.map(.5,L.floor),x0=bd.map(.98,L.floor)[0];
- const x=x0+(x1-x0)*Math.min(1,p);regis(g,x,fy,hp,{seated:false,dir:-1,talk,t,mood:p<1?'walk'+(1+Math.floor(t*3.2)%2):mood});return true;}
-const hostFocus=(base,shape,p)=>{const L=LAY[base]?.[shape];if(!L)return null;const x=.98+(.5-.98)*Math.min(1,p);return [x-L.h*.45,L.floor-L.h*1.02,x+L.h*.45,L.floor+.01];};
+ regis(g,hx,fy,hp,{seated:false,dir:-1,talk,t,mood:regMood});if(c)person(g,c.id,x,fy,hp,{seated:false,mood,arms:conArms||(p<1?'walk':'shake'),shirt:c.shirt,body:c.body,dir:1,t,gone:(x-x0)/hp});return true;}
+// HIS WALK (tools/millionaire/regis-walk.py, owner, Dec 24: "like he's just rocking back and forth"): 24 frames of a real walking cycle,
+// WALK.stride = how far one cycle takes him (his picture's heights), so the frame comes from the ground still to cover (he stops with his feet together, .34) and no shoe slides
+const WALK={cols:6,rows:4,n:24,ar:432/768,stride:.43,far:1.33,secs:1.12};// far = how far he comes (heights), secs = one cycle
+const WALK_SECS=WALK.far/WALK.stride*WALK.secs;
+// p 0..1 of WALK_SECS -> how much of the way is done: a steady walk, the last step shorter
+const strode=p=>{p=clamp(p,0,1);return p<.8?p*1.08:.864+(1-.864)*(1-Math.pow(1-(p-.8)/.2,1.59));};
+function regisWalk(g,x,fy,h,gone,dir=-1,alpha=1){const im=WS.picture('host-walk');if(!im)return false;const w=im.width/WALK.cols,hh=im.height/WALK.rows,f=((Math.floor((gone/WALK.stride+.34)*WALK.n)%WALK.n)+WALK.n)%WALK.n,H=h,W=h*WALK.ar;
+ g.save();g.globalAlpha*=alpha;g.translate(x,fy);if(dir<0)g.scale(-1,1);g.drawImage(im,f%WALK.cols*w,Math.floor(f/WALK.cols)*hh,w,hh,-W/2,-H,W,H);g.restore();return true;}
+// Regis alone on the stage floor (the open): walks in from off the right to the middle, then welcomes everybody
+const hostX=(L,iw,ih,p)=>.5+WALK.far*L.h*ih/iw*(1-strode(p));
+function hostShot(g,bd,base,p,{t=0,talk=false,mood='welcome',done=1}={}){const L=layOf(base,bd);if(!bd||!L)return false;const hp=L.h*bd.ph,[x,fy]=bd.map(hostX(L,bd.iw,bd.ih,p),L.floor);
+ if(p<1||done<1){if(regisWalk(g,x,fy,hp,WALK.far*(strode(p)-1))){if(p>=1){g.save();g.globalAlpha=done;regis(g,x,fy,hp,{seated:false,dir:-1,talk,t,mood});g.restore();}return true;}}
+ regis(g,x,fy,hp,{seated:false,dir:-1,talk,t,mood:p<1?'walk1':mood});return true;}
+const hostFocus=(base,shape,p,iw=16,ih=9)=>{const L=LAY[base]?.[shape];if(!L)return null;const x=Math.min(.86,hostX(L,iw,ih,p));return [x-L.h*.45,L.floor-L.h*1.02,x+L.h*.45,L.floor+.01];};
 const walkFocus=(base,shape)=>{const L=LAY[base]?.[shape];if(!L)return null;return [L.from,L.floor-L.h*1.02,Math.min(1,L.host+L.h*.3),L.floor+.01];};
 // a close-up framed in `rect` (the free part of the screen): the face F wide, a little above the middle of the rect, the
 // body down past the bottom of the screen (a close-up picture when it reaches, else the seated one cropped by the frame)
@@ -249,24 +259,32 @@ function lowerThird(g,W,H,name,sub,k=1,bottom=H){const w=Math.min(W*.7,520),h=Ma
  const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,'#1b2fb3');gr.addColorStop(1,'rgba(10,16,80,.0)');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='#d9b45a';g.fillRect(x,y,4,h);
  txt(g,name,x+16,y+h*.36,h*.42,'#fff',{align:'left',max:w*.9});if(sub)txt(g,sub,x+16,y+h*.74,h*.24,'#cbd5ff',{align:'left',w:700,max:w*.9});g.restore();}
 // ---- the phone a friend screen: their face in the window, the 30-second clock ring sweeping
-function phoneScreen(g,W,H,id,name,left,t){const pic=WS.picture('phone-screen'),s=Math.min(W*.9,H*.75*1.33),w=s,h=s*.75,x=(W-w)/2,y=(H-h)/2-H*.04;
+// GPT's picture (measured, fractions of 1200x900): the round window, the ring of 30 seconds round it, the name bar
+const PHONE={cx:598/1200,cy:479/900,r:203/900,r0:213/900,r1:258/900,bar:[240/1200,766/900,715/1200,96/900],num:[985/1200,250/900]};
+function phoneScreen(g,W,H,id,name,left,t){const pic=WS.picture('phone-screen'),s=Math.min(W*.96,H*.78*1.33),w=s,h=s*.75,x=(W-w)/2,y=(H-h)/2-H*.05,hot=left<=5?'#ff5a4a':'#ffb43a';
  g.fillStyle='rgba(2,3,20,.85)';g.fillRect(0,0,W,H);
- if(pic){g.drawImage(pic,x,y,w,h);}else{g.fillStyle='#071146';g.beginPath();g.roundRect(x,y,w,h,h*.06);g.fill();g.strokeStyle='#7f9bff';g.lineWidth=3;g.stroke();txt(g,'PHONE A FRIEND',W/2,y+h*.1,h*.07,'#ffd76a',{font:'Georgia,serif',w:700});}
- const cx=x+w*.5,cy=y+h*.44,r=h*.25;g.strokeStyle='rgba(255,255,255,.15)';g.lineWidth=h*.035;g.beginPath();g.arc(cx,cy,r*1.12,0,TAU);g.stroke();
- g.strokeStyle=left<=5?'#ff5a4a':'#ffb43a';g.beginPath();g.arc(cx,cy,r*1.12,-Math.PI/2,-Math.PI/2+TAU*clamp(left/30,0,1));g.stroke();
- g.save();g.beginPath();g.arc(cx,cy,r,0,TAU);g.clip();g.fillStyle='#1c2a78';g.fillRect(cx-r,cy-r,r*2,r*2);drawFaceById(g,id,'think',cx,cy+r*.1,r*1.2,1);g.restore();
- txt(g,String(Math.max(0,Math.ceil(left))),cx+r*1.55,cy-r*.8,h*.12,left<=5?'#ff5a4a':'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400});
- g.fillStyle='#0d1b6e';g.fillRect(x+w*.25,y+h*.78,w*.5,h*.1);txt(g,name,W/2,y+h*.83,h*.06,'#fff',{max:w*.48});}
+ const cx=x+w*PHONE.cx,cy=y+h*PHONE.cy,r=h*PHONE.r,rm=h*(PHONE.r0+PHONE.r1)/2,rw=h*(PHONE.r1-PHONE.r0);
+ // the friend behind the glass: head and shoulders, the chin well inside the window
+ g.save();g.beginPath();g.arc(cx,cy,r*1.02,0,TAU);g.clip();const bg=g.createRadialGradient(cx,cy-r*.3,r*.1,cx,cy,r*1.1);bg.addColorStop(0,'#3a55c8');bg.addColorStop(1,'#0a1250');g.fillStyle=bg;g.fillRect(cx-r*1.1,cy-r*1.1,r*2.2,r*2.2);
+ if(!stripPerson(g,'aud',id,cx,cy+r*2.25,r*3.35,'normal','think',0,-1,3))headAt(g,id,'think',cx,cy+r*.62,r*.85,1);g.restore();
+ if(pic)g.drawImage(pic,x,y,w,h);else{g.strokeStyle='#7f9bff';g.lineWidth=3;for(const q of [PHONE.r0,PHONE.r1]){g.beginPath();g.arc(cx,cy,h*q,0,TAU);g.stroke();}txt(g,'PHONE A FRIEND',W/2,y+h*.1,h*.07,'#ffd76a',{font:'Georgia,serif',w:700});g.fillStyle='#0d1b6e';g.fillRect(x+w*PHONE.bar[0],y+h*PHONE.bar[1],w*PHONE.bar[2],h*PHONE.bar[3]);}
+ // the seconds left light up in the ring, one of the 30 panes each
+ g.save();g.globalCompositeOperation='lighter';g.lineWidth=rw*.8;g.strokeStyle=hot;for(let i=0;i<30;i++){const on=clamp(left-i,0,1);if(on<=0)break;g.globalAlpha=(.55+.15*Math.sin(t*5))*on;const a=-Math.PI/2-(i+1)*TAU/30;g.beginPath();g.arc(cx,cy,rm,a+.022,a+TAU/30-.022);g.stroke();}g.restore();
+ txt(g,String(Math.max(0,Math.ceil(left))),x+w*PHONE.num[0],y+h*PHONE.num[1],h*.15,left<=5?'#ff5a4a':'#fff',{font:'"SC Bangers",Impact,sans-serif',w:400});
+ txt(g,name,x+w*(PHONE.bar[0]+PHONE.bar[2]/2),y+h*(PHONE.bar[1]+PHONE.bar[3]/2),h*.066,'#fff',{max:w*PHONE.bar[2]*.88});}
 // ---- the audience vote chart
 function audChart(g,W,H,pcts,k,labels='ABCD'){const pic=WS.picture('aud-chart'),s=Math.min(W*.86,H*.7*1.33),w=s,h=s*.75,x=(W-w)/2,y=(H-h)/2-H*.05;
  if(pic)g.drawImage(pic,x,y,w,h);else{g.fillStyle='rgba(4,8,50,.92)';g.beginPath();g.roundRect(x,y,w,h,h*.05);g.fill();g.strokeStyle='#7f9bff';g.lineWidth=3;g.stroke();txt(g,'ASK THE AUDIENCE',W/2,y+h*.09,h*.07,'#ffd76a',{font:'Georgia,serif',w:700});}
- const bx=x+w*.12,bw=w*.76,by=y+h*.82,bh=h*.6;pcts.forEach((p,i)=>{const cx=bx+bw*(i+.5)/4,v=p*k;const gr=g.createLinearGradient(0,by-bh*v/100,0,by);gr.addColorStop(0,'#ffd76a');gr.addColorStop(1,'#e8780f');g.fillStyle=gr;g.fillRect(cx-bw*.07,by-bh*v/100,bw*.14,bh*v/100);
-  txt(g,Math.round(v)+'%',cx,by-bh*v/100-h*.04,h*.05,'#fff');txt(g,labels[i],cx,by+h*.06,h*.06,'#ff9a1f');});}
+ // the picture's four columns (between its chrome bars), their floor on top of its own A B C D plates
+ const X=pic?[182,328.5,472.5,618].map(v=>x+w*v/800):[0,1,2,3].map(i=>x+w*(.12+.76*(i+.5)/4)),bw=w*.105,by=y+h*(pic?.725:.82),bh=h*(pic?.5:.6);pcts.forEach((p,i)=>{const cx=X[i],v=p*k,gr=g.createLinearGradient(0,by-bh*v/100,0,by);gr.addColorStop(0,'#ffd76a');gr.addColorStop(1,'#e8780f');g.fillStyle=gr;g.fillRect(cx-bw/2,by-bh*v/100,bw,bh*v/100);
+  txt(g,Math.round(v)+'%',cx,by-bh*v/100-h*.035,h*.05,'#fff');if(!pic)txt(g,labels[i],cx,by+h*.06,h*.06,'#ff9a1f');});}
 // ---- the giant check
-function check(g,cx,cy,w,name,amount){const pic=WS.picture('check'),h=w*.42;if(pic){g.drawImage(pic,cx-w/2,cy-h/2,w,h);}
- else{g.fillStyle='#f4f1e4';g.beginPath();g.roundRect(cx-w/2,cy-h/2,w,h,w*.02);g.fill();g.strokeStyle='#2a3c8f';g.lineWidth=w*.008;g.strokeRect(cx-w/2+w*.02,cy-h/2+w*.02,w*.96,h-w*.04);
+function check(g,cx,cy,w,name,amount){const pic=WS.picture('check'),h=pic?w*pic.height/pic.width:w*.42;
+ // GPT's check: the name on its "Pay to the order of" line, the amount in its box (measured on the picture)
+ if(pic){const x=cx-w/2,y=cy-h/2;g.drawImage(pic,x,y,w,h);txt(g,name,x+w*.68,y+h*.38,h*.12,'#14153a',{font:'"Brush Script MT","Segoe Script",cursive',w:700,max:w*.46});txt(g,money(amount),x+w*.525,y+h*.622,h*.165,'#14153a',{font:'Georgia,serif',w:700,max:w*.7});return;}
+ {g.fillStyle='#f4f1e4';g.beginPath();g.roundRect(cx-w/2,cy-h/2,w,h,w*.02);g.fill();g.strokeStyle='#2a3c8f';g.lineWidth=w*.008;g.strokeRect(cx-w/2+w*.02,cy-h/2+w*.02,w*.96,h-w*.04);
   txt(g,'PAY TO THE ORDER OF',cx-w*.42,cy-h*.18,w*.024,'#2a3c8f',{align:'left',w:800});logo(g,cx+w*.38,cy-h*.25,w*.07);}
  txt(g,name,cx-w*.1,cy-h*.18,w*.045,'#14153a',{font:'"Brush Script MT","Segoe Script",cursive',w:700,max:w*.5});
  g.fillStyle='#fff';g.strokeStyle='#2a3c8f';g.lineWidth=2;g.fillRect(cx-w*.2,cy+h*.04,w*.5,h*.26);g.strokeRect(cx-w*.2,cy+h*.04,w*.5,h*.26);txt(g,money(amount),cx+w*.05,cy+h*.17,w*.07,'#14153a',{font:'Georgia,serif',w:700,max:w*.46});
  txt(g,'Regis Philbin',cx+w*.28,cy+h*.4,w*.035,'#14153a',{font:'"Brush Script MT","Segoe Script",cursive',w:700});}
-Object.assign(exports,{seatFocus,LAY,twoShot,twoShotFocus,ffRow,ffFocus,ffFocusShape,ffSpots,walkShot,walkFocus,hostShot,hostFocus,closeUp,seated,stripPerson,SEATS,studio,backdrop,chair,regis,person,crowd,logo,lowerThird,phoneScreen,audChart,check,txt,cover,money,SHIRTS});
+Object.assign(exports,{seatFocus,LAY,twoShot,twoShotFocus,ffRow,ffFocus,ffFocusShape,ffSpots,walkShot,walkFocus,hostShot,hostFocus,WALK_SECS,closeUp,seated,stripPerson,SEATS,studio,backdrop,chair,regis,person,crowd,logo,lowerThird,phoneScreen,audChart,check,txt,cover,money,SHIRTS});

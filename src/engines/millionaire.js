@@ -14,7 +14,7 @@ const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {portraitHTML}=require('src/assets.js');
 const {holdMusic,releaseMusic}=require('src/audio.js');
 const {triviaPool}=require('src/engines/trivia.js');
-const {WM_QUESTIONS,WM_FASTEST}=require('src/data/millionaireQuestions.js');
+const {WM_QUESTIONS,WM_FASTEST,orderOf}=require('src/data/millionaireQuestions.js');
 const {isCpu,cpuSkill,cpuTriviaPick,cpuThinkTime}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
 const {createWmSound,WM_BED}=require('src/engines/wm/sound.js');
@@ -27,6 +27,9 @@ const {quoteOf}=require('src/data/characterQuotes.js');
 
 const LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
 const SAFE=new Set([4,9]);
+// the title theme (24 s, its big finish at 20): how long the logo stays up before the host walks out, and after his good night (owner, Dec 24:
+// "hold on the intro logo longer so the title theme can play longer... the end theme too"). A tap moves on.
+const LOGO_HOLD=11500,END_HOLD=11000;
 const money=n=>'$'+n.toLocaleString('en-US');
 const levelOf=r=>r<5?'easy':r<10?'medium':r<14?'hard':'impossible';
 // Your chance of getting help right, by question level (audience, friend).
@@ -72,6 +75,7 @@ const CSS=`.wm-ui{position:absolute;inset:0;z-index:4;display:grid;grid-template
  .wm-end p{margin:8px 0 0;font:800 clamp(14px,3.6vmin,20px)/1.3 "SC Nunito",sans-serif;color:#fff}
  @keyframes wm-in{from{opacity:0;transform:scale(1.06)}}`;
 const CSS2=`.wm-ui.hide{display:none}
+ .wm-ui button.wm-a{transition:background .15s,opacity .25s}.wm-ui button.wm-a.yet{opacity:0;transition:none}.wm-ui.reading button{pointer-events:none}.wm-ui.reading button.wm-a:not(.yet){opacity:1}
  .wm-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;max-width:min(92vw,720px);padding:7px 14px;border-radius:10px;background:#02062ee0;border:1px solid #4d6fe066;color:#fff;font:700 clamp(13px,3.2vmin,17px)/1.3 "SC Nunito",sans-serif;text-align:center;pointer-events:none}
  .wm-cap:empty{display:none}.wm-cap b{color:#ffd76a}
  .wm-ff{position:absolute;inset:auto 0 0 0;z-index:6;display:flex;flex-direction:column;gap:6px;padding:10px max(10px,var(--sa-r)) calc(14px + env(safe-area-inset-bottom)) max(10px,var(--sa-l));background:linear-gradient(transparent,#02041ff2 18%);color:#fff;font-family:"SC Nunito",sans-serif}
@@ -111,7 +115,7 @@ async function millionaire(s){
  const seen=new Set(net?[]:store.profile.recentTrivia||[]);
  const deal=()=>LADDER.map((_,r)=>{const own=shuffle(WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)})),s.random),q=own.find(x=>!seen.has(x.id))||shuffle(triviaPool('mixed',levelOf(r)),s.random).find(x=>!seen.has(x.id))||own[0];seen.add(q.id);return q;});
  const sets=s.players.map(()=>deal());
- const st={player:net?me:0,rung:0,q:null,order:[],sel:null,phase:'show',life:{fifty:true,aud:true,tel:true},gone:new Set(),hot:null};
+ const st={player:net?me:0,rung:0,q:null,order:[],shown:4,sel:null,phase:'show',life:{fifty:true,aud:true,tel:true},gone:new Set(),hot:null};
  let theirBank=null,theirRung=0,wake=null,hurry=false,breaks=0;
  // ---- the cast: the players, nine Fastest Finger guests, each player's family/friend in the audience, the audience
  const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:bodyFor(p.character,i)}));
@@ -147,9 +151,9 @@ async function millionaire(s){
  function drawShot(W,H,k){const t=time,c=hot(),hi=st.rung>=10&&st.phase!=='show'?1:sh.hi,R0=freeRect(W,H),lt=()=>{if(sh.lt)ST.lowerThird(g,W,H,sh.lt[0],sh.lt[1],k*3,R0.y1);};
   if(sh.name==='ad'){if(adDraw)adDraw(g,W,H);else{g.fillStyle='#000';g.fillRect(0,0,W,H);}return;}
   switch(sh.name){
-  case 'crane':{const bd=ST.backdrop(g,W,H,t,'set-wide',{floorY:.66,zoom:.9-Math.min(.25,k*.02),zoomPic:1.14-Math.min(.14,k*.014)});if(!bd){const fy=H*.66;ST.chair(g,W*.45,fy,H*.14,1);ST.chair(g,W*.55,fy,H*.14,-1);}
-   if(sh.logo){const a=Math.min(1,k/1.2),r=Math.min(W,H)*.28*(.85+.15*a);g.globalAlpha=a;ST.logo(g,W/2,H*.36,r,t);g.globalAlpha=1;}lt();break;}
-  case 'host':{const p=Math.min(1,k/2.8),bd=cam('set-walk',(sh2,iw,ih)=>ST.hostFocus('set-walk',sh2,p),W,H);ST.hostShot(g,bd,'set-walk',p,{t,talk:talking,mood:sh.regMood==='bye'?'bye':'welcome'});lt();break;}
+  case 'crane':{const bd=ST.backdrop(g,W,H,t,'set-wide',{floorY:.66,zoom:.9-Math.min(.25,k*.02),zoomPic:1.14-Math.min(.14,k*.0115)});if(!bd){const fy=H*.66;ST.chair(g,W*.45,fy,H*.14,1);ST.chair(g,W*.55,fy,H*.14,-1);}
+   if(sh.logo){const a=Math.min(1,k/1.2),r=Math.min(W,H)*.28*(.85+.15*a+Math.min(.16,k*.011));g.globalAlpha=a;ST.logo(g,W/2,H*.36,r,t);g.globalAlpha=1;}lt();if(sh.fade){g.fillStyle=`rgba(0,0,0,${clamp((t-sh.fade)/1.3,0,1)})`;g.fillRect(0,0,W,H);}break;}
+  case 'host':{const p=Math.min(1,k/ST.WALK_SECS),bd=cam('set-walk',(sh2,iw,ih)=>ST.hostFocus('set-walk',sh2,p,iw,ih),W,H);ST.hostShot(g,bd,'set-walk',p,{t,done:clamp((k-ST.WALK_SECS)/.22,0,1),talk:talking,mood:sh.regMood==='bye'?'bye':'welcome'});lt();break;}
   case 'ff':{const ten=ff10(),n=ten.length,cm=(sh.ffCam||'all')==='all'&&H>W*1.1&&!sh.ffBoard?'pan':sh.ffCam||'all',half=H>W*1.1?1.05:W<H*1.6?1.8:2.1;let i0=0,i1=n-1,who=-1,near=0;
    // one slow move along the ten (owner, Dec 22: "smoothly pan across them"): the name under the camera changes as it passes
    if(cm==='intro'){const p=Math.min(n-.5,k/FF_PAN-.5),c0=clamp(p,half,n-1-half);who=clamp(Math.round(p),0,n-1);near=Math.min(1,(.5-Math.abs(p-who))*7);if(k>FF_PAN*n)near=0;i0=c0-half;i1=c0+half;ffPan.c=c0;ffPan.v=0;}
@@ -194,6 +198,7 @@ async function millionaire(s){
  // ---- pacing: waits that a tap hurries (bots/tests too), Regis's lines with captions
  const nap=ms=>new Promise(res=>{const end=performance.now()+ms;const f=()=>{if(!s.alive)return res(false);if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
  s.on(g.canvas,'pointerdown',()=>{if(st.phase!=='ask'){hurry=true;snd.skip();}});
+ s.on(ui,'pointerdown',()=>{if(st.phase==='read'){hurry=true;snd.skip();}});
  const caption=html=>{cap.innerHTML=html||'';};
  async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Regis:</b> ${e(fill(p.text,o))}`);talking=true;await Promise.race([p,new Promise(r=>{const f=()=>{if(hurry||!s.alive){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);talking=false;return s.alive;}
  const fill=(t,o)=>o.name?t.replace(/^/,o.name+', '):t;
@@ -201,11 +206,11 @@ async function millionaire(s){
  const busy=()=>!s.alive;
 
  // ---- the question screen (DOM over the shot)
- function draw(host=''){const q=st.q,free=st.phase==='ask'&&!autoTurn();ui.classList.toggle('hide',!q);ui.classList.toggle('tree-only',st.phase==='show');ui.classList.toggle('asking',st.phase!=='show');caption('');
+ function draw(host=''){const q=st.q,free=st.phase==='ask'&&!autoTurn();ui.classList.toggle('hide',!q);ui.classList.toggle('tree-only',st.phase==='show');ui.classList.toggle('asking',st.phase!=='show');ui.classList.toggle('reading',st.phase==='read');caption('');
   ui.innerHTML=`<div class="wm-top"><div class="wm-lifes"><button class="wm-life" data-life="fifty" ${st.life.fifty&&free?'':'disabled'} aria-label="Fifty fifty">50:50</button><button class="wm-life" data-life="aud" ${st.life.aud&&free?'':'disabled'} aria-label="Ask the audience">👥</button><button class="wm-life" data-life="tel" ${st.life.tel&&free?'':'disabled'} aria-label="Phone a friend">☎</button></div><span class="wm-chip">Q${st.rung+1} · ${money(LADDER[st.rung])}</span><button class="wm-walk" data-walk ${free&&st.rung>0?'':'disabled'}>Walk away ${st.rung?money(LADDER[st.rung-1]):''}</button></div>
    <div class="wm-say"><div class="wm-host">${host}</div><div class="wm-extra"></div>${net?`<div class="wm-host wm-them">${themLine()}</div>`:''}</div>
    <ol class="wm-tree" aria-label="Money ladder">${LADDER.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<li class="${i===st.rung?'now':i<st.rung?'done':''}${SAFE.has(i)?' safe':''}"><span>${i+1}</span><span>${money(v)}</span></li>`).join('')}</ol>
-   <div class="wm-q"><div class="wm-qt">${q?e(q.q):''}</div><div class="wm-ans">${st.order.map((idx,i)=>`<button class="wm-a${st.gone.has(idx)?' gone':''}${st.sel===idx?' sel':''}" data-a="${idx}" ${free?'':'disabled'}><b>${'ABCD'[i]}:</b><span>${e(q.answers[idx])}</span></button>`).join('')}</div>
+   <div class="wm-q"><div class="wm-qt">${q?e(q.q):''}</div><div class="wm-ans">${st.order.map((idx,i)=>`<button class="wm-a${st.gone.has(idx)?' gone':''}${st.sel===idx?' sel':''}${i>=st.shown?' yet':''}" data-a="${idx}" ${free?'':'disabled'}><b>${'ABCD'[i]}:</b><span>${e(q.answers[idx])}</span></button>`).join('')}</div>
    <div class="wm-final"><button class="wm-go" data-final ${free&&st.sel!==null?'':'disabled'}>FINAL ANSWER</button></div></div>`;
   for(const b of ui.querySelectorAll('[data-a]'))s.on(b,'click',()=>{if(st.phase!=='ask')return;st.sel=+b.dataset.a;draw(`${e(st.q.answers[st.sel])}… is that your final answer?`);cut('regis',{regMood:'final'});void snd.say('final-'+(1+Math.floor(R()*3)));});
   for(const b of ui.querySelectorAll('[data-life]'))s.on(b,'click',()=>useLife(b.dataset.life));
@@ -247,14 +252,21 @@ async function millionaire(s){
   snd.bed(st.rung);st.phase='ask';showQ();cut('two',{mood:'think'});draw(`${portraitHTML(friend,'portrait')}<b>${e(fname)}:</b> “I’m ${sure}% sure it’s ${position(pick)}: ${e(q.answers[pick])}.”`);st.phoned=pick;}
 
  // ---- one question: resolves {answer} or {walk}
- async function ask(r){st.rung=r;st.q=sets[st.player][r];st.order=shuffle([0,1,2,3].filter(i=>st.q.answers[i]!==undefined),s.random);st.sel=null;st.gone=new Set();st.phoned=null;
+ async function ask(r){st.rung=r;st.q=sets[st.player][r];// the show's own questions keep the order Regis reads them in
+  st.order=/^w/.test(st.q.id)&&WM_QUESTIONS[r].some(q=>q.id===st.q.id)?orderOf(st.q):shuffle([0,1,2,3].filter(i=>st.q.answers[i]!==undefined),s.random);st.shown=4;snd.load(st.q.id);if(sets[st.player][r+1])snd.load(sets[st.player][r+1].id);st.sel=null;st.gone=new Set();st.phoned=null;
   if(!net&&!s.practice){store.profile.recentTrivia=[...(store.profile.recentTrivia||[]).filter(id=>id!==st.q.id),st.q.id].slice(-3000);if(store.run)store.run.triviaSeen=[...(store.run.triviaSeen||[]).filter(id=>id!==st.q.id),st.q.id].slice(-3000);}
   // the money tree comes up while Regis says what it's for (the show's graphic), then the question and its bed
   st.phase='show';draw('');cut('two',{hi:r>=10?1:0,mood:'normal',regMood:r>=10?'stare':'neutral'});if(r===0||r===5||r===10||r>=12)snd.cue('new-question',{vol:.6});else if(snd.musicName.startsWith('bed')&&snd.musicName!==WM_BED(r))snd.bedOff(.6);
   await say('q-'+(r+1),{moment:'q-'+(r+1),real:.5});if(busy())return {walk:true};
-  snd.bed(r);st.phase='ask';askT=time;thought=false;draw('');cut('con',{mood:'think'});
+  snd.bed(r);await readOut(r);if(busy())return {walk:true};st.phase='ask';askT=time;thought=false;draw('');cut('con',{mood:'think'});
   if(autoTurn())return cpuAnswer(r);
   return new Promise(res=>{wake=res;});}
+ // Regis reads the question and the four answers (owner, Dec 24: "just like on the real show"): each answer comes up as he says it. A tap
+ // anywhere = all of it at once. Without his voice (sound off, still downloading) everything is simply there
+ async function readOut(r){hurry=false;const v=await snd.read(st.q.id);if(!v||busy())return;st.phase='read';st.shown=0;talking=true;hurry=false;cut('regis',{regMood:r>=9?'stare':'neutral'});draw('');
+  let over=false;v.done.then(()=>{over=true;});
+  while(!over&&!hurry&&s.alive){const n=v.cues.filter(c=>v.t>=c-.12).length;if(n>st.shown){st.shown=n;ui.querySelectorAll('.wm-a').forEach((b,i)=>b.classList.toggle('yet',i>=n));if(n===1)cut('con',{mood:'think'});else if(n===3)cut('two',{mood:'think',arms:'think',regMood:'neutral'});}await new Promise(f=>setTimeout(f,30));}
+  if(hurry){hurry=false;snd.skip();}talking=false;st.shown=4;}
  async function cpuAnswer(r){draw(`${e(s.players[1].name)} is thinking…`);if(!await s.wait(cpuThinkTime(s,st.q)*1000))return {walk:true};
   if(r>=8&&R()<.1*(r-7)*(1.2-cpuSkill(s)))return {walk:true};
   const q=st.q,live=st.order.filter(i=>!st.gone.has(i)).map(index=>({index}));
@@ -298,10 +310,11 @@ async function millionaire(s){
    box.querySelector('[data-ffclr]').onclick=()=>{picked.length=0;render();};};
   render();s.body.append(box);ffAsk.box=box;ffAsk.answer=(ok=true)=>{const right=q.order.slice();if(!ok)right.reverse();box.remove();res({order:right,time:took()});};
   s.cleanup(()=>{clearInterval(iv);box.remove();});});}
+ async function readFF(q){hurry=false;const v=await snd.read(q.id);if(!v)return;caption(`<b>Regis:</b> ${e(q.q)}`);talking=true;await Promise.race([v.done,new Promise(r=>{const f=()=>{if(hurry||!s.alive){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);talking=false;}
  // returns the index in ff10() of the winner (-1 = nobody)
- async function fastestFinger(round,done=new Set()){const ten=ff10(),q=FF[(s.seed.length*7+ffNo++*13+Math.floor(s.random()*FF.length))%FF.length],items=shuffle(q.order.slice(),s.random);
+ async function fastestFinger(round,done=new Set()){const ten=ff10(),q=FF[(s.seed.length*7+ffNo++*13+Math.floor(s.random()*FF.length))%FF.length],items=shuffle(q.order.slice(),s.random);snd.load(q.id);
   cut('ff',{ffTimes:null,ffWin:-1,ffCam:'all'});await say(round?'ff-again':'ff-intro');if(busy())return -1;
-  const times=ten.map(()=>null);snd.cue('fastest',{vol:.6});caption(`<b>Fastest Finger:</b> ${e(q.q)}`);await say('ff-go');cut('ff',{ffTimes:null,ffWin:-1,ffCam:'pan'});
+  const times=ten.map(()=>null);snd.cue('fastest',{vol:.6});caption(`<b>Fastest Finger:</b> ${e(q.q)}`);await readFF(q);if(busy())return -1;await say('ff-go');cut('ff',{ffTimes:null,ffWin:-1,ffCam:'pan'});
   // the guests: some get it, 5.5-13 s, slower every round (owner, Dec 22: a bit easier; the player's own clock
   // starts FF_LOOK seconds after the answers come up)
   ten.forEach((x,n)=>{if(x.player)return;const ok=R()<.5-round*.08;times[n]={ok,time:(ok?5.6:4.5)+R()*8+round*2.4};});
@@ -339,14 +352,14 @@ async function millionaire(s){
  // ---- flow
  if(net){
   const read=(async()=>{for(;;){const m=await net.next();if(m===null){if(theirBank===null)theirBank=0;return;}if(m.p)theirRung=m.p;if(typeof m.fin==='number')theirBank=m.fin;const t=ui.querySelector('.wm-them');if(t)t.textContent=themLine();if(theirBank!==null)return;}})();
-  cut('crane',{logo:1});snd.cue('theme',{vol:.6});await nap(2500);const bank=await playLadder(me);if(!s.alive)return;scores[me]=bank;net.send({fin:bank});st.phase='wait';st.q=null;st.order=[];draw('');caption(`You banked ${money(bank)}. Waiting for ${e(s.players[1-me].name)}…`);
+  cut('crane',{logo:1});snd.cue('theme',{vol:.6});await nap(6000);const bank=await playLadder(me);if(!s.alive)return;scores[me]=bank;net.send({fin:bank});st.phase='wait';st.q=null;st.order=[];draw('');caption(`You banked ${money(bank)}. Waiting for ${e(s.players[1-me].name)}…`);
   await read;if(!s.alive)return;scores[1-me]=theirBank||0;s.setScores(scores);
   s.finish(scores,`${s.players[0].name} ${money(scores[0])} · ${s.players[1].name} ${money(scores[1])}.`);return;}
  // the open: crane shot, the theme, the logo, Regis
  if(!await s.pass(0,`Who Wants to Be a Millionaire! Win Fastest Finger (put four answers in order, fastest wins) to get in the hot seat, then fifteen questions to $1,000,000. Tap an answer, then FINAL ANSWER. Safe havens at $1,000 and $32,000. 50:50, Ask the Audience and Phone a Friend, once each. Tap the screen to hurry the show along.`,'Let’s play'))return;
- cut('crane',{logo:1});snd.cue('theme',{vol:.7});snd.crowd(.3);await nap(4200);if(busy())return;
+ cut('crane',{logo:1});snd.cue('theme',{vol:.7});snd.crowd(.3);await nap(LOGO_HOLD);if(busy())return;
  // "...and here's your host, Regis Philbin!": he walks out onto the stage, the crowd cheers, he welcomes everybody
- caption('<b>Announcer:</b> And now, here’s your host… Regis Philbin!');snd.crowd(.55);cut('host',{regMood:'welcome'});await nap(3000);if(busy())return;caption('');
+ caption('<b>Announcer:</b> And now, here’s your host… Regis Philbin!');snd.crowd(.55);cut('host',{regMood:'welcome'});await nap(ST.WALK_SECS*1000+250);if(busy())return;caption('');
  await say('open-1',{extra:300});if(busy())return;
  if(!board){cut('ff',{ffTimes:null,ffCam:'all'});await say('open-2');if(busy())return;
   // the ten on the Fastest Finger riser, one by one
@@ -363,7 +376,7 @@ async function millionaire(s){
   const bank=await playLadder(w.i);if(!s.alive)return;done.add(w.i);scores[w.i]=bank;s.setScores(scores);hideQ();st.q=null;
   await goodbye(w.i,bank);if(!s.alive)return;
   if(done.size<todo.length){await commercial();if(!s.alive)return;cut('ff',{ffTimes:null});await say('next');}}
- cut('crane',{logo:1});snd.cue('theme',{vol:.7});snd.crowd(.5);await say('signoff');await nap(2000);if(!s.alive)return;caption('');
+ cut('crane',{logo:1});snd.cue('theme',{vol:.7});snd.crowd(.5);await say('signoff');if(!s.alive)return;caption('');await nap(END_HOLD);if(!s.alive)return;snd.musicOff(1.4);snd.crowdOff(1.4);sh.fade=time;await nap(1400);if(!s.alive)return;
  if(alone){s.finish([scores[0]],`${s.players[0].name} banked ${money(scores[0])}.`);return;}
  s.finish(scores,`${s.players[0].name} ${money(scores[0])} · ${s.players[1].name} ${money(scores[1])}.`);
 }
