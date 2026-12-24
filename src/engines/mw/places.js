@@ -87,7 +87,7 @@ const POIS=[
  {id:'ind-stelmo',kind:'food',name:'St. Elmo Steak House',at:[-664,-4510],room:'rest-steak',menu:'steak'},// S Illinois St
  {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-592,-4340],room:'rest-pizza',menu:'deli'},
  {id:'ind-hotel',kind:'hotel',name:'The Alexander Hotel',at:[-448,-4340],room:'hotel-lobby',price:130},// S Delaware St
- {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-448,-4790],room:'apt-loft',price:5000},
+ {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-479,-4757],room:'apt-loft',price:5000},
  // Chicago
  {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-4416,-13312],room:'rest-pizza',menu:'beef'},// Clark & Ontario
  {id:'chi-malnatis',kind:'food',name:"Lou Malnati's",at:[-4560,-13200],room:'rest-pizza',menu:'pizza'},// N Wells St
@@ -107,7 +107,37 @@ const POIS=[
  {id:'otr-musichall',kind:'show',name:'Music Hall',lm:'musichall',side:'e',room:'concert',menu:'concert'},
  {id:'ut',kind:'station',name:'Union Terminal',door:[-403.4,-546,1,0],room:'station',menu:'ut'},
  {id:'ind-union',kind:'station',name:'Union Station · Indianapolis',lm:'union',side:'n',room:'station',menu:'indyu'},
- {id:'chi-union',kind:'station',name:'Union Station · Chicago',lm:'unionchi',side:'e',out:2.4,room:'station',menu:'chiu'}];
+ {id:'chi-union',kind:'station',name:'Union Station · Chicago',lm:'unionchi',side:'e',out:2.4,room:'station',menu:'chiu'},
+ // round 4 (Dec 24, owner: banks, pawn shops, casinos, night clubs, strip clubs, gyms, clothes, houses; "base off of real
+ // places"): real banks, casinos, clubs, gyms and stores near where they really are; the cabarets are made-up names
+ {id:'cin-53',kind:'bank',name:'Fifth Third Bank',at:[100,-44],room:'bank-hall',menu:'bank'},// Fifth Third Center, by Fountain Square
+ {id:'cin-pnc',kind:'bank',name:'PNC Bank · PNC Tower',at:[-36,92],room:'bank-hall',menu:'bank'},// 4th & Vine
+ {id:'ind-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-540,-4700],room:'bank-hall',menu:'bank'},// Ohio & Pennsylvania, off the Circle
+ {id:'chi-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-4340,-12770],room:'bank-hall',menu:'bank'},// Dearborn & Madison
+ {id:'gary-bank',kind:'bank',name:'PNC Bank · Gary',at:[-2830,-10620],room:'bank-hall',menu:'bank'},
+ {id:'cin-pawn',kind:'pawn',name:'Cash America Pawn',at:[210,-630],room:'pawn-shop',menu:'pawn'},
+ {id:'ind-pawn',kind:'pawn',name:'Cash America Pawn',at:[-549,-4390],room:'pawn-shop',menu:'pawn'},
+ {id:'chi-pawn',kind:'pawn',name:'EZPAWN',at:[-4430,-12380],room:'pawn-shop',menu:'pawn'},
+ {id:'cin-hardrock',kind:'casino',name:'Hard Rock Casino Cincinnati',at:[262,-416],room:'casino',menu:'casino'},// Broadway, north of downtown
+ {id:'chi-ballys',kind:'casino',name:"Bally's Chicago",at:[-4195,-13285],room:'casino',menu:'casino'},// the Medinah Temple, River North
+ {id:'gary-hardrock',kind:'casino',name:'Hard Rock Casino Northern Indiana',at:[-2915,-10712],room:'casino',menu:'casino'},
+ {id:'ky-southgate',kind:'club',name:'Southgate House Revival',at:[385,690],room:'nightclub',menu:'club',cover:20},// Newport, KY
+ {id:'ky-madison',kind:'club',name:'Madison Theater',at:[10,700],room:'nightclub',menu:'club',cover:20},// Covington, KY
+ {id:'chi-spybar',kind:'club',name:'Spybar',at:[-4560,-13344],room:'nightclub',menu:'club',cover:25},// River North
+ {id:'ky-velvet',kind:'cabaret',name:'The Velvet Room',at:[392,760],room:'cabaret',menu:'cabaret',cover:10},// made up (Newport's old nightlife)
+ {id:'gary-steel',kind:'cabaret',name:'Steel Curtain Cabaret',at:[-2720,-10460],room:'cabaret',menu:'cabaret',cover:10},// made up
+ {id:'cin-ymca',kind:'gym',name:'Central Parkway YMCA',at:[-150,-430],room:'gym',menu:'gym'},// Central Pkwy & Elm
+ {id:'chi-ebc',kind:'gym',name:'East Bank Club',at:[-4560,-13209],room:'gym',menu:'gym'},// on the river's North Branch
+ {id:'ind-gym',kind:'gym',name:'Planet Fitness · Downtown',at:[-700,-4480],room:'gym',menu:'gym'},
+ {id:'cin-article',kind:'clothes',name:'Article · OTR',at:[6,-560],room:'shop-clothes',menu:'clothes',stock:[6,9,8,11]},// Vine St menswear
+ {id:'ind-ccm',kind:'clothes',name:'Circle Centre Mall',at:[-640,-4560],room:'shop-clothes',menu:'clothes',stock:[7,8,10,11]},
+ {id:'chi-macys',kind:'clothes',name:"Macy's · State Street",at:[-4270,-12880],room:'shop-clothes',menu:'clothes',stock:[6,7,8,9,10,11]},
+ {id:'chi-nord',kind:'clothes',name:'Nordstrom · Michigan Ave',at:[-4186,-13207],room:'shop-clothes',menu:'clothes',stock:[6,9,10,11]},
+ {id:'cin-row',kind:'apt',name:'Pendleton Rowhouse',at:[262,-560],room:'house-row',price:12000},
+ {id:'ee-lady',kind:'apt',name:'Columbia-Tusculum Painted Lady',at:[1600,240],room:'house-grand',price:18000},
+ {id:'ky-cottage',kind:'apt',name:'Bellevue Riverside Cottage',at:[620,660],room:'house-row',price:9000},
+ {id:'ind-lockerbie',kind:'apt',name:'Lockerbie Square Cottage',at:[-340,-4720],room:'house-row',price:14000},
+ {id:'chi-goldcoast',kind:'apt',name:'Gold Coast Brownstone',at:[-4252,-13497],room:'house-grand',price:30000}];
 // the open-air stands you buy from without going in: Findlay Market's stalls, street carts in each city, Kings Island's
 // stands [id, name, x, z, menu, cart?]
 const VENDORS=[['fm-goetta','Eckerlin Meats',-123,-733,'goetta'],['fm-gelato','Dojo Gelato',-108,-733,'gelato'],['fm-waffle','Taste of Belgium',-93,-733,'waffle'],
@@ -122,6 +152,14 @@ const MENUS={
  bier:[['mass','A LITER OF BIER',12,12,'drunk'],['pretzel','GIANT PRETZEL',10,35],['brat','BRATWURST',9,35]],
  blues:[['beer','BEER',6,10,'drunk'],['bourbon','BOURBON',11,8,'drunk'],['show','TONIGHT\'S BAND · COVER',10,0,'live']],
  conv:[['badge','DAY BADGE',25,0],['merch','CONVENTION SWAG',15,0],['snack','A $9 HOT DOG',9,25]],
+ bank:[['bank','BANKING',0,0,'life'],['atm','ATM',0,0,'life']],atmm:[['atm','ATM · WITHDRAW',0,0,'life']],
+ pawn:[['sell','SELL YOUR LOOT',0,0,'life'],['atm','ATM',0,0,'life']],
+ casino:[['slots','SLOTS',0,0,'life'],['bj','BLACKJACK',0,0,'life'],['roul','ROULETTE',0,0,'life'],['atm','ATM',0,0,'life']],
+ slots:[['slots','PLAY THE SLOTS',0,0,'life']],bj:[['bj','PLAY BLACKJACK',0,0,'life']],roul:[['roul','PLAY ROULETTE',0,0,'life']],
+ club:[['beer','BEER',7,10,'drunk'],['shot','A SHOT',9,6,'drunk'],['bottle','BOTTLE SERVICE',250,0,'life'],['dance','HIT THE DANCE FLOOR',0,0,'life']],dancefl:[['dance','DANCE',0,0,'life']],
+ cabaret:[['beer','BEER',8,10,'drunk'],['shot','A SHOT',10,6,'drunk'],['wings','WINGS',12,40]],stage:[['tip5','TIP $5',5,0,'life'],['tip20','TIP $20',20,0,'life'],['vip','PRIVATE DANCE',60,0,'life']],
+ gym:[['pass','DAY PASS',15,0,'life'],['member','MEMBERSHIP',120,0,'life'],['shake','PROTEIN SHAKE',7,15]],bench:[['lift','BENCH PRESS',0,0,'life']],tread:[['run','TREADMILL',0,0,'life']],bagst:[['bag','HEAVY BAG',0,0,'life']],
+ clothes:[['shop','BROWSE THE RACKS',0,0,'life'],['hair','HAIRCUT · NEW COLOUR',40,0,'life']],
  tavern:[['burger','BURGER',12,45],['beer','LOCAL BEER',6,10,'drunk'],['goetta','GOETTA',7,30]],
  ribs:[['ribs','SLAB OF RIBS',24,80],['chips','SARATOGA CHIPS',5,18],['beer','BEER',6,10,'drunk']],
  steak:[['shrimp','SHRIMP COCKTAIL',18,35],['steak','PRIME RIB',45,100],['martini','MARTINI',14,8,'drunk']],
@@ -164,7 +202,7 @@ const POI_STYLE={hospital:{col:'#e8263a',glyph:'+',label:'HOSPITAL'},police:{col
  spray:{col:'#b14be8',glyph:'✎',label:'PAINT SHOP'},safe:{col:'#2fbf5a',glyph:'⌂',label:'SAFEHOUSE'},shop:{col:'#e8d02f',glyph:'$',label:'SHOP'},
  food:{col:'#f2a03a',glyph:'☕',label:'FOOD'},conv:{col:'#4ad8a0',glyph:'▣',label:'CONVENTION'},bar:{col:'#c47a2f',glyph:'♪',label:'BAR'},clothes:{col:'#e86fb8',glyph:'♦',label:'CLOTHES'},
  landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'},
- hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'},show:{col:'#e86f6f',glyph:'♫',label:'CONCERT HALL'},station:{col:'#9ad0ff',glyph:'🚆',label:'TRAIN STATION'},vendor:{col:'#ffcf6a',glyph:'•',label:'FOOD STAND'}};
+ hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'},show:{col:'#e86f6f',glyph:'♫',label:'CONCERT HALL'},station:{col:'#9ad0ff',glyph:'🚆',label:'TRAIN STATION'},vendor:{col:'#ffcf6a',glyph:'•',label:'FOOD STAND'},marina:{col:'#3aa8ff',glyph:'⚓',label:'MARINA'},bank:{col:'#4ad88a',glyph:'$',label:'BANK'},pawn:{col:'#ffcf6a',glyph:'¤',label:'PAWN'},casino:{col:'#ff4a6a',glyph:'♠',label:'CASINO'},club:{col:'#ff4ad8',glyph:'♪',label:'NIGHTCLUB'},cabaret:{col:'#ff6fb8',glyph:'♥',label:'CABARET'},gym:{col:'#7dff5a',glyph:'▲',label:'GYM'}};
 
 // shop signs: [name, room type] per area. room types: mart (store, robbable), diner (food = health), bar (drinks, pool, fights),
 // pawn (guns), clothes (outfits); 'none' = a sign only

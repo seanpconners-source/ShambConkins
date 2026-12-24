@@ -151,7 +151,7 @@ function textTex(k){const neon=k.startsWith('neon:'),t=k.slice(neon?5:4),[c,g]=c
  else{g.fillStyle='#f4ecd8';g.fillText(t,512,64);}return c;}
 // ---------------------------------------------------------------- furniture: kind -> (lx0,lz0,lx1,lz1,opts) drawing
 // boxes in local coords. opts: col, head/back side ('f' street side, 'b', 'l' lx0, 'r' lx1), y (wall things).
-function FURN(K){const {box,cyl0,face,glowC,col,wh}=K,D=K.D,W=K.W;
+function FURN(K){const {box,cyl0,face,glowC,col,wh}=K,D=K.D,W=K.W,H=K.H;
  const sideBox=(x0,z0,x1,z1,s,th,y0,y1,c)=>{if(s==='f')box(x0,y0,z0,x1,y1,z0+th,c);else if(s==='b')box(x0,y0,z1-th,x1,y1,z1,c);else if(s==='l')box(x0,y0,z0,x0+th,y1,z1,c);else box(x1-th,y0,z0,x1,y1,z1,c);};
  const wood=col(110,78,52),dark=col(52,44,40),steel=col(178,180,182),white=col(236,236,232);
  return {
@@ -273,6 +273,30 @@ function FURN(K){const {box,cyl0,face,glowC,col,wh}=K,D=K.D,W=K.W;
   glassCase(x0,z0,x1,z1){box(x0,0,z0,x1,.6,z1,col(60,44,34));box(x0,.6,z0,x1,1.0,z1,col(170,200,215,120));box(x0,1.0,z0,x1,1.03,z1,col(180,210,225));for(let x=x0+.3;x<x1-.5;x+=.7)box(x,1.03,(z0+z1)/2-.06,x+.45,1.09,(z0+z1)/2+.06,col(26,26,28));},
   gunWall(x0,z0,x1,z1,o){const y=o.y||1.8,w=Math.max(x1-x0,z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=o.side==='l'?[1,0,0]:z1>D-.2?[0,0,1]:[0,0,-1];face('shop-guns',cx+n[0]*.02,y,cz-n[2]*.02,w,1.7,n,true);},
   mirror(x0,z0,x1,z1){box(x0,.2,z0,x1,2.2,z1,col(60,50,40));box(x0+.05,.25,z0-.005,x1-.05,2.15,z1,col(190,205,215));},
+  // Dec 24: the bank, casino, clubs and gym
+  slot(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;box(x0,0,z0,x1,1.15,z1,col(40,20,60));box(x0+.03,1.15,z0+.03,x1-.03,1.75,z1-.03,col(30,30,36));box(x0,1.75,z0,x1,1.95,z1,col(200,40,70));glowC(cx,1.96,cz,.12,col(255,210,60));
+   const front=z1-z0<x1-x0?(cz<D/2?z1:z0):null;if(front!=null)box(x0+.08,1.25,front-(front===z1?0:.01),x1-.08,1.65,front+(front===z1?.01:0),col(120,220,255));else box(x1,1.25,z0+.08,x1+.01,1.65,z1-.08,col(120,220,255));},
+  cardTable(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2,rx=(x1-x0)/2,rz=(z1-z0)/2;cyl0(cx,0,cz,.12,.12,.74,8,dark);box(x0,.74,z0,x1,.8,z1,col(90,56,30));box(x0+.08,.8,z0+.08,x1-.08,.81,z1-.08,col(20,100,56));
+   for(let i=0;i<5;i++)cyl0(x0+.3+i*(rx*2-.6)/4,.81,z1-.25,.04,.04,.03,8,col([220,40,40][i%3]||200,i%2?200:60,60));},
+  roulette(x0,z0,x1,z1){const cz=(z0+z1)/2;box(x0,0,z0,x1,.8,z1,col(90,56,30));box(x0+.08,.8,z0+.08,x1-.08,.81,z1-.08,col(20,100,56));cyl0(x0+.55,.81,cz,.42,.42,.12,24,col(60,36,20));cyl0(x0+.55,.93,cz,.36,.36,.01,24,col(150,20,24));
+   for(let i=0;i<12;i++)box(x0+1.1+(i%6)*.32,.815,z0+.25+Math.floor(i/6)*.42,x0+1.38+(i%6)*.32,.82,z0+.6+Math.floor(i/6)*.42,i%2?col(20,20,20):col(170,20,24));},
+  stage(x0,z0,x1,z1,o){box(x0,0,z0,x1,o.h||.6,z1,col(30,24,30));box(x0-.03,(o.h||.6)-.04,z0-.03,x1+.03,o.h||.6,z1+.03,col(200,170,90));for(let x=x0+.3;x<x1;x+=.6)glowC(x,(o.h||.6)+.005,z1-.06,.05,col(255,80,200));
+   if(o.pole){const cx=(x0+x1)/2,cz=(z0+z1)/2;cyl0(cx,o.h||.6,cz,.035,.035,H-(o.h||.6),10,col(220,220,226));}},
+  danceFloor(x0,z0,x1,z1){const n=Math.max(2,Math.round((x1-x0)/.9)),m=Math.max(2,Math.round((z1-z0)/.9)),cw=(x1-x0)/n,ch=(z1-z0)/m;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const c=[[255,60,200],[60,200,255],[255,220,60],[120,255,120]][(i*3+j*5)%4];
+   box(x0+i*cw+.02,0,z0+j*ch+.02,x0+(i+1)*cw-.02,.03,z0+(j+1)*ch-.02,col(...c));}},
+  discoBall(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;cyl0(cx,H-.6,cz,.01,.01,.6,4,dark);cyl0(cx,H-1.05,cz,.2,.3,.25,12,col(220,226,236));cyl0(cx,H-.8,cz,.3,.2,.25,12,col(220,226,236));},
+  weightBench(x0,z0,x1,z1){const cx=(x0+x1)/2;box(cx-.17,0,z0+.2,cx+.17,.45,z1-.2,dark);box(cx-.18,.45,z0+.2,cx+.18,.52,z1-.3,col(30,30,34));for(const s of [-1,1])box(cx+s*.5-.03,0,z1-.35,cx+s*.5+.03,1.15,z1-.29,steel);
+   cyl0(cx-.75,1.15,z1-.32,.02,.02,.01,6,steel);box(cx-.8,1.12,z1-.34,cx+.8,1.16,z1-.3,steel);for(const s of [-1,1])box(cx+s*.62-.04,.92,z1-.5,cx+s*.62+.04,1.38,z1-.14,col(30,30,30));},
+  treadmill(x0,z0,x1,z1){box(x0,0,z0,x1,.18,z1,col(40,40,44));box(x0+.05,.18,z0+.05,x1-.05,.2,z1-.05,col(24,24,26));const fz=z0<D/2?z0:z1;box(x0,.18,fz-.05,x0+.06,1.3,fz+.05,steel);box(x1-.06,.18,fz-.05,x1,1.3,fz+.05,steel);
+   box(x0,1.25,fz-.15,x1,1.4,fz+.15,col(30,30,34));box(x0+.2,1.32,fz-.16,x1-.2,1.38,fz-.15,col(80,200,255));},
+  punchBag(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;cyl0(cx,H-.5,cz,.015,.015,.5,4,steel);cyl0(cx,.8,cz,.2,.2,H-1.35,12,col(140,30,24));cyl0(cx,H-.56,cz,.2,.12,.08,12,col(30,30,30));},
+  dumbbells(x0,z0,x1,z1){box(x0,0,z0,x1,.75,z1,dark);for(let i=0;i<6;i++){const x=x0+.15+i*(x1-x0-.3)/5;for(const s of [-.12,.12])cyl0(x,.82,(z0+z1)/2+s,.06,.06,.06,8,col(30,30,30));}},
+  mirrorWall(x0,z0,x1,z1){box(x0,.3,z0,x1,2.4,z1,col(185,200,212));},
+  teller(x0,z0,x1,z1){box(x0,0,z0,x1,1.1,z1,col(110,80,56));box(x0-.03,1.1,z0-.03,x1+.03,1.15,z1+.03,col(220,214,200));for(let x=x0+.1;x<x1;x+=1.6)box(x,1.15,z0+.02,x+1.4,2.2,z0+.04,col(180,210,225,110));},
+  vaultDoor(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;box(x0,0,z0,x1,2.6,z1,col(120,124,128));cyl0(cx,1.3,z1+.01,.95,.95,.02,24,col(160,164,170));cyl0(cx,1.3,z1+.03,.25,.25,.03,12,col(90,92,96));},
+  atm(x0,z0,x1,z1){box(x0,0,z0,x1,1.6,z1,col(40,70,120));box(x0+.05,1.0,z1-.01,x1-.05,1.4,z1+.005,col(120,220,255));box(x0+.1,.8,z1-.02,x1-.1,.95,z1+.06,col(30,30,34));},
+  velvetRope(x0,z0,x1,z1){const n=Math.max(2,Math.round((x1-x0)/1.1));for(let i=0;i<=n;i++){const x=x0+i*(x1-x0)/n;cyl0(x,0,z0,.04,.04,.95,8,col(220,180,80));}box(x0,.85,z0-.02,x1,.9,z0+.02,col(150,20,40));},
+  cashier(x0,z0,x1,z1){box(x0,0,z0,x1,1.1,z1,col(70,40,60));for(let x=x0;x<x1;x+=.25)box(x,1.1,z0,x+.03,2.4,z0+.03,col(200,170,90));box(x0,2.4,z0,x1,2.5,z1,col(200,170,90));},
   bagger(x0,z0,x1,z1){box(x0,0,z0,x1,2.2,z1,steel);box(x0+.3,2.2,z0+.3,x1-.3,3.6,z1-.3,col(200,204,208));box(x0-.6,.9,z0+.6,x0,1.0,z1-.6,col(40,40,44));box(x0+.2,1.2,z1-.01,x0+.9,1.7,z1,col(30,40,60));},
  };}
 Object.assign(exports,{buildRoom,PAINTERS,FURN});

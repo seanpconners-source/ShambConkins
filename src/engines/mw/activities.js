@@ -14,8 +14,9 @@ const RACES=[
  {id:'bridges',name:'Bridge Run',city:'Covington · Newport · Bellevue',start:[72,760,Math.PI],cps:[[72,620],[72,300],[288,336],[288,0],[72,0],[72,252],[72,620],[400,620],[400,700],[640,700],[900,700]]},
  {id:'circle',name:'Circle City Sprint',city:'Indianapolis',start:[-600,-4520,Math.PI],cps:[[-600,-4552],[-312,-4552],[-312,-4972],[-888,-4972],[-888,-4300],[-456,-4300],[-456,-4720],[-528,-4636]]},
  {id:'loop',name:'Loop Run',city:'Chicago',start:[-4280,-12690,Math.PI],cps:[[-4280,-12720],[-4136,-12912],[-3940,-13240],[-3940,-13640],[-4424,-14020],[-4424,-13400],[-4568,-13040],[-4496,-12592],[-4040,-12464]]}];
+RACES.push(...require("src/engines/mw/boats.js").RACES);
 for(const r of RACES){let L=Math.hypot(r.cps[0][0]-r.start[0],r.cps[0][1]-r.start[1]);for(let i=1;i<r.cps.length;i++)L+=Math.hypot(r.cps[i][0]-r.cps[i-1][0],r.cps[i][1]-r.cps[i-1][1]);
- r.len=L;r.gold=Math.round(L/27);r.silver=Math.round(L/22);r.bronze=Math.round(L/17);}
+ r.len=L;const v=r.boat?[19,15,11]:[27,22,17];r.gold=Math.round(L/v[0]);r.silver=Math.round(L/v[1]);r.bronze=Math.round(L/v[2]);}
 const MEDAL=[['GOLD','#ffd23a',500],['SILVER','#d8dde6',250],['BRONZE','#d98a4a',100]];
 
 // first-time tips (each shows once; store.hints remembers)
@@ -27,6 +28,9 @@ const TIPS={car:'In a car: GAS and BRAKE, DRIFT slides the back out. CAM changes
  race:'Checkered flags are races. Drive in to start, then hit every checkpoint.',
  night:'Night falls: headlights come on, the bars fill up and the cops get bored.',
  rain:'Rain makes the roads slick: brake earlier.',
+ boat:'On the water: GAS and BRAKE, steer with the stick. You can\'t drive onto land: pull up to a dock and EXIT to step off.',
+ atm:'ATM: cash in your pocket can be lost (WASTED drops some). Money in the bank is safe and earns interest when you sleep.',
+ loot:'Loot! Sell it at a pawn shop or a gun shop (the WALLET app on your phone finds the nearest one).',
  ki:'Kings Island: a day pass at the gate covers every ride. Walk up to a station and hop on.',
  phone:'The phone: map, cabs, the mechanic, your stats, the 100% list and a camera.',
  event:'Something is happening nearby: the red blip on the radar.'};

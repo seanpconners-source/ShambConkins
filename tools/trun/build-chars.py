@@ -75,7 +75,14 @@ RECIPES = {
                  dict(top=(168, 40, 36), sleeve='long', bottom=(70, 90, 130), shoes=(120, 80, 50), stripe=(30, 24, 22), topFab='flannel', botFab='denim'),
                  dict(top=(230, 228, 220), sleeve='short', bottom=(150, 130, 98), denim=False, leg='shorts', shoes=(40, 90, 180), topFab='jersey', botFab='khaki'),
                  dict(top=(60, 110, 70), sleeve='short', bottom=(40, 44, 60), shoes=(230, 230, 230), stripe=(240, 240, 240)),
-                 dict(top=(214, 120, 36), sleeve='short', bottom=(28, 34, 52), shoes=(30, 30, 30), logo=(20, 20, 20))],
+                 dict(top=(214, 120, 36), sleeve='short', bottom=(28, 34, 52), shoes=(30, 30, 30), logo=(20, 20, 20)),
+                 # Dec 24: outfits you buy in the stores (suit, tracksuit, gym, leather jacket, home-team jersey, summer)
+                 dict(top=(40, 44, 58), sleeve='long', bottom=(38, 42, 54), denim=False, shoes=(22, 20, 20), logo=(150, 30, 40), belt=(20, 18, 18)),
+                 dict(top=(28, 58, 140), sleeve='long', bottom=(28, 58, 140), denim=False, shoes=(240, 240, 240), stripe=(240, 240, 240)),
+                 dict(top=(205, 205, 210), sleeve='none', bottom=(30, 30, 34), denim=False, leg='shorts', shoes=(230, 70, 40), topFab='jersey'),
+                 dict(top=(30, 26, 24), sleeve='long', bottom=(40, 44, 60), shoes=(24, 22, 22), botFab='darkdenim'),
+                 dict(top=(236, 90, 24), sleeve='short', bottom=(240, 236, 228), denim=False, shoes=(30, 30, 30), stripe=(24, 24, 24), topFab='jersey', topTint=True),
+                 dict(top=(70, 170, 190), sleeve='short', bottom=(150, 130, 98), denim=False, leg='shorts', shoes=(150, 110, 70), topFab='floral', topTint=True, botFab='khaki')],
     ),
     'cityf': dict(
         body='bodies/Superhero_Female_FullBody.gltf', skin='T_Superhero_Female_Dark_BaseColor.png',
@@ -87,7 +94,14 @@ RECIPES = {
                  dict(top=(90, 140, 170), sleeve='long', bottom=(60, 70, 100), shoes=(230, 230, 230), botFab='darkdenim'),
                  dict(top=(240, 236, 226), sleeve='short', bottom=(110, 150, 190), leg='shorts', shoes=(200, 60, 70), topFab='jersey', botFab='denim'),
                  dict(top=(110, 40, 60), sleeve='long', hood=True, bottom=(30, 30, 34), denim=False, shoes=(220, 220, 220), topFab='fleece', topTint=True),
-                 dict(top=(230, 190, 60), sleeve='none', bottom=(52, 74, 110), shoes=(240, 240, 240), botFab='denim')],
+                 dict(top=(230, 190, 60), sleeve='none', bottom=(52, 74, 110), shoes=(240, 240, 240), botFab='denim'),
+                 # Dec 24: store outfits (cocktail dress, business, gym, leather jacket, tracksuit, summer)
+                 dict(top=(150, 18, 40), sleeve='none', bottom=(150, 18, 40), denim=False, leg='skirt', shoes=(24, 20, 20)),
+                 dict(top=(52, 52, 62), sleeve='long', bottom=(46, 46, 56), denim=False, shoes=(24, 20, 20), belt=(24, 22, 22)),
+                 dict(top=(232, 80, 140), sleeve='none', bottom=(30, 30, 34), denim=False, shoes=(240, 240, 240)),
+                 dict(top=(30, 26, 24), sleeve='long', bottom=(30, 30, 34), denim=False, shoes=(24, 22, 22)),
+                 dict(top=(110, 40, 140), sleeve='long', bottom=(110, 40, 140), denim=False, shoes=(240, 240, 240), stripe=(240, 240, 240)),
+                 dict(top=(240, 200, 80), sleeve='none', bottom=(110, 150, 190), leg='shorts', shoes=(240, 200, 180), botFab='denim')],
     ),
 }
 
