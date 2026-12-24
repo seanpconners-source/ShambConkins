@@ -27,7 +27,7 @@ for(const s of city.segs){const A=city.nodes[s.a],B=city.nodes[s.b],x=(A.x+B.x)/
  for(let f=0;f<secs*30;f++){const dt=1/30;const before=T.cars.map(c=>[c,c.x,c.z]);T.step(dt,{obstacles:[]});for(const [c,x,z] of before)start.set(c,(start.get(c)||0)+Math.hypot(c.x-x,c.z-z));T.maintain(20,40,26);
   if(f%30===0){for(const c of T.cars){if(!isFinite(c.x+c.z))nan++;}
    for(let i=0;i<T.cars.length;i++)for(let j=i+1;j<T.cars.length;j++){const a=T.cars[i],b=T.cars[j];if(Math.abs(a.x-b.x)<6&&Math.abs(a.z-b.z)<6&&K.vsCar(a,b))overlap++;}
-   for(const c of T.cars){const a=c.ai;if(!a||a.turn)continue;const e=T.E[a.e];if(T.signal.has(e.to)&&TR.light(e.dir,T.t)==='r'&&a.v<.3&&e.stop-a.s>-1&&e.stop-a.s<4)stops++;}}}
+   for(const c of T.cars){const a=c.ai;if(!a||a.turn)continue;const e=T.E[a.e];if(T.signal.has(e.to)&&T.lightAt(e.to,e.dir)==='r'&&a.v<.3&&e.stop-a.s>-1&&e.stop-a.s<4)stops++;}}}
  for(const [c,d] of start)if(d>40)moved++;
  console.log(`traffic ${secs}s: ${T.cars.length} cars, ${moved}/${start.size} drove 40 m+, red-light stops seen ${stops}, overlaps ${overlap}, NaN ${nan}, parked ${T.parked.length}`);
  if(nan)fail('traffic positions went NaN');if(moved<start.size*.5)fail('most traffic should move');if(!stops)fail('nobody stopped at a red light');if(overlap>secs*.05)fail('traffic cars drive into each other');}

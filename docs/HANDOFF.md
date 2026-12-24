@@ -1,16 +1,31 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.99.109 released (Chicago + the GTA round). Read "START HERE" first. Written for the next
+Last updated Dec 24 2026: v0.99.112 released (city GTA round 2: traffic, people, police, restaurants/hotels/apartments,
+Kings Island + I-71, weather, the phone). Read "START HERE" first. Written for the next
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
-## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.109
+## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.112
 
-**Where the code is:** `main` = v0.99.109 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
+**Where the code is:** `main` = v0.99.112 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
 branch from main. Nothing city-related is uncommitted or waiting on another branch.
 
-**What the owner asked last (Dec 24):** "once we have all three cities how we like them, we can start to work on the
+**GTA round 2 (v0.99.112, owner: "flesh this out... gta6 level of fun... realistic traffic and pedestrians, an ai traffic
+that can drive, working streetlights and traffic laws, working police, restaurants, hotels, apartments, kings island"):**
+details in `docs/AI_STATE.md` (first line). In short:
+- traffic `mw/traffic.js` (lanes, one-ways, signals by group, lane changes, blinkers, buses at stops, emergency vehicles,
+  pull over for sirens, route-following drivers); people cross on WALK, wait for buses, phone 911 as witnesses;
+- police `mw/police.js` (traffic stops + tickets, search circle, roadblocks + spike strips, helicopter, SWAT, hands up,
+  ambulances/fire trucks);
+- famous restaurants (own menus), hotels (sleep = morning + save), apartments to buy (safehouse + garage) in `mw/places.js`
+  POIS + `mw/interiors.js` rooms;
+- Kings Island + I-71 in `mw/kingsIsland.js` (day pass, five rideable coasters with a front-seat camera, Eiffel Tower and
+  drop tower rides);
+- weather (rain/storm/fog, slick roads) and the phone (cab fast travel, mechanic, stats, settings, save) in `midwest.js`.
+Tests: `tests/midwest-police.mjs`, `tests/midwest-kings.mjs`. Not tried on a real phone: check fps with the bigger crowds.
+
+**What the owner asked before round 2 (Dec 24):** "once we have all three cities how we like them, we can start to work on the
 story and plan how the game progresses." So NEXT = the owner plays the three cities + the GTA round, says what to fix,
 then the STORY (R106e): plan with the owner first (missions per city, how you move between them), don't start alone.
 

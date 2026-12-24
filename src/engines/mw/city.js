@@ -36,17 +36,26 @@ const KY={z0:612};
 function heightAt(x,z){if(z<-10300)return IND.CHI.heightAt(x,z);if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}return 0;}
 const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
 
+// each intersection's lights run on one of 4 offsets (a quarter of the cycle apart), so the city doesn't flip all at once
+// and a run of green lights rolls along a street like a timed downtown grid
+function signalGroup(n){return ((Math.round(n.x/60)+Math.round(n.z/70)*3)%4+4)%4;}
 // ---------------------------------------------------------------- road graph: intersections + segments
 function buildRoads(){
  const nodes=[],key=new Map(),at=(x,z)=>{const k=x+','+z;let n=key.get(k);if(n==null){n=nodes.length;nodes.push({id:n,x,z,links:[],streets:[]});key.set(k,n);}return n;};
  for(const [nn,x,z0,z1] of NS)for(const [en,z,x0,x1] of EW)if(x>=x0&&x<=x1&&z>=z0&&z<=z1){const n=at(x,z);nodes[n].streets.push(nn,en);}
  const segs=[];
- const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:IND.CHI.onBridge((nodes[a].x+nodes[b].x)/2,(nodes[a].z+nodes[b].z)/2),hwy:IND.HWY.has(name)};segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
+ const link=(a,b,name,dir)=>{const s={id:segs.length,a,b,name,dir,len:Math.hypot(nodes[b].x-nodes[a].x,nodes[b].z-nodes[a].z),bridge:IND.CHI.onBridge((nodes[a].x+nodes[b].x)/2,(nodes[a].z+nodes[b].z)/2),hwy:IND.HWY.has(name)};
+  // one-way streets (only where the direction is confirmed: Chicago's Loop, Dearborn northbound and Clark southbound,
+  // the river to Roosevelt). 'ab' = only from a to b. Segments run a -> b in growing x / z order (north is -z).
+  {const zm=(nodes[a].z+nodes[b].z)/2;if(zm>IND.CHI.CZ.riverS&&zm<IND.CHI.CZ.roosevelt){if(name==='Dearborn St')s.oneway='ba';else if(name==='Clark St')s.oneway='ab';}}
+  segs.push(s);nodes[a].links.push(s.id);nodes[b].links.push(s.id);return s;};
  for(const [nm,x,z0,z1] of NS){const on=nodes.filter(n=>n.x===x&&n.z>=z0&&n.z<=z1).sort((a,b)=>a.z-b.z);
   for(let i=0;i+1<on.length;i++){const s=link(on[i].id,on[i+1].id,nm,'ns');if(x===BRIDGE.x&&on[i].z<=BRIDGE.z0&&on[i+1].z>=BRIDGE.z1)s.bridge=true;}}
  for(const [nm,z,x0,x1] of EW){const on=nodes.filter(n=>n.z===z&&n.x>=x0&&n.x<=x1).sort((a,b)=>a.x-b.x);for(let i=0;i+1<on.length;i++)link(on[i].id,on[i+1].id,nm,'ew');}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
- for(const n of nodes)n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;
+ for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
+ // bus stops: about one city block in four, a little past the middle (a shelter on the curb each way; buses pull in)
+ for(const s of segs)if(!s.hwy&&!s.bridge&&s.len>50&&s.len<400&&((s.id*7)%4===0))s.busStop=.6;
  return {nodes,segs};}
 
 // ---------------------------------------------------------------- blocks and what stands on them
@@ -64,7 +73,7 @@ function blockCells(){const cells=[];const xs=[-288,-216,-144,-72,0,72,144,216,2
  for(const c of cells){const h=ROAD/2,w=ROAD/2+WALK;if(c.keep){c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;continue;}c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1-h};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-w};c.cx=(c.x0+c.x1)/2;c.cz=(c.z0+c.z1)/2;if(c.noSlab){c.walk={x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1};c.lot={...c.walk};}}
  // the edge of the map: a solid row of buildings on the far side of the outer streets (9th, Central, Broadway), with
  // their own sidewalk, so the city doesn't end in an empty lot
- const H=ROAD/2,E2=[{x0:-330,x1:330,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
+ const H=ROAD/2,E2=[{x0:-330,x1:288-H-4,z0:-372,z1:-336-H,side:'n'},{x0:-330,x1:-288-H,z0:-336+H,z1:342,side:'w'},{x0:288+H,x1:330,z0:-336-H,z1:342,side:'e'}];
  for(const e of E2){const walk={x0:e.x0,x1:e.x1,z0:e.z0,z1:e.z1},lot={...walk};if(e.side==='n')lot.z1-=WALK;if(e.side==='w')lot.x1-=WALK;if(e.side==='e')lot.x0+=WALK;
   cells.push({...walk,walk,lot,edge:e.side,cx:(e.x0+e.x1)/2,cz:(e.z0+e.z1)/2});}
  return cells;}
@@ -225,6 +234,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   case 'ballpark':parks.push({...c.walk,kind:'ballpark'});return true;
   case 'banks':case 'banks2':blds.push({x0:L.x0,x1:L.x1,z0:L.z0,z1:L.z0+30,h:24,style:'brickTan',shop:true});blds.push({x0:L.x0,x1:L.x1,z0:L.z0+34,z1:L.z1,h:18,style:'glass',shop:true});return true;}
   return false;}
+ IND.KI.build({blds,parks,lots,plazas});// Kings Island: gate, International Street, the hangar, the front lot
  return {cells,blds,parks,lots,plazas};}
 
 // ---------------------------------------------------------------- collision: axis-aligned boxes in XZ (+ height) and circles
@@ -253,7 +263,7 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
  for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
- box.push(...IND.CHI.solids());
+ box.push(...IND.CHI.solids(),...IND.KI.solids());
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
@@ -271,6 +281,7 @@ const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)
 function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
  if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
+ if(IND.KI.inPark(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// Kings Island: the park's walks and lawns, the gate plaza
  return 'road';}
 
 // the part of the map one world mesh is built from: 'c' = Cincinnati (the old box), 'n' = the road north + Indy, 'h' = I-65 on
@@ -280,4 +291,4 @@ function cityPart(city,zone){const inC=(x,z)=>zoneOf(x,z)===zone;const mid=o=>in
  return {...city,zone,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
   parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):p.pts?inC(...p.pts[0]):p.poly?inC(...p.poly[0]):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
 function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.solid.box.push(...require("src/engines/mw/interiors.js").interiorSolids());city.index=solidIndex(city.solid);return city;}
-Object.assign(exports,{makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});
+Object.assign(exports,{signalGroup,makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});

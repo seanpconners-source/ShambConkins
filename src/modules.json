@@ -720,6 +720,8 @@
   "src/engines/mw/route.js",
   "src/data/cityLines.js",
   "src/engines/mw/mapView.js",
+  "src/engines/mw/police.js",
+  "src/engines/mw/kingsIsland.js",
   "src/data/squabbleWords.js",
   "src/data/squabbleVoice.js"
  ],

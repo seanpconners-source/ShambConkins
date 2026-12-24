@@ -19,6 +19,26 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner's notes, Dec 24 2026 (the everything round: "DO ALL OF THIS... dont stop until all of this is completed", then release with all unreleased work)
+All `[doing]` on branch claude/laughing-carson-52ljnn; the item's own line below gets its tag when it's built.
+- **D1 D2 D3 D10** rebuild the bad games: Paint Can, Cone Chaos, Death Proof, South Park Dodgeball (Super Dodge Ball).
+- **D7** TowerFall: "it was more or less nothing. make it an actual good game".
+- **R61** Bike: "basically broken, make it like all of these real balancing bike games and not nothing like it is now".
+- **R25 R1 R28** Clue rework, Uno animations + music, full-length option for board-style games.
+- **R22** THE TRAITORS, a real game: "an actual fun board game traitors game, challenges, the house, the cast, alan cumming, lala, the
+  roundtable, murder. you are a contestant and you either become a traitor or faithful and you need to play out an entire season. a quicker
+  mode for when it gets called from the main board game, the full season when selected from the arcade. set it up for image templates".
+- **H26** Crash: "like temple run that we have but running towards you instead, look and play just like the rock chase levels".
+- **H25** the fighting game. **R108** HORDE LEVEL 2, 30 min: "lots of fun unique enemies. halo, doom, alien, starship troopers, star wars, star
+  trek, half life, others... images for all: new stage, new props, new player characters, new enemies, new weapons, all of it".
+- **R90 R89 H15 H16** color sort, aquarium, Matrix pipes (already in: hardline-hack, "just needs a revamp"), Lights Out.
+- **R101** PADDY'S PUB CAMPAIGN (1P): new in town, you wander into Paddy's and the gang drags you into their schemes. EVERY Sunny character is an
+  opponent, harder as you go, and joins the roster when beaten. Each challenger = an episode with a title card and a plot that continues and
+  branches on how you do; go through the seasons (S01E01...; Frank arrives in season 2), following the show's actual story; an early season 1
+  boss = the McPoyles in a row (endurance). Pool is the main game, but you walk around the bar and pick darts, beer pong, flip cup, drinks.
+- **R100** GOLF: "other than trees, textures look like a large smeary mess": real free textures or generated ones; more realistic and fun, like the
+  actual Golden Tee; the trackball's spin angles don't work: "curve the shots and do exactly what the actual golden tee game would do".
+
 ### Owner's notes, Dec 9 2026 (owner's answers to the questions in, Dec 9)
 ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) → the rest of the pricing games (R68).
 **The Price Is Right episode**
@@ -129,7 +149,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   (d) direct phone-to-phone WebRTC link with the relay as fallback. Also: (e) MODS = add-on PWADs loaded over the base game
   (`assets/doom/mods/`, pick on the DOOM screen); id's DOOM.WAD/DOOM2.WAD (or IWADs built from them) never go in the repo
   or a release: they stay on each phone via Options.
-- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 24: Chicago + Gary + the GTA round in v0.99.109; NEXT = owner plays all three
+- **R106** `[doing]` OPEN-WORLD MIDWEST CRIME GAME (Dec 24: Chicago + Gary + the GTA round in v0.99.109; GTA round 2 in v0.99.112 = traffic/people/police/restaurants/hotels/apartments/Kings Island + I-71/weather/phone, all `[verify]`; NEXT = owner plays all three
   cities, then plan the story together (R106e). Dec 21: see docs/HANDOFF.md START HERE for what's built + what's next; hidden as 'Test Game' in dev mode) (owner, Dec 20: "a (simple) GTA clone, as good as Vice City", map =
   Cincinnati + Indianapolis + Chicago condensed, free roam, story missions, houses, garages, NPCs, guns, robberies; player =
   Sean, Amber, Loki, Mylo, KC or your chosen character). Our own game in the genre: own name, own story/missions/art, no

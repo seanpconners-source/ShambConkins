@@ -7,6 +7,8 @@
 - Deadite Checkers is the siege from Army of Darkness: knights against skeletons, every jump is a fight, and a crowned man becomes you.
 - Liar's Dice is a real table now: Davy Jones' cabin on the Flying Dutchman, a clear "whose turn and what to do" banner, a first-time tour, rules on the ? button, and a plank for the loser. The rules are the same.
 - Yahtzee: real dice that tumble out of a cup you shake with your finger, and the paper score sheet. A second Yahtzee is worth +100 and is a joker.
+## v0.99.112
+- More work on an unfinished Test Game.
 
 ## v0.99.111
 - Family Squabble plays with real surveys now: 2,666 questions that real people were asked, with the real number of people who gave each answer (it had 91 questions with made-up numbers). Lucky reads every one of them out loud, and questions you've had lately stay out of the deck.

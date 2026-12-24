@@ -233,8 +233,60 @@ const SHOP_CLOTHES={id:'shop-clothes',name:'Clothes',generic:true,hud:['CLOTHES'
  tex:{floor:'md-lvp',wall:'shop-wallW',ceil:'uss-ceil'},openings:shopFront(12),
  items:[['hangRail',.1,2,.6,9,1],['hangRail',11.4,2,11.9,9,1],['hangRail',4,4,4.5,8,1],['hangRail',7.5,4,8,8,1],['register',4.6,8.6,7.4,9.3,1],['mirror',2,9.9,3.2,9.95,0],['plant',.4,.4,.9,.9,1],['rug',4.6,1.6,7.4,3.6,0,{col:[150,60,90]}]],
  people:{clerk:[null,6,9.6,{kit:'f',outfit:4,hair:0,yaw:0}]},links:shopOut(12),spawn:[6,1.2],face:[0,1],clerkAt:[6,7.9]};
+// ---- RESTAURANTS, HOTELS, APARTMENTS (Dec 24, GTA round 2; owner: "restaurants. hotels. apartments"): the famous places
+// on the street (places.js VENUES) open into these. Restaurants: order at the counter (menus in the game), a host/cook
+// behind it. Hotels: the front desk sells a room for the night; the elevator takes you up to it; the bed = sleep till
+// morning (game saved, health back). The motel room opens straight off the parking lot. Apartments: once you've bought
+// one it's a safehouse (bed = sleep + save, the closet = a free change of clothes).
+const SHOP_CHILI={id:'rest-chili',name:'Chili parlor',generic:true,hud:['CHILI PARLOR','3-Ways, Coneys, oyster crackers','#f2b51d'],x0:2600,z0:0,W:14,D:10,H:3.3,view:'shop-view',
+ tex:{floor:'shop-checker',wall:'shop-wallW',ceil:'uss-ceil'},openings:shopFront(14),
+ items:[['dinerCounter',4,6.0,13.9,6.8,1],...[5,6.4,7.8,9.2,10.6,12].map(x=>['stool',x,5.25,x+.45,5.7,0]),['steelTable',4.2,8.5,13.6,9.2,1],['menuBoard',4.5,9.85,13,9.95,0,{y:2.3,text:'3-WAY · 4-WAY · 5-WAY · CHEESE CONEYS'}],
+  ['booth',.2,1.2,2.4,2.9,1],['booth',.2,3.6,2.4,5.3,1],['booth',.2,6.0,2.4,7.7,1],['neonSign',4,.0,10,.05,0,{y:2.55,text:'CHILI'}],['plant',.4,8.6,.9,9.1,1],['vending',12.8,1.0,13.7,1.8,1]],
+ people:{clerk:[null,8.6,7.6,{kit:'m',outfit:2,hair:1,yaw:0}],regular:[null,6.4,5.0,{kit:'m',outfit:4,hair:2,yaw:Math.PI,sit:true}]},links:shopOut(14),spawn:[7,1.2],face:[0,1],clerkAt:[8.6,5.0]};
+const SHOP_PIZZA={id:'rest-pizza',name:'Pizzeria',generic:true,hud:['PIZZERIA','Deep dish takes a while · worth it','#d83a2a'],x0:2640,z0:0,W:14,D:11,H:3.4,view:'shop-view',
+ tex:{floor:'ih-darkwood',wall:'shop-brick',ceil:'shop-tin'},openings:shopFront(14),
+ items:[['counter',4,7.2,13.9,8.0,1],['fireplaceStone',11.5,9.2,13.9,10.95,1],['steelTable',4.2,9.6,10.8,10.4,1],['menuBoard',4.5,10.85,11,10.95,0,{y:2.4,text:'DEEP DISH · THIN CRUST · ITALIAN BEEF'}],
+  ['table',1.4,1.6,2.6,2.6,1],['table',1.4,4.2,2.6,5.2,1],['table',5,1.6,6.2,2.6,1],['table',5,4.2,6.2,5.2,1],['booth',.2,6.6,2.4,8.3,1],['booth',8.2,1.2,10.4,2.9,1],
+  ['neonSign',3,.0,11,.05,0,{y:2.6,text:'PIZZA'}],['art',.0,9,.06,10,0,{y:1.6}],['plant',.4,9.9,.9,10.4,1]],
+ people:{clerk:[null,8.6,8.8,{kit:'m',outfit:3,hair:3,yaw:0}],regular:[null,5.6,5.9,{kit:'f',outfit:2,hair:1,yaw:Math.PI,sit:true}]},links:shopOut(14),spawn:[7,1.2],face:[0,1],clerkAt:[8.6,6.4]};
+const SHOP_STEAK={id:'rest-steak',name:'Steakhouse',generic:true,hud:['STEAKHOUSE','Prime rib, a martini, the shrimp cocktail','#c49a5a'],x0:2680,z0:0,W:15,D:12,H:3.6,view:'shop-view',
+ tex:{floor:'ih-darkwood',wall:'shop-panel',ceil:'shop-tin'},openings:shopFront(15),
+ items:[['bar',12.8,3,13.6,9.5,1],...[3.6,5,6.4,7.8].map(z=>['stool',11.9,z,12.35,z+.45,0]),['backBar',14,3,14.95,9.5,1],['reception',5.5,1.8,8.5,2.5,1],
+  ['table',1.4,4,2.8,5.2,1],['table',1.4,7.4,2.8,8.6,1],['table',5.2,4.6,6.6,5.8,1],['table',5.2,8,6.6,9.2,1],['table',8.6,6.2,10,7.4,1],['booth',.2,10,2.6,11.9,1],
+  ['art',.0,2.5,.06,3.5,0,{y:1.8}],['art',.0,6,.06,7,0,{y:1.8}],['art',6,11.94,7.4,12,0,{y:1.8}],['rug',4.6,3.8,10.6,10,0,{col:[110,30,34]}],['plant',.4,.4,.9,.9,1],['lamp',14.2,10.6,14.8,11.4,1]],
+ people:{clerk:[null,7,3.0,{kit:'m',outfit:1,hair:0,yaw:Math.PI}],regular:[null,12,6.6,{kit:'m',outfit:5,hair:3,yaw:Math.PI/2,sit:true}]},links:shopOut(15),spawn:[7.5,1.2],face:[0,1],clerkAt:[7,1.3]};
+const SHOP_SWEETS={id:'rest-sweets',name:'Ice cream parlor',generic:true,hud:['ICE CREAM','Black raspberry chocolate chip','#e86fb8'],x0:2720,z0:0,W:12,D:10,H:3.3,view:'shop-view',
+ tex:{floor:'shop-checker',wall:'shop-wallW',ceil:'uss-ceil'},openings:shopFront(12),
+ items:[['glassCase',2,6.0,10,6.8,1],['counter',2,8.6,10,9.4,1],['menuBoard',2.5,9.85,9.5,9.95,0,{y:2.3,text:'CONES · SUNDAES · MILKSHAKES'}],
+  ['patioTable',.6,1.6,1.6,2.6,1],['patioTable',.6,4.0,1.6,5.0,1],['patioTable',10.4,1.6,11.4,2.6,1],['patioTable',10.4,4.0,11.4,5.0,1],['neonSign',3,.0,9,.05,0,{y:2.55,text:'ICE CREAM'}]],
+ people:{clerk:[null,6,7.6,{kit:'f',outfit:4,hair:2,yaw:0}]},links:shopOut(12),spawn:[6,1.2],face:[0,1],clerkAt:[6,5.0]};
+const HOTEL_LOBBY={id:'hotel-lobby',name:'Hotel',generic:true,hud:['HOTEL','Front desk: a room for the night · elevator to the rooms','#e8d08a'],x0:2760,z0:0,W:16,D:14,H:4.2,view:'shop-view',
+ tex:{floor:'md-lvp',wall:'shop-panel',ceil:'uss-ceil'},openings:shopFront(16),
+ items:[['reception',5,9.2,11,10.0,1],['art',5.5,13.94,10.5,14,0,{y:2.4}],['rug',4,3,12,8,0,{col:[120,40,44]}],['armchair',1,3,2,4,1,{back:'l'}],['armchair',1,5.4,2,6.4,1,{back:'l'}],['coffee',2.4,3.6,3.4,5.8,1],
+  ['sofa',13.6,3.4,14.6,6.8,1,{back:'r',col:[70,60,90]}],['plant',.4,.4,1,1,1],['plant',15,.4,15.6,1,1],['plant',.4,12.9,1,13.5,1],['lamp',14.6,8,15.2,8.6,1],['column',4,1.6,4.6,2.2,1],['column',11.4,1.6,12,2.2,1],
+  ['menuBoard',13.4,13.85,15.6,13.95,0,{y:2.6,text:'ELEVATORS'}]],
+ people:{clerk:[null,8,10.8,{kit:'f',outfit:1,hair:3,yaw:0}],regular:[null,14,5,{kit:'m',outfit:5,hair:1,yaw:-Math.PI/2,sit:true}]},
+ links:[...shopOut(16),{box:[13.6,13.4,15.6,14],to:'hotel-room',at:[1.2,5],face:[1,0],say:'Ding. Your floor.'}],spawn:[8,1.2],face:[0,1],clerkAt:[8,8.4]};
+const HOTEL_ROOM={id:'hotel-room',name:'Hotel room',generic:true,hud:['HOTEL ROOM','The bed: sleep till morning (saves the game)','#e8d08a'],x0:2800,z0:0,W:9,D:8,H:3,view:'shop-view',
+ tex:{floor:'home-carpet',wall:'shop-wallW',ceil:'uss-ceil'},openings:[['r',1.5,6.5,.8,2.6,'win']],
+ items:[['bed',4.6,2.4,7.0,5.6,1,{head:'r'}],['nightstand',8.2,1.6,8.8,2.2,1],['nightstand',8.2,5.8,8.8,6.4,1],['dresser',3.6,.05,5.6,.6,1],['tv',3.8,.05,5.4,.1,0,{y:1.6}],
+  ['desk',.4,6.6,2,7.6,1],['chair',.8,6.0,1.4,6.5,0],['armchair',6.4,6.6,7.4,7.6,1,{back:'b'}],['lamp',.4,.4,.9,.9,1],['art',8.94,3.4,9,4.6,0,{y:1.7}],['rug',2.6,2,4.4,6,0,{col:[180,170,150]}]],
+ bed:[5.8,4.0],links:[{box:[0,4.2,.45,5.8],to:'hotel-lobby',at:[14.6,12.1],face:[0,-1],say:'The lobby'}],spawn:[1.2,5],face:[1,0]};
+const MOTEL_ROOM={id:'motel-room',name:'Motel room',generic:true,hud:['MOTEL','Clean rooms · free ice · bed: sleep till morning','#ff4a6a'],x0:2840,z0:0,W:6,D:8,H:2.8,view:'shop-view',
+ tex:{floor:'home-carpet',wall:'shop-wallD',ceil:'uss-ceil'},openings:shopFront(6),
+ items:[['bed',.3,3,2.4,6,1,{head:'l',col:[150,120,90]}],['nightstand',.3,6.2,.8,6.8,1],['dresser',4.2,3.4,5.95,4.8,1],['tv',5.85,3.6,5.95,4.6,0,{y:1.4}],['chair',4.6,1.4,5.1,1.9,0],
+  ['shower',4.4,6.4,5.95,7.95,1],['toilet',2.9,7.4,3.4,7.95,1],['vanity',.3,7.4,1.6,7.95,1],['art',.0,1.2,.06,2,0,{y:1.6}],['rug',2.6,2,3.8,6,0,{col:[110,80,60]}]],
+ people:{clerk:[null,5,1.6,{kit:'m',outfit:1,hair:3,yaw:-Math.PI/2}]},bed:[1.4,4.5],links:shopOut(6),spawn:[3,1.2],face:[0,1],clerkAt:[4.3,1.8]};
+const APT_LOFT={id:'apt-loft',name:'Apartment',generic:true,hud:['YOUR APARTMENT','Bed: sleep + save · closet: change clothes · fridge: eat','#2fbf5a'],x0:2880,z0:0,W:13,D:11,H:3.6,view:'shop-view',
+ tex:{floor:'md-lvp',wall:'shop-brick',ceil:'shop-tin'},openings:[['f',.5,5.6,.9,2.9,'win'],['f',W2(13),W2(13)+1.2,0,2.25,'door'],['f',8.2,12.5,.9,2.9,'win'],['r',2,9,.9,2.9,'win']],
+ items:[['sectional',.3,1.4,3.4,4.6,1,{back:'l',col:[70,80,96]}],['coffee',3.8,2.2,5,3.8,1],['tvWall',.05,6,.15,8,0,{y:1.5}],['rug',3.2,1.6,6.4,4.4,0,{col:[150,140,120]}],
+  ['counter',8.4,5.6,12.95,6.4,1,{sink:9.6,range:11.6}],['fridgeSS',12.2,7,12.95,7.8,1],['table',8.8,2.4,10.6,3.6,1],['bed',4.6,8.2,7.6,10.95,1,{head:'b',col:[60,90,120]}],
+  ['nightstand',3.8,10.2,4.4,10.9,1],['dresser',8.4,10.3,10.4,10.95,1],['closetBox',.05,9.6,1.6,10.95,1],['bookcase',12.4,.6,12.95,2.4,1],['plant',12.3,3.2,12.9,3.8,1],['art',4,10.94,5.4,11,0,{y:1.9}],['lamp',3.6,.5,4.1,1,1]],
+ bed:[6.1,9.4],closet:[.9,9.1],fridge:[12.0,7.4],links:[{box:[W2(13)-.1,0,W2(13)+1.3,.5],to:'out'}],spawn:[W2(13)+.6,1.2],face:[0,1]};
+function W2(w){return w/2-.6;}
 const ROOMS={slowride:SLOWRIDE,indyhome:HOMEI,'uss-office':USSO,'uss-plant':USSP,momdad:MOMDAD,'momdad-up':MD_UP,'momdad-down':MD_DOWN,'momdad-garage':MD_GARAGE,'momdad-deck':MD_DECK,
- 'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES};
+ 'shop-mart':SHOP_MART,'shop-diner':SHOP_DINER,'shop-bar':SHOP_BAR,'shop-pawn':SHOP_PAWN,'shop-clothes':SHOP_CLOTHES,
+ 'rest-chili':SHOP_CHILI,'rest-pizza':SHOP_PIZZA,'rest-steak':SHOP_STEAK,'rest-sweets':SHOP_SWEETS,'hotel-lobby':HOTEL_LOBBY,'hotel-room':HOTEL_ROOM,'motel-room':MOTEL_ROOM,'apt-loft':APT_LOFT};
 // doors from the street: which building (landmark) and which face of it, how far along that face (metres from its west
 // or north end, or 'mid'), and where you appear inside. The game puts the trigger 1.4 m out from that wall.
 const ENTRANCES=[
