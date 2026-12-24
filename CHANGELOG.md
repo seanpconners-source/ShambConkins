@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.99.107
 - Dan Vega's Mega Money Quiz: a new, louder announcer in the booth. He calls everything Chunky does and says every contestant's name.
 
 ## v0.99.106
