@@ -943,7 +943,17 @@
   "src/engines/elite/halls.js",
   "src/engines/elite/fx.js",
   "src/engines/eliteFour.js",
-  "src/data/kits/elite.js"
+  "src/data/kits/elite.js",
+  "src/engines/kart3d/courses.js",
+  "src/engines/kart3d/karts.js",
+  "src/engines/kart3d/tex.js",
+  "src/engines/kart3d/toys.js",
+  "src/engines/kart3d/themes.js",
+  "src/engines/kart3d/world.js",
+  "src/engines/kart3d/hazart.js",
+  "src/engines/kart3d/stage.js",
+  "src/engines/kart3d/icons.js",
+  "src/engines/kart3d/menu.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

@@ -161,8 +161,9 @@ function createRenderer(canvas){
    gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.UNSIGNED_BYTE,true,28,24);
    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.idx instanceof Uint32Array?a.idx:new Uint32Array(a.idx),gl.STATIC_DRAW);
    gl.bindVertexArray(null);p.bufs=[vb,ib];p.t=a.tex||white;void skm;return p;},
+  // vp = [x,y,w,h] in pixels from the top left: one of several views on the canvas (split screen); without it the whole canvas
   begin(f){if(lost)return false;F=f;const w=f.w,h=f.h;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-   gl.viewport(0,0,w,h);mul(f.proj,f.view,VP);
+   if(f.vp){const [a,b,c,d]=f.vp;gl.viewport(a,h-b-d,c,d);gl.enable(gl.SCISSOR_TEST);gl.scissor(a,h-b-d,c,d);}else{gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,w,h);}mul(f.proj,f.view,VP);
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
    gl.clearColor(...(f.clear||[0,0,0]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(f.skyTop){const s=P.sky;gl.useProgram(s.p);gl.depthMask(false);gl.uniformMatrix4fv(s.u.uInvVP,false,invert(VP));
@@ -192,7 +193,7 @@ function createRenderer(canvas){
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||pr.t);gl.uniform1i(p.u.uT,0);
    gl.bindVertexArray(pr.vao);gl.drawElements(gl.TRIANGLES,pr.n,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);},
   // sun shadow map (static world): R.shadowBegin(lightViewProj,size) ; R.shadowDraw(mesh,model) ; R.shadowEnd() ; then begin({...,shadowK})
-  shadowBegin(vp,size=2048){if(lost)return false;if(!SH||SH.size!==size){if(SH){gl.deleteTexture(SH.tex);gl.deleteFramebuffer(SH.fb);}
+  shadowBegin(vp,size=2048){if(lost)return false;gl.disable(gl.SCISSOR_TEST);if(!SH||SH.size!==size){if(SH){gl.deleteTexture(SH.tex);gl.deleteFramebuffer(SH.fb);}
     const tex=depthTex(size),fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
     SH={tex,fb,size,vp:null};}
    SH.vp=vp;gl.bindFramebuffer(gl.FRAMEBUFFER,SH.fb);gl.viewport(0,0,size,size);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
