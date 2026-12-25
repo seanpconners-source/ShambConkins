@@ -33,7 +33,11 @@ const GRID=(()=>{if(!TG)return null;const raw=typeof atob==='function'?atob(TG.d
 function gridAt(x,z){const g=GRID;if(!g)return 0;const fx=(x-g.x0)/g.c,fz=(z-g.z0)/g.c;if(fx<0||fz<0||fx>=g.nx-1||fz>=g.nz-1)return 0;const i=fx|0,j=fz|0,tx=fx-i,tz=fz-j,H=g.H,p=j*g.nx+i;
  return (H[p]*(1-tx)+H[p+1]*tx)*(1-tz)+(H[p+g.nx]*(1-tx)+H[p+g.nx+1]*tx)*tz;}
 const gridHot=(x,z)=>{const g=GRID;if(!g)return false;const u=Math.floor((x-g.x0)/g.T),v=Math.floor((z-g.z0)/g.T);return u>=0&&v>=0&&u<g.tx&&v<g.tz&&g.hot[v*g.tx+u]===1;};
-function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}return h;}
+// interstates are graded (Dec 25: the hills had risen through I-71's northbound lanes): flat within 30 m of I-71 and of
+// I-74's first leg, easing into the real ground by 130 m (the highways run in a cut, like the real ones through Norwood)
+const smG=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function gradeK(x,z){let k=1;if(z<-372&&z>-1820)k=Math.min(k,smG((Math.abs(x-288)-30)/100));if(z<-500&&z>-1400&&x<-400&&x>-800)k=Math.min(k,smG((Math.abs(x+600)-30)/100));return k;}
+function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}const k=gradeK(x,z);return k<1?h*k-.09*(1-k):h;}/* a hair below the highway's pavement so the grass never shows through it */
 const fieldAt=(x,z)=>FIELDS.find(f=>x>=f.x0&&x<=f.x1&&z>=f.z0&&z<=f.z1)||(gridHot(x,z)?GRID_FIELD:null);
 const GRID_FIELD={id:'grid',res:8};
 // the ground's normal (for lighting the draped faces that face up)

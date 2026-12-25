@@ -44,7 +44,7 @@ const MIX_HWY=[['sedan',30],['hatch',18],['pickup',16],['van',8],['muscle',7],['
 function pick(mix,r){const tot=mix.reduce((a,m)=>a+m[1],0);let x=r*tot;for(const [k,w] of mix){if((x-=w)<=0)return k;}return mix[0][0];}
 const BUS_PAINT=[[230,232,236],[200,30,40],[30,90,170],[240,170,30]];
 
-function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nodes.filter(n=>n.links.length>=3&&!n.hwyThru).map(n=>n.id));
+function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nodes.filter(n=>n.ctl?n.ctl==='signal':(n.links.length>=3&&!n.hwyThru)).map(n=>n.id));
  const grp=n=>city.nodes[n].grp||0;
  const T={E,cars:[],parked:[],signal,t:0,light,walkSign,density:1,
   lightAt:(nid,dir,t=T.t)=>light(dir,t+GRP_OFF*grp(nid)),
@@ -130,6 +130,15 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
   // red light: stop at the line (an ambulance with its siren on slows and goes through)
   if(!a.turn&&signal.has(e.to)){const st=T.lightAt(e.to,e.dir);const toLine=e.stop-a.s;if(st!=='g'&&toLine>-.5&&toLine<look+12){
     if(lit){if(toLine<14)want=Math.min(want,7);}else if(!(st==='y'&&toLine<a.v*.6)&&toLine+2.5<gap){gap=toLine+2.5;c.why='light';}}}
+  // a stop sign (city.js n.stopSegs): come to a full stop at the line, wait a beat, then go when nobody with the right of way
+  // is coming (a two-way stop) and the junction is empty; an ambulance with its siren on rolls through
+  if(!a.turn&&!lit){const N=city.nodes[e.to];if(N.stopSegs&&N.stopSegs.has(e.seg.id)&&a.stopE!==a.e){const toLine=e.stop-a.s;
+    if(toLine>-1.5&&toLine<look+12){if(toLine+2.5<gap){gap=toLine+2.5;c.why='stop';}
+     if(a.v<.5&&toLine<4){a.stopT=(a.stopT||0)+dt;if(a.stopT>.9+((c.id||0)%5)*.08){let clear=true;const box=C.ROAD/2+3;
+       for(const o of T.cars){if(o===c||!o.ai)continue;if(o.ai.turn&&Math.abs(o.x-N.x)<box&&Math.abs(o.z-N.z)<box){clear=false;break;}
+        const oe=E[o.ai.e];if(o.ai.turn||oe.to!==e.to||oe.seg===e.seg)continue;const left=oe.len-o.ai.s;
+        if(o.ai.stopE===o.ai.e&&left<10){clear=false;break;}/* cleared before us, about to go */if(!N.stopSegs.has(oe.seg.id)&&o.ai.v>1.5&&left<Math.max(18,o.ai.v*5.5)){clear=false;break;}}
+       if(clear){a.stopE=a.e;a.stopT=0;}}}}}}
   // don't drive into the junction while someone crossing our way is in it (left turners also wait for oncoming cars)
   if(!a.turn&&!lit&&e.len-a.s<9&&e.len-a.s>1.5){const N=city.nodes[e.to],box=C.ROAD/2+3,myYaw=Math.atan2(e.ux,e.uz);for(const o of T.cars){if(o===c||!o.ai||!o.ai.turn)continue;if(Math.abs(o.x-N.x)>box||Math.abs(o.z-N.z)>box)continue;
     const d=o.yaw-myYaw,sn=Math.abs(Math.sin(d)),cs=Math.cos(d);const myTurn=a.plan&&a.plan.turn;if(sn>.35||(cs<-.7&&myTurn==='l')){gap=Math.min(gap,Math.max(0,e.len-a.s-6)+2.5);c.why='junction';break;}}}

@@ -1186,7 +1186,7 @@ async function midwest(s){
   const cx=Math.round((eye[0]+fx*reach)/24)*24,cz=Math.round((eye[2]+fz*reach)/24)*24,sun=day.sun;
   const turned=!shadowState.sun||(sun[0]*shadowState.sun[0]+sun[1]*shadowState.sun[1]+sun[2]*shadowState.sun[2])<.99997;
   const key=cx+','+cz;if(key===shadowState.key&&!turned)return;shadowState.key=key;shadowState.sun=sun;shadowState.frames++;
-  const vp=LT.shadowView(cx,cz,sun);if(!R.shadowBegin(vp,LT.SH_SIZE))return;const I0=G.placeY(0,0,0,0);for(const wd of nearWorlds(cam.tx,cam.tz,500))for(const m of wd.casters)R.shadowDraw(m.m,I0);R.shadowEnd();}
+  const vp=LT.shadowView(cx,cz,sun);if(!R.shadowBegin(vp,LT.SH_SIZE))return;const I0=G.placeY(0,0,0,0);for(const wd of nearWorlds(cam.tx,cam.tz,500))for(const m of wd.casters){const b=m.box;if(b&&(b.x1<cx-260||b.x0>cx+260||b.z1<cz-260||b.z0>cz+260))continue;R.shadowDraw(m.m,I0);}R.shadowEnd();}
  // the car you're in (or next to) throws two headlight beams; the two nearest other moving cars one each
  function headlights(day){if(day.lamps<=0)return [];const out=[],on=day.lamps;
   const beams=(c2,two)=>{const f=[Math.sin(c2.yaw),0,Math.cos(c2.yaw)],r=[Math.cos(c2.yaw),0,-Math.sin(c2.yaw)],L=c2.M.L/2;
@@ -1220,8 +1220,8 @@ async function midwest(s){
    if(W.inside==='slowride'&&carlos){carlos.rig.update(dt);if(carlos.faceT)carlos.faceT.tick();drawPerson(carlos,3);}
    for(const f of folks[W.inside]||[]){f.rig.update(dt);if(f.faceT)f.faceT.tick();drawPerson(f,3);}if(W.phase==='play'&&ST.mode==='foot')drawPerson(player,2);drawHUD(t);return;}
   for(const wd of nearWorlds(cam.tx,cam.tz)){
-  for(const m of wd.meshes){const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
-  if(wd.ao)R.draw(wd.ao,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
+  for(const m of wd.meshes){if(m.box&&!inView(m.box,W.vp))continue;if(m.box&&(m.key==='sign'||m.key==='rsign')){const b=m.box,dx=Math.max(b.x0-eye[0],0,eye[0]-b.x1),dz=Math.max(b.z0-eye[2],0,eye[2]-b.z1);if(dx*dx+dz*dz>380*380)continue;}const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0});}
+  if(wd.ao)for(const a of wd.ao)if(inView(a.box,W.vp))R.draw(a.m,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
   for(const b of wd.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
   // turning things (wind turbines, the Ferris wheel) and the L trains going round the Loop
   if(wd.spin)for(const sp of wd.spin){if(Math.abs(sp.x-eye[0])+Math.abs(sp.z-eye[2])>1100)continue;R.draw(wd.spinM[sp.key],spinMat(sp.x,sp.y,sp.z,sp.yaw,sp.a0+t*sp.w),{});}
@@ -1396,7 +1396,13 @@ async function midwest(s){
  // a world point -> HUD pixels (null behind the camera)
  function project(x,y,z){const m=W.vp;if(!m)return null;const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<.2)return null;return [(cx/cw*.5+.5)*L.w,(1-(cy/cw*.5+.5))*L.h,cw];}
  function scaleM(x,y,z){const o=new Float32Array(16);o[0]=x;o[5]=y;o[10]=z;o[15]=1;return o;}
- function mulM(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s2=0;for(let k=0;k<4;k++)s2+=a[k*4+j]*b[i*4+k];o[i*4+j]=s2;}return o;}
+ /* inView (Dec 25): a world piece's box against the camera (W.vp): skipped when all 8 corners are past one side */
+function inView(b,m){if(!b||!m)return true;let o0=0,o1=0,o2=0,o3=0,o4=0,o5=0;
+ for(let i=0;i<8;i++){const x=i&1?b.x1:b.x0,y=i&2?b.y1+.5:b.y0-.5,z=i&4?b.z1:b.z0;
+  const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cz=m[2]*x+m[6]*y+m[10]*z+m[14],cw=m[3]*x+m[7]*y+m[11]*z+m[15];
+  if(cx<-cw)o0++;if(cx>cw)o1++;if(cy<-cw)o2++;if(cy>cw)o3++;if(cz<-cw)o4++;if(cz>cw)o5++;}
+ return !(o0===8||o1===8||o2===8||o3===8||o4===8||o5===8);}
+function mulM(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s2=0;for(let k=0;k<4;k++)s2+=a[k*4+j]*b[i*4+k];o[i*4+j]=s2;}return o;}
  function drawPerson(p,d){const kit=p.kit,M2=G.placeY(p.x,p.y,p.z,p.yaw);const cop=p.cop;
   const texs={skin:kit.outfits[cop?1:p.outfit]||kit.outfits[0],hair:kit.hairs[p.hair]||kit.hairs[0]};
   R.drawChar(kit.ch,p.rig,M2,{texs,tint:cop?[.55,.62,1,1]:[1,1,1,1]});

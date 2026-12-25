@@ -810,7 +810,9 @@
   "src/engines/mw/coasterTrack.js",
   "src/engines/mw/radioLogos.js",
   "src/engines/mw/brewHaHa.js",
-  "src/drops.js"
+  "src/drops.js",
+  "src/engines/mw/roadKit.js",
+  "src/engines/mw/fill.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
