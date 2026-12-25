@@ -840,7 +840,12 @@
   "src/engines/metal/pilot.js",
   "src/engines/metal/art.js",
   "src/engines/metal/scene.js",
-  "src/engines/louderThanHell.js"
+  "src/engines/louderThanHell.js",
+  "src/data/rallyTracks.js",
+  "src/engines/rally/track.js",
+  "src/engines/rally/sim.js",
+  "src/engines/rally/scene.js",
+  "src/engines/thunderRally.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
