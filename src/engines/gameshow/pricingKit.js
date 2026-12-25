@@ -99,7 +99,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
   const ep=s.episode,seatsNow=ep&&ep.only!=null?[ep.only]:[0,1];
   for(const i of seatsNow){if(!s.alive)return;K.cur=i;if(i===1&&!net&&!cpu&&!board&&!ep){if(!await s.pass(1,`${names[1]}, come on down! Your turn at ${title}.`,'Play'))return;}
    K.show(names[i].toUpperCase(),`IT'S YOUR TURN AT ${title}!`,1.6,'#fff');K.say(`${names[i]}, it's your turn!`,1600);K.cast.present(3.4,'wave');sfx.applause(1.6,.5);await K.wait(1600);if(!s.alive)return;await play(i);}
-  if(!s.alive)return;K.mode='over';const {scores,summary,lines=[]}=result(),[a,b]=scores,w=a===b?-1:a>b?0:1;
+  if(!s.alive)return;K.mode='over';const {scores,summary,lines=[]}=result(),[a,b]=scores;if(!s.episode)s.setScores?.([a,b]);const w=a===b?-1:a>b?0:1;
   // in THE EPISODE (tpir/episode.js) one contestant played: their result was shown, the episode carries on
   if(ep?.single){// one player from the menu of pricing games: nobody to beat, just what you won
    if(a>0){if(s.solo)s.solo.won=true;K.show(`${names[0].toUpperCase()} WINS!`,lines[0]||money(a),3,'#ffe23a');sfx.winner();s.react?.(0,'win');}else K.show('NOT THIS TIME','Thanks for playing',3,'#fff');

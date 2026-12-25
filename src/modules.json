@@ -875,7 +875,10 @@
   "src/engines/s3/casino.js",
   "src/engines/s3/zone2.js",
   "src/engines/s3/cityArt.js",
-  "src/data/kits/vegas.js"
+  "src/data/kits/vegas.js",
+  "src/data/tpirKit3.js",
+  "src/engines/tpir/kit3Art.js",
+  "src/engines/tpirKit3.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

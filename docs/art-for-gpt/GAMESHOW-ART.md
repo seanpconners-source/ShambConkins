@@ -183,3 +183,19 @@ last: until they come, each game borrows one of the studios you already made. Ev
 
 **Grocery photos (Hi-Lo, Hole in One, Grocery Game):** `GROCERY-PHOTOS-TODO.csv` in the kit lists every grocery with no photo:
 same rules as the prize photos (512x512, the real product as sold in 2026, centred, transparent background, `<id>.png`).
+
+
+# Kit 3: Cover Up, Golden Road, Any Number, Dice Game, Money Game
+
+Same show, same rules as Kit 2 (transparent props and logos, EMPTY studios without any board in them, exactly the template size or 2x). Templates: `docs/art-for-gpt/gameshow-templates/`.
+
+| Slot | Size | What |
+| --- | --- | --- |
+| `stage-cover`, `stage-golden`, `stage-anynum`, `stage-dicegame`, `stage-moneygame` (+ `-tall`, `-fold`) | 1920x1080, 1080x1920, 1504x1670 | Each game's own studio corner, EMPTY: hot pink (Cover Up), warm gold with a glittering floor (Golden Road), bright blue (Any Number), purple with green felt accents (Dice Game), money green (Money Game). |
+| `cover-logo`, `golden-logo`, `anynum-logo`, `dicegame-logo`, `moneygame-logo` | 1400x500 | COVER UP, GOLDEN ROAD, ANY NUMBER, DICE GAME, MONEY GAME in big lit game-show letters. |
+| `cover-board` | 1800x1130 | A pink lit board: name plate, five big windows, under each a recessed tray for number tiles (1, 2, 2, 3 and 3 rows of two). Windows and trays EMPTY. |
+| `golden-road` | 2200x1000 | A road of gold bricks sweeping left to right with four round golden display stands, each bigger than the last, a small dark price window in front of each. Transparent around it. |
+| `any-board` | 1800x1300 | A blue board with three rows: 5 windows (car), 3 windows (prize), 3 windows (piggy bank, with a fat glossy pink piggy bank painted at the left and a $ and a decimal point), and a tray for ten number tiles below. |
+| `dicegame-table` | 2000x1200 | A purple table with five price windows on top and a green felt below with four square dice wells and a big red leather dice cup lying at the left. |
+| `moneygame-board` | 1900x1300 | A money-green board: a wide window, a small one, a wide one on top; nine tile places in a 3x3 grid; at the right a tall gold column with a giant $ and four places for bundles of cash. |
+| `moneygame-bill` | 800x400 | A thick bundle of green play money from the front, blank middle (the game prints the amount). |
