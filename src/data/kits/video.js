@@ -1,0 +1,11 @@
+// Be Kind Rewind: Movie Link (assets/art/video/<slot>): a little video shop where every tape is tied to the next by somebody in both films.
+const {bg3,tex,obj,icon,sheet}=require('src/engines/act/art.js');
+const KIT={key:'video',doc:'MOVIE-LINK-ART',dir:'video-templates',title:'Be Kind Rewind: Movie Link',look:'A beloved, slightly shabby 1990s neighbourhood video shop: warm tungsten light, carpet with stars, handmade cardboard signs, thousands of tapes. Painted, cosy, funny. No real film posters, logos or faces.'};
+const G=['ACTION','COMEDY','HORROR','SCI-FI','DRAMA','FAMILY'];
+const SLOTS={...bg3('shop','The inside of the video shop from the counter: rows of tape shelves left and right, an aisle in the middle, a small TV hanging in the corner, no people, calm middle'),...bg3('title','Title picture: the video shop from outside at night, glowing window, rain on the street; the sign above the window is empty for the logo'),
+ ...obj('logo',1600,700,'The game logo as a hand-painted video shop sign, exactly these words: MOVIE LINK.',{text:1}),...tex('carpet','Seamless 90s cinema carpet with stars, film reels and squiggles, dark blue, from above.'),
+ ...sheet('tape',[640,400],G.map(g=>g.toLowerCase()),'Six VHS tapes lying flat, front view, each with a big EMPTY paper label and a different coloured genre stripe: '+G.join(', ')+'.',{cols:3}),
+ ...obj('case',512,768,'An open plastic video rental case, front view, empty sleeve.'),...obj('string',1024,128,'A piece of red string with a pin at each end, stretched left to right.'),...obj('polaroid',384,448,'An empty instant photo with a white frame, slightly curled, held by a red pin.'),...obj('board',1920,1080,'A big cork board in a wooden frame, empty, front view.'),
+ ...obj('rewinder',768,512,'A little car-shaped tape rewinder, three-quarter view.'),...obj('late',768,512,'A pink late-fee slip with a rubber stamp mark, no readable small text.'),
+ ...icon('h-cast','Hint icon: a star on a dressing room door.'),...icon('h-year','Hint icon: a tear-off calendar.'),...icon('h-skip','Hint icon: a fast-forward symbol on a remote control.'),...icon('h-swap','Hint icon: two tapes changing places.')};
+Object.assign(exports,{KIT,SLOTS});

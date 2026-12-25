@@ -1,0 +1,25 @@
+// Be Kind Rewind: Movie Link rules (pure): films are tied by the people in both. A shelf = get from one tape to another by picking linked tapes from a hand;
+// a rush = one right tape out of four, again and again, against the clock.
+const {FILMS}=require('src/data/movieCasts.js');
+const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const BY=new Map();FILMS.forEach((f,i)=>f.p.forEach(a=>{if(!BY.has(a))BY.set(a,[]);BY.get(a).push(i);}));
+const NB=FILMS.map((f,i)=>{const o=new Map();for(const a of f.p)for(const j of BY.get(a))if(j!==i){if(!o.has(j))o.set(j,[]);o.get(j).push(a);}return o;});
+const shared=(a,b)=>NB[a].get(b)||null;
+function dists(t){const d=Array(FILMS.length).fill(99);d[t]=0;const q=[t];for(let k=0;k<q.length;k++)for(const j of NB[q[k]].keys())if(d[j]>90){d[j]=d[q[k]]+1;q.push(j);}return d;}
+const KNOWN=FILMS.map((f,i)=>NB[i].size);// well linked = well known: early shelves use those
+// shelves: links to the end, tapes in the hand, seconds, does the ticket list the cast, how popular the films are
+const SHELVES=[[2,3,70,1,14,'Grand Opening'],[2,4,70,1,13,'New Releases'],[3,4,85,1,12,'Staff Picks'],[0,4,45,1,12,'Friday Rush'],[3,4,85,1,11,'Be Kind'],[3,5,90,1,10,'Action Wall'],[4,5,100,1,10,'The Long Way Home'],[0,4,45,1,10,'Saturday Rush'],[3,5,80,0,12,'The Label Fell Off'],[4,5,100,1,9,'Cult Corner'],[4,5,95,1,8,'Three For Two'],[0,4,45,0,12,'No Labels Rush'],[4,6,105,1,7,'Late Fees'],[4,5,95,0,11,'From Memory'],[5,6,115,1,7,'Double Feature'],[0,4,50,1,6,'Snow Day'],[4,6,95,0,10,'The Back Room'],[5,6,115,1,6,'Marathon'],[5,6,110,0,9,'Midnight Return'],[0,4,50,0,9,'Rewind Rush'],[5,6,110,1,5,'Dusty Boxes'],[5,6,105,0,8,'The Collector'],[6,6,130,1,5,'Every Tape Is Somebody’s Favorite'],[0,4,55,0,7,'Closing Time']].map(([d,h,t,c,k,name])=>({d,h,t,cast:c,k,name,rush:!d}));
+const ev=(w,...e)=>{w.ev.push(e);};
+function deal(w){const R=w.rand,c=w.cur,used=new Set([...w.path,c]),S=w.S,ok=j=>KNOWN[j]>=Math.min(S.k,5)*.6&&!used.has(j),pick=(L,f)=>{const A=L.filter(j=>ok(j)&&(!f||f(j)));const B2=A.length?A:L.filter(j=>!used.has(j));return B2.length?B2[Math.floor(R()*B2.length)]:null;};const near=[...NB[c].keys()],hand=[],add=j=>{if(j!=null&&!hand.includes(j)){hand.push(j);used.add(j);}};
+ if(S.rush){add(pick(near)??near[Math.floor(R()*near.length)]);}else{const best=near.filter(j=>w.dist[j]===w.dist[c]-1);if(w.dist[c]===1)add(w.goal);else add(pick(best)??best[0]??pick(near));if(S.h>4)add(pick(near,j=>w.dist[j]>=w.dist[c]));}
+ // the wrong ones feel right: same shelf or the same years, but nobody in common
+ let n=0;while(hand.length<S.h&&n++<400){const j=Math.floor(R()*FILMS.length);if(used.has(j)||NB[c].has(j)||j===w.goal||KNOWN[j]<S.k*.5)continue;if(n<200&&R()<.65&&FILMS[j].g!==FILMS[c].g&&Math.abs(FILMS[j].y-FILMS[c].y)>7)continue;add(j);}
+ for(let i=hand.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[hand[i],hand[j]]=[hand[j],hand[i]];}w.hand=hand;w.gone=[];}
+function make(n,{seed=1,rush=false,secs=0}={}){const S0=SHELVES[n%SHELVES.length],S={...S0,rush:rush||S0.rush,...(secs?{t:secs}:{}),...(rush?{h:4}:{})},R=rng(seed*611+n*97+5),pool=FILMS.map((f,i)=>i).filter(i=>KNOWN[i]>=S.k),w={n,S,rand:R,ev:[],t:0,left:S.t,path:[],who:[],strikes:0,score:0,links:0,combo:0,best:0,hints:{cast:S.cast?1:2,skip:1},show:false,over:null,cur:pool[Math.floor(R()*pool.length)],goal:-1,dist:null};
+ if(!S.rush){for(let k=0;k<200;k++){const g=pool[Math.floor(R()*pool.length)],d=dists(g);const c=FILMS.map((f,i)=>i).filter(i=>d[i]===S.d&&KNOWN[i]>=S.k*(k<100?1:.5));if(c.length){w.goal=g;w.dist=d;w.cur=c[Math.floor(R()*c.length)];break;}}}deal(w);return w;}
+function pick(w,j){if(w.over||!w.hand.includes(j)||w.gone.includes(j))return null;const a=shared(w.cur,j);if(!a){w.strikes++;w.combo=0;w.gone.push(j);w.left-=w.S.rush?3:5;ev(w,'wrong',j);if(!w.S.rush&&w.strikes>=3){w.over={won:false,why:'fees'};ev(w,'lost','fees');}return false;}
+ w.path.push(w.cur);w.who.push(a[0]);w.links++;w.combo++;w.best=Math.max(w.best,w.combo);const p=100+Math.min(5,w.combo-1)*20;w.score+=p;const from=w.cur;w.cur=j;w.show=false;ev(w,'link',from,j,a,p);if(j===w.goal){const extra=Math.max(0,w.links-w.S.d),b=300+Math.round(w.left)*5+(3-w.strikes)*50-extra*40;w.score+=Math.max(100,b);w.over={won:true,extra};ev(w,'home',b);return true;}deal(w);return true;}
+function hint(w,k){if(w.over||!w.hints[k])return false;w.hints[k]--;if(k==='cast')w.show=true;else{const bad=w.hand.filter(j=>!shared(w.cur,j)&&!w.gone.includes(j));w.gone.push(...bad.slice(0,Math.max(1,Math.floor(bad.length/2))));}ev(w,'hint',k);return true;}
+function step(w,dt){if(w.over)return;w.t+=dt;w.left-=dt;if(w.left<=0){w.left=0;w.over={won:w.S.rush?w.links>=need(w):false,why:'time'};ev(w,w.over.won?'home':'lost','time');}}
+const need=w=>Math.round(w.S.t/7.5),stars=w=>!w.over?.won?0:w.S.rush?(w.links>=need(w)*1.8?3:w.links>=need(w)*1.35?2:1):1+(w.over.extra<=1&&w.strikes<2?1:0)+(w.over.extra===0&&w.strikes===0?1:0);
+Object.assign(exports,{FILMS,NB,shared,dists,SHELVES,make,pick,hint,step,need,stars});

@@ -343,6 +343,8 @@ const QUOTES={
  'mk-noob-saibot':'Fear me!',
  'mk-ermac':'We are many, you are but one!',
  'killua-zoldyck':'Gon, you are light.',
+ // Dec 25 (legendsPack6): only lines found in print; the rest is on docs/QUOTES-TODO.md
+ 'candy-supervisor':['Speed it up a little!'],
  // Dec 12 additions (legendsPack5): every line checked word for word on Wikiquote
  ernest:['Fond as I am in Tibetian cooking, a hungry lion always hunts best. KnowhatImean?','Call it a flash of intermission, but I just got this feeling deep down in the heart of my bottom.','Glad to help out.'],
  'auntie-nelda':'A little nasal hygiene will go a long way young man.',

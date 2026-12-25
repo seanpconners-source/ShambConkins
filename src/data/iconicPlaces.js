@@ -611,11 +611,15 @@ Psycho Goreman|The Backyard Pit
 The Dirty Dozen|The Stockade
 Ernest Goes to Camp|Camp Kikakee
 Ernest Scared Stupid|Old Lady Hackmore’s House
+Moon|Sarang Base
 Bad Santa|The Mall Santa’s Workshop
+Be Kind Rewind|The Video Shop
 Problem Child|The Healy House
 Wall Street|The Trading Floor
 The Untouchables|The Union Station Stairs
 Entrapment|The Petronas Towers Vault
+I Love Lucy|The Candy Factory
+Tropic Thunder|The Jungle Set
 Viagra Boys|Stockholm
 Vice Principals|North Jackson High
 Videodrome|Civic TV
@@ -623,6 +627,10 @@ Vietnamese Food|The Pho Shop
 Walk Hard|Dewey Cox’s Studio
 Walkabout Mini Golf|The Walkabout Course
 WarioWare|Diamond City
+Workaholics|TelAmeriCorp
+Fear and Loathing in Las Vegas|Bat Country
+Lost|The Hatch
+The Shining|The Overlook Hotel
 WarioWare (Nintendo)|WarioWare HQ
 WarioWare: Smooth Moves|The Smooth Moves Studio
 Wayne’s World|Stan Mikita’s

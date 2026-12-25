@@ -30,7 +30,7 @@ function drawTree(g,kind,W=512,H=768){const r=rng([...kind].reduce((a,c)=>a*31+c
   for(let i=0;i<n;i++){const a=r()*6.28,d=r()*.8;blob(256+Math.cos(a)*spread*d,cy+Math.sin(a)*120*d*(kind==='mesquite'?.6:1),80+r()*50,60+r()*44,leaf[0],leaf[1]);}
   for(let i=0;i<6;i++){g.fillStyle='rgba(255,255,220,.12)';g.beginPath();g.ellipse(200+r()*90,170+r()*120,26,16,0,0,6.28);g.fill();}}
  g.restore();}
-function treeCanvas(kind){const pic=GS.picture('tree-'+kind);if(pic)return pic;return memo('tree:'+kind,()=>{const [c,g]=mk(512,768);drawTree(g,kind);return c;});}
+function treeCanvas(kind){const pic=GS.picture('tree-'+kind);if(pic)return pic;const wa=require('src/engines/golf/worldArt.js').tree(kind);if(wa)return wa;return memo('tree:'+kind,()=>{const [c,g]=mk(512,768);drawTree(g,kind);return c;});}
 
 // ---- sky panorama: 2048 x 512, horizon at y 400 (wraps all the way round the camera)
 function drawSky(g,theme,W=2048,H=512){const T=THEMES[theme]||THEMES.park,r=rng(theme.length*977);g.save();g.scale(W/2048,H/512);
@@ -152,4 +152,5 @@ function drawLogo(g,cx,cy,w){const pic=GS.picture('logo');if(pic){const h=w*pic.
  g.save();g.textAlign='center';g.textBaseline='middle';const fs=w*.1;g.font=`900 ${fs*.42}px "SC Nunito",Georgia,serif`;g.fillStyle='#ffd23f';g.fillText("SHOOTER McGAVIN'S",cx,cy-fs*.62);
  g.font=`900 ${fs}px "SC Bangers",Impact,sans-serif`;g.lineWidth=fs*.14;g.strokeStyle='#0b2a14';g.strokeText('PRO TOUR',cx,cy+fs*.18);const gr=g.createLinearGradient(0,cy-fs*.3,0,cy+fs*.6);gr.addColorStop(0,'#fff6c8');gr.addColorStop(1,'#e8a91a');g.fillStyle=gr;g.fillText('PRO TOUR',cx,cy+fs*.18);
  g.font=`800 ${fs*.22}px "SC Nunito",sans-serif`;g.fillStyle='#e8f2e0';g.fillText('ARCADE TRACKBALL GOLF',cx,cy+fs*.85);g.restore();return fs*1.9;}
-Object.assign(exports,{drawTree,treeCanvas,drawSky,skyCanvas,detailCanvas,waterCanvas,flagCanvas,drawGolferFrame,drawGolfer,drawTrackball,drawPanel,panelGeom,drawComboChart,blockArrow,drawLogo,shadeHex,POSE});
+const markCanvas=k=>GS.picture('mark-'+k)||require('src/engines/golf/worldArt.js').mark(k);
+Object.assign(exports,{markCanvas,drawTree,treeCanvas,drawSky,skyCanvas,detailCanvas,waterCanvas,flagCanvas,drawGolferFrame,drawGolfer,drawTrackball,drawPanel,panelGeom,drawComboChart,blockArrow,drawLogo,shadeHex,POSE});

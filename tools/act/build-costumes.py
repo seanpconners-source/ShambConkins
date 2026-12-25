@@ -39,6 +39,28 @@ def costumes():
     C['runner'] = [('tee', (232, 116, 26)), ('legs', (46, 88, 164), 'twill'), ('belt', BROWN), ('gloves', BROWN), ('feet', (198, 34, 34)), ('sole', W_), ('ankle', W_)]
     C['runner2'] = [('tank', (222, 60, 130)), ('overall', (46, 88, 164), 'twill'), ('legs', (46, 88, 164), 'twill'), ('gloves', W_), ('feet', (240, 240, 240)), ('sole', (222, 60, 130)), ('ankle', (222, 60, 130))]
     C['paddys'] = [('tee', (28, 74, 46)), ('logo', (226, 200, 110)), ('legs', (44, 58, 92), 'twill'), ('belt', K_), ('feet', (60, 44, 34)), ('sole', K_)]
+    # The Shamb of Persia
+    CREAM, SAND = (238, 230, 208), (206, 176, 124)
+    C['prince'] = [('vest', CREAM), ('sleeves', CREAM), ('legs', (226, 218, 196)), ('sash', (178, 34, 40)), ('cuff', GOLD), ('ankle', (178, 34, 40)), ('feet', BROWN)]
+    C['prince2'] = [('vest', (58, 120, 170)), ('sleeves', (58, 120, 170)), ('legs', CREAM), ('sash', GOLD), ('cuff', GOLD), ('ankle', (58, 120, 170)), ('feet', BROWN)]
+    for i, (a, b) in enumerate([((44, 74, 140), CREAM), ((150, 34, 36), (60, 34, 30)), ((40, 104, 74), (222, 200, 150)), ((34, 30, 36), (120, 20, 26))]):
+        C['guard-%d' % (i + 1)] = [('torso', a), ('sleeves', a), ('legs', b), ('skirt', a), ('panel', GOLD, .05), ('sash', GOLD), ('hemgold', GOLD), ('cuff', GOLD), ('gloves', BROWN), ('shin', BROWN), ('feet', BROWN)]
+    C['vizier'] = [('torso', (62, 24, 86)), ('sleeves', (62, 24, 86)), ('legs', (62, 24, 86)), ('panel', K_, .09), ('sash', (150, 30, 40)), ('cuff', GOLD), ('hands', (150, 130, 120)), ('feet', K_), ('ankle', GOLD)]
+    C['princess'] = [('tank', (214, 78, 120)), ('legs', (240, 180, 196)), ('sash', GOLD), ('cuff', GOLD), ('ankle', GOLD), ('feet', GOLD)]
+    C['skeleton'] = [('torso', (20, 18, 20)), ('sleeves', (20, 18, 20)), ('legs', (20, 18, 20)), ('hands', (226, 218, 192)), ('feet', (226, 218, 192)), ('bones', (232, 224, 198))]
+    C['mirror'] = [('torso', (18, 26, 52)), ('sleeves', (18, 26, 52)), ('legs', (14, 20, 42)), ('hands', (30, 46, 84)), ('feet', (14, 20, 42)), ('sash', (70, 130, 220)), ('cuff', (70, 130, 220))]
+    # Shamb Golf Story: golfers and region folk
+    KHAKI = (196, 174, 130)
+    C['golf-1'] = [('tee', (216, 60, 52)), ('legs', KHAKI, 'twill'), ('belt', BROWN), ('hstripe', W_), ('feet', W_), ('sole', K_)]
+    C['golf-2'] = [('tee', (60, 150, 210)), ('legs', (240, 238, 230), 'twill'), ('belt', K_), ('hstripe', (250, 214, 90)), ('feet', W_), ('sole', K_)]
+    C['golf-3'] = [('tee', (240, 200, 70)), ('legs', (70, 110, 70), 'plaid'), ('belt', BROWN), ('feet', BROWN), ('sole', K_)]
+    C['golf-4'] = [('tee', (238, 160, 190)), ('legs', (120, 150, 200), 'plaid'), ('belt', W_), ('feet', W_), ('sole', K_)]
+    C['ranger'] = [('tee', KHAKI, 'twill'), ('shorts', KHAKI, 'twill'), ('belt', BROWN), ('strap', BROWN), ('shin', BROWN), ('feet', BROWN)]
+    C['parka'] = [('torso', (222, 110, 40)), ('sleeves', (222, 110, 40)), ('legs', (70, 60, 56)), ('gloves', (110, 66, 40)), ('sash', (110, 66, 40)), ('feet', K_), ('shin', (110, 66, 40))]
+    C['scrap'] = [('vest', (40, 34, 32)), ('legs', (84, 66, 50), 'twill'), ('belt', (150, 150, 156)), ('strap', (150, 90, 40)), ('wraps', (120, 104, 84)), ('shin', (150, 150, 156)), ('feet', K_), ('gloves', K_)]
+    C['space'] = [('torso', (232, 236, 240)), ('sleeves', (232, 236, 240)), ('legs', (232, 236, 240)), ('stripe', (230, 90, 40)), ('sash', (120, 130, 146)), ('cuff', (230, 90, 40)), ('gloves', (120, 130, 146)), ('shin', (200, 206, 214)), ('feet', (120, 130, 146))]
+    C['camp'] = [('tee', (246, 240, 226)), ('hstripe', (206, 70, 40)), ('shorts', (60, 110, 70)), ('ankle', W_), ('feet', (206, 70, 40)), ('sole', W_)]
+    C['suit'] = [('torso', (50, 58, 78)), ('sleeves', (50, 58, 78)), ('legs', (50, 58, 78)), ('panel', W_, .06), ('tie', (170, 40, 44)), ('belt', K_), ('feet', K_)]
     return C
 
 
@@ -81,7 +103,12 @@ def painter(body, skin_img):
         'cuff': mask & (ax > wrist - .035) & (ax < wrist + .02) & (L + H > .4), 'feet': mask & ((F > .45) | (y < .085)) & (A < .3), 'sole': mask & (y < .024) & (A < .3), 'shin': mask & (A < .3) & (y > .07) & (y < .40), 'ankle': mask & (A < .3) & (y > .07) & (y < .16),
         'knees': hips & (np.abs(y - .50) < .05) & front, 'belt': mask & (np.abs(y - (yw - .005)) < .016) & (A < .4), 'sash': mask & (np.abs(y - yw) < .036) & (A < .4), 'stripe': hips & (np.abs(z) < .035) & (ax > .13) & (y > .60),
         'strap': tor & (np.abs((y - 1.22) - x * 1.35) < .022) & (y > yw), 'hemgold': hips & (np.abs(y - .535) < .016), 'logo': tor & (z > .05) & (((x) ** 2 + (y - 1.27) ** 2) < .062 ** 2) & (((x) ** 2 + (y - 1.27) ** 2) > .04 ** 2),
+        'hstripe': tor & (np.abs(y - 1.22) < .035) & (y > yw), 'tie': tor & front & (ax < .014 + .012 * np.clip((1.30 - y) / .2, 0, 1)) & (y > yw + .03) & (y < 1.39),
     }
+    legc = np.interp(y, [.08, .5, .95], [np.median(ax[mask & (A < .3) & (np.abs(y - q) < .03)]) if (mask & (A < .3) & (np.abs(y - q) < .03)).any() else .1 for q in (.12, .5, .9)])
+    army = np.median(y[mask & (U + L > .6) & (H < .3)]) if (mask & (U + L > .6) & (H < .3)).any() else 1.42
+    reg['bones'] = (tor & (((np.abs((y * 24) % 1 - .5) < .24) & (y > 1.12) & (y < 1.40) & (ax < .125)) | (ax < .016) | ((np.abs(y - 1.03) < .035) & (ax < .11)))) | (hips & (y > .1) & ((np.abs(ax - legc) < .022) | ((np.abs(y - .50) < .03) & (np.abs(ax - legc) < .04)))) | (mask & (U + L > .5) & (H < .5) & (np.abs(y - army) < .02))
+    plaid = .5 * (np.sin(x * 150) > .55) + .5 * (np.sin(y * 150) > .55)
     def vneck(): return tor & front & (ax < (y - 1.20) * .30) & (y > 1.20)
     def panel(wd): return tor & front & (np.abs(ax - np.maximum(0, (y - 1.20) * .30)) < wd * .35) & (y > yw)
     def paint(layers):
@@ -92,6 +119,7 @@ def painter(body, skin_img):
             m = panel(opt) if name == 'panel' else reg[name]
             c = np.array(col, np.float32); t = twill if opt == 'twill' else knit
             v = c * np.clip(rel[m] * 1.05, .4, 1.3) * t[m] * (fold[m] if name not in ('sole', 'belt', 'gloves', 'hands', 'feet', 'logo') else 1)
+            if opt == 'plaid': v = v * (1 - .34 * plaid[m])[:, None]
             if opt == 'camo': v = v * np.where(camo[m] > .5, .62, np.where(camo[m] < -.6, 1.35, 1.0))[:, None]
             if name == 'wraps': v = v * (1 - .16 * (np.sin(ax[m] * 260)[:, None] > .5))
             if name == 'shin' and False: v = v

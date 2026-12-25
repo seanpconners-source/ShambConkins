@@ -52,7 +52,7 @@ for(const vp of sizes){
  // nested: Console Classics › Seanic the Hedgehog › the three acts; ← twice comes back to All games
  if(await openTile(/^Console Classics$/)){
   const cc=await groupTiles();if(!cc.inGroup||!cc.tiles.includes('Seanic the Hedgehog')||cc.tiles.some(l=>/Act \d/.test(l)))fail(tag+' Console Classics '+JSON.stringify(cc));
-  await focusTile(/^Seanic the Hedgehog$/);const sn=await page.evaluate(()=>document.querySelector('.arc-info .arc-chips')?.textContent||'');if(!/3 MODES/.test(sn))fail(tag+' Seanic tile chips '+sn);
+  await focusTile(/^Seanic the Hedgehog$/);const sn=await page.evaluate(()=>document.querySelector('.arc-info .arc-chips')?.textContent||'');if(!/6 MODES/.test(sn))fail(tag+' Seanic tile chips '+sn);
   await page.screenshot({path:screenshotPath(`ac-nested-${tag}.png`)});
   await page.click('[data-arc-up]');await page.waitForTimeout(500);
   const top=await groupTiles();if(top.inGroup||top.brand!=='Arcade')fail(tag+' ← twice did not come back to All games');

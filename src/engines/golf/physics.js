@@ -31,17 +31,24 @@ const LIES={
  rough:{e:.18,keep:.45,roll:.32,next:.82,spread:.9,name:'Rough'},
  deep:{e:.1,keep:.3,roll:.55,next:.62,spread:1.6,name:'Deep Rough'},
  sand:{e:.05,keep:.15,roll:1.2,next:.6,spread:1.2,name:'Bunker'},
+ snow:{e:.05,keep:.2,roll:1.1,next:.72,spread:1.1,name:'Snow'},
+ dust:{e:.12,keep:.36,roll:.7,next:.8,spread:1,name:'Moon Dust'},
+ beach:{e:.08,keep:.22,roll:.95,next:.74,spread:1,name:'Beach'},
+ ice:{e:.42,keep:.94,roll:.022,next:.94,spread:.5,name:'Ice'},
  waste:{e:.16,keep:.4,roll:.6,next:.78,spread:1,name:'Desert'},
  path:{e:.55,keep:.88,roll:.05,next:1,spread:0,name:'Cart Path'},
  water:{e:0,keep:0,roll:9,next:1,spread:0,name:'Water',hazard:'water'},
  ob:{e:.2,keep:.5,roll:.4,next:1,spread:0,name:'Out of Bounds',hazard:'ob'},
 };
 const DT=1/240;
+// the air a hole is played in: gravity and air density (the Moon course: half the weight, a third of the air); rolling keeps
+// Earth's grip everywhere, so a putt is a putt
+const EARTH={id:'e',g:G,rho:RHO};
 const spinR=rpm=>rpm*2*Math.PI/60;
 // a shot from the swing: club, aim yaw (rad, 0 = +z, + = toward +x... computed from the target), power 0..1.2, curve (-1 hook ..
 // +1 slice for a righty, i.e. + bends right), spin adjust (-1 less backspin .. +1 more), lie of the ball, launch tweak (deg)
 function launch(sh,club,lie){const L=LIES[lie]||LIES.fair,c=club;
- const p=Math.max(0,sh.power),over=Math.max(0,p-1),lieK=c.kind==='putter'?1:lie==='sand'&&c.kind==='wedge'?.86:L.next,v=c.v*Math.min(p,1.15)*lieK;
+ const p=Math.max(0,sh.power),over=Math.max(0,p-1),lieK=c.kind==='putter'?1:1-(1-(lie==='sand'&&c.kind==='wedge'?.86:L.next))*(1-(sh.bite||0)),v=c.v*Math.min(p,1.15)*lieK;
  const loft=(c.loft+(sh.loftAdj||0))*Math.PI/180,yaw=sh.yaw;
  // the curve is SIDE SPIN: a sideways push that builds through the flight, so the ball leaves on the line of the forward stroke and
  // then bends away hard, more with long clubs than with wedges (bendOf: about 75 yards for a full slice with the driver)
@@ -55,7 +62,7 @@ function launch(sh,club,lie){const L=LIES[lie]||LIES.fair,c=club;
 function makeShot(hole,sh,club,lie){const s=launch(sh,club,lie);
  const S={t:0,phase:s.putt?'roll':'air',b:s,path:[[s.x,s.y,s.z]],done:false,result:null,bounces:0,hitTree:0,lastSafe:{x:sh.x,z:sh.z},apex:s.y,carry:null,start:{x:sh.x,z:sh.z},events:[]};
  if(s.putt){s.vy=0;s.y=hole.height(s.x,s.z);}
- const wind=hole.wind||{x:0,z:0};
+ const wind=hole.wind||{x:0,z:0},env=hole.env||EARTH,Ga=env.g,RHOa=env.rho;
  // AFTERTOUCH ("english"): rolling the trackball right after the hit changes the spin in flight. Events [t, spin, side]:
  // spin + = more backspin (bites, climbs) / - = topspin (runs), side + = bends right. Live play pushes them with S.english(),
  // a replay (online watcher, CPU) passes sh.eng. They only act while the ball is in the air.
@@ -67,10 +74,10 @@ function makeShot(hole,sh,club,lie){const s=launch(sh,club,lie);
  function air(dt){const b=S.b,ax0=b.vx-wind.x,ay0=b.vy,az0=b.vz-wind.z,v=Math.hypot(ax0,ay0,az0)||1e-6;
   const w=b.w,wm=Math.hypot(w[0],w[1],w[2]),Sx=BALL_R*wm/v;
   const Cd=.22+.25*Math.min(.3,Sx),Cl=Math.min(.32,1.6*Sx-2.4*Sx*Sx);
-  const kd=.5*RHO*AREA*Cd*v/BALL_M,kl=.5*RHO*AREA*Cl*v*v/BALL_M;
+  const kd=.5*RHOa*AREA*Cd*v/BALL_M,kl=.5*RHOa*AREA*Cl*v*v/BALL_M;
   // lift along w x v (normalised)
   let lx=w[1]*az0-w[2]*ay0,ly=w[2]*ax0-w[0]*az0,lz=w[0]*ay0-w[1]*ax0;const ln=Math.hypot(lx,ly,lz)||1;lx/=ln;ly/=ln;lz/=ln;
-  b.vx+=(-kd*ax0+kl*lx)*dt;b.vy+=(-kd*ay0+kl*ly-G)*dt;b.vz+=(-kd*az0+kl*lz)*dt;
+  b.vx+=(-kd*ax0+kl*lx)*dt;b.vy+=(-kd*ay0+kl*ly-Ga)*dt;b.vz+=(-kd*az0+kl*lz)*dt;
   // side spin: + bends right of travel (right of +z is -x)
   {const vh=Math.hypot(b.vx,b.vz)||1e-6,push=b.sd*3.6*(.3+.7*Math.min(1,S.t/2.4))*Math.max(.12,Math.min(1.25,Math.pow(vh/40,1.35)))*dt;b.vx-=b.vz/vh*push;b.vz+=b.vx/vh*push;}
   const px=b.x,py=b.y,pz=b.z;
@@ -121,13 +128,13 @@ function makeShot(hole,sh,club,lie){const s=launch(sh,club,lie);
   S.result={why,x:b.x,z:b.z,lie:why==='holed'?'cup':hole.lie(b.x,b.z),carry:S.carry??0,total:Math.hypot(b.x-S.start.x,b.z-S.start.z),apex:S.apex,t:S.t};}
  S.step=(dt=DT)=>{if(S.done)return;S.t+=dt;while(eng.length&&eng[0][0]<=S.t){const ev=eng.shift();if(S.phase==='air'){S.engLog.push(ev);applyEng(ev);}}if(S.phase==='air')air(dt);else roll(dt);
   const b=S.b;if(!S.done){if(hole.out&&hole.out(b.x,b.z)&&S.phase!=='air'){end('ob');return;}if(S.t>40)end('stop');}
-  if(S.path.length===0||S.t-(S.pathT||0)>.03){S.pathT=S.t;S.path.push([b.x,b.y,b.z]);}};
+  if(S.path.length===0||S.t-(S.pathT||0)>.03){S.pathT=S.t;S.path.push([b.x,b.y,b.z,S.t]);}};
  S.run=(cap=60)=>{while(!S.done&&S.t<cap)S.step();return S.result;};
  S.advance=(sec)=>{S.acc=(S.acc||0)+Math.min(sec,.1);while(S.acc>=DT&&!S.done){S.acc-=DT;S.step();}return S.done;};
  return S;}
 // distance a full shot with this club goes on flat ground, no wind (yards): for club pick + the landing marker
 const FLAT={height:()=>0,normal:()=>[0,1,0],lie:()=>'fair',trees:[],cup:{x:1e9,z:1e9},wind:{x:0,z:0}};
 const carryCache=new Map();
-function clubDistance(club,power=1,lie='fair'){const k=club.id+'|'+power+'|'+lie;if(carryCache.has(k))return carryCache.get(k);
- const S=makeShot(FLAT,{x:0,y:0,z:0,yaw:0,power},club,lie==='tee'?'tee':lie);const r=S.run();const out={carry:S.carry||r.total,total:r.total};carryCache.set(k,out);return out;}
-Object.assign(exports,{G,BALL_R,CUP_R,YD,CLUBS,LIES,DT,launch,makeShot,clubDistance,FLAT});
+function clubDistance(club,power=1,lie='fair',env=null){const k=club.id+'|'+club.v+'|'+power+'|'+lie+'|'+(env?env.id:'e');if(carryCache.has(k))return carryCache.get(k);
+ const S=makeShot(env?{...FLAT,env}:FLAT,{x:0,y:0,z:0,yaw:0,power},club,lie==='tee'?'tee':lie);const r=S.run();const out={carry:S.carry||r.total,total:r.total};carryCache.set(k,out);return out;}
+Object.assign(exports,{G,BALL_R,CUP_R,YD,CLUBS,LIES,DT,launch,makeShot,clubDistance,FLAT,EARTH});

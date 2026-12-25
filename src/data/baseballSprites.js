@@ -31,7 +31,12 @@ const SHEETS={
  // the umpire behind the catcher, seen from behind. call = the strike-three punch-out.
  umpire:{frame:[96,128],foot:[48,127],tall:120,rows:{idle:2,call:3}},
 };
-for(const k of ['batter','pitcher','fielder','catcher'])SHEETS[k+'-p2']=SHEETS[k+'-p1'];
+// ---- round 2 (the 3D ballpark, src/engines/ballgame.js): poses the first sheets don't have; until they are in, the game makes them from the frames it has.
+// `heads` = where the face goes per row [x, y, turned by degrees], facing right.
+SHEETS['fielder2-p1']={frame:[160,128],foot:[80,127],tall:118,head:[80,30],headSize:40,heads:{dive:[126,88,62],slide:[42,84,-38],jump:[84,26,0],cheer:[80,30,0],tag:[92,46,18]},rows:{dive:3,jump:3,cheer:4,tag:2}};
+SHEETS['runner-p1']={frame:[160,128],foot:[80,127],tall:118,head:[80,30],headSize:40,heads:{run:[92,32,8],stand:[84,38,0],slide:[42,84,-38],cheer:[80,30,0]},rows:{run:6,stand:2,slide:3,cheer:4}};
+SHEETS['batter2-p1']={frame:[168,172],foot:[72,171],tall:150,head:[74,61],headSize:54,sweet:[142,97],rows:{bunt:2,flip:5,sad:4}};
+for(const k of ['batter','pitcher','fielder','catcher','fielder2','runner','batter2'])SHEETS[k+'-p2']=SHEETS[k+'-p1'];
 // Single pictures (any size unless noted, transparent background).
 //  ball: the baseball (drawn centred at the ball's size; 64x64 is plenty).
 //  helmet-p1|p2: the batting helmet seen from behind the catcher, ear flap on the RIGHT (pitcher's side); drawn over the
@@ -42,6 +47,8 @@ for(const k of ['batter','pitcher','fielder','catcher'])SHEETS[k+'-p2']=SHEETS[k
 //   a wide strip (~1600x80) stretched across the screen.
 //  logo: the MAJOR LEAGUE BASEBALL title (innings menu), derby-logo: the HOME RUN DERBY title; wide, ~1200x400.
 const PICTURES={ball:{},'helmet-p1':{},'helmet-p2':{},'cap-p1':{},'cap-p2':{},stadium:{},wall:{},logo:{},'derby-logo':{}};
+// the five parks (data/ballParks.js): the outfield wall 2048x128 and what stands behind it 2048x256 (see-through sky)
+for(const p of ['municipal','corn','sandlot','ivy','plant']){PICTURES['park-'+p+'-wall']={};PICTURES['park-'+p+'-back']={};}
 
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const imgs=new Map();

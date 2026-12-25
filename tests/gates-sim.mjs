@@ -1,0 +1,7 @@
+// The gate runner: levels 1-24 must be winnable by somebody who reads the gates (with the upgrades they'd have by then) and mostly lost by a coin flip.
+import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
+const root=new URL('../',import.meta.url),cache=new Map();
+function load(id){if(cache.has(id))return cache.get(id).exports;const mod={exports:{}};cache.set(id,mod);runInNewContext(readFileSync(new URL(id,root),'utf8'),{exports:mod.exports,require:load,Math,console,Object,Array,Number,JSON,Infinity,NaN,Set,Map,String,Boolean},{filename:id});return mod.exports;}
+const S=load('src/engines/gates/sim.js');let ok=true,smart=0,dumb=0,tot=0;const run=(n,up,sk,seed)=>{const w=S.make(S.plan(n,seed),{up,seed});let i=0;while(!w.over&&i<60*150){i++;S.step(w,S.pilot(w,sk),1/60);}return w;};
+for(let n=0;n<24;n++){const l=Math.min(5,Math.floor(n/4)),up={count:l,power:l,speed:l,luck:0,tank:Math.floor(l/2),nuke:Math.floor(l/2)};const A=[],B=[];for(let q=0;q<5;q++){A.push(run(n,up,1,q));B.push(run(n,up,0,q));}const a=A.filter(w=>w.over?.won).length,b=B.filter(w=>w.over?.won).length;smart+=a;dumb+=b;tot+=5;const m=k=>Math.round(A.reduce((s,w)=>s+k(w),0)/5);const P=S.plan(n,0);if(a<3)ok=false;console.log(`${a<3?'BAD':'ok '} level ${n+1} ${P.world.k}/${P.boss}: reads gates ${a}/5, coin flip ${b}/5 · ${m(w=>w.t)} s, crowd ${m(w=>w.peak)} (plan ${P.q}), left ${m(w=>w.n)}, ${m(w=>w.kills)} killed`);}
+console.log(`good ${smart}/${tot}, coin flip ${dumb}/${tot}`);if(dumb>tot*.6)ok=false;console.log(ok?'GATES OK':'GATES FAILED');process.exit(ok?0:1);

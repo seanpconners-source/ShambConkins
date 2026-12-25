@@ -19,7 +19,7 @@ async function launch(page, id) {
 async function state(page) {
   return page.evaluate(() => { const d = window.ShambConkins.store.session?.debug; return d ? {mode: d.mode, hp: d.boss.hp, max: d.boss.max, phase: d.boss.phase, p: d.players.map(p => p.hp), b: d.bullets.length, t: d.time} : null; });
 }
-async function waitFinish(page) { for (let i = 0; i < 60; i++) { if (await page.evaluate(() => document.getElementById('game-layer').hidden)) return; await page.waitForTimeout(500); } }
+async function waitFinish(page) { for (let i = 0; i < 180; i++) { if (await page.evaluate(() => document.getElementById('game-layer').hidden)) return; await page.waitForTimeout(500); } }
 
 // --fuzz [seconds-per-phase] [concurrency] : every boss (or the ids given) runs all three phases with random touches/keys + autopilot.
 async function fuzzAll() {

@@ -163,8 +163,9 @@ function buildStage(seed,si){
 const HEADS=new Map();
 // size: the head canvas's side in px (72 for the bros; games that draw faces big, like Pro Mancala, ask for more)
 // face=true (Sean of a Gun's own heads): sized and placed by the FACE from src/headFacts.js, see renderHead
+const {dressTag}=require('src/dress.js');
 function headCanvas(id,mood='normal',size=72,face=false){
- const sk=(size!==72?':'+size:'')+(face?':f':''),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
+ const sk=(size!==72?':'+size:'')+(face?':f':'')+dressTag(id),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
  h={c:null};HEADS.set(key,h);
  try{
   const {portraitURL,portraitFallbackURL}=require('src/assets.js'),{headDisplayURL}=require('src/headCutouts.js');
@@ -172,7 +173,7 @@ function headCanvas(id,mood='normal',size=72,face=false){
   // (a supplied photo shown through a crop frame is also an SVG data URL, but a real picture: owner, Nov 14, Mrs Doubtfire's
   // normal face came out as the drawn stand-in in Sean of the Dead while her other moods showed)
   let framed=null;try{framed=require('src/suppliedPortraits.js').framedFace;}catch{}
-  let src=portraitURL(id,mood);if(!src||/^data:image\/svg/.test(src)&&id!=='mars-attacker'&&!framed?.(src))src=portraitFallbackURL(id);
+  let src=portraitURL(id,mood);if(!src||/^data:image\/svg/.test(src)&&id!=='mars-attacker'&&!framed?.(src)){const TN=require('src/toonHeads.js');if(TN.hasToon(id)){const im=TN.toonHead(id,mood);h.c=face?Object.assign(document.createElement('canvas'),{width:size,height:size}):im;if(face)h.c.getContext('2d').drawImage(im,0,0,size,size);return h.c;}src=portraitFallbackURL(id);}
   // online photos (Wikimedia) are requested with CORS so their pixels can be read and the backdrop cut away;
   // if that request is refused, load them plainly (oval), then fall back to the stand-in head
   let facts=null;if(face&&src===portraitURL(id,mood)){try{facts=require('src/headFacts.js').headFacts(id,mood);}catch{}}

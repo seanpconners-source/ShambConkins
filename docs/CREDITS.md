@@ -224,3 +224,8 @@ From Freesound.org, all CC0 1.0 (public domain); trimmed, loudness-matched and r
 - mws-crowd2.mp3: "Amusement Park "Prater" in Vienna, Austria (4)" by Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/320472/
 - mws-horse.mp3: "Horse Gallop - Loopable.mp3" by HebronTheatre, https://freesound.org/people/HebronTheatre/sounds/197212/
 - mws-casino.mp3: "quarters from machine.wav" by DisasterServices, https://freesound.org/people/DisasterServices/sounds/320006/
+
+## Les Grossman's Box Office Bomb
+- Film grosses and budgets up to 2010: the movies table of [vega-datasets](https://github.com/vega/vega-datasets) (BSD-3-Clause), figures from The Numbers; later films added by hand (`tools/data/box-office.py`).
+- Movie Link's films and casts are plain facts, written by hand (`src/data/movieCasts.js`).
+- REDRUM uses the same word list as Words n' Shit (ENABLE, public domain).

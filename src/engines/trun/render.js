@@ -170,7 +170,7 @@ function createRenderer(canvas){
     gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);gl.depthMask(true);}
    return true;},
   _common(p,o){const u=p.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,F.sun);gl.uniform3fv(u.uSunCol,F.sunCol||[1,.95,.85]);gl.uniform3fv(u.uSky,F.sky||[.5,.6,.7]);gl.uniform3fv(u.uGround,F.ground||[.25,.22,.18]);
-   gl.uniform3fv(u.uFogCol,F.fog||[.6,.65,.7]);gl.uniform2f(u.uFog,F.fogNear??30,F.fogFar??90);gl.uniform1f(u.uHFog,F.hfog??0);gl.uniform3fv(u.uEye,F.eye);gl.uniform1f(u.uUnlit,o.unlit||0);
+   gl.uniform3fv(u.uFogCol,F.fog||[.6,.65,.7]);gl.uniform2f(u.uFog,o.nofog?1e6:F.fogNear??30,o.nofog?2e6:F.fogFar??90);gl.uniform1f(u.uHFog,F.hfog??0);gl.uniform3fv(u.uEye,F.eye);gl.uniform1f(u.uUnlit,o.unlit||0);
    gl.uniform1f(u.uAlpha,o.alpha??1);gl.uniform4fv(u.uTint,o.tint||[1,1,1,1]);gl.uniform1f(u.uCut,o.cut??.02);if(u.uTone){gl.uniform1f(u.uTone,F.tone||0);gl.uniform1f(u.uExpo,F.expo||.72);gl.uniform1f(u.uWet,F.wet||0);gl.uniform1f(u.uSpec,F.spec||0);if(u.uGloss)gl.uniform1f(u.uGloss,o.gloss||0);}
    const shOn=F.shadowK>0&&SH&&SH.vp;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shOn?SH.tex:noShadow);gl.uniform1i(u.uShadow,2);gl.uniform1f(u.uShadowK,shOn?F.shadowK*(o.shadow??1):0);
    if(shOn){gl.uniformMatrix4fv(u.uSVP,false,SH.vp);gl.uniform4f(u.uSBox,.75/SH.size,F.shadowBias??.0004,F.shadowEdge??14,0);}

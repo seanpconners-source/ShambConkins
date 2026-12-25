@@ -11,6 +11,7 @@ const {normalizeSoloSettings, normalizeSoloBest}=require("src/solo.js");
 const {validHall}=require("src/data/poolHall.js");
 const {validAlley}=require("src/data/bowlAlley.js");
 const {validStory}=require("src/data/paddysCast.js");
+const validGolfTour=v=>require("src/engines/golf/tour.js").valid(v);
 function freshProfile() { return { version: 20, starterPolicy:22, holeItLevel:1, earnedUnlocks:{}, xp: 0, runs: 0, completed: 0, minigames:0, modes:['versus'], boards:['Mashup'], played: [], recentGames: [], recentTrivia: [], triviaDifficultyBag: [], recruitDryStreak:{Sean:0,Amber:0}, pairDiscoveries: [], boardUnlocks: [], shared: ['sean','amber'], rosters: { Sean: ['sean'], Amber: ['amber'] }, itemsSeen: [], itemFinds:{Sean:[],Amber:[]},recentItemFinds:{Sean:[],Amber:[]}, locations: [], settings: { sound: true, music: true, reducedMotion: false, originalLogos:true,drinkStatus:true,devMode:false,touchMode:'auto',flickSensitivity:1 }, wins: {}, best: {}, migrated: false }; }
 // Arcade shelves (ROADMAP M14): the last games started, newest first, and the games starred with the hero's ☆.
 const RECENT_MAX=20;
@@ -65,8 +66,11 @@ function loadProfile() {
   if(saved.bowlAlley)p.bowlAlley=validAlley(saved.bowlAlley);
   // Last Call at Paddy's: how far each player's pub story is (src/data/paddysCast.js)
   if(saved.paddysStory)p.paddysStory=validStory(saved.paddysStory);
+  // Shooter McGavin's Pro Tour: the season, prize money, gear and trophies (src/engines/golf/tour.js)
+  if(saved.golfTour)p.golfTour=validGolfTour(saved.golfTour);
   if(Number.isFinite(saved.holeItCoins)&&saved.holeItCoins>=0)p.holeItCoins=Math.min(1e9,Math.floor(saved.holeItCoins));
   // boss tier ladder: bossId → highest tier cleared, 0 Easy .. 3 Extreme (ROADMAP K5)
+  {const f=saved.fits,ok=v=>typeof v==='string'&&/^[a-z0-9:-]{1,90}$/.test(v);if(f&&typeof f==='object'&&!Array.isArray(f))p.fits={worn:Object.fromEntries(Object.entries(f.worn&&typeof f.worn==='object'?f.worn:{}).filter(([id,k])=>ok(id)&&ok(k)).slice(0,400)),seen:(Array.isArray(f.seen)?f.seen:[]).filter(ok).slice(0,900)};}
   if(saved.bossTiers&&typeof saved.bossTiers==='object'&&!Array.isArray(saved.bossTiers))p.bossTiers=Object.fromEntries(Object.entries(saved.bossTiers).filter(([id,v])=>/^[a-z0-9-]{1,40}$/.test(id)&&[0,1,2,3].includes(v)));
   if(saved.holeItStars&&typeof saved.holeItStars==='object'&&!Array.isArray(saved.holeItStars))p.holeItStars=Object.fromEntries(Object.entries(saved.holeItStars).filter(([n,v])=>/^\d{1,4}$/.test(n)&&[1,2,3].includes(v)));
   const photo=normalizePhotoPair(saved.photoHuntPair);

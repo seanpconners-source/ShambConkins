@@ -62,6 +62,8 @@ const SONGS={
  boss:{loop:[.95,32.949977],gain:.422},// Sonic 3 'Robotnik' (owner's album; the Act 3 boss, Nov 11 round 4): period 1,411,199 samples (32.0 s), joined at 0.95 s where both passes match (0.9986)
  'angel-island-1':{loop:[.6,66.13522],gain:.556},// Angel Island Act 1: no intro, period 2,890,103 samples
  'azure-lake':{loop:[4.5,58.89998],gain:.407},// Azure Lake (competition): 1.8 s intro, period 2,399,039 samples
+ // Zone 2, the casino city: drop these two in (any length; the whole file repeats) and they play instead of the game's own tunes
+ 'casino-1':{loop:'all',gain:.4},'casino-2':{loop:'all',gain:.4},
  invincible:{loop:[.35,10.65238],gain:.437},// period 454,335 samples
  'data-select':{loop:[1.45,61.18347],gain:.624},// the character select: period 2,634,246 samples, 0.9 s intro
  title:{gain:.335},// the title screen: played once like the game (15.7 s), again after a pause
@@ -79,7 +81,7 @@ function segment(S,when,from,fin){const a=S.a,L=S.def.loop,t0=Math.max(when,a.cu
   if(fin){const c=new Float32Array(16);for(let i=0;i<16;i++)c[i]=fin>XF?i/15:curveIn[i];g.gain.setValueCurveAtTime(c,t0,Math.min(fin,stopAt-t0-XF-.01));}
   g.gain.setValueCurveAtTime(curveOut,stopAt-XF,XF);src.start(t0,from,stopAt-t0);S.parts.push({src,when:t0,from,stopAt});S.next=stopAt-XF;}catch{}}
 function startSong(n,buf){const a=audioContext();if(!a||!buf)return;const out=a.createGain();out.gain.value=MUSIC*(SONGS[n].gain||1);out.connect(a.destination);
- const S={name:n,def:SONGS[n],buf,a,out,parts:[],next:0,pos:0,paused:false};song=S;if(suspended||one?.duck)S.paused=true;else segment(S,a.currentTime,0,0);}
+ const S={name:n,def:SONGS[n].loop==='all'?{...SONGS[n],loop:[.05,buf.duration-.1]}:SONGS[n],buf,a,out,parts:[],next:0,pos:0,paused:false};song=S;if(suspended||one?.duck)S.paused=true;else segment(S,a.currentTime,0,0);}
 function dropSong(){const S=song;if(!S)return;song=null;for(const p of S.parts)try{p.src.stop();}catch{}try{S.out.disconnect();}catch{}}
 const songPos=S=>{const now=S.a.currentTime;let cur=null;for(const p of S.parts)if(p.when<=now&&(!cur||p.when>cur.when))cur=p;return cur?cur.from+now-cur.when:S.pos;};
 function pauseSong(){const S=song;if(!S||S.paused)return;S.pos=songPos(S);S.paused=true;for(const p of S.parts)try{p.src.stop();}catch{}S.parts=[];}
@@ -107,4 +109,4 @@ const nowPlaying=()=>({want,name:song?.name||null,pos:song?songPos(song):0,pause
 // tests: jump the song to t seconds
 function seekSong(t){const S=song;if(!S||S.paused)return;for(const p of S.parts)try{p.src.stop();}catch{}S.parts=[];segment(S,S.a.currentTime+.02,t,XF);}
 const loaded=()=>[...fx.values()].filter(Boolean).length;
-Object.assign(exports,{SFX,SONGS,open,play,ring,rev,has,hush,stopAll,loaded,music,restart,jingle,stopJingle,jingleLen,hold,tick,nowPlaying,seekSong});
+Object.assign(exports,{hasSong:n=>!!songURL(n),SFX,SONGS,open,play,ring,rev,has,hush,stopAll,loaded,music,restart,jingle,stopJingle,jingleLen,hold,tick,nowPlaying,seekSong});

@@ -1,0 +1,14 @@
+// Thunder Rally: a track out of its corner points: samples every 2 m with a height, a half width and a direction. lay(def) is cached per def.
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI,done=new Map(),STEP=2;
+function lay(D){if(done.has(D.k))return done.get(D.k);const P=D.p,n=P.length,raw=[];for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],d=P[(i+2)%n];for(let j=0;j<40;j++){const t=j/40,t2=t*t,t3=t2*t,f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3);raw.push([f(0),f(1)]);}}
+ let L=0;const at=[0];for(let i=0;i<raw.length;i++){const q=raw[(i+1)%raw.length];L+=Math.hypot(q[0]-raw[i][0],q[1]-raw[i][1]);at.push(L);}const N=Math.round(L/STEP),X=[],Z=[],H=[],TX=[],TZ=[],K=[],BR=[];let k=0;for(let i=0;i<N;i++){const s=i/N*L;while(at[k+1]<s)k++;const u=(s-at[k])/(at[k+1]-at[k]),a=raw[k],b=raw[(k+1)%raw.length];X.push(a[0]+(b[0]-a[0])*u);Z.push(a[1]+(b[1]-a[1])*u);}
+ for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N,dx=X[b]-X[a],dz=Z[b]-Z[a],l=Math.hypot(dx,dz)||1;TX.push(dx/l);TZ.push(dz/l);}for(let i=0;i<N;i++){const a=(i+N-3)%N,b=(i+3)%N;K.push((TX[a]*TZ[b]-TZ[a]*TX[b])/(6*STEP));}
+ const zones=[],cans=[],scrap=[],fires=[],len=N*STEP;for(let i=0;i<N;i++){let h=0,br=0;const s=i/N;for(const [t,q] of D.f){if(t==='jump'){let d=(s-q.s)*len;if(d>len/2)d-=len;if(d<-len/2)d+=len;if(d>-q.l&&d<=0)h+=q.h*(1-Math.cos((d+q.l)/q.l*PI))/2;else if(d>0&&d<3)h+=q.h*(1-d/3);}if(t==='bumps'){const d=(s-q.s)*len,l=q.n*5;if(d>0&&d<l)h+=.62*(1-Math.cos(d/5*2*PI))/2;}if(t==='hill'){const r=26/len,k2=clamp((s-q.a)/r,0,1)*clamp((q.b-s)/r,0,1);h+=q.h*(k2*k2*(3-2*k2));if(q.br&&k2>=.86)br=1;}}H.push(h);BR.push(br);}
+ for(const [t,q] of D.f){const i=q.s*N;if(['mud','oil','water'].includes(t))zones.push({t,i,l:q.l/STEP/2,d:q.d*D.w,w:q.w*D.w});if(t==='can')cans.push({i,d:q.d*D.w});if(t==='scrap')for(let j=0;j<q.n;j++)scrap.push({i:i+j*1.7,d:(q.d+Math.sin(j*1.4)*.25)*D.w});if(t==='fire')fires.push({i,d:q.d*D.w,ph:fires.length*37});}
+ const T={D,N,L:len,X,Z,H,TX,TZ,K,BR,w:D.w,zones,cans,scrap,fires,STEP};
+ // place(i,d) -> world x,z of a spot d metres to the right of the middle at sample i (fractions fine)
+ T.pt=(i,d=0)=>{i=((i%N)+N)%N;const a=Math.floor(i),b=(a+1)%N,u=i-a,x=X[a]+(X[b]-X[a])*u,z=Z[a]+(Z[b]-Z[a])*u,tx=TX[a]+(TX[b]-TX[a])*u,tz=TZ[a]+(TZ[b]-TZ[a])*u;return {x:x-tz*d,z:z+tx*d,tx,tz,h:H[a]+(H[b]-H[a])*u,k:K[a]};};
+ done.set(D.k,T);return T;}
+// where a truck is on the track: its sample (searched near the last one) and metres right of the middle
+function find(T,x,z,i0,span=7){const N=T.N;let best=1e9,bi=0;for(let j=-span;j<=span;j++){const i=((Math.floor(i0)+j)%N+N)%N,d=(T.X[i]-x)**2+(T.Z[i]-z)**2;if(d<best){best=d;bi=i;}}const dx=x-T.X[bi],dz=z-T.Z[bi],along=dx*T.TX[bi]+dz*T.TZ[bi];return {i:((bi+clamp(along/T.STEP,-.9,.9))%N+N)%N,d:-dx*T.TZ[bi]+dz*T.TX[bi]};}
+Object.assign(exports,{lay,find,STEP});

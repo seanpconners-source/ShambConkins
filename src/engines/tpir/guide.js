@@ -27,7 +27,7 @@ const ROWS=[
  // Corncob TV and The Capital Room (owner, Dec 17; all I Think You Should Leave)
  ['69','CORN',[['BABY OF THE YEAR',1,'corncob'],['COFFIN FLOP',1,'corncob'],['DETECTIVE CRASHMORE',2,'corncob']]],
  ['44','USA',[['MOVIE: HAPPY GILMORE (1996)',2,'movie'],['LITTLE BUFF BOYS',2,'buff']]],
- ['13','KCOP',[['STAR TREK: THE NEXT GENERATION',2],['QUANTUM LEAP',2]]],
+ ['13','KCOP',[['STAR TREK: THE NEXT GENERATION',2],['THE NEWLYWED GAME',2,'newly']]],
  ['24','FNN',[['THE CAPITAL ROOM',2],['THE CAPITAL ROOM',2]]],
  ['9','KCAL',[['WHEEL OF FORTUNE',2,'wheel'],['THE PEOPLE\'S COURT',2]]],
  ['28','KCET',[['SESAME STREET',2],['MISTER ROGERS',1],['READING RAINBOW',1]]],
@@ -40,9 +40,11 @@ const ROWS=[
  ['60','CINE',[['MOVIE: KINGPIN (1996)',4,'movie']]]];
 // THE GAME SHOW CHANNEL (owner, Dec 20): the guide is the main screen for every game show. A lit listing = a show you can watch:
 // game = the Arcade game it starts, guide = what that game is told (The Price Is Right: the episode; `menu`, the single pricing games, has no listing).
-// A tap starts the show at once; 1 player is always against the CPU (owner, Dec 23: no PLAY ALONE / VS CPU question). Only finished game shows get a listing (owner, Dec 22: no Pictionary, Roast Battle
-// or Newlywed Game here; they're Party Games). A show whose game is devOnly (gameRegistry) is on the guide in dev mode only; everybody
+// A tap starts the show at once; 1 player is always against the CPU (owner, Dec 23: no PLAY ALONE / VS CPU question). Only finished game shows get a listing (owner, Dec 22: no Pictionary or
+// Roast Battle here; they're Party Games; the Newlywed Game is finished since Dec 25). A show whose game is devOnly (gameRegistry) is on the guide in dev mode only; everybody
 // else sees the row's 4th entry in its place.
+const NEWLY=require('src/engines/act/art.js').artSet('newly',{});
+const NEWLY_LINES=[['THE NEWLYWED GAME','TODAY 10:00 AM · CHANNEL 13'],['DO THEY EVEN KNOW YOU?','THE NEWLYWED GAME · 10 AM'],['FOUR COUPLES. ONE SOFA.','THE NEWLYWED GAME · CH 13']];
 const SHOWS={
  tpir:{title:'THE PRICE IS RIGHT',slot:'9:00 AM  ·  CH 2  ·  KCBS',ch:'CH 02',game:'price-bid-off',guide:{pick:'episode'}},
  menu:{title:'THE PRICE IS RIGHT: PICK A GAME',slot:'ALL MORNING  ·  CH 3',ch:'CH 03',game:'price-bid-off',guide:{pick:'menu'}},
@@ -50,6 +52,7 @@ const SHOWS={
  wheel:{title:'WHEEL OF FORTUNE',slot:'7:00 PM  ·  CH 9  ·  KCAL',ch:'CH 09',game:'wheel-of-fortune'},
  deal:{title:'DEAL OR NO DEAL',slot:'10:00 AM  ·  CH 4  ·  KNBC',ch:'CH 04',game:'deal-or-no-deal'},
  dv:{title:'MEGA MONEY QUIZ',slot:'7:00 PM  ·  CH 47  ·  TRSP',ch:'CH 47',game:'mega-money-quiz'},
+ newly:{title:'THE NEWLYWED GAME',slot:'10:00 AM  ·  CH 13  ·  KCOP',ch:'CH 13',game:'newlywed-spirit'},
  squabble:{title:'FAMILY SQUABBLE',slot:'9:00 AM  ·  CH 6  ·  PORCH',ch:'CH 06',game:'family-squabble'},
  buff:{title:'LITTLE BUFF BOYS',slot:'10:00 AM  ·  CH 44  ·  USA',ch:'CH 44',game:'little-buff-boys'}};
 const onAir=kind=>{const sh=SHOWS[kind];if(!sh)return false;if(store.profile?.settings?.devMode)return true;const G=require("src/gameRegistry.js").GAMES.find(g=>g.id===sh.game);return !!G&&!G.devOnly;};
@@ -100,7 +103,7 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
  const hits=[],CORN=['#ffd83a','#e09a10','#fff0a0'],CORN_INK='#1a1206',CORN_SH='rgba(255,250,200,.55)';   // Corncob TV's yellow
  function cover(img,x,y,w,h,z=1,px=.5,py=.5){const k=Math.max(w/img.width,h/img.height)*z,iw=img.width*k,ih=img.height*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)*px,y+(h-ih)*py,iw,ih);g.restore();}
  function promo(t){const x=14,y=12,w=356,h=258;g.fillStyle='#000';g.fillRect(x,y,w,h);const slots=['guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4'].filter(n=>SS.picture(n));
-  const per=5.5,k=Math.floor(t/per),f=(t%per)/per,SEQ=['tpir','squabble','deal','wm','buff','wheel','joke'].filter(k=>!SHOWS[k]||onAir(k)),n=Math.floor(k/SEQ.length),coffin=n%3===2,kind=SEQ[k%SEQ.length]==='joke'?coffin?'coffin':'capital':SEQ[k%SEQ.length];   // every show once a round; the last spot is The Capital Room, every third time Coffin Flop
+  const per=5.5,k=Math.floor(t/per),f=(t%per)/per,SEQ=['tpir','squabble','deal','newly','wm','buff','wheel','joke'].filter(k=>!SHOWS[k]||onAir(k)),n=Math.floor(k/SEQ.length),coffin=n%3===2,kind=SEQ[k%SEQ.length]==='joke'?coffin?'coffin':'capital':SEQ[k%SEQ.length];   // every show once a round; the last spot is The Capital Room, every third time Coffin Flop
   let lines,top=false;
   if(kind==='coffin'){const pic=SS.picture('guide-promo-coffinflop');top=!!pic;if(pic)cover(pic,x,y,w,h,1+.05*f,1,1);else drawCoffinFlop(x,y,w,h,f,t);lines=COFFIN_LINES[Math.floor(n/3)%COFFIN_LINES.length];}
   else if(kind==='capital'){const pic=SS.picture('guide-promo-capitalroom');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.4);else drawCapitalRoom(x,y,w,h,f,t);couldItBe(x,y,w,h,f);lines=CAPITAL_LINES[n%CAPITAL_LINES.length];}
@@ -108,6 +111,7 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
   else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys')||SS.picture('keyart:little-buff-boys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
   else if(kind==='deal'){const pic=SS.picture('guide-promo-deal');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawDeal(x,y,w,h,f,t);lines=DEAL_LINES[n%DEAL_LINES.length];}
   else if(kind==='squabble'){const pic=SS.picture('guide-promo-squabble');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else PSC.scene(g,'squabble',f<.34?0:f<.68?1:2,x,y,w,h,(f<.34?f:f<.68?f-.34:f-.68)*per);lines=SQ_LINES[n%SQ_LINES.length];}
+  else if(kind==='newly'){const pic=NEWLY.pic('promo');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawNewly(x,y,w,h,f,t);lines=NEWLY_LINES[n%NEWLY_LINES.length];}
   else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else if(!PSC.load('wof',w,h)||!PSC.scene(g,'wof',1,x,y,w,h,f*per))drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
   else{let pic=slots.length?SS.picture(slots[n%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
@@ -120,6 +124,8 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
   else{const sh=g.createLinearGradient(0,y+h*.55,0,y+h);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,10,.85)');g.fillStyle=sh;g.fillRect(x,y+h*.55,w,h*.45);
   label(lines[0],x+w/2,y+h-50,30,'#fff23a',{align:'center',max:w-20});label(lines[1],x+w/2,y+h-20,18,'#fff23a',{align:'center',max:w-20,w:800});}
   g.strokeStyle='#cfd8ff';g.lineWidth=3;g.strokeRect(x,y,w,h);if(SHOWS[kind])hits.push({x,y,w,h,pick:kind==='tpir'?'episode':kind});}
+ // the Newlywed Game: the logo over its sunburst wall, hearts going up
+ function drawNewly(x,y,w,h,f,t){const A=require('src/engines/newly/art.js');if(!drawNewly.bg){drawNewly.bg=document.createElement('canvas');drawNewly.bg.width=w*2;drawNewly.bg.height=h*2;A.BG.couple(drawNewly.bg.getContext('2d'),w*2,h*2);drawNewly.logo=A.logo();}g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(drawNewly.bg,x,y,w,h);for(let i=0;i<9;i++){g.globalAlpha=.8;g.fillStyle=['#ff5a8a','#ffb0c8','#ffd23f'][i%3];A.heart(g,x+w*((i*.37)%1)+Math.sin(t*2+i)*6,y+h-((t*34+i*47)%(h+30)),6+i%4*2);g.fill();}g.globalAlpha=1;const lw=w*(.86+.05*f);g.drawImage(drawNewly.logo,x+w/2-lw/2,y+h*.36-lw/4,lw,lw/2);g.restore();}
  // MILLIONAIRE stand-in (until guide-promo-millionaire is in): the dark studio, purple-blue light beams, the round gold badge
  function drawMillionaire(x,y,w,h,f,t,col='#2a0a6a'){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const bg=g.createRadialGradient(x+w/2,y+h*.45,8,x+w/2,y+h*.45,w*.75);bg.addColorStop(0,col);bg.addColorStop(1,'#02031a');g.fillStyle=bg;g.fillRect(x,y,w,h);
   g.globalCompositeOperation='lighter';for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.32+Math.sin(t*.7+i)*.08;g.fillStyle=`hsla(${235+i*9},90%,60%,.12)`;g.beginPath();g.moveTo(x+w/2,y-10);g.lineTo(x+w/2+Math.cos(a-.06)*w*1.3,y+Math.sin(a-.06)*-h*1.3+h);g.lineTo(x+w/2+Math.cos(a+.06)*w*1.3,y+Math.sin(a+.06)*-h*1.3+h);g.closePath();g.fill();}

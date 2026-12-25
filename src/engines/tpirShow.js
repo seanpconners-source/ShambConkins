@@ -33,6 +33,11 @@ const PRICING_GAMES=[
  {id:'grocery-game',title:'GROCERY GAME',logo:'grocery-logo',sub:'Ring up between $20 and $22',col:'#5adf5a',run:s=>require("src/engines/groceryGame.js").groceryGame(s)},
  {id:'ten-chances',title:'TEN CHANCES',logo:'ten-logo',sub:'Three prices, ten chances, the car last',col:'#ff5aa0',run:s=>require("src/engines/tenChances.js").tenChances(s)},
  {id:'pathfinder',title:'PATHFINDER',logo:'path-logo',sub:'Walk the car\'s price across the floor',col:'#4a8aff',run:s=>require("src/engines/pathfinder.js").pathfinder(s)},
+ {id:'cover-up',title:'COVER UP',logo:'cover-logo',sub:'Every number is wrong: cover them up',col:'#ff5aa0',run:s=>require("src/engines/tpirKit3.js").coverUp(s)},
+ {id:'golden-road',title:'GOLDEN ROAD',logo:'golden-logo',sub:'Missing numbers, all the way to the car',col:'#e8b030',run:s=>require("src/engines/tpirKit3.js").goldenRoad(s)},
+ {id:'any-number',title:'ANY NUMBER',logo:'anynum-logo',sub:'The car, a prize, or the piggy bank',col:'#4ad8ff',run:s=>require("src/engines/tpirKit3.js").anyNumber(s)},
+ {id:'dice-game',title:'DICE GAME',logo:'dicegame-logo',sub:'Roll it, or call it higher or lower',col:'#b48aff',run:s=>require("src/engines/tpirKit3.js").diceGame(s)},
+ {id:'money-game',title:'MONEY GAME',logo:'moneygame-logo',sub:'Two numbers win the car, the rest is cash',col:'#3fdf6a',run:s=>require("src/engines/tpirKit3.js").moneyGame(s)},
  {id:'plinko-show',title:'PLINKO',logo:'plinko-logo',sub:'Price small prizes for chips, drop them for up to $50,000',col:'#1b4fd0',run:s=>require("src/engines/plinkoShow.js").plinko(s)},
  {id:'big-wheel',title:'THE BIG WHEEL',logo:'wheel-logo',sub:'Spin! Closest to $1.00 without going over',col:'#c8102e',run:s=>require("src/engines/bigWheel.js").bigWheel(s)}];
 const BG='keyart:price-bid-off',LOGO='keyart:price-bid-off-logo';

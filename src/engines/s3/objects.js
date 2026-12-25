@@ -16,6 +16,9 @@ const hit=(b,o,w,h)=>Math.abs(b.x-o.x)<b.w+w&&Math.abs(b.y-o.y)<b.h+h;
 const attacking=p=>p.rolling||p.jumping||p.spindash||p.star>0||p.insta>0;
 const invulnerable=p=>p.inv>0||p.star>0||p.dead;
 
+// the casino city's machines (bumpers, flippers, plungers, wheels, slots, the House): casino.js
+const CZ=require("src/engines/s3/casino.js").make({P,C,box,hit,attacking,hurt:(...a)=>hurt(...a),gain:(...a)=>gain(...a)});
+
 class World{
  constructor(T,objs=[],opt={}){this.T=T;this.objs=objs;this.switchers=opt.switchers||[];this.loose=[];this.shots=[];this.ev=[];
   this.frame=0;this.bottom=opt.bottom??T.h;this.rings=objs.filter(o=>o.type==='ring');
@@ -23,9 +26,9 @@ class World{
  // one frame for every runner. inputs[i] = {l,r,u,d,jump,jumpPress}
  step(runners,inputs){this.frame++;
   for(let i=0;i<runners.length;i++){const p=runners[i];if(p.dead){deadStep(p,this);continue;}const inp=inputs[i]||{};
-   if(p.grab>0)p.grab--;if(p.tubeCool>0)p.tubeCool--;p.py=p.y;
+   if(p.grab>0)p.grab--;if(p.tubeCool>0)p.tubeCool--;if(p.rideCool>0)p.rideCool--;p.py=p.y;
    if(p.flyIn){flyInStep(p,runners,this);continue;}// the CPU partner flying back to its leader: no physics, touches nothing
-   if(p.tube){p.ev.length=0;tubeStep(p,this);}else if(p.cork){p.ev.length=0;corkStep(p,inp,this,i);}else P.step(p,inp,this.T,{switchers:this.switchers});for(const e of p.ev)this.ev.push({k:e,p:i});
+   if(p.ride){p.ev.length=0;CZ.ride(p,inp,this,i);}else if(p.tube){p.ev.length=0;tubeStep(p,this);}else if(p.cork){p.ev.length=0;corkStep(p,inp,this,i);}else P.step(p,inp,this.T,{switchers:this.switchers});for(const e of p.ev)this.ev.push({k:e,p:i});
    if(p.wantHome||p.home)homeStep(p,this,i);
    if(p.ground&&!p.rolling)p.chain=0;// the bounce chain ends back on your feet
    if(p.hang)hangStep(p,inp,this,i);
@@ -56,6 +59,7 @@ function init(o,w){
  if(o.type==='corkscrew'){o.turn=o.turn||480;o.r=o.r||64;o.x1=o.x0+o.turn*(o.turns||2);o.x=(o.x0+o.x1)/2;o.w=o.x1-o.x0;}
  if(o.type==='seesaw'){o.w=o.w||96;o.tilt=o.tilt||-1;o.h=8;o.gy=o.y;o.ball={side:o.tilt,y:0,vy:0,air:false};o.lift=0;o.top=seesawSurf(o,o.x);o.y=o.top+o.h/2;}
  if(o.type==='platform'&&o.move==='swing'){o.px=o.x;o.py=o.y;o.len=o.len||160;o.t=o.phase||0;swingPos(o);o.x0=o.x;o.y0=o.y;}
+ CZ.init(o);
  if(o.type==='boss')bossInit(o);
  if(o.type==='capsule'){o.w=56;o.h=56;o.gy=o.y;o.y=o.gy-o.h/2;o.solid=true;o.opened=false;o.t=0;}
  if(o.type==='spikelog'){o.w=o.w||64;o.h=o.h||22;o.solid=true;o.t=o.phase||0;o.y0=o.y;o.y=o.y0-o.h/2;}
@@ -90,6 +94,7 @@ function touch(o,p,w,i,inp){const b=box(p);
  case 'spring':return spring(o,p,w,i);
  case 'monitor':return monitor(o,p,w,i);
  case 'corkscrew':return corkEnter(o,p,w,i);
+ case 'bumper':case 'flipper':case 'plunger':case 'wheel':case 'slots':return CZ.touch(o,p,w,i);
  case 'boss':return bossTouch(o,p,w,i);
  case 'seesaw':return seesawTouch(o,p,w,i);
  case 'spikelog':if(o.spiky&&p.onObj===o&&p.ground)hurt(p,w,i,o.x,'spike');return;
@@ -167,14 +172,14 @@ function scatter(p,w,i){const n=Math.min(32,p.rings|0);p.rings=0;let ang=101.25*
   let vx=Math.cos(ang)*sp,vy=-Math.sin(ang)*sp;if(flip){vx=-vx;ang+=22.5*Math.PI/180;}flip=!flip;
   w.loose.push({x:p.x,y:p.y,vx,vy,t:0,life:256});}}
 function die(p,w,i,why){if(p.dead)return;if(p.cpu){p.flyIn=1;p.hurt=false;return;}// the CPU partner flies back in instead
- p.dead=1;p.lives=(p.lives|0)-1;p.ground=false;p.xsp=0;p.ysp=-7;p.hang=null;p.shield=null;p.onObj=null;
+ p.dead=1;if(p.ride?.o.who===p)p.ride.o.who=null;p.ride=null;p.lives=(p.lives|0)-1;p.ground=false;p.xsp=0;p.ysp=-7;p.hang=null;p.shield=null;p.onObj=null;
  w.ev.push({k:'die',p:i,why});}
 function deadStep(p,w){if(p.dead>=1&&p.dead<200){p.dead++;p.y+=p.ysp;p.ysp+=C.grv;}}
 // respawn at the last starpost (or the start)
 function respawn(p,start){const c=p.check||start;Object.assign(p,{x:c.x,y:c.y,xsp:0,ysp:0,gsp:0,ang:0,ground:false,dead:0,hurt:false,inv:0,
- rings:0,rolling:false,jumping:false,spindash:false,hang:null,onObj:null,cork:null,tube:null,shield:null,shoes:0,star:0,chain:0,glide:0,climb:0,slide:false,drop:false,home:null,wantHome:false,fly:0});}
+ rings:0,rolling:false,jumping:false,spindash:false,hang:null,onObj:null,cork:null,tube:null,ride:null,shield:null,shoes:0,star:0,chain:0,glide:0,climb:0,slide:false,drop:false,home:null,wantHome:false,fly:0});}
 // ---------------- solid objects (monitors, breakable walls, platforms): push the runner out, stand on tops
-function solids(p,w,i){if(p.dead||p.hang)return;const [wr,hr]=P.radii(p);
+function solids(p,w,i){if(p.dead||p.hang||p.ride)return;const [wr,hr]=P.radii(p);
  for(const o of w.objs){if(o.gone||!o.solid)continue;const hw=o.w/2+wr,hh=o.h/2+hr;
   const dx=p.x-o.x,dy=p.y-o.y;if(Math.abs(dx)>=hw||Math.abs(dy)>=hh)continue;
   if(o.type==='wall'&&breaks(o,p)){breakWall(o,p,w,i);continue;}
@@ -201,6 +206,7 @@ function tick(o,w,runners){
  case 'starpost':if(o.spin>0)o.spin--;return;
  case 'sign':if(o.spin>0)o.spin--;return;
  case 'platform':platform(o,w,runners);return;
+ case 'bumper':case 'flipper':case 'plunger':case 'wheel':case 'slots':return CZ.tick(o,w,runners);
  case 'seesaw':seesawTick(o,w,runners);return;
  case 'boss':bossTick(o,w,runners);return;
  case 'capsule':capsuleTick(o,w,runners);return;
@@ -211,7 +217,7 @@ function tick(o,w,runners){
   else if(o.s>0){o.s=Math.max(0,o.s-6);const dx=o.x1-o.x0,dy=o.y1-o.y0,L=Math.hypot(dx,dy);o.hx=o.x0+dx*o.s/L;o.hy=o.y0+dy*o.s/L;}return;
  case 'badnik':if(o.alive&&!o.still)badnik(o,w,runners);return;}}
 function platform(o,w,runners){const px=o.x,py=o.y;o.t++;
- if(o.move==='swing')swingPos(o);
+ if(o.move==='swing')swingPos(o);else if(o.move==='card')CZ.card(o);
  else if(o.move==='h')o.x=o.x0+Math.sin(o.t*2*Math.PI/(o.period||180))*(o.range||64);
  else if(o.move==='v')o.y=o.y0+Math.sin(o.t*2*Math.PI/(o.period||180))*(o.range||64);
  else if(o.move==='fall'||o.move==='collapse'){if(o.stood&&!o.drop)o.drop=o.move==='collapse'?24:30;if(o.drop>0){o.drop--;if(o.drop===0)o.falling=true;}
@@ -284,8 +290,8 @@ function seesawTick(o,w,runners){if(o.lift>0)o.lift--;const b=o.ball;
 const BOSS={hp:6,hiY:-170,loY:-34,cycle:350,jet:78,jetH:12};// jet = how far the flames reach each side (as drawn on the sheet)
 // autopilot for the bots (tests, online test bot): keep ~135 px away while it hovers, sinks and fires; when it rises
 // again, run in and jump into it. Returns an input or null when no fight is on.
-function bossBot(w,p){const o=w.objs.find(o=>o.type==='boss'&&o.active&&!o.done&&o.state!=='wreck'&&o.state!=='flee');if(!o||p.dead)return null;
- if(o.kind==='big')return bigBot(o,w,p);
+function bossBot(w,p){if(p.ride)return CZ.rideBot(p);const o=w.objs.find(o=>o.type==='boss'&&o.active&&!o.done&&o.state!=='wreck'&&o.state!=='flee');if(!o||p.dead)return null;
+ if(o.kind==='house')return CZ.houseBot(o,w,p);if(o.kind==='big')return bigBot(o,w,p);
  const dx=o.x-p.x,ad=Math.abs(dx),inp={l:false,r:false,u:false,d:false,jump:false,jumpPress:false};
  if(!p.ground&&p.ysp<0)inp.jump=true;
  if(o.state==='cool'||o.state==='rise'&&o.y>o.gy-90){if(dx>0)inp.r=true;else inp.l=true;if(ad<50&&p.ground){inp.jump=inp.jumpPress=true;}return inp;}
@@ -296,9 +302,9 @@ function bossBot(w,p){const o=w.objs.find(o=>o.type==='boss'&&o.active&&!o.done&
  if(o.state==='hover'||o.state==='sink'&&o.y<o.gy-110||Math.abs(tx-p.x)>8&&want===side){if(tx>p.x+6)inp.r=true;else if(tx<p.x-6)inp.l=true;}
  return inp;}
 // (a reset, when everyone in the arena died, brings it back to full health)
-function bossInit(o){if(o.kind==='big')return bigInit(o);o.maxHp=o.maxHp||o.hp||BOSS.hp;o.hp=o.maxHp;o.state='wait';o.t=0;o.inv=0;o.x=o.x||(o.x0+o.x1)/2;o.y=o.gy+BOSS.hiY;o.vx=0;o.fire=0;o.w=52;o.h=40;o.done=false;o.active=false;}
+function bossInit(o){if(o.kind==='house')return CZ.houseInit(o);if(o.kind==='big')return bigInit(o);o.maxHp=o.maxHp||o.hp||BOSS.hp;o.hp=o.maxHp;o.state='wait';o.t=0;o.inv=0;o.x=o.x||(o.x0+o.x1)/2;o.y=o.gy+BOSS.hiY;o.vx=0;o.fire=0;o.w=52;o.h=40;o.done=false;o.active=false;}
 function bossBody(o){return {x:o.x,y:o.y-4};}
-function bossTouch(o,p,w,i){if(o.kind==='big')return bigTouch(o,p,w,i);if(o.done||!o.active||p.dead||o.state==='wreck')return;const b=box(p),c=bossBody(o);
+function bossTouch(o,p,w,i){if(o.kind==='house')return CZ.houseTouch(o,p,w,i);if(o.kind==='big')return bigTouch(o,p,w,i);if(o.done||!o.active||p.dead||o.state==='wreck')return;const b=box(p),c=bossBody(o);
  // the flame jets: hurt anyone level with them at the sides
  if(o.fire>0){const dx=Math.abs(p.x-o.x),dy=Math.abs(p.y-(o.y+6));if(dx>22&&dx<BOSS.jet+8&&dy<BOSS.jetH+b.h){hurt(p,w,i,o.x,'fire');return;}}
  if(!hit(b,c,24,20))return;
@@ -307,7 +313,7 @@ function bossTouch(o,p,w,i){if(o.kind==='big')return bigTouch(o,p,w,i);if(o.done
   p.xsp=-(p.xsp||p.gsp||(p.x<o.x?2:-2))*.6-(p.x<o.x?2:-2)*.3;p.gsp=p.xsp;if(!p.ground)p.ysp=p.y<o.y?-4:Math.max(2,p.ysp);
   if(o.hp<=0){o.state='wreck';o.t=0;o.fire=0;p.score=(p.score||0)+1000;w.ev.push({k:'boss-wreck',p:i,x:o.x,y:o.y});}}
  else if(!attacking(p)&&o.inv<=0)hurt(p,w,i,o.x,'boss');}
-function bossTick(o,w,runners){if(o.kind==='big')return bigTick(o,w,runners);if(o.maxHp===undefined)bossInit(o);if(o.done)return;if(o.inv>0)o.inv--;
+function bossTick(o,w,runners){if(o.kind==='house')return CZ.houseTick(o,w,runners);if(o.kind==='big')return bigTick(o,w,runners);if(o.maxHp===undefined)bossInit(o);if(o.done)return;if(o.inv>0)o.inv--;
  const inside=runners.filter(p=>!p.dead&&p.x>o.x0&&p.x<o.x1);
  if(!o.active){if(inside.some(p=>p.x>o.x0+48)){o.active=true;o.state='hover';o.t=0;w.ev.push({k:'boss-start',x0:o.x0,x1:o.x1});}return;}
  // keep the fighters inside the closed arena
@@ -420,8 +426,8 @@ function badnik(o,w,runners){o.t++;const T=w.T,p=nearest(o,runners);
   o.x=o.x0+Math.sin(o.t/60)*64;o.y=o.y0+Math.sin(o.t/30)*12;
   if(p&&o.cool--<=0&&Math.abs(p.x-o.x)<40&&p.y>o.y){o.state='dive';o.dir=Math.sign(p.x-o.x)||1;o.cool=180;}
   return;}}
-function stepShots(w,runners){for(let k=w.shots.length-1;k>=0;k--){const s=w.shots[k];s.x+=s.vx;s.y+=s.vy;s.vy+=s.g||0;
- if(--s.life<=0||w.T.solid(s.x,s.y,'a',true)){w.shots.splice(k,1);continue;}
+function stepShots(w,runners){for(let k=w.shots.length-1;k>=0;k--){const s=w.shots[k],own=CZ.shot(s,w);if(own===null){s.x+=s.vx;s.y+=s.vy;s.vy+=s.g||0;}
+ if(own===null?--s.life<=0||w.T.solid(s.x,s.y,'a',true):own){w.shots.splice(k,1);continue;}
  for(let i=0;i<runners.length;i++){const p=runners[i];if(p.dead||invulnerable(p))continue;const b=box(p);if(!hit(b,s,s.r,s.r))continue;
   // elemental shields bounce shots away (Sonic 3 & Knuckles)
   if(p.shield&&p.shield!=='plain'){s.vx=-s.vx*1.5;s.vy=-3;w.ev.push({k:'deflect',p:i});continue;}

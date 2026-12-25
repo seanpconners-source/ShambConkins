@@ -25,7 +25,7 @@ const SC=require("src/data/tpirScript.js");
 const {quoteOf}=require("src/data/characterQuotes.js");
 const TAU=Math.PI*2,ease=v=>1-Math.pow(1-clamp(v,0,1),3);
 // the pricing games an episode deals from (Contestants' Row and the wheel are their own parts)
-const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show','hi-lo','three-strikes','hole-in-one','squeeze-play','switch-game','bonkers','lucky-seven','shell-game','grocery-game','ten-chances','pathfinder'];
+const GAMES=['range-game','safe-crackers','race-game','punch-a-bunch','clock-game','cliff-hangers','plinko-show','hi-lo','three-strikes','hole-in-one','squeeze-play','switch-game','bonkers','lucky-seven','shell-game','grocery-game','ten-chances','pathfinder','cover-up','golden-road','any-number','dice-game','money-game'];
 // the commercials: src/data/tpirAds.js ([id,title,tagline,source,[lines],brief]); the slot is show:ad-<id>
 const {ADS:AD_ROWS,AD_BY}=require("src/data/tpirAds.js");
 const ADS=AD_ROWS.map(a=>['ad-'+a[0],a[1],a[2],a[0]]);

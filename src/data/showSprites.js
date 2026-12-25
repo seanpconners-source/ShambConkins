@@ -214,7 +214,7 @@ const SLOTS={
  'cr-spin-4':{w:1536,h:512,mod:'src/engines/bigWheel.js',guides:CR_SPIN.frames.flatMap((f,i)=>[{c:[i*256+128,85,40],t:i?'':'FACE'},{c:[i*256+128,500,8],t:''},...(CR_SPIN.hand[i]?[{c:[i*256+CR_SPIN.hand[i][0],CR_SPIN.hand[i][1],14],t:'HANDS'}]:[])]),what:'contestant 4 (the SAME clothes as cr-body-4) spinning THE BIG WHEEL, WITHOUT a head (the game adds the face on the circle); the wheel is on the LEFT edge of every cell, 6 poses left to right: REACH (right hand up to the wheel edge), GRAB (both hands on the wheel edge up high), PULL 1 (hauling the wheel down, knees bent), PULL 2 (hands down at the hip, leaning back), FOLLOW (let go, arm swinging through), WATCH (hands clasped, watching the wheel spin); hands on the HANDS rings, feet on the dots, transparent'},
  nametag:{w:512,h:256,what:'a contestant price-tag name tag (blank: the game writes the name), transparent'}};
 // the next pricing games' slots (Hi-Lo, Three Strikes, Shell Game ...: src/data/tpirKit2.js)
-Object.assign(SLOTS,require("src/data/tpirKit2.js").SLOTS);
+Object.assign(SLOTS,require("src/data/tpirKit2.js").SLOTS,require("src/data/tpirKit3.js").SLOTS);
 // every commercial in src/data/tpirAds.js has a picture slot
 for(const a of require("src/data/tpirAds.js").ADS)if(!SLOTS['ad-'+a[0]])SLOTS['ad-'+a[0]]={w:1920,h:1080,what:a[5]};
 const imgs=new Map();let ver=0;

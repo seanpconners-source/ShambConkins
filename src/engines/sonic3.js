@@ -22,6 +22,9 @@ const {buildTestZone}=require("src/engines/s3/testZone.js");
 const {buildZone1Act1}=require("src/engines/s3/zone1.js");
 const {buildZone1Act2}=require("src/engines/s3/zone1act2.js");
 const {buildZone1Act3}=require("src/engines/s3/zone1act3.js");
+const {buildZone2}=require("src/engines/s3/zone2.js");
+const {createTune}=require("src/engines/table/tunes.js");
+const {makeSong}=require("src/engines/act/songs.js");
 const I=require("src/engines/s3/intro.js");
 const {netField}=require("src/engines/netField.js");
 const {partnerArrow}=require("src/engines/partnerArrow.js");
@@ -59,7 +62,12 @@ async function sonic3(s){
  // the act: Zone 1 Act 1 (Green Hill Zone song, owner Nov 11), Act 2 (Emerald Hill Zone song, owner's plan) or the Test Zone
  const ZONES={zone1:[buildZone1Act1,'Shamb Island Act 1','green-hill'],zone1act2:[buildZone1Act2,'Shamb Island Act 2','emerald-hill'],
   // Act 3 (owner, Nov 11 round 4): the Sonic 3 Act 1 song (Angel Island), the zone boss at the end
-  zone1act3:[buildZone1Act3,'Shamb Island Act 3','angel-island-1']};
+  zone1act3:[buildZone1Act3,'Shamb Island Act 3','angel-island-1'],
+  // Zone 2 (Dec 25): the neon casino city. Its songs are the game's own until 'casino-1' / 'casino-2' recordings are in
+  zone2act1:[()=>buildZone2(1),'Shamb Vegas Act 1','casino-1'],zone2act2:[()=>buildZone2(2),'Shamb Vegas Act 2','casino-2'],zone2act3:[()=>buildZone2(3),'Shamb Vegas Act 3','casino-1']};
+ const zone2=/^zone2/.test(s.game?.s3zone||''),zact=+(s.game?.s3zone||'').slice(-1)||1;R.setTheme(zone2?'city':null);
+ const OWN={'casino-1':{id:'shambvegas1',bpm:138,key:'C',minor:false,prog:'I vi ii V I vi ii V IV iv I VI ii V I V',style:'lounge',seed:21,leadOct:5},'casino-2':{id:'shambvegas2',bpm:126,key:'G',minor:true,prog:'i bVI bVII i i iv bVII III',style:'disco',seed:8}};
+ let tune=null,tuneName=null;const ownSong=n=>{const want=n&&OWN[n]&&!S3.hasSong(n)?n:null;if(want===tuneName)return;tune?.stop();tune=null;tuneName=want;if(want){tune=createTune(s,makeSong(OWN[want]));tune.level(.85);tune.start();}};s.cleanup?.(()=>{ownSong(null);R.setTheme(null);});
  const [buildZone,LABEL,ACT_SONG]=ZONES[s.game?.s3zone]||[buildTestZone,'Sonic 3 Test Zone','azure-lake'];
  let turn=0,Z=null,w=null,p=null,cam=null,art=null,back=null,fx=null,fight=false;// fight = 'mini' | 'big' while an arena is closed
  // the mini-boss's pilot (Act 1): a character neither player has unlocked yet (prefers one with real art); beating the
@@ -144,6 +152,13 @@ async function sonic3(s){
   // the mini-boss: the arena closes (camera locked to it, boss song), hits, the wreck, then the way on opens
   if(e.k==='boss-start'){fight=e.kind==='big'?'big':'mini';cam.setBounds({x0:e.x0,x1:e.x1});}
   if(e.k==='boss-hit'){S3.play('boss-hit');cam.dash(0);}
+  // the casino's machines
+  if(e.k==='bump'){S3.play('bumper');if(e.pts)fx.score(e.x,e.y-20,e.pts);}
+  if(e.k==='flip')S3.play('spring',{rate:.8})||S3.play('bumper');
+  if(e.k==='slots-spin'||e.k==='grab')S3.play('switch');
+  if(e.k==='reel')S3.play('starpost',{rate:1.3,vol:.6});
+  if(e.k==='slots-win'){if(e.n>0){S3.play('register');fx.sparkle(e.x,e.y-20);}else S3.play('ring-loss');}
+  if(e.k==='house-open')S3.play('collapse');if(e.k==='coin-spill')fx.sparkle(e.x+(Math.random()-.5)*50,e.y);
   if(e.k==='boss-fire')S3.play('fire-dash')||S3.play('fire-shield');
   if(e.k==='boss-wreck'){S3.play('boss-explode');fx.score(e.x,e.y-30,1000);}
   if(e.k==='boss-boom'){fx.puff(e.x,e.y);if(Math.random()<.5)S3.play('explode');}
@@ -190,7 +205,7 @@ async function sonic3(s){
   if(b.stuck>90&&p.ground){b.mode=40;b.stuck=0;return o;}
   if(b.stuck>12&&p.ground){o.press=true;o.jump=true;}
   if(!p.ground&&p.ysp<0)o.jump=true;return o;};})();
- const zone1=!!ZONES[s.game?.s3zone],act2=s.game?.s3zone==='zone1act2',act3=s.game?.s3zone==='zone1act3';
+ const zone1=!!ZONES[s.game?.s3zone],act2=s.game?.s3zone==='zone1act2',act3=['zone1act3','zone2act3'].includes(s.game?.s3zone);
  const netBot=zone1?zoneBot:testBot;
  // each runner's moves: the fox flies, the echidna glides + climbs (and jumps a little lower, like Knuckles), the dark
  // hedgehog homes in
@@ -210,7 +225,10 @@ async function sonic3(s){
  function gameOver(text){overText=text;phase='over';S3.music(null);const sang=S3.jingle('game-over');endF=0;overLen=Math.max(150,sang?Math.ceil(S3.jingleLen('game-over')*SIM_HZ)+20:0);}
  // ---------------- a turn
  async function startTurn(k,{noCard=false}={}){turn=k;const i=turns[k],nm=s.players[i].name;
-  const desc=act3&&s.solo?`Shamb Island Zone, Act 3. A fast act: a downhill loop, a warp tube, the lake, the treetops, a spike pit, then THE BOSS: keep clear of its mace, hit the pod when it sinks low and tires. Eight hits and its pilot joins your roster; then jump on the capsule.`
+  const desc=zone2&&s.solo?[`Shamb Vegas, Act 1: NEON STRIP. Bumpers, flippers (jump to fire them), plungers (hold jump, let go), a slot machine that pays in rings, turning cards and a neon tube to the street. Reach the sign.`,
+    `Shamb Vegas, Act 2: PINBALL PALACE. A corkscrew, three flipper pits, roulette wheels to ride, a double loop and a mini-boss before the sign: beat it and its pilot joins your roster.`,
+    `Shamb Vegas, Act 3: THE HOUSE. A fast run, then the slot machine that owns the city. Its reels say what it throws: dice, chips or cards. When its coin door hangs open, hit it. Eight hits, then jump on the capsule.`][zact-1]
+   :act3&&s.solo?`Shamb Island Zone, Act 3. A fast act: a downhill loop, a warp tube, the lake, the treetops, a spike pit, then THE BOSS: keep clear of its mace, hit the pod when it sinks low and tires. Eight hits and its pilot joins your roster; then jump on the capsule.`
    :act2&&s.solo?`Shamb Island Zone, Act 2. Corkscrews, waterfall cliffs, a warp tube, leaping fish, seesaws, a double loop, and a mini-boss before the sign: dodge its flames, jump on it while it cools down, beat it and its pilot joins your roster.`
    :zone1&&s.solo?`Shamb Island Zone, Act 1. Roll tunnels, loops, high ledges, a cave, lakes and waterfalls. Reach the sign: time bonus + 100 a ring.`
    :s.solo?`Sonic 3 engine test: run the Test Zone. Loops, springs, shields, badniks, a zip line and a swing vine. Reach the sign: time bonus + 100 a ring.`
@@ -223,7 +241,7 @@ async function sonic3(s){
   // the SEANIC & TAILS pick: the CPU fox starts at the hedgehog's heels (Sonic 3: Tails follows, his rings and robots count for you)
   buddy=pairs[i]&&!net?Object.assign(P.makeRunner(Z.start.x-34,Z.start.y),{body:'fox',cpu:true,rings:0,lives:99,score:0,facing:1}):null;trail.length=0;
   cam=new Camera(Z.bounds);cam.resize(s.W,s.H,zoomFor(s.W,s.H));cam.snap(p);
-  art=art||new R.TerrainArt(Z.T);back=back||new R.Backdrop();fx=new R.Fx();art.warm(cam);
+  art=art||new R.TerrainArt(Z.T,R.PAL[zone2?'city':'jungle']);back=back||new R.Backdrop(R.PAL[zone2?'city':'jungle']);fx=new R.Fx();art.warm(cam);
   frames=0;clock=0;acc=0;last=performance.now();card=0;vis.x=vis.y=0;endF=0;tally=null;overText='';phase='card';return true;}
  function endTurn(){const i=turns[turn];score[i]=(p.score|0)+(tally?tally.time+tally.rings:0);result[i]={got:!!tally,clock:tally?tally.clock:clock,score:score[i]};
   s.setScores(score);}
@@ -283,7 +301,7 @@ async function sonic3(s){
   const i=turns[turn];R.drawHUD(x,W,H,{score:(p.score|0)+(tally?Math.round((tally.time+tally.rings)*Math.min(1,tally.t/(tally.len-80))):0),rings:p.rings},tally?tally.clock:clock,{name:s.players[i].name.toUpperCase(),color:PCOL[i]});
   R.drawLives(x,W,H,p,i,head);
   drawPad(W,H);
-  if(phase==='card')R.drawTitleCard(x,W,H,card,`${Z.zone}`,Z.act);
+  if(phase==='card')R.drawTitleCard(x,W,H,card,`${Z.zone}`,Z.act,Z.sub);
   if(tally&&phase!=='netwait')drawTally(W,H,i);
   if(overText&&(phase==='over'||p.dead))banner(overText,W,H);
   if(net&&phase==='netwait')banner(`WAITING FOR ${s.players[them].name.toUpperCase()}…`,W,H);
@@ -326,7 +344,7 @@ async function sonic3(s){
   const now=performance.now();acc+=held&&!net?0:Math.min(100,now-last);last=now;let n=0,res=null;// (held: the zoom card is open)
   while(acc>=STEP&&n<4&&!res){acc-=STEP;n++;res=stepFrame();}
   if(n===4)acc=0;
-  S3.tick();S3.music(songFor());
+  S3.tick();S3.music(songFor()),ownSong(s.paused?null:songFor());
   draw(t);
   if(res==='next'){phase='idle';next();}});
  if(!await introScreens())return;

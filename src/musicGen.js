@@ -55,6 +55,12 @@ const STYLES={
   bright:{scale:'mixo',A:'0.M 10.M 5.M 0.M',B:'5.M 0.M 7.sus 7.M'},chordInst:'pluck',comp:'strum',bass:'bounce',bassInst:'upright',pad:null,kit:'pop',lead:'toypiano',center:76,density:'mid',amb:'wind'},
  'green-hill':{genre:'Sunny Synth-Funk',bpm:136,swing:0,key:0,cs:16,gain:1.15,
   bright:{scale:'major',A:'5.maj7 7.M 4.m7 9.m',B:'2.m7 4.m7 5.maj7 7.sus'},chordInst:'clav',comp:'stabs',bass:'funk',bassInst:'slap',pad:'glass',kit:'breakbeat',lead:'square',center:76,density:'busy',amb:null},
+ // Original garage party-funk for Rancho Cucamonga: slap bass, wah clav, square lead. No theme-song melody.
+ rancho:{genre:'Garage Party Funk',bpm:112,swing:.08,key:9,cs:16,gain:1.15,
+  bright:{scale:'mixo',A:'0.7 0.7 5.7 0.7',B:'5.7 3.M 10.M 7.sus'},chordInst:'clav',comp:'stabs',bass:'funk',bassInst:'slap',pad:'glass',kit:'pop',lead:'square',center:74,density:'busy',amb:null},
+ // Original factory electro: minor stabs, pumping octaves, hammer beat.
+ machine:{genre:'Factory Electro',bpm:138,swing:0,key:4,cs:16,gain:1.05,
+  bright:{scale:'harmonic',A:'0.m 0.m 8.M 7.M',B:'5.m 8.M 3.M 7.7b9'},chordInst:'clav',comp:'arp16',bass:'octave',bassInst:'synthBass',pad:'choir',kit:'breakbeat',lead:'square',center:72,density:'busy',amb:'rumble'},
  // Original gothic chip-baroque: harmonic minor, harpsichord arpeggios, pumping octave bass. No Konami melodies.
  castlevania:{genre:'Gothic Chip-Baroque',bpm:150,swing:0,key:2,cs:16,gain:1,
   bright:{scale:'harmonic',A:'0.m 8.M 5.m 7.M',B:'3.M 10.M 8.maj7 7.7b9'},chordInst:'harpsichord',comp:'arp16',bass:'octave',bassInst:'synthBass',pad:'choir',kit:'breakbeat',lead:'square',center:76,density:'busy',amb:'wind'}

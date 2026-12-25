@@ -137,7 +137,7 @@ function fill(text,{you,name,other,q}){
  t=t.replace(/\[([^|\]]+)\|([^\]]+)\]/g,(m,a,b)=>you?a:b);
  t=t.replace(/\{Ss\}/g,you?'your':name+'’s');
  t=t.replace(/\{S\}/g,you?'you':name);
- t=t.replace(/\{O\}/g,other);
+ t=t.replace(/\{Os\}/g,other+'’s').replace(/\{O\}/g,other);
  return t.replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 }
 // Builds a playable question: {cat,text,options:[{label}], pick(index)}; option order is shuffled by the caller.

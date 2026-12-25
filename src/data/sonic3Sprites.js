@@ -81,6 +81,19 @@ const SHEETS={
 // same layout moved 16 px right and 16 px down inside a 96x80 cell
 for(const n of ['runner-p1','runner-p2','runner-p3','runner-p4']){const d=SHEETS[n],mv=h=>h&&(Array.isArray(h[0])?h.map(mv):[h[0]+16,h[1]+16,...h.slice(2)]);
  d.frame=[96,80];d.foot=[d.foot[0]+16,d.foot[1]+16];d.head=mv(d.head);d.headRows=Object.fromEntries(Object.entries(d.headRows).map(([k,v])=>[k,mv(v)]));}
+// ZONE 2, the neon casino city (Dec 25): stand-ins painted by src/engines/s3/cityArt.js until these are in
+Object.assign(SHEETS,{
+ 'city-roller':{frame:[48,40],foot:[24,38],rows:{roll:4,rev:2,charge:4},note:'robot: a poker chip on edge with angry eyes and a drill nose, rolling right'},
+ 'city-dealer':{frame:[48,48],foot:[24,24],rows:{idle:2,climb:4,throw:4},note:'robot croupier clinging to a neon pole (pole not drawn), throwing playing cards'},
+ 'city-cannon':{frame:[48,48],foot:[24,40],rows:{closed:2,open:3,spit:2},note:'robot dice cup standing on the ground: lid shut, opening, spitting two dice'},
+ 'city-drone':{frame:[48,40],foot:[24,20],rows:{fly:4,dive:2},note:'robot flying roulette ball / cocktail tray with a propeller; dive = nose down'},
+ 'city-miniboss':{frame:[160,96],foot:[80,48],head:[80,36],headSize:26,rows:{hover:2,attack:4,hit:1,wreck:3},note:'a flying roulette table with a glass dome for the pilot face and two flame jets underneath'},
+ 'city-die':{frame:[16,16],foot:[8,8],rows:{spin:4},note:'a tumbling red die'},
+ 'city-lamp':{frame:[24,32],foot:[12,32],rows:{sway:4},note:'small marquee lamp on a post, bulbs chasing round'},
+ 'city-bumper':{frame:[56,56],foot:[28,28],rows:{chip:2,star:2,dice:2},note:'round pinball bumpers: poker chip, star, dice; second frame = lit up, just hit'},
+ 'city-reels':{frame:[32,32],foot:[16,16],rows:{skull:1,ring:1,bell:1,bar:1,star:1,seven:1,dice:1,chips:1,cards:1},note:'slot machine symbols, one per row'},
+ 'city-house':{frame:[128,144],foot:[64,72],head:[64,22],headSize:30,rows:{shut:2,open:2,wreck:2},note:'THE HOUSE: a flying slot machine with arms, a glass dome on top for the pilot face, three reel windows (left empty/black), a coin door that hangs open in the open row'},
+});
 // One-off pictures: size [w,h] px, `anchor` = the pixel on the object's position. tile 'x' = repeats sideways,
 // 'xy' = repeats both ways; opaque = no transparency.
 const PICTURES={
@@ -122,6 +135,35 @@ const PICTURES={
  'seesaw-base':{size:[28,26],anchor:[14,26],note:'the pivot block'},
  'seesaw-ball':{size:[32,32],anchor:[16,16],note:'the spiked ball'},
  'chain-link':{size:[8,12],anchor:[4,6],note:'one chain link, repeated from the pivot to a swinging platform'},
+ // Zone 2, the neon casino city
+ 'city-panel':{size:[64,64],anchor:[0,0],tile:'xy',opaque:true,note:'inside of the ground: deep purple casino wall panels with thin gold inlay'},
+ 'city-rail':{size:[64,32],anchor:[0,8],tile:'x',note:'top edge of the ground: gold rail with marquee bulbs standing above the anchor line, velvet band below'},
+ 'city-under':{size:[64,16],anchor:[0,0],tile:'x',note:'underside edge of overhangs: gold trim with a pink neon tube'},
+ 'city-wall':{size:[64,64],anchor:[0,0],tile:'xy',opaque:true,note:'breakable wall: stacked casino chips / glass bricks'},
+ 'city-sky':{size:[512,224],anchor:[0,0],tile:'x',opaque:true,note:'night sky, violet to hot pink at the horizon, stars, one big moon'},
+ 'city-haze':{size:[512,64],anchor:[0,0],tile:'x',note:'thin clouds lit pink from below'},
+ 'city-skyline':{size:[512,96],anchor:[0,96],tile:'x',note:'far skyline, tiny lit windows'},
+ 'city-bay':{size:[512,48],anchor:[0,0],tile:'x',opaque:true,note:'dark water with neon reflections'},
+ 'city-far':{size:[512,128],anchor:[0,128],tile:'x',note:'casino hotels with neon trim (no real names)'},
+ 'city-near':{size:[512,160],anchor:[0,160],tile:'x',note:'near rooftops, water tanks, palms, dark with neon edges'},
+ 'city-palm':{size:[96,160],anchor:[48,160],note:'palm with a spiral of string lights'},
+ 'city-palm-2':{size:[112,176],anchor:[48,176],note:'neon-tube palm sign'},
+ 'city-planter':{size:[48,32],anchor:[24,32],note:'velvet rope between two gold posts'},
+ 'city-bollard':{size:[32,64],anchor:[16,64],note:'gold lion or fountain statue on a pedestal'},
+ 'city-platform':{size:[64,32],anchor:[32,8],note:'floating platform, flat gold top at the anchor line, neon underneath'},
+ 'city-card':{size:[96,20],anchor:[48,2],note:'a playing card lying flat, seen from the front edge: the platform that turns over'},
+ 'city-cork-band':{size:[64,24],anchor:[0,12],tile:'x',note:'corkscrew track strip, bulbs along the top edge'},
+ 'city-cork-post':{size:[16,240],anchor:[8,0],note:'chrome and neon post holding a corkscrew end'},
+ 'city-pole':{size:[32,64],anchor:[16,0],tile:'xy',note:'the neon pole the dealer robot climbs, repeats downwards'},
+ 'city-card-shot':{size:[16,16],anchor:[8,8],note:'a thrown playing card'},
+ 'city-flipper':{size:[96,28],anchor:[12,14],note:'pinball flipper pointing right, pivot at the anchor'},
+ 'city-plunger':{size:[48,32],anchor:[24,6],note:'spring-loaded launch pad, red top at the anchor line'},
+ 'city-wheel':{size:[160,160],anchor:[80,80],note:'roulette wheel seen face on, 156 px across'},
+ 'city-slots':{size:[96,104],anchor:[48,52],note:'big slot machine cage: three black reel windows in a row at the top (x 14-34, 38-58, 62-82, y 14-38), an open round glass chamber below for the runner'},
+ 'city-chip-shot':{size:[24,24],anchor:[12,12],note:'rolling casino chip'},
+ 'city-dice-shot':{size:[28,28],anchor:[14,14],note:'big falling die'},
+ 'city-sign-1':{size:[80,200],anchor:[40,200],note:'tall neon street sign on a post, 1 of 6 (words SHAMB VEGAS)'},'city-sign-2':{size:[80,200],anchor:[40,200],note:"tall neon sign (LOKI'S LOUNGE)"},'city-sign-3':{size:[80,200],anchor:[40,200],note:"tall neon sign (MYLO'S PALACE)"},
+ 'city-sign-4':{size:[80,200],anchor:[40,200],note:'tall neon sign (KC ROYALE)'},'city-sign-5':{size:[80,200],anchor:[40,200],note:'tall neon sign (JACKPOT)'},'city-sign-6':{size:[80,200],anchor:[40,200],note:'tall neon sign (24 HR CHAPEL)'},
  // head pieces, drawn BEHIND the player's face (centre + size of the face given by `head`); they turn with the head
  'quills-p1':{size:[96,72],anchor:[62,36],head:[62,36,30],note:'the hedgehog: big quills sweeping back from behind the face'},
  'ears-p2':{size:[72,72],anchor:[36,44],head:[36,44,30],note:'the fox: two ears and cheek fur around the face'},
@@ -144,11 +186,19 @@ const PICTURES={
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 let MEASURED={};try{MEASURED=require("src/data/sonic3Heads.js").HEADS||{};}catch{}
 const imgs=new Map();
-function picture(name){const url=USER['s3:'+name];if(!url||typeof Image==='undefined')return null;
+// THEMES (Dec 25): a zone may dress the same slots in other pictures. setTheme('city') = Zone 2: every jungle name in CITY is looked up as its city
+// slot instead (assets/sonic3/city-*.webp), and until that picture is in, src/engines/s3/cityArt.js paints it (same size, 2x).
+let theme=null;
+const CITY={'jungle-soil':'city-panel','jungle-grass':'city-rail','jungle-under':'city-under','jungle-rock':'city-wall','jungle-sky':'city-sky','jungle-clouds':'city-haze','jungle-island':'city-skyline','jungle-sea':'city-bay','jungle-far':'city-far','jungle-near':'city-near',
+ palm:'city-palm','palm-2':'city-palm-2',bush:'city-planter',totem:'city-bollard',flower:'city-lamp',platform:'city-platform','platform-crumble':'city-platform','corkscrew-band':'city-cork-band','corkscrew-post':'city-cork-post','tree-trunk':'city-pole',
+ coconut:'city-card-shot',seed:'city-die',charger:'city-roller',thrower:'city-dealer',shooter:'city-cannon',flyer:'city-drone',miniboss:'city-miniboss'};
+const setTheme=n=>{theme=n||null;},slotOf=n=>theme==='city'&&CITY[n]||n;
+function picture(name0){const name=slotOf(name0),im=load(name);return im||(theme&&/^city-/.test(name)?require("src/engines/s3/cityArt.js").pic(name):null);}
+function load(name){const url=USER['s3:'+name];if(!url||typeof Image==='undefined')return null;
  let e=imgs.get(name);if(!e){e={img:new Image(),ok:false};e.img.onload=()=>{e.ok=true;};e.img.src=url;imgs.set(name,e);}
  return e.ok?e.img:null;}
 // {img,def,name,res,cols} for a sheet that is in (res = art pixels per frame pixel: sheets may be drawn bigger)
-function sheet(name){const def=sheetOf(name),img=def&&picture(name);if(!img)return null;const cols=Math.max(...Object.values(def.rows));return {img,def,name,cols,res:img.width/(cols*def.frame[0])};}
+function sheet(name0){const name=slotOf(name0),def=sheetOf(name),img=def&&picture(name);if(!img)return null;const cols=Math.max(...Object.values(def.rows));return {img,def,name,cols,res:img.width/(cols*def.frame[0])};}
 // where the face goes in a frame: measured on the imported art when there is a measurement, else the template's spot
 function spot(name,row,f=0){const m=MEASURED[name]&&MEASURED[name][row];if(m&&m.length){const q=m[Math.min(f,m.length-1)];return q?{x:q[0],y:q[1],rot:q[2]||0}:{hide:true};}return headOf(name,row,f);}
 const sheetOf=n=>{const d=SHEETS[n];return d&&d.same?SHEETS[d.same]:d;};
@@ -159,4 +209,4 @@ function headOf(name,row,f=0){const d=sheetOf(name);if(!d||!d.head)return null;l
 // where a frame sits on the sheet: [sx,sy,w,h]
 function frameRect(name,row,f=0){const d=sheetOf(name);if(!d)return null;const names=Object.keys(d.rows),r=names.indexOf(row);if(r<0)return null;
  return [Math.min(f,d.rows[row]-1)*d.frame[0],r*d.frame[1],d.frame[0],d.frame[1]];}
-Object.assign(exports,{SHEETS,PICTURES,sheetOf,headOf,frameRect,picture,sheet,spot});
+Object.assign(exports,{CITY,setTheme,themeName:()=>theme,SHEETS,PICTURES,sheetOf,headOf,frameRect,picture,sheet,spot});

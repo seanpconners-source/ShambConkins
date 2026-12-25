@@ -9,7 +9,7 @@ let page=await fresh({width:390,height:780});
 check(await has(page,'.ts-foot [data-action="import"]'),'empty save offers Restore a backup');
 check(!await has(page,'.ts-backup'),'no backup nag on an empty save');
 const ids=await page.evaluate(()=>window.ShambConkins.pkmn.moodCast().filter(id=>!['sean','amber'].includes(id)).slice(0,6));
-await page.evaluate(ids=>{const S=window.ShambConkins,p=S.store.profile;p.rosters.Sean.push(...ids);p.runs=1;p.xp=900;},ids);
+await page.evaluate(ids=>{const S=window.ShambConkins,p=S.store.profile;p.rosters.Sean.push(...ids);p.runs=1;p.xp=900;localStorage.setItem('sc-persia-v1','{"open":4,"best":{"2":31}}');localStorage.setItem('sc-net-id','secret');},ids);
 // re-render the title screen the way the app does
 await page.evaluate(()=>{const b=document.createElement('button');b.dataset.action='home';document.body.append(b);b.click();b.remove();});await page.waitForTimeout(400);
 check(await has(page,'.ts-backup'),'progress shows the Back up button in the dock: '+await page.evaluate(()=>document.querySelector('.ts-backup')?.innerText.replace(/\s+/g,' ')));
@@ -26,6 +26,7 @@ const [chooser]=await Promise.all([page2.waitForEvent('filechooser'),page2.click
 await page2.waitForSelector('#dialog button');await page2.evaluate(()=>[...document.querySelectorAll('#dialog button')].find(b=>/restore backup/i.test(b.textContent))?.click());await page2.waitForTimeout(800);
 const r=await page2.evaluate(()=>{const p=window.ShambConkins.store.profile;return {xp:p.xp,sean:p.rosters.Sean.length,runs:p.runs};});
 check(r.xp===900&&r.sean===7&&r.runs===1,'restored in a fresh browser '+JSON.stringify(r));
+check(await page2.evaluate(()=>JSON.parse(localStorage.getItem('sc-persia-v1')||'{}').open===4&&localStorage.getItem('sc-net-id')!=='secret'),'campaign saves travel in the backup, other local settings do not');
 check(!await has(page2,'.ts-backup')&&!await has(page2,'.ts-foot [data-action="import"]'),'after restore: no nag, no restore link');
 await page2.screenshot({path:screenshotPath('backup-home-landscape.png')});
 check(!errors.length,'no page errors '+errors.slice(0,2).join(' | '));await browser.close();

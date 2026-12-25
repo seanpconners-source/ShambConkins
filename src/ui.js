@@ -244,6 +244,8 @@ function catalogHTML(type,query='',filter='all'){const p=store.profile,isRoster=
   const matching=new Set(CHARACTERS.filter(matches).map(c=>characterIdentity(c.id))),unique=new Map();
   for(const c of CHARACTERS){const identity=characterIdentity(c.id);if(matching.has(identity)&&!unique.has(identity)&&(filter!=='unlocked'||owned(c.id)))unique.set(identity,character(ownedIds.get(identity)||c.id));}
   list=[...unique.values()].sort((a,b)=>Number(!!owned(b.id))-Number(!!owned(a.id)));
+  // one tile per person: the Bonds, the Batmans... (src/outfits.js); a search still shows each version
+  if(!query)list=require('src/outfits.js').collapse(list.map(c=>c.id)).map(character);
   render=c=>collectionTileHTML(c);
  }else{
   const q=query.toLowerCase(),hit=g=>(g.title+' '+g.source).toLowerCase().includes(q),bosses=EVENT_GAMES.filter(g=>g.bossId);
@@ -252,7 +254,7 @@ function catalogHTML(type,query='',filter='all'){const p=store.profile,isRoster=
   const shelf=['featured','recent','favorites'].includes(filter),anyGame=id=>GAMES.find(g=>g.id===id)||EVENT_GAMES.find(g=>g.id===id)||POKEMON_MATCHES.find(g=>g.id===id);
   if(shelf&&!query)list=(filter==='featured'?[...new Set([...(p.recent||[]).slice(0,HOME_RECENT),...FEATURED_GAMES])]:filter==='recent'?p.recent||[]:p.favorites||[]).map(anyGame).map(g=>g?.guideOnly?anyGame('game-show-guide'):g?.arcadeAs&&anyGame(g.arcadeAs)||g).filter((g,i,a)=>g&&a.indexOf(g)===i&&(!g.secret||gameUnlocked(g,p)||p.settings.devMode)); // a mode played or starred before R81 shows its game's one tile
   else if(filter==='boss')list=[...beaten,...bosses.filter(g=>!gameUnlocked(g,p))].filter(hit);
-  else if(filter==='pokemon')list=POKEMON_MATCHES.filter(hit);
+  else if(filter==='pokemon')list=[...GAMES.filter(g=>g.id==='pokemon-link-battle'),...POKEMON_MATCHES].filter(hit);
   else if(filter==='variants')list=EVENT_GAMES.filter(g=>!g.bossId&&(!g.secret||gameUnlocked(g,p)||p.settings.devMode)&&hit(g));
   else list=[...GAMES.filter(g=>(!g.secret||gameUnlocked(g,p)||p.settings.devMode)&&(shelf||inCategory(g,filter))),...(filter==='all'||shelf?[...POKEMON_MATCHES,...beaten]:[])].filter(hit);
   list=list.filter(g=>!g.arcadeAs&&!g.guideOnly); // versions that are one game in the Arcade (Broforce's worlds)

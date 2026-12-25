@@ -1,0 +1,43 @@
+// Mega Shamb: turns a stage recipe (data/megaStages.js: a list of set pieces) into a tile map with things in it, and keeps the way points
+// tests/mega-sim.mjs uses to prove that every piece can be crossed.
+const {T}=require('src/engines/mega/sim.js');
+function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.from({length:H},()=>Array(W).fill(out?' ':'#')),BK=Array.from({length:H},()=>Array(W).fill(' ')),things=[],zones=[],way=[];let c=2,f=f0,RH=R.rh||9,zone=null;
+ const set=(x,y,k)=>{if(y>=0&&y<H&&x>=0&&x<W)G[y][x]=k;},get=(x,y)=>G[y]?.[x];
+ // open air (indoors: carve a room with a back wall), and ground under it
+ const room=(x0,n,h=RH,fl=f)=>{for(let x=x0;x<x0+n;x++){for(let y=fl-h;y<fl;y++){set(x,y,' ');const u=fl-1-y;if(BK[y])BK[y][x]=out&&u>8?'z':String.fromCharCode(97+u%9);}}};// back wall row (a = just over the floor)
+ const ground=(x0,n,fl=f)=>{for(let x=x0;x<x0+n;x++)for(let y=fl;y<(out?H:fl+1);y++)set(x,y,'#');};
+ const foes=(L,x0,fl=f)=>{for(const [k,dx,up=0,o] of L||[])things.push({k:'foe',f:k,x:(x0+dx+.5)*T,y:(fl-up)*T,...(o||{})});};
+ const mark=(n)=>way.push([c-1,f,n]);
+ const item=(i,x,y)=>things.push({k:'item',i,x:(x+.5)*T,y:y*T});
+ const P={
+  flat(n,o={}){room(c,n);ground(c,n);foes(o.foes,c);for(const [dx,up,w=2,k='='] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,k);for(const [dx,w] of o.spikes||[])for(let i=0;i<w;i++)set(c+dx+i,f-1,'^');for(const [dx,h,w=1] of o.blocks||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'#');for(const [i,dx,up=0] of o.items||[])item(i,c+dx,f-up);for(const [dx,h,w=1] of o.brk||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'%');c+=n;},
+  pit(n,o={}){room(c,n);const d=out?H-f:3;for(let x=c;x<c+n;x++)for(let y=f;y<f+d;y++){set(x,y,o.liq&&y>=f+1?'~':' ');if(!out)BK[y][x]='y';}if(!o.liq&&!out)for(let x=c;x<c+n;x++){for(let y=f+3;y<H;y++)set(x,y,' ');}foes(o.foes,c);for(const [dx,up,w=2,k='='] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,k);for(const [i,dx,up=0] of o.items||[])item(i,c+dx,f-up);c+=n;},
+  stairs(n,o={}){const s=Math.sign(n),w=o.w||2;for(let i=0;i<Math.abs(n);i++){f-=s;room(c,w,RH+(s>0?1:1));ground(c,w);c+=w;}foes(o.foes,c-w);},
+  up(h,o={}){// a shaft with a ladder: up h rows, and out to the right
+   const w=o.w||6;room(c,w,h+RH);ground(c,w);const nf=f-h,lx=c+(o.lx??w-2);for(let y=nf;y<f-(o.gap||0);y++)set(lx,y,'H');for(let x=c+w;x<c+w+1;x++)for(let y=nf;y<f+(out?0:1);y++)set(x,y,'#');for(const [dx,u,pw=2] of o.plats||[])for(let i=0;i<pw;i++)set(c+dx+i,f-u,'=');foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);
+   if(out){for(let x=c+w;x<c+w+1;x++)for(let y=nf;y<H;y++)set(x,y,'#');for(let i=lx+1;i<c+w;i++)set(i,nf,'#');}else for(let i=lx+1;i<c+w;i++)set(i,nf,'#');f=nf;c+=w;room(c,1);ground(c,1);c++;},
+  down(h,o={}){const w=o.w||6;room(c,w);const nf=f+h;for(let x=c;x<c+w;x++)for(let y=f;y<nf;y++){set(x,y,' ');BK[y][x]=out?'z':String.fromCharCode(97+(nf-1-y)%9);}ground(c,w,nf);for(let y=f;y<nf;y++)set(c+(o.lx??1),y,'H');if(o.lx!==0)set(c,f,'=');if(o.shelf!==0)for(let i=0;i<(o.shelf||0);i++)set(c+2+i,f,'=');for(const [dx,u,pw=2] of o.plats||[])for(let i=0;i<pw;i++)set(c+dx+i,nf-u,'=');foes(o.foes,c,nf);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,nf-u);f=nf;c+=w;if(out)for(let x=c-w-1;x>=c-w-1;x--)for(let y=nf;y<H;y++)set(x,y,'#');},
+  climb(h,o={}){// a tall room of ledges, left and right; o.lava chases you up it
+   const w=o.w||11,nf=f-h;room(c,w,h+RH);ground(c,w);let s=0;for(let u=3;u<h;u+=3){const pw=o.pw||4,x=s%2?c+1:c+w-1-pw;for(let i=0;i<pw;i++)set(x+i,f-u,o.k||'=');s++;}for(let y=nf;y<f+1;y++)set(c+w,y,'#');for(let i=0;i<5;i++)set(c+w-1-i,nf,'=');if(o.lava)things.push({k:'lava',x:c*T,y:(f+3)*T,y1:(nf+3)*T,top:0,w:w*T,h:(h+4)*T,v:o.lava,trig:26});foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w;room(c,2);ground(c,2);c+=2;},
+  movers(n,o={}){P.pit(n,o);const x0=c-n;for(const m of o.m||[])things.push({k:'mover',x:(x0+m.x)*T,y:(f-(m.up||0))*T,w:(m.w||3)*T,h:8,rx:(m.rx||0)*T,ry:-(m.ry||0)*T,sp:m.sp||.22,ph:m.ph||0,look:m.look||0});},
+  trucks(n,o={}){P.pit(n,o);const x0=c-n;for(let i=0;i<(o.count||3);i++){const L=(n+16)*T;things.push({k:'mover',look:'truck',loop:L,v:o.v||1.1,ph:Math.round(L/(o.count||3)*i),x:x0*T,y:(f-(o.up||0))*T,w:(o.w||6)*T,h:14,off:8*T});}},
+  vanish(n,o={}){P.pit(n,o);const x0=c-n,S=o.seq,per=o.per||S.length*(o.beat||44);S.forEach(([dx,up],i)=>things.push({k:'vanish',x:(x0+dx)*T,y:(f-up)*T,w:(o.w||2)*T,h:T,ph:(per-i*(o.beat||44))%per,per,len:o.len||104,i}));},
+  tunnel(n,o={}){room(c,n);ground(c,n);for(let x=c;x<c+n;x++)for(let y=f-RH;y<f-1;y++)set(x,y,'#');foes(o.foes,c);for(const [i,dx] of o.items||[])item(i,c+dx,f);c+=n;},
+  belt(n,o={}){P.flat(n,o);const x0=c-n;for(let i=0;i<n;i++)set(x0+i,f,o.dir<0?'<':'>');},
+  crumble(n,o={}){P.pit(n,o);for(let i=c-n;i<c;i++)if(!o.gaps?.includes(i-c+n))set(i,f,'C');},
+  beams(n,o={}){P.flat(n,o);const x0=c-n;for(const b of o.b)things.push(b.hz?{k:'beam',hz:true,x:(x0+b.x)*T,y:(f-b.up)*T-0,len2:b.n*T,h:4,per:b.per||150,len:b.len||60,ph:b.ph||0}:{k:'beam',x:(x0+b.x+.5)*T,y:(f-RH)*T,h:RH*T,per:b.per||150,len:b.len||62,ph:b.ph||0});},
+  press(n,o={}){P.flat(n,o);const x0=c-n;for(const b of o.b)things.push({k:'press',x:(x0+b.x)*T,y:(f-RH)*T,w:(b.w||2)*T,h:RH*T,per:b.per||150,ph:b.ph||0});},
+  wall(h,n=3,o={}){room(c,n,RH+h);f-=h;ground(c,n);if(!out)for(let y=f;y<f+h+1;y++)for(let x=c;x<c+n;x++)set(x,y,'#');foes(o.foes,c);c+=n;},
+  drop(h,n=3,o={}){f+=h;room(c,n,RH+h);ground(c,n);foes(o.foes,c);c+=n;},
+  // the prisoner: on a ledge off the way, somebody the winner may keep
+  cage(o={}){const n=o.n||8;room(c,n,RH+3);ground(c,n);for(let i=0;i<3;i++)set(c+4+i,f-(o.up||6),'#');set(c+1,f-3,'=');set(c+2,f-3,'=');things.push({k:'cage',x:(c+5.5)*T,y:(f-(o.up||6))*T,hp:6});c+=n;},
+  shard(x,up){item('shard',c+x,f-up);},item(i,x,up=0){item(i,c+x,f-up);},
+  flag(){P.flat(5);things.push({k:'flag',x:(c-2.5)*T,y:f*T});},
+  zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
+  rh(v){RH=v;},
+  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
+ P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh'.includes(n)&&n!=='boss')mark(n);}
+ // trim to what is used
+ let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
+ return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
+Object.assign(exports,{build});

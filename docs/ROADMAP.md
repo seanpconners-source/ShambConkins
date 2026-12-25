@@ -117,7 +117,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
 - **R89** `[verify]` (Dec 24: THE LIFE AQUATIC INSANE TANK) New game: an Insaniquarium-style aquarium game (feed fish, collect coins, fight aliens). Our own art.
 - **R90** `[verify]` (Dec 24: BREAKING BAD COLOR SORT) New game: the colour sort puzzle like the mobile game (pour liquids between bottles until each is one colour).
   (The SUR bartending game is H33, later.)
-- **R91** `[idea]` Workaholics, ALL of it, characters first: (1) the cast (Adam, Blake, Ders, Alice, Montez, Karl, Jillian, Waymond...);
+- **R91** `[verify]` (Dec 25, v0.101.0: Get Weird + nine characters + two warp zones) Workaholics, ALL of it, characters first: (1) the cast (Adam, Blake, Ders, Alice, Montez, Karl, Jillian, Waymond...);
   (2) a minigame (TelAmeriCorp telemarketing / office pranks); (3) a TelAmeriCorp / Rancho Cucamonga warp zone with games, items, boss.
 - **R92** `[verify]` (Dec 12: 21 of the 24 back in play, 132 live; ph4-097, ph5-014, ph5-021 stay held: too dark/busy for clean edits) Finish Photo Hunt: the 24 held GPT sources (assets/originals/photohunt/sources) need 5 hand-checked differences
   each; ~8 per session. Hard ones (dark stage shots, close faces) → ask GPT for busier photos.
@@ -132,19 +132,33 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
 - **R95** `[idea]` BOARD GAME REBUILD to today's standard (owner: "our standard is way higher now"): real pictures, far more fun,
   built around all the minigames. Then it can be the menu headline again (R80).
 
+### Owner's order, Dec 24 2026 evening: options 6-25, ALL of them ("professional perfect polished modern game standard... sprites and images for everything... templates for all... when finished with absolutely all of it, release to main")
+Answers to the questions asked first: platformer = ARABIAN PALACE (our own, closest to the original feel) · rail shooter = HEAVY METAL
+(80s airbrushed album cover) · Mega Man-style = EVIL MOVIE MACHINES as the bosses · golf RPG = WHOLE ROSTER WORLD (every region another
+movie or show, golf settles everything) · Newlywed = 70s SET, you two against famous couples, alone with a CPU spouse · Seanic Zone 2 =
+NEON CASINO CITY · baseball = fix ALL of batting, pitching, fielding + running, looks + atmosphere · off-road racer = MAD MAX wasteland.
+Order of work: art kits first (owner makes pictures meanwhile), then the games. All built (Dec 25, v0.101.0), waiting for the owner to play them on a real phone and for his pictures (kits: docs/art-for-gpt/START-HERE.md):
+- **R120** `[verify]` platformer (H27) · **R121** `[verify]` golf RPG (R102) · **R122** `[verify]` Mega Man-style + its warp world (H21) ·
+  **R123** `[verify]` Heavy Metal rail shooter (H20) · **R124** `[verify]` wasteland off-road racer (H7) · **R125** `[verify]` army gate runner (H5) ·
+  **R126** `[verify]` Lucy's chocolate factory (H2) · **R127** `[verify]` SUR bartending (H33) · **R128** `[verify]` movie link + box office + Boggle
+  (H31, H32, H29) · **R129** `[verify]` Seanic Zone 2 (R96) · **R130** `[verify]` more pricing games (R68) · **R131** `[verify]` Newlywed Game (R109) ·
+  **R132** `[verify]` more Sitabout courses (R99) · **R133** `[verify]` more Pro Tour courses + modes (R100) · **R134** `[verify]` Workaholics (R91) ·
+  **R135** `[verify]` Pokémon battles online (I9) · **R136** `[verify]` outfits (K8-K12) · **R137** `[verify]` pinball feel (G9) ·
+  **R138** `[verify]` baseball (R103, R41-R43) · **R139** `[verify]` Pro Mancala intro on PC + chat lock-up (R5, I4b).
+
 ### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
-- **R96** `[todo]` SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
+- **R96** `[verify]` (Dec 25, v0.101.0: Zone 2 = Shamb Vegas, three acts + THE HOUSE; Zone 3 still open) SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
   + boss, music and GPT art kit (same whole-sheet style).
 - **R97** `[todo]` HOLE.IT: lots more levels, accurate to the real game (from owner videos/screenshots like Levels 2-6 and 30-34:
   measured layouts, exact goal cards, real props, clocks).
 - **R98** `[todo]` BRICKS BREAKER QUEST: lots more stages accurate to the real game (from owner screenshots/videos like 20/75/120/1043/1050).
-- **R99** `[todo]` SITABOUT MINI GOLF (putt-putt): lots more courses, FUN first: real courses + better references, cool shots and
+- **R99** `[verify]` (Dec 25, v0.101.0: three trick courses; more any time) SITABOUT MINI GOLF (putt-putt): lots more courses, FUN first: real courses + better references, cool shots and
   set-piece ideas (loops, jumps, ramps, moving obstacles, trick holes).
-- **R100** `[verify]` (Dec 24: real ground textures, trackball angles like the cabinet; owner to list courses/modes he wants next) SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
+- **R100** `[verify]` (Dec 25, v0.101.0: eight-tournament tour, four worlds, skins, closest to the pin, long drive, range) (Dec 24: real ground textures, trackball angles like the cabinet; owner to list courses/modes he wants next) SHOOTER McGAVIN'S PRO TOUR (Golden Tee style): needs lots more (courses, modes, polish, feel; owner to list).
 - **R101** `[verify]` (Dec 24: LAST CALL AT PADDY'S, 43 episodes, 80 regulars, pool/darts/beer pong/flip cup) PADDY'S POOL CAMPAIGN MODE: the owner has notes and ideas; get them before planning.
-- **R102** `[todo]` NEW GAME: a Golf Story knockoff (top-down golf RPG: walk around, talk, quests, golf battles); our own world,
+- **R102** `[verify]` (Dec 25, v0.101.0: Shamb Golf Story) NEW GAME: a Golf Story knockoff (top-down golf RPG: walk around, talk, quests, golf battles); our own world,
   characters and art (no copy of Golf Story's world, names or art).
-- **R103** `[todo]` MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
+- **R103** `[verify]` (Dec 25, v0.101.0: rebuilt: src/engines/ballgame.js) MAJOR LEAGUE BASEBALL: make it actually good (see R41-R43 for older notes; owner to say what feels worst).
 - **R104** `[todo]` LITTLE BUFF BOYS: lots of fixes (owner to list).
 - **R105** `[todo]` DOOM ONLINE, REAL-TIME (owner, Dec 20: "see and fight each other like a deathmatch or co-op through the
   campaign, smooth and fun, no sacrifice"). Today = lockstep co-op on one level with 0.1-0.35 s input delay. Plan, each step
@@ -222,7 +236,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
     the real show; Fastest Finger First round before it.
   - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
-- **R109** `[todo]` THE NEWLYWED GAME, FINISHED (owner, Dec 22: "isnt even finished... lets at least finish it if its going to be here").
+- **R109** `[verify]` (Dec 25, v0.101.0: rebuilt as a whole show) THE NEWLYWED GAME, FINISHED (owner, Dec 22: "isnt even finished... lets at least finish it if its going to be here").
   Off the TV guide until then (it plays from Party Games, 2 players: src/engines/partyNewlywed.js = plain question cards). To
   finish it like the other shows: the 70s set, the host at his podium, couples side by side, the "wives leave the stage" round and
   the swap, answer cards held up on the match, banter, the bonus question, theme + crowd, GPT art kit, guide card + promo;
@@ -247,7 +261,7 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
   picture (characters, enemies, weapons, effects, ground, props, icons).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
-- **R68** `[todo]` THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
+- **R68** `[doing]` (Dec 25, v0.101.0: + Cover Up, Golden Road, Any Number, Dice Game, Money Game = 25 games) THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
   `[verify]` Plinko, The Big Wheel, Cliff Hangers, The Clock Game (Nov 24; Clock Game prize photos still to add), Range Game, Safe Crackers,
   Race Game, Punch-a-Bunch (Nov 25, v0.99.63; art kit sent), Contestants' Row + Showcase + the whole episode (Nov 26-27).
@@ -322,9 +336,9 @@ ORDER (owner, Dec 9): R84 iPhone fixes → the Price Is Right fixes (R69-R79) �
 - **R40** Asteroids is great (keep).
 
 **Baseball**
-- **R41** Batting view: mitt further back, ball travels slightly further back; strike zone bigger and clear, like the original; see the second baseman/fielders while batting; breaking pitches stronger and much clearer; a real animation of bat meeting ball.
-- **R42** Play: stealing, pitcher pick-offs, control of base running; batters turn and yell at the player on a strikeout; throw-to-base buttons look like little bases.
-- **R43** Look: field with grass/dirt feel, visible moving crowd, a real-looking scoreboard (sprites); it's bare and boring now. Home Run Derby with a higher home-run rate.
+- **R41** `[verify]` (Dec 25, v0.101.0: rebuilt with R103) Batting view: mitt further back, ball travels slightly further back; strike zone bigger and clear, like the original; see the second baseman/fielders while batting; breaking pitches stronger and much clearer; a real animation of bat meeting ball.
+- **R42** `[verify]` (Dec 25, v0.101.0: steals, pick-offs, runner control, yells: with R103) Play: stealing, pitcher pick-offs, control of base running; batters turn and yell at the player on a strikeout; throw-to-base buttons look like little bases.
+- **R43** `[verify]` (Dec 25, v0.101.0: five 3D parks, crowd, scoreboard: with R103) Look: field with grass/dirt feel, visible moving crowd, a real-looking scoreboard (sprites); it's bare and boring now. Home Run Derby with a higher home-run rate.
 
 **Castlevania: Symphony ("f***ing sweet now")**
 - **R44** Death's line is "You shall regret those words. We will meet again." Music should kick in after the Death talk; the intro/title screen needs music from the owner's files; weapon sounds seem unchanged: use the pack's.
@@ -707,12 +721,12 @@ Reuse engines with new skins wherever possible.
 - **H1** `[idea]` Game-show set on one engine: Price Is Right Plinko, Jeopardy!, Wheel of Fortune, Who Wants to Be a Millionaire?, Deal or No Deal.
   Owner, Nov 3: **Wheel of Fortune** and **Deal or No Deal** as exact look-alikes (set, music feel, board, host moments), a **Jeopardy!** look-alike trivia game (board of categories × values, Daily Doubles, Final Jeopardy wager) on our trivia bank; triage notes also want Hardcore Trivia → **Who Wants to Be a Millionaire** and Price Bid-Off → a full Price Is Right suite (Plinko, Cliff Hangers yodel guy, Big Wheel).
 - **H22** `[idea]` (owner, Nov 3) **Words with Friends** clone (two players, 15x15 tile board, racks, word list built in for offline play) **with a twist**. Ideas to offer: words that name a character or show in the game score double and pop that character's head; special tiles that play a mini-minigame; a "Chardee" square that forces a dare; online play like the other board games.
-- **H2** `[idea]` I Love Lucy chocolate factory: black-and-white conveyor-belt game.
+- **H2** `[verify]` (Dec 25, v0.101.0: lucy-chocolates) I Love Lucy chocolate factory: black-and-white conveyor-belt game.
 - **H3** `[idea]` Little Buff Boys (ITYSL): players judge show-accurate contestants; Troll Boy can't win; winning unlocks Troll Boy.
 - **H4** `[idea]` Chunky (ITYSL): he puts your own hat on you / throws your laptop; nobody knows what he does.
-- **H5** `[idea]` Army-gate lane game (the mobile-ad kind: lanes of enemies, gates multiply your army). Skins: Starship Troopers, zombies, horror...
+- **H5** `[verify]` (Dec 25, v0.101.0: gate-army) Army-gate lane game (the mobile-ad kind: lanes of enemies, gates multiply your army). Skins: Starship Troopers, zombies, horror...
 - **H6** `[verify]` (Nov 4 v0.83.0: rebuilt from scratch: 4 stages (town/train/canyon/mission), set pieces, 4 bosses, stick+FIRE/JUMP controls, owner sprites in, pixel-art buffer; Nov 4 rework, owner: "make it so good": drop-in sprite sheets for the OWNER'S OWN original art (assets/sundown/, src/data/sundownSprites.js, spec docs/sundown-sprites/README.md + templates via tools/sundown-templates.mjs; not ripped/traced Sunset Riders art, owner told); flick-to-slide, hit-stop, 3 showdowns per stage that hold the screen (GO!), bandits behind crates, horseback riders, crates stop bullets, boss intro strip + lines + rage at half health, CONTINUE? 10 s, stage tally, own title card. v0.81.0 had: SUNDOWN SHOWDOWN, id `sundown-showdown`, src/engines/sundown.js + packs/westernPack.js; 2P at once on one screen, 3 procedural stages (Main Street / Canyon Pass / Mission at Night), WANTED boss = a locked character (beat him to recruit), the owner's Sunset Riders songs/voices; 1P stage after stage; in the random pool; tests/sundown.mjs. Not online yet; balance and feel bot-tested only) Western arcade shooter (Sunset Riders style).
-- **H7** `[idea]` Overhead off-road racer (Super Off Road style).
+- **H7** `[verify]` (Dec 25, v0.101.0: thunder-rally) Overhead off-road racer (Super Off Road style).
 - **H8** `[idea]` Horde variants: aliens, stormtroopers...
 - **H9** `[idea]` More movie games, and more games for each existing warp world.
 - **H15** `[verify]` (Dec 24: HARDLINE HACK revamped) Matrix hacker pipe game (rotate tiles to connect the flow): hardcore-hacker look, green code rain,
@@ -725,8 +739,8 @@ Reuse engines with new skins wherever possible.
 - **H18** `[idea]` Super Mario Bros.: more worlds (2, 3, 4...) toward a full game, then maybe a Mario 3 / World-style
   game. Note: new worlds get our own level designs in the NES style (same physics, enemies, look), not copies of
   Nintendo's maps.
-- **H20** `[idea]` Star Fox 64-style rail shooter with a badass theme (later).
-- **H21** `[idea]` Mega Man warp world + a Mega Man-style game: stage select, robot-master stages, weapons, music and
+- **H20** `[verify]` (Dec 25, v0.101.0: louder-than-hell) Star Fox 64-style rail shooter with a badass theme (later).
+- **H21** `[verify]` (Dec 25, v0.101.0: mega-shamb + The Machine Works) Mega Man warp world + a Mega Man-style game: stage select, robot-master stages, weapons, music and
   sound effects in that style (original tunes and our own stages: no copied melodies or maps).
 - **H19** `[idea]` Sonic: more levels and zones, look and feel much closer to the Mega Drive games (the way SMB got
   NES physics and art), with our own level layouts in that style.
@@ -751,20 +765,20 @@ Reuse engines with new skins wherever possible.
 
 - **H26** `[verify]` (Dec 24: DON'T LOOK BACK, six courses) (owner, Nov 5, very excited) **Run-toward-the-screen platformer** in the Crash Bandicoot feel: run into
   the camera down a jungle path, spin attack, crates, boulder chase. Our character heads with their expressions.
-- **H27** `[idea]` (owner, Nov 5, very excited) **Prince of Persia-style platformer**: the original PC game's feel (rotoscoped
+- **H27** `[verify]` (Dec 25, v0.101.0: shamb-of-persia) (owner, Nov 5, very excited) **Prince of Persia-style platformer**: the original PC game's feel (rotoscoped
   movement, ledge grabs, careful jumps, traps, sword fights, a clock). Our heads on the hero and the guards.
 - **H28** `[part]` (owner, Nov 5) **Wordle-style word game** with a crazy, unexpected theme (Crazy Taxi?). Nov 12: owner picked
   **SQWORDLE**: looks like the real Wordle, the whole game themed on Squirtle; pictures generated after it's built.
-- **H29** `[idea]` (owner, Nov 5) **Boggle-style word grid**.
+- **H29** `[verify]` (Dec 25, v0.101.0: redrum-words) (owner, Nov 5) **Boggle-style word grid**.
 - **H30** `[idea]` (owner, Nov 5) **Words With Friends-style crossword board**, also with a crazy theme. Nov 12 (owner, later):
   a Scrabble clone; online multiplayer works exactly like Words With Friends (each phone takes its turn whenever, games
   wait for the other player, several games at once, nudges). Needs async online turns (the rooms today are live only).
-- **H31** `[idea]` (owner, Nov 5) **Cine2Nerdle-style movie link game**: generate real puzzles, and they have to be good
+- **H31** `[verify]` (Dec 25, v0.101.0: movie-link) (owner, Nov 5) **Cine2Nerdle-style movie link game**: generate real puzzles, and they have to be good
   (link films by shared actors/directors; checked so every puzzle is solvable and fair).
-- **H32** `[idea]` (owner, Nov 5) **Box-office guessing game** in the style of the box office game websites (guess a
+- **H32** `[verify]` (Dec 25, v0.101.0: box-office-bomb) (owner, Nov 5) **Box-office guessing game** in the style of the box office game websites (guess a
   film's gross / rank films by box office).
   Note for H26-H32: we build our own levels, art, words and music in those games' style, not copies of the originals.
-- **H33** `[idea]` (owner, Nov 14) **Vanderpump Rules bartending game at SUR**: a bartending/serving game set in SUR (the
+- **H33** `[verify]` (Dec 25, v0.101.0: sur-last-call) (owner, Nov 14) **Vanderpump Rules bartending game at SUR**: a bartending/serving game set in SUR (the
   cast as customers and coworkers, Lisa watching, drama interrupting service). Builds on the Tapper rebuild (TAP1).
 - **H34** `[idea]` (owner, Nov 14) **Real Housewives balloon game**: pump to inflate a Housewife's boobs and lips; too much
   and they POP (push-your-luck like Balloon Fight / "pump it" games). Quotes from the shows when players win and lose.
@@ -788,7 +802,7 @@ Reuse engines with new skins wherever possible.
 - **I6** `[part]` Every suitable game has online versus or co-op (all 95 head-to-head games native online; co-op shared worlds for the owner's picks).
 - **I7** `[todo]` Better watch views, visible scores, turn-taking.
 - **I8** `[todo]` Real test on two separate phones (owner).
-- **I9** `[todo]` Pokémon: online battles vs the other human.
+- **I9** `[verify]` (Dec 25, v0.101.0: pokemon-link-battle) Pokémon: online battles vs the other human.
 - **I10** `[todo]` Pokémon: online co-op vs trainers.
 - **I11** `[idea]` Pokémon: co-op Elite Four challenge.
 - **I12** `[todo]` Review the Pokémon warp world, incl. online.
@@ -827,16 +841,16 @@ Boss Select ladder
   outfit: <name>" with an art reveal.
 
 Outfits (for every character, not only bosses)
-- **K8** `[todo]` Group real versions under one character: James Bond (6: Connery, Lazenby, Moore, Dalton, Brosnan,
+- **K8** `[verify]` (Dec 25, v0.101.0: one tile per person, src/outfits.js) Group real versions under one character: James Bond (6: Connery, Lazenby, Moore, Dalton, Brosnan,
   Craig — `movieBonds.js`), the Batmans, Supermans, etc. Each outfit keeps its existing character id and still unlocks
   on its own, so old saves keep what they have (ids never renamed).
-- **K9** `[todo]` Character select: pick the character, swipe through outfits; locked outfits = silhouette + how to get
+- **K9** `[verify]` (Dec 25, v0.101.0: outfit strip on Choose Characters) Character select: pick the character, swipe through outfits; locked outfits = silhouette + how to get
   it. Collection shows "3/6 outfits". Roster stops being crowded with duplicates (replaces P5).
-- **K10** `[todo]` Each boss gets 3 tier outfits (Medium / Hard / Extreme), each with a name (e.g. "Turbo Kandy") and a
+- **K10** `[verify]` (Dec 25, v0.101.0: three per boss, stand-in paint until the pictures are in) Each boss gets 3 tier outfits (Medium / Hard / Extreme), each with a name (e.g. "Turbo Kandy") and a
   drop-in art slot for the owner. Until the art exists the game draws a styled stand-in from the normal portrait
   (recolor / glow / flames by tier).
-- **K11** `[todo]` "NEW OUTFIT!" reveal card when one unlocks.
-- **K12** `[todo]` List of every outfit art slot for the owner to fill.
+- **K11** `[verify]` (Dec 25, v0.101.0: the wardrobe card) "NEW OUTFIT!" reveal card when one unlocks.
+- **K12** `[verify]` (Dec 25, v0.101.0: docs/art-for-gpt/OUTFITS.md) List of every outfit art slot for the owner to fill.
 
 Make boss fights super badass (owner, Nov 2: "let's make the boss fights so much fun!")
 - **K15** `[part]` (Nov 2 night: ships redrawn with shading, stripes, nav lights, flames, power-up pods; done before: phase-break blasts, damage smoke/fire, hotter edge tint and aura per phase, final-phase embers; left: better player ships, more boss art) Graphics: distinct-looking phases, better boss art, better player ships; heads/expressions on the

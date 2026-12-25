@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {req} from '../tests/load.mjs';
+import {SCENES as NEW} from './arcade-scenes.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const {GAMES, EVENT_GAMES} = req('src/gameRegistry.js');
 const {FAMILIES, familyOf} = req('src/arcadeConsole.js');
@@ -36,7 +37,7 @@ const SCENES = {bosses: 'a line-up of huge, over-the-top video-game bosses loomi
 const STYLE = 'Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.';
 const prompts = rows.map(r => {
   const fam = FAMILIES.find(f => f[0] === r.slot), g = byId.get(r.slot), first = fam ? (fam[4] || []).map(id => byId.get(id)).find(Boolean) : g;
-  const title = fam ? fam[1] : g?.title || r.slot, source = (first || g)?.source || '', scene = SCENES[r.slot] || (fam ? `${fam[2]}. ${firstSentence(first?.rules)}` : firstSentence(g?.rules)) || `the most iconic moment of ${title}`;
+  const title = fam ? fam[1] : g?.title || r.slot, source = (first || g)?.source || '', scene = NEW[r.slot]?.[0] || SCENES[r.slot] || (fam ? `${fam[2]}. ${firstSentence(first?.rules)}` : firstSentence(g?.rules)) || `the most iconic moment of ${title}`;
   return {slot: r.slot, title, source, kind: r.kind, hasKey: has('keyart', r.slot), hasIcon: has('tiles', r.slot),
     keyart: `Key art for "${title}", a minigame in a party video game that pays tribute to ${source || 'pop culture'}. Scene: ${scene.replace(/[.!?]?$/, ".")} ${STYLE} Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.`,
     icon: `Square game icon for "${title}" (${source || 'pop culture'} tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. ${STYLE}`};

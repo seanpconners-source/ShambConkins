@@ -58,8 +58,10 @@ const DRAW={
  'bonkers-paddle'(g){g.fillStyle=grad(g,10,200,['#ff4a3a','#a01206']);rr(g,20,10,260,150,26);g.fill();g.fillStyle='#c9cdd6';g.fillRect(135,150,30,64);g.fillStyle='#fff';g.beginPath();g.moveTo(150,30);g.lineTo(220,110);g.lineTo(80,110);g.closePath();g.fill();},
  'bonkers-button'(g){disc(g,200,200,170,'#ff7a6a','#b0120a','#c9cdd6');},
  'switch-board'(g){const G=K.SWITCH_GEOM;frame(g,10,10,G.w-20,G.h-20,{body:['#14a8a0','#065450']});G.windows.forEach(r=>win(g,r));const [x,y,r]=G.arrow;disc(g,x,y,r,'#ffe27a','#c98c1c','#fff7c2');}};
+// later sets bring their own drawings (kit3Art.js)
+const MORE={},add=(draw,slots)=>{Object.assign(DRAW,draw);Object.assign(MORE,slots);};
 function drawRef(g,W,H,slot){const f=DRAW[slot];if(f){g.save();f(g);g.restore();}}
 // a prop picture (show:<slot>) if it's in, else the drawing, scaled into (x,y,w,h) of the screen
-function prop(g,slot,x,y,w,h){const SS=require("src/data/showSprites.js"),img=SS.picture(slot),S=K.SLOTS[slot];if(img){g.drawImage(img,x,y,w,h);return;}
+function prop(g,slot,x,y,w,h){const SS=require("src/data/showSprites.js"),img=SS.picture(slot),S=K.SLOTS[slot]||MORE[slot];if(img){g.drawImage(img,x,y,w,h);return;}
  if(!DRAW[slot]||!S)return;g.save();g.translate(x,y);g.scale(w/S.w,h/S.h);DRAW[slot](g);g.restore();}
-Object.assign(exports,{drawRef,prop,frame,win,tile,words,disc,bulb});
+Object.assign(exports,{add,drawRef,prop,frame,win,tile,words,disc,bulb});
