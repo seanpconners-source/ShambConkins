@@ -1,0 +1,33 @@
+// Dec 25 roster additions (ROADMAP R126, R134): the I Love Lucy apartment house with the candy factory's supervisor, and the TelAmeriCorp floor from
+// Workaholics. Same row format as legendsPack5.js: [id, name, source, icon, photo page, perk, flavour line]; the lines are our own words.
+const PERKS6={
+ explorer:'Explorer: +1 point at every landmark.',
+ competitor:'Competitor: +1 point on every minigame win.',
+ survivor:'Survivor: starts every run with a shield.',
+ scavenger:'Scavenger: bonus spaces pay +1 extra.'};
+const ROWS6=[
+ // ---- I Love Lucy (the chocolate factory game)
+ ['lucy-ricardo','Lucy Ricardo','I Love Lucy','🍫','Lucille Ball','competitor','Redhead with a plan. The plan involves a disguise, a lie and a great deal of chocolate.'],
+ ['ethel-mertz','Ethel Mertz','I Love Lucy','🧁','Vivian Vance','survivor','Landlady, best friend, accomplice. Says it is a terrible idea and then holds the ladder.'],
+ ['ricky-ricardo','Ricky Ricardo','I Love Lucy','🥁','Desi Arnaz','explorer','Bandleader at the Tropicana. Comes home to something burning, usually an explanation.'],
+ ['fred-mertz','Fred Mertz','I Love Lucy','🎩','William Frawley','scavenger','Belt above the ribs, wallet welded shut. Counts the chocolates and then the people.'],
+ ['candy-supervisor','The Candy Factory Supervisor','I Love Lucy','📋','Elvia Allman','competitor','Runs the wrapping room like a battleship. Pleased exactly once, and it made everything worse.'],
+ ['lucille-ball','Lucille Ball','I Love Lucy','📺','Lucille Ball','explorer','Comedian, studio boss, and the reason a starship ever got a second pilot. Here as herself.'],
+ // ---- Workaholics
+ ['adam-demamp','Adam DeMamp','Workaholics','💪','Adam DeVine','competitor','Self-appointed alpha of the cubicle. Sells nothing, flexes at everything.'],
+ ['blake-henderson','Blake Henderson','Workaholics','🐻','Blake Anderson','survivor','Hair like a lion, coat like a bear, no meetings before noon.'],
+ ['anders-holmvik','Anders Holmvik','Workaholics','🏊','Anders Holm','explorer','College swimmer, future manager, currently on the roof of his own house with the other two.'],
+ ['karl-hevacheck','Karl Hevacheck','Workaholics','🚐','Kyle Newacheck','scavenger','Freelance everything. Whatever you need, it is in the van. Do not ask how long.'],
+ ['jillian-belk','Jillian Belk','Workaholics','🐱','Jillian Bell','explorer','Office assistant with the strongest group-hug game in Rancho Cucamonga.'],
+ ['alice-murphy','Alice Murphy','Workaholics','☎️','Maribeth Monroe','competitor','The boss. Knows precisely what those three did and is choosing which of them to look at.'],
+ ['montez-walker','Montez Walker','Workaholics','🧊','Erik Griffin','scavenger','Top salesman, loud husband, keeps his lunch where nobody will ever look.'],
+ ['bill-telamericorp','Bill','Workaholics','🖇️','Bill Stinchcomb','survivor','Sits near the printer. Has seen it all and filed a small part of it.'],
+ ['waymond-womano','Waymond','Workaholics','📎','Waymond Lee (actor)','explorer','The quietest man at TelAmeriCorp until exactly the wrong moment.'],
+];
+const NEW_CHARACTERS6=ROWS6.map(([id,name,source,icon,actor,perk,line,extra={}])=>({
+ id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS6[perk]||PERKS6.competitor,unlockPhrase:line,
+ unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
+}));
+// the board landmarks for the sources that had none (src/data/iconicPlaces.js names them)
+const NEW_SOURCES6=['I Love Lucy','Workaholics'];
+Object.assign(exports,{NEW_CHARACTERS6,ROWS6,NEW_SOURCES6});

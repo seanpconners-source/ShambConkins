@@ -616,6 +616,7 @@ Problem Child|The Healy House
 Wall Street|The Trading Floor
 The Untouchables|The Union Station Stairs
 Entrapment|The Petronas Towers Vault
+I Love Lucy|The Candy Factory
 Viagra Boys|Stockholm
 Vice Principals|North Jackson High
 Videodrome|Civic TV
@@ -623,6 +624,7 @@ Vietnamese Food|The Pho Shop
 Walk Hard|Dewey Cox’s Studio
 Walkabout Mini Golf|The Walkabout Course
 WarioWare|Diamond City
+Workaholics|TelAmeriCorp
 WarioWare (Nintendo)|WarioWare HQ
 WarioWare: Smooth Moves|The Smooth Moves Studio
 Wayne’s World|Stan Mikita’s

@@ -234,3 +234,5 @@ only from a real source (the show/film/game, or an interview for real people). W
 - The Warriors: Vance (`vance`)
 - The Warriors: Turnbull AC (`turnbull-ac`)
 - The Warriors: The Policewoman (`warriors-cop`)
+- I Love Lucy: Lucy, Ethel, Ricky, Fred, Lucille Ball (`lucy-ricardo` … `lucille-ball`)
+- Workaholics: the whole TelAmeriCorp cast (`adam-demamp` … `waymond-womano`)

@@ -4,7 +4,8 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  megashamb:lazy('src/engines/megaShamb.js','megaShamb'),
  louderthanhell:lazy('src/engines/louderThanHell.js','louderThanHell'),
  thunderrally:lazy('src/engines/thunderRally.js','thunderRally'),
- liveforever:lazy('src/engines/liveForever.js','liveForever')};
+ liveforever:lazy('src/engines/liveForever.js','liveForever'),
+ speeditup:lazy('src/engines/speedItUp.js','speedItUp')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -16,5 +17,7 @@ const games=[
  {...N,id:'thunder-rally',engine:'thunderrally',title:'Mad Max: Thunder Rally',source:'Mad Max',icon:'🛻',category:'arcade',level:'body',duration:'eight tracks, about 80 seconds each',soloKind:'levels',
   rules:'Four junk trucks, eight dirt tracks and a scrapyard. Push the stick where you want to go, burn NITRO on the straights, ram the others nose first. Jumps, mud, oil, fire jets and a storm with good aim. Alone you drive a season and spend scrap on upgrades and stranger trucks; two of you race on one screen, against the CPU or online.'},
  {...N,id:'gate-army',engine:'liveforever',title:'Do You Want to Live Forever?',source:'Starship Troopers',icon:'🪖',category:'mobile',level:'body',duration:'about a minute a level',soloKind:'levels',
-  rules:'Lead a crowd up the road. Drag left and right; everybody shoots by themselves. Gates add, multiply, shrink or arm your crowd, and the bad ones turn good if you shoot them enough. Bugs on some worlds, zombies on the others, a giant at the end of each. Dog tags buy upgrades. Two players lead the same road one after the other for points.'}];
+  rules:'Lead a crowd up the road. Drag left and right; everybody shoots by themselves. Gates add, multiply, shrink or arm your crowd, and the bad ones turn good if you shoot them enough. Bugs on some worlds, zombies on the others, a giant at the end of each. Dog tags buy upgrades. Two players lead the same road one after the other for points.'},
+ {...N,id:'lucy-chocolates',engine:'speeditup',title:'I Love Lucy: Speed It Up a Little!',source:'I Love Lucy',icon:'🍫',category:'retro',level:'body',duration:'about a minute a shift',soloKind:'levels',
+  rules:'Chocolates come down the belt. Tap to wrap each one before the hatch; flick away the ones you cannot get to: up into the hat, sideways into your mouth, down the front of the dress. When the supervisor looks, nobody may be hiding or chewing. Twelve shifts alone, or two belts at once for two.'}];
 Object.assign(exports,{engines,games,events:[]});
