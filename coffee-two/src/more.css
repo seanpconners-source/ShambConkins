@@ -190,3 +190,9 @@ dialog::backdrop{background:#0a0403cc}#pot path[stroke-width="18"]{stroke:#8b645
 @media(max-width:560px){.act{flex-direction:column;align-items:stretch;gap:10px;margin-top:18px}#start .gold{width:100%}.todo{gap:10px}.todo li{grid-template-columns:44px 1fr;gap:14px;padding:13px 15px}.todo b{width:42px;height:42px;font-size:21px}.todo strong{font-size:20px}.todo p{font-size:15.5px}}
 @media(max-height:480px) and (orientation:landscape){.todo{grid-template-columns:repeat(3,1fr);margin-top:10px}.todo li{display:block;padding:12px 14px}.todo b{display:none}.act{margin-top:12px;flex-direction:row}.later{margin-top:8px}#start .w{max-width:none}#start .gold{min-height:52px;width:auto}}
 @media(prefers-color-scheme:dark){#start{background:var(--soft)}.todo li{background:var(--card);box-shadow:none}.todo p,.later{color:var(--mute)}.todo b{background:#b91f38}}
+
+/* the river view */
+.boat,.in .boat{animation:boat 40s linear infinite alternate}@keyframes boat{from{transform:translateX(8px)}to{transform:translateX(-70px)}}
+.glit{animation:glit 2.6s ease-in-out infinite alternate}@keyframes glit{from{opacity:.25}to{opacity:.75}}
+.mugs{opacity:0;transition:opacity .6s 6s}.in .mugs{opacity:1}.steam{animation:glit 1.8s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.boat,.glit,.steam{animation:none}}
