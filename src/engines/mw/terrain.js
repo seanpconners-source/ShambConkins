@@ -45,7 +45,10 @@ function normalAt(x,z){const e=1.5,dx=(terrainAt(x+e,z)-terrainAt(x-e,z))/(2*e),
 // drape a mesh in progress (mw/world.js geo: P,N,U,Cl,I) over the hills: triangles touching a hill box are cut until
 // their sides are under that box's `res` metres (on the ground plan), then every vertex in a box is lifted by the ground
 // there; faces that point up take the ground's slope for their normal
-function drape(g){if(!g||!g.I.length)return;const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.I;
+// kind: 'base' = the ground itself (grass, fields): drawn a few cm lower in the hills; anything else (roads, walks, paint,
+// props) follows the ground closer (3 cm) and sits a few cm higher, so the two never fight where their triangles differ
+// (Dec 25: the roads looked torn on the East End's hills: road and lawn each bent to 10 cm in different places)
+function drape(g,kind){if(!g||!g.I.length)return;const base=kind==='base';const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.I;
  const inBox=(x,z)=>{for(const f of FIELDS)if(x>=f.x0-1&&x<=f.x1+1&&z>=f.z0-1&&z<=f.z1+1)return f;return gridHot(x,z)?GRID_FIELD:null;};
  const A=g.A,rig=v=>A&&v<A.length&&A[v]===A[v];// rigid: a number (not NaN)
  const nv=()=>P.length/3;
@@ -66,9 +69,9 @@ function drape(g){if(!g||!g.I.length)return;const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.
   if(m===ab){const d=mid(a,b);split(a,d,c,res,depth+1);split(d,b,c,res,depth+1);}else if(m===bc){const d=mid(b,c);split(a,b,d,res,depth+1);split(a,d,c,res,depth+1);}else{const d=mid(c,a);split(a,b,d,res,depth+1);split(d,b,c,res,depth+1);}};
  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(rig(a)&&rig(b)&&rig(c)){out.push(a,b,c);continue;}let f=null;for(const v of [a,b,c]){f=inBox(P[v*3],P[v*3+2]);if(f)break;}
   if(!f){const cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;f=inBox(cx,cz);}
-  if(f){const px=(P[a*3]+P[b*3]+P[c*3])/3,pz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?.1:.6;split(a,b,c,pl?f.res:16,0);}else out.push(a,b,c);}
+  if(f){const px=(P[a*3]+P[b*3]+P[c*3])/3,pz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?(base?.1:.03):.6;split(a,b,c,pl?f.res:16,0);}else out.push(a,b,c);}
  g.I=out;const n=nv();void n0;
- for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h;if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
+ for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h+(h>.3?(base?-.08:.03):0);if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
 // the lowest and highest ground under a footprint (rigid things stand on it)
 function footprint(x0,z0,x1,z1){let lo=1e9,hi=-1e9;const nx=Math.max(1,Math.ceil((x1-x0)/6)),nz=Math.max(1,Math.ceil((z1-z0)/6));for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const h=terrainAt(x0+(x1-x0)*i/nx,z0+(z1-z0)*j/nz);if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};}
 Object.assign(exports,{FIELDS,terrainAt,normalAt,fieldAt,drape,HOME_KNOLL,gridAt,gridHot,footprint});

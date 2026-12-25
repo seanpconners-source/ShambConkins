@@ -130,11 +130,15 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tr
  for(const b of city.blds){if(!b.hill)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;let road=null;
   if(b.face==='w')road=[[b.x0,cz-1.6],[b.x0-(b.x0-(Math.round(b.x0/10)*10))+0,cz]];void road;
   const rx=b.face==='w'?b.x0:b.face==='e'?b.x1:cx,rz=b.face==='n'?b.z0:b.face==='s'?b.z1:cz,dirx=b.face==='w'?-1:b.face==='e'?1:0,dirz=b.face==='n'?-1:b.face==='s'?1:0;
-  // the drive runs from the house front to the road (found by stepping until on a road)
-  let len=0;for(;len<40;len+=1)if(EE.onRoad(rx+dirx*len,rz+dirz*len,6))break;
-  if(dirx)flat(gc,Math.min(rx,rx+dirx*len),cz+1-1.6,Math.max(rx,rx+dirx*len),cz+1+1.6,.06,4,gray(210));else flat(gc,cx+1-1.6,Math.min(rz,rz+dirz*len),cx+1+1.6,Math.max(rz,rz+dirz*len),.06,4,gray(210));
-  const mx=rx+dirx*(len-2)+(dirz?3.5:0),mz=rz+dirz*(len-2)+(dirx?3.5:0);cyl(Gp,mx,0,mz,.05,.05,1.1,4,gray(60));boxP(Gp,mx-.25,1.1,mz-.15,mx+.25,1.4,mz+.15,gray(40));
-  if(rnd()<.7)tree(cx+R(-14,14)+(dirx?-dirx*8:0),cz+R(-14,14)+(dirz?-dirz*8:0),.05);}
+  // the house itself (mw/fill.js home), then the drive from its garage to the road (found by stepping until on a road)
+  let ga=dirx?cz+1:cx+1;if(b.own&&x.fill){const h=x.fill.home(b,b.face,{kind:b.kind,k:b.style,roof:b.roofCol,gside:b.gside});if(h.gw1>h.gw0)ga=(h.gw0+h.gw1)/2;}
+  let len=0;for(;len<44;len+=1)if(EE.onRoad(rx+dirx*len,rz+dirz*len,6))break;
+  const dw=b.own?2.9:1.6;if(dirx)flat(gc,Math.min(rx,rx+dirx*len),ga-dw,Math.max(rx,rx+dirx*len),ga+dw,.06,4,gray(206));else flat(gc,ga-dw,Math.min(rz,rz+dirz*len),ga+dw,Math.max(rz,rz+dirz*len),.06,4,gray(206));
+  const mx=rx+dirx*(len-2)+(dirz?(ga>cx?-4.5:4.5):0),mz=rz+dirz*(len-2)+(dirx?(ga>cz?-4.5:4.5):0);cyl(Gp,mx,0,mz,.05,.05,1.1,4,gray(60));boxP(Gp,mx-.25,1.1,mz-.15,mx+.25,1.4,mz+.15,gray(40));
+  // a car in the drive now and then, a tree or two out front, the big trees of the back yard
+  if(b.own&&rnd()<.55){const t=len*.45,px=dirx?rx+dirx*t:ga,pz=dirz?rz+dirz*t:ga;x.fill.car(px,pz,!!dirx);}
+  if(rnd()<.8)tree(cx+R(-12,12)*(dirx?0:1)+dirx*(len*.5),cz+R(-12,12)*(dirz?0:1)+dirz*(len*.5),.05);
+  for(let k=0;k<3;k++)if(rnd()<.75)x.fill.tree(cx-dirx*(12+rnd()*20)+(dirz?R(-12,12):0),cz-dirz*(12+rnd()*20)+(dirx?R(-12,12):0),1.7+rnd()*1.3);}
  for(const [k,xx,zz,n] of [['ee:anderson',X.sutton+9,ZK-12,[0,0,1]],['ee:california',X.lmE+20,ZK-9,[0,0,1]]]){boxP(Gp,xx-5.2,0,zz-.3,xx+5.2,1.4,zz+.3,[96,72,60,255]);sign(Gs,k,[xx,.3,zz+.31],1,0,10,.9,n);}
  // ---- THE CHILDHOOD HOME (owner's photos): roof with three dormers on the front, the tall brick chimney at the south end,
  // the white portico + steps, the circle drive and its lantern post, the big tree, mown stripes, woods behind

@@ -357,7 +357,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const n=side==='n'?[0,-1]:side==='s'?[0,1]:side==='e'?[1,0]:[-1,0],along=side==='n'||side==='s'?Math.max(b.x0+2,Math.min(b.x1-2,px)):Math.max(b.z0+2,Math.min(b.z1-2,pz));
   const fx=side==='e'?b.x1:side==='w'?b.x0:along,fz=side==='n'?b.z0:side==='s'?b.z1:along;(b.poiSide||(b.poiSide={}))[side]=P;
   poiDoors.push({id:P.id,kind:P.kind,name:P.name,x:fx+n[0]*1.5,z:fz+n[1]*1.5,nx:n[0],nz:n[1],fx,fz,b});}
- for(const b of city.blds){if(b.hidden)continue;const fp=b.rot?null:TR.footprint(b.x0,b.z0,b.x1,b.z1),rig=fp&&fp.hi>.05?(fp.lo+fp.hi)/2:null;if(rig!==null){RIG=rig;if(rig-fp.lo>.1&&!b.y0)walls(bk('stone'),b.x0+.04,b.z0+.04,b.x1-.04,b.z1-.04,fp.lo-rig-.8,.05,3,3,[176,170,160,255]);}
+ for(const b of city.blds){if(b.hidden||b.own)continue;const fp=b.rot?null:TR.footprint(b.x0,b.z0,b.x1,b.z1),rig=fp&&fp.hi>.05?(fp.lo+fp.hi)/2:null;if(rig!==null){RIG=rig;if(rig-fp.lo>.1&&!b.y0)walls(bk('stone'),b.x0+.04,b.z0+.04,b.x1-.04,b.z1-.04,fp.lo-rig-.8,.05,3,3,[176,170,160,255]);}
   const s0=b.rot?snapG():null;const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
   let base=y0;if(y0===0)aoStrip(b,CURB+.022);
   if(b.shop&&y0===0){walls(bk('shop'),b.x0,b.z0,b.x1,b.z1,0,4.6,8,4.6,[200+rnd()*55|0,200+rnd()*55|0,200+rnd()*55|0,255],{v0:0});base=4.6;
@@ -582,7 +582,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     for(const s2 of [-.85,.85]){const f=P(1.5,o+s2);boxP(Gp,f[0]-.05,0,f[1]-.05,f[0]+.05,1.1,f[1]+.05,gray(60));}}}}}
  if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover,fill:FL,keep:keepOut});
- else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover});}
+ else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover,fill:FL});}
  RP.dress({bk,Gp,Gs,quad,boxP,sign},C.zoneOf,zone);// stunt jump ramps
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls
  { let k=1;const cands=city.blds.filter(b=>!b.y0&&!b.rot&&b.h>12&&b.h<34&&(b.x1-b.x0)>14&&!b.lm);for(let i=cands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]];}
@@ -614,7 +614,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  }
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground
- if(Zc){for(const g of [...Object.values(B),gao,lampHead,...Object.values(spinG).filter(()=>false)])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
+ if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);for(const [k,g] of Object.entries(B))TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
   for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
  const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[k]||R.white,key:k});}

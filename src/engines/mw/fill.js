@@ -49,6 +49,46 @@ function makeFill(x){const {bk,Gp,quad,walls,flat,boxP,obox,cyl,blob,stand,rnd,F
     if(face==='e')boxP(Gp,x1,0,z0+.4,x1+d,.5,z1-.4,grey(170)),boxP(Gp,x1,2.6,z0+.3,x1+d+.1,2.8,z1-.3,grey(230));}
    if(opts.chimney){const cx=x0+(x1-x0)*.25,cz=z0+(z1-z0)*.7;boxP(Gp,cx-.4,h,cz-.4,cx+.4,h+3.2,cz+.4,[140,70,52,255]);}
    if(opts.garage){const g=opts.garage;walls(bk('garage'),g[0],g[1],g[2],g[3],0,3,3,3,[255,255,255,255],{top:true,topG:Gp});}},bk('stone'));};
+ // a suburban home like the hilltop streets above Kellogg Ave (Dec 25: "it doesn't look like the neighborhood"): the 1950s-80s
+ // kinds those streets are made of: a brick RANCH (one storey, long, low hip roof, two-car garage at one end), a two-storey
+ // COLONIAL (side-gabled, a garage wing, a small portico), a SPLIT-LEVEL (a two-storey half beside a one-storey half) and a
+ // CAPE COD (steep roof, two dormers). b = {x0,z0,x1,z1} footprint (house + garage), face = the side toward the street,
+ // kind/k/gl = picked by the caller (seeded); everything stands level on the slope (stand)
+ const hip=(x0,z0,x1,z1,y,rh,col)=>{const o=.4;x0-=o;z0-=o;x1+=o;z1+=o;const w=x1-x0,d=z1-z0;
+  if(w>=d){const r0=x0+d/2,r1=x1-d/2,cz=(z0+z1)/2;quad(gR,[x0,y,z0],[x1,y,z0],[r1,y+rh,cz],[r0,y+rh,cz],[0,.8,-.6],[[0,0],[w/4,0],[w/4,1],[0,1]],col);quad(gR,[x1,y,z1],[x0,y,z1],[r0,y+rh,cz],[r1,y+rh,cz],[0,.8,.6],[[0,0],[w/4,0],[w/4,1],[0,1]],col);
+   x.tri(gR,[x0,y,z1],[x0,y,z0],[r0,y+rh,cz],col);x.tri(gR,[x1,y,z0],[x1,y,z1],[r1,y+rh,cz],col);}
+  else{const r0=z0+w/2,r1=z1-w/2,cx=(x0+x1)/2;quad(gR,[x0,y,z1],[x0,y,z0],[cx,y+rh,r0],[cx,y+rh,r1],[-.6,.8,0],[[0,0],[d/4,0],[d/4,1],[0,1]],col);quad(gR,[x1,y,z0],[x1,y,z1],[cx,y+rh,r1],[cx,y+rh,r0],[.6,.8,0],[[0,0],[d/4,0],[d/4,1],[0,1]],col);
+   x.tri(gR,[x0,y,z0],[x1,y,z0],[cx,y+rh,r0],col);x.tri(gR,[x1,y,z1],[x0,y,z1],[cx,y+rh,r1],col);}};
+ const SHUT=[[30,36,32],[24,30,44],[60,36,30],[34,34,36],[240,240,236]];
+ const home=(b,face,o={})=>{const kind=o.kind||pick(['ranch','ranch','colonial','split','cape']),k=o.k||pick(['cbrick','brickTan','brick','house','cbrick2','siding']),rc=o.roof||[...pick(ROOFS),255];
+  const along=face==='n'||face==='s',W0=along?b.x0:b.z0,W1=along?b.x1:b.z1,D0=along?b.z0:b.x0,D1=along?b.z1:b.x0+(b.x1-b.x0);
+  // garage on one end (o.gside -1 = low end, +1 = high end), 6.6 m wide
+  const gs=o.gside||(rnd()<.5?-1:1),GW=kind==='cape'?0:6.6,gw0=gs<0?W0:W1-GW,gw1=gs<0?W0+GW:W1,hw0=gs<0?W0+GW:W0,hw1=gs<0?W1:W1-GW;
+  const R=(a0,a1,c0,c1)=>along?[a0,c0,a1,c1]:[c0,a0,c1,a1];// along-the-street a, depth c -> x0,z0,x1,z1
+  const front=face==='n'?D0:face==='s'?D1:face==='w'?D0:D1,fs=face==='n'||face==='w'?-1:1;// the front line and outward sign along depth
+  stand(b.x0,b.z0,b.x1,b.z1,()=>{const F=FACADE[k]||[7,6.8],tint=[255,255,255,255];
+   const main=R(hw0,hw1,D0,D1),H=kind==='ranch'?3.1:kind==='cape'?3.2:6.2;
+   if(kind==='split'){const mid=(hw0+hw1)/2,lo=gs<0?R(hw0,mid,D0,D1):R(mid,hw1,D0,D1),hi=gs<0?R(mid,hw1,D0,D1):R(hw0,mid,D0,D1);
+    walls(bk(k),lo[0],lo[1],lo[2],lo[3],0,3.6,F[0]*.85,F[1],tint);hip(lo[0],lo[1],lo[2],lo[3],3.6,1.6,rc);walls(bk(k),hi[0],hi[1],hi[2],hi[3],0,6.0,F[0]*.85,F[1],tint);hip(hi[0],hi[1],hi[2],hi[3],6.0,1.9,rc);}
+   else{walls(bk(k),main[0],main[1],main[2],main[3],0,H,F[0]*.85,F[1],tint);
+    if(kind==='ranch')hip(main[0],main[1],main[2],main[3],H,1.7,rc);
+    else if(kind==='colonial')gable(main[0],main[1],main[2],main[3],H,2.6,!along,rc);
+    else{gable(main[0],main[1],main[2],main[3],H,4.2,!along,rc);// cape: steep roof, two dormers on the front slope
+     for(const t of [.3,.7]){const a=hw0+(hw1-hw0)*t,c=front-fs*1.6,dd=R(a-.9,a+.9,Math.min(c,c+fs*.4),Math.max(c,c+fs*.4));walls(bk('cbrick2'),dd[0],dd[1],dd[2],dd[3],H+1,H+2.6,2,2,[250,250,246,255]);
+      gable(dd[0]-(along?0:.6),dd[1]-(along?.6:0),dd[2]+(along?0:.6),dd[3]+(along?.6:0),H+2.6,.8,along,rc);}}}
+   // the garage: its door (picture) facing the street, a lower roof
+   if(GW){const g=R(gw0,gw1,front===D0?D0:D0+(D1-D0)*.2,front===D0?D1-(D1-D0)*.2:D1);walls(bk('garage'),g[0],g[1],g[2],g[3],0,3,3.3,3,tint);hip(g[0],g[1],g[2],g[3],3,1.3,rc);}
+   // front door + stoop (or a portico on a colonial), shutters beside the windows' columns, bushes along the front
+   const dA=(hw0+hw1)/2+(kind==='ranch'?(gs<0?-1:1)*(hw1-hw0)*.18:0),fx=along?dA:front,fz=along?front:dA,nx=along?0:fs,nz=along?fs:0;
+   const P=(a,c,y)=>along?[a,y,c]:[c,y,a];const bx=(a0,a1,c0,c1,y0,y1,col)=>{const q=R(a0,a1,Math.min(c0,c1),Math.max(c0,c1));boxP(Gp,q[0],y0,q[1],q[2],y1,q[3],col);};
+   bx(dA-.55,dA+.55,front,front+fs*.08,0,2.2,[110,40,36,255]);bx(dA-.75,dA+.75,front+fs*.08,front+fs*.1,2.2,2.5,[244,242,236,255]);
+   bx(dA-1.4,dA+1.4,front,front+fs*1.6,0,.35,grey(200));
+   if(kind==='colonial'){bx(dA-1.5,dA+1.5,front,front+fs*1.8,2.9,3.15,[244,242,236,255]);for(const s2 of [-1,1])x.cyl(Gp,...P(dA+s2*1.25,front+fs*1.6,.35),.12,.12,2.55,8,[244,242,236,255]);}
+   const sc=[...pick(SHUT),255],nW=Math.max(2,Math.round((hw1-hw0)/2.9));for(let i=0;i<nW;i++){const a=hw0+(hw1-hw0)*(i+.5)/nW;if(Math.abs(a-dA)<1.3)continue;for(const fl of (H>4?[0,1]:[0])){const y0=1+fl*3.1;
+    for(const s2 of [-1,1])bx(a+s2*.75-.2,a+s2*.75+.2,front,front+fs*.06,y0,y0+1.5,sc);}}
+   for(let a=hw0+.6;a<hw1-.4;a+=1.3)if(Math.abs(a-dA)>1.6)x.blob(Gp,...P(a,front+fs*.9,.55),.62,[44+rnd()*20|0,92+rnd()*30|0,44,255],.85);
+   if(o.chimney!==false&&kind!=='split'&&rnd()<.6){const a=gs<0?hw1-1:hw0+1,c=(D0+D1)/2;bx(a-.7,a+.7,c-.7,c+.7,0,(kind==='ranch'?H+2.6:H+(kind==='cape'?5:3.8)),[150,82,62,255]);}},bk('stone'));
+  return {kind,gs,gw0,gw1,front,fs,along};};
  // the facade picture's shop band on a corner store (flat roof, two floors)
  const store=(x0,z0,x1,z1,floors)=>stand(x0,z0,x1,z1,()=>{walls(bk('shop'),x0,z0,x1,z1,0,4.4,FACADE.shop?FACADE.shop[0]:4.6,4.6,[255,255,255,255]);walls(bk(pick(['brick','otr2','ky','brickTan'])),x0,z0,x1,z1,4.4,4.4+(floors-1)*3.2,7,7.2,[255,255,255,255],{top:true,topG:Gp});
   boxP(Gp,x0-.2,4.4+(floors-1)*3.2,z0-.2,x1+.2,4.4+(floors-1)*3.2+.6,z1+.2,grey(80));},bk('stone'));
@@ -132,7 +172,7 @@ function makeFill(x){const {bk,Gp,quad,walls,flat,boxP,obox,cyl,blob,stand,rnd,F
    if(x.sign){const fx=face==='w'?-1:face==='e'?1:0,fz=face==='n'?-1:face==='s'?1:0;x.sign('fl:mall',[fx<0?bx0-.4:fx>0?bx1+.4:(bx0+bx1)/2,8,fz<0?bz0-.4:fz>0?bz1+.4:(bz0+bz1)/2],0,0,24,2.2,[fx,0,fz]);}},bk('stone'));
   for(let px=x0+6;px<x1-6;px+=2.9)for(const pz of [z0+8,z0+20,z1-8,z1-20]){if(rnd()<.42)car(px,pz,false);}
   for(let px=x0+12;px<x1;px+=40)for(const pz of [z0+14,z1-14]){cyl(Gp,px,0,pz,.15,.12,10,5,grey(150),{cap:false});if(x.lampHead)obox(x.lampHead,px,9.9,pz,.5,.08,.3,0,[255,255,255,255]);}}
- return {town,woods,strip,office,gas,house,tree,wood,car,church,store,yard,mall};}
+ return {town,woods,strip,office,gas,house,tree,wood,car,church,store,yard,mall,home,hip};}
 
 // shop signs of the fill (real local chains and kinds of business, our own plain lettering)
 const LABELS=[['fl:kroger','KROGER','#0f3c8c','#ffffff'],['fl:skyline','SKYLINE CHILI','#1d4f9b','#f2b51d'],['fl:goldstar','GOLD STAR CHILI','#c8102e','#ffd23a'],['fl:larosas','LaROSA\'S PIZZERIA','#0b5a2a','#ffffff'],

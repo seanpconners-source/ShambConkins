@@ -124,10 +124,14 @@ function build({blds,lots}){const R=rng(4242);
  blds.push({...BELTERRA.stand,h:14,style:'concrete',lm:'grandstand'});
  // the hill houses: along Sutton, Kentucky View, Gwendolyn and Four Mile (set back with front lawns, driveways)
  const homes=[];const keepOut=(x0,z0,x1,z1)=>x1>HOME.x0-6&&x0<HOME.x1+6&&z1>HOME.z0-6&&z0<HOME.z1+6;
- const row=(alongX,c0,c1,line,side)=>{for(let u=c0+14;u<c1-14;u+=30+R()*10){if(R()<.18)continue;const w=11+R()*5,d=10+R()*3,set=16+R()*8;
+ // (Dec 25) the real kinds of house those streets have, a lot every ~27 m: brick ranches most of all, two-storey colonials,
+ // split-levels, a Cape Cod now and then; drawn by mw/fill.js home() (own:true = not the generic box), solid like any building
+ const KIND=[['ranch',19,10.5,4.6],['ranch',20,11,4.6],['colonial',17,9.6,8.6],['split',18,10,7.4],['cape',12,9,6.6]];
+ const row=(alongX,c0,c1,line,side)=>{for(let u=c0+12;u<c1-12;u+=25+R()*6){if(R()<.08)continue;const [kind,w0,d0,h]=pick(R,KIND),w=w0+R()*2,d=d0+R()*1.2,set=13+R()*6;
   let b=alongX?{x0:u,x1:u+w,z0:side>0?line+set:line-set-d,z1:side>0?line+set+d:line-set}:{z0:u,z1:u+w,x0:side>0?line+set:line-set-d,x1:side>0?line+set+d:line-set};
-  if(keepOut(b.x0,b.z0,b.x1,b.z1)||onRoad((b.x0+b.x1)/2,(b.z0+b.z1)/2,14))continue;b={...b,h:5.6+R()*2.8,style:pick(R,['house','bluesiding','brickTan','ky','house']),roof:R()<.6?'hip':'gable',roofCol:[60+R()*30|0,58+R()*20|0,56+R()*16|0,255],hill:true,row:true,
-   face:alongX?(side>0?'n':'s'):(side>0?'w':'e')};blds.push(b);homes.push(b);}};
+  if(keepOut(b.x0,b.z0,b.x1,b.z1)||onRoad((b.x0+b.x1)/2,(b.z0+b.z1)/2,13)||blds.some(o=>o.hill&&b.x1>o.x0-4&&b.x0<o.x1+4&&b.z1>o.z0-4&&b.z0<o.z1+4)){u-=10;continue;}
+  b={...b,h,kind,gside:R()<.5?-1:1,style:pick(R,['cbrick','brickTan','brick','cbrick','house','cbrick2','siding','brickTan']),roofCol:pick(R,[[72,70,68,255],[58,56,54,255],[96,84,72,255],[64,70,78,255],[110,96,84,255]]),hill:true,row:true,own:true,noShop:true,
+   face:alongX?(side>0?'n':'s'):(side>0?'w':'e')};blds.push(b);homes.push(b);u+=w-16;}};
  row(false,Z.suttonN,240,X.sutton,1);row(false,Z.suttonN,240,X.sutton,-1);
  row(true,X.sutton,X.four,Z.kyview,-1);row(true,X.sutton,X.four,Z.kyview,1);
  row(false,Z.gwenN,Z.kyview,X.gwen,1);row(false,Z.gwenN+30,Z.kyview,X.gwen,-1);
