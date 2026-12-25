@@ -138,6 +138,8 @@ const ROWS2=[
  ['nikki','Nikki','ShambConkins Friends','💖','','competitor','Sean’s friend Nikki. Smiles all the way to the win, pouts when she doesn’t get it.'],
  // Derrick (owner, Dec 24): a normal unlock for everyone; on Sean's own phone a gift, and that opens 24 hours in which every phone gets him (src/gifts.js DROPS)
  ['derrick','Derrick','ShambConkins Friends','👓','','competitor','Black glasses, a big grin, and a look that says he saw you move that piece.'],
+ // Vito (owner, Dec 24): the same as Derrick, with a 24-hour window of its own
+ ['vito','Vito','ShambConkins Friends','🏀','','competitor','Big hair and bigger reactions. One look at that face and the whole table knows how the roll went.'],
  ['flarpy','Flarpy','ShambConkins','🐴','','explorer','A brown horse named Flarpy. Gallops straight to the landmark.'],
  ['david-bowie','David Bowie','David Bowie','⚡','David Bowie','explorer','Ziggy played guitar. Also finds every landmark.'],
  ['bowie-jareth','Jareth, the Goblin King','Labyrinth','🔮','David Bowie','scavenger','You remind him of the babe. Gives you a supply.'],

@@ -333,7 +333,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 // /gifts/<id>: GET → {start, until, open} (start null = not started yet); POST → starts the window if it hasn't been (the
 // owner's phone, src/gifts.js ownerPhone) and answers the same. It starts once and never moves. Kept in the Scores object
 // (table drops; asked for as game "drop/<id>", which no game id can be).
-const DROPS = { derrick: { hours: 24 } };
+const DROPS = { derrick: { hours: 24 }, vito: { hours: 24 } };
 async function scoresRequest(req, env, game) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (!env.SCORES) return new Response(JSON.stringify({ error: 'no scores here' }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });

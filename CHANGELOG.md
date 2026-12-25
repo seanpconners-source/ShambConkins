@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.100.3
+- New character: Vito, with six faces.
+- For 24 hours, everyone who opens the game (online, with this update) gets Vito, to keep. After that Vito turns up like everybody else: beat a game, or stop by The Garage.
+
 ## v0.100.2
 - New character: Derrick, with five faces of his own.
 - For 24 hours, everyone who opens the game (online, with this update) gets him, to keep. After that he turns up like everybody else: beat a game, meet him at The Garage.

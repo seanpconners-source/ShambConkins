@@ -28,7 +28,10 @@ const GIFTS=[
 const DROPS=[
  {id:'derrick',give:['derrick'],who:/^\s*sean\b/i,sure:/^\s*sean\s+c/i,
   host:{title:'Derrick is in the game!',body:'He just joined your roster.'},
-  guest:{title:'Derrick is in the game!',body:'You opened ShambConkins at the right time: he joins your roster, and he’s yours to keep. Pick him on Characters.'}}
+  guest:{title:'Derrick is in the game!',body:'You opened ShambConkins at the right time: he joins your roster, and he’s yours to keep. Pick him on Characters.'}},
+ {id:'vito',give:['vito'],who:/^\s*sean\b/i,sure:/^\s*sean\s+c/i,
+  host:{title:'Vito is in the game!',body:'Vito just joined your roster.'},
+  guest:{title:'Vito is in the game!',body:'You opened ShambConkins at the right time: Vito joins your roster, to keep. Pick Vito on Characters.'}}
 ];
 // "Sean" is also player 1's name on every new phone, so the name alone doesn't make it the owner's: it has to come with dev mode
 // or a Test Game save (only he uses those), or a long history (30 different games) on a phone that plays 1P as Sean, not

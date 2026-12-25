@@ -137,8 +137,8 @@ let dropsAt=0;
 async function bootDrops(){if(Date.now()-dropsAt<60000)return;dropsAt=Date.now();let testGame=false;try{testGame=!!localStorage.getItem('sc-mw-v1');}catch{}
  const got=await checkDrops(store.profile,savedNames(),{testGame,who:soloSettings(store.profile).who},()=>saveProfile(store.profile));
  for(const {drop,role,added,until,over} of got){const name=character(drop.give[0]).name,m=drop[role];
-  const when=role!=='host'?'':until?` Everyone who opens ShambConkins before ${untilText(until)} gets him too.`:over?' His 24 hours for everybody else are already over.':' His 24 hours for everybody else start as soon as this phone is online.';
-  if(!added.length||store.session||store.dialog||store.busy||store.netBoard||store.netSetup||store.view==='board'){toast(added.length?`${name} just joined your roster!${when}`:`${name}:${when||' he is on your roster.'}`);continue;}
+  const when=role!=='host'?'':until?` Everyone who opens ShambConkins before ${untilText(until)} gets ${name} too.`:over?' The 24 hours for everybody else are already over.':' The 24 hours for everybody else start as soon as this phone is online.';
+  if(!added.length||store.session||store.dialog||store.busy||store.netBoard||store.netSetup||store.view==='board'){toast(added.length?`${name} just joined your roster!${when}`:`${name}:${when||' on your roster.'}`);continue;}
   await showDialog({title:m.title,body:m.body+when,choices:[{label:'Show me',value:'ok',primary:true}]});await unlockDialog(added,null);if(store.view==='home')showView('home');}}
 async function pickedGifts(){const got=pickGifts(store.profile,setupSelected);if(!got.length)return;saveProfile(store.profile);await giftDialogs(got,'reveal');if(store.view==='setup'||store.view==='players')refreshSetup();}
 function captureSetup(){setupNames=[0,1].map(i=>{const input=document.getElementById(`player-name-${i}`);return String(input?input.value:setupNames[i]??'').trim().slice(0,28)||(i?'Amber':'Sean');});store.setupNames=setupNames;savePicks();}
