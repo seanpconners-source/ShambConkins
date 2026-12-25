@@ -1,6 +1,6 @@
 name: Deploy the coffee page
 
-# Deploys coffee/ (the coffee gift's "Manage deliveries" page) as its own Cloudflare Worker, "coffee-gift". It never
+# Deploys coffee/ (the coffee gift page and its API) as its own Cloudflare Worker, "coffee-gift". It never
 # touches the game's Worker. Runs only when coffee/ changes on its own branch, or by hand.
 on:
   push:

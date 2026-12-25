@@ -1,9 +1,12 @@
-# The coffee gift's "Manage deliveries" page: its own small Worker, separate from the game (../cloudflare).
+# The coffee gift: its page (public/, built from src/ by build.py) and small API, separate from the game (../cloudflare).
 # Deployed by .github/workflows/deploy-coffee.yml.
 name = "coffee-gift"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
+
+[assets]
+directory = "./public"
 
 [[durable_objects.bindings]]
 name = "BOOK"
@@ -12,7 +15,3 @@ class_name = "Book"
 [[migrations]]
 tag = "book-v1"
 new_sqlite_classes = ["Book"]
-
-[[rules]]
-type = "Text"
-globs = ["**/*.html"]
