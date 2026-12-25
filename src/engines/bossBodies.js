@@ -286,7 +286,17 @@ const mecha={hit:[[0,-60,58],[0,30,96]],muz:{mouth:[0,-14],eye:[0,-66],center:[0
   ell(g,mx,hy-6,44,40,'#1c2230',4);A.face(g,mx,hy-6,80,{clipR:38,emoji:true,tilt:A.look.x*.08});
   g.save();g.globalAlpha=.22;ell(g,mx-14,hy-24,16,9,'#fff',0,-.5);g.restore();
   if(A.dmg>.5){g.strokeStyle='#ffd23c';g.lineWidth=3;g.beginPath();g.moveTo(-30,10);g.lineTo(-10,24);g.lineTo(-24,40);g.moveTo(40,60);g.lineTo(54,74);g.stroke();}}};
-const BODIES={mecha,lens,brainjar,saucer,bust,brute,ninja,stalker,liquid,pyramid,clown,vampire,reaper,flesh,elder,koopa,serpent,spinner};
+// ---------------------------------------------------------------- droid (ED-209): a walking gun platform, our own drawing
+const droid={hit:[[0,-30,84],[0,40,70]],muz:{mouth:[0,-26],eye:[0,-40],center:[0,0],l:[-140,10],r:[140,10]},
+ draw(g,A){const [m,d,a,l]=A.pal,t=A.t,up=A.open,sw=sway(A,3),st=lg(g,0,-110,0,110,['#c4ccd8',m,'#363e4c']);
+  for(const s of [-1,1]){const kx=s*(74+Math.sin(t*2)*4);limb(g,s*40,50,kx,86,34,'#4a5262');limb(g,kx,86,s*66,128,28,m);poly(g,[[s*66-34,126],[s*66+34,126],[s*66+42,148],[s*66-42,148]],'#5a6474',5);for(const q of [-26,0,26])rrect(g,s*66+q-8,142,16,14,4,'#2a303c',3);}
+  rrect(g,-58,30,116,46,12,lg(g,0,30,0,76,['#5a6474','#262c38']),5);
+  for(const s of [-1,1]){const hy=-10-up*16+Math.sin(t*2.4+s)*3;limb(g,s*84,-44,s*132,hy-10,30,'#5a6474');rrect(g,s*140-34,hy-30,68,60,12,st,5);for(const q of [-14,14]){rrect(g,s*140+q-9,hy+22,18,34,5,'#2a303c',4);ell(g,s*140+q,hy+56,7,4,A.open>.3?a:'#0a0c12',2);}rrect(g,s*140-24,hy-50,48,22,6,'#3a4250',4);for(const q of [-14,0,14])ell(g,s*140+q,hy-39,5,5,a,2);}
+  poly(g,[[-104,-30],[-78,-98],[78,-98],[104,-30],[74,44],[-74,44]],st,6);poly(g,[[-86,-34],[-66,-84],[66,-84],[86,-34],[60,0],[-60,0]],'#141822',5);
+  for(let i=0;i<7;i++)rrect(g,-60+i*18,-78,10,70,3,i%2?'#2e3644':'#3c4656',2);const gl=.5+A.glow*.5+Math.sin(t*5)*.15;g.save();g.globalAlpha=Math.max(.2,Math.min(1,gl));rrect(g,-52+A.look.x*8,-48,104,14,7,a,0);g.restore();ell(g,A.look.x*40,-41,9,6,'#fff6d0',0);
+  rrect(g,-40,8,80,24,6,'#222936',4);g.strokeStyle='#0a0c12';g.lineWidth=4;for(let i=0;i<6;i++){g.beginPath();g.moveTo(-30+i*12,12);g.lineTo(-30+i*12,28);g.stroke();}
+  g.fillStyle=l;g.font='900 20px sans-serif';g.textAlign='center';g.fillText('209',0,-104+sw*.2);rrect(g,-22,-124,44,18,5,'#ffb02a',4);if(A.dmg>.5){g.strokeStyle='#ffd23c';g.lineWidth=3;g.beginPath();g.moveTo(-80,-60);g.lineTo(-56,-40);g.lineTo(-72,-20);g.moveTo(50,20);g.lineTo(70,34);g.stroke();}}};
+const BODIES={droid,mecha,lens,brainjar,saucer,bust,brute,ninja,stalker,liquid,pyramid,clown,vampire,reaper,flesh,elder,koopa,serpent,spinner};
 for(const b of Object.values(BODIES)){b.muz=Object.assign({mouth:[0,40],eye:[0,0],center:[0,0],l:[-90,20],r:[90,20]},b.muz);}
 
 // ---------------------------------------------------------------- minions (small drawings, centred)

@@ -65,6 +65,7 @@ const PRESETS={
  hyrule:[['stars',0,{n:60}],['mountains',.4,{}],['fog',1,{n:10,col:'rgba(180,140,255,.14)'}],['embers',1.5,{n:30,col:'#ffd23c'}]],
  southpark:[['mountains',.4,{col:'#5a6a8a'}],['snow',1.2,{n:120}],['clouds',.7,{n:5,col:'rgba(255,255,255,.25)'}]],
  lair:[['mountains',.4,{col:'#2a1712'}],['glowlines',.6,{col:'#c8161d'}],['embers',1.4,{n:70,col:'#ff5a1f'}]],
+ office:[['wallpaper',.4,{s:60}],['tiles',.7,{s:70,a:'rgba(255,255,255,.05)',b:'rgba(0,0,0,.08)'}],['pillars',1,{col:'#5e847c'}],['clouds',1.5,{n:4,col:'rgba(255,255,255,.16)'}]],
  greenhill:[['clouds',.5,{n:6}],['tiles',.8,{s:52,a:'#c98a3a',b:'#a86a22'}],['hills',1,{}]]
 };
 const BASE={station:1,hillvalley:1,rlyeh:1,hyrule:1,rainbow:1,matrix:1,city:1,circuit:1,antarctic:0,candy:0,greenhill:0,smb3:0,board:0,pinkoffice:0};

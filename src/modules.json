@@ -892,7 +892,10 @@
   "src/engines/golf/menu.js",
   "src/data/workDays.js",
   "src/engines/work/sim.js",
-  "src/engines/work/art.js"
+  "src/engines/work/art.js",
+  "src/engines/getWeird.js",
+  "src/warpScenes2.js",
+  "src/toonHeads.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

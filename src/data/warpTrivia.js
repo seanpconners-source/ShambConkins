@@ -168,6 +168,61 @@ m|Who is the hero of Castlevania III: Dracula's Curse?|Trevor Belmont|Simon Belm
 h|What was the original Castlevania called in Japan?|Akumajō Dracula|Dracula Densetsu|Vampire Killer|Belmont no Densetsu|The title means roughly Demon Castle Dracula.
 h|Which Castlevania III partner can climb walls and ceilings?|Grant Danasty|Sypha Belnades|Alucard|Trevor Belmont|Sypha casts spells and Alucard turns into a bat.
 h|Which MSX2 game came out alongside the NES original in 1986–87?|Vampire Killer|Haunted Castle|Simon's Quest|Kid Dracula|It has the same castle but a non-linear, key-hunting structure.
+@Workaholics|tv|Workaholics
+e|Which city do the three friends of Workaholics live in?|Rancho Cucamonga|Scranton|Philadelphia|Pawnee|It is a real city in San Bernardino County, California.
+e|What kind of work do Adam, Blake and Anders do?|Telemarketing|Roofing|Teaching|Pest control|They share one cubicle at TelAmeriCorp.
+e|What is the name of the company in Workaholics?|TelAmeriCorp|Initech|Dunder Mifflin|Vandelay Industries|They sell things over the phone, mostly by accident.
+e|Which channel made Workaholics?|Comedy Central|HBO|MTV|FX|It ran there for seven seasons.
+e|Who plays Adam DeMamp?|Adam DeVine|Adam Scott|Adam Brody|Adam Pally|The three leads kept their own first names.
+e|Who plays Blake Henderson?|Blake Anderson|Blake Lively|Blake Jenner|Blake Shelton|He is also the one with the big hair.
+e|What are the first names of the three friends?|Adam, Blake and Anders|Mac, Dennis and Charlie|Dale, Boomhauer and Bill|Ron, Tom and Andy|Anders is usually just Ders.
+e|What animal is Blake's favourite coat made to look like?|A bear|A shark|A wolf|A penguin|The bear coat became the show's best known costume.
+m|In which year did Workaholics start?|2011|2005|2008|2015|The last episode aired in 2017.
+m|How many seasons of Workaholics were made?|Seven|Three|Five|Nine|From 2011 to 2017.
+m|Who plays their boss, Alice Murphy?|Maribeth Monroe|Jillian Bell|Kristen Schaal|Jane Lynch|Jillian Bell plays Jillian Belk, a co-worker.
+m|What is the job of their friend Karl Hevacheck?|He is a drug dealer|He is a police officer|He is a dentist|He is their landlord|Kyle Newacheck plays him and directed many episodes.
+m|Which sport was Anders proud of from college?|Swimming|Golf|Wrestling|Tennis|He mentions it more than anyone asks him to.
+m|Which co-worker is played by Jillian Bell?|Jillian Belk|Alice Murphy|Montez Walker|Waymond Womack|Jillian Bell also wrote for Saturday Night Live.
+h|What was the name of the comedy group that the stars formed before the show?|Mail Order Comedy|The Lonely Island|Broken Lizard|The Whitest Kids U' Know|Their web videos led to the series.
+h|Which 2018 Netflix film stars the three leads as hotel cleaners?|Game Over, Man!|The Package|Murder Mystery|Tag|Kyle Newacheck directed it.
+h|What is the podcast that the stars started in 2020?|This Is Important|Office Ladies|The Always Sunny Podcast|SmartLess|Kyle Newacheck is the fourth host.
+@RoboCop|movies|RoboCop
+e|How long does ED-209 give the man to comply?|Twenty seconds|One minute|Ten minutes|Three hours|He puts the gun down. It does not help.
+e|Which city does RoboCop protect?|Detroit|Chicago|Los Angeles|New York|The film was mostly shot in Dallas.
+m|What defeats ED-209 when it chases RoboCop?|A flight of stairs|A magnet|A water hose|A dog|It tips over and cannot get up again.
+@The Terminator|movies|The_Terminator
+e|What is the name of the computer network that starts the war against people?|Skynet|HAL|Mother|WOPR|Cyberdyne Systems built it.
+m|In Terminator 2, on which date was Judgment Day meant to happen?|August 29, 1997|July 4, 1999|December 31, 1999|May 12, 1984|Sarah Connor carves NO FATE into a table.
+@2001: A Space Odyssey|movies|2001:_A_Space_Odyssey_(film)
+e|What colour is the eye of HAL 9000?|Red|Blue|Green|White|It is a camera lens with a red light.
+m|Which song does HAL sing while he is being switched off?|Daisy Bell|Yankee Doodle|Auld Lang Syne|Greensleeves|A real computer sang it in 1961.
+m|What is the name of the spaceship that HAL runs?|Discovery One|Nostromo|Cygnus|Event Horizon|It is on its way to Jupiter.
+@Westworld|movies|Westworld_(film)
+m|Who plays the robot Gunslinger in the 1973 film Westworld?|Yul Brynner|Charles Bronson|Lee Van Cleef|Clint Eastwood|He wears the same black outfit as in The Magnificent Seven.
+h|Who wrote and directed the 1973 film Westworld?|Michael Crichton|Ridley Scott|John Carpenter|Stanley Kubrick|He later wrote Jurassic Park, another park that goes wrong.
+@Maximum Overdrive|movies|Maximum_Overdrive
+m|Which writer directed Maximum Overdrive himself?|Stephen King|Clive Barker|Michael Crichton|Dean Koontz|It is the only film he has directed.
+m|Whose face is on the front of the main truck in Maximum Overdrive?|The Green Goblin|The Joker|Skeletor|Darth Vader|The truck belongs to the toy company Happy Toyz.
+h|Which band made the music for Maximum Overdrive?|AC/DC|Queen|Kiss|Motörhead|The album is called Who Made Who.
+@Chopping Mall|movies|Chopping_Mall
+m|What are the security robots in Chopping Mall called?|Killbots|Sentinels|Replicants|Daleks|Killbots was also the first title of the film.
+@Tron|movies|Tron
+e|What do riders leave behind them on a light cycle?|A solid wall|A puddle|Smoke|Banana peels|Touch one and you are gone.
+m|What does MCP stand for in Tron?|Master Control Program|Main Computer Processor|Mega Circuit Power|Machine Code Protocol|It wants to run everything.
+@The Black Hole|movies|The_Black_Hole_(1979_film)
+h|What is the name of the red robot in the 1979 film The Black Hole?|Maximilian|Robby|Gort|Bishop|He guards the ship Cygnus and never says a word.
+@WarGames|movies|WarGames
+m|What is the password that opens the computer in WarGames?|Joshua|Swordfish|Falken|Tic-tac-toe|It was the name of its maker's son.
+@Ex Machina|movies|Ex_Machina_(film)
+m|What is the name of the robot woman in Ex Machina?|Ava|Eve|Dolores|Samantha|Alicia Vikander plays her.
+@Metropolis|movies|Metropolis_(1927_film)
+h|In which year did Metropolis, with its famous machine woman, come out?|1927|1914|1939|1951|Fritz Lang directed the silent film.
+@Short Circuit|movies|Short_Circuit_(1986_film)
+e|What does the robot in Short Circuit call himself?|Johnny 5|Wall-E|Bender|Rosie|Number 5 is alive!
+@M3GAN|movies|M3GAN
+e|What is M3GAN?|A robot doll|A talking car|A shopping mall|A space station|She is very good at dancing.
+@The Matrix|movies|The_Matrix
+e|Which pill does Neo take?|The red one|The blue one|The green one|Both of them|The blue one would have sent him home to bed.
 `;
 function parseFacts(text){let source,category,page;return text.trim().split('\n').filter(Boolean).flatMap(line=>{
  if(line.startsWith('@')){[source,category,page]=line.slice(1).split('|');return [];}
@@ -181,6 +236,8 @@ const WARP_TRIVIA_THEMES=[
  {tag:'chutes',title:'Up the Ladder · Chutes and Ladders & Kaa',icon:'🪜',source:'Chutes and Ladders',description:'Good deeds, bad deeds, Snakes and Ladders history and the python waiting on the last square.',sources:['Chutes and Ladders','The Jungle Book']},
  {tag:'monopoly',title:'Do Not Pass Go · Monopoly',icon:'🎩',source:'Monopoly',description:'Houses, hotels, railroads, jail and Rich Uncle Pennybags.',sources:['Monopoly']},
  {tag:'clue',title:'In the Library · Clue',icon:'🔎',source:'Clue',description:'Six suspects, six weapons, nine rooms and the 1985 movie.',sources:['Clue']},
+ {tag:'workaholics',title:'TelAmeriCorp Orientation · Workaholics',icon:'🐻',source:'Workaholics',description:'Rancho Cucamonga, the cubicle, the roof chairs and the bear coat.',sources:['Workaholics']},
+ {tag:'machines',title:'Please Comply · Evil Movie Machines',icon:'🤖',source:'RoboCop',description:'HAL, Skynet, ED-209, killer trucks, killer malls and one very good dancer.',sources:['RoboCop','The Terminator','2001: A Space Odyssey','Westworld','Maximum Overdrive','Chopping Mall','Tron','The Black Hole','WarGames','Ex Machina','Metropolis','Short Circuit','M3GAN','The Matrix']},
  {tag:'castlevania',title:'Wall Meat & Whips · Castlevania',icon:'🦇',source:'Castlevania',description:'Belmonts, candles, Medusa Heads, sub-weapons and the NES trilogy.',sources:['Castlevania']}
 ];
 Object.assign(exports,{WARP_TRIVIA,WARP_TRIVIA_THEMES});

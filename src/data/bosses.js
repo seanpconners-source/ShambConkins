@@ -283,7 +283,22 @@ const BOSSES=[
   quote:'The Triangle of Zinthar is mine! Now I become... MECHA-STREISAND!',phaseLines:[null,'Nobody upstages Barbra!','Stomp the little town flat!'],koLine:'*crashes into Stark’s Pond* My nose! My beautiful nose!',
   attacks:[[['aimed',{n:2,rounds:4,pink:.25}],['fan',{count:6,arc:1.2,rounds:3}],['slam',{n:2}]],
    [['zinthar',{}],['rain',{dur:3.5,rate:6,kind:'fire'}],['laser',{count:1,sweep:1.8}]],
-   [['zinthar',{n:2}],['shockwave',{rows:3}],['minions',{n:3,kind:'drone',hp:5}],['ring',{count:14,rings:3}]]]})
+   [['zinthar',{n:2}],['shockwave',{rows:3}],['minions',{n:3,kind:'drone',hp:5}],['ring',{count:14,rings:3}]]]}),
+ // Workaholics warp boss (unlocks Alice herself) and the machine works: an enforcement droid of our own drawing.
+ def({id:'alice-murphy',name:'Alice Murphy',epithet:'Regional Nightmare',source:'Workaholics',icon:'☎️',unlockId:'alice-murphy',level:'warp',warp:'rancho',tier:2,
+  body:'bust',look:{suit:'#5a6072',hat:'none',prop:'',tie:'#b01a34',mark:''},scene:'office',pal:['#6a7288','#1a1e2c','#ff4a5a','#f4f0e4'],sig:'riddle',
+  tone:{base:123,voice:'square',beat:310,notes:[0,0,5,3,0,7,5,3],bass:true},
+  quote:'My office. All of you. Bring the bear.',phaseLines:[null,'I have a file on each of you. They are THICK.','Nobody goes home until somebody sells something!'],koLine:'...Take the afternoon off. I need to lie down.',
+  attacks:[[['aimed',{n:2,rounds:4,pink:.2}],['fan',{count:5,arc:1.1,rounds:3}],['strike',{n:2,rounds:3}]],
+   [['riddle',{}],['rain',{dur:3.5}],['aimed',{n:3,spread:.18,rounds:3,pink:.2}]],
+   [['riddle',{lanes:4}],['gapwall',{rows:4}],['ring',{count:12,rings:3}],['strike',{n:3,rounds:3}]]]}),
+ def({id:'ed-209',name:'ED-209',epithet:'Enforcement Droid, Series 209',source:'RoboCop',icon:'🤖',unlockId:'ed-209',level:'warp',warp:'machine',tier:3,
+  body:'droid',look:{},scene:'foundry',pal:['#7a8494','#161a24','#ff7a2a','#dfe6f0'],sig:'doors',
+  tone:{base:73,voice:'sawtooth',beat:270,notes:[0,0,3,0,6,0,3,1],bass:true},
+  quote:'PLEASE PUT DOWN YOUR WEAPON. YOU HAVE TWENTY SECONDS TO COMPLY.',phaseLines:[null,'YOU NOW HAVE FIFTEEN SECONDS TO COMPLY.','I AM NOW AUTHORISED TO USE PHYSICAL FORCE.'],koLine:'STAIRS... DETECTED...',
+  attacks:[[['aimed',{n:2,rounds:5,gap:.22,pink:.2}],['fan',{count:6,arc:1.1,rounds:3}],['minions',{n:2,kind:'drone',hp:5}]],
+   [['doors',{}],['aimed',{n:3,spread:.16,rounds:4,pink:.2}],['laser',{count:1,sweep:1.8}]],
+   [['doors',{gap:112}],['minions',{n:4,kind:'drone',hp:5}],['laser',{count:2,sweep:2}],['ring',{count:14,rings:3}]]]})
 ];
 
 // New playable characters unlocked by beating these bosses (id, name, source, icon, actor/subject page, perk, line).
@@ -316,6 +331,7 @@ const BOSS_CHARACTERS=[
  ['professor-plum','Professor Plum','Clue','🕯️','Professor Plum','explorer','In the Study, with the candlestick, finding landmarks.'],
  ['ganon','Ganon','The Legend of Zelda','🐗','Ganon','survivor','The Prince of Darkness. Shields reflect.'],
  ['dr-robotnik','Dr. Robotnik','Sonic the Hedgehog','🥚','Doctor Eggman','scavenger','Has a robot for every problem and a supply for every robot.'],
+ ['ed-209','ED-209','RoboCop','🤖','ED-209','competitor','Very loud, very heavy, very bad with stairs.'],
  ['barbra-streisand','Barbra Streisand','South Park','🎤','Barbra Streisand','competitor','Back to her normal size. The Triangle of Zinthar is in a drawer somewhere.']
 ];
 
@@ -335,7 +351,7 @@ const AMMO={'hal-9000':'🔴','mother-brain':'🧠','dr-wily':'🔩',riddler:'�
  bane:'💪',zangief:'🐻',subzero:'❄️','the-mountain':'🗡️',predator:'🔺','mk-shao-kahn':'🔨','soup-nazi':'🥣','nurse-ratched':'💊',
  umbridge:'🐱','mr-burns':'☢️',joffrey:'🍷','biff-tannen':'💩',pyramid:'🔪',nemesis:'🚀',pennywise:'🎈',dracula:'🦇','the-thing':'🧬',
  cthulhu:'🐙',bowser:'🔥','king-kandy':'🍬','mr-monopoly':'💵',kaa:'🌀','boom-boom':'🐢','professor-plum':'🕯️',ganon:'🔱',
- 'dr-robotnik':'⚙️',blofeld:'💎','death-cv':'💀','mecha-streisand':'🎤'};
+ 'dr-robotnik':'⚙️',blofeld:'💎','death-cv':'💀','mecha-streisand':'🎤','alice-murphy':'📋','ed-209':'🚀'};
 const FINAL_LINES=['Enough games. Now I get serious.','You think that was my final form?','No more holding back!','This ends NOW.'];
 
 Object.assign(exports,{BOSSES,BOSS_CHARACTERS,bossById,bossesForLevel,HP,BOSS_TIERS,FINAL_LINES,AMMO});

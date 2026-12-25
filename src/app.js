@@ -251,7 +251,7 @@ async function warpInto(run,id,{instant=false}={}){
  const swap=()=>{run.mainBoard=run.board;run.savedTraps=run.traps;run.traps=[];run.savedMarks=run.marks||[];run.marks=[];run.board=board;for(const q of run.players){q.warpVisited=q.visited;q.visited=[];q.node=board.realms.warp.start;}run.camera='follow';run.pan=null;focusBoardAction(run,run.players.map(q=>q.node));updateBoard(true);};
  if(instant)swap();else await warpTransition(swap,{title:def.title,subtitle:def.intro,icon:def.icon});
  if(store.run!==run)return false;setMusicZone('warp-'+id);saveRun();
- if(!instant){if(id==='bond-lair')await lairWelcome(run);else if(id==='south-park')await southParkWelcome(run);}
+ if(!instant){if(id==='bond-lair')await lairWelcome(run);else if(id==='south-park')await southParkWelcome(run);else if(LOCALS[id])await localsWelcome(run,LOCALS[id]);}
  return store.run===run;
 }
 // The Bond lair: each player is met by a movie Bond they have not collected yet (recruitReward picks a missing one).
@@ -265,6 +265,14 @@ async function southParkWelcome(run){
  for(const q of run.players){const id=pickSouthPark(availableCharacters(store.profile,q.owner),cid=>canRecruit(store.profile,cid,q.owner,'southpark'),random),actual=id&&recruitReward(store.profile,id,q.owner,'southpark');
   if(actual){logRun(`${CHARACTERS.find(c=>c.id===actual)?.name||'A South Park kid'} joins ${q.owner}’s roster in South Park.`);saveProfile(store.profile);await unlockDialog([actual],q.owner);if(store.run!==run)return;}
   else toast(`${q.owner} already knows everybody in South Park.`);}
+}
+// Rancho Cucamonga and the Machine Works: somebody from around there joins each player on arrival.
+const LOCALS={rancho:{place:'Rancho Cucamonga',ids:['adam-demamp','blake-henderson','anders-holmvik','karl-hevacheck','jillian-belk','montez-walker','bill-telamericorp','waymond-womano']},
+ machine:{place:'the Machine Works',ids:['dave-bowman','ref-alexmurphy','neo','trinity-matrix','morpheus-matrix','terminator','ripley']}};
+async function localsWelcome(run,L){
+ for(const q of run.players){const have=new Set(availableCharacters(store.profile,q.owner)),open=L.ids.filter(id=>!have.has(id)&&canRecruit(store.profile,id,q.owner));if(!open.length)continue;
+  const actual=recruitReward(store.profile,open[Math.floor(random()*open.length)],q.owner);if(!actual)continue;
+  logRun(`${CHARACTERS.find(c=>c.id===actual)?.name||'Somebody'} joins ${q.owner}’s roster in ${L.place}.`);saveProfile(store.profile);await unlockDialog([actual],q.owner);if(store.run!==run)return;}
 }
 async function exitWarpZone(){
  const run=store.run,w=run.warp;if(!w)return;

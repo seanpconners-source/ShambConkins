@@ -59,7 +59,8 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Be Kind Rewind: Movie Link** (video shop movie-link game; 19 pictures) | `docs/art-for-gpt/MOVIE-LINK-ART.md` | `docs/art-for-gpt/video-templates/` | ✅ marks in that file; files are in `assets/art/video/` |
 | **Box Office Bomb** (box office guessing game; 18 pictures) | `docs/art-for-gpt/BOX-OFFICE-ART.md` | `docs/art-for-gpt/grossman-templates/` | ✅ marks in that file; files are in `assets/art/grossman/` |
 | **The Shining: REDRUM** (word game in the snowed-in hotel; 23 pictures) | `docs/art-for-gpt/REDRUM-ART.md` | `docs/art-for-gpt/redrum-templates/` | ✅ marks in that file; files are in `assets/art/redrum/` |
-| **Workaholics: TelAmeriCorp** (call centre comedy game; 31 pictures) | `docs/art-for-gpt/WORKAHOLICS-ART.md` | `docs/art-for-gpt/work-templates/` | ✅ marks in that file; files are in `assets/art/work/` |
+| **Warp zone maps** (one big painted map per warp zone, 13; Rancho Cucamonga and The Machine Works are new) | `docs/art-for-gpt/WARP-MAPS.md` | `docs/art-for-gpt/warp-map-templates/` | upload to `art-inbox/warp/` |
+| **Workaholics: TelAmeriCorp** (call centre comedy game; 35 pictures, 4 new ones: bear, jump, pool, beast) | `docs/art-for-gpt/WORKAHOLICS-ART.md` | `docs/art-for-gpt/work-templates/` | ✅ marks in that file; files are in `assets/art/work/` |
 | **Arcade key art, logos, icons** (picture behind each game, its logo, its tile icon) | `docs/arcade-art/PROMPTS.md` (a ready prompt per slot; ✅ = done) | | `assets/tiles/SLOTS.md` |
 | **Game title screens** (tall 1080x1920 versions of the backgrounds; missing backgrounds/logos) | `docs/art-for-gpt/TITLE-SCREENS.md` | `docs/art-for-gpt/title-templates/*.png` | `docs/art-for-gpt/TITLE-SCREENS-TODO.md` |
 | **Item pictures** | this file → "Item pictures" | `docs/art-for-gpt/ITEMS-TODO.md` (every item still without art) | same list |

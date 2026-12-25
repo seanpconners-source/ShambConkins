@@ -172,7 +172,7 @@ function headCanvas(id,mood='normal',size=72,face=false){
   // (a supplied photo shown through a crop frame is also an SVG data URL, but a real picture: owner, Nov 14, Mrs Doubtfire's
   // normal face came out as the drawn stand-in in Sean of the Dead while her other moods showed)
   let framed=null;try{framed=require('src/suppliedPortraits.js').framedFace;}catch{}
-  let src=portraitURL(id,mood);if(!src||/^data:image\/svg/.test(src)&&id!=='mars-attacker'&&!framed?.(src))src=portraitFallbackURL(id);
+  let src=portraitURL(id,mood);if(!src||/^data:image\/svg/.test(src)&&id!=='mars-attacker'&&!framed?.(src)){const TN=require('src/toonHeads.js');if(TN.hasToon(id)){const im=TN.toonHead(id,mood);h.c=face?Object.assign(document.createElement('canvas'),{width:size,height:size}):im;if(face)h.c.getContext('2d').drawImage(im,0,0,size,size);return h.c;}src=portraitFallbackURL(id);}
   // online photos (Wikimedia) are requested with CORS so their pixels can be read and the backdrop cut away;
   // if that request is refused, load them plainly (oval), then fall back to the stand-in head
   let facts=null;if(face&&src===portraitURL(id,mood)){try{facts=require('src/headFacts.js').headFacts(id,mood);}catch{}}

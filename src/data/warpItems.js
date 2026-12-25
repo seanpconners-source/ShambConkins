@@ -108,6 +108,28 @@ const WARP_ITEMS=[
   ['yellow-spring','Yellow Spring','🌀','forward',5]
  ],'wz-').map(rare),
  challenge('giant-ring','Giant Ring','Sonic the Hedgehog','💍','sonic3-zone1','Jump into the Giant Ring: start Seanic, Shamb Island Act 1, right now.'),
- challenge('end-signpost','End-of-Act Signpost','Sonic the Hedgehog','🪧','sonic3-zone1-act2','Spin the signpost: start Seanic, Shamb Island Act 2, right now.')
+ challenge('end-signpost','End-of-Act Signpost','Sonic the Hedgehog','🪧','sonic3-zone1-act2','Spin the signpost: start Seanic, Shamb Island Act 2, right now.'),
+ ...packItems('Workaholics',[
+  ['headset','Call Centre Headset','🎧','bounty',4],
+  ['bear-coat','The Bear Coat','🐻','bundle',{shields:2,ward:1}],
+  ['roof-chair','Roof Lawn Chair','🪑','preview'],
+  ['kiddie-pool','Kiddie Pool','🛟','bundle',{points:5}],
+  ['friday-tie','Friday Tie','👔','rollDouble'],
+  ['air-horn','Air Horn','📯','pushOther',3],
+  ['lizard-van','Karl’s Van Keys','🔑','forward',6],
+  ['wizard-staff','Can Staff','🪄','strongTrap',5],
+  ['fake-sick-note','Fake Sick Note','📝','cloak',3]
+ ],'wz-').map(rare),
+ challenge('meat-raffle','Meat Raffle Ticket','Workaholics','🎟️','get-weird','Cash in the ticket: start Get Weird right now.'),
+ ...packItems('RoboCop',[['stair-lift','Portable Staircase','🪜','strongTrap',6]],'wz-').map(rare),
+ ...packItems('Mega Man',[['energy-tank','Energy Tank','🔋','bundle',{points:3,shields:1}]],'wz-').map(rare),
+ ...packItems('Westworld',[['pull-plug','The Big Plug','🔌','badDie']],'wz-').map(rare),
+ ...packItems('2001: A Space Odyssey',[['bay-door-key','Pod Bay Door Key','🗝️','forward',5]],'wz-').map(rare),
+ ...packItems('Tron',[['light-disc','Light Disc','💿','pushOther',4]],'wz-').map(rare),
+ ...packItems('Maximum Overdrive',[['goblin-grille','Truck Horn','🚛','bundle',{boost:3,rollFloor:4}]],'wz-').map(rare),
+ ...packItems('The Terminator',[['tin-hat','Tin Foil Hat','🎩','cloak',3]],'wz-').map(rare),
+ ...packItems('Chopping Mall',[['mall-badge','Mall Security Badge','🪪','gateDividend',6]],'wz-').map(rare),
+ ...packItems('The Matrix',[['red-pill','Red Pill','💊','preview']],'wz-').map(rare),
+ challenge('arm-cannon','Arm Cannon','Mega Man','🦾','mega-shamb','Strap it on: start Mega Shamb right now.')
 ];
 Object.assign(exports,{WARP_ITEMS});

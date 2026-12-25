@@ -3,6 +3,7 @@
 // main one is parked in run.mainBoard) that ends in a boss.
 const {seededRandom, escapeHTML:e}=require("src/utils.js");
 const {POKE_DEF,buildPokemonBoard,pokemonSceneSVG}=require("src/pkmn/pkmnWarp.js");
+const S2=require("src/warpScenes2.js");
 const W=1800,H=1200;
 const WARP_DEFS={
  'rainbow-road':{id:'rainbow-road',title:'Rainbow Road',source:'Mario Kart',icon:'🌈',bossId:'bowser',count:19,color:'#2a1556',intro:'No guardrails. Seventeen items. One very large turtle at the finish line.'},
@@ -16,6 +17,8 @@ const WARP_DEFS={
  'bond-lair':{id:'bond-lair',title:'Volcano Lair',source:'James Bond',icon:'🍸',bossId:'blofeld',count:20,color:'#140d0c',intro:'A hollowed-out volcano, a rocket on the pad and a man stroking a white cat. Just walking in here gets each of you a 007 you have not met yet.'},
  'south-park':{id:'south-park',title:'South Park, Colorado',source:'South Park',icon:'🏔️',bossId:'mecha-streisand',count:20,color:'#eef4fb',intro:'A quiet little mountain town in Colorado. Everybody you meet here wants to join your roster, and something enormous is stomping around Stark’s Pond.'},
  'green-hill':{id:'green-hill',title:'Green Hill Zone',source:'Sonic the Hedgehog',icon:'💍',bossId:'dr-robotnik',count:18,color:'#7cc8ff',intro:'Gotta go fast. Collect rings. Avoid the egg-shaped man.'},
+ 'rancho':{id:'rancho',title:'Rancho Cucamonga',source:'Workaholics',icon:'🐻',bossId:'alice-murphy',count:19,color:'#86c25a',intro:'Palm trees, a party house, a van with a lizard on it, and at the end of the road a call centre where nobody is working. The boss would like a word.'},
+ 'machine':{id:'machine',title:'The Machine Works',source:'Mega Man',icon:'🤖',bossId:'ed-209',count:20,color:'#141a28',intro:'Every film machine that ever turned on its makers has a department here. Please keep your hands inside the conveyor belt. You have twenty seconds.'},
  'castlevania':{id:'castlevania',title:'Dracula’s Castle',source:'Castlevania',icon:'🦇',bossId:'death-cv',count:18,color:'#05030a',intro:'What a horrible night to have a curse. Whip your way from Warakiya Village up to the Clock Tower, where Death is waiting with his sickles.'}
 };
 const WARP_IDS=Object.keys(WARP_DEFS);
@@ -34,6 +37,8 @@ function layoutPoints(id,count){
  else if(id==='clue'){for(let i=0;i<count-1;i++){const row=Math.floor(i/3),k=i%3,x=300+(row%2?2-k:k)*600;pts.push([x,260+row*340]);}pts.push([900,1100]);}
  else if(id==='bond-lair'){return pathAlong([[170,1060],[470,1080],[700,990],[560,840],[300,760],[260,520],[430,330],[700,250],[1000,230],[1250,300],[1330,520],[1180,700],[1300,900],[1560,980],[1650,760],[1600,520]],count);}
  else if(id==='south-park'){return pathAlong(SP_STREETS,count);}
+ else if(id==='rancho'){return pathAlong(S2.RANCHO_ST,count);}
+ else if(id==='machine'){return pathAlong(S2.MACHINE_ST,count);}
  else if(id==='castlevania'){return pathAlong([[170,1070],[420,1085],[640,1010],[840,1060],[1040,1030],[1200,930],[1000,840],[760,820],[520,760],[340,640],[500,520],[760,560],[1000,500],[1180,400],[1000,300],[1240,220],[1480,250],[1600,400]],count);}
  else if(id==='hyrule'){return pathAlong([[180,980],[500,930],[760,1010],[980,820],[760,640],[520,520],[760,340],[1080,270],[1350,430],[1600,300]],count);}
  else {for(let i=0;i<count;i++){const t=i/(count-1);pts.push([160+t*1480,760-Math.sin(t*Math.PI*2.2)*230-t*100]);}}
@@ -72,6 +77,8 @@ function buildWarpBoard(id,seed='warp'){
  if(id==='clue')ids.forEach((nid,i)=>{nodes[nid].label=CLUE_ROOMS[i]||'';});
  if(id==='bond-lair')ids.forEach((nid,i)=>{nodes[nid].label=LAIR_ROOMS[i]||'';});
  if(id==='south-park')ids.forEach((nid,i)=>{nodes[nid].label=SP_PLACES[i]||'';});
+ if(id==='rancho')ids.forEach((nid,i)=>{nodes[nid].label=S2.RANCHO_PLACES[i]||'';});
+ if(id==='machine')ids.forEach((nid,i)=>{nodes[nid].label=S2.MACHINE_PLACES[i]||'';});
  if(id==='castlevania')ids.forEach((nid,i)=>{nodes[nid].label=CV_STAGES[i]||'';});
  const board={format:'warp',generation:0,width:W,height:H,nodes,realms:{warp:{ids,start:ids[0],gate:ids[count-1],cols:count-1,y:0,height:H,color:def.color,title:def.title}},obstacles:[],signs:[],baseSpan:id==='chutes'?1500:1500,pieceScale:.9,
   warp:{id,title:def.title,source:def.source,icon:def.icon,bossId:def.bossId,intro:def.intro,points,jumps}};
@@ -209,9 +216,12 @@ function clockTower(x,y,name){return `<g transform="translate(${x},${y})" class=
  <circle cy="-60" r="38" fill="#fce0a8" stroke="#000" stroke-width="6"/>${px(-3,-88,6,30,'#000')}${px(-3,-63,22,6,'#000')}${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>px(Math.round(Math.sin(k*Math.PI/6)*30)-2,Math.round(-60-Math.cos(k*Math.PI/6)*30)-2,4,4,'#503000')).join('')}
  <path d="M-26 70V20Q0 -6 26 20V70Z" fill="#000"/><text y="104" text-anchor="middle" class="warp-castle-name">${e(name)}</text></g>`;}
 // Blofeld's office: a steel bunker with the SPECTRE octopus over the door instead of a castle.
-function lairHQ(x,y,name){return `<g transform="translate(${x},${y})" class="warp-castle"><path d="M-130 70V-60L-90 -110H90L130 -60V70Z" fill="#3a3d44" stroke="#0b0b0d" stroke-width="6"/><path d="M-130 -60H130" stroke="#5d636e" stroke-width="8"/>${[-100,-60,60,100].map(dx=>`<rect x="${dx-12}" y="-40" width="24" height="16" fill="#ff3b2f" opacity=".85"/>`).join('')}<path d="M-40 70V-10H40V70Z" fill="#0b0b0d" stroke="#c8161d" stroke-width="4"/>${spectreMark(0,-62,.5,'#e8e6e0')}<text y="104" text-anchor="middle" class="warp-castle-name">${e(name)}</text></g>`;}
-const SCENES={'rainbow-road':sceneRainbow,'candy-land':sceneCandy,chutes:sceneChutes,monopoly:sceneMonopoly,'mario-world':sceneMario,clue:sceneClue,hyrule:sceneHyrule,'green-hill':sceneGreenHill,'bond-lair':sceneLair,'south-park':sceneSouthPark,castlevania:sceneCastlevania};
-const CASTLE_COLORS={'rainbow-road':['#a77bff','#e8543a'],'candy-land':['#ffb3d9','#ee4b5b'],chutes:['#8bcf6a','#2f8a3a'],monopoly:['#ffd45a','#e03a3a'],'mario-world':['#e0c58f','#e0453a'],clue:['#8b6a4a','#7b3a6b'],hyrule:['#8f9aa8','#3a8a3a'],'green-hill':['#7ec8ff','#e8543a'],'bond-lair':['#3a3d44','#c8161d'],'south-park':['#9aa3ad','#ff3b6b'],castlevania:['#503000','#881400']};
+const SCENES={'rainbow-road':sceneRainbow,'candy-land':sceneCandy,chutes:sceneChutes,monopoly:sceneMonopoly,'mario-world':sceneMario,clue:sceneClue,hyrule:sceneHyrule,'green-hill':sceneGreenHill,'bond-lair':sceneLair,'south-park':sceneSouthPark,castlevania:sceneCastlevania,rancho:S2.rancho,machine:S2.machine};
+// a painted map (assets/art/warp/<id>.webp, 1800 x 1200) wins over the drawn scenery; the road goes back on top
+let USER={};try{USER=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
+const PAINTED={rancho:b=>S2.road(S2.RANCHO_ST,{edge:'rgba(255,240,200,.35)',top:'rgba(90,90,104,.92)',line:'#ffe9a0'}),machine:b=>S2.road(S2.MACHINE_ST,{edge:'rgba(120,150,200,.3)',top:'rgba(60,72,98,.92)',line:'#ffb02a',dash:'20 20'})};
+const NAMES2={rancho:S2.RANCHO_PLACES,machine:S2.MACHINE_PLACES};
+const CASTLE_COLORS={'rainbow-road':['#a77bff','#e8543a'],'candy-land':['#ffb3d9','#ee4b5b'],chutes:['#8bcf6a','#2f8a3a'],monopoly:['#ffd45a','#e03a3a'],'mario-world':['#e0c58f','#e0453a'],clue:['#8b6a4a','#7b3a6b'],hyrule:['#8f9aa8','#3a8a3a'],'green-hill':['#7ec8ff','#e8543a'],'bond-lair':['#3a3d44','#c8161d'],'south-park':['#9aa3ad','#ff3b6b'],castlevania:['#503000','#881400'],rancho:['#e4d8bc','#ff3a4a'],machine:['#39455e','#ff3a2a']};
 // The castle goes wherever it clears the path and the board edge best, close to the gate.
 function castleSpot(b,gate){
  const pts=Object.values(b.nodes);let best=[gate.x,gate.y-190],bestScore=-1;
@@ -224,6 +234,6 @@ function warpSceneSVG(run){
  const defs=`<defs><linearGradient id="wg-space" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120a2e"/><stop offset="1" stop-color="#3a1a6e"/></linearGradient><linearGradient id="wg-candy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#d9f4ff"/></linearGradient><linearGradient id="wg-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#bfe9ff"/></linearGradient><linearGradient id="wg-lair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a100c"/><stop offset=".6" stop-color="#2c1a12"/><stop offset="1" stop-color="#4a1e0e"/></linearGradient><clipPath id="wg-crater"><ellipse cx="900" cy="-20" rx="500" ry="135"/></clipPath><pattern id="wg-wood" width="120" height="40" patternUnits="userSpaceOnUse"><path d="M0 20H120M0 0H120" stroke="#2a180d" stroke-width="3" opacity=".5"/></pattern></defs>`;
  const [cc,flag]=CASTLE_COLORS[id]||['#aaa','#e33'];
  const spot=castleSpot(b,gate),cx=spot[0],cy=spot[1];
- return `<g class="warp-scene" data-warp="${id}">${defs}<rect x="-2400" y="-1800" width="6600" height="4800" fill="${WARP_DEFS[id].color}"/>${scene(b,random)}${id==='bond-lair'?lairHQ(cx,cy,'SPECTRE HQ'):id==='south-park'?spMecha(1220,452):id==='castlevania'?clockTower(cx,cy,'Clock Tower'):castle(cx,cy,cc,flag,(b.warp.bossName||'Boss')+'’s Castle')}<text x="40" y="66" class="warp-banner">${e(b.warp.icon)} ${e(b.warp.title.toUpperCase())}</text></g>`;
+ return `<g class="warp-scene" data-warp="${id}">${defs}<rect x="-2400" y="-1800" width="6600" height="4800" fill="${WARP_DEFS[id].color}"/>${USER['art:warp:'+id]?`<image href="${USER['art:warp:'+id]}" x="-300" y="-200" width="2400" height="1600" preserveAspectRatio="xMidYMid slice"/>${PAINTED[id]?PAINTED[id](b):`<path d="${smooth(b.warp.points)}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="70" stroke-linecap="round"/>`}`:scene(b,random)}${NAMES2[id]?S2.places(b.warp.points,NAMES2[id])+S2.LANDMARK[id]():id==='bond-lair'?lairHQ(cx,cy,'SPECTRE HQ'):id==='south-park'?spMecha(1220,452):id==='castlevania'?clockTower(cx,cy,'Clock Tower'):castle(cx,cy,cc,flag,(b.warp.bossName||'Boss')+'’s Castle')}<text x="40" y="66" class="warp-banner">${e(b.warp.icon)} ${e(b.warp.title.toUpperCase())}</text></g>`;
 }
 Object.assign(exports,{WARP_DEFS,WARP_IDS,buildWarpBoard,pickWarpId,warpSceneSVG});
