@@ -59,7 +59,7 @@ function resetBank(w,bank){for(const id of w.def.drops[bank]||[]){w.parts[id].do
 
 // ox/oy/mvx/mvy: pose offset and velocity of a moving toy (0 for the fixed playfield).
 function hitSeg(w,b,s,ox=0,oy=0,mvx=0,mvy=0){
- const p=s.part;if(p&&((s.kind==='drop'&&p.down)||(s.kind==='diverter'&&!p.on)))return;
+ const p=s.part;if(p&&((s.kind==='drop'&&p.down)||(s.kind==='diverter'&&!p.on)||(s.kind==='toy'&&p.down)))return;
  const bx=b.x-ox,by=b.y-oy;let t=s.l2?((bx-s.ax)*s.dx+(by-s.ay)*s.dy)/s.l2:0;t=t<0?0:t>1?1:t;
  const px=s.ax+t*s.dx,py=s.ay+t*s.dy,reach=b.r+s.r;let nx=bx-px,ny=by-py;const d2=nx*nx+ny*ny;if(d2>=reach*reach)return;
  let d=Math.sqrt(d2);if(d<1e-6){const L=Math.sqrt(s.l2)||1;nx=-s.dy/L;ny=s.dx/L;if(!s.l2){nx=0;ny=-1;}}else{nx/=d;ny/=d;}
@@ -110,7 +110,8 @@ function stepBall(w,b,h){
   return;
  }
  b.px=b.x;b.py=b.y;
- b.vy+=w.g*h;b.vx*=1-.035*h;b.vy*=1-.035*h;b.s*=1-1.2*h;
+ // rules may change the weather: w.gk = how heavy the ball is (1 = as built), w.drag = extra drag (under water), w.flow = a current sideways
+ {const dr=1-(.035+(w.drag||0))*h;b.vy+=w.g*(w.gk??1)*h;if(w.flow)b.vx+=w.flow*h;b.vx*=dr;b.vy*=dr;b.s*=1-1.2*h;}
  // Magnets (rules switch parts[id].on); with parts[id].grab they catch the ball dead and hold it like a hole,
  // then throw it with parts[id].fling after parts[id].holdT seconds.
  if(!b.captive)for(const m of w.magnets){const part=w.parts[m.id];if(!part?.on||b.ignoreHole===m.id)continue;const dx=m.x-b.x,dy=m.y-b.y,d=Math.hypot(dx,dy);

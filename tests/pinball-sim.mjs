@@ -104,6 +104,19 @@ if(table.id==='king-gizzard'){
  for(const id of ['ratR','ratA','ratT','ratS'])R.event(m2,{type:'standup',id,ball:fake});assert.ok(m2.p.planetLit,'R-A-T-S lights PLANET B');
  console.log('albums + wizard + infinity + multiball OK, wizard round 1 paid',(m.players[0].score-before).toLocaleString());
 }
+// REZN: every record can be played through, then THE INFINITE DREAM lights and pays; eight hits fill the moon, which takes the ball and
+// brings the tide (and the ball floats); R-E-Z-N twice opens the monolith for BURDEN MULTIBALL.
+if(table.id==='rezn'){
+ const R=table.rules,fake={hold:{t:1}},ev={cycle:{type:'junction',id:'cycle',to:'helix'},sax:{type:'hole',id:'bell',ball:fake},orbit:{type:'trigger',id:'orbit',dir:-1},drop:{type:'drop',id:'rezn0',index:0},mono:{type:'hole',id:'monolith',ball:fake},moon:{type:'toy',id:'moon'},pop:{type:'bumper',id:'pop1'}};
+ const fresh=seed=>{const m=createMachine({table,players:1,seed});m.startBall();m.phase='play';return m;},m=fresh(7);
+ R.ATTRACTIONS.forEach((A,i)=>{m.p.albumNext=i;R.startAlbum(m);assert.equal(m.ball.attr.def.id,A.id);for(let k=0;k<120&&m.ball.attr;k++){m.t+=1.1;R.event(m,{...(A.id==='black'?ev.pop:ev[m.ball.attr.lit[0]]),ball:fake});}assert.equal(m.p.albums[i],2,`${A.id} completes`);});
+ assert.ok(m.p.wizardLit,'all six records light THE INFINITE DREAM');m.mode=null;for(let k=0;k<3&&m.mode!=='dream';k++)R.event(m,{type:'hole',id:'temple',ball:fake});assert.equal(m.mode,'dream','the temple starts the wizard');
+ const before=m.players[0].score;for(const s of ['cycle','sax','orbit','mono','moon'])R.event(m,{...ev[s],ball:fake});assert.equal(m.ball.wiz.round,2,'every wizard shot relights round 2');assert.ok(m.players[0].score-before>=15000000,'wizard pays');
+ const m2=fresh(8);for(let n=0;n<8;n++)R.event(m2,ev.moon);assert.ok(m2.w.parts.moon.down&&m2.w.parts.moonPull.on,'eight hits: the moon is full and pulls');
+ R.event(m2,{type:'magnet',id:'moonPull',ball:fake});for(let i=0;i<90;i++)R.tick(m2,1/60);assert.ok(m2.w.gk<.7&&m2.w.drag>.4,'high tide: the ball floats');for(let i=0;i<60*26;i++)R.tick(m2,1/60);assert.ok(m2.w.gk>.98&&m2.w.drag<.02,'the tide goes out again');
+ const m3=fresh(9);for(let n=0;n<2;n++){m3.p.dropped=[1,1,1,1];R.event(m3,{...ev.mono,ball:fake});}assert.equal(m3.mode,'burden','two balls in the monolith start BURDEN MULTIBALL');R.event(m3,{...ev.cycle,ball:fake});R.event(m3,{...ev.sax,ball:fake});assert.ok(m3.ball.superLit,'both jackpots light the super');
+ console.log('records + wizard + moon + tide + multiball OK');
+}
 // A plunge too soft to clear the shooter-lane gate rolls back: the ball must be launchable again (not stuck in play).
 {
  const m=createMachine({table,players:1,seed:3});m.startBall();P.plunge(m.w,0);let back=false;

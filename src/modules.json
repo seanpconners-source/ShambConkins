@@ -931,7 +931,13 @@
   "src/engines/paper/sim.js",
   "src/data/kits/paper.js",
   "src/engines/paper/art.js",
-  "src/engines/paper/scene.js"
+  "src/engines/paper/scene.js",
+  "src/engines/pinball/tables/rezn.js",
+  "src/engines/pinball/tables/reznRules.js",
+  "src/engines/pinball/tables/reznMusic.js",
+  "src/engines/pinball/tables/reznAudio.js",
+  "src/engines/pinball/tables/reznDmd.js",
+  "src/engines/pinball/tables/reznArt.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

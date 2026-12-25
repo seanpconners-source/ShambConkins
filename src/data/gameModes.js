@@ -21,7 +21,7 @@ const MODE_SETS=[
  ['trek','Star Trek Game Night','Board',[['ten-forward-chess','Chess'],['trek-mini-chess','Tri-D Chess']]],
  ['cv-nes','Castlevania','Mode',[['cv-vampire-killer','Vampire Killer'],['cv-candle-hunt','Night of the Candles']]],
  ['smb3','Super Mario Bros. 3','Mode',[['smb3-nspade','N-Spade'],['smb3-spade-slots','Spade Panel']]],
- ['pinball','Pinball','Table',[['bucketheadland-pinball','Bucketheadland'],['black-sabbath-pinball','Black Sabbath'],['king-gizzard-pinball','King Gizzard']]],
+ ['pinball','Pinball','Table',[['bucketheadland-pinball','Bucketheadland'],['black-sabbath-pinball','Black Sabbath'],['king-gizzard-pinball','King Gizzard'],['rezn-pinball','REZN']]],
  ['bowling','Kingpin Bowling','Alley',[['kingpin-bowling','Ocelot Lanes'],['lebowski-bowling','Hollywood Star Lanes']]]];
 const SET_OF=new Map();for(const s of MODE_SETS)for(const [id] of s[3])SET_OF.set(id,s);
 // {key, title, word, lead, modes:[{id,label}]} for a game id, or null

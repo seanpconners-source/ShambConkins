@@ -20,7 +20,7 @@ const RULES=[
  [/matrix|tron|terminator|skynet|hackers|black mirror|computer|cyber|digital|wargames/,'digital'],
  [/planet coaster|roller ?coaster|theme park|disney|carnival|circus|fair|boardwalk|six flags/,'themepark'],
  [/nickelodeon|rugrats|hey arnold|rocko|ren & stimpy|doug|slime|kenan|good burger|legends of the hidden/,'funhouse'],
- [/black sabbath|sleep|primus|buckethead|mars volta|osees|king gizzard|daft punk|metal|rock|concert|band|music|nsync|backstreet|beatles|tupac|marley|stevie|bowie|labyrinth/,'stage'],
+ [/black sabbath|sleep|primus|buckethead|mars volta|osees|king gizzard|rezn|daft punk|metal|rock|concert|band|music|nsync|backstreet|beatles|tupac|marley|stevie|bowie|labyrinth/,'stage'],
  [/dragon ball|world martial|namek|kame|capsule|cell games/,'mountains'],
  [/taskmaster|english|british|peep show|mighty boosh|countryside|farm|babe|hobbit|shire/,'countryside'],
  [/always sunny|paddy|philadelphia|office|dunder|scranton|hill valley|back to the future|parents|home|cincinnati|indianapolis|chicago|ohio|suburb|wonder years|simpsons|king of the hill/,'suburb']

@@ -20,7 +20,7 @@ const {modesOf,lastMode,rememberMode}=require("src/data/gameModes.js");
 // Families: [key, title, subtitle, hero character, member ids]. The tile/hero uses the family; the version page lists members.
 const FAMILIES=[
  ['bosses','Boss Select','Every boss you have beaten','king-kandy',null],
- ['pinball','Pinball Tables','Bucketheadland · Black Sabbath · King Gizzard','buckethead',['bucketheadland-pinball','black-sabbath-pinball','king-gizzard-pinball']],
+ ['pinball','Pinball Tables','Bucketheadland · Black Sabbath · King Gizzard · REZN','buckethead',['bucketheadland-pinball','black-sabbath-pinball','king-gizzard-pinball','rezn-pinball']],
  ['smb','Super Mario Bros.','Worlds 1-8, N-Spade, Spade Panel','mario',['smb-world-1','smb-coin-rush','smb-castle-dash','smb3-nspade','smb3-spade-slots']],
  ['kart','Mario Kart','Grand Prix, time trials, battle','bowser',['rainbow-road-kart','kart-grand-prix-pass','kart-time-trial','rainbow-balloon-battle']],
  ['castlevania','Castlevania','NES and Symphony of the Night','alucard',['cv-symphony','cv-vampire-killer','cv-candle-hunt']],
@@ -97,7 +97,7 @@ const CAT_IDS={
  party:'aggro-crag housewives-pump tequila-bar taskmaster-micro-relay taskmaster-fruit-ninja taskmaster-sumo tm-cones microgame-rush rush-marathon review-pancakes roast-battle draw-it kitchen-service paddys-beer-pong flipadelphia-cup paddys-darts terminator-scan hungry-hungry-heads home-alone-paint-can angry-heads gopher-hunt tarantino-twist tarantino-adrenaline tarantino-standoff tarantino-chase bond-laser-vault bond-golden-gun bond-goldfinger-bomb sp-cheesy-poofs sp-killed-kenny snowball-fight candy-gumdrop-catch smb3-spade-slots',
  trivia:'box-office-bomb movie-link price-bid-off',
  casino:'blackjack five-card roulette bond-baccarat liars-dice full-shambyahtzee',
- pinball:'bucketheadland-pinball black-sabbath-pinball king-gizzard-pinball',
+ pinball:'bucketheadland-pinball black-sabbath-pinball king-gizzard-pinball rezn-pinball',
  coop:'living-dead-horde space-swarm-coop rainbow-rivals'};
 const CAT_OF=new Map();for(const [cat,ids] of Object.entries(CAT_IDS))for(const id of ids.split(' '))(CAT_OF.get(id)||CAT_OF.set(id,new Set()).get(id)).add(cat);
 const BASE={puzzle:'puzzle',strategy:'board',skill:'party',sports:'sports',trivia:'trivia',casino:'casino',dice:'casino',duel:'versus',coop:'coop',arcade:'retro'};
@@ -108,7 +108,7 @@ const CAT_NAME=Object.fromEntries(CATEGORIES);
 const MAIN_PILLS=new Set(['featured','favorites','all']);
 
 // Characters picked by hand where the source match would choose someone odd.
-const HERO={broforce:'rambo','bucketheadland-pinball':'buckethead','black-sabbath-pinball':'ozzy-osbourne','cv-symphony':'alucard','kill-bill-duel':'kb-the-bride','tarantino-crazy88':'kb-the-bride','tarantino-bounty':'dj-django','pac-maze-duel':'pac-man','pkmn-wild':'pikachu','pkmn-trainer':'ash-ketchum','paddys-beer-pong':'charlie','flipadelphia-cup':'charlie','terminator-scan':'terminator','t800-scan-long':'terminator','matrix-hardline-hack':'neo','evil-dead-cabin':'ash','django-hangman':'dj-django','django-hangman-showdown':'dj-king-schultz','django-hangman-wanted':'dj-django','sewer-clash':'leonardo-tmnt','snake-run':'snake','shred-hero':'buckethead','king-gizzard-pinball':'ref-stumackenzie','deadite-checkers':'ash','tarantino-chase':'dp-stuntman-mike','tarantino-adrenaline':'pf-vincent','tarantino-twist':'pf-jules','tarantino-standoff':'pf-jules'};
+const HERO={broforce:'rambo','bucketheadland-pinball':'buckethead','black-sabbath-pinball':'ozzy-osbourne','cv-symphony':'alucard','kill-bill-duel':'kb-the-bride','tarantino-crazy88':'kb-the-bride','tarantino-bounty':'dj-django','pac-maze-duel':'pac-man','pkmn-wild':'pikachu','pkmn-trainer':'ash-ketchum','paddys-beer-pong':'charlie','flipadelphia-cup':'charlie','terminator-scan':'terminator','t800-scan-long':'terminator','matrix-hardline-hack':'neo','evil-dead-cabin':'ash','django-hangman':'dj-django','django-hangman-showdown':'dj-king-schultz','django-hangman-wanted':'dj-django','sewer-clash':'leonardo-tmnt','snake-run':'snake','shred-hero':'buckethead','king-gizzard-pinball':'ref-stumackenzie','rezn-pinball':'rob-mcwilliams','deadite-checkers':'ash','tarantino-chase':'dp-stuntman-mike','tarantino-adrenaline':'pf-vincent','tarantino-twist':'pf-jules','tarantino-standoff':'pf-jules'};
 
 // ---- pictures ----
 const own=id=>{const u=id&&USER_PORTRAITS['photo:char:'+id];return isRasterArt(u)?u:null;};

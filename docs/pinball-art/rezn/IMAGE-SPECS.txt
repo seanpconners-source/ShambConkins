@@ -1,0 +1,57 @@
+REZN PINBALL - CUSTOM IMAGE SPECS
+=================================
+
+Seven pictures can be replaced. Each has a template PNG in this folder that shows the current art at the exact size and framing the game
+uses. Paint a new one the same size, keep the file name, and put it in  assets/pinball/rezn/  (or upload it to art-inbox/pinball/ on GitHub
+with "rezn" in the name). Any picture you don't make keeps the built-in art. Every section ends with a PROMPT for an image tool: upload the
+matching template with it.
+
+GENERAL RULES
+- File names: playfield, backglass, apron, logo, character, bumper, toy. PNG or WebP.
+- logo, character, bumper and toy need a REAL transparent background (or one flat #00FF00 green: we cut that out).
+- Theme: heavy, slow, psychedelic: a calm black sea at night, a gigantic moon, a flooded stairway down to a monolith, a temple with rays, a
+  brass saxophone, somebody with a moon for a head sitting on the water. Colours: deep indigo, violet, teal, the moon's cream, a little orange fire.
+- Inspired by the band only: no copies of real album covers, no real band logo, no song lyrics, no photos of the band members.
+- Darker art makes the lights stand out. No small text.
+
+Coordinates are pixels of that picture from its top-left corner.
+
+1) playfield.png - 1028 x 2134 (exact), opaque
+What it is: the painted wood under everything. It replaces everything painted now (sky, moon track, mountains, stairs, sea, REZN letters, the
+sitter), so logo.png and character.png are then not drawn on the table: paint them in yourself if you want them.
+Cut off or covered: left of x 24, right of x 1000, the corners outside the arch (centre (512,512), radius 488), the shooter lane x 920-1000, and
+the apron below the line (24,1760) (220,1952) (336,2008) (608,2008) (724,1952) (920,1760).
+Keep these places calm and dark (the game draws on them):
+- THE MOON drifts along a shallow arc from (312,420) over (472,392) to (632,420), about 92 px across. Rings round that track look great.
+- Three pop bumpers, 116 px across: (344,644), (508,700), (672,628).
+- THE DESCENT: the lane x 468-572 from y 1204 up to y 824; paint steps going down into the dark. Four orange drop targets lie across it at
+  y 984, 1044, 1104, 1164; the MONOLITH hole is at (520,904).
+- THE CYCLE ramp: violet see-through plastic from (248,1044) up to (292,684), then a wire that winds once round (220,680) and runs down the left
+  side to (144,1580). THE SAX (drawn by the game, brass, solid) covers x 700-830, y 480-1150.
+- THE TEMPLE hole at (744,1424). The ring of eight moon-phase lights round (472,1432), radius 60. Six record lights at y 1535-1550, x 322-622.
+- Four orange band targets: (57,1262), (435,1212), (605,1212), (887,1262).
+PROMPT: "Pinball playfield artwork, 1028 x 2134 pixels, straight-on flat view, no perspective, no parts, no text. A night by a calm black sea:
+top third a deep indigo and violet sky full of stars with thin rings round an empty place for a moon, black mountains, then a still teal lake;
+in the middle a dark stone stairway going down into an orange glow; below it black water with slow violet ripples spreading from one point and a
+small golden temple with rays on the right. Heavy 1970s psychedelic poster style, painted, rich but dark, calm behind the places marked in the
+attached template."
+
+2) backglass.png - 1200 x 1600, opaque
+Shown as the big opening picture and, on wide screens, beside the score display. Keep the main subject in the middle 1000 x 1300.
+PROMPT: "Pinball backglass, 1200 x 1600: a gigantic full moon over a black sea at night, a figure in a violet robe with a glowing moon for a head
+sitting cross-legged on the water playing a brass saxophone, a stone monolith rising from the waves, mountains, violet and orange sky, the word
+REZN across the top in soft melting cream and violet letters of your own design. Heavy psychedelic 1970s painting."
+
+3) apron.png - 900 x 380, opaque. The panel under the flippers; only its lower corners show. PROMPT: "Dark indigo panel with slow teal waves."
+
+4) logo.png - 1000 x 400, transparent. PROMPT: "The word REZN in soft melting 1970s letters, cream to orange to violet, teal outline, own design,
+transparent background."
+
+5) character.png - 600 x 780, transparent, sitting on the bottom edge. PROMPT: "A figure in a violet robe with a cratered moon for a head, eyes
+closed, sitting cross-legged with a small teal light in the hands, front view, transparent background."
+
+6) bumper.png - 256 x 256, round, transparent corners. PROMPT: "A round bumper cap: a drop of water and the rings it makes, teal and indigo,
+seen from above."
+
+7) toy.png - 512 x 512, transparent: THE MOON, a full one. The game puts the shadow of its phase over it. PROMPT: "A full moon as a round toy with a
+sleeping face, cream and gold craters, straight-on, transparent background."
