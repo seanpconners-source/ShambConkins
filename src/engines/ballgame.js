@@ -17,7 +17,8 @@ const {createPark}=require('src/engines/ball/park.js');
 const {PARKS,PARK_IDS,CLUBS}=require('src/data/ballParks.js');
 const M=require('src/engines/ball/men.js');
 const {createBallSound}=require('src/engines/ball/sound.js');
-const {ML_RATINGS,ML_IDS,DOYLE}=require('src/data/majorLeague.js');
+const {ML_RATINGS,ML_IDS}=require('src/data/majorLeague.js');
+const {BOOTH}=require('src/data/ballBooth.js');
 const {saver}=require('src/engines/act/campaign.js');
 const {clamp,D2R}=R,STOP=Symbol('stop'),F='"SC Bangers",Impact,"Arial Black",sans-serif',B='"SC Nunito","Arial Rounded MT Bold",Arial,sans-serif',LAG=.085;
 const RED='#d8202e',BLUE='#2358d0',GOLD='#ffd23f';
@@ -53,7 +54,8 @@ async function ballgame(s){
  let T=0,W=1,H=1,tall=true,hits=[],fx=[],pops=[];
  const W8=async ms=>{if(!await s.wait(st.fast?ms*.08:calm?ms*.7:ms))throw STOP;},until=async(f,max=1e9)=>{const t0=T;while(!f()&&T-t0<max){if(!await s.wait(16))throw STOP;}};
  const bat=()=>teams[st.half],fld=()=>teams[1-st.half],batter=()=>bat().line[bat().ord%9];
- const say=(k,secs=2.8)=>{const l=DOYLE[k]||[k];st.say={text:l[Math.floor(Math.random()*l.length)],until:T+secs};};
+ const said={};// the booth: a caption and, when its clip is in, the voice; never the same line twice in a row
+ const say=(k,secs=2.8)=>{const l=BOOTH[k];if(!l)return;let i=Math.floor(Math.random()*l.length);if(l.length>1&&i===said[k])i=(i+1)%l.length;said[k]=i;const d=st.fast?0:snd.voice('bb-v-'+k+'-'+(i+1));st.say={text:l[i],until:T+Math.max(secs,d+.4)};};
  const big=(text,col=GOLD,secs=1.5,sub='')=>{st.big={text,col,sub,t0:T,until:T+secs};};
  const cheer=(v,secs=2)=>{st.cheer=Math.max(st.cheer,v);st.cheerT=T+secs;snd.swell(v);};
  // ---- online
@@ -93,17 +95,17 @@ async function ballgame(s){
  const lead=b=>{const r=st.bases[b];if(!r)return 0;const base=.1+.05*r.r.speed;if(!st.steal[b]||!st.wind)return base;return base+Math.max(0,T-st.wind.t0-.42)*(21.5+8.5*r.r.speed)/90*.72;};
  async function pickOff(b){st.picks++;const go=st.steal[b-1];if(ctrl(1-st.half)==='local')send({po:b});await playOut({start:'pick',lead:st.bases.map((r,i)=>r?(i===b-1&&go?.34:.12):0),going:st.steal.map((v,i)=>v&&i===b-1),pick:b});return {r:'pick'};}
  // ---- a time at bat
- async function plateAppearance(){st.count=R.newCount();st.aim={u:0,v:0};st.bunt=false;st.steal=[false,false,false];st.picks=0;const who=batter(),bx=bat().box[who.id]=bat().box[who.id]||{ab:0,h:0,hr:0,rbi:0,k:0,bb:0};
-  if(!st.fast){st.card={who,team:st.half,t0:T,until:T+(st.innings>3?1.7:2.4)};snd.organ(['walk1','walk2','walk3'][R.hash(who.id)%3],.8);if(st.bases[1]||st.bases[2])snd.claps(4);}await W8(650);
+ async function plateAppearance(){st.halfPA=(st.halfPA||0)+1;st.count=R.newCount();st.aim={u:0,v:0};st.bunt=false;st.steal=[false,false,false];st.picks=0;const who=batter(),bx=bat().box[who.id]=bat().box[who.id]||{ab:0,h:0,hr:0,rbi:0,k:0,bb:0};
+  if(!st.fast){st.card={who,team:st.half,t0:T,until:T+(st.innings>3?1.7:2.4)};snd.organ(['walk1','walk2','walk3'][R.hash(who.id)%3],.8);snd.intro(1+(bat().ord+st.half)%3,who.name);if(st.bases[1]||st.bases[2])snd.claps(4);}await W8(650);
   for(;;){const res=await onePitch();if(res.r==='pick'){st.steal=[false,false,false];if(st.outs>=3)return;continue;}st.plog.push(res.r);
    if(res.r==='hit'){await impact(res);const sum=await playOut({start:'hit',hit:res.hit,lead:[0,1,2].map(lead),going:st.steal});bx.ab++;if(['single','double','triple','hr','inside'].includes(sum.kind)){bx.h++;bat().hits++;if(sum.kind==='hr')bx.hr++;}bx.rbi+=sum.runs;bat().ord++;return;}
    const tl=R.tally(st.count,res.r),going=st.steal.map((v,i)=>v&&!!st.bases[i]);
    if(res.r==='foul'){await foul(res);st.count=tl.count;st.steal=[false,false,false];continue;}
-   snd.mitt(1);if(res.r==='swing'){snd.ooh();showRes(res);}
-   if(tl.k){st.count={...st.count,s:3};bx.ab++;bx.k++;st.outs++;bat().ord++;say('strikeout');st.ump={t:T,k:1};snd.ump();cheer(.8,1.6);big(res.r==='swing'?'STRIKE THREE!':'CAUGHT LOOKING!','#ff6a5a',1.5);
+   snd.mitt(1);if(res.r==='swing'){snd.ooh();showRes(res);if(!tl.k)say('swing',1.7);}
+   if(tl.k){st.count={...st.count,s:3};bx.ab++;bx.k++;st.outs++;bat().ord++;say(res.r==='swing'?'k':'look');st.ump={t:T,k:1};snd.ump();cheer(.8,1.6);big(res.r==='swing'?'STRIKE THREE!':'CAUGHT LOOKING!','#ff6a5a',1.5);
     st.yell={id:who.id,side:st.half,text:pickYell(who.id),t0:T+.35,until:T+2};await W8(1900);if(going.some(Boolean)&&st.outs<3)await playOut({start:'steal',lead:[0,1,2].map(lead),going});return;}
    if(tl.walk){bx.bb++;bat().ord++;say('walk');big('BALL FOUR','#9ad0ff',1.3,'take your base');const b=[...st.bases];if(b[0]){if(b[1]){if(b[2])score(b[2],who);b[2]=b[1];}b[1]=b[0];}b[0]=who;st.bases=b;await W8(1300);return;}
-   st.count=tl.count;if(res.r!=='swing'){say(res.r==='ball'?'ball':'strike',1.9);if(res.r==='strike'){st.ump={t:T,k:0};snd.ump();}}
+   st.count=tl.count;if(res.r!=='swing'){say(st.count.b===3&&st.count.s===2&&res.r==='ball'?'full':res.r==='ball'?'ball':'strike',1.9);if(res.r==='strike'){st.ump={t:T,k:0};snd.ump();}}
    if(going.some(Boolean)){await playOut({start:'steal',lead:[0,1,2].map(lead),going});st.steal=[false,false,false];if(st.outs>=3)return;}else await W8(res.r==='ball'?700:850);}}
  const pickYell=id=>{try{const {quotesOf}=require('src/data/characterQuotes.js'),q=(quotesOf(id)||[]).filter(t=>t.length<54);if(q.length&&Math.random()<.4)return q[Math.floor(Math.random()*q.length)];}catch{}return YELLS[Math.floor(Math.random()*YELLS.length)];};
  const score=(r,by)=>{bat().runs++;st.pulse=T;snd.cheer(.7);cheer(.8);void r;if(by){const q=bat().box[by.id];if(q)q.rbi++;}};
@@ -119,10 +121,10 @@ async function ballgame(s){
   // book it
   st.outs+=sum.outs;const by=id=>L.ids[id]||null,runs=sum.runs;for(let i=0;i<runs;i++)bat().runs++;st.bases=sum.bases.map(id=>id&&by(id));if(sum.kind==='error')fl.errs++;
   if(sum.kind==='hr'){await homer(sum,o,who);}else{const good=['single','double','triple','inside','error','steal'].includes(sum.kind);if(runs){st.pulse=T;snd.cheer(.9);cheer(.95,2.5);}else if(good){cheer(.75);snd.cheer(.4);}else if(sum.dp||sum.dive||sum.robbed){cheer(.9);snd.cheer(.7);}
-   if(o.start!=='pick'||sum.outs)big(sum.text,good?GOLD:'#ff8a70',1.5,runs?`${runs} RUN${runs>1?'S':''} SCORE${runs>1?'':'S'}`:'');say(sum.dp?'double_play':sum.kind==='single'?'single':sum.kind==='double'?'double':sum.kind==='triple'||sum.kind==='inside'?'triple':sum.outs?'out':'single',2.4);
+   if(o.start!=='pick'||sum.outs)big(sum.text,good?GOLD:'#ff8a70',1.5,runs?`${runs} RUN${runs>1?'S':''} SCORE${runs>1?'':'S'}`:'');if(o.start!=='pick'||sum.outs)say(o.start==='pick'?'pick':o.start==='steal'?(sum.outs?'caught':'steal'):sum.robbed?'robbed':sum.dive&&sum.outs?'dive':sum.dp?'dp':runs&&!sum.outs&&!['triple','inside'].includes(sum.kind)&&Math.random()<.45?'score':BOOTH[sum.kind]?sum.kind:sum.outs?(sum.caught?'fly':'ground'):'single',2.4);
    await W8(o.start==='pick'&&!sum.outs?500:1150);if((sum.robbed||sum.dive||sum.kind==='inside')&&auth)await replay(L);}
   st.play=null;st.view='bat';st.wind=null;st.pitch=null;st.res=null;st.steal=[false,false,false];return sum;}
- async function homer(sum,o,who){const n=sum.runs,d=sum.dist;st.hrs=(st.hrs||0)+1;say('homer',3.4);snd.cheer(1);cheer(1,6);st.flash=1;big(sum.text,GOLD,2.6,`${d} FEET · ${Math.round(o.hit.mph)} MPH OFF THE BAT`);snd.organ('charge',1.1);vibrate([30,40,30,40,60]);if(st.fast)return;await W8(700);
+ async function homer(sum,o,who){const n=sum.runs,d=sum.dist;st.hrs=(st.hrs||0)+1;say(n>=4?'slam':'homer',3.4);snd.cheer(1);cheer(1,6);st.flash=1;big(sum.text,GOLD,2.6,`${d} FEET · ${Math.round(o.hit.mph)} MPH OFF THE BAT`);snd.organ('charge',1.1);vibrate([30,40,30,40,60]);if(st.fast)return;await W8(700);
   st.play=null;st.view='trot';st.trot={who,side:st.half,t0:T,n};for(let i=0;i<7;i++){snd.boom(.25+i*.42);setTimeout(()=>{if(s.alive&&!gone)firework();},250+i*420);}st.skip=false;await until(()=>st.skip,3.3);st.trot=null;st.flash=.3;}
  async function replay(L){if(st.fast||calm||L.frames.length<40||st.auto&&!st.showReps)return;const key=L.P.ev.find(e=>e.type==='catch'||e.type==='score');const at=key?key.t:L.P.t-.6;st.rep={frames:L.frames,t:Math.max(0,at-1.25),end:at+.75,hold:0};st.skip=false;await until(()=>st.skip||st.rep.t>=st.rep.end,5);st.rep=null;}
  // ---- what a play looks like right now (from the sim, the other phone's stream, or a replay)
@@ -305,24 +307,24 @@ async function ballgame(s){
  {const old=overlays;overlays=()=>{old();for(const p of pops2){const a=T-p.at;if(a<.9){x.globalAlpha=1-a;txt(p.t,p.x,p.y-a*26,26,{col:p.col});x.globalAlpha=1;}}while(pops2.length&&T-pops2[0].at>.9)pops2.shift();};}
  s.debug={engine:'ballgame',st,teams,get T(){return T;},bot:()=>botAct(),hits:()=>hits,rules:R,SV,setPark,vs,act,get park(){return park;},perf,res:v=>{glK=v;perf.hold=true;}};
  // ---- a game
- async function start(){for(let i=0;i<60&&!M.ready();i++)await W8(60);setPark(PARK_IDS.includes(SV.v.park)?SV.v.park:'municipal');st.phase='menu';snd.start();snd.swell(.15);}
+ async function start(){for(let i=0;i<60&&!M.ready();i++)await W8(60);setPark(PARK_IDS.includes(SV.v.park)?SV.v.park:'municipal');st.phase='menu';snd.start();snd.swell(.15);snd.preload(require('src/data/ballBooth.js').boothClips().map(c=>c[0]));}
  async function game(){await start();let pick={};
   if(store.arcade&&!s.solo?.board&&s.game&&s.origin!=='board'){if(!net||net.me===0){pick=await new Promise(res=>{st.ui={mode:'menu',res};});st.ui=null;if(!s.alive)throw STOP;st.innings=SV.v.inn;send({inn:[st.innings,SV.v.park]});}else{st.ui={mode:'wait'};const m=await recv('inn');st.ui=null;st.innings=m?.[0]||1;setPark(PARK_IDS.includes(m?.[1])?m[1]:'municipal');}}
   else{st.innings=1;setPark(PARK_IDS[Math.floor(s.random()*PARK_IDS.length)]);}
   if(pick.club){const q=pick.club;st.club=q;skillK=q.skill;st.innings=SV.v.inn;setPark(q.park);teams[1]=mk(1,q.short,squad(star(q),clubIds(q).slice(1)),q.col,{n:1,col:q.col});}
   st.intro=T;snd.organ('charge');snd.cheer(.6);cheer(.7,3);say('start',3);await W8(2600);st.intro=0;st.view='bat';st.phase='set';big('PLAY BALL!',GOLD,1.4);await W8(900);
   const maxI=st.innings+2,ahead=()=>st.half===1&&st.inning>=st.innings&&teams[1].runs>teams[0].runs;
-  for(st.inning=1;st.inning<=maxI;st.inning++){for(st.half=0;st.half<2;st.half++){if(ahead())break;st.outs=0;st.bases=[null,null,null];st.count=R.newCount();const b0=bat().runs;st.view='bat';st.aimed=false;big(`${st.half?'BOTTOM':'TOP'} OF THE ${ORD(st.inning)}`,'#ffe9a8',1.4,`${bat().name} batting`);snd.organ(st.half?'vamp':'up',.7);await W8(1350);
+  for(st.inning=1;st.inning<=maxI;st.inning++){for(st.half=0;st.half<2;st.half++){if(ahead())break;st.outs=0;st.halfPA=0;st.bases=[null,null,null];st.count=R.newCount();const b0=bat().runs;st.view='bat';st.aimed=false;big(`${st.half?'BOTTOM':'TOP'} OF THE ${ORD(st.inning)}`,'#ffe9a8',1.4,`${bat().name} batting`);snd.organ(st.half?'vamp':'up',.7);await W8(1350);
     while(st.outs<3){await plateAppearance();bat().inn[st.inning-1]=bat().runs-b0;if(ahead()){big('WALK-OFF!',GOLD,2.6);snd.cheer(1);cheer(1,4);snd.organ('win');for(let i=0;i<5;i++)firework();await W8(2400);break;}}
-    bat().inn[st.inning-1]=bat().runs-b0;if(st.outs>=3){say('inning',2);snd.organ('out',.7);big('SIDE RETIRED','#cfe0ff',1.2,`${teams[0].name} ${teams[0].runs} · ${teams[1].name} ${teams[1].runs}`);await W8(1500);}if(ahead())break;}
+    bat().inn[st.inning-1]=bat().runs-b0;if(st.outs>=3){say(st.halfPA===3?'clean':'inning',2);snd.organ('out',.7);big('SIDE RETIRED','#cfe0ff',1.2,`${teams[0].name} ${teams[0].runs} · ${teams[1].name} ${teams[1].runs}`);await W8(1500);}if(ahead())break;}
    st.half=Math.min(1,st.half);if(st.inning>=st.innings&&teams[0].runs!==teams[1].runs)break;}
-  st.inning=Math.min(st.inning,maxI);const r=teams.map(t=>t.runs),w=r[0]===r[1]?-1:r[0]>r[1]?0:1;say('end',3);snd.organ(w===1&&st.club?'out':'win');snd.cheer(1);cheer(1,4);big(w<0?'TIE GAME':`${teams[w].name} WIN${/S$/.test(teams[w].name)?'':'S'}!`,GOLD,3,`${r[0]} – ${r[1]}`);if(w>=0)for(let i=0;i<4;i++){firework();await W8(350);}await W8(1700);
+  st.inning=Math.min(st.inning,maxI);const r=teams.map(t=>t.runs),w=r[0]===r[1]?-1:r[0]>r[1]?0:1;say(w===1&&st.half===1&&st.outs<3?'walkoff':'end',3);snd.organ(w===1&&st.club?'out':'win');snd.cheer(1);cheer(1,4);big(w<0?'TIE GAME':`${teams[w].name} WIN${/S$/.test(teams[w].name)?'':'S'}!`,GOLD,3,`${r[0]} – ${r[1]}`);if(w>=0)for(let i=0;i<4;i++){firework();await W8(350);}await W8(1700);
   if(st.club&&w===0){const q=st.club;if(!SV.v.won.includes(q.id)){SV.v.won.push(q.id);SV.save();}try{const {canRecruit}=require('src/profile.js');void canRecruit;s.gameRecruits=s.gameRecruits||[[],[]];const id=clubIds(q).find(i=>!(require('src/profile.js').availableCharacters(store.profile,s.players[0].owner)||[]).includes(i));if(id)s.gameRecruits[0].push(id);}catch{}}
   let best=null;for(const t of teams)for(const [id,q] of Object.entries(t.box)){const v=q.h*2+q.hr*4+q.rbi*2;if(!best||v>best.v)best={v,id,q};}
   s.finish(r,`${st.club?`Pennant Race: ${st.club.name} · `:''}${PARKS[parkId].name}, ${Math.max(st.innings,st.inning)} inning${Math.max(st.innings,st.inning)>1?'s':''}${best&&best.v?` · player of the game: ${nameOf(best.id)} (${best.q.h} for ${best.q.ab}${best.q.hr?`, ${best.q.hr} HR`:''})`:''}`);}
  // ---- the derby: ten outs each, every fifth ball is gold and counts double
  async function homeRunDerby(){await start();const d=st.derby;if(store.arcade&&!s.solo?.board&&s.origin!=='board'&&(!net||net.me===0)){await new Promise(res=>{st.ui={mode:'menu',res};});st.ui=null;if(!s.alive)throw STOP;send({inn:[1,SV.v.park]});}else if(net&&store.arcade&&s.origin!=='board'){st.ui={mode:'wait'};const m=await recv('inn');st.ui=null;setPark(PARK_IDS.includes(m?.[1])?m[1]:'municipal');}
-  say('start',3);snd.organ('charge');for(const p of net?[net.me]:[0,1]){d.p=p;d.outs=0;d.n=0;st.half=p;st.view='bat';st.aim={u:0,v:0};const who=teams[p].line[0];big(`${teams[p].name} IS UP`,GOLD,1.6,'10 outs · gold balls count double');cheer(.7,2);await W8(1600);const lim=st.innings===1&&s.origin==='board'?6:10;
+  say('derby',3);snd.organ('charge');for(const p of net?[net.me]:[0,1]){d.p=p;d.outs=0;d.n=0;st.half=p;st.view='bat';st.aim={u:0,v:0};const who=teams[p].line[0];big(`${teams[p].name} IS UP`,GOLD,1.6,'10 outs · gold balls count double');cheer(.7,2);await W8(1600);const lim=st.innings===1&&s.origin==='board'?6:10;
    while(d.outs<lim&&d.n<40){d.n++;const gold=d.n%5===0;st.pitch=null;st.swing=null;st.res=null;st.phase='set';await W8(350);st.wind={t0:T,rel:T+.7};st.phase='wind';await until(()=>T>=st.wind.rel);pn++;const kind=d.n>12&&Math.random()<.3?'slider':'fast',plan=R.makePitch(kind,(Math.random()-.5)*1.1,(Math.random()-.5)*1.1+.1,0,{control:.95,velo:.4},0,Math.random,R.PITCH_SLOW*Math.max(.86,1.3-d.n*.014));st.pitch={plan,n:pn,rel:T,arrive:T+plan.T,steer:{u:0,v:0},gold};st.phase='pitch';snd.pitch(plan.mph);
     let at=null,think=ctrl(p)==='cpu';for(;;){if(think&&flightK()>=.55){think=false;const q=R.cpuSwing(finalUV(),{b:0,s:2},skill(),who.r,Math.random);if(q){at=st.pitch.arrive+q.at*.7-LAG;st.aim={u:q.u,v:q.v};}}if(at!=null&&!st.swing&&T>=at)doSwing('power',at);if(st.swing&&T>=Math.max(st.pitch.arrive,st.swing.t+LAG))break;if(T>=st.pitch.arrive+.17)break;if(!await s.wait(8))throw STOP;}
     const res=judge();st.res={...res,t:T};if(res.r==='hit'){const f=R.flight(res.hit,2.6,PARKS[parkId]);await impact(res);st.view='play';st.play={f,o:{hit:res.hit},frames:[],t0:T,men:teams[1-p].line,viewer:true,ids:{}};const tEnd=Math.min(f.hr?f.T+.7:2.3,6);st.skip=false;await until(()=>T-st.play.t0>tEnd||st.skip);const n=f.hr?(gold?2:1):0;if(n){d.hr[p]+=n;d.long[p]=Math.max(d.long[p],f.dist);say('homer',2);snd.cheer(1);cheer(1,2.4);big(gold?'GOLD! +2':'GONE!',gold?GOLD:'#8aff9a',1.3,`${Math.round(f.dist)} FEET`);firework();firework();snd.boom();await W8(900);}else{d.outs++;big(`${Math.round(f.dist)} FT`,'#ff8a70',1,`out ${d.outs}`);snd.aww();await W8(650);}st.play=null;st.view='bat';}

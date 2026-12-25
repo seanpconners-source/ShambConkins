@@ -18,23 +18,5 @@ const MAJOR_LEAGUE_CHARACTERS=ROWS.map(([id,name,actor,icon,perk,line])=>({id,na
  unlockHint:`Win the Major League baseball games to recruit ${name}.`}));
 const ML_RATINGS=Object.fromEntries(ROWS.map(r=>[r[0],r[6]]));
 const ML_IDS=ROWS.map(r=>r[0]).filter(id=>id!=='ml-harry-doyle'&&id!=='ml-rachel-phelps');
-// Harry Doyle on the call (short lines, most of them in his spirit rather than the film's script)
-const DOYLE={
- ball:['Juuust a bit outside.','Ball. Not even close.','Way outside. He tried to sneak it by.','Ball. Somebody find him the plate.'],
- strike:['Strike! Right down the middle.','Called strike. He was looking.','Strike! Painted the corner.'],
- swing:['Swing and a miss!','He swung at a pitch in the dirt.','Struck him out! Fooled him.'],
- foul:['Foul ball, back into the seats.','Fouled off. Still alive.','Foul. Somebody up there got a souvenir.'],
- single:['Base hit!','Line drive, base hit!','He finds a hole. Single.'],
- double:['Into the gap! He’ll go for two!','Off the wall! Standing double!'],
- triple:['He’s rounding second, he’s going for three!','Triple! He flew around those bases!'],
- homer:['Get up, get up, get outta here! GONE!','That ball is history!','Kiss it goodbye!'],
- out:['Easy out.','Routine play, and he’s out.','Got him!','In the glove. One away.'],
- double_play:['Double play! Two for the price of one!'],
- walk:['Ball four. Take your base.'],
- strikeout:['Struck him out!','Sit down. Strike three!'],
- inning:['That’s the inning.','Three up, three down.','Side retired.'],
- start:['Welcome to the ballpark. Let’s play ball!','A beautiful day for baseball. Let’s go!'],
- end:['Ballgame!','And that’s the ballgame!'],
-};
 const TEAM_NAMES=['Indians','Yankees','Mavericks','Thunder','Sluggers','Wild Things','Rockets','Comets'];
-Object.assign(exports,{MAJOR_LEAGUE_CHARACTERS,ML_RATINGS,ML_IDS,DOYLE,TEAM_NAMES,ML_SOURCE:SOURCE});
+Object.assign(exports,{MAJOR_LEAGUE_CHARACTERS,ML_RATINGS,ML_IDS,TEAM_NAMES,ML_SOURCE:SOURCE});

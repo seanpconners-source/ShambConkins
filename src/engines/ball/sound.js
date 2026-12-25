@@ -29,5 +29,12 @@ function createBallSound(s){let a=null,out=null,nb=null,bed=null,bg=null,lvl=.2,
   boom(at=0){if(!ok())return;N('lowpass',900,60,1.1,.5,at);O('sine',90,30,.7,.4,at);N('highpass',3000,6000,.8,.05,at+.12);},
   tick(){if(!ok())return;O('square',1500,1300,.02,.06);},good(){if(!ok())return;O('sine',1320,1320,.12,.16);O('sine',1980,1980,.2,.1,.05);},bad(){if(!ok())return;O('triangle',200,140,.14,.2);},tap(){if(!ok())return;O('triangle',620,520,.05,.2);},
   stop(){dead=true;try{bed?.stop();}catch{}if(out)try{out.gain.setTargetAtTime(.0001,a.currentTime,.1);}catch{}}};
+ // ---- the booth: one voice at a time (a new call cuts the old one short), the crowd steps back a little under it. voice(key) -> seconds (0 = no clip or not loaded yet)
+ let vo=null,vg=null;const cut=()=>{if(!vo)return;try{vg.gain.setTargetAtTime(.0001,a.currentTime,.03);vo.stop(a.currentTime+.15);}catch{}vo=null;};
+ const speak=(b,at=0)=>{const n=a.createBufferSource();vg=a.createGain();n.buffer=b;vg.gain.value=.95;n.connect(vg).connect(out);n.start(a.currentTime+at);vo=n;n.onended=()=>{if(vo===n)vo=null;};if(bg){bg.gain.setTargetAtTime((.05+.42*lvl)*.6,a.currentTime,.1);bg.gain.setTargetAtTime(.05+.42*lvl,a.currentTime+at+b.duration,.5);}};
+ X.voice=k=>{if(!U['music:'+k]||!ok())return 0;const b=bufs.get(k);if(!b){file(k);return 0;}cut();speak(b);return b.duration;};
+ X.preload=L=>{if(!ok())return;let i=0;const go=async()=>{while(i<L.length&&!dead)await file(L[i++]);};go();go();};
+ // "Now batting... SEAN!": the stadium announcer, then the name (ann-nm-*, shared with the game shows)
+ X.intro=async(n,name)=>{if(!ok())return;try{const nk='ann-'+require('src/data/tpirVoice.js').nameKey(name),k='bb-v-now-'+n;if(!U['music:'+k]||!U['music:'+nk])return;const [p,q]=await Promise.all([file(k),file(nk)]);if(!p||!q||dead||vo)return;speak(p);const v=vo;setTimeout(()=>{if(!dead&&(vo===v||!vo)&&on())speak(q);},p.duration*1000+40);}catch{}};
  s.cleanup(()=>X.stop());return X;}
 Object.assign(exports,{createBallSound,LICK});
