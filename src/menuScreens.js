@@ -3,6 +3,7 @@
 // data-actions (choose-character, solo-set, start-run, setup, players…) and the same field ids (player-name-N, run-seed,
 // board-theme, game-mode, start-level, team-mate-N) as before, so saves, picks, 1P vs CPU and online setup are unchanged.
 const {store}=require("src/state.js");
+const OF=require("src/outfits.js");
 const {character,characterPerk,differentCharacters}=require("src/characters.js");
 const {availableCharacters}=require("src/profile.js");
 const {portraitHTML,portraitURL,brandHTML}=require("src/assets.js");
@@ -28,9 +29,9 @@ function charSelectHTML(names,selected,{strip=''}={}){
  const mine=i=>!ns||i===ns.me;
  if(ns)ui.active=ns.me;
  const panels=[0,1].map(i=>{
-  const c=character(selected[i]),cpu=solo&&s.who!==i,remote=!mine(i),list=remote?[]:availableCharacters(store.profile,ownerOf(i)),skills=characterTravelSkills(c.id),moods=moodsOf(c.id);
-  const tiles=list.map(id=>{const other=!differentCharacters(id,selected[1-i]),on=selected[i]===id,ch=character(id);
-   return `<button class="cs-tile mx-tile ${on?'selected':''} ${other?'taken':''}" data-action="choose-character" data-player="${i}" data-id="${e(id)}" data-name="${e((ch.name+' '+ch.source).toLowerCase())}" aria-pressed="${on}" ${other?'disabled title="Chosen by the other player"':''}><span class="mx-tile-art">${face(id)}</span><span class="mx-tile-name">${e(ch.name)}</span>${other?`<i class="mx-taken">P${2-i}</i>`:''}${on?'<i class="mx-check" aria-hidden="true">✓</i>':''}</button>`;}).join('');
+  const c=character(selected[i]),cpu=solo&&s.who!==i,remote=!mine(i),all=remote?[]:availableCharacters(store.profile,ownerOf(i)),list=OF.collapse(all,selected[i]),skills=characterTravelSkills(c.id),moods=moodsOf(c.id);
+  const tiles=list.map(id=>{const g=OF.groupOf(id),sib=g&&g.ids.filter(v=>all.includes(v)),other0=!differentCharacters(id,selected[1-i]);if(other0&&sib){const alt=sib.find(v=>differentCharacters(v,selected[1-i]));if(alt)id=alt;}const other=!differentCharacters(id,selected[1-i]),on=selected[i]===id,ch=character(id);
+   return `<button class="cs-tile mx-tile ${on?'selected':''} ${other?'taken':''}" data-action="choose-character" data-player="${i}" data-id="${e(id)}" data-name="${e(((g?g.ids.map(v=>character(v).name).join(' '):ch.name)+' '+ch.source).toLowerCase())}" aria-pressed="${on}" ${other?'disabled title="Chosen by the other player"':''}><span class="mx-tile-art">${face(id)}</span><span class="mx-tile-name">${e(g?g.name:ch.name)}</span>${g?`<i class="mx-vers">${sib.length}/${g.ids.length}</i>`:''}${other?`<i class="mx-taken">P${2-i}</i>`:''}${on?'<i class="mx-check" aria-hidden="true">✓</i>':''}</button>`;}).join('');
   const label=cpu?`CPU RIVAL · ${ownerOf(i).toUpperCase()}’S ROSTER`:remote?`PLAYER ${i+1} · ON THE OTHER PHONE`:`PLAYER ${i+1} · ${ownerOf(i).toUpperCase()}’S ROSTER`;
   const nameField=cpu?`<b class="mx-slot-name">${e(c.name.split(' ')[0])} (CPU)</b>`:remote?`<b class="mx-slot-name">${e(names[i])}</b>`:`<input id="player-name-${i}" class="mx-name" maxlength="28" value="${e(names[i])}" aria-label="Player ${i+1} name">`;
   return `<section class="cs-panel p${i+1}${cpu?' cs-cpu':''}${remote?' cs-remote':''}${ui.active===i?' on':''}" data-cs-slot="${i}" aria-label="${cpu?'CPU rival':`Player ${i+1}`}">
@@ -40,7 +41,7 @@ function charSelectHTML(names,selected,{strip=''}={}){
      <h3 class="mx-char">${e(c.name)}</h3><div class="mx-src">${brandHTML(c.source)}<span>${e(c.source)}</span></div>
      <p class="mx-perk">${e(characterPerk(c.id))}</p>${skills.length?`<div class="mx-skills">${skills.map(k=>`<span>${e(TRAVEL_SKILLS[k])}</span>`).join('')}</div>`:''}</div>
    </div>
-   ${remote?`<p class="mx-remote-note">${e(names[i])} picks on their phone.</p>`:`<div class="mx-grid-head"><span>${list.length} unlocked</span></div><div class="cs-grid mx-grid" data-player="${i}" aria-label="${ownerOf(i)}'s roster">${tiles}</div>`}
+   ${remote?`<p class="mx-remote-note">${e(names[i])} picks on their phone.</p>`:`<div class="mx-grid-head"><span>${all.length} unlocked</span>${OF.stripHTML(c.id,{player:i,owned:v=>all.includes(v),taken:selected[1-i]})}</div><div class="cs-grid mx-grid" data-player="${i}" aria-label="${ownerOf(i)}'s roster">${tiles}</div>`}
   </section>`;});
  return `<main class="shell setup-shell pick-shell mx-shell mx-chars${ns?' net-setup':''}">${topBar('Characters','players-done',btn('players-done','Done','mx-done'))}
   ${ns?`<p class="mx-note">🌐 Online · room ${e(netState().room||'')} · pick your character; the other phone picks theirs.</p>`:`<div class="mx-strip">${strip}</div>`}
@@ -95,7 +96,7 @@ function setBoard(kind){ui.board=kind;const warp=kind==='warp';document.querySel
 function setActive(i){const sec=document.querySelector(`.mx-chars [data-cs-slot="${i}"]`);if(!sec||sec.classList.contains('cs-remote'))return;ui.active=i;document.querySelectorAll('.mx-chars [data-cs-slot]').forEach(s=>s.classList.toggle('on',+s.dataset.csSlot===i));}
 function filterTiles(){const q=ui.query.trim().toLowerCase();document.querySelectorAll('.mx-chars .mx-tile').forEach(t=>{t.hidden=!!q&&!t.dataset.name.includes(q);});}
 // After a rebuild: the picked player's roster stays in front, the search still applies.
-function installMenuScreens(view,player){if(view==='players'){if(player!=null)ui.active=player;setActive(ui.active);filterTiles();}if(view==='setup')fitNewGame();}
+function installMenuScreens(view,player){if(view==='players')void OF.fillPics();if(view==='players'){if(player!=null)ui.active=player;setActive(ui.active);filterTiles();}if(view==='setup')fitNewGame();}
 // New Game never scrolls (owner, Nov 6: buttons were off screen with no way to reach them): the layout is a column that
 // fills the screen, the player pictures take whatever height is left, and if it still doesn't fit we first drop the
 // extras (mode descriptions, fine print, smaller gaps: .mx-tight, then .mx-tighter) and finally zoom the whole page down.

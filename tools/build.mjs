@@ -73,6 +73,12 @@ if (fs.existsSync(huntDir)) for (const f of fs.readdirSync(huntDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(a|b)\.(webp|png|jpe?g)$/i), ext = m && m[3].toLowerCase().replace('jpeg', 'jpg');
   if (m) drop(`photohunt:${m[1]}:${m[2].toLowerCase()}`, MIME[ext], ext, path.join(huntDir, f));
 }
+// Outfits: assets/outfits/<key>[.<mood>].(webp|png) -> fit:<key>[:mood] (keys: src/data/outfits.js)
+const fitDir = path.join(root, 'assets/outfits');
+if (fs.existsSync(fitDir)) for (const f of fs.readdirSync(fitDir)) {
+  const m = f.match(/^([a-z0-9-]+)(?:\.(win|think|silly|angry|sad|walk))?\.(webp|png|jpe?g)$/i), ext = m && m[3].toLowerCase().replace('jpeg', 'jpg');
+  if (m) drop(`fit:${m[1].toLowerCase()}${m[2] ? ':' + m[2].toLowerCase() : ''}`, MIME[ext], ext, path.join(fitDir, f));
+}
 // Pinball table art: assets/pinball/<table>/<slot>.(webp|png|jpg|svg) -> pinball:<table>:<slot>
 // (slots: playfield, backglass, apron, logo, character, bumper, toy; see src/engines/pinball/README.md).
 const pinDir = path.join(root, 'assets/pinball');

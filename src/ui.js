@@ -244,6 +244,8 @@ function catalogHTML(type,query='',filter='all'){const p=store.profile,isRoster=
   const matching=new Set(CHARACTERS.filter(matches).map(c=>characterIdentity(c.id))),unique=new Map();
   for(const c of CHARACTERS){const identity=characterIdentity(c.id);if(matching.has(identity)&&!unique.has(identity)&&(filter!=='unlocked'||owned(c.id)))unique.set(identity,character(ownedIds.get(identity)||c.id));}
   list=[...unique.values()].sort((a,b)=>Number(!!owned(b.id))-Number(!!owned(a.id)));
+  // one tile per person: the Bonds, the Batmans... (src/outfits.js); a search still shows each version
+  if(!query)list=require('src/outfits.js').collapse(list.map(c=>c.id)).map(character);
   render=c=>collectionTileHTML(c);
  }else{
   const q=query.toLowerCase(),hit=g=>(g.title+' '+g.source).toLowerCase().includes(q),bosses=EVENT_GAMES.filter(g=>g.bossId);

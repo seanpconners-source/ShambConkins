@@ -70,6 +70,7 @@ function loadProfile() {
   if(saved.golfTour)p.golfTour=validGolfTour(saved.golfTour);
   if(Number.isFinite(saved.holeItCoins)&&saved.holeItCoins>=0)p.holeItCoins=Math.min(1e9,Math.floor(saved.holeItCoins));
   // boss tier ladder: bossId → highest tier cleared, 0 Easy .. 3 Extreme (ROADMAP K5)
+  {const f=saved.fits,ok=v=>typeof v==='string'&&/^[a-z0-9:-]{1,90}$/.test(v);if(f&&typeof f==='object'&&!Array.isArray(f))p.fits={worn:Object.fromEntries(Object.entries(f.worn&&typeof f.worn==='object'?f.worn:{}).filter(([id,k])=>ok(id)&&ok(k)).slice(0,400)),seen:(Array.isArray(f.seen)?f.seen:[]).filter(ok).slice(0,900)};}
   if(saved.bossTiers&&typeof saved.bossTiers==='object'&&!Array.isArray(saved.bossTiers))p.bossTiers=Object.fromEntries(Object.entries(saved.bossTiers).filter(([id,v])=>/^[a-z0-9-]{1,40}$/.test(id)&&[0,1,2,3].includes(v)));
   if(saved.holeItStars&&typeof saved.holeItStars==='object'&&!Array.isArray(saved.holeItStars))p.holeItStars=Object.fromEntries(Object.entries(saved.holeItStars).filter(([n,v])=>/^\d{1,4}$/.test(n)&&[1,2,3].includes(v)));
   const photo=normalizePhotoPair(saved.photoHuntPair);
