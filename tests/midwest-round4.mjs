@@ -27,7 +27,7 @@ await D(`(()=>{const d=${ss};d.st.money=20000;d.st.mission=null;})()`);
 await D(`${ss}.walkTo(30,-6,0)`);await game(.5);await D(`${ss}.openMap()`);await wait(800);
 await D(`(()=>{const d=${ss},q=d.pois.find(p=>p.id==='chi-ballys');d.map.sel={name:q.name,kind:q.kind,x:q.x+q.nx*2.2,z:q.z+q.nz*2.2};})()`);await wait(1500);await shot('map-card');
 const m0=await money();await D(`${ss}.mapButton('sel-go')`);await game(2.5);
-const pl=await D(`[${ss}.player.x,${ss}.player.z]`);ok(Math.hypot(pl[0]+4195,pl[1]+13285)<60,`cab dropped us at Bally's Chicago (${pl.map(Math.round)})`);ok(m0-await money()>50,'the fare was charged');
+const pl=await D(`[${ss}.player.x,${ss}.player.z]`);ok(Math.hypot(pl[0]+7737,pl[1]+10815)<60,`cab dropped us at Bally's Chicago (${pl.map(Math.round)})`);ok(m0-await money()>50,'the fare was charged');
 // ---- the casino: walk up to a slot machine, its own menu; spin; blackjack; roulette
 ok(await D(`${ss}.venue('chi-ballys')`)==='casino','into the casino');await game(1);await shot('casino');
 await D(`${L}.act('slots')`);for(let i=0;i<4;i++){await press('spin');await game(2.2);}const sp=await D(`${ss}.st.money`);ok(sp>0,'played 4 spins (cash now '+sp+')');await shot('slots');await D(`${L}.close()`);
