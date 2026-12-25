@@ -9,7 +9,7 @@ const C=require("src/engines/mw/city.js");
 const FILL=require("src/engines/mw/fill.js");
 const RK=require("src/engines/mw/roadKit.js");
 const RP=require("src/engines/mw/ramps.js");
-const TR=require("src/engines/mw/terrain.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
+const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
 const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");
 const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
@@ -77,6 +77,7 @@ function windowPane(g,x,y,w,h,{frame='#e8e2d4',fw=3,dark='#24303c',light=false}=
  g.fillStyle=frame;g.fillRect(x+w/2-1,y,2,h);g.fillRect(x,y+h*.45,w,2);}
 const TEX={
  rsign(){return RK.paintSheet();},
+ snow(){const [c,g]=canvas(256);noiseFill(g,256,256,'#eef3f8',.06,5000,2);for(let y=0;y<256;y+=4){g.fillStyle=`rgba(140,160,190,${.05+Math.random()*.04})`;g.fillRect(0,y,256,1.5);}for(let i=0;i<300;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.random()*256,Math.random()*256,1,1);}return c;},/* groomed snow: corduroy lines, sparkle */
  asphalt(){const [c,g]=canvas(512);noiseFill(g,512,512,'#3d3f42',.12,26000,2);for(let i=0;i<30;i++){g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*60;y+=(Math.random()-.5)*60;g.lineTo(x,y);}g.stroke();}
   for(let i=0;i<8;i++){g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,20+Math.random()*50,10+Math.random()*30,Math.random()*3,0,7);g.fill();}return c;},
  walk(){const [c,g]=canvas(512);noiseFill(g,512,512,'#a7a39b',.1,14000,2);g.strokeStyle='rgba(60,55,50,.45)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,512);g.stroke();g.beginPath();g.moveTo(0,i*128);g.lineTo(512,i*128);g.stroke();}
@@ -259,7 +260,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   ...C.IND.KI.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','EMPRESS CHILI','#1d4f9b','#f2b51d'],['lm:convention','DUKE ENERGY CONVENTION CENTER','#0a2a4a','#ffffff'],['lm:iccindy','INDIANA CONVENTION CENTER','#1a1a1a','#ffffff'],['lm:heritage','HERITAGE BANK CENTER','#0a2a4a','#ffffff'],['lm:tql','TQL STADIUM','#f05123','#13294b'],['lm:victory','VICTORY FIELD','#c8102e','#ffffff'],['lm:ratefield','RATE FIELD','#000000','#ffffff'],['lm:steelyard','U.S. STEEL YARD','#1b3a6b','#ffffff'],
   ['lm:ballpark','GREAT AMERICAN BALL PARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
-  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS];
+  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
  const sign=(g,key,p,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
@@ -560,6 +561,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const fixUp=g=>{};void fixUp;
   for(const sg of city.segs){const cv=sg.curve;if(!cv||done.has(cv))continue;done.add(cv);
    const P=cv.draw||[[cv.x+cv.uA[0]*(cv.R+10),cv.z+cv.uA[1]*(cv.R+10)],...cv.pts,[cv.x+cv.uB[0]*(cv.R+10),cv.z+cv.uB[1]*(cv.R+10)]];
+   if(cv.local){ribbon(ga,P,-4.4,4.4,0,W);ribbon(Gp,P,-.12,.12,Y,yel);for(const sx of [-1,1])ribbon(Gp,P,sx*4.1-.07,sx*4.1+.07,Y,white);continue;}/* a two-lane country road */
    ribbon(ga,P,-9.2,9.2,0,W);
    const hw=C.IND.HWY.has(cv.name)||cv.name==='Dan Ryan Expy';if(!hw)continue;
    for(const sx of [-1,1]){ribbon(Gp,P,sx*.5-.08,sx*.5+.08,Y,yel);ribbon(Gp,P,sx*6-.08,sx*6+.08,Y,white);ribbon(Gp,P,sx*3-.07,sx*3+.07,Y,white,3);}
@@ -580,7 +582,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     for(const o of [-.15,.15]){const p=P(t,o-.07),q=P(t,o+.07),r=P(t+20,o+.07),w=P(t+20,o-.07);quad(Gp,[p[0],.02,p[1]],[q[0],.02,q[1]],[r[0],.02,r[1]],[w[0],.02,w[1]],[0,1,0],undefined,[230,190,40,255]);}}
    for(let o=-h+1;o<=h-1;o+=2.4){const c=P(1.5,o);for(let k=0;k<3;k++)obox(Gp,c[0],.35+k*.32,c[1],.95,.12,.06,Math.atan2(-uz,ux)+Math.PI/2,k%2?[240,240,236,255]:[236,110,20,255]);
     for(const s2 of [-.85,.85]){const f=P(1.5,o+s2);boxP(Gp,f[0]-.05,0,f[1]-.05,f[0]+.05,1.1,f[1]+.05,gray(60));}}}}}
- if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});}
+ if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});SKI.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,rnd,mover,lampPos,lampHead,fill:FL});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover,fill:FL,keep:keepOut});
  else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover,fill:FL});}
  RP.dress({bk,Gp,Gs,quad,boxP,sign},C.zoneOf,zone);// stunt jump ramps

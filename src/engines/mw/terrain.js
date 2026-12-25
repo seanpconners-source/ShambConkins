@@ -15,7 +15,10 @@ const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t
 const lerp=(a,b,k)=>a+(b-a)*k;
 // the East End's hilltop: the house on the corner of Gwendolyn and Kentucky View sits a little above the street
 const HOME_KNOLL={x:4436,z:-279,r:68,h:2.6};
+const SKI=require("src/engines/mw/skiHill.js");
 const FIELDS=[
+ // Perfect North Slopes (mw/skiHill.js): the ski hill south of I-74 in Indiana
+ {id:'perfectNorth',x0:SKI.BOX.x0-80,x1:SKI.BOX.x1+80,z0:SKI.ZB-20,z1:SKI.ZBACK,res:8,h:(x,z)=>SKI.skiH(x,z)},
  // the East End above Kellogg Avenue: the bluff climbs from the flats (Coney Island, California) to a rolling plateau
  {id:'eastEnd',x0:3530,x1:4860,z0:-760,z1:330,res:7,
   h(x,z){const rise=sm(256,-170,z)*sm(3530,3610,x);if(rise<=0)return 0;const roll=sm(-60,-160,z)*(2.6*Math.sin(x/83)*Math.cos(z/61)+1.8*Math.sin((x+z)/47));

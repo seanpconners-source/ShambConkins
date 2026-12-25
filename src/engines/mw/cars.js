@@ -30,6 +30,9 @@ const MODELS={// L, Wd, H (cabin top), wheel radius, wheelbase, mass, acc m/s²,
  jetski:{L:3.0,Wd:1.15,H:1.1,wr:.3,wb:2,mass:360,acc:9,top:25,grip:9,steer:.6,brake:6,name:'Jet ski',hp:400,boat:'jetski',moto:true,drag:.003,side:1.6,turn:1.9,seat:[.42,-.35]},
  pontoon:{L:7.4,Wd:2.6,H:2.3,wr:.3,wb:5,mass:1600,acc:2.8,top:12,grip:9,steer:.6,brake:4,name:'Pontoon boat',hp:1200,boat:'pontoon',drag:.012,side:2.4,turn:.7,seat:[.38,1.2],seatX:-.75},
  speedboat:{L:6.3,Wd:2.3,H:1.5,wr:.3,wb:4,mass:1200,acc:7,top:31,grip:9,steer:.6,brake:5,name:'Speedboat',hp:1000,boat:'speed',drag:.0018,side:2,turn:1.15,seat:[.42,.2],seatX:.45},
+ // on the snow at Perfect North (mw/ski.js steps them): a pair of skis you stand on, a snow tube you sit in
+ skis:{L:1.75,Wd:.55,H:1.75,wr:.05,wb:1.6,mass:80,acc:0,top:30,grip:9,steer:.6,brake:6,name:'Skis',hp:400,ski:'skis',seat:[.06,-.05],seatX:0},
+ tube:{L:1.35,Wd:1.35,H:.9,wr:.05,wb:1,mass:60,acc:0,top:24,grip:9,steer:.6,brake:4,name:'Snow tube',hp:400,ski:'tube',seat:[.12,-.1],seatX:0},
  swat:{L:6.2,Wd:2.3,H:3,wr:.42,wb:3.8,mass:8000,acc:6.2,top:40,grip:7,steer:.55,brake:12,name:'SWAT truck',hp:4500}};
 const PAINTS=[[178,28,30],[24,44,96],[226,226,222],[30,30,32],[120,124,130],[40,100,60],[196,160,40],[90,30,90],[200,90,30],[60,120,170],[150,20,60],[230,200,150],[20,90,100]];
 const TRAFFIC=['sedan','sedan','hatch','hatch','pickup','van','sedan','muscle','taxi','hatch','sedan','pickup','moto','bike'];
@@ -68,9 +71,14 @@ function boatMesh(R,M){const paint=W.geo(),trim=W.geo(),dec=W.geo(),P=[255,255,2
   W.obox(trim,0,1.35,1.0,1.0,.3,.04,0,GL);W.obox(trim,.45,1.15,-.1,.32,.18,.3,0,WH);W.obox(trim,-.45,1.15,-.1,.32,.18,.3,0,WH);W.obox(trim,0,1.15,-1.9,.95,.18,.4,0,WH);
   W.obox(trim,0,.95,-3.2,.22,.4,.22,0,DK);W.obox(trim,.45,1.45,.5,.15,.12,.05,0,DK);}
  return {paint:W.bake(R,paint),trim:W.bake(R,trim),dec:W.bake(R,dec),M};}
+// skis (two narrow boards with turned-up tips + poles' baskets) and a snow tube (a ring)
+function skiMesh(R,M){const paint=W.geo(),trim=W.geo(),dec=W.geo(),P=[255,255,255,255],DK=[30,30,34,255];
+ if(M.ski==='skis'){for(const s of [-1,1]){W.obox(paint,s*.13,.03,0,.045,.018,.8,0,P);W.obox(paint,s*.13,.07,.84,.045,.03,.06,0,P);W.obox(trim,s*.13,.09,-.05,.06,.05,.16,0,DK);}}
+ else{const n=12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=.5;W.obox(paint,Math.cos(a)*r,.18,Math.sin(a)*r,.2,.18,.15,-a,P);}W.obox(trim,0,.06,0,.32,.04,.32,0,DK);for(const s of [-1,1])W.obox(trim,s*.72,.3,0,.03,.03,.12,0,DK);}
+ return {paint:W.bake(R,paint),trim:W.bake(R,trim),dec:W.bake(R,dec),M};}
 function buildCarMeshes(R,atlasAt){
  const out={};const WHITE=[255,255,255,255],GLASS=[34,44,56,255],DARK=[28,28,30,255],CHROME=[170,172,176,255];
- for(const [kind,M] of Object.entries(MODELS)){if(M.two){out[kind]=twoMesh(R,M);continue;}if(M.boat){out[kind]=boatMesh(R,M);continue;}const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
+ for(const [kind,M] of Object.entries(MODELS)){if(M.two){out[kind]=twoMesh(R,M);continue;}if(M.boat){out[kind]=boatMesh(R,M);continue;}if(M.ski){out[kind]=skiMesh(R,M);continue;}const pf=profile(M,kind==='cruiser'||kind==='taxi'?'sedan':kind),paint=W.geo(),trim=W.geo(),dec=W.geo(),hw=M.Wd/2;
   // lower body: sides paint, edges: bottom dark, nose/tail bumpers dark lower edge, rest paint
   extrude([paint,paint],pf.low,hw,WHITE,(i,n)=>{const [z0,y0]=pf.low[i];if(n[1]<-.7)return [trim,DARK];return [paint,WHITE];});
   // cabin: glass all round, roof paint
@@ -160,7 +168,7 @@ function stepAir(c,dt,vf){const gy=heightAt(c.x,c.z),G=9.81;
  const vyG=(gy-c.y)/Math.max(dt,1e-3),pv=c.vyG||0;
  if((pv>1.2&&Math.abs(vf)>6&&vyG<pv-G*dt*2)||gy<c.y-.4){c.air=true;c.airT=0;c.vy=Math.max(0,Math.min(pv,16));c.y+=c.vy*dt;return;}
  c.y=gy;c.vyG=vyG;const L=c.M.L*.45,[fx,fz]=fwd(c),slope=(heightAt(c.x+fx*L,c.z+fz*L)-heightAt(c.x-fx*L,c.z-fz*L))/(2*L);c.pitch+=(-Math.atan(slope)-c.pitch)*Math.min(1,dt*10);}
-function stepCar(c,dt,inp){if(c.M.boat&&exports.boatStep)return exports.boatStep(c,dt,inp);const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx*fx+c.vz*fz,vs=c.vx*rx+c.vz*rz;
+function stepCar(c,dt,inp){if(c.M.boat&&exports.boatStep)return exports.boatStep(c,dt,inp);if(c.M.ski&&exports.skiStep)return exports.skiStep(c,dt,inp);const M=c.M,[fx,fz]=fwd(c),[rx,rz]=rgt(c);let vf=c.vx*fx+c.vz*fz,vs=c.vx*rx+c.vz*rz;
  if(c.air){c.x+=c.vx*dt;c.z+=c.vz*dt;c.yaw+=c.w*dt*.6;c.spin+=vf/M.wr*dt;stepAir(c,dt,vf);c.vf=vf;c.vs=vs;c.brakeLit=false;return;}
  const MD=c.mods||{},mk=1+.12*(MD.engine|0)+(MD.turbo?.15:0);M2.top=M.top*(1+.06*(MD.engine|0)+(MD.turbo?.06:0));M2.acc=M.acc*mk;M2.brake=M.brake*(1+.2*(MD.brakes|0));
  // velocity lives in the world: the body turns under it and the tyres pull it round at `grip` per second (the handbrake
@@ -197,7 +205,7 @@ function vsCar(a,b){const oa=obb(a),ob=obb(b),axes=[oa.ax[0],oa.ax[1],ob.ax[0],o
 // DENTS (Dec 24, owner: "cars should deform and fall apart as they get destroyed"): a hard hit pushes the body in where it
 // was hit: up to 6 dents per car [x,y,z (car metres: +X = the car's left, +Z forward), radius, depth], merged when a hit
 // lands on an old dent. Drawn by the mesh shader (render.js uDent), so every car crumples on its own with no mesh copies.
-function dent(c,dx,dz,sev){if(!c||!c.M||c.M.two||c.M.boat||sev<3.2)return;const [fx,fz]=fwd(c),M=c.M,l=Math.hypot(dx,dz)||1;let lx=(dx*fz-dz*fx)/l,lz=(dx*fx+dz*fz)/l;
+function dent(c,dx,dz,sev){if(!c||!c.M||c.M.two||c.M.boat||c.M.ski||sev<3.2)return;const [fx,fz]=fwd(c),M=c.M,l=Math.hypot(dx,dz)||1;let lx=(dx*fz-dz*fx)/l,lz=(dx*fx+dz*fz)/l;
  const t=Math.min((M.Wd/2)/Math.max(1e-3,Math.abs(lx)),(M.L/2)/Math.max(1e-3,Math.abs(lz))),x=lx*t,z=lz*t,y=M.H*.5,depth=Math.min(.42,.05+(sev-3.2)*.028),r=Math.min(1.25,.55+sev*.035);
  const D=c.dents||(c.dents=[]);let hit=null;for(const q of D)if(Math.hypot(q[0]-x,q[2]-z)<.6){hit=q;break;}
  if(hit){hit[4]=Math.min(.55,hit[4]+depth*.55);hit[3]=Math.max(hit[3],r);}else{D.push([x,y,z,r,depth,lx,lz]);if(D.length>6){D.sort((a,b)=>b[4]-a[4]);D.length=6;}}
@@ -209,7 +217,7 @@ function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx
 function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;{const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv<-3.2){dent(a,-h.nx,-h.nz,-rv*mb/t*1.6);dent(b,h.nx,h.nz,-rv*ma/t*1.6);}}
  const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv>=0)return 0;const j=-(1+e)*rv/(1/ma+1/mb);
  a.vx+=j*h.nx/ma;a.vz+=j*h.nz/ma;b.vx-=j*h.nx/mb;b.vz-=j*h.nz/mb;const [fx,fz]=fwd(b);b.w-=(fx*h.nz-fz*h.nx)*rv*.05;return -rv;}
-function collideWorld(c,city){if(c.M.boat)return c.bump||0;/* boats meet the shore in mw/boats.js */let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5||c.air&&c.y>b.top+.1)continue;if(b.kind==='ramp'&&(c.air||c.vx*b.fx+c.vz*b.fz>0))continue;/* a ramp's back only stops cars coming from behind */const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
+function collideWorld(c,city){if(c.M.boat)return c.bump||0;if(c.M.ski){const b=c.bump||0;c.bump=0;if(c.lift)return 0;if(b)return b;}/* boats meet the shore in mw/boats.js */let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5||c.air&&c.y>b.top+.1)continue;if(b.kind==='ramp'&&(c.air||c.vx*b.fx+c.vz*b.fz>0))continue;/* a ramp's back only stops cars coming from behind */const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
  for(const ci of city.solid.circ){if(Math.abs(ci.x-c.x)>12||Math.abs(ci.z-c.z)>12)continue;const h=vsCircle(c,ci.x,ci.z,ci.r);if(h)hard=Math.max(hard,resolveStatic(c,h));}
  return hard;}
 // model matrix (column-major): yaw, roll about forward, then translate

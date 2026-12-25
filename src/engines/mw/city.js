@@ -75,8 +75,8 @@ function buildRoads(){
   const sg=link(prev,tips[1],cv.name,'d');sg.hwy=true;sg.curve=cv;}
  // polyline roads (indy.js PATHS: I-74 to Indy): a chain of 'd' segments between its two end nodes, a node every ~24 m
  for(const P of IND.PATHS){const f=P.pts[0],l=P.pts[P.pts.length-1],A=nodes.find(q=>q.x===f[0]&&q.z===f[1]),Bn=nodes.find(q=>q.x===l[0]&&q.z===l[1]);if(!A||!Bn)continue;
-  let prev=A.id;for(let i=4;i<P.pts.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P.pts[i][0],z:P.pts[i][1],links:[],streets:[P.name],curve:true});const sg=link(prev,id,P.name,'d');sg.hwy=true;sg.curve=P;prev=id;}
-  const sg=link(prev,Bn.id,P.name,'d');sg.hwy=true;sg.curve=P;}
+  let prev=A.id;for(let i=4;i<P.pts.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P.pts[i][0],z:P.pts[i][1],links:[],streets:[P.name],curve:true});const sg=link(prev,id,P.name,'d');sg.hwy=!P.local;sg.curve=P;prev=id;}
+  const sg=link(prev,Bn.id,P.name,'d');sg.hwy=!P.local;sg.curve=P;}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
  for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
  // who has the right of way (Dec 25, owner: "traffic lights, stop signs... just like the real world"): downtowns and two main
@@ -304,7 +304,7 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
  for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
- box.push(...IND.CHI.solids(),...IND.KI.solids());
+ box.push(...IND.CHI.solids(),...IND.KI.solids());{const s=require("src/engines/mw/skiHill.js").solids();box.push(...s.box);}
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off

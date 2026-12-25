@@ -37,7 +37,7 @@ const XUCR=X_(85),XSIDE=X_(172),XTEMPLE=X_(180),XN250=X_(250),XSOLDR=X_(85),XSTU
 const LC_O=[X_(999),Z_(-490)],XCL=LC_O[0]-27.2,ZCL_N=LC_O[1]+62.9;// Lake Clearwater's origin (where its lane meets Clearwater Ln)
 
 const NS=[
- ['I-74',I74X,I74Z0,-336],['',I74E,ZWASH,ZWASH],// I-74's two ends (the road between is the I74 path below)
+ ['I-74',I74X,I74Z0,-336],['',I74E,ZWASH,ZWASH],['',-1960,-1112,-1112],// + the end of Perfect North's road (the lot)// I-74's two ends (the road between is the I74 path below)
  ...XS.filter(([n])=>n!=='Meridian St').map(([n,x])=>[n,x,IZ0,IZ1]),
  ['Meridian St',MER,-2082,IZ1],['Meridian St',MER,IZ0,-2250],['Keystone Ave',MER,Z82,IZ0],
  ['Union Chapel Rd',XUCR,Z82,Z80],['White River Dr',WRD,Z80,Z78],['',XSIDE,Z80,ZA],['N Temple Ave',XTEMPLE,ZB,Z78],['',XN250,ZBEACH,Z78],
@@ -47,6 +47,7 @@ const NS=[
  ['Fieldstone Dr',PERRY,-2930,-2418],['Park Dr',-5622,-2930,-2690],
  ...CHI.NS,...KI.NS,...OTR.NS,...EE.NS];
 const EW=[
+ ['',-1112,-1960,-1960],// Perfect North's lot (the end of Perfect Place)
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
  ['',I74Z0,I74X,I74X],['Washington St',ZWASH,IX1,I74E],// on east of East St: where I-74 comes in
  ['Market St',-2166,-4286,-4214],['Market St',-2166,-4070,IX1],
@@ -89,9 +90,14 @@ function makePath(name,V){const pts=fillet(V),cum=[0];for(let i=1;i<pts.length;i
  const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);return {name,pts,cum,len,at,near,R:1e4,draw:pts,box:{x0:Math.min(...xs)-40,x1:Math.max(...xs)+40,z0:Math.min(...zs)-40,z1:Math.max(...zs)+40}};}
 // I-74: up the gap from 9th St, a curve west, long gentle bends past Batesville, Greensburg and Shelbyville, into Washington St
 const I74=makePath('I-74',[[I74X,I74Z0,0],[I74X,-1680,260],[-1800,-1800,3000],[-2900,-1950,2000],[-3400,ZWASH,1500],[I74E,ZWASH,0]]);
-const PATHS=[I74];
+// Perfect Place: off I-74 at the Lawrenceburg exit, south through the hills to Perfect North's lot (mw/skiHill.js); it leaves
+// I-74 at one of the path's own nodes (city.js joins them)
+// (real order going west: the Ohio line, the Lawrenceburg / St. Leon exit for Perfect North, then Sunman and Batesville)
+const PN_A=(()=>{let bi=4,bd=1e18;for(let i=4;i<I74.pts.length-2;i+=4){const d=Math.abs(I74.cum[i]-I74.len*.45);if(d<bd){bd=d;bi=i;}}return I74.pts[bi];})();
+const PNRD=makePath('Perfect Place',[[PN_A[0],PN_A[1],0],[PN_A[0]-6,-1560,160],[-1560,-1290,200],[-1730,-1150,200],[-1960,-1112,0]]);PNRD.local=true;
+const PATHS=[I74,PNRD];
 // open ground round the path (the edge walls fill everything else): a box round it every 40 m
-const PATH_BOX=[];for(const P of PATHS)for(let s=0;s<=P.len;s+=40){const p=P.at(s);PATH_BOX.push({x0:p.x-70,x1:p.x+70,z0:p.z-70,z1:p.z+70,name:P.name,hwy:true});}
+const PATH_BOX=[];for(const P of PATHS)for(let s=0;s<=P.len;s+=40){const p=P.at(s);PATH_BOX.push({x0:p.x-70,x1:p.x+70,z0:p.z-70,z1:p.z+70,name:P.name,hwy:!P.local});}
 const onPath=(x,z,m)=>PATHS.some(P=>x>P.box.x0&&x<P.box.x1&&z>P.box.z0&&z<P.box.z1&&(P.near(x,z)?.d??1e9)<m);
 const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),...PATH_BOX,
  {x0:-640,x1:-320,z0:-362,z1:-310,name:'9th St'},
@@ -102,6 +108,7 @@ const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),...PATH_BOX,
  {x0:-4202,x1:-3562,z0:-2830,z1:-2570,name:'Solana'},
  {x0:-5882,x1:-4422,z0:-2490,z1:-2350,name:'I-65',hwy:true},
  {x0:-6122,x1:-5582,z0:-3000,z1:-2350,name:'Whitestown'},
+ {...require("src/engines/mw/skiHill.js").BOX,name:'Perfect North Slopes'},
  ...CHI.REGIONS,...KI.REGIONS,...OTR.REGIONS,...EE.REGIONS];
 const WORLD={x0:CHI.WORLD.x0,x1:EE.BOX.x1,z0:CHI.WORLD.z0,z1:1022};
 
@@ -347,7 +354,7 @@ function cutBridges(q){let parts=[q];for(const b of BRIDGES){const nx=[];for(con
 // [distance along I-74, text]: where they are on the real 105 miles (the Indiana line at mile 20, Batesville exit 149, Greensburg
 // exit 134, Shelbyville exit 116, I-465 at exit 94); OVERPASSES = county roads over it (distances)
 const OH_IN=-1100;// the Ohio-Indiana line on the map (north-south, west of Cincinnati, like the real one); I-74 crosses it at ~36%
-const EXITS=[[.372,'WELCOME TO INDIANA'],[.53,'BATESVILLE 1 MI'],[.64,'GREENSBURG EXIT 134'],[.77,'SHELBYVILLE 1 MI'],[.92,'INDIANAPOLIS 7']].map(([f,t])=>[Math.round(I74.len*f),t]);
+const EXITS=[[.372,'WELCOME TO INDIANA'],[.53,'BATESVILLE 1 MI'],[.64,'GREENSBURG EXIT 134'],[.77,'SHELBYVILLE 1 MI'],[.92,'INDIANAPOLIS 7'],[.45,'LAWRENCEBURG · PERFECT NORTH']].map(([f,t])=>[Math.round(I74.len*f),t]);
 const OVERPASSES=[.47,.7,.85].map(f=>Math.round(I74.len*f));
 function inRegion(x,z,m=0){return REGIONS.some(r=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m);}
 // boxes that fill WORLD minus the regions (the edge walls): sweep the region x-edges into strips
@@ -374,7 +381,7 @@ function placeName(x,z){
  if(z<-1850&&z>-2490&&x<-4422&&x>-5942)return 'I-65';
  if(z<=-1680&&x<-3700){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:(l.id==='jw'||l.id==='eiteljorg')?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'||l.id==='statehouse'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  {const n=onPath(x,z,160)&&I74.near(x,z);if(n){const f=n.s/I74.len;return x>OH_IN?'I-74 · Ohio':f<.72?'I-74 · Indiana':'I-74 · Shelby County';}}
- if(x<-330&&z<-322&&z>-1500)return 'I-74 · Ohio';
+ {const SK=require("src/engines/mw/skiHill.js");if(SK.inside(x,z)){const a=SK.AREAS.find(([,a0,a1])=>x>=a0&&x<a1);return z<SK.ZB-30?'Perfect North Slopes · Lawrenceburg, IN':'Perfect North · '+(a?a[0]:'the slopes');}}if(x<-330&&z<-322&&z>-1500)return 'I-74 · Ohio';
  // off the highway in the country: the town you're in or the county (real I-74: Hamilton County OH, then Dearborn, Ripley,
  // Decatur and Shelby counties in Indiana), from the nearest point of the road
  if(x<-480&&x>-4500&&z<-1200&&z>-2600){let bd=1e18,bs=0;const P=I74.pts;for(let i=0;i<P.length;i+=4){const d=(P[i][0]-x)**2+(P[i][1]-z)**2;if(d<bd){bd=d;bs=I74.cum[i];}}
