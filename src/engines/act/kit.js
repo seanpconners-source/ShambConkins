@@ -142,7 +142,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  G.run=async fn=>{try{try{s.fitCanvas?.();}catch{}await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));try{s.fitCanvas?.();}catch{}G.base=null;await fn();}catch(e){if(e!==STOP&&s.alive)throw e;}};
  // ---- screens
  // a list of big buttons under a title: items [{id,label,sub,tone,on,icon}] -> the chosen id. draw(x,W,H,k) paints the backdrop
- G.menu=({title='',sub='',items,draw=null,foot='',logo=null,cols=0,auto=null,y0=null})=>G.play({pad:false,enter:items.find(i=>i.on!==false)?.id,
+ G.menu=({title='',sub='',items,draw=null,foot='',logo=null,cols=0,auto=null,y0=null})=>G.play({pad:false,enter:items.find(i=>i.on!==false)?.id,autoId:auto,
   frame(){if(st.auto&&this.t>(st.fast?.06:.3)){const a=typeof auto==='function'?auto():auto;this.end((a||items.find(i=>i.on!==false)).id??a);}},
   act(id){if(items.some(i=>i.id===id)){sfx.play('select');this.end(id);}},
   draw(x,W,H){draw?draw(x,W,H,this.t):(x.fillStyle='#0d0b12',x.fillRect(0,0,W,H));const tall=H>W,n=items.length,cl=cols||(tall?(n>7?2:1):n>3?Math.min(3,Math.ceil(n/2)):1),rows=Math.ceil(n/cl);
@@ -177,6 +177,6 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  // the hand-over card names the player who should take the phone (both = a card for the two of them)
  G.pass=async(p,text,btn='Ready',both=false)=>{if(G.np>1&&!both){let n=0;await G.play({pad:false,frame(){if(n++>1)this.end();},draw(x,W,H){const g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,Math.max(W,H)*.7);g.addColorStop(0,'#2a2036');g.addColorStop(1,'#0a0810');x.fillStyle=g;x.fillRect(0,0,W,H);}});}/* nothing secret may show behind the hand-over card */const q=s.shared;s.shared=both&&q;let ok;try{const r=s.pass(p,text,btn);s.shared=q;ok=await r;}finally{s.shared=q;}if(!ok)throw STOP;};
  // debug.bot() = tests/online-native.mjs and the fuzzer: this phone plays itself from here on
- s.debug={G,st,bot:()=>{if(st.auto)return 0;st.auto=true;if(G.scene?.enter)G.scene.act?.(G.scene.enter);return 'auto';},get net(){return G.driver?.net?{tick:G.driver.tick,rolls:G.driver.rolls,resyncs:G.driver.resyncs,stalls:G.driver.stalls}:undefined;},get scene(){return G.scene;},hits:()=>G.hits,get pad(){return pad;}};
+ s.debug={G,st,bot:()=>{if(st.auto)return 0;st.auto=true;if(G.scene?.enter)G.scene.act?.(typeof G.scene.autoId==='string'?G.scene.autoId:G.scene.enter);return 'auto';},get net(){return G.driver?.net?{tick:G.driver.tick,rolls:G.driver.rolls,resyncs:G.driver.resyncs,stalls:G.driver.stalls}:undefined;},get scene(){return G.scene;},hits:()=>G.hits,get pad(){return pad;}};
  return G;}
 Object.assign(exports,{createAct,makeFx,makePad,STOP,PCOL,star,clamp,lerp,ease,back});
