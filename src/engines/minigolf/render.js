@@ -5,6 +5,7 @@
 // cam = {x,y (world point at the screen centre), k (px per unit), rot (0 = tee at the bottom, 1 = tee on the left)}.
 const P=require("src/engines/minigolf/physics.js");
 const S=require("src/data/minigolfSprites.js");
+const TD=require("src/engines/minigolf/trickDraw.js");
 const TC=.86,TS=.5,LAWN_Z=-1.2,RAIL_W=1.4;
 
 function proj(cam,W,H,x,y,z=0){let u,v;if(cam.rot){u=cam.y-y;v=x-cam.x;}else{u=x-cam.x;v=y-cam.y;}return [W/2+u*cam.k,H/2+(v*TC-z*TS)*cam.k];}
@@ -136,7 +137,8 @@ function decorFor(C,look,rot){
  const tall=(k,w)=>{const d=S.PICTURES[k];return d&&d.size?w*d.size[1]/d.size[0]:w;};
  const clearAbove=(x,y,w,h)=>{for(let t=0;t<=h/TC*1.05;t+=2){const px=rot?x-t:x,py=rot?y:y-t;if(!free(px,py,w*.4))return false;}return true;};
  for(let i=0;i<120&&out.length<22;i++){const x=x0-26+R()*(x1-x0+52),y=y0-26+R()*(y1-y0+52),k=props[Math.floor(R()*props.length)],w=(S.PICTURES[k]||{w:10}).w*(.8+R()*.4);if(k==='sign')continue;if(!free(x,y,w*.45+2)||!clearAbove(x,y,w,tall(k,w)))continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<(o.w+w)*.45))continue;out.push({k,x,y,w});}
- for(const p of C.hole.props||[])out.push({k:p.k,x:p.x,y:p.y,w:(S.PICTURES[p.k==='flag-sign'?'sign':p.k]||{w:10}).w*(p.s||1),text:p.text});
+ for(const p of C.hole.props||[])out.push({k:p.k,x:p.x,y:p.y,w:p.w||(S.PICTURES[p.k==='flag-sign'?'sign':p.k]||{w:10}).w*(p.s||1),text:p.text});
+ for(const b of C.blocks)if(b.look==='grave'||b.look==='gatepost'||b.look==='trunk'){const w=b.box[2]-b.box[0],cx=(b.box[0]+b.box[2])/2,y=b.box[3]-(b.look==='trunk'?1:.1);out.push({k:b.look==='trunk'?(C.hole.course==='isla'?'cartree':'pine'):b.look,x:cx,y,w:b.look==='trunk'?(C.hole.course==='isla'?w*4.6:w*2.6):w*1.12});}
  C[ck]=out;return out;
 }
 
@@ -187,12 +189,13 @@ function drawHole(x,W,H,cam,st){
   items.push({y,bb:it._bb,f:()=>{const q=it.sp;
    if(!q){it.draw(x,W,H,cam);return;}// not painted yet: drawn live this frame
    if(!q.cv)return;const t=cam.k/q.kc;if(Math.abs(t-1)<EXACT)x.drawImage(q.cv,q.sx,q.sy,q.w,q.h,Math.round(ox+q.bx),Math.round(oy+q.by),q.w,q.h);else x.drawImage(q.cv,q.sx,q.sy,q.w,q.h,ox+q.bx*t,oy+q.by*t,q.w*t,q.h*t);}});}
- for(const m of C.movers)moverItems(x,W,H,cam,st,m,items);
- for(const [i,p] of C.bumpers.entries()){const y=proj(cam,W,H,p.x,p.y+p.r,p.z)[1],[X,Y]=proj(cam,W,H,p.x,p.y,p.z),r=p.r*cam.k,h=2.2*TS*cam.k;items.push({y,bb:BB(X-r*2.4,Y-h-r*2.4,X+r*2.4,Y+r*1.6),f:()=>drawBumper(x,W,H,cam,p,st.T-(st.hit&&st.hit['b'+i]||-9))});}
+ for(const m of C.movers)if(!TD.mover(x,W,H,cam,st,m,items,proj,{drawBlock}))moverItems(x,W,H,cam,st,m,items);
+ TD.push(x,W,H,cam,st,items,proj);TD.bolts(x,W,H,cam,st,items,proj);
+ for(const [i,p] of C.bumpers.entries()){const y=proj(cam,W,H,p.x,p.y+p.r,p.z)[1],[X,Y]=proj(cam,W,H,p.x,p.y,p.z),r=p.r*cam.k,h=2.2*TS*cam.k;items.push({y,bb:BB(X-r*2.4,Y-h-r*2.4,X+r*2.4,Y+r*1.6),f:()=>drawBumper(x,W,H,cam,p,st.T-(st.hit&&st.hit['b'+i]||-9),look)});}
  for(const m of C.magnets){const g=C.topAt(m.x,m.y),z=g?g.z:0;const [X,Y]=proj(cam,W,H,m.x,m.y-6,z);items.push({y:Y,bb:propBB('magnet',X,Y,18*cam.k),f:()=>drawProp(x,'magnet',X,Y,18*cam.k,{t:st.T})});}
  for(const d of SP.live){const g=C.topAt(d.x,d.y),z=g?g.z:LAWN_Z;const [X,Y]=proj(cam,W,H,d.x,d.y,z);if(X<-d.w*cam.k*1.2||X>W+d.w*cam.k*1.2||Y<-10||Y>H+d.w*cam.k*2.5)continue;items.push({y:Y,bb:propBB(d.k==='flag-sign'?'sign':d.k,X,Y,d.w*cam.k),f:()=>drawProp(x,d.k==='flag-sign'?'sign':d.k,X,Y,d.w*cam.k,{t:st.T,text:d.text})});}
  {const cz=C.cupZ,[X,Y]=proj(cam,W,H,C.hole.cup[0],C.hole.cup[1],cz);items.push({y:Y+.02,bb:propBB('flag',X,Y,3.4*cam.k),f:()=>{if(st.flag===0)return;x.globalAlpha=st.flag??1;drawProp(x,'flag',X,Y,3.4*cam.k,{t:st.T,col:look.space?'#ffd23f':'#ff3b5c'});x.globalAlpha=1;}});}
- for(const bb of st.balls){if(bb.hidden)continue;const b=bb.b,gr=C.topAt(b.x,b.y),gz=b.air?(C.ground(b.x,b.y,b.z+.05)||{z:LAWN_Z}).z:b.z;const [X,Y]=proj(cam,W,H,b.x,b.y,gz);items.push({y:Y+.05,bb:ballBB(cam,W,H,bb,gz),f:()=>drawBall(x,W,H,cam,bb,gz,gr)});}
+ for(const bb of st.balls){if(bb.hidden||bb.b.ride&&bb.b.ride.k==='cannon')continue;const b=bb.b,gr=C.topAt(b.x,b.y),gz=b.air?(C.ground(b.x,b.y,b.z+.05)||{z:LAWN_Z}).z:b.z;const [X,Y]=proj(cam,W,H,b.x,b.y,gz);items.push({y:Y+.05,bb:ballBB(cam,W,H,bb,gz),f:()=>drawBall(x,W,H,cam,bb,gz,gr)});}
  items.sort((a,b)=>a.y-b.y);
  if(gx){// the standing sprites in order on the GL layer, under everything on the 2D canvas...
   for(const it of items)if(it.gl){const q=it.gl.sp,t=cam.k/q.kc;if(Math.abs(t-1)<EXACT)gx.quad(q.tex,q.sx,q.sy,q.w,q.h,Math.round(ox+q.bx),Math.round(oy+q.by),q.w,q.h);else gx.quad(q.tex,q.sx,q.sy,q.w,q.h,ox+q.bx*t,oy+q.by*t,q.w*t,q.h*t);}
@@ -217,7 +220,7 @@ function propBB(name,X,Y,wpx){const def=S.PICTURES[name],img=S.picture(name);
  if(img&&def){const sc=wpx/img.width,fx=def.foot?def.foot[0]/def.size[0]*img.width:img.width/2,fy=def.foot?def.foot[1]/def.size[1]*img.height:img.height;return BB(X-fx*sc,Y-fy*sc,X-fx*sc+img.width*sc,Y-fy*sc+img.height*sc);}
  return BB(X-wpx*1.2,Y-wpx*2.4,X+wpx*1.2,Y+wpx*.6);}
 function ballBB(cam,W,H,bb,gz){const b=bb.b,r=Math.max(5.5,P.BALL_R*cam.k*(bb.vis||1)),[sx,sy]=proj(cam,W,H,b.x,b.y,gz),[X,Y]=proj(cam,W,H,b.x,b.y,b.z+P.BALL_R*(bb.vis||1)-(bb.sinkDip||0)),e=r*1.7;
- return BB(Math.min(X,sx)-e,Math.min(Y,sy)-e,Math.max(X,sx)+e,Math.max(Y,sy)+e,bb.glow?18:4);}
+ return BB(Math.min(X,sx)-e,Math.min(Y,sy)-e-(b.up||0)*cam.k,Math.max(X,sx)+e,Math.max(Y,sy)+e,bb.glow?18:4);}
 function ptsBB(cam,W,H,pts,z0,z1){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of pts)for(const z of [z0,z1]){const [X,Y]=proj(cam,W,H,p[0],p[1],z);a=Math.min(a,X);b=Math.min(b,Y);c=Math.max(c,X);d=Math.max(d,Y);}return BB(a,b,c,d,6);}
 // a standing sprite in front of something moving: its shape erased from the 2D canvas (its own canvas, painted like its
 // atlas copy, drawn with destination-out)
@@ -298,7 +301,7 @@ function drawGreen(x,W,H,cam,st,g,waters,anim){
   if(g.water){x.globalAlpha=.25;x.strokeStyle='#fff';x.lineWidth=.35;for(let i=0;i<6;i++){const yy=g.box[1]+((i*7+st.T*2.5)%(g.box[3]-g.box[1]+4));x.beginPath();for(let xx=g.box[0];xx<=g.box[2];xx+=2)x.lineTo(xx,yy+Math.sin(xx*.4+st.T*2+i)*.5);x.stroke();}x.globalAlpha=1;}
   if(g.type==='out'){x.globalAlpha=.9;x.translate((g.box[0]+g.box[2])/2,(g.box[1]+g.box[3])/2);for(let i=0;i<3;i++){x.rotate(st.T*1.4+i*2.1);x.strokeStyle=['#8a4dff','#ff4dd2','#4dc3ff'][i];x.lineWidth=.6;x.beginPath();for(let a=0;a<9;a+=.3)x.lineTo(Math.cos(a)*a*.6,Math.sin(a)*a*.6);x.stroke();}x.globalAlpha=1;}
   x.restore();return;}
- const tkey=g.water?(look.space?'water-space':'water'):g.bridge?'bridge':g.type==='turf'?`${cid}-turf`:g.type==='carpet'?'carpet':g.type==='rough'?`${cid}-lawn`:g.type;
+ const tkey=g.water?(look.space?'water-space':look.blood?'water-blood':'water'):g.bridge?'bridge':g.type==='turf'?`${cid}-turf`:g.type==='carpet'?'carpet':g.type==='rough'?`${cid}-lawn`:g.type;
  x.fillStyle=pattern(x,tkey+'|'+cid,look,tileWorld(tkey));x.fillRect(g.box[0]-1,g.box[1]-1,g.box[2]-g.box[0]+2,g.box[3]-g.box[1]+2);
  if(!g.water){const sh=shadeCanvas(g);if(sh)x.drawImage(sh.c,sh.x0,sh.y0,sh.c.width/sh.K,sh.c.height/sh.K);
   // fringe: a darker band just inside every railed edge
@@ -466,7 +469,7 @@ function standingSprites(C,course,cam,st){
   for(const g of C.greens){if(g.water)continue;for(const e of g.edges){if(!e.rail)continue;const L=Math.hypot(e.x2-e.x1,e.y2-e.y1),n=Math.max(1,Math.ceil(L/7));for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,seg={x1:e.x1+(e.x2-e.x1)*f0,y1:e.y1+(e.y2-e.y1)*f0,x2:e.x1+(e.x2-e.x1)*f1,y2:e.y1+(e.y2-e.y1)*f1,z1:e.z1+(e.z2-e.z1)*f0,z2:e.z1+(e.z2-e.z1)*f1,nx:e.nx,ny:e.ny,h:g.rail};
     const ox=seg.nx*RAIL_W,oy=seg.ny*RAIL_W,pts=[];for(const [px,py,pz] of [[seg.x1,seg.y1,seg.z1],[seg.x2,seg.y2,seg.z2]])for(const [qx,qy] of [[px,py],[px+ox,py+oy]])for(const z of [pz,pz+seg.h,LAWN_Z])pts.push([qx,qy,z]);
     list.push({rot,d:Math.max(depth(rot,seg.x1+ox*.5,seg.y1+oy*.5,seg.z1),depth(rot,seg.x2+ox*.5,seg.y2+oy*.5,seg.z2))-1e-4,pts,draw:(x,W,H,cam)=>drawRail(x,W,H,cam,seg,cid,look)});}}}
-  for(const b of C.blocks){if(b.look==='mill'||b.look==='clown')continue;let d=-1e9;const pts=[];for(const p of b.pts){d=Math.max(d,depth(rot,p[0],p[1],b.base));pts.push([p[0],p[1],b.base],[p[0],p[1],b.top]);}
+  for(const b of C.blocks){if(b.look==='mill'||b.look==='clown'||b.look==='grave'||b.look==='gatepost'||b.look==='trunk')continue;let d=-1e9;const pts=[];for(const p of b.pts){d=Math.max(d,depth(rot,p[0],p[1],b.base));pts.push([p[0],p[1],b.base],[p[0],p[1],b.top]);}
    list.push({rot,d,pts,draw:(x,W,H,cam)=>drawBlock(x,W,H,cam,b.pts,b.base,b.top,b.look,look)});}
   for(const dd of decorFor(C,look,rot)){const k=dd.k==='flag-sign'?'sign':dd.k;if(k==='beacon'&&!S.has(k)){live.push(dd);continue;}
    const g=C.topAt(dd.x,dd.y),z=g?g.z:LAWN_Z;list.push({rot,d:depth(rot,dd.x,dd.y,z),prop:{k,x:dd.x,y:dd.y,z,w:dd.w,text:dd.text},draw:(x,W,H,cam)=>{const [X,Y]=proj(cam,W,H,dd.x,dd.y,z);drawProp(x,k,X,Y,dd.w*cam.k,{t:0,text:dd.text});}});}
@@ -551,14 +554,14 @@ function drawRail(x,W,H,cam,s,cid,look){
  x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=Math.max(1,cam.k*.12);x.beginPath();x.moveTo(...iA);x.lineTo(...iB);x.stroke();
 }
 function drawBlock(x,W,H,cam,pts,base,top,lk,look){
- const cols=lk==='brick'?['#b5452f','#8a2f1f']:lk==='log'?['#9a6a3a','#6d4524']:look.space?['#aab2c4','#6b7388']:['#c8a070','#8a6a40'];
+ const cols=lk==='fence'?['#8a94a8','#3a4050']:lk==='hedge'?['#3a7a3c','#1c4a24']:lk==='pipe'?['#b8764a','#5e3418']:lk==='trunk'?['#a87a4a','#4a2e16']:lk==='brick'?['#b5452f','#8a2f1f']:lk==='log'?['#9a6a3a','#6d4524']:look.space?['#aab2c4','#6b7388']:['#c8a070','#8a6a40'];
  for(let i=0;i<pts.length;i++){const A=pts[i],B=pts[(i+1)%pts.length],ex=B[0]-A[0],ey=B[1]-A[1],L=Math.hypot(ex,ey)||1;let nx=ey/L,ny=-ex/L;if(P.inPoly(pts,(A[0]+B[0])/2+nx*.05,(A[1]+B[1])/2+ny*.05)){nx=-nx;ny=-ny;}
   if(vOf(cam,nx,ny)<=.02)continue;const a=proj(cam,W,H,A[0],A[1],top),b=proj(cam,W,H,B[0],B[1],top),c=proj(cam,W,H,B[0],B[1],base),d=proj(cam,W,H,A[0],A[1],base);x.fillStyle=cols[1];x.beginPath();x.moveTo(...a);x.lineTo(...b);x.lineTo(...c);x.lineTo(...d);x.closePath();x.fill();
   if(lk==='brick'){x.save();x.clip();x.strokeStyle='rgba(255,220,200,.25)';x.lineWidth=1;const hh=Math.abs(d[1]-a[1]);for(let r=1;r<4;r++){x.beginPath();x.moveTo(a[0],a[1]+hh*r/4);x.lineTo(b[0],b[1]+hh*r/4);x.stroke();}x.restore();}}
  const A=aff(cam,W,H,top);x.setTransform(...A);x.fillStyle=cols[0];x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=.3;x.stroke();x.setTransform(1,0,0,1,0,0);
 }
-function drawBumper(x,W,H,cam,p,since){
- const flash=Math.max(0,1-since*4),[X,Y]=proj(cam,W,H,p.x,p.y,p.z),r=p.r*cam.k,h=2.2*TS*cam.k,img=pic('bumper');
+function drawBumper(x,W,H,cam,p,since,look){
+ const flash=Math.max(0,1-since*4),[X,Y]=proj(cam,W,H,p.x,p.y,p.z),r=p.r*cam.k,h=2.2*TS*cam.k,img=look&&look.bumper&&pic('bumper-'+look.bumper)||pic('bumper');
  x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(X+r*.15,Y+r*.15,r*1.05,r*TC*1.05,0,0,7);x.fill();
  if(img){x.drawImage(shrunk(img,r*2.1/img.width),X-r*1.05,Y-h-r*TC*1.05,r*2.1,r*2.1*TC);}
  else{x.fillStyle='#c0c6d2';x.fillRect(X-r,Y-h,r*2,h);x.beginPath();x.ellipse(X,Y,r,r*TC,0,0,Math.PI);x.fill();
@@ -578,7 +581,8 @@ function flat(x,W,H,cam,name,cx,cy,z,w,ang,fb){
 }
 function groundThings(x,W,H,cam,st,anim){
  const {C,T}=st;
- if(anim)for(const b of C.boost){const g=C.topAt((b.box[0]+b.box[2])/2,(b.box[1]+b.box[3])/2),z=g?g.z:0,cx=(b.box[0]+b.box[2])/2,cy=(b.box[1]+b.box[3])/2,w=b.box[2]-b.box[0],h=b.box[3]-b.box[1],ang=Math.atan2(b.dir[1],b.dir[0])+Math.PI/2;
+ TD.ground(x,W,H,cam,st,anim,flat);
+ if(anim)for(const b of C.boost){const g=C.topAt((b.box[0]+b.box[2])/2,(b.box[1]+b.box[3])/2),z=g?g.z:0;if(!TD.pad(x,W,H,cam,b,T,z,flat))continue;const cx=(b.box[0]+b.box[2])/2,cy=(b.box[1]+b.box[3])/2,w=b.box[2]-b.box[0],h=b.box[3]-b.box[1],ang=Math.atan2(b.dir[1],b.dir[0])+Math.PI/2;
   flat(x,W,H,cam,'boost',cx,cy,z+.02,Math.max(w,h),ang,{draw:g2=>{g2.fillStyle='rgba(20,10,60,.85)';g2.fillRect(-w/2,-h/2,w,h);for(let i=0;i<4;i++){const f=((T*2.5+i/4)%1);g2.fillStyle=`hsla(${(T*200+i*40)%360},100%,60%,${.4+.6*(1-f)})`;const yy=h/2-f*h;g2.beginPath();g2.moveTo(-w*.35,yy+2);g2.lineTo(0,yy-1.5);g2.lineTo(w*.35,yy+2);g2.lineTo(w*.35,yy+3.2);g2.lineTo(0,yy-.3);g2.lineTo(-w*.35,yy+3.2);g2.fill();}g2.strokeStyle='#57e1ff';g2.lineWidth=.4;g2.strokeRect(-w/2,-h/2,w,h);}});}
  if(anim)for(const c of C.conv){const g=C.topAt(c.pts[0][0]+.5,c.pts[0][1]+.5),z=g?g.z:0;x._drew=true;if(x._bbx)for(const p of c.pts){const [X,Y]=proj(cam,W,H,p[0],p[1],z+.02);growBB(x,X-2,Y-2,X+2,Y+2);}const A=aff(cam,W,H,z+.02);x.setTransform(...A);x.beginPath();c.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.save();x.clip();const pat=pattern(x,'conveyor|'+st.course.id,st.course.look,12),sp=Math.hypot(c.v[0],c.v[1]),off=(T*sp)%12;x.translate(0,c.v[1]<0?-off:off);x.fillStyle=pat;x.fillRect(c.box[0]-1,c.box[1]-13,c.box[2]-c.box[0]+2,c.box[3]-c.box[1]+26);x.restore();x.setTransform(1,0,0,1,0,0);}
  // a tunnel mouth right in front of the clown head is the clown's own mouth: no pipe drawn there
@@ -647,7 +651,7 @@ function drawGopher(x,X,Y,k,up){let img=pic('gopher');const w=5*k;if(img){img=sh
 // the ball: shadow on the ground, then a white golf ball with the player's face printed on it (the face rolls with the ball)
 function drawBall(x,W,H,cam,bb,gz,gr){
  const b=bb.b,k=cam.k,r=Math.max(5.5,P.BALL_R*k*(bb.vis||1));
- const [sx,sy]=proj(cam,W,H,b.x,b.y,gz),[X,Y]=proj(cam,W,H,b.x,b.y,b.z+P.BALL_R*(bb.vis||1)-(bb.sinkDip||0));
+ const [sx,sy]=proj(cam,W,H,b.x,b.y,gz),[X,Y0]=proj(cam,W,H,b.x,b.y,b.z+P.BALL_R*(bb.vis||1)-(bb.sinkDip||0)),Y=Y0-(b.up||0)*k;
  const air=Math.max(0,b.z-gz);x.fillStyle=`rgba(0,0,0,${Math.max(.12,.35-air*.02)})`;x.beginPath();x.ellipse(sx+r*.25,sy+r*.15,r*(1+air*.03),r*TC*(1+air*.03),0,0,7);x.fill();
  if(bb.sinkDip){x.save();const [cx,cy]=proj(cam,W,H,bb.cup[0],bb.cup[1],gz);x.beginPath();x.rect(0,0,W,cy+P.CUP_R*TC*k*.2);x.clip();}
  x.globalAlpha=bb.ghost?.55:1;

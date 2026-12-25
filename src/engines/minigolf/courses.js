@@ -92,7 +92,8 @@ const SPACEBALLS={id:'spaceballs',name:'Spaceball City Links',ref:'Spaceballs',t
   bumpers:[[16,74,2.4,110]],lost:[54,200]},
  ]};
 
-const COURSES=[BUSHWOOD,GILMORE,SPACEBALLS];
+const {ISLA,HILL,NIGHT}=require('src/engines/minigolf/courses2.js');
+const COURSES=[BUSHWOOD,GILMORE,SPACEBALLS,ISLA,HILL,NIGHT];
 for(const c of COURSES)c.holes.forEach((h,i)=>{h.course=c.id;h.n=i+1;h.key=c.id+'-'+(i+1);});
 const ALL_HOLES=COURSES.flatMap(c=>c.holes);
 const courseById=id=>COURSES.find(c=>c.id===id)||COURSES[0];

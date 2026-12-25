@@ -881,7 +881,11 @@
   "src/engines/tpirKit3.js",
   "src/data/newlyCouples.js",
   "src/engines/newly/art.js",
-  "src/engines/newlywedGame.js"
+  "src/engines/newlywedGame.js",
+  "src/engines/minigolf/tricks.js",
+  "src/engines/minigolf/courses2.js",
+  "src/engines/minigolf/trickArt.js",
+  "src/engines/minigolf/trickDraw.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

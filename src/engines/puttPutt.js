@@ -33,6 +33,9 @@ const {faceSprite}=require("src/headFacts.js");
 const COL=['#3aa8ff','#ff5a8a'],VMAX=CPU.VMAX,FONT='"SC Bangers","Impact","Arial Black",sans-serif',UI='"SC Nunito","Arial Rounded MT Bold",Arial,sans-serif';
 const NAMES={'-4':'CONDOR!!','-3':'ALBATROSS!','-2':'EAGLE!','-1':'BIRDIE!','0':'PAR','1':'BOGEY','2':'DOUBLE BOGEY','3':'TRIPLE BOGEY'};
 const limitOf=h=>h.par+3;           // most strokes on a hole; not holed by then = picked up, scored par+4
+// the three tours: the classics, the trick courses, and everything
+const TOURS=[{id:'tour',name:'The Grand Tour',short:'GRAND TOUR',ref:'18 holes',courses:['bushwood','gilmore','spaceballs'],look:{turf:'#ffd23f'}},{id:'tourtrick',name:'The Trick Shot Tour',short:'TRICK TOUR',ref:'18 holes',courses:['isla','hill','night'],look:{turf:'#ff8a3a'}},{id:'tourall',name:'The Whole Resort',short:'THE LOT',ref:'36 holes',courses:COURSES.map(c=>c.id),look:{turf:'#c084ff'}}];
+const isTour=id=>TOURS.some(t=>t.id===id),ALL_HOLES=COURSES.reduce((n,c)=>n+c.holes.length,0),TRICK_PTS=10;
 const ptsOf=(h,n)=>30*(h.par+4-n);  // points (higher = better) for the launcher; only strokes count
 
 async function minigolf(s){
@@ -48,7 +51,7 @@ async function minigolf(s){
  s.hint('Drag back from anywhere and let go: the dotted line shows where the ball starts and its first bounce, the ring the power. Pull all the way into the red for a wild Happy Gilmore drive. Pinch or use two fingers to look around; the eye button shows the whole hole. The player farther from the cup putts next. Sand slows you, water and falling off cost a stroke. Find the hidden lost ball on every hole.');
  // ------------------------------------------------------------ state
  let phase='loading',W=s.W,H=s.H,T=0,cam={x:30,y:60,k:6,rot:0},tcam=null,hole=null,C=null,course=null,plan=null,hi=0,turn=0,balls=[],cards=[[],[]],honor=0;
- let nextWait=0,aim=null,callout=null,fx=[],hits={},flyT=0,camMode='auto',manual=null,pinch=null,cpuJob=null,waitFin=null,lie=null,overview=false,scoreUI=null,menu={c:variant||'bushwood',n:board?3:6},menuHits=[],cardT=0,lostFound={},done=false;
+ let nextWait=0,aim=null,callout=null,fx=[],hits={},flyT=0,camMode='auto',manual=null,pinch=null,cpuJob=null,waitFin=null,lie=null,overview=false,scoreUI=null,menu={c:variant||'bushwood',n:board?3:6},menuHits=[],cardT=0,lostFound={},done=false,tricks=[0,0],shake=0;
  const moods=[{m:'normal',t:0},{m:'normal',t:0}],mood=(i,m,sec=1.6)=>{moods[i]={m,t:sec};if(m==='win')s.react?.(i,'happy',sec);else if(m==='sad'||m==='angry')s.react?.(i,'sad',sec);};
  const prof=()=>{const p=store.profile;if(!p)return null;const v=p.sitabout&&typeof p.sitabout==='object'?p.sitabout:{};p.sitabout={best:{...(v.best||{})},holes:{...(v.holes||{})},aces:+v.aces||0,lost:Array.isArray(v.lost)?v.lost.slice():[],rounds:+v.rounds||0};return p;};
  const saved=()=>store.profile?.sitabout||{best:{},holes:{},aces:0,lost:[],rounds:0};
@@ -85,19 +88,19 @@ async function minigolf(s){
  function tapUI(X,Y){if(pace.meter&&pace.box&&performance.now()-pace.boxT<600&&phase!=='menu'&&phase!=='benchres'){const [bx,by,bw,bh]=pace.box;if(X>=bx&&X<=bx+bw&&Y>=by&&Y<=by+bh){saveLog();return true;}}
   for(const h of uiHits)if(X>=h.x&&X<=h.x+h.w&&Y>=h.y&&Y<=h.y+h.h){h.f();snd.tick();return true;}if(phase==='menu'||phase==='benchres'){for(const h of menuHits)if(X>=h.x&&X<=h.x+h.w&&Y>=h.y&&Y<=h.y+h.h){h.f();snd.tick();return true;}}return false;}
  // ------------------------------------------------------------ the round
- function holesFor(cid,n,st=0){if(cid==='tour')return COURSES.flatMap(c=>c.holes).slice(0,18);const co=courseById(cid);return co.holes.slice(st,st+n);}
+ function holesFor(cid,n,st=0){const T0=TOURS.find(q=>q.id===cid);if(T0)return T0.courses.flatMap(id=>courseById(id).holes);const co=courseById(cid);return co.holes.slice(st,st+n);}
  async function chooseRound(){
   if(board){// board: three holes, a random course and side (both phones deal the same from the seed)
    const cid=variant||COURSES[Math.floor(s.random()*COURSES.length)].id,st=s.random()<.5?0:3;return {cid,list:holesFor(cid,3,st)};}
   if(net&&me!==0){phase='menu-wait';while(s.alive&&!gotSetup&&!netGone)await new Promise(r=>setTimeout(r,60));if(!gotSetup)return null;const {c:cid,n,st}=gotSetup;return {cid,list:holesFor(cid,n,st)};}
   await loadPictures(SP.MENU_PICTURES,10000);if(!s.alive)return null;
   phase='menu';await new Promise(res=>{menu.go=res;if(menu.auto){menu.auto=false;menu.go=null;res();}});
-  const r={cid:menu.c,list:holesFor(menu.c,menu.c==='tour'?18:menu.n,0)};if(net)net.send({setup:{c:menu.c,n:r.list.length,st:0}});return r;
+  const r={cid:menu.c,list:holesFor(menu.c,isTour(menu.c)?36:menu.n,0)};if(net)net.send({setup:{c:menu.c,n:r.list.length,st:0}});return r;
  }
  // ------------------------------------------------------------ holes
  // a hole is turned (tee on the left) when that fits the screen better, but never one with a set piece built to face
  // the tee (windmill, clown head): those are pictures standing up toward the camera, so turned they'd sit sideways
- function rotFor(h,c){const facing=(h.movers||[]).some(m=>m.kind==='windmill')||(h.blocks||[]).some(b=>b.look==='clown');
+ function rotFor(h,c){const facing=h.upright||(h.movers||[]).some(m=>m.kind==='windmill')||(h.blocks||[]).some(b=>b.look==='clown');
   return !facing&&((W>H*1.1)!==((c.bbox[2]-c.bbox[0])>(c.bbox[3]-c.bbox[1])))?1:0;}
  // A hole is painted before it is shown: the first one on the loading screen, every next one while the scorecard of the
  // one before is up (P.compile keeps one C per hole, so the caches painted here are the ones the hole is drawn from).
@@ -138,7 +141,7 @@ async function minigolf(s){
  // lining up, which on a phone pushed frames past 16.7 ms for seconds. No Worker, or one that fails = the old in-frame planner.
  let planner=null,planId=0;
  function makePlanner(){if(planner!==null)return planner;planner=false;
-  try{const ids=['src/engines/minigolf/physics.js','src/engines/minigolf/cpu.js'],src=typeof require.src==='function'?ids.map(id=>require.src(id)):[];
+  try{const ids=['src/engines/minigolf/physics.js','src/engines/minigolf/cpu.js','src/engines/minigolf/tricks.js'],src=typeof require.src==='function'?ids.map(id=>require.src(id)):[];
    if(typeof Worker==='undefined'||typeof Blob==='undefined'||src.length!==ids.length||src.some(t=>!t))return planner;
    const code="'use strict';const modules={"+ids.map((id,i)=>JSON.stringify(id)+':'+src[i]).join(',')+"};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}"+
     "const P=require("+JSON.stringify(ids[0])+"),CPU=require("+JSON.stringify(ids[1])+"),HOLES=new Map();"+
@@ -180,13 +183,24 @@ async function minigolf(s){
   else if(k==='boost'){snd.boost();say(course.id==='spaceballs'?'LUDICROUS SPEED!':'BOOST!',course.id==='spaceballs'?"they've gone to plaid":'',1,'fx');}
   else if(k==='tunnel'){course.look.space?snd.portal():snd.tunnel();if(course.id==='spaceballs')say('THE SCHWARTZ!','',.8,'fx');}
   else if(k==='tramp'){snd.tramp();say('BOING!','',.7,'fx');}
+  else if(k==='loopin'){snd.loopIn();vibrate(8);}
+  else if(k==='loop'){hits['l'+d.i]=T;snd.loop();trick(bb,course.id==='isla'?'RIB CAGE!':course.id==='night'?'DEAD MAN\'S LOOP!':'LOOP THE LOOP!');}
+  else if(k==='loopback'){snd.slide();say('NOT ENOUGH SPEED','the ball rolled back down',1.1,'bad');}
+  else if(k==='loopfall'){snd.thud(80);say('IT FELL OFF THE LOOP!','hit it a little harder',1.2,'bad');mood(bb.i,'sad');}
+  else if(k==='tube'){snd.tubeIn();}
+  else if(k==='tubeout'){snd.tubeOut();puff(d.x,d.y,b.z,'#ffffff',8,.35);trick(bb,'DOWN THE TUBE!');}
+  else if(k==='cannonin'){snd.fuse();say(course.id==='night'?'BURIED ALIVE!':'FIRE IN THE HOLE!','',.9,'fx');}
+  else if(k==='cannon'){hits['c'+d.i]=T;snd.cannon();vibrate([30,30,60]);shake=1;burst(b.x,b.y,b.z+2,['#ffd23f','#ff7a2a','#fff'],26);}
+  else if(k==='ring'){hits['r'+d.i]=T;snd.ring();vibrate(16);burst(d.x,d.y,b.z,['#ffe14d','#fff','#ffb02a'],24,'confetti');trick(bb,'THROUGH THE RING!');}
   else if(k==='land'){snd.thud(d.hard);puff(d.x,d.y,b.z,'#ddd',5,.3);}
   else if(k==='gopher'){snd.gopher();say('GOPHER!','"I\'m gonna get you, gopher"',1,'bad');mood(bb.i,'angry');}
   else if(k==='lip'){snd.lip();say('LIPPED OUT!','',1,'bad');mood(bb.i,'sad');}
   if(hole.lost&&!lostFound[hole.key]&&human(bb.i)&&Math.hypot(b.x-hole.lost[0],b.y-hole.lost[1])<2.6)findLost(bb);
  }
+ // a trick shot: worth points on top of the strokes (once per trick and hole), and the crowd loves it
+ function trick(bb,name){const key=hole.key+'|'+name;const L=bb.tricks||(bb.tricks=new Set());if(L.has(key)){say(name,'',.8,'fx');return;}L.add(key);tricks[bb.i]++;snd.cheer(false);say(name,`trick shot +${TRICK_PTS}`,1.2,'good');mood(bb.i,'win',1.4);s.setScores(pointsNow());}
  function findLost(bb){lostFound[hole.key]=true;snd.lost();burst(hole.lost[0],hole.lost[1],1,['#ffe14d','#fff'],20);
-  const p=prof();if(p&&!p.sitabout.lost.includes(hole.key)){p.sitabout.lost.push(hole.key);saveSoon();say('LOST BALL FOUND!',`${p.sitabout.lost.length} of 18 found`,1.8,'good');}else say('LOST BALL!','already in your collection',1.2,'good');}
+  const p=prof();if(p&&!p.sitabout.lost.includes(hole.key)){p.sitabout.lost.push(hole.key);saveSoon();say('LOST BALL FOUND!',`${p.sitabout.lost.length} of ${ALL_HOLES} found`,1.8,'good');}else say('LOST BALL!','already in your collection',1.2,'good');}
  // a shot is over: sunk, stopped, or a penalty. Online the watching phone waits for the shooter's word on where it ended.
  function resolve(k,bb){
   snd.rolling(0);const b=bb.b;
@@ -196,8 +210,8 @@ async function minigolf(s){
  function settle(k,bb){
   const b=bb.b;
   if(k==='sink'){sinkBall(bb);return;}
-  if(k==='splash'||k==='ob'||k==='chomp'){bb.strokes++;const txt=k==='splash'?'SPLASH!':k==='chomp'?'CHOMP!':'OUT OF BOUNDS!',sub=k==='chomp'?'"That gator ate my ball!" +1 stroke':'+1 stroke, back to your lie';
-   if(k==='splash'){snd.splash();burst(b.x,b.y,0,[course.look.space?'#d27bff':'#9fd8ff','#fff'],22);}else if(k==='chomp')snd.chomp();else snd.splash();
+  if(k==='splash'||k==='ob'||k==='chomp'){bb.strokes++;const txt=k==='splash'?'SPLASH!':k==='chomp'?'CHOMP!':'OUT OF BOUNDS!',sub=k==='chomp'?(course.id==='isla'?'"Must go faster!" +1 stroke':'"That gator ate my ball!" +1 stroke'):'+1 stroke, back to your lie';
+   if(k==='splash'){snd.splash();burst(b.x,b.y,0,[course.look.blood?'#d8202a':course.look.space?'#d27bff':'#9fd8ff',course.look.blood?'#ff8a8a':'#fff'],22);}else if(k==='chomp')snd.chomp();else snd.splash();
    say(txt,sub,1.4,'bad');mood(bb.i,'angry',2);bb.hidden=true;phase='penalty';setTimeout(()=>{if(!s.alive)return;Object.assign(b,P.newBall(bb.lie.x,bb.lie.y,C));b.z=bb.lie.z;b.rest=true;bb.hidden=false;afterShot(bb);},900);return;}
   b.rest=true;b.vx=b.vy=0;afterShot(bb);}
  function afterShot(bb){if(!bb.done&&bb.strokes>=limitOf(hole)){bb.done=true;bb.picked=true;bb.hidden=true;cards[bb.i][hi]=hole.par+4;say('PICK UP',`${limitOf(hole)} strokes is the limit`,1.3,'bad');}
@@ -218,7 +232,7 @@ async function minigolf(s){
   phase='card';cardT=0;nextWait=0;s.setScores(pointsNow());scoreUI={next:()=>{if(nextWait)return;if(hi+1<plan.list.length&&!prepReady(hi+1)){nextWait=performance.now();scoreUI.go=go;return;}go();}};
   setTimeout(()=>{if(s.alive&&phase==='card'&&scoreUI)scoreUI.next();},board?3600:5200);}
  const strokesNow=i=>cards[i].reduce((a,v)=>a+(v||0),0),parNow=i=>plan.list.reduce((a,h,j)=>a+(cards[i][j]!=null?h.par:0),0);
- function pointsNow(){return [0,1].map(i=>plan.list.reduce((a,h,j)=>a+(cards[i][j]!=null?ptsOf(h,cards[i][j]):0),0));}
+ function pointsNow(){return [0,1].map(i=>plan.list.reduce((a,h,j)=>a+(cards[i][j]!=null?ptsOf(h,cards[i][j]):0),tricks[i]*TRICK_PTS));}
  const toPar=i=>{const d=strokesNow(i)-parNow(i);return d===0?'E':d>0?'+'+d:String(d);};
  function finishRound(){phase='over';done=true;const pts=pointsNow();s.setScores(pts);
   const p=prof();if(p&&!board&&!net&&plan.list.length>=3){const key=plan.cid+'-'+plan.list.length;for(let i=0;i<2;i++){if(!human(i))continue;const n=strokesNow(i);if(!(p.sitabout.best[key]<=n))p.sitabout.best[key]=n;}p.sitabout.rounds++;profDirty=false;saveProfile(p);}
@@ -357,7 +371,7 @@ async function minigolf(s){
   x.drawImage(cardCv,0,0);}
  function paintCard(final){const {list,n,rows,per,w,cell,rowH,h,X,Y}=cardBox(final);
   const paper=paperLayer(final);if(paper)x.drawImage(paper,0,0);else{x.fillStyle='#f6f0dc';x.beginPath();x.roundRect(X,Y,w,h,14);x.fill();x.strokeStyle='#c9b98a';x.lineWidth=2;x.stroke();}
-  text(final?'FINAL SCORECARD':`AFTER HOLE ${hi+1}`,W/2,Y+24,clamp(w*.045,16,26),'#2a3a22','center',FONT,400);text(`${course.name}${plan.cid==='tour'?' · Grand Tour':''}`,W/2,Y+46,12,'#6a5a3a','center',UI,800);
+  text(final?'FINAL SCORECARD':`AFTER HOLE ${hi+1}`,W/2,Y+24,clamp(w*.045,16,26),'#2a3a22','center',FONT,400);text(`${course.name}${isTour(plan.cid)?' · '+TOURS.find(q=>q.id===plan.cid).name:''}`,W/2,Y+46,12,'#6a5a3a','center',UI,800);
   const lx=X+12,cw=cell,c0=lx+100;
   for(let r=0;r<rows;r++){const y0=Y+60+r*rowH*4.3,from=r*per,to=Math.min(n,from+per);
    text('HOLE',lx,y0+rowH*.5,12,'#2a3a22');text('PAR',lx,y0+rowH*1.5,12,'#2a3a22');
@@ -393,42 +407,45 @@ async function minigolf(s){
    x.fillStyle='rgba(255,255,255,.8)';for(const [cx,cy,r] of [[.2,.12,.06],[.27,.1,.045],[.75,.18,.05],[.82,.16,.04]]){x.beginPath();x.arc(cx*W,cy*H,r*Math.max(W,H),0,7);x.fill();}
    R.drawProp(x,'oak',W*.1,H*.6,W*.22,{});R.drawProp(x,'pine',W*.9,H*.6,W*.14,{});R.drawProp(x,'flag',W*.72,H*.62,W*.06,{t:T});}
   x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,W,H);
-  const logo=SP.picture('logo'),lw=Math.min(W*.9,560);let y=Math.max(fb.top+10,H*.05);
+  const logo=SP.picture('logo'),lw=Math.min(W*.9,560,W>H*1.1?H*.62:H*.5);let y=Math.max(fb.top+10,H*.05);
   if(logo){const lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,y,lw,lh);y+=lh+6;}
-  else{const fs=fitText('SITABOUT',clamp(W*.15,40,110),lw,FONT,400);x.font=`400 ${Math.round(fs)}px ${FONT}`;x.textAlign='center';x.textBaseline='top';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#0b3d1a';x.strokeText('SITABOUT',W/2,y);const g=x.createLinearGradient(0,y,0,y+fs);g.addColorStop(0,'#fff59a');g.addColorStop(1,'#ffb21f');x.fillStyle=g;x.fillText('SITABOUT',W/2,y);y+=fs*.92;
+  else{const fs=fitText('SITABOUT',clamp(W*.15,40,Math.min(110,H*.13)),lw,FONT,400);x.font=`400 ${Math.round(fs)}px ${FONT}`;x.textAlign='center';x.textBaseline='top';x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#0b3d1a';x.strokeText('SITABOUT',W/2,y);const g=x.createLinearGradient(0,y,0,y+fs);g.addColorStop(0,'#fff59a');g.addColorStop(1,'#ffb21f');x.fillStyle=g;x.fillText('SITABOUT',W/2,y);y+=fs*.92;
    const f2=fs*.42;x.font=`400 ${Math.round(f2)}px ${FONT}`;x.lineWidth=f2*.2;x.strokeText('MINI GOLF',W/2,y);x.fillStyle='#fff';x.fillText('MINI GOLF',W/2,y);y+=f2*1.15;x.textBaseline='middle';
    text('the couch-potato cousin of Walkabout Mini Golf',W/2,y+6,clamp(W*.03,10,14),'rgba(255,255,255,.9)','center',UI,800);y+=24;}
-  const sv=saved(),opts=variant?[courseById(variant)]:[...COURSES,{id:'tour',name:'The Grand Tour',ref:'All 18 holes',tag:'Bushwood, Waterbury and Spaceball City back to back.',look:{turf:'#ffd23f'}}];
-  const wide=W>H*1.1,cols=wide?opts.length:Math.min(2,opts.length),cw=Math.min((W-24-(cols-1)*10)/cols,wide?260:300),chh=Math.min(wide?H*.34:H*.2,170),rows=Math.ceil(opts.length/cols);
+  const sv=saved(),opts=variant?[courseById(variant)]:[...COURSES,...TOURS];
+  // six course cards in a grid that uses the height there is, the three tours as a row of pills under them
+  const cs=opts.filter(o=>!isTour(o.id)),ts=opts.filter(o=>isTour(o.id)),wide=W>H*1.1,cols=Math.min(cs.length,wide?3:2),rows=Math.ceil(cs.length/cols),foot=(isTour(menu.c)?0:46)+Math.min(64,H*.12)+48+(ts.length?44:0),free=H-y-foot;
+  const cw=Math.min((W-24-(cols-1)*10)/cols,wide?300:320),chh=clamp((free-rows*10)/rows,54,170);
   const gx=(W-(cols*cw+(cols-1)*10))/2;
-  opts.forEach((o,i)=>{const cx=gx+(i%cols)*(cw+10),cy=y+Math.floor(i/cols)*(chh+10),sel=menu.c===o.id;
-   x.save();x.beginPath();x.roundRect(cx,cy,cw,chh,14);x.clip();const art=SP.picture(o.id+'-card');if(art){const sc=Math.max(cw/art.width,chh/art.height);x.drawImage(art,cx+(cw-art.width*sc)/2,cy+(chh-art.height*sc)/2,art.width*sc,art.height*sc);}
-   else{const g=x.createLinearGradient(cx,cy,cx,cy+chh);const L=o.look;g.addColorStop(0,o.id==='spaceballs'?'#1a1050':o.id==='tour'?'#c0392b':'#7cc8ff');g.addColorStop(1,L.turf||'#4fae46');x.fillStyle=g;x.fillRect(cx,cy,cw,chh);
-    const ic={bushwood:'oak',gilmore:'palm',spaceballs:'crystal',tour:'flag'}[o.id];R.drawProp(x,ic,cx+cw*.82,cy+chh*.95,chh*.5,{t:T});if(o.id==='gilmore')R.drawProp(x,'castle',cx+cw*.6,cy+chh*.95,chh*.42,{});if(o.id==='bushwood')R.drawProp(x,'cart',cx+cw*.6,cy+chh*.95,chh*.42,{});if(o.id==='spaceballs')R.drawProp(x,'dish',cx+cw*.62,cy+chh*.95,chh*.36,{});}
-   const g2=x.createLinearGradient(0,cy,0,cy+chh);g2.addColorStop(0,'rgba(0,0,0,.65)');g2.addColorStop(.6,'rgba(0,0,0,.1)');x.fillStyle=g2;x.fillRect(cx,cy,cw,chh);x.restore();
+  cs.forEach((o,i)=>{const cx=gx+(i%cols)*(cw+10),cy=y+Math.floor(i/cols)*(chh+10),sel=menu.c===o.id;
+   x.save();x.beginPath();x.roundRect(cx,cy,cw,chh,14);x.clip();const art=SP.picture(o.id+'-card');if(art){const sc=Math.max(cw/art.width,chh/art.height);x.drawImage(art,cx+(cw-art.width*sc)/2,cy+(chh-art.height*sc)*.6,art.width*sc,art.height*sc);}
+   else{const g=x.createLinearGradient(cx,cy,cx,cy+chh);const L=o.look;g.addColorStop(0,o.id==='spaceballs'?'#1a1050':'#7cc8ff');g.addColorStop(1,L.turf||'#4fae46');x.fillStyle=g;x.fillRect(cx,cy,cw,chh);}
+   const g2=x.createLinearGradient(0,cy,0,cy+chh);g2.addColorStop(0,'rgba(0,0,0,.78)');g2.addColorStop(.62,'rgba(0,0,0,.12)');x.fillStyle=g2;x.fillRect(cx,cy,cw,chh);x.restore();
    x.strokeStyle=sel?'#ffd23f':'rgba(255,255,255,.35)';x.lineWidth=sel?4:2;x.beginPath();x.roundRect(cx,cy,cw,chh,14);x.stroke();
-   text(o.name.toUpperCase(),cx+12,cy+20,fitText(o.name.toUpperCase(),clamp(cw*.085,13,22),cw-24,FONT,400),'#fff','left',FONT,400);text(o.ref,cx+12,cy+40,11,'#ffd23f','left',UI,800);
-   const best=o.id==='tour'?sv.best?.['tour-18']:sv.best?.[o.id+'-6'];text(best?`best 6: ${best}`:(o.tag||'').slice(0,40),cx+12,cy+56,10,'rgba(255,255,255,.85)','left',UI,700);
+   text(o.name.toUpperCase(),cx+12,cy+18,fitText(o.name.toUpperCase(),clamp(cw*.085,13,22),cw-24,FONT,400),'#fff','left',FONT,400);text(o.ref,cx+12,cy+36,11,'#ffd23f','left',UI,800);
+   const best=sv.best?.[o.id+'-6'],line=best?`best 6: ${best}`:o.tag||'';if(chh>66)text(line,cx+12,cy+51,fitText(line,10,cw-24,UI,700),'rgba(255,255,255,.9)','left',UI,700);
+   if(i>2&&!sv.holes?.[o.holes[0].key]&&cw>120){const fw=38;x.fillStyle='#ff3a5a';x.beginPath();x.roundRect(cx+cw-fw-8,cy+chh-24,fw,17,8);x.fill();text('NEW',cx+cw-fw/2-8,cy+chh-15,11,'#fff','center',FONT,400);}
    menuHits.push({x:cx,y:cy,w:cw,h:chh,f:()=>{menu.c=o.id;}});});
-  y+=rows*(chh+10)+4;
-  if(menu.c!=='tour'){const lens=[3,6],bw=Math.min(130,(W-40)/2);lens.forEach((n,i)=>{const bx=W/2-(lens.length*bw+(lens.length-1)*10)/2+i*(bw+10),sel=menu.n===n;pill(bx,y,bw,38,sel?'#ffd23f':'rgba(0,0,0,.55)','rgba(255,255,255,.4)');text(n===3?'FRONT 3':'ALL 6 HOLES',bx+bw/2,y+19,14,sel?'#1a1a1a':'#fff','center');menuHits.push({x:bx,y,w:bw,h:38,f:()=>{menu.n=n;}});});y+=48;}
+  y+=rows*(chh+10);
+  if(ts.length){const tw=Math.min((W-24-20)/3,210),tx=(W-(tw*3+20))/2;ts.forEach((o,i)=>{const bx=tx+i*(tw+10),sel=menu.c===o.id,b=sv.best?.[o.id+'-'+(o.id==='tourall'?36:18)];pill(bx,y,tw,34,sel?'#ffd23f':'rgba(0,0,0,.6)',sel?'#fff':o.look.turf);text(o.short,bx+tw/2,y+12,fitText(o.short,15,tw-12,FONT,400),sel?'#1a1a1a':'#fff','center',FONT,400);text(b?`${o.ref} · best ${b}`:o.ref,bx+tw/2,y+26,9.5,sel?'#3a2a00':'#ffd23f','center',UI,800);menuHits.push({x:bx,y,w:tw,h:34,f:()=>{menu.c=o.id;}});});y+=44;}
+  if(!isTour(menu.c)){const lens=[3,6],bw=Math.min(130,(W-40)/2);lens.forEach((n,i)=>{const bx=W/2-(lens.length*bw+(lens.length-1)*10)/2+i*(bw+10),sel=menu.n===n;pill(bx,y,bw,38,sel?'#ffd23f':'rgba(0,0,0,.55)','rgba(255,255,255,.4)');text(n===3?'FRONT 3':'ALL 6 HOLES',bx+bw/2,y+19,14,sel?'#1a1a1a':'#fff','center');menuHits.push({x:bx,y,w:bw,h:38,f:()=>{menu.n=n;}});});y+=48;}
   const gw=Math.min(W*.7,320),gh=Math.min(64,H*.09),gx2=(W-gw)/2,gy=Math.min(y+6,H-gh-40);pill(gx2,gy,gw,gh,'#2fbf4a','#fff');text('TEE OFF',W/2,gy+gh/2,gh*.48,'#fff','center',FONT,400);
   menuHits.push({x:gx2,y:gy,w:gw,h:gh,f:()=>{if(menu.go){const g=menu.go;menu.go=null;snd.putt(.6);g();}}});
   {const fs=clamp(W*.03,11,14),bw=fs*7.4,bh=fs*2.3,bx=10,by=H-bh-10;pill(bx,by,bw,bh,pace.meter?'rgba(255,210,63,.9)':'rgba(0,0,0,.5)','rgba(255,255,255,.3)');
    text(pace.meter?'FPS METER ON':'FPS METER',bx+bw/2,by+bh/2,fs*.82,pace.meter?'#000':'#fff','center');menuHits.push({x:bx,y:by,w:bw,h:bh,f:()=>{pace.meter=!pace.meter;try{localStorage.setItem('sc-mg-fps',pace.meter?'1':'');}catch{}}});
    if(!net){const b2=bx+bw+8;pill(b2,by,bw,bh,'rgba(0,0,0,.5)','rgba(255,255,255,.3)');text('SPEED TEST',b2+bw/2,by+bh/2,fs*.82,'#fff','center');menuHits.push({x:b2,y:by,w:bw,h:bh,f:()=>startBench()});}}
-  const lostN=(sv.lost||[]).length;text(`Lost balls found: ${lostN}/18   ·   Aces: ${sv.aces||0}`,W/2,Math.min(H-18,gy+gh+22),12,'rgba(255,255,255,.85)','center',UI,800);
+  const lostN=(sv.lost||[]).length;text(`Lost balls found: ${lostN}/${ALL_HOLES}   ·   Aces: ${sv.aces||0}`,W/2,Math.min(H-18,gy+gh+22),12,'rgba(255,255,255,.85)','center',UI,800);
  }
  function drawMenuWait(){x.fillStyle='#0b1a10';x.fillRect(0,0,W,H);text(`${s.players[0].name} is picking the course…`,W/2,H/2,clamp(W*.045,14,20),'#fff','center');}
  // ------------------------------------------------------------ online: the other phone's shots
  let gotSetup=null,netGone=false;
  if(net)void (async()=>{const wait=f=>(async()=>{while(s.alive&&!f())await new Promise(r=>setTimeout(r,40));})();for(;;){const m=await net.next();if(!m||!s.alive){netGone=true;return;}
-  if(m.setup&&typeof m.setup==='object'){const v=m.setup;if((v.c==='tour'||COURSES.some(c=>c.id===v.c))&&Number.isInteger(v.n)&&v.n>0&&v.n<=18)gotSetup={c:v.c,n:v.n,st:Number.isInteger(v.st)?v.st:0};continue;}
+  if(m.setup&&typeof m.setup==='object'){const v=m.setup;if((isTour(v.c)||COURSES.some(c=>c.id===v.c))&&Number.isInteger(v.n)&&v.n>0&&v.n<=36)gotSetup={c:v.c,n:v.n,st:Number.isInteger(v.st)?v.st:0};continue;}
   if(Array.isArray(m.sh)){await wait(()=>phase==='aim'&&!human(turn));if(!s.alive)return;const [vx,vy,t0,hp]=m.sh;if(!Number.isFinite(vx)||!Number.isFinite(vy))continue;if(Number.isFinite(t0))T=t0;fire(vx,vy,hp===1,true);}
   else if(Array.isArray(m.fin)){await wait(()=>phase==='fin'&&waitFin);if(!s.alive)return;const {bb}=waitFin,[fx0,fy0,fz0,k,n]=m.fin;waitFin=null;const b=bb.b;
    if(k!=='splash'&&k!=='ob'&&k!=='chomp'){b.x=+fx0;b.y=+fy0;b.z=+fz0;}if(Number.isFinite(n))bb.strokes=n;b.vx=b.vy=0;settle(k,bb);}}})();
  // ------------------------------------------------------------ test hooks
- s.debug={engine:'minigolf',get flog(){return {cols:FLOG_COLS,rows:flog.rows,events:flog.ev};},get bench(){return lastBench;},say(t,sub,sec,kind){say(t,sub,sec,kind);},set liveCallout(v){liveCallout=!!v;},startBench(){startBench();},get phase(){return phase;},get hole(){return hole?.key;},get hi(){return hi;},get turn(){return turn;},get balls(){return balls;},get cards(){return cards;},get T(){return T;},gfx(){return R.cacheStats(C);},planCheck(lie,T0,skill=.6){const w=makePlanner(),opts={skill,fine:skill>.5},m=CPU.planNow(C,lie,T0,opts);if(!w)return Promise.resolve({main:[m.a,m.p],worker:null});const id=-(++planId);
+ s.debug={engine:'minigolf',goHole(i){startHole(i);phase='aim';beginTurn();},frame(m){camMode='auto';manual=null;overview=!!m;},cam(v){if(v){camMode='manual';manual={...cam,...v};}return cam;},setT(v){T=v;},shoot(x,y,p){const b=balls[turn].b,d=Math.hypot(x-b.x,y-b.y),v=p*VMAX;fire((x-b.x)/d*v,(y-b.y)/d*v,false,false);},plan(skill=1){return CPU.planNow(C,{x:balls[turn].b.x,y:balls[turn].b.y,z:balls[turn].b.z},T+.05,{skill,fine:true});},get flog(){return {cols:FLOG_COLS,rows:flog.rows,events:flog.ev};},get bench(){return lastBench;},say(t,sub,sec,kind){say(t,sub,sec,kind);},set liveCallout(v){liveCallout=!!v;},startBench(){startBench();},get phase(){return phase;},get hole(){return hole?.key;},get hi(){return hi;},get turn(){return turn;},get balls(){return balls;},get cards(){return cards;},get T(){return T;},gfx(){return R.cacheStats(C);},planCheck(lie,T0,skill=.6){const w=makePlanner(),opts={skill,fine:skill>.5},m=CPU.planNow(C,lie,T0,opts);if(!w)return Promise.resolve({main:[m.a,m.p],worker:null});const id=-(++planId);
    return new Promise(res=>{const on=e=>{if(e.data.id!==id)return;w.removeEventListener('message',on);res({main:[m.a,m.p],worker:[e.data.a,e.data.p],err:e.data.err||null});};w.addEventListener('message',on);w.postMessage({id,key:hole.key,hole:plainHole(hole),lie,T0,opts});});},
   get planner(){return planner?'worker':planner===false?'frame':'none';},pace(){const now=performance.now();return {fps:pace.win.filter(w=>now-w[0]<1000).length,vs:pace.vs,paintK:pace.paintK};},
   pick(cid,n){menu.c=cid;menu.n=n||menu.n;if(menu.go)menu.go();else menu.auto=true;},skipIntro(){flyT=99;},go(i){startHole(i);},place(x0,y0){const bb=balls[turn];Object.assign(bb.b,P.newBall(x0,y0,C));},fire(vx,vy){fire(vx,vy,false,false);},aimAt(sx,sy,ex,ey){aim={id:-1,sx,sy,x:ex,y:ey,t0:performance.now()};},
@@ -541,6 +558,6 @@ async function minigolf(s){
  // the face on each ball at every size step the camera can show it at (made mid-flyover they were hitches of the first hole)
  for(const m of ['normal','win','sad','silly']){for(let i=0;i<2;i++){const id=s.players[i]?.character;if(!id)continue;const e1=Math.ceil(Math.log2(kCeil()*3)*6);for(let e=Math.floor(Math.log2(6)*6);e<=e1;e++)faceSprite(id,m,Math.pow(2,e/6),1);}
   loadP={n:loadP.n+1.5,of:100};await frame1();if(!s.alive)return;}
- cards=[[],[]];startHole(0);warm=true;
+ cards=[[],[]];tricks=[0,0];startHole(0);warm=true;
 }
 Object.assign(exports,{minigolf});

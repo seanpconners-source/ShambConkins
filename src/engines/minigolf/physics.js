@@ -12,6 +12,7 @@
 //  blocks:  solid boxes [{pts,h}], bumpers [[x,y,r,kick]], boost pads [{pts,dir:[dx,dy],v}], tunnels [{a,r,b,dir,v}],
 //           magnets [{x,y,r,k}], tramps [{x,y,r,vz}], conveyors [{pts,v:[vx,vy]}]
 //  movers:  windmill, slider, spinner, gate, gator, gophers (see moverParts)
+const TR=require('src/engines/minigolf/tricks.js');
 const BALL_R=1,CUP_R=2.3,HZ=240,DT=1/HZ,GRAV=520,STEP_UP=.55,MAX_ROLL=24;
 const SURF={turf:{mu:46,lin:.32,e:.72},rough:{mu:120,lin:1.2,e:.6},sand:{mu:300,lin:3.4,e:.35},ice:{mu:7,lin:.04,e:.8},water:{mu:46,lin:.3,e:.5},out:{mu:200,lin:2,e:.4},boost:{mu:30,lin:.2,e:.75},carpet:{mu:56,lin:.42,e:.7}};
 const RAIL_H=2.2;
@@ -72,6 +73,7 @@ function compile(hole){
  for(const m of hole.magnets||[])C.magnets.push({...m});
  for(const t of hole.tramps||[])C.tramps.push({...t,z:(C.topAt(t.x,t.y)||{z:0}).z});
  for(const c of hole.conveyors||[])C.conv.push({...c,box:bboxOf(c.pts)});
+ TR.compileTricks(C,hole,bboxOf);
  const cg=C.topAt(hole.cup[0],hole.cup[1]);C.cupZ=cg?cg.z:0;C.cupG=cg?cg.g:null;
  C.ground=(x,y,zMax)=>groundStatic(x,y,zMax);
  C.bbox=bboxOf(greens.flatMap(g=>g.pts));
@@ -94,6 +96,7 @@ const norm=([x,y])=>{const l=Math.hypot(x,y)||1;return [x/l,y/l];};
 function moverParts(C,T){
  const segs=[],hazards=[];
  for(const [mi,m] of C.movers.entries()){
+  if(TR.trickParts(m,mi,T,segs,hazards))continue;
   if(m.kind==='windmill'){for(const [x0,x1] of millBlock(m,T))segs.push({x1:x0,y1:m.y,x2:x1,y2:m.y,t1:99,t2:99,kind:'blade',e:.55,vx:0,vy:0});}
   else if(m.kind==='slider'){const per=m.period||3,ph=(m.ph||0),f=.5-.5*Math.cos((T/per+ph)*Math.PI*2),df=Math.PI/per*Math.sin((T/per+ph)*Math.PI*2);const ox=m.a[0]*f,oy=m.a[1]*f,vx=m.a[0]*df,vy=m.a[1]*df;
    const p=m.pts;for(let i=0;i<p.length;i++){const A=p[i],B=p[(i+1)%p.length];segs.push({x1:A[0]+ox,y1:A[1]+oy,x2:B[0]+ox,y2:B[1]+oy,t1:99,t2:99,kind:'slider',e:.6,vx,vy});}}
@@ -125,9 +128,9 @@ function gopherAt(m,T,mi=0){const per=m.period||2.4,slot=Math.floor(T/per),f=T/p
  const up=f<.12||f>.78?0:Math.min(1,(f-.12)/.1,(.78-f)/.1);return {x:h[0],y:h[1],up,slot,i};}
 
 // ---------------------------------------------------------------- one ball
-function newBall(x,y,C){const g=C?C.topAt(x,y):null;return {x,y,z:g?g.z:0,vx:0,vy:0,vz:0,air:false,rest:true,t:0,still:0,inCup:false,cupT:0,lastTun:-9,lipT:-9,lip:false,spin:0};}
+function newBall(x,y,C){const g=C?C.topAt(x,y):null;return {x,y,z:g?g.z:0,vx:0,vy:0,vz:0,air:false,rest:true,t:0,still:0,inCup:false,cupT:0,lastTun:-9,lipT:-9,lip:false,spin:0,ride:null,up:0,ringHit:null};}
 // fire a ball: speed in units/s
-function launch(b,vx,vy){b.vx=vx;b.vy=vy;b.vz=0;b.rest=false;b.t=0;b.still=0;b.lip=false;b.cupIn=false;b.maxSp=Math.hypot(vx,vy);}
+function launch(b,vx,vy){b.vx=vx;b.vy=vy;b.vz=0;b.rest=false;b.t=0;b.still=0;b.lip=false;b.ride=null;b.up=0;b.cupIn=false;b.maxSp=Math.hypot(vx,vy);}
 
 function closest(s,x,y){const ex=s.x2-s.x1,ey=s.y2-s.y1,L2=ex*ex+ey*ey||1e-9;let u=((x-s.x1)*ex+(y-s.y1)*ey)/L2;u=u<0?0:u>1?1:u;return [s.x1+ex*u,s.y1+ey*u,u];}
 
@@ -135,6 +138,7 @@ function closest(s,x,y){const ex=s.x2-s.x1,ey=s.y2-s.y1,L2=ex*ex+ey*ey||1e-9;let
 // ob, chomp, gopher, lip, sink, stop
 function stepBall(C,b,T,ev,parts){
  if(b.rest||b.inCup)return;
+ if(b.ride){TR.stepRide(C,b,DT,ev);if(C.rings.length)TR.through(C,b,ev);b.t+=DT;if(b.t>MAX_ROLL&&!b.ride){b.vx=b.vy=0;b.rest=true;ev('stop',{x:b.x,y:b.y});}return;}
  const sp0=Math.hypot(b.vx,b.vy),n=Math.max(1,Math.ceil(sp0*DT/.45));const h=DT/n;
  parts=parts||(C.movers.length?moverParts(C,T):NOPARTS);
  for(let k=0;k<n;k++){
@@ -152,10 +156,11 @@ function stepBall(C,b,T,ev,parts){
     const sp=Math.hypot(b.vx,b.vy),dec=(g.s.mu+sp*g.s.lin)*h;
     if(sp>dec){b.vx*=(sp-dec)/sp;b.vy*=(sp-dec)/sp;}else{const slopeA=G*Math.hypot(gx,gy);b.vx=0;b.vy=0;if(slopeA<g.s.mu*1.05)b.still+=h;}
     b.vz=gx*b.vx+gy*b.vy;
-    for(const p of C.boost)if(b.x>=p.box[0]&&b.x<=p.box[2]&&b.y>=p.box[1]&&b.y<=p.box[3]&&inPoly(p.pts,b.x,b.y)){const along=b.vx*p.dir[0]+b.vy*p.dir[1];if(along<p.v){b.vx+=p.dir[0]*(p.v-along)*Math.min(1,10*h);b.vy+=p.dir[1]*(p.v-along)*Math.min(1,10*h);if(!b.boostT||b.t-b.boostT>.5){b.boostT=b.t;ev('boost',{x:b.x,y:b.y});}}}
+    if(C.fans.length)TR.push(C,b,T,h,inPoly);
+    for(const p of C.boost)if((!p.when||TR.onNow(p.when,T))&&b.x>=p.box[0]&&b.x<=p.box[2]&&b.y>=p.box[1]&&b.y<=p.box[3]&&inPoly(p.pts,b.x,b.y)){const along=b.vx*p.dir[0]+b.vy*p.dir[1];if(along<p.v){b.vx+=p.dir[0]*(p.v-along)*Math.min(1,10*h);b.vy+=p.dir[1]*(p.v-along)*Math.min(1,10*h);if(!b.boostT||b.t-b.boostT>.5){b.boostT=b.t;ev('boost',{x:b.x,y:b.y});}}}
    }
   }
-  if(b.air){b.vz-=C.G*h;}
+  if(b.air){b.vz-=C.G*h;if(C.fans.length)TR.push(C,b,T,h,inPoly);if(C.rings.length)TR.through(C,b,ev);}
   const px=b.x,py=b.y,pz=b.z;
   b.x+=b.vx*h;b.y+=b.vy*h;if(b.air)b.z+=b.vz*h;
   if(!b.air){
@@ -194,6 +199,7 @@ function stepBall(C,b,T,ev,parts){
   for(const hz of parts.hazards){const dx=b.x-hz.x,dy=b.y-hz.y,d=Math.hypot(dx,dy);if(d>hz.r+BALL_R||b.z>(C.topAt(hz.x,hz.y)?.z||0)+3)continue;
    if(hz.kind==='gator'){ev('chomp',{x:hz.x,y:hz.y});return;}
    if(hz.kind==='gopher'&&b.gopherSlot!==hz.slot){b.gopherSlot=hz.slot;const a=hashN(hz.slot,hz.mi,5)*Math.PI*2,v=Math.max(50,Math.hypot(b.vx,b.vy)*.9);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v;ev('gopher',{x:hz.x,y:hz.y});}}
+  if(!b.air&&C.tricky&&TR.enter(C,b,px,ev)){b.t+=DT;return;}
   if(!b.air){
    for(const t of C.tunnels){if(b.t-b.lastTun<.4)continue;const d=Math.hypot(b.x-t.a[0],b.y-t.a[1]);if(d<t.r&&Math.abs(b.z-t.z)<1.5){const v=Math.max(t.v||0,Math.hypot(b.vx,b.vy)*.92,40);b.x=t.b[0];b.y=t.b[1];b.z=t.zb;b.vx=t.dir[0]*v;b.vy=t.dir[1]*v;b.lastTun=b.t;ev('tunnel',{x:t.a[0],y:t.a[1],to:t.b});break;}}
    for(const t of C.tramps){const d=Math.hypot(b.x-t.x,b.y-t.y);if(d<t.r&&b.z<t.z+.5){b.air=true;b.vz=t.vz||150;b.z=t.z+.6;ev('tramp',{x:t.x,y:t.y});}}
@@ -245,7 +251,7 @@ function cupField(C){
  flood();
  // a tunnel's mouth is as close as where it comes out
  const cell=(x,y)=>{const i=Math.round((x-x0)/S),j=Math.round((y-y0)/S);return i<0||j<0||i>=W||j>=H?-1:j*W+i;};
- const links=C.tunnels.map(t=>[t.a[0],t.a[1],t.b[0]+t.dir[0]*3,t.b[1]+t.dir[1]*3]).concat(C.hole.links||[]);
+ const links=C.tunnels.map(t=>[t.a[0],t.a[1],t.b[0]+t.dir[0]*3,t.b[1]+t.dir[1]*3]).concat(TR.links(C),C.hole.links||[]);
  for(let r=0;r<3;r++){q.length=0;for(const L of links){const a=cell(L[0],L[1]),b=cell(L[2],L[3]);if(a<0||b<0||dist[b]>=1e9)continue;if(dist[b]+4<dist[a]){dist[a]=dist[b]+4;q.push(a);}}if(!q.length)break;flood();}
  const f=(x,y)=>{const i=Math.round((x-x0)/S),j=Math.round((y-y0)/S);if(i<0||j<0||i>=W||j>=H)return 999;const d=dist[j*W+i];return d>=1e9?999:d;};
  C._field=f;return f;

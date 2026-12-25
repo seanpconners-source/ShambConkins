@@ -14,7 +14,7 @@ let bad=0;const check=(ok,m)=>{console.log((ok?'ok   ':'FAIL ')+m);if(!ok)bad++;
  const C2=P.compile(turf);let sunk=false,lip=false;for(let v=20;v<=120;v+=2){const o=P.runShot(C2,{x:30,y:40},0,-v,0);if(o.kind==='sink')sunk=true;}
  const fast=P.runShot(C2,{x:30,y:30},0,-180,0);check(sunk,'a gentle putt at the cup drops');check(fast.kind!=='sink','a hard putt straight over the cup does not drop');
  const wall=P.runShot(C2,{x:30,y:100},-150,0,0);check(wall.walls>0&&wall.x>18&&wall.x<42,'the rails keep the ball on the green');}
-check(COURSES.length===3&&COURSES.every(c=>c.holes.length===6),'three courses of six holes');
+check(COURSES.length===6&&COURSES.every(c=>c.holes.length===6),'six courses of six holes');
 const only=process.argv[2]?new RegExp(process.argv[2]):null;
 for(const h of ALL_HOLES){if(only&&!only.test(h.key))continue;const C=P.compile(h),f=P.cupField(C),t=C.topAt(...h.tee),c=C.topAt(...h.cup);
  check(!!t&&!t.g.water&&!!c&&!c.g.water,`${h.key} ${h.name}: tee and cup on a green`);
