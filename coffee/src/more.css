@@ -1,7 +1,7 @@
 #stage{pointer-events:none}.swap{position:relative;z-index:2}
 #go svg{flex:none}#go{z-index:8}
 #dock{position:fixed;left:0;right:0;bottom:0;height:128px;z-index:6;pointer-events:none;opacity:0;background:linear-gradient(transparent,currentColor 62%);transition:opacity .5s,color .5s}html:not(.ready) #dock{display:none}
-.pass .pic>img,.pass .pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.pass .pic>img,.pass .pic>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .eta{white-space:nowrap;font-size:clamp(15px,4vw,17px)}
 #us .na{stroke-dasharray:none;stroke-dashoffset:0;opacity:0}.js #us .na{animation:none}.in #us .na{animation:mapin 1.8s ease-out forwards!important}.in #us .st{animation:mapin 2.4s .3s ease-out both}@keyframes mapin{from{opacity:0;stroke:#fff}to{opacity:1}}
 .now:hover .shot img,.tile.next:hover img{animation-play-state:paused}.facts div,.tile,.need div{transition:transform .5s var(--ease),box-shadow .5s}.facts div:hover,.tile:hover{transform:translateY(-6px)}
@@ -38,7 +38,7 @@ section#bags{padding-top:clamp(64px,9vh,96px);padding-bottom:104px}#upd{margin-t
 
 /* ---- version 3: Christmas lights + table, curated step, buttons on each coffee, home screen ---- */
 body{font-family:"Hanken Grotesk",-apple-system,"Segoe UI",Arial,sans-serif}
-#lights{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 30%,transparent 72%);mask:linear-gradient(#000 30%,transparent 72%)}#lights i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.62) 0,rgba(var(--c),.7) 58%,rgba(var(--c),1) 66%,rgba(var(--c),0) 70%);opacity:var(--o);filter:blur(1.5px);animation:tw 7s ease-in-out infinite}@keyframes tw{50%{opacity:calc(var(--o)*.35)}}
+#lights{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 30%,transparent 72%);mask:linear-gradient(#000 30%,transparent 72%)}#lights i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.62) 0,rgba(var(--c),.7) 58%,rgba(var(--c),1) 66%,rgba(var(--c),0) 70%);opacity:var(--o);filter:blur(1.5px);animation:tw 7s ease-in-out infinite}@keyframes tw{50%{opacity:calc(var(--o)*.35)}}
 #top{background:linear-gradient(#5a0f1c,#430a15 46%,#1d070c)}#top .w{z-index:1}
 #spill{left:-6%;right:-6%;bottom:-7%;height:26%;border-radius:50%;background:radial-gradient(closest-side,#ffd59a40,#ffd59a14 60%,transparent);opacity:0;transition:opacity 1.2s .7s}.open #spill{opacity:1}
 .bag img{-webkit-box-reflect:below -3px linear-gradient(transparent 84%,#ffffff2b);filter:drop-shadow(0 12px 12px #0007)}
@@ -79,7 +79,7 @@ textarea{width:100%;font:inherit;color:inherit;border:1.5px solid #dcc6c0;border
 #end .lead{margin-inline:auto}.wd{padding:.05em .02em .28em;margin:-.05em -.02em -.28em}
 
 /* ---- the deck: every step is one card that fills the screen ---- */
-.deck,.deck body{overflow:hidden;height:100%;overscroll-behavior:none}.deck section{position:fixed;inset:0;height:100%;min-height:0;visibility:hidden;transform:translateY(100%);transition:transform .95s cubic-bezier(.7,0,.16,1),visibility 0s .95s,border-radius .95s,opacity .95s;touch-action:pan-x pinch-zoom;z-index:2;border-radius:34px 34px 0 0}.deck section.gone{transform:translateY(-9%) scale(.92);opacity:.25;z-index:1;border-radius:34px}.deck section.cur{transform:none;visibility:visible;transition-delay:0s;border-radius:0;z-index:3}
+.deck,.deck body{overflow:hidden;height:100%;overscroll-behavior:none}.deck section{position:fixed;top:0;right:0;bottom:0;left:0;height:100%;min-height:0;visibility:hidden;transform:translateY(100%);transition:transform .95s cubic-bezier(.7,0,.16,1),visibility 0s .95s,border-radius .95s,opacity .95s;touch-action:pan-x pinch-zoom;z-index:2;border-radius:34px 34px 0 0}.deck section.gone{transform:translateY(-9%) scale(.92);opacity:.25;z-index:1;border-radius:34px}.deck section.cur{transform:none;visibility:visible;transition-delay:0s;border-radius:0;z-index:3}
 .deck section:not(#top){padding:clamp(24px,7vh,64px) max(5vw,20px) 108px}.deck #now{touch-action:pan-x}.deck #now .now{flex-shrink:0}
 #nav{position:fixed;z-index:8;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px;pointer-events:none;transform:translateY(140px);opacity:0;transition:transform .9s var(--ease),opacity .5s}.ready #nav{transform:none;opacity:1}.ready #nav button{pointer-events:auto}.home #nav{display:none}
 #nav #go,.ready #nav #go{position:static;transform:none;opacity:1}#nav #go:active{transform:scale(.96)}#prev{width:60px;height:60px;border-radius:50%;background:#2a080ed9;color:#fff;border:1px solid #ffffff33;display:grid;place-items:center;transition:transform .3s,opacity .3s}#prev svg{width:20px}#prev:active{transform:scale(.92)}.first #prev{display:none}
@@ -128,3 +128,15 @@ textarea{width:100%;font:inherit;color:inherit;border:1.5px solid #dcc6c0;border
 @media(min-width:901px){#road{height:auto;aspect-ratio:1000/330;width:min(100%,133vh);margin-left:auto;margin-right:auto}}
 .in .boat{animation:boat 26s linear both}@keyframes boat{from{transform:translateX(24px)}to{transform:translateX(-118px)}}.in .glit{animation:glit 2.6s ease-in-out infinite alternate}@keyframes glit{from{opacity:.18}to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.boat,.glit{animation:none!important}}
+
+/* Apple */
+#top:not(.open){cursor:pointer}
+button,a,summary,label{touch-action:manipulation;-webkit-touch-callout:none}button{-webkit-user-select:none;user-select:none}img,svg{-webkit-user-drag:none}
+textarea{font-size:17px}
+dialog{padding-bottom:0;transition:padding-bottom .2s}dialog[open]{padding-bottom:var(--kb,0)}
+dialog:not([open]){display:none}dialog.old{position:fixed;left:0;right:0;bottom:0;z-index:99}
+/* soft shadows as gradients: Safari's engine can paint a filter shadow as a black box when its picture is off screen */
+#story .fade:first-child{position:relative}#story .fade:first-child img,#story .fade:first-child svg{position:relative;display:block}
+#story .fade:first-child::before,.shot::after{content:"";position:absolute;left:12%;right:12%;bottom:-12px;height:26px;border-radius:50%;background:radial-gradient(closest-side,#0009,transparent)}
+.shot::after{left:14%;right:14%;bottom:-14px;background:radial-gradient(closest-side,#3a091155,transparent);z-index:0}.shot img,.shot svg{z-index:1}
+@media(max-height:480px) and (orientation:landscape){#top.open .w{padding-bottom:36px}}

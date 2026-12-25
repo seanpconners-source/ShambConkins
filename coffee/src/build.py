@@ -57,5 +57,7 @@ for k,v in {'@@ROAD@@':road,'@@NATION@@':open('nation.txt').read().strip(),'@@LI
 fx='{'+','.join(f'{os.path.basename(f)[:-4]}:"{base64.b64encode(open(f,"rb").read()).decode()}"' for f in sorted(glob.glob('fx/*.mp3')))+'}'
 js=open('app.js').read().replace('/*@@FX@@*/{}',fx);t=t.replace('<script src="app.js"></script>','<script>'+js+'</script>')
 css=""".wd{display:inline-block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em;vertical-align:bottom}.wd i{display:inline-block;font-style:normal}.js .wd i{transform:translateY(118%) rotate(6deg);transform-origin:0 100%;transition:transform 1.1s calc(var(--i)*75ms) var(--ease)}.js .in .wd i,.js .in.w .wd i{transform:none}@media print{.js [data-a],.js .wd i{opacity:1!important;transform:none!important}#go,#snd,#dots,#fx{display:none!important}}"""
+ff=lambda n,f,w:f"@font-face{{font-family:'{n}';font-weight:{w};font-style:normal;font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode(open('fonts/'+f+'.woff2','rb').read()).decode()}) format('woff2')}}"
+assert t.count('@@FONTS@@')==1;t=t.replace('@@FONTS@@',ff('Abril Fatface','abril',400)+ff('Hanken Grotesk','hanken','100 900'))
 t=t.replace('</style>',css+open('more.css').read()+'\n</style>')
 open('../public/index.html','w').write(t);print(len(t))
