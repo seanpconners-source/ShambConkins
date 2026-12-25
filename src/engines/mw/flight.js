@@ -21,9 +21,9 @@ const G9=9.81,CEIL=2600;
 // performance: thrust (m/s2 at full), vmax (level, full), vr (rotate), vs (stall, wings level), bank (max), rr (roll
 // response /s), pr (pitch rate rad/s), crashV / hardV (touchdown sink m/s), brake, wb (gear base), tlock (nose wheel)
 const PERF={cessna:{thrust:3.1,vmax:64,vr:25,vs:20,bank:.95,rr:2.4,pr:.95,crashV:7,hardV:3.2,brake:3.2,wb:1.7,tlock:.7,minP:-.65,maxP:.6,app:31},
- bizjet:{thrust:5.8,vmax:150,vr:52,vs:43,bank:.75,rr:1.7,pr:.6,crashV:6,hardV:3,brake:5,wb:11,tlock:.55,minP:-.55,maxP:.45,app:62},
- jet:{thrust:5.4,vmax:160,vr:64,vs:55,bank:.62,rr:1.25,pr:.42,crashV:5.5,hardV:2.8,brake:5.5,wb:15.6,tlock:.5,minP:-.5,maxP:.4,app:70},
- cargo:{thrust:4.9,vmax:150,vr:68,vs:58,bank:.58,rr:1.05,pr:.36,crashV:5.5,hardV:2.8,brake:5.5,wb:22.8,tlock:.45,minP:-.5,maxP:.38,app:72}};
+ bizjet:{thrust:5.8,vmax:150,vr:52,vs:43,bank:.75,rr:1.7,pr:.6,crashV:6,hardV:3,brake:5,wb:11,tlock:.55,minP:-.55,maxP:.36,app:62},
+ jet:{thrust:5.4,vmax:160,vr:64,vs:55,bank:.62,rr:1.25,pr:.42,crashV:5.5,hardV:2.8,brake:5.5,wb:15.6,tlock:.5,minP:-.5,maxP:.27,app:70},
+ cargo:{thrust:4.9,vmax:150,vr:68,vs:58,bank:.58,rr:1.05,pr:.36,crashV:5.5,hardV:2.8,brake:5.5,wb:22.8,tlock:.45,minP:-.5,maxP:.25,app:72}};
 const ground=(x,z)=>C.heightAt(x,z);
 // ---------------------------------------------------------------- geometry
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];

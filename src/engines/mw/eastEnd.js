@@ -160,7 +160,7 @@ function solids(){const box=[],F=(x0,z0,x1,z1,top,kind='bldg')=>box.push({x0,x1,
  F(330,-900,700,200,40,'edge');F(700,-900,X.delta-6,318,40,'edge');F(X.delta-6,-900,X.stanley+30,Z.strafer-6,40,'edge');F(X.stanley+30,-900,X.wilmer-6,318,40,'edge');
  // Lunken: the fence along Kellogg, the field behind it closed off round the block where the game keeps its indoor
  // rooms (mw/interiors.js, x 2000-3060 z 0-110: no solids may overlap it)
- fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-262,30,'edge');F(1985,-40,3200,140,5,'edge');/* the field is open (planes: mw/airports.js), only the interiors block x 1985..3200 z -40..140 is walled, low enough to fly over */
+ fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-262,30,'edge');F(1985,-40,3200,-38,5,'edge');F(1985,138,3200,140,5,'edge');F(1985,-40,1987,140,5,'edge');F(3198,-40,3200,140,5,'edge');/* the field is open (planes: mw/airports.js); a ring wall keeps you out of the interiors block x 1985..3200 z -40..140 (the rooms stand inside it: never fill it), low enough to fly over */
  F(LUNKEN.x1,-900,LM.x0-6,318,30,'edge');
  F(X.lmE+6,-900,X.sutton-26,240,40,'edge');F(BOX.x1-40,-900,BOX.x1+60,674,60,'edge');F(X.lmE+6,-900,BOX.x1,-520,60,'edge');
  // Coney Island's fence (the gate gap), Lake Como's rail, Sunlite's deck rail, the track's rails, Riverbend's stage

@@ -17,9 +17,18 @@ playing them on a real phone, and pictures (kits in `docs/art-for-gpt/START-HERE
 `PORTRAITS-TODO.md`; Arcade backgrounds/icons/logos for the new games, which go through the Background Picker). The fish.audio key is saved
 on the cloud environment "USS Suite" only: voice jobs run in a session there, never ask the owner for a new key.
 
-## START HERE (Dec 25): the open-world city game ("Test Game"), v0.100.5
+## START HERE (Dec 25): the open-world city game ("Test Game"), v0.101.1
 
-**Where the code is:** `main` = v0.100.5 = branch `claude/quirky-allen-mnaxiu`.
+**Where the code is:** `main` = v0.101.1 = branch `claude/quirky-allen-mnaxiu`.
+
+**Round 7 (v0.101.1):** airports at their real spots (`mw/airports.js` data, `mw/airWorld.js` dress): CVG in Hebron, KY (3 parallel
+north-south runways + 9/27, terminal, Concourses A/B, DHL hub, Amazon Air, reached by I-71/75 -> I-275), Lunken in the East End,
+IND (midfield terminal between 5L/5R, FedEx, solar farm, I-70), Gary/Chicago (UPS); flyable planes (`mw/flight.js`: Cessna 172
+rentals at Lunken $150, Gulfstream / 737 / 767 freighter = steal one, flight HUD, landing grades, crashes) + NPC air traffic
+(arrivals, departures, Lunken pattern); BB Riverboats at Newport Landing (`mw/riverboats.js`: Belle of Cincinnati + River Queen,
+floating terminal, $25 cruise you walk aboard, captain's tour, riders on deck), towboats + barges with telescoping pilot houses,
+a cruise paddlewheeler at Public Landing some days. All map distances are condensed like the rest of the map (runways ~1/4
+real length). Details: `docs/AI_STATE.md` first line.
 
 **Round 6 (v0.100.5):** right of way (signals / two-way / all-way stops), road signs and street lights everywhere
 (`mw/roadKit.js`), crosswalks, the empty land filled with real-looking towns, suburbs, malls and exits (`mw/fill.js`), real
