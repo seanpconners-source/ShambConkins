@@ -1,6 +1,6 @@
 // Kart physics in track space (see track.js). Grounded karts integrate (s, d, psi, v) on the ribbon with Frenet
 // kinematics; airborne karts (ramps, crests, edges, gaps) fly in world space under gravity and are projected back onto
-// the ribbon to land. Mario Kart Tour handling: auto-accelerate, swipe to steer, drift with blue/orange/purple
+// the ribbon to land. Handling: auto-accelerate, swipe to steer, drift with blue/orange/purple
 // mini-turbo sparks, auto tricks off ramps (jump boost), gliders, dash panels, Lakitu rescue.
 const T=require("src/engines/kart3d/track.js");
 
@@ -55,7 +55,7 @@ function stepKart(c,k,inp,dt,ctx={}){
  if(k.bullet>0){const m=T.midOf(c,i,k.d);k.psi*=Math.pow(.02,dt);k.d=m+(k.d-m)*Math.pow(.3,dt);}
  else if(k.spin>0||k.tumble>0)yaw=0;
  else if(k.drift){const into=clamp(steer*k.drift,-1,1);
-  // like Mario Kart 8: after the hop the kart swings its nose in but keeps carrying forward (sliding a little wide),
+  // after the hop the kart swings its nose in but keeps carrying forward (sliding a little wide),
   // then the arc builds over ~half a second; the thumb sets how tight the arc is (in = tight, out = wide)
   k.driftAge=(k.driftAge||0)+dt;const a=clamp(k.driftAge/.75,0,1),ramp=.24+.76*a*a*(3-2*a);
   yaw=k.drift*(1.1+(into>0?.75:.6)*into)*clamp(k.v/200,.5,1)*ramp;

@@ -1,4 +1,4 @@
-// Mario Kart 3D courses. A course is a closed 3D ribbon: a centre line sampled every DS units, each sample carrying a
+// The roads of the kart courses. A course is a closed 3D ribbon: a centre line sampled every DS units, each sample carrying a
 // frame (T forward, R right, U up), half width and flags (glue = anti-gravity, rails, gap, ramp surface). Karts live in
 // track space (s along, d across, h above), so loops, corkscrews and wall rides need no special physics.
 // World axes: Y up; yaw 0 faces +X and a right turn increases yaw (towards +Z).
@@ -110,7 +110,7 @@ function buildCourse(def){
   if(pc.ring!=null)c.rings.push({s:at(pc.ring),h:pc.ringH||0});
   if(pc.haz)for(const [f,kind,o] of pc.haz)c.hazards.push({kind,s:at(f),d:0,ph:0,mid:0,...o});}
  let minY=Infinity,maxY=-Infinity;for(let i=0;i<N;i++){minY=Math.min(minY,c.py[i]);maxY=Math.max(maxY,c.py[i]);}c.minY=minY;c.maxY=maxY;
- // starting grid, two by two behind the line: CPU racers in front, the two players on the back row (like Mario Kart)
+ // starting grid, two by two behind the line: CPU racers in front, the two players on the back row
  const slot=(r,side)=>({s:c.startS-26-r*44-(side>0?16:0),d:side*c.roadHalf[0]*.42,psi:0});
  c.spawn=def.spawn||[slot(3,-1),slot(3,1),slot(0,-1),slot(0,1),slot(1,-1),slot(1,1),slot(2,-1),slot(2,1)];
  return c;
@@ -298,10 +298,10 @@ function bowsersCastle(){
  ]});
 }
 const CLASSIC=[{id:'rainbow-road',name:'Prism Skyway',build:rainbowRoad},{id:'moo-moo-meadows',name:'Milkshake Meadows',build:mooMooMeadows},{id:'cheep-cheep-beach',name:'Flying Fish Beach',build:cheepCheepBeach},{id:'bowsers-castle',name:"Cinder Keep",build:bowsersCastle}];
-// Balloon Battle arena: a wide floating rainbow ring with rolling hills, a rail round the outside and the void in the middle.
+// Balloon Battle arena: a wide floating ring with rolling hills, a rail round the outside and the void in the middle.
 function battleRing(){
  const R=500,q=[];for(let k=0;k<8;k++)q.push({turn:45,r:R,pitch:[6,0,-6,0][k%4],rail:1});
- const c=buildCourse({id:'battle-ring',name:'Rainbow Battle Ring',theme:'rainbow',half:210,rail:1,arena:true,startS:0,pieces:q});
+ const c=buildCourse({id:'battle-ring',name:'Disco Ring',theme:'rainbow',half:210,rail:1,arena:true,startS:0,pieces:q});
  c.spawn=[{s:0,d:0,psi:0},{s:c.L/2,d:0,psi:Math.PI}];
  c.boxes=[];for(let k=0;k<12;k++)c.boxes.push({s:(k+.25)*c.L/12,d:k%2?-110:90,t:0});for(let k=0;k<6;k++)c.boxes.push({s:(k+.75)*c.L/6,d:0,t:0});
  return c;

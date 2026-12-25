@@ -1,7 +1,7 @@
 // The kart courses: five cups of four. Every new one is our own layout, name and look, after a kind of film (time-travel comedy, creature feature, heist, ...). A course is drawn on a
 // map: `plan` = its corners [x, z, radius, corner options], `e` = what stands on the way from corner to corner (track.js planPieces).
 // F = the straight that takes what is left. Forks: the road is two roads for a while (L / R: lift, shift, ramps, gaps, open edges to
-// drop from, their own boxes, pads, coins and hazards). Check a new course with tools/kart-courses.mjs (closes, overlaps, bot laps, map).
+// drop from, their own boxes, pads, coins and hazards). Check a new course with node tests/kart-track.mjs <id> (closes, overlaps, bot laps).
 const T=require("src/engines/kart3d/track.js");
 const D=180/Math.PI,B=[-54,-18,18,54],B2=[-20,20];
 const S=(len,o={})=>({len,...o}),F=(o={})=>({fill:true,len:0,...o});

@@ -31,6 +31,11 @@ const mat=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>{// T * Ry * Rx * Rz * S
  const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz),m00=c*e+d*b*f,m01=-c*f+d*b*e,m02=d*a,m10=a*f,m11=a*e,m12=-b,m20=-d*e+c*b*f,m21=d*f+c*b*e,m22=c*a;
  return new Float32Array([m00*sx,m10*sx,m20*sx,0,m01*sy,m11*sy,m21*sy,0,m02*sz,m12*sz,m22*sz,0,x,y,z,1]);};
 const ID=mat(0,0,0),LN=v=>Math.pow(v,2.2);// tints work on linear light
+// Boulder Run's trees are made for a camera a few steps away; here dozens stand along the road, so their trunks (and big rocks) are redrawn with
+// far fewer triangles: corners closer together than a hand's breadth become one
+function lighten(P){const vb=P.vb,old=P.ib,out=[],models={};for(const [n,m] of Object.entries(P.models)){const h=m.hi[1]-m.lo[1],groups=[];for(const g of m.groups){const first=out.length,bark=/bark/.test(g.tex),rock=/rocks/.test(g.tex);let cell=g.count>2400&&bark?h*.034:g.count>1200&&rock?h*.09:0;
+   const put=cell=>{const q=[];if(!cell){for(let i=g.first;i<g.first+g.count;i++)q.push(old[i]);return q;}const id=new Map(),of=v=>{const o=v*8,k=Math.round(vb[o]/cell)+','+Math.round(vb[o+1]/(cell*2.2))+','+Math.round(vb[o+2]/cell);let r=id.get(k);if(r===undefined)id.set(k,r=v);return r;};for(let i=g.first;i<g.first+g.count;i+=3){const a=of(old[i]),b=of(old[i+1]),c=of(old[i+2]);if(a!==b&&b!==c&&a!==c)q.push(a,b,c);}return q;};
+   let q=put(cell);for(let k=0;k<4&&cell&&q.length>2700;k++){cell*=1.3;q=put(cell);}for(const v of q)out.push(v);groups.push({...g,first,count:out.length-first});}models[n]={...m,groups};}return {...P,models,ib:new Uint32Array(out)};}
 class Batch{constructor(R,max){this.R=R;this.max=max;this.P=new Float32Array(max*12);this.U=new Float32Array(max*8);this.C=new Uint8Array(max*16);this.N=new Float32Array(max*12);for(let i=1;i<this.N.length;i+=3)this.N[i]=1;this.I=new Uint16Array(max*6);for(let i=0;i<max;i++)this.I.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);this.n=0;this.m=null;}
  // middle p (m), half axes a and b, picture, colour 0..1
  quad(p,a,b,uv,c){if(this.n>=this.max)return;const i=this.n++,P=this.P,V=this.U,C=this.C,o=i*12;for(let k=0;k<4;k++){const u=k===1||k===2?1:-1,v=k>1?1:-1,q=o+k*3;P[q]=p[0]+a[0]*u+b[0]*v;P[q+1]=p[1]+a[1]*u+b[1]*v;P[q+2]=p[2]+a[2]*u+b[2]*v;V[i*8+k*2]=u>0?uv[2]:uv[0];V[i*8+k*2+1]=v>0?uv[1]:uv[3];const z=i*16+k*4;C[z]=clamp(c[0]*255,0,255);C[z+1]=clamp(c[1]*255,0,255);C[z+2]=clamp(c[2]*255,0,255);C[z+3]=clamp((c[3]??1)*255,0,255);}}
@@ -43,9 +48,10 @@ function createStage(s,cv){
  const {USER_PORTRAITS:UP,assetBytes}=require('src/data/userPortraits.js'),{gunzip}=require('src/engines/doom/wad.js');
  const pics={},pic=n=>pics['kart:'+n]||null;// the owner's pictures, loaded before a course is built
  const M=kartMeshes(R),haz=makeHazArt(R),tAtlas=R.texture(atlas(),{mips:true}),tBox=R.texture(X.box(),{mips:true});
+ const NS=new Set([M.trim,M.steer,M.neck,M.rim,M.face,M.handsUp,M.handsWheel,M.boxEdge,M.coin]);// too small to matter in a shadow
  const A=new Batch(R,900),B=new Batch(R,1400),SH=new Batch(R,90),SK=new Batch(R,420);
- const St={R,glc,TILE,time:0,W:1,H:1,k:1,course:null,world:null,theme:null,karts:[],res:1,low:false};let props=null,slow=0,rect={x:0,y:0,w:1,h:1},cam=null,VP=new Float32Array(16),seed=1;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
- St.load=async(names=[])=>{try{const u=UP['trun:props'];if(u&&!props){const u8=await gunzip(await assetBytes(u)),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),jl=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl)));let off=8+jl;while(off%4)off++;const blob=u8.slice(off).buffer,P={models:J.models,vb:new Float32Array(blob,J.vb,J.verts*8),ib:new Uint32Array(blob,J.ib,(blob.byteLength-J.ib)/4),tex:{}},set=new Set();for(const m of Object.values(J.models))for(const g of m.groups)set.add(g.tex);await Promise.all([...set].map(n=>img(UP[n]).then(im=>{if(im)P.tex[n]=R.texture(im,{mips:true});})));props=P;}}catch(e){console.warn('kart props',e);}
+ const St={R,glc,TILE,time:0,W:1,H:1,k:1,course:null,world:null,theme:null,karts:[],res:1,low:(navigator.deviceMemory||8)<=3};let props=null,slow=0,rect={x:0,y:0,w:1,h:1},cam=null,VP=new Float32Array(16),seed=1;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ St.load=async(names=[])=>{try{const u=UP['trun:props'];if(u&&!props){const u8=await gunzip(await assetBytes(u)),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),jl=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl)));let off=8+jl;while(off%4)off++;const blob=u8.slice(off).buffer,P={models:J.models,vb:new Float32Array(blob,J.vb,J.verts*8),ib:new Uint32Array(blob,J.ib,(blob.byteLength-J.ib)/4),tex:{}},set=new Set();for(const m of Object.values(J.models))for(const g of m.groups)set.add(g.tex);await Promise.all([...set].map(n=>img(UP[n]).then(im=>{if(im)P.tex[n]=R.texture(im,{mips:true});})));props=lighten(P);}}catch(e){console.warn('kart props',e);}
   await Promise.all(names.filter(n=>UP['art:kart:'+n]&&!pics['kart:'+n]).map(n=>img(UP['art:kart:'+n]).then(im=>{if(im)pics['kart:'+n]=im;})));return St;};
  const img=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});St.img=img;
  St.setCourse=c=>{if(St.world){St.world.free();St.world=null;}const th=THEMES[c.theme]||THEMES.rainbow;St.course=c;St.theme=th;St.world=buildWorld(R,c,th,{props,pic,low:St.low});St.night=!!th.light.night;SK.n=0;skids.length=0;const l=Math.hypot(...th.light.sun);St.sun=th.light.sun.map(v=>v/l);St.gumTint=(th.kerb?X.hx(th.kerb[1]):[255,90,170]).map(v=>LN(v/255));air.length=0;};
@@ -69,7 +75,7 @@ function createStage(s,cv){
  St.lost=()=>R.lost;
  // looking about: turning round to see who is behind (often), at the camera when the race is over
  St.look=(i,k,dt,{behind=0,camSide=0}={})=>{const L=St.karts[i]?.look;if(!L)return;const busy=k.spin>0||k.tumble>0||k.falling>0||k.bullet>0;
-  if(k.finished||k.greet){L.to=camSide||2.5;L.tw=1;}
+  if(k.finished||k.greet){L.to=camSide||.4;L.tw=0;}
   else if(busy){L.to=0;L.tw=0;}
   else if(L.t>0){L.t-=dt;if(L.t<=0){L.to=0;L.tw=0;L.next=(k.human?2.6:3)+rand()*4;}}
   else{L.next-=dt*(behind?2.6:1);if(L.next<=0||k.wantLook>0){const sd=behind||(rand()<.5?1:-1);L.to=sd*(2.25+rand()*.45);L.tw=1;L.t=.95+rand()*.75;k.wantLook=0;}else L.to=-(k.steer||0)*-.42;}
@@ -82,16 +88,16 @@ function createStage(s,cv){
   const sc=k.shrink>0?.55:1,sy=k.squash>0?.35:1;k._M=new Float32Array([F[0]*sc,F[1]*sc,F[2]*sc,0,N[0]*sc*sy,N[1]*sc*sy,N[2]*sc*sy,0,Rr[0]*sc,Rr[1]*sc,Rr[2]*sc,0,k.P2[0],k.P2[1],k.P2[2],1]);const m=k._M.slice();for(let i=0;i<16;i++)if(i%4<3)m[i]*=U;k._W=m;return m;};
  const hsv=(h,q,v)=>{const f=n=>{const k=(n+h*6)%6;return v-v*q*Math.max(0,Math.min(k,4-k,1));};return [f(5),f(3),f(1)];};
  const pt=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
- function kartParts(k,emit){const m=k._W,K=St.karts[k.i];if(!K)return;const star=k.star>0||k.frenzy>0?hsv((St.time*2.2+k.i*.2)%1,.55,1.25):null,al=k.ghost?.42*(k.fade??1):1,o=al<1?{alpha:al,blend:1}:{},wh=star?[...star,1]:[1,1,1,1];
+ function kartParts(k,emit0,far=false){const FAR=far;const emit=(q,M4,o)=>emit0(FAR&&q.lo||q,M4,o);const m=k._W,K=St.karts[k.i];if(!K)return;const star=k.star>0||k.frenzy>0?hsv((St.time*2.2+k.i*.2)%1,.55,1.25):null,al=k.ghost?.42*(k.fade??1):1,o=al<1?{alpha:al,blend:1}:{},wh=star?[...star,1]:[1,1,1,1];
   if(k.bullet>0){emit(M.bullet,mul(m,mat(0,0,0,0,0,0,1.15)),{...o,gloss:.8});return;}
   emit(M.paint,m,{...o,tint:star?[...star,1]:K.tint,gloss:.5});emit(M.trim,m,{...o,tint:wh,gloss:.25});
   const st=-(k.drift?k.drift*-.3:(k.steer||0)*.42),hv=(k.glue||0)*PI/2,spin=-(k.dist||0)/4;
   for(const [x,y,z,r,w,fr] of [[8.6,3.5,8.4,3.5,5.6,1],[8.6,3.5,-8.4,3.5,5.6,1],[-8.4,4.3,8.8,4.3,7.4,0],[-8.4,4.3,-8.8,4.3,7.4,0]]){const a=mat(x,y-(hv>.1?.8:0),z,hv*(z>0?1:-1),fr?-st:0,0),b=mat(0,0,0,0,0,spin/(r/4),r,r,w);emit(M.wheel,mul(mul(m,a),b),{...o,tint:wh});}
   // the driver: twisting with the look, leaning with the wheel
   const L=K.look,up=k.trick>0||k.cheer||k.finished&&(k.place||9)<=3,sway=clamp(-(k.steer||0)*.13+(k.drift||0)*-.1,-.3,.3)+(k.spin>0?Math.sin(St.time*16)*.16:0),D=mul(m,mul(mat(-2.4,6.6,0,-sway,0,0),mat(2.4,-6.6,0)));
-  emit(M.body,D,{...o,tint:star?[...star,1]:K.suit});emit(M.neck,D,o);
+  emit(M.body,D,{...o,tint:star?[...star,1]:K.suit});if(!far)emit(M.neck,D,o);
   if(up){const b=mul(D,mat(0,Math.abs(Math.sin(St.time*9+k.i))*1,0));emit(M.armsUp,b,{...o,tint:star?[...star,1]:K.suit});emit(M.handsUp,b,o);}else{emit(M.armsWheel,D,{...o,tint:star?[...star,1]:K.suit});emit(M.handsWheel,D,o);}
-  emit(M.steer,mul(m,mul(mat(3.9,10.4,0,0,0,-.95),mat(0,0,0,0,(k.steer||0)*.9,0))),o);
+  if(!far)emit(M.steer,mul(m,mul(mat(3.9,10.4,0,0,0,-.95),mat(0,0,0,0,(k.steer||0)*.9,0))),o);
   const bob=k.spin>0?.25:0,h=mul(D,mat(HEAD[0],HEAD[1]+Math.sin(St.time*7+k.i)*.12,HEAD[2],bob*Math.sin(St.time*14),-L.yaw,L.tw?-.03:-.05+(k.boostT>0?.1:0)));
   k._head={P:[0,1,2].map(q=>k._M[q]*HEAD[0]+k._M[4+q]*(HEAD[1])+k._M[12+q]),size:8};
   emit(M.helmet,h,{...o,tex:helmTex[k.i],gloss:.32,tint:wh});emit(M.rim,h,{...o,tint:wh});if(faces[k.i])emit(M.face,h,{...o,tex:faces[k.i].tex,unlit:.62});
@@ -109,7 +115,7 @@ function createStage(s,cv){
   const eye=ca.eye.map(v=>v*U),tg=ca.target.map(v=>v*U),up=ca.up,view=GR.lookAt(eye,tg,up),proj=GR.perspective(ca.fov,r.w/r.h,.25,Math.max(900,L.far*1.8));S.mul(proj,view,VP);cam={E:eye,R:[view[0],view[4],view[8]],U:[view[1],view[5],view[9]],F:[-view[2],-view[6],-view[10]],tanY:Math.tan(ca.fov/2),tanX:Math.tan(ca.fov/2)*r.w/r.h};St.VP=VP;
   const seen=(x,y,z,rr)=>{const a=x-eye[0],b=y-eye[1],d=z-eye[2],f=a*cam.F[0]+b*cam.F[1]+d*cam.F[2];if(f<-rr||f>L.far*1.12+rr)return false;const q=Math.abs(a*cam.R[0]+b*cam.R[1]+d*cam.R[2]),v=Math.abs(a*cam.U[0]+b*cam.U[1]+d*cam.U[2]);return q<Math.max(f,0)*cam.tanX+rr*1.35&&v<Math.max(f,0)*cam.tanY+rr*1.35;};St.seen=seen;
   const list=[],push=(m,M4,o={})=>list.push([m,M4,o]);
-  for(const q of scene.karts){if(q.falling>1.05||q.lakitu>0&&scene.blink)continue;St.pose(q);const p=q.P2;if(!seen(p[0]*U,p[1]*U,p[2]*U,4.5)){q._head=null;continue;}if(q.i!==scene.view&&Math.hypot(p[0]*U-eye[0],p[1]*U-eye[1],p[2]*U-eye[2])<3.2){q._head=null;continue;}kartParts(q,push);}
+  for(const q of scene.karts){if(q.falling>1.05||q.lakitu>0&&scene.blink)continue;St.pose(q);const p=q.P2;if(!seen(p[0]*U,p[1]*U,p[2]*U,4.5)){q._head=null;continue;}if(q.i!==scene.view&&Math.hypot(p[0]*U-eye[0],p[1]*U-eye[1],p[2]*U-eye[2])<3.2){q._head=null;continue;}kartParts(q,push,q.i!==scene.view&&Math.hypot(p[0]*U-eye[0],p[1]*U-eye[1],p[2]*U-eye[2])>30);}
   const nKart=list.length;
   // hazards
   for(const h of scene.hazards||[]){const q=h.parts[0];if(!q||!seen(q.G[0]*U,q.G[1]*U,q.G[2]*U,h.kind==='train'?90:26))continue;if(h.kind==='axe'){h.C=T.point(c,h.s,h.mid||0,0);h.span=h.mid?1:0;}if(h.kind==='gum')h.tint=[...St.gumTint,1];haz(h,St.time,push,fx);}
@@ -134,7 +140,7 @@ function createStage(s,cv){
   // ---- shadows round this view's kart
   let shOn=false;const me=scene.karts.find(q=>q.i===scene.view)||scene.karts[0];
   if(St.res>.6&&me){const f=me.F,ce=[me.P2[0]*U+f[0]*17,me.P2[1]*U+f[1]*17,me.P2[2]*U+f[2]*17],q=St.sun,sx=32,V2=GR.lookAt([ce[0]+q[0]*90,ce[1]+q[1]*90,ce[2]+q[2]*90],ce,Math.abs(q[1])>.95?[1,0,0]:[0,1,0]),pr=GR.ortho(-sx,sx,-sx,sx,8,190);
-   if(R.shadowBegin(S.mul(pr,V2,new Float32Array(16)),St.W>900?2048:1536)){for(const e of wd.list){if(!e.cast||e.o.cut>.1)continue;const a=e.x-ce[0],b=e.y-ce[1],d=e.z-ce[2],al=a*q[0]+b*q[1]+d*q[2];if(Math.hypot(a-al*q[0],b-al*q[1],d-al*q[2])<sx*1.42+e.r)R.shadowDraw(e.mesh,e.M||ID);}for(let i=0;i<list.length;i++){const [m,M4,o]=list[i];if(o.alpha<1||o.blend)continue;R.shadowDraw(m,M4);}R.shadowEnd();shOn=true;}}
+   if(R.shadowBegin(S.mul(pr,V2,new Float32Array(16)),St.W>900?2048:1536)){for(const e of wd.list){if(!e.cast||e.o.cut>.1)continue;const a=e.x-ce[0],b=e.y-ce[1],d=e.z-ce[2],al=a*q[0]+b*q[1]+d*q[2];if(Math.hypot(a-al*q[0],b-al*q[1],d-al*q[2])<sx*1.42+e.r)R.shadowDraw(e.mesh,e.M||ID);}for(let i=0;i<list.length;i++){const [m,M4,o]=list[i];if(o.alpha<1||o.blend||NS.has(m))continue;const a=M4[12]-ce[0],b=M4[13]-ce[1],d=M4[14]-ce[2];if(a*a+b*b+d*d>46*46)continue;R.shadowDraw(m.shade||m.lo||m,M4);}R.shadowEnd();shOn=true;}}
   const vp=[Math.round(r.x*k),Math.round(r.y*k),Math.round(r.w*k),Math.round(r.h*k)];
   if(!R.begin({w:W,h:H,vp,view,proj,eye,sun:St.sun,sunCol:L.sunCol,sky:L.sky,ground:L.gnd,fog:L.fog,fogNear:L.near,fogFar:L.far,skyTop:L.top,skyHor:L.hor,skyBot:St.theme.land||St.theme.flat?L.fog:L.top,sunGlow:St.night?[.5,.55,.8]:[1,.9,.7],stars:L.stars||0,moon:St.sun,cloud:L.cloud||0,cloudT:St.time,tone:1,expo:St.night?1.05:.9,shadowK:shOn?(St.night?.6:.82):0,shadowBias:.0012,shadowEdge:9}))return;
   // far things

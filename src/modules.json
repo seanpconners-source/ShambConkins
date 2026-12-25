@@ -301,8 +301,6 @@
   "src/engines/pubDarts.js",
   "src/engines/kart3d/track.js",
   "src/engines/kart3d/physics.js",
-  "src/engines/kart3d/gl.js",
-  "src/engines/kart3d/render.js",
   "src/engines/kart3d/hud.js",
   "src/engines/kart3d/music.js",
   "src/engines/kart3d/hazards.js",

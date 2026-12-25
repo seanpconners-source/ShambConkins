@@ -28,7 +28,7 @@ function buildWorld(R,c,th,{props=null,pic=()=>null,low=false}={}){
   const lo=j=>edges(j,sd)[0],hi=j=>edges(j,sd)[1],cut2=i=>gap(i,sd)&&!(i<i1&&!gap(i+1,sd))&&!(i>i0&&!gap(i-1,sd)),gp=i=>gap(i,sd),rw=j=>c.roadHalf[j],
    rl=j=>sd?lo(j):-rw(j),rh=j=>sd?hi(j):rw(j),kw=th.kerb?6:0;void cut2;
   const road=MB(),kerb=MB(),off=MB(),side=MB(),ramp=MB(),glow=MB();
-  strip(road,i0,i1,sd,rl,rh,0,{skip:i=>gp(i)||c.surf[wr(i)]});
+  strip(road,i0,i1,sd,rl,rh,0,{...(c.arena?{uw:150,vt:150}:{}),skip:i=>gp(i)||c.surf[wr(i)]});
   strip(ramp,i0,i1,sd,rl,rh,0,{vt:64,skip:i=>gp(i)||!c.surf[wr(i)]});
   if(kw){strip(kerb,i0,i1,sd,rl,j=>rl(j)+kw,.7,{vt:42,skip:gp});strip(kerb,i0,i1,sd,j=>rh(j)-kw,rh,.7,{vt:42,skip:gp});}
   if(!sd&&tGround){strip(off,i0,i1,0,lo,j=>-rw(j),-.2,{uw:90,vt:90,skip:gp});strip(off,i0,i1,0,rw,hi,-.2,{uw:90,vt:90,skip:gp});}
@@ -109,7 +109,7 @@ function buildWorld(R,c,th,{props=null,pic=()=>null,low=false}={}){
  // the finish gate
  if(!c.arena){const j=wr(Math.round(c.startS/DS)),w=(c.roadHalf[j]+12)*U;T.frame(c,j*DS,f,0);const g=HM.geo(),{add,rbox,cyl}=HM,col=HM.C(th.kerb?th.kerb[1]:'#e8322b');for(const s2 of [-1,1]){add(g,cyl(.55,11,14),{at:[s2*w,-1,0]},[.93,.94,.97]);for(let k=0;k<5;k++)add(g,cyl(.6,.9,14),{at:[s2*w,k*2,0]},col);add(g,HM.sphere(14,9),{at:[s2*w,10.3,0],s:.95},HM.C('#ffd23f'));}add(g,rbox(w*2+1,2.9,1,.2),{at:[0,7,0]},[.1,.11,.16]);const m=toMesh(R,q=>{q.p=g.p;q.n=g.n;q.c=g.c;});own.push(m);
   const M=new Float32Array([-f.R[0],-f.R[1],-f.R[2],0,f.U[0],f.U[1],f.U[2],0,-f.T[0],-f.T[1],-f.T[2],0,f.P[0]*U,f.P[1]*U,f.P[2]*U,1]);list.push({mesh:m,o:{tex:white},M,x:f.P[0]*U,y:f.P[1]*U+5,z:f.P[2]*U,r:w+4,cast:true});
-  const s=MB();s.quad([w*.94,7.2,.56],[w*.94,9.7,.56],[-w*.94,9.7,.56],[-w*.94,7.2,.56],[0,0,1],[1,1],[1,0],[0,0],[0,1]);const m2=R.mesh(s.out());own.push(m2);const tS=tex('gate-'+c.id,()=>X.sign(c.name.toUpperCase(),{w:1024,h:128,bg:'#14182a',edge:'#ffd23f'}),{repeat:false});list.push({mesh:m2,o:{tex:tS,unlit:.6},M,x:f.P[0]*U,y:f.P[1]*U+8,z:f.P[2]*U,r:w});}
+  const s=MB();s.quad([w*.94,7.2,.56],[w*.94,9.7,.56],[-w*.94,9.7,.56],[-w*.94,7.2,.56],[0,0,1],[0,1],[0,0],[1,0],[1,1]);const m2=R.mesh(s.out());own.push(m2);const tS=tex('gate-'+c.id,()=>X.sign(c.name.toUpperCase(),{w:1024,h:128,bg:'#14182a',edge:'#ffd23f'}),{repeat:false});list.push({mesh:m2,o:{tex:tS,unlit:.6},M,x:f.P[0]*U,y:f.P[1]*U+8,z:f.P[2]*U,r:w});}
  // rings to fly through
  const rings=c.rings.map(r=>{T.frame(c,r.s,f,0);return {P:[0,1,2].map(q=>(f.P[q]+f.U[q]*r.h)*U),T:[...f.T],U:[...f.U],R:[...f.R]};});
  // far things that turn or sail

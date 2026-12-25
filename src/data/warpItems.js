@@ -42,7 +42,7 @@ const WARP_ITEMS=[
   ['bullet-bill','Bullet Bill','🚀','forward',6],
   ['golden-mushroom','Golden Mushroom','🌟','rollDouble']
  ],'wz-').map(rare),
- challenge('item-box','Rainbow Item Box','Mario Kart','❓','rainbow-road-kart','Start Rainbow Road Grand Prix right now.'),
+ challenge('item-box','Rainbow Item Box','Mario Kart','❓','rainbow-road-kart','Start a Shamb Kart Grand Prix right now.'),
  ...packItems('Super Mario Bros. 3',[
   ['super-leaf','Super Leaf','🍃','bundle',{boost:2,cloak:1}],
   ['p-wing','P-Wing','🪽','forward',6],

@@ -62,7 +62,8 @@ function fullBleed(s){
   .kt-shell #game-status,.kt-shell #game-hint,.kt-shell #game-controls{display:none}
   .kt-shell .pass-overlay{z-index:30}
   .kt-fs{position:absolute;left:50%;transform:translateX(-50%);bottom:max(5px,env(safe-area-inset-bottom));z-index:12;width:28px;height:28px;padding:0;margin:0;border:0;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;opacity:.45;font:700 15px/28px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-  .kt-fs:hover,.kt-fs:focus-visible{opacity:1}`;
+  .kt-fs:hover,.kt-fs:focus-visible{opacity:1}
+  .kt-shell.kt-menu .kt-fs{display:none}`;
  shell.appendChild(css);
  let fs=null;if(fullscreenSupported()){fs=document.createElement('button');fs.type='button';fs.className='kt-fs';fs.setAttribute('aria-label','Toggle full screen');fs.title='Full screen';fs.textContent=fullscreenLabel('icon');shell.appendChild(fs);
   s.on(fs,'pointerdown',e=>e.stopPropagation());s.on(fs,'click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});const sync=()=>{fs.textContent=fullscreenLabel('icon');};s.on(document,'fullscreenchange',sync);s.on(document,'webkitfullscreenchange',sync);}
@@ -109,7 +110,7 @@ async function kart(s){
    else if(!cancelled){const dy=f.y-f.sy;ctl.use(f.owner,f.moved<18?0:dy<-24?1:dy>24?-1:0);}
    if(!pd.f&&!kb.state[f.owner].u&&!kb.state[f.owner].d)pd.holdSince=-1;}});
  const auto=[false,false];
- s.debug={mode,auto,pick:null};
+ s.debug={mode,auto,pick:null,next(){if(!choosing)ctl.tap?.(0,0);}};
  // online (s.online, Grand Prix VS + Balloon Battle): each phone drives its own kart on the full screen and streams it
  // (NET = the running race's pack/unpack/event, see runRace); player 1's phone picks the course and runs the CPU karts.
  const net=s.online&&MD.vs?s.online:null,me=net?net.me:-1,them=1-me;let NET=null,setupMsg=null,setupWait=null,choosing=false,botPicked=false;
@@ -126,8 +127,8 @@ async function kart(s){
 
  // ---------------------------------------------------------------- course select
  // the cups and their courses (kart3d/menu.js); resolves {course, cup, speed}
- function chooseCourse(){choosing=true;St.show(false);
-  return MENU.choose({s,x,MD,mode,net:!!net,save:KS,hudTop:HUD_TOP,frame:f=>{onFrame=f;},ctl:c=>{ctl.tap=c.tap;ctl.key=c.key;},debug:s.debug}).then(r=>{choosing=false;ctl.tap=null;ctl.key=null;onFrame=null;return r;});
+ function chooseCourse(){choosing=true;St.show(false);const sh=s.body.closest('.game-shell');sh?.classList.add('kt-menu');
+  return MENU.choose({s,x,MD,mode,net:!!net,save:KS,hudTop:HUD_TOP,frame:f=>{onFrame=f;},ctl:c=>{ctl.tap=c.tap;ctl.key=c.key;},debug:s.debug}).then(r=>{choosing=false;sh?.classList.remove('kt-menu');ctl.tap=null;ctl.key=null;onFrame=null;return r;});
  }
 
  // online: the other phone (player 1's) picks the course and sends it with the CPU racers ({setup})
@@ -248,7 +249,7 @@ async function kart(s){
    else if(id==='coin'){k.coins=Math.min(10,k.coins+2);sfx.coin();}
    else if(id==='bullet'){k.bullet=4.5;k.inv=Math.max(k.inv,4.5);sfx.boost();msg(k,'ROCKET RIDE!','#fff',22,1.2);}
   }
-  const lastUse=[];const boardRows=()=>order.map((k,j)=>({n:j+1,name:(k.human?s.players[k.player].name:character(k.cpu)?.name||'CPU').toUpperCase(),face:St.faceOf(k.i),col:colors[k.i],right:k.finished?fmtTime(k.finishT):k.human?'—':'racing',me:k.human&&(!on||k.player===me),i:k.i}));
+  const lastUse=[];const boardRows=()=>order.map((k,j)=>({n:j+1,name:(k.human?s.players[k.player].name:character(k.cpu)?.name||'CPU').toUpperCase(),face:St.faceOf(k.i),col:colors[k.i],right:k.finished?fmtTime(k.finishT):k.human?'—':'· · ·',me:k.human&&(!on||k.player===me),i:k.i}));
   function useItem(k,dir){
    if(!k||phase!=='play'||k.out||k.lakitu>0||k.falling>0||k.finished)return;
    if(k.frenzy>0){if(k.frenzyCD<=0){fire(k,k.frenzyItem,dir);k.frenzyCD=.3;}return;}
@@ -412,14 +413,14 @@ async function kart(s){
    // laps
    if(!battle){const rel=T.wrapS(course,k.s-course.startS),L=course.L;
     if(!k.finished&&k.lakitu<=0&&k.falling<=0){if(k.rel>L*.8&&rel<L*.2&&k.half){k.lap++;k.half=false;k.lapT.push(clock);
-      if(k.lap>=LAPS){k.finished=true;k.finishT=clock;k.place=++finishCount;if(on)nf.push();if(k.human){if(winner<0){winner=k.player;s.react?.(k.player,'win');}jingle([523,659,784,1047,1319],{step:.09,type:'square',vol:.04});msg(k,timeTrial?`FINISH! ${fmtTime(clock)}`:`FINISH! ${ord(k.place)}`,'#ffe23a',30,3);}}
+      if(k.lap>=LAPS){k.finished=true;k.finishT=clock+(phase==='end'?endT:0);k.place=++finishCount;if(on)nf.push();if(k.human){if(winner<0){winner=k.player;s.react?.(k.player,'win');}jingle([523,659,784,1047,1319],{step:.09,type:'square',vol:.04});msg(k,timeTrial?`FINISH! ${fmtTime(clock)}`:`FINISH! ${ord(k.place)}`,'#ffe23a',30,3);}}
       else if(!k.human){}else if(k.lap===LAPS-1){sfx.final();msg(k,'FINAL LAP!','#ff5a5a',28,1.8);}else{sfx.lap();msg(k,timeTrial?`LAP ${k.lap} ${fmtTime(clock-(k.lapT[k.lap-2]||0))}`:`LAP ${k.lap+1}`,'#fff',22,1.4);}}
      if(rel>L*.4&&rel<L*.62)k.half=true;}
     k.rel=rel;k.prog=k.finished?LAPS:k.lap+(rel>L*.9&&!k.half?rel/L-1:rel/L);k.best=Math.max(k.best,k.prog);
     const back=!k.air&&k.lakitu<=0&&Math.abs(k.psi)>2.1&&k.v>40;k.wrongT=back?k.wrongT+dt:0;}
    }
    // who is right behind (heads turn round to look)
-   {let bh=0;for(const o of K){if(o===k)continue;const ds=T.sdiff(course,o.s,k.s);if(ds>8&&ds<120&&sameRoad(o,k)){bh=Math.sign(o.d-k.d)||1;break;}}if(!bh)for(const sh of shells)if(sh.target===k.i){bh=1;break;}St.look(k.i,k,dt,{behind:bh});}
+   {let bh=0;for(const o of K){if(o===k)continue;const ds=T.sdiff(course,o.s,k.s);if(ds>8&&ds<120&&sameRoad(o,k)){bh=Math.sign(o.d-k.d)||1;break;}}if(!bh)for(const sh of shells)if(sh.target===k.i){bh=1;break;}St.look(k.i,k,dt,{behind:bh,camSide:mine(k)&&k.finished?.3*Math.sin(simT*2):VK.length===1&&VK[0].finished?.5:0});}
    if(k.drift&&!k.air&&!k.remote&&k._M&&!k.glue&&course.theme!=='maze')for(const z of [-8.8,8.8])St.skid(local(k,[-8.4,.9,z]),k.F,k.R);
    for(const m of k.msgs)m.t+=dt;k.msgs=k.msgs.filter(m=>m.t<m.life);
    // particles from the kart
@@ -485,7 +486,10 @@ async function kart(s){
    // while the kart keeps its place low on the screen. cm.zoom eases toward the speed, so boosts pull the camera back smoothly.
    const tall=aspect<.95,mid=aspect<1.25,back=tall?64:66,up=tall?48:mid?32:30,fw=tall?120:90,uw=tall?28:mid?21:18;
    const zoomTo=Math.min(1.6,1+Math.max(0,k.v)/Ph.TOP*.32+(k.boostT>0?.1:0));cm.zoom=cm.snap||!cm.zoom?zoomTo:cm.zoom+(zoomTo-cm.zoom)*(1-Math.exp(-dt*(zoomTo>cm.zoom?5:2.5)));const z=cm.zoom;
-   const want=[(-cm.F[0]*back+cm.N[0]*up)*z,(-cm.F[1]*back+cm.N[1]*up)*z,(-cm.F[2]*back+cm.N[2]*up)*z];
+   let want=[(-cm.F[0]*back+cm.N[0]*up)*z,(-cm.F[1]*back+cm.N[1]*up)*z,(-cm.F[2]*back+cm.N[2]*up)*z];
+   // over the line: the camera swings round to the driver's face
+   if(k.finished||k.out){cm.turn=Math.min(1,(cm.turn||0)+dt/1.5);const e=cm.turn*cm.turn*(3-2*cm.turn),a=Math.PI*(1-e*.88),R2=T.cross(cm.F,cm.N),d=back*z*(1-.42*e),h=up*z*(1-.56*e);want=[0,1,2].map(i=>(cm.F[i]*Math.cos(a)+R2[i]*Math.sin(a))*d+cm.N[i]*h);
+    const eye=[0,1,2].map(i=>k.P2[i]+want[i]);cm.O=want;cm.E=eye;const u=Math.max(0,1-e*2.2);return {eye,target:[0,1,2].map(i=>k.P2[i]+cm.F[i]*fw*z*u+cm.N[i]*(uw*z*u+13*e)),up:cm.N,fov:base+cm.fov*u};}
    cm.O=cm.snap||!cm.O?want:lerp3(cm.O,want,1-Math.exp(-dt*14));cm.snap=false;cm.E=[k.P2[0]+cm.O[0],k.P2[1]+cm.O[1],k.P2[2]+cm.O[2]];
    let eye=cm.E;if(cm.shake>.05){const a=cm.shake;eye=[cm.E[0]+(rand()-.5)*a,cm.E[1]+(rand()-.5)*a,cm.E[2]+(rand()-.5)*a];cm.shake*=Math.pow(.02,dt);}
    const fz=fw*z,uz=uw*z;
@@ -504,6 +508,7 @@ async function kart(s){
   Object.defineProperties(s.debug,Object.getOwnPropertyDescriptors({get phase(){return phase;},get clock(){return clock;},K,course,shells,bananas,bombs,humans,
    give(p,id){const k=kartOf(p)||K[p];if(k)k.items=[{id,n:COUNT[id]||1}];},use(p,dir=0){useItem(kartOf(p)||K[p],dir);},skip(){if(phase==='intro'){introT=INTRO;phase='count';}if(phase==='count'){lights=4;phase='play';}},
    teleport(p,s0,d=0){const k=kartOf(p)||K[p];if(!k)return;k.s=T.wrapS(course,s0);k.d=d;k.air=false;k.falling=0;k.lakitu=0;k.rel=T.wrapS(course,k.s-course.startS);cams[k.i].snap=true;},
+   next(){hurry=true;endT=Math.max(endT,9);},
    finishLap(p){const k=kartOf(p)||K[p];k.lap=LAPS-1;k.half=true;s.debug.teleport(p,course.startS-30);k.rel=T.wrapS(course,k.s-course.startS);},
    St,get draft(){return K.map(k=>k.draft);},get lastUse(){return lastUse;},get particles(){return parts.length;},get ghost(){return ghost?ghost.frames.length:0;}}));
   // ---------------------------------------------------------------- main loop
@@ -566,10 +571,11 @@ async function kart(s){
    if(on&&!started)outlined(x,`WAITING FOR ${s.players[them].name.toUpperCase()}…`,W/2,Hh*.3,{size:Math.min(W*.05,24),fill:'#ffe23a',stroke:'#120a2e'});
    if(vs&&!on){const hx=Math.floor(W/2);x.fillStyle='#120a2e';x.fillRect(hx-1,0,2,Hh);x.fillStyle='#ffe23a';x.fillRect(hx-.5,0,1,Hh);}
    if(phase==='end'&&boardOn&&endT>1.9){drawTable(x,W,Hh,{title:course.name.toUpperCase(),sub:endText,rows:boardRows(),t:endT-1.9,foot:'TAP TO GO ON'});}
-   else if(phase==='end'){const a=Math.min(1,endT*3),size=Math.min(W*.06,Hh*.065,44);x.save();x.globalAlpha=a;x.fillStyle='rgba(18,10,46,.6)';x.fillRect(0,Hh*.42,W,Hh*.16);
+   else if(phase==='end'&&!boardOn){const a=Math.min(1,endT*3),size=Math.min(W*.06,Hh*.065,44);x.save();x.globalAlpha=a;x.fillStyle='rgba(18,10,46,.6)';x.fillRect(0,Hh*.42,W,Hh*.16);
     x.font=`900 ${size}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=size*.2;x.strokeStyle='#120a2e';x.lineJoin='round';x.strokeText(endText,W/2,Hh/2);x.fillStyle='#ffe23a';x.fillText(endText,W/2,Hh/2);x.restore();}
   };
   });
+  return race;
  }
 
  // ---------------------------------------------------------------- game flow

@@ -26,10 +26,13 @@ function kartMeshes(R){
   add(g,cyl(2.2,1.6,14),{at:[-10,8.4,0]},CH);add(g,cyl(1.5,1.4,14),{at:[-10,9.7,0]},RED);
   bar(g,[7.4,6.6,0],[3.8,10.2,0],.5,DK);// steering column
   add(g,cyl(2.7,.5,20),{at:[10.9,8,0],r:[0,0,-.62]},W);});
- t('wheel',g=>{add(g,torus(.74,.3,22,10),{r:[PI/2,0,0]},BK);// unit radius, axis z
+ t('wheel',g=>{add(g,torus(.74,.3,20,8),{r:[PI/2,0,0]},BK);// unit radius, axis z
   add(g,cyl(.62,.5,20),{at:[0,0,-.25],r:[PI/2,0,0]},RGB('#e8edf5'));add(g,cyl(.5,.54,20),{at:[0,0,-.27],r:[PI/2,0,0]},DK);
   for(let i=0;i<5;i++){const a=i/5*TAU;add(g,rbox(.5,.13,.58,.04),{at:[Math.cos(a)*.27,Math.sin(a)*.27-.065,0],r:[0,0,a]},CH);}add(g,cyl(.16,.62,12),{at:[0,0,-.31],r:[PI/2,0,0]},GOLD);
-  for(let i=0;i<22;i++){const a=i/22*TAU;add(g,rbox(.1,.07,.5,.02),{at:[Math.cos(a)*1.02,Math.sin(a)*1.02-.035,0],r:[0,0,a+PI/2]},DK);}});
+  for(let i=0;i<16;i++){const a=i/16*TAU;add(g,cyl(.09,.5,4),{at:[Math.cos(a)*1.0,Math.sin(a)*1.0,-.25],r:[PI/2,0,0]},DK);}});
+ // far away and in the shadows a kart is drawn with far fewer triangles (mesh.lo)
+ t('wheelLo',g=>{add(g,cyl(1.02,.56,14),{at:[0,0,-.28],r:[PI/2,0,0]},BK);add(g,cyl(.62,.6,10),{at:[0,0,-.3],r:[PI/2,0,0]},RGB('#e8edf5'));add(g,cyl(.44,.64,8),{at:[0,0,-.32],r:[PI/2,0,0]},DK);});M.wheel.lo=M.wheelLo;
+ t('bodyLo',g=>{add(g,rbox(20,4.4,13,1.6),{at:[-1,2.2,0]},W);add(g,rbox(5,8,9,1),{at:[-6.4,5.2,0]},W);});M.paint.shade=M.bodyLo;
  t('steer',g=>{add(g,torus(2.5,.42,22,8),{r:[0,0,0]},BK);add(g,rbox(4.4,.4,.8,.2),{at:[0,-.2,0]},CH);add(g,cyl(.7,.6,12),{at:[0,-.2,0]},GOLD);});
  // the suit (painted) and what isn't painted on the driver
  t('body',g=>{add(g,lathe([[0,0],[3.4,0],[3.7,1.6],[3.5,4.4],[2.9,6.6],[1.6,7.6],[0,7.8]],18),{at:[-2.6,6.6,0],s:[.86,1,1.06]},W);});
