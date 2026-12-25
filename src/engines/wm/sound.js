@@ -6,6 +6,7 @@
 // doesn't talk over itself"): MUSIC = the theme, the question beds, the stings (final answer, correct, wrong, lifelines):
 // a new one fades the old one out first; CROWD = the applause; VOICE = Regis (lines and names): a new line stops the old one, and the music
 // ducks under him.
+const {Audio}=require('src/gameAudio.js');
 const {store}=require('src/state.js');
 const {REGIS_VOICE_LINES,REGIS_REAL}=require('src/data/regisVoice.js');
 const {REGIS_LINES}=require('src/data/regisLines.js');
@@ -38,9 +39,9 @@ function createWmSound(rand=Math.random){
  function stopMusic(s=.25){const old=music;music=null;if(old){fadeOut(old.a,s);old.end?.();}}
  function stopVoice(){const v=voice;voice=null;if(v){try{v.a?.pause();}catch{}live.delete(v.a);v.done();}if(ducked){ducked=false;setLevel();}}
  // one voice at a time: resolves when it ends, is cut by the next line, or skipped
- function speak(clip,ms){stopVoice();const a=on()&&clip?make(clip,1,false):null;const v={a,done:null};
-  const p=new Promise(res=>{let fin=false;const t=setTimeout(()=>v.done(),a?ms:Math.max(200,ms));v.done=()=>{if(fin)return;fin=true;clearTimeout(t);if(voice===v){voice=null;if(ducked){ducked=false;setLevel();}}res();};
-   if(a){a.addEventListener('ended',()=>v.done(),{once:true});a.addEventListener('error',()=>v.done(),{once:true});}});
+ function speak(clip,ms,read=1500){stopVoice();const a=on()&&clip?make(clip,1,false):null;const v={a,done:null};
+  const p=new Promise(res=>{let fin=false,t=a?0:setTimeout(()=>v.done(),Math.max(200,ms));v.done=()=>{if(fin)return;fin=true;clearTimeout(t);if(voice===v){voice=null;if(ducked){ducked=false;setLevel();}}res();};
+   if(a){a.addEventListener('ended',()=>v.done(),{once:true});a.addEventListener('error',()=>{t=setTimeout(()=>v.done(),read);},{once:true});}});
   voice=v;if(a){ducked=true;setLevel();}return p;}
  let bedName='';
  return {
@@ -62,17 +63,21 @@ function createWmSound(rand=Math.random){
    let clip=null,text=L?L[2]:'';
    if(reals.length&&(!L||rand()<real)){const k=reals[Math.floor(rand()*reals.length)];clip='wm-regis-'+k;text=REALT[k]?.[2]||text;}
    else if(L){clip=`wm-v-${key}-${1+Math.floor(rand()*L[3])}`;}
-   const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1200,text.length*62))+extra);p.text=text;return p;},
+   const has=on()&&clip&&url(clip);const p=speak(has?clip:null,Math.max(1200,text.length*62)+extra,Math.max(1200,text.length*62));p.text=text;return p;},
   // a contestant's name, said like "<name>," (wm-v-nm-<slug>), on the voice channel
-  name(n){const k='wm-v-'+nameKey(n),has=on()&&url(k);return speak(has?k:null,has?4000:600);},
+  name(n){const k='wm-v-'+nameKey(n),has=on()&&url(k);return speak(has?k:null,600,600);},
   // Regis reading question `id` (src/data/regisQuestions.js, 8 to a file): load() gets it ready ahead of time, read() plays it.
   // {cues:[when he says A, B, C, D], end, t = seconds into it, done = resolves at the end or when it's cut}
+  // the pack file question `id` is in
+  keyOf:id=>CLIPS.has(id)?'music:wm-qp-'+CLIPS.get(id)[0]:'',
   load(id){const c=CLIPS.get(id),u=c&&USERP['music:wm-qp-'+c[0]];if(!u||!on())return Promise.resolve(null);
    if(!cuts.has(id))cuts.set(id,(async()=>{try{const b=await assetBytes(u);if(!alive)return null;const k='q:'+id;own[k]=URL.createObjectURL(new Blob([b.slice(c[1],c[1]+c[2])],{type:'audio/mpeg'}));return {k,cues:c.slice(4,-1).map(v=>v/100),end:c[c.length-1]/100};}catch{cuts.delete(id);return null;}})());
    return cuts.get(id);},
   async read(id,wait=2500){const q=await Promise.race([this.load(id),new Promise(r=>setTimeout(()=>r(null),wait))]);if(!q||!alive||!on())return null;
-   const done=speak(q.k,q.end*1000+2500),a=voice?.a;return a?{cues:q.cues,end:q.end,done,get t(){return a.currentTime;}}:null;},
+   const done=speak(q.k,0,1200),a=voice?.a;return a?{cues:q.cues,end:q.end,done,get t(){return a.currentTime;}}:null;},
   skip(){stopVoice();},
   get talking(){return !!voice?.a;},
+  // the Pause card: everything that sounds waits, and goes on from there
+  hold(on){for(const a of live){if(on){if(!a.paused){a._held=true;a.pause();}}else if(a._held){a._held=false;a.play().catch(()=>{});}}},
   stop(){alive=false;stopVoice();stopMusic(0);crowdA=null;for(const a of live)try{a.pause();}catch{}live.clear();for(const k in own)URL.revokeObjectURL(own[k]);}};}
 Object.assign(exports,{createWmSound,WM_BED:BED});

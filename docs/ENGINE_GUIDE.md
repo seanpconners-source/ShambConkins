@@ -40,6 +40,11 @@ Object.assign(exports,{engines,games,events:[]});
 * `s.on(el,event,fn)` registers a listener that is removed automatically. Use it (never `addEventListener` directly).
 * `s.hint('how to play')` fills the collapsible controls help. `s.status('text')` sets the status line.
 * `s.react(player,'happy'|'sad')` triggers the head animation in the score bar.
+* Sound files: never `new Audio(url)`. Take it from the game's own player: `const {Audio}=require('src/gameAudio.js');` (same calls: play, pause,
+  volume, ended...). iPhones and iPads refuse, mute or ignore the browser's own one outside a tap. `tests/ios-audio.mjs` checks this.
+* Files a game picks from a big pile (a world, dealt questions, names): `if(!await s.getReady(['music:...','bf:...']))return;` before showing them.
+* Regex lookbehind `(?<!` stops the whole game from loading on older iPads: don't use it.
+* Waiting for a shot or a voice in a show: `createPacer` (`src/engines/gameshow/pacer.js`): `nap(ms)`, `hear(promise)`, `tap()`.
 * Sound: `sound('tap'|'pickup'|'win'|'lose'|'shot'|'card'|'rare'|...)`, `tone(freq,sec,vol,'sine'|'square'...)`, `vibrate(ms)` from `src/audio.js`.
 
 ## Screen: full-bleed (required for every new game)

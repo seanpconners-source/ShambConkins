@@ -6,6 +6,7 @@
 // 1P = you vs a CPU contestant (solo kind 'cpu'); 2P = one phone, one after the other; board = 3 chips each, no pricing.
 // Online: turns; the player's phone sends {g:[prize,digit]} for each pick, {d:[chip,x]} for each drop and {l:[chip,slot]} when it
 // lands; the chip path comes from the seed (simChip), and the watcher takes the slot from {l}. Money in dollars = the score.
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const {clamp,seededRandom}=require("src/utils.js");
@@ -166,6 +167,7 @@ async function plinko(s){
  if(net){net.next=async()=>{for(;;){const m=await origNext();if(m&&m.l){remoteSlot=m.l;continue;}return m;}};}
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'PLINKO online: take turns. Price four small prizes to win chips, then drop them for up to $50,000.':cpu?`PLINKO vs ${names[1]}. Price four small prizes to win chips, then drop them down the board. Most money wins.`:'PLINKO: two contestants. Price four small prizes to win chips, then drop them for up to $50,000. Most money wins.','Come on down!'))return;
+ if(!await s.getReady([...snd.files(),...prizeKeys(P)]))return;
  await SS.ready(['stage-plinko','stage-plinko-tall','curtain','plinko-board','plinko-chip','plinko-logo','host','model','model-2','nametag'],5000);
  if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});
  mode='intro';introT=s.episode&&!s.episode.single?2.3:0;banner={big:'COME ON DOWN!',small:(s.episode?.single?names.slice(0,1):names).map(n=>n.toUpperCase()).join(' · '),t:2.6,col:'#ffe23a'};snd.voice?.('say-come-on-down');await wait(2600);

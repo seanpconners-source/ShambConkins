@@ -2,6 +2,7 @@
 // createSunsetMusic: the music director (songs picked by what is going on, crossfaded, played out); `sting` plays a short jingle.
 // The pick uses Math.random on purpose: it must not touch s.random, which both phones share in an online game.
 // sunsetVoice: one voice clip through WebAudio; returns false when it can't play yet, so a caller can fall back on a synth sound.
+const {Audio}=require('src/gameAudio.js');
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 const {SUNSET_GAIN}=require("src/data/sunsetSounds.js");
 const {store}=require("src/state.js");

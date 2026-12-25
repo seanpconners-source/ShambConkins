@@ -17,7 +17,8 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   files (USER_PORTRAITS values are file names, not data URIs: test raster art with `isRasterArt`, read bytes with
   `assetBytes`, both in `src/data/userPortraits.js`; docs/PWA_SPLIT_DELIVERY.md). `--single` still writes the old
   one-file `dist/ShambConkins.html` for odd jobs; never release it. A game's own big art/sounds get a `LATER` line in
-  `src/pwa.js` (downloaded the first time that game opens, not at install). Drop-in art: `assets/portraits/<characterId>[.<mood>].webp|png`,
+  `src/pwa.js` (not at install: `src/gameFiles.js` gets them in behind a loading card before that game starts; big piles a game only takes a few from
+  (its `PILES`) come in behind it, and the game asks for the ones it dealt with `await s.getReady(keys)`). Drop-in art: `assets/portraits/<characterId>[.<mood>].webp|png`,
   `assets/items/<id>.*`, `assets/locations/<id>.*`, Photo Hunt pairs `assets/photohunt/` (`tools/photohunt.py`, see its README), pinball table art `assets/pinball/<table>/<slot>.*` (slots in `src/engines/pinball/README.md`); shrink big images with `python3 tools/optimize-art.py`.
 - Key systems: `ui.js` (screens, board SVG, HUD), `multiPathBoard.js` + `boardZones.js` + `biomes.js`
   (generation-7 journey map), `boardCamera.js` (camera/zoom), `gameRegistry.js` + `gameLauncher.js`

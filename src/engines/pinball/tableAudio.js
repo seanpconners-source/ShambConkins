@@ -10,6 +10,7 @@
 // off), one(name, off, dur) = a named clip or a slice of it, grain = a few ms from a random point (spinner), stab = the
 // opening of a random lick. Levels: cfg.sfx[name].vol (clips) and cfg.synthTrim (synth) were set by measuring each sound
 // on the bus (tests: s.debug.audioMeter) so all of them sit at the same loudness under the music.
+const {Audio}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");

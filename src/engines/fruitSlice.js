@@ -123,6 +123,7 @@ async function fruitslice(s){
   s.debug={theme,objs,actor,phase,fruits:fruits.map(f=>({...f,x:f.x*W,y:f.y*H,radius:r})),normalizedFruits:fruits,course,swipe,clock,scores,bombs,end,pieces};
  });
  // load this world's pictures before the first turn (up to 3 s), so nothing flies up as a placeholder
+ if(TH&&theme&&s.getReady&&!await s.getReady(TH.filesOf(theme,s.W,s.H),{decode:false}))return;
  if(TH&&theme&&typeof setTimeout!=='undefined'){const t0=Date.now();await new Promise(r=>{const go=()=>{TH.background(theme,s.W,s.H);let ok=0;for(const o of objs)if(o.type==='item'?TH.itemImg(o.id):HF?.faceSprite(o.id,'normal',40,1))ok++;
    if(ok>=objs.length||Date.now()-t0>3000)return r();setTimeout(go,80);};go();});}
  await s.pass(0,theme?`Fruit Ninja in ${theme.name}: slice what flies up (characters are worth more). Thirty seconds each, identical waves, combos, and dangerous bombs.`:`Fruit Ninja, except the fruit is ${s.players[1].name}’s head. Swipe to slice. Thirty seconds each, identical waves, combos, and dangerous bombs.`);

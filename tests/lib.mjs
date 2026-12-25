@@ -9,7 +9,11 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const localRequire = createRequire(import.meta.url);
 const legacyRequire = existsSync('/node-tools/node_modules/playwright')
  ? createRequire('/node-tools/node_modules/') : null;
-export const {chromium} = legacyRequire ? legacyRequire('playwright') : localRequire('playwright');
+const real = (legacyRequire ? legacyRequire('playwright') : localRequire('playwright')).chromium;
+// Games normally wait for their files behind a loading card (src/gameFiles.js). Tests read a game's debug right after starting it, so
+// the card is off for them (files come in behind the game) unless SHAMB_GATE=1; tests/ios-audio.mjs and tests/game-files.mjs test it.
+export const chromium = Object.assign(Object.create(real), {launch: async o => {const b = await real.launch(o); if (process.env.SHAMB_GATE) return b;
+ const make = b.newContext.bind(b); b.newContext = async c => {const x = await make(c); await x.addInitScript(() => {globalThis.__scNoGate = true;}); return x;}; return b;}});
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export function browserLaunchOptions() {
  if (process.env.SHAMB_CHROMIUM) return {executablePath: process.env.SHAMB_CHROMIUM};

@@ -6,6 +6,7 @@
 // the other on one phone; board the same. Online: turns; the player's phone runs the clock and sends {kg:[prize,guess,timeLeft]} for
 // every guess and {kt:[prize]} when time runs out; the watcher's clock only shows. Pictures (optional, drawn fallback):
 // src/data/showSprites.js clock-face / clock-hand / clock-display / clock-platform / clock-logo / stage-clock(-tall/-fold).
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const SP=require("src/data/showPrizes.js");
@@ -167,6 +168,7 @@ async function clockGame(s){
   bot:net?(()=>{let going=-1;return ()=>{if(!mine(cur)||mode!=='guess')return hurry=true,'';const key=cur*2+pk;if(going!==key){going=key;autoGuesser(cur,pk,.7,Math.random);}return 'guess';};})():null};
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'THE CLOCK GAME online: take turns. 30 seconds to price two prizes; the host says HIGHER or LOWER.':cpu?`THE CLOCK GAME vs ${names[1]}: 30 seconds to price two prizes exactly. HIGHER or LOWER after every guess.`:'THE CLOCK GAME: 30 seconds to price two prizes exactly. The host says HIGHER or LOWER after every guess.','Come on down!'))return;
+ if(!await s.getReady([...snd.files(),...prizeKeys(P)]))return;
  await SS.ready(['stage-clock','stage-clock-tall','stage-clock-fold','curtain','clock-face','clock-hand','clock-display','clock-platform','clock-logo'],5000);
  if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=s.episode&&!s.episode.single?2.3:0;
  banner={big:'THE CLOCK GAME!',small:'Two prizes · thirty seconds',t:2.6,col:'#ffd23f'};await wait(2600);

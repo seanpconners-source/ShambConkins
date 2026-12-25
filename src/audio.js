@@ -4,8 +4,8 @@ const {fx}=require("src/netHooks.js");
 const {pairPace}=require("src/pairs.js");
 const music=require("src/music.js");
 const pk=require("src/pkmn/pkmnAudio.js");
-let context=null,zone='home',playing=false,radioZone=null;
-function audioContext(){if(!store.profile?.settings.sound&&!store.profile?.settings.music)return null;try{context ||= new (window.AudioContext||window.webkitAudioContext)();if(context.state==='suspended')context.resume();return context;}catch{return null;}}
+const {audioContext,unlockAudio,wakeAudio}=require("src/gameAudio.js");
+let zone='home',playing=false,radioZone=null;
 function tone(frequency=440,duration=.07,volume=.035,type='sine'){const a=audioContext();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=frequency;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);}
 // lastSound: when each sound last played here, so an online board game doesn't play the other phone's copy twice.
 const lastSound={};
@@ -36,14 +36,12 @@ function setMusicZone(realm){fx('setMusicZone',realm);if(realm==='warp'&&store.r
  if(was==='warp-pokemon'){pk.stopSong();music.setSequencerZone(realm);if(playing)music.startSequencer();return;}
  music.setSequencerZone(realm);}
 function startMusic(){stopMusic();if(!store.profile?.settings.music)return;if(!audioContext())return;playing=true;if(zone==='warp-pokemon'){pk.playSong('route');return;}music.setSequencerZone(zone);music.startSequencer();}
-// Browsers start an AudioContext suspended until a user gesture (iOS also wants resume() called inside it),
-// so music started at launch stays silent until then: resume the context on the first taps/keys.
+// Browsers start an AudioContext suspended until a user gesture (iOS also wants resume() called inside it), so music started at
+// launch stays silent until then. iOS takes the sound away again for a call, Siri or another app ('interrupted'), so the taps keep
+// being listened to for as long as the game is open, and coming back to the game asks for the sound too (src/gameAudio.js).
 function installAudioUnlock(){
- const evs=['pointerdown','touchend','keydown','click'],off=()=>evs.forEach(e=>document.removeEventListener(e,unlock,true));
- function unlock(){const a=(playing||context)?audioContext():null;if(!a){if(!store.profile?.settings.music&&!store.profile?.settings.sound)off();return;}
-  try{const b=a.createBufferSource();b.buffer=a.createBuffer(1,1,22050);b.connect(a.destination);b.start(0);}catch{}
-  if(a.state==='running')off();else a.resume?.().then(()=>{if(a.state==='running')off();}).catch(()=>{});}
- evs.forEach(e=>document.addEventListener(e,unlock,true));
+ for(const e of ['touchend','pointerup','click','keydown'])document.addEventListener(e,unlockAudio,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void wakeAudio();});addEventListener('pageshow',()=>void wakeAudio());
 }
 // a game's own radio (the city game's car stations): plays the generative score in a style while a session runs; null = off
 function carRadio(style){radioZone=style||null;if(radioZone){if(!store.profile?.settings.music||!audioContext()){radioZone=null;return false;}music.setSequencerZone(radioZone);music.startSequencer();return true;}

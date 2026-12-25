@@ -1,5 +1,11 @@
 # Installed app: download only what changed (design, Nov 1 2026)
 
+**Dec 25 2026 (v0.102.1): the PAGE downloads, and a game waits for its files.** iPhones and iPads stop a service worker that works on
+its own for long, so files it was asked to fetch (`sc-files`, `sc-want`) often never came. Now `src/pwa.js` fetches them itself through
+the service worker (which still saves each one): `getFiles(names)` = what a game about to start waits for, `later(names)` = the
+background line, which stands still meanwhile. `src/gameFiles.js` splits a game's `LATER` files into *must* (this screen's shape) and
+*rest* (other shapes, big piles) and shows the loading card; `session.getReady(keys)` does the same for what a show dealt.
+
 **Nov 6 2026: the installed app is now the ONLY way the game ships** (owner: install only, same web address). The
 one-file `ShambConkins_<tag>.html` is no longer built for releases (from v0.88.0); `tools/build.mjs` writes dist/pwa by
 default and `--single` makes the old file on request. Each game's own sprites/pictures join the songs in `LATER`

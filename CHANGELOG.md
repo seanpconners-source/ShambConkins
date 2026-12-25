@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.102.1
+**Sound and downloads, on every phone and iPad**
+- Every game now gets its pictures, voices and music onto your device before it starts, with a loading card that shows how far it is. It only happens the first time; after that a game opens right away. If the connection drops, it says so and you can try again or play anyway.
+- iPhone and iPad: voices, songs and crowds in the game shows play every time. The sound also comes back by itself after a call or after switching apps.
+- The Price Is Right waits a moment for a voice line that is still loading instead of skipping it.
+- The download bar no longer covers the captions while you play.
+
+**Taps in the game shows**
+- One tap moves the show on, anywhere on the screen, on every shot, in Millionaire, Wheel of Fortune, Mega Money Quiz, Deal or No Deal and Family Squabble.
+- Shots no longer hang when a voice doesn't come. Millionaire's family shot and the look at the ten contestants are shorter, too.
+
+**Older iPads**
+- The game runs on iPads and iPhones that are a few years behind on updates.
+
 ## v0.102.0
 **New games**
 - GUTS! The Aggro Crag: three contestants, six bungee events and one glowing mountain. Ten nights alone, or two of you climbing side by side.

@@ -8,6 +8,9 @@
 // champion (RSTLNE, three consonants and a vowel (+1 with the wild card), ten seconds, the envelope). Highest total wins.
 // Pat = free fish.audio lines (src/data/patVoice.js), the shots draw GPT's pictures when they're in (src/data/wofSprites.js),
 // else drawn stand-ins. Rules: src/engines/wof/rules.js. Not online (it lives in the guide).
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
+const {faceKeys}=require('src/gameFiles.js');
+const CM=require('src/engines/gameshow/commercials.js');
 const {store}=require('src/state.js');
 const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
@@ -70,14 +73,14 @@ async function wheelOfFortune(s){
  // ---- state the shots draw
  const st={express:-1,bang:0,bspin:null,benv:-1,benvOpen:false,inRound:false,prizePuzzle:false,mysteryRound:false,tossNo:0,shot:'logo',t0:0,cat:'',lay:null,text:'',called:new Set(),lit:new Set(),turned:new Set(),cur:-1,fill:null,vanna:{x:.9,to:.9,pose:'stand'},lt:null,banner:null,
   wheel:RU.makeWheel(0),wo:{},myst:{wedges:[],win:0,flipped:true},angle:0,spin:null,pointer:-1,round:0,tossup:false,bonus:false,env:null,speed:false};
- let time=0,hurry=false,adDraw=null;
+ let time=0,adDraw=null;
  let held=false;const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,vannaPose:null,...o,shot,t0:time});};
- const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
+ const pace=createPacer(s,{snd,fast:()=>FAST}),nap=pace.nap;
  function caption(html){cap.innerHTML=html||'';}
- async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Pat'}:</b> ${e(o.text??p.text)}`);await Promise.race([p,new Promise(r=>{const f=()=>{if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);if(FAST>1)snd.skip();}
- async function line(text,ms){const p=snd.line(text,ms?ms/FAST:undefined);caption(`<b>Pat:</b> ${e(text)}`);await Promise.race([p,new Promise(r=>{const f=()=>{if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);}
+ async function say(key,o={}){const p=snd.say(key,o);caption(`<b>${p.who==='ann'?'Announcer':'Pat'}:</b> ${e(o.text??p.text)}`);await pace.hear(p);if(FAST>1)snd.skip();}
+ async function line(text,ms){const p=snd.line(text,ms?ms/FAST:undefined);caption(`<b>Pat:</b> ${e(text)}`);await pace.hear(p);}
  const busy=()=>!s.alive;
- g.canvas.addEventListener('pointerdown',ev=>{if(st.shot==='wheel'&&spinWait){{const r=g.canvas.getBoundingClientRect();spinDrag={x:ev.clientX,y:ev.clientY,t:performance.now(),p0:[(ev.clientX-r.left)*s.W/r.width,(ev.clientY-r.top)*s.H/r.height]};}return;}if(snd.talking)hurry=true;});
+ onShowTap(s,ev=>{if(st.shot==='wheel'&&spinWait){{const r=g.canvas.getBoundingClientRect();spinDrag={x:ev.clientX,y:ev.clientY,t:performance.now(),p0:[(ev.clientX-r.left)*s.W/r.width,(ev.clientY-r.top)*s.H/r.height]};}return;}if(!askDone)pace.tap();});
  // ---- the bottom panel: buttons / letter keys / a timer. ask() resolves with the value tapped (or null on time out)
  let askDone=null;
  function clearPanel(){panel.innerHTML='';hint.textContent='';if(askDone){const d=askDone;askDone=null;d(null);}}
@@ -496,8 +499,8 @@ async function wheelOfFortune(s){
   if(ok)c.bank+=prize.v;st.bonus=false;return ok;}
  // ================= COMMERCIAL =================
  async function commercial(){if(board)return;cut('host',{patPose:'talk'});await say(R()<.5?'vanna-bumper':'break');cut('logo');snd.musicOff(.3);
-  const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'wof',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
-  if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
+  const pick=BREAK||CM.pickBreak({airs:'wof',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
+  await CM.playBreak(pick,{setDraw,wait:nap,alive:()=>s.alive});
   adDraw=null;if(busy())return;snd.cue('back',{vol:.55});snd.crowd('applause',.35);
   st.lay=null;st.cat='';Object.assign(st.vanna,{x:.5,to:.5,tile:null,pose:'wave',hold:true});cut('board');await nap(2200);st.vanna.pose='stand';st.vanna.hold=false;cut('patcu',{mood:'smile'});await say('back');}
  // ================= THE INTERVIEWS (after the first toss-up: Pat chats with each player, the toss-up winner first) =================
@@ -507,14 +510,17 @@ async function wheelOfFortune(s){
    const q=quoteOf(c.player>=0?s.players[c.player].character:c.id,R)||ANSWERS[Math.floor(R()*ANSWERS.length)];c.pose='point';st.patPose='hands';caption(`<b>${e(c.short)}:</b> “${e(q)}”`);await nap(Math.min(3600,1300+q.length*40));
    c.pose='clap';st.patPose='laugh';snd.crowd('applause',.3);await say(`react-${1+Math.floor(R()*4)}`);c.pose='stand';st.patPose='talk';}
   cut('host',{patPose:'talk'});await say('chat-end');}
+ // what this show uses on the phone before it opens: the contestants' names and faces, the commercial
+ const BREAK=board?null:CM.pickBreak({airs:'wof',rand:R});
+ if(!await s.getReady([...C.flatMap(c=>{const k=require('src/data/tpirVoice.js').nameKey(c.name);return ['music:wof-'+k,'music:ann-'+k];}),...faceKeys(C.map(c=>c.id||s.players[c.player]?.character)),...CM.breakKeys(BREAK)]))return;
  // ================= THE SHOW =================
- s.debug={get st(){return st;},C,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},get phase(){return st.shot;},/* is Vanna standing in front of the letters? */vannaBlocks(){const v=st.vanna,b=lastBoard;return st.shot==='board'&&!!b&&v.px!=null&&!v.tile&&v.px-v.half<b.x0+b.G.w&&v.px+v.half>b.x0;},solve(){showAll();}};
+ s.debug={pace,get st(){return st;},C,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){pace.tap();},get phase(){return st.shot;},/* is Vanna standing in front of the letters? */vannaBlocks(){const v=st.vanna,b=lastBoard;return st.shot==='board'&&!!b&&v.px!=null&&!v.tile&&v.px-v.half<b.x0+b.G.w&&v.px+v.half>b.x0;},solve(){showAll();}};
  await WS.ready(['podium-red','podium-yellow','podium-blue','logo','title-bg','set-board','board-frame','tile-blank','tile-empty','tile-lit','category','pat-welcome','vanna-stand','body-1','body-2','body-3','body-4'],6000);
  // THE OPEN (the real show): the chant over the logo, the theme, the announcer introduces the three contestants at the desk, then
  // "here are the stars of our show", Pat and Vanna walk out
  // (owner, Dec 24: the house goes wild the moment the chant is over; it used to go dead silent there)
  cut('logo');snd.crowd('chant-1',.85);await nap(3850);if(busy())return;snd.roar(1);await nap(300);if(busy())return;snd.cue('theme',{vol:.7,from:1.1});await nap(2900);if(busy())return;snd.crowdTo(.4,.8);await say('ann-intro');
- for(const [k,c] of C.entries()){if(busy())return;c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});snd.crowd('applause',.3);await say('ann-c'+(k+1));if(busy())return;caption(`<b>Announcer:</b> ${e(c.name)}!`);await snd.name(c.name);await nap(500);c.pose='stand';}
+ for(const [k,c] of C.entries()){if(busy())return;c.pose='wave';cut('player',{focus:c.i,lt:[c.name,c.player>=0?`Player ${c.player+1}`:`from ${c.home}`]});snd.crowd('applause',.3);await say('ann-c'+(k+1));if(busy())return;caption(`<b>Announcer:</b> ${e(c.name)}!`);await pace.hear(snd.name(c.name));await nap(500);c.pose='stand';}
  if(busy())return;cut('podiums');await say('ann-stars');if(busy())return;
  cut('host',{patPose:'welcome'});snd.crowd('applause',.5);await nap(900);await say('hello');if(busy())return;await say('welcome');if(busy())return;await say('open-1');if(busy())return;snd.musicOff(.4);
  // the episode: $1,000 toss-up, the interviews, $2,000 toss-up, Round 1, a break, the Mystery Round, the Prize Puzzle (+ Express),

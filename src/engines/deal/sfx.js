@@ -1,5 +1,6 @@
 // DEAL OR NO DEAL's effects: small original WebAudio sounds (the Banker's phone, the heartbeat, case latches, the money board
 // going dark, the glass lid, the button). A recording assets/music/deal-sfx-<name>.mp3 wins over the synth one (all in since Dec 22: the Wii game's and the show's own).
+const {Audio}=require('src/gameAudio.js');
 const {store}=require('src/state.js');
 const {audioContext}=require('src/audio.js');
 let USERP={};try{USERP=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}

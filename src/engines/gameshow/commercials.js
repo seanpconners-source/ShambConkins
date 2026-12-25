@@ -5,6 +5,7 @@
 // music bed in the trailer's style, the logo + tag line + a rating box at the end. Engine agnostic:
 //   const brk=CM.pickSpot({airs:'tpir'|'wm',rand,used,adOK}) -> {kind:'trailer'|'promo'|'ad', spot}
 //   await CM.playSpot(spot,{setDraw:fn=>..., wait:ms=>..., alive:()=>bool})   (fn = draw(g,W,H,t) for the show's own canvas)
+const {Audio,audioContext}=require('src/gameAudio.js');
 const {CM_TRAILERS,CM_PROMOS,spotById,bedCredit}=require("src/data/commercials.js");
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const storeRef=()=>{try{return require("src/state.js").store;}catch{return null;}};
@@ -37,11 +38,17 @@ function showClip(g,key,x,y,w,h){const v=clip(key);if(!v)return false;if(v.pause
  const k=Math.max(w/v.videoWidth,h/v.videoHeight),iw=v.videoWidth*k,ih=v.videoHeight*k;g.drawImage(v,x+(w-iw)/2,y+(h-ih)/2,iw,ih);return true;}
 function want(spot){if(spot.scene){require("src/engines/gameshow/promoScenes.js").load(spot.scene,globalThis.innerWidth||800,globalThis.innerHeight||800);return;}pic('keyart:'+spot.art);pic('keyart:'+spot.art+'-logo');for(const k of clipsOf(spot))clip(k);}
 // ---- sound: voice lines as <audio>, beds = a recording (shows) or a small synth (trailers) ----
-let AC=null;const ctx=()=>{if(!AC&&typeof AudioContext!=='undefined'){try{AC=new AudioContext();}catch{}}if(AC?.state==='suspended')AC.resume?.();return AC;};
+const ctx=()=>audioContext();
 function playFile(key,vol=1){if(!soundOn())return null;const url=USERP['music:'+key];if(!url||typeof Audio==='undefined')return null;const a=new Audio(url);a.volume=vol;a.play().catch(()=>{});return a;}
 function lineAudio(spot,n){return playFile(`cm-${spot.id}-${n}`,1);}
 function endOf(a,fallbackMs){return new Promise(res=>{if(!a){setTimeout(res,fallbackMs);return;}let done=false;const fin=()=>{if(!done){done=true;res();}};
- a.addEventListener('ended',fin,{once:true});a.addEventListener('error',fin,{once:true});setTimeout(fin,15000);});}
+ a.addEventListener('ended',fin,{once:true});a.addEventListener('error',()=>setTimeout(fin,fallbackMs),{once:true});});}
+// the asset keys of one break ({spot} or {ad:id}): the show gets them on the phone before it starts (session.getReady)
+function breakKeys(b){if(!b)return [];const all=Object.keys(USERP);if(b.ad){const {AD_BY}=require('src/data/tpirAds.js');return all.filter(k=>k==='show:ad-'+b.ad||k.startsWith(`music:tpir-v-ep-ad-${b.ad}-`));}
+ const s=b.spot;if(!s)return [];return all.filter(k=>k.startsWith(`music:cm-${s.id}-`)||k==='keyart:'+s.art||k==='keyart:'+s.art+'-logo'||k===`music:${s.music}`||k.startsWith('clip:'+s.id+'-'));}
+// a break picked ahead of time: {spot} or {ad:id}; and playing one
+function pickBreak(opts){const b=pickSpot(opts);return b.spot?{spot:b.spot}:{ad:nextTpirAd(opts?.rand)};}
+const playBreak=(b,o)=>b.spot?playSpot(b.spot,o):playTpirAd(b.ad,o);
 // synth beds: action = low pulse + taiko hits + brass swell; family = bells + soft pad (major); horror = drone + heartbeat + shriek
 function synthBed(style){const a=soundOn()?ctx():null;if(!a)return {stop(){}};const out=a.createGain();out.gain.value=0;out.connect(a.destination);const t0=a.currentTime;
  out.gain.linearRampToValueAtTime(.22,t0+.8);const nodes=[];let alive=true;const tm=[];
@@ -153,4 +160,4 @@ async function playTpirAd(id,{setDraw,wait=ms=>new Promise(r=>setTimeout(r,ms)),
  const lines=ad[4]||[];for(let n=1;n<=lines.length&&alive();n++){const a=playFile(`tpir-v-ep-ad-${ad[0]}-${n}-1`,1);await endOf(a,Math.max(1600,lines[n-1].length*70));await wait(n===lines.length?1600:300);}}
 // which TPIR ad to show next (not seen lately first)
 function nextTpirAd(rand=Math.random){const {ADS}=require("src/data/tpirAds.js"),seen=seenList();const un=ADS.filter(a=>!seen.includes('ad:'+a[0]));const l=un.length?un:ADS;return l[Math.floor(rand()*l.length)][0];}
-Object.assign(exports,{pickSpot,playSpot,playTpirAd,nextTpirAd,markSeen,wantSpot:want});
+Object.assign(exports,{breakKeys,pickBreak,playBreak,pickSpot,playSpot,playTpirAd,nextTpirAd,markSeen,wantSpot:want});

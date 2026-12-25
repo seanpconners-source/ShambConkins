@@ -9,6 +9,7 @@
 // (src/engines/wm/sound.js); the shots draw GPT's pictures when they're in (src/engines/wm/stage.js). Each player gets the hot
 // seat once (after 4 Fastest Fingers the ones still waiting are called up). Highest bank wins. Vs CPU: the CPU competes and
 // plays its own ladder. Online: both phones play their own ladder at once ({p} progress, {fin} the bank).
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
 const {store}=require('src/state.js');
 const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {portraitHTML}=require('src/assets.js');
@@ -17,6 +18,9 @@ const {triviaPool}=require('src/engines/trivia.js');
 const {WM_QUESTIONS,WM_FASTEST,orderOf}=require('src/data/millionaireQuestions.js');
 const {isCpu,cpuSkill,cpuTriviaPick,cpuThinkTime}=require('src/engines/cpuKit.js');
 const {fullBleed}=require('src/engines/fullBleed.js');
+const CM=require('src/engines/gameshow/commercials.js');
+const {nameKey}=require('src/data/tpirVoice.js');
+const {faceKeys}=require('src/gameFiles.js');
 const {createWmSound,WM_BED}=require('src/engines/wm/sound.js');
 const ST=require('src/engines/wm/stage.js');
 const {lookOf}=require('src/data/castLooks.js');
@@ -116,7 +120,7 @@ async function millionaire(s){
  const deal=()=>LADDER.map((_,r)=>{const own=shuffle(WM_QUESTIONS[r].map(q=>({...q,difficulty:levelOf(r)})),s.random),q=own.find(x=>!seen.has(x.id))||shuffle(triviaPool('mixed',levelOf(r)),s.random).find(x=>!seen.has(x.id))||own[0];seen.add(q.id);return q;});
  const sets=s.players.map(()=>deal());
  const st={player:net?me:0,rung:0,q:null,order:[],shown:4,sel:null,phase:'show',life:{fifty:true,aud:true,tel:true},gone:new Set(),hot:null};
- let theirBank=null,theirRung=0,wake=null,hurry=false,breaks=0;
+ let theirBank=null,theirRung=0,wake=null,breaks=0;
  // ---- the cast: the players, nine Fastest Finger guests, each player's family/friend in the audience, the audience
  const P=s.players.map((p,i)=>({i,id:p.character,name:p.name,owner:p.owner,shirt:i?4:0,body:bodyFor(p.character,i)}));
  const deck=guestDeck(s.seed,P.map(p=>p.id),'wm-guests'),guests=[];for(let k=0;k<12;k++){const d=deck();if(d)guests.push({id:d.id,name:d.name,short:d.short,shirt:k+2,body:bodyFor(d.id,k)});}
@@ -130,7 +134,7 @@ async function millionaire(s){
  // ---- the director: what the camera shows (drawn every frame), captions, Regis's mouth
  const sh={name:'crane',t0:0,logo:0,lt:null,walk:0,who:null,mood:'normal',hi:0,phone:null,chart:null,check:null,ffWin:-1,ffTimes:null,famMood:'normal',regMood:'neutral'};
  let time=0,talking=false,adDraw=null;
- const FF_PAN=1.35,STATES=['Ohio','Texas','New Jersey','Florida','Oregon','Michigan','Georgia','Arizona','Maine','Nevada'],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const FF_PAN=1.0,STATES=['Ohio','Texas','New Jersey','Florida','Oregon','Michigan','Georgia','Arizona','Maine','Nevada'],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  let held=false;const cut=(name,o={})=>{if(held&&!o.force)return;if(name!=='ff')easeCam.id=null;Object.assign(sh,{lt:null,...o,name,t0:time});};
  const hot=()=>st.hot?P[st.hot.i]:P[st.player];
  // the free part of the screen (what the question panel, the money tree, the Fastest Finger pad and the caption leave):
@@ -196,13 +200,13 @@ async function millionaire(s){
    ST.txt(g,ten[i].name,cx+6,cy+rh/2,rh*.52,i===win?'#10062a':'#fff',{align:'left',max:cw*.7});
    ST.txt(g,tm?(tm.ok?tm.time.toFixed(2):'—'):'',cx+cw-6,cy+rh/2,rh*.52,i===win?'#10062a':tm?.ok?'#ffd76a':'#8892c0',{align:'right'});});g.restore();}
  // ---- pacing: waits that a tap hurries (bots/tests too), Regis's lines with captions
- const nap=ms=>new Promise(res=>{const end=performance.now()+ms;const f=()=>{if(!s.alive)return res(false);if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
- s.on(g.canvas,'pointerdown',()=>{if(st.phase!=='ask'){hurry=true;snd.skip();}});
- s.on(ui,'pointerdown',()=>{if(st.phase==='read'){hurry=true;snd.skip();}});
+ const pace=createPacer(s,{snd}),nap=pace.nap;let askAt=0;
+ // a tap anywhere but on a button moves the show along, also when the money tree or the question is over the picture
+ onShowTap(s,()=>{if(st.phase!=='ask')pace.tap();});
  const caption=html=>{cap.innerHTML=html||'';};
- async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Regis:</b> ${e(fill(p.text,o))}`);talking=true;await Promise.race([p,new Promise(r=>{const f=()=>{if(hurry||!s.alive){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);talking=false;return s.alive;}
+ async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Regis:</b> ${e(fill(p.text,o))}`);talking=true;await pace.hear(p);talking=false;return s.alive;}
  const fill=(t,o)=>o.name?t.replace(/^/,o.name+', '):t;
- async function sayName(n,key,o={}){const a=snd.name(n);caption(`<b>Regis:</b> ${e(n)}…`);talking=true;await Promise.race([a,nap(1400)]);return say(key,{...o,name:n});}
+ async function sayName(n,key,o={}){const a=snd.name(n);caption(`<b>Regis:</b> ${e(n)}…`);talking=true;await pace.hear(a,2600);return say(key,{...o,name:n});}
  const busy=()=>!s.alive;
 
  // ---- the question screen (DOM over the shot)
@@ -212,7 +216,7 @@ async function millionaire(s){
    <ol class="wm-tree" aria-label="Money ladder">${LADDER.map((v,i)=>({v,i})).reverse().map(({v,i})=>`<li class="${i===st.rung?'now':i<st.rung?'done':''}${SAFE.has(i)?' safe':''}"><span>${i+1}</span><span>${money(v)}</span></li>`).join('')}</ol>
    <div class="wm-q"><div class="wm-qt">${q?e(q.q):''}</div><div class="wm-ans">${st.order.map((idx,i)=>`<button class="wm-a${st.gone.has(idx)?' gone':''}${st.sel===idx?' sel':''}${i>=st.shown?' yet':''}" data-a="${idx}" ${free?'':'disabled'}><b>${'ABCD'[i]}:</b><span>${e(q.answers[idx])}</span></button>`).join('')}</div>
    <div class="wm-final"><button class="wm-go" data-final ${free&&st.sel!==null?'':'disabled'}>FINAL ANSWER</button></div></div>`;
-  for(const b of ui.querySelectorAll('[data-a]'))s.on(b,'click',()=>{if(st.phase!=='ask')return;st.sel=+b.dataset.a;draw(`${e(st.q.answers[st.sel])}… is that your final answer?`);cut('regis',{regMood:'final'});void snd.say('final-'+(1+Math.floor(R()*3)));});
+  for(const b of ui.querySelectorAll('[data-a]'))s.on(b,'click',()=>{if(st.phase!=='ask'||performance.now()-askAt<250)return;st.sel=+b.dataset.a;draw(`${e(st.q.answers[st.sel])}… is that your final answer?`);cut('regis',{regMood:'final'});void snd.say('final-'+(1+Math.floor(R()*3)));});
   for(const b of ui.querySelectorAll('[data-life]'))s.on(b,'click',()=>useLife(b.dataset.life));
   const go=ui.querySelector('[data-final]');if(go)s.on(go,'click',()=>{if(st.phase==='ask'&&st.sel!==null)wake?.({answer:st.sel});});
   const walk=ui.querySelector('[data-walk]');if(walk)s.on(walk,'click',()=>{if(st.phase==='ask'&&st.rung>0)wake?.({walk:true});});}
@@ -258,15 +262,15 @@ async function millionaire(s){
   // the money tree comes up while Regis says what it's for (the show's graphic), then the question and its bed
   st.phase='show';draw('');cut('two',{hi:r>=10?1:0,mood:'normal',regMood:r>=10?'stare':'neutral'});if(r===0||r===5||r===10||r>=12)snd.cue('new-question',{vol:.6});else if(snd.musicName.startsWith('bed')&&snd.musicName!==WM_BED(r))snd.bedOff(.6);
   await say('q-'+(r+1),{moment:'q-'+(r+1),real:.5});if(busy())return {walk:true};
-  snd.bed(r);await readOut(r);if(busy())return {walk:true};st.phase='ask';askT=time;thought=false;draw('');cut('con',{mood:'think'});
+  snd.bed(r);await readOut(r);if(busy())return {walk:true};st.phase='ask';askT=time;askAt=performance.now();thought=false;draw('');cut('con',{mood:'think'});
   if(autoTurn())return cpuAnswer(r);
   return new Promise(res=>{wake=res;});}
  // Regis reads the question and the four answers (owner, Dec 24: "just like on the real show"): each answer comes up as he says it. A tap
  // anywhere = all of it at once. Without his voice (sound off, still downloading) everything is simply there
- async function readOut(r){hurry=false;const v=await snd.read(st.q.id);if(!v||busy())return;st.phase='read';st.shown=0;talking=true;hurry=false;cut('regis',{regMood:r>=9?'stare':'neutral'});draw('');
-  let over=false;v.done.then(()=>{over=true;});
-  while(!over&&!hurry&&s.alive){const n=v.cues.filter(c=>v.t>=c-.12).length;if(n>st.shown){st.shown=n;ui.querySelectorAll('.wm-a').forEach((b,i)=>b.classList.toggle('yet',i>=n));if(n===1)cut('con',{mood:'think'});else if(n===3)cut('two',{mood:'think',arms:'think',regMood:'neutral'});}await new Promise(f=>setTimeout(f,30));}
-  if(hurry){hurry=false;snd.skip();}talking=false;st.shown=4;}
+ async function readOut(r){const v=await snd.read(st.q.id);if(!v||busy())return;st.phase='read';st.shown=0;talking=true;cut('regis',{regMood:r>=9?'stare':'neutral'});draw('');
+  let over=false;void pace.hear(v.done).then(()=>{over=true;});
+  while(!over&&s.alive){const n=v.cues.filter(c=>v.t>=c-.12).length;if(n>st.shown){st.shown=n;ui.querySelectorAll('.wm-a').forEach((b,i)=>b.classList.toggle('yet',i>=n));if(n===1)cut('con',{mood:'think'});else if(n===3)cut('two',{mood:'think',arms:'think',regMood:'neutral'});}await new Promise(f=>setTimeout(f,30));}
+  talking=false;st.shown=4;}
  async function cpuAnswer(r){draw(`${e(s.players[1].name)} is thinking…`);if(!await s.wait(cpuThinkTime(s,st.q)*1000))return {walk:true};
   if(r>=8&&R()<.1*(r-7)*(1.2-cpuSkill(s)))return {walk:true};
   const q=st.q,live=st.order.filter(i=>!st.gone.has(i)).map(index=>({index}));
@@ -276,8 +280,8 @@ async function millionaire(s){
 
  // ---- a commercial break (the show went to break around the $1,000 and $32,000 marks)
  async function commercial(){if(net||board||breaks>=2)return;breaks++;hideQ();cut('crane',{logo:1});await say('break');snd.bedOff(.4);await snd.cue('commercial',{wait:true,max:4});if(busy())return;
-  const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'wm',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
-  snd.musicOff(.2);if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
+  const pick=BREAKS.shift()||CM.pickBreak({airs:'wm',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
+  snd.musicOff(.2);await CM.playBreak(pick,{setDraw,wait:nap,alive:()=>s.alive});
   adDraw=null;if(busy())return;cut('crane',{logo:1});snd.cue('theme',{vol:.5});snd.crowd(.35);await nap(1800);await say('back');}
 
  // ---- one player's ladder in the hot seat: returns their bank
@@ -310,9 +314,9 @@ async function millionaire(s){
    box.querySelector('[data-ffclr]').onclick=()=>{picked.length=0;render();};};
   render();s.body.append(box);ffAsk.box=box;ffAsk.answer=(ok=true)=>{const right=q.order.slice();if(!ok)right.reverse();box.remove();res({order:right,time:took()});};
   s.cleanup(()=>{clearInterval(iv);box.remove();});});}
- async function readFF(q){hurry=false;const v=await snd.read(q.id);if(!v)return;caption(`<b>Regis:</b> ${e(q.q)}`);talking=true;await Promise.race([v.done,new Promise(r=>{const f=()=>{if(hurry||!s.alive){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);talking=false;}
+ async function readFF(q){const v=await snd.read(q.id);if(!v)return;caption(`<b>Regis:</b> ${e(q.q)}`);talking=true;await pace.hear(v.done);talking=false;}
  // returns the index in ff10() of the winner (-1 = nobody)
- async function fastestFinger(round,done=new Set()){const ten=ff10(),q=FF[(s.seed.length*7+ffNo++*13+Math.floor(s.random()*FF.length))%FF.length],items=shuffle(q.order.slice(),s.random);snd.load(q.id);
+ async function fastestFinger(round,done=new Set()){const ten=ff10(),q=ffQ[ffNo++%ffQ.length],items=shuffle(q.order.slice(),s.random);snd.load(q.id);
   cut('ff',{ffTimes:null,ffWin:-1,ffCam:'all'});await say(round?'ff-again':'ff-intro');if(busy())return -1;
   const times=ten.map(()=>null);snd.cue('fastest',{vol:.6});caption(`<b>Fastest Finger:</b> ${e(q.q)}`);await readFF(q);if(busy())return -1;await say('ff-go');cut('ff',{ffTimes:null,ffWin:-1,ffCam:'pan'});
   // the guests: some get it, 5.5-13 s, slower every round (owner, Dec 22: a bit easier; the player's own clock
@@ -330,7 +334,7 @@ async function millionaire(s){
  // ---- the walk-on, the family, a little chat, "let's play"
  async function walkOn(i){const c=P[i];st.hot={i};cut('walk',{lt:[c.name,'tonight\'s contestant']});await nap(1600);await say('walk-'+(1+Math.floor(R()*2)));if(busy())return;
   cut('two',{mood:'normal',regMood:'smile'});await say('who-here');const fam=i=>{const r=c.rel?.[i]||'friend',n=c.famNames?.[i]||nameOfId(c.family[i]);return n.toLowerCase()===r?`my ${r}`:`my ${r}, ${n}`;};caption(`<b>${e(c.name)}:</b> I’m here with ${e(fam(1))}!`);await nap(2400);
-  cut('family',{famMood:'normal'});snd.crowd(.35);await say('family-wave');if(busy())return;caption(`<b>${e(c.name)}:</b> That’s ${e(fam(1))}; ${e(fam(0))}; and ${e(fam(2))}!`);await nap(5200);if(busy())return;
+  cut('family',{famMood:'normal'});snd.crowd(.35);await say('family-wave');if(busy())return;caption(`<b>${e(c.name)}:</b> That’s ${e(fam(1))}; ${e(fam(0))}; and ${e(fam(2))}!`);await nap(3800);if(busy())return;
   const ask=['ask-work','ask-from','ask-story','ask-money','ask-hobby','ask-secret','ask-watch','ask-best'][Math.floor(R()*8)];cut('two',{mood:'normal'});await say(ask);
   const line=quoteOf(c.id,R)||['I just want to make my family proud.','Honestly? I have no idea what I\'m doing here.','I\'ve been practicing on my couch for years.','A boat. A really big boat.'][Math.floor(R()*4)];
   cut('con',{mood:'silly'});caption(`<b>${e(c.name)}:</b> “${e(line)}”`);await nap(Math.min(5000,1800+line.length*45));
@@ -343,11 +347,17 @@ async function millionaire(s){
  // the check, the goodbye
  async function goodbye(i,bank){snd.crowd(.45);cut('check',{mood:bank>=32000?'win':bank?'normal':'sad',check:bank});await say(bank>=64000?'check-big':'check');await say('bye-1');}
 
- s.debug={engine:'millionaire',st,scores,sets,LADDER,get shot(){return sh.name;},get ff(){return {times:sh.ffTimes,win:sh.ffWin,ten:ff10().map(x=>x.name)};},hurry(){hurry=true;snd.skip();},
+ s.debug={engine:'millionaire',st,scores,sets,LADDER,get shot(){return sh.name;},get ff(){return {times:sh.ffTimes,win:sh.ffWin,ten:ff10().map(x=>x.name)};},hurry(){pace.tap();},pace,
   answerFF(ok=true){if(!document.querySelector('.wm-ff'))return false;ffAsk.answer?.(ok);return true;},
-  bot(){if(document.querySelector('.wm-ff')){ffAsk.answer?.();return 'ff';}if(st.phase!=='ask'||autoTurn()){hurry=true;snd.skip();return 'skip';}if(st.sel===null){const open=[...ui.querySelectorAll('[data-a]:not(.gone):not(:disabled)')];open[Math.floor(R()*open.length)]?.click();return 'pick';}ui.querySelector('[data-final]:not(:disabled)')?.click();return 'final';},
+  bot(){if(document.querySelector('.wm-ff')){ffAsk.answer?.();return 'ff';}if(st.phase!=='ask'||autoTurn()){pace.tap();return 'skip';}if(st.sel===null){const open=[...ui.querySelectorAll('[data-a]:not(.gone):not(:disabled)')];open[Math.floor(R()*open.length)]?.click();return 'pick';}ui.querySelector('[data-final]:not(:disabled)')?.click();return 'final';},
   hold(name,o={}){held=!!name;if(name)cut(name,{...o,force:true});return sh;},
   answerRight(){st.sel=st.q.correct;wake?.({answer:st.q.correct});}};
+
+ // ---- everything this show is going to use, before it opens: the dealt questions in Regis's voice, the names, the faces, the breaks
+ const ffQ=[0,1,2,3].map(k=>FF[(s.seed.length*7+k*13+Math.floor((net?R():s.random())*FF.length))%FF.length]);
+ const BREAKS=net||board?[]:[0,1].map(()=>CM.pickBreak({airs:'wm',rand:R}));
+ {const cast=[...P,...guests],fam=P.flatMap(p=>[...p.family,p.friend]);
+  if(!await s.getReady([...sets.flat(),...ffQ].map(q=>snd.keyOf(q.id)).concat(cast.map(x=>'music:wm-v-'+nameKey(x.name)),faceKeys([...cast.map(x=>x.id),...fam,...audience]),BREAKS.flatMap(CM.breakKeys))))return;}
 
  // ---- flow
  if(net){
@@ -361,9 +371,9 @@ async function millionaire(s){
  // "...and here's your host, Regis Philbin!": he walks out onto the stage, the crowd cheers, he welcomes everybody
  caption('<b>Announcer:</b> And now, here’s your host… Regis Philbin!');snd.crowd(.55);cut('host',{regMood:'welcome'});await nap(ST.WALK_SECS*1000+250);if(busy())return;caption('');
  await say('open-1',{extra:300});if(busy())return;
- if(!board){cut('ff',{ffTimes:null,ffCam:'all'});await say('open-2');if(busy())return;
+ if(!board){
   // the ten on the Fastest Finger riser, one by one
-  cut('ff',{ffTimes:null,ffCam:'intro'});await nap(FF_PAN*10500);if(busy())return;
+  cut('ff',{ffTimes:null,ffCam:'intro'});await Promise.all([say('open-2'),nap(FF_PAN*10500)]);if(busy())return;
   cut('ff',{ffTimes:null,ffCam:'all'});await say('open-3');}
  const todo=P.map(p=>p.i).slice(0,alone?1:2);const done=new Set();let round=0;
  while(done.size<todo.length&&s.alive){let win=-1;

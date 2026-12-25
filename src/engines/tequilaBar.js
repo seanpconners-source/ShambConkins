@@ -3,6 +3,7 @@
 // The band (our own tune, an 8-bar loop whose last bar stops for the shout) leads: the sim follows G.songPos(). A song file
 // assets/music/tequila-song.mp3 (the owner's) plays in the menu and at the end.
 // Alone = ten nights; two on one phone = two bars at once; online = both at the same time on their own phones.
+const {Audio}=require('src/gameAudio.js');
 const {createAct,clamp,lerp,back}=require('src/engines/act/kit.js');
 const {artSet}=require('src/engines/act/art.js');
 const {saver,lockedCast,wanted,joins,pickLevel}=require('src/engines/act/campaign.js');

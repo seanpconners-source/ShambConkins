@@ -1,6 +1,7 @@
 // LITTLE BUFF BOYS sounds, all synthesized: the host's off-key singing voice (sawtooth through two vowel formants with
 // a wobble, pitch slips and the odd voice crack), his babble, a cheesy studio band, the crowd and the effects.
 // The theme song is our own (words in THEME, tune in TUNE).
+const {Audio}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const on=()=>!!store.profile?.settings?.sound;

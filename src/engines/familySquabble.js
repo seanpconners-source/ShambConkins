@@ -7,6 +7,9 @@
 // three strikes, then the other family gets one STEAL. Rounds count single, single, double, triple; first to 300 plays the QUICK FIVE (two
 // of them, five questions each, 200 people = $10,000). You type the answers for your whole family (rules.js forgives typos).
 // One player = your family against a guest family. Two players on one phone = a family each. The board game plays two quick rounds.
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
+const {faceKeys}=require('src/gameFiles.js');
+const CM=require('src/engines/gameshow/commercials.js');
 const {escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
 const {isCpu,cpuSkill}=require('src/engines/cpuKit.js');
@@ -71,16 +74,19 @@ async function familySquabble(s){
  const boards=[],fives=[];{const old=new Set(seenIds()),l=QUESTIONS.filter(q=>!old.has(q.id));for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}
   const wrong=q=>{const w=[];for(let k=0;k<40&&w.length<8;k++){const t=k%3?JOKES[Math.floor(rnd()*JOKES.length)]:QUESTIONS[Math.floor(rnd()*QUESTIONS.length)].a[0].say;if(!w.includes(t)&&RU.match(q,t)<0)w.push(t);}return w;},open=q=>{const o=RU.survey(q,SAME);o.w=wrong(o);return o;};
   for(const q of l){if(fives.length<5&&q.a.length>=6&&q.q.length<=78&&/^(Name|Tell me|What)/.test(q.q))fives.push(open(q));else if(boards.length<8)boards.push(open(q));else if(fives.length>=5)break;}}
+ // on the phone before the show opens: those questions in his voice, the faces, the names, the commercial
+ const asked=[...boards.slice(0,quick?2:5),...(quick?[]:fives)],BREAK=quick?null:CM.pickBreak({airs:'fam',rand:R});
+ if(!await s.getReady([...asked.map(q=>CLIPS.get(q.id)).filter(Boolean).map(c=>'music:fam-qp-'+c[0]),...faceKeys(T.flatMap(t=>t.m.map(p=>p.id))),...T.flatMap(t=>t.m.map(p=>'music:ann-'+require('src/data/tpirVoice.js').nameKey(p.say||p.name))),...CM.breakKeys(BREAK)],{decode:false}))return;
  // Lucky reading them: 16 clips to a file, cut out here (a question without one is only the caption)
- const voices=Promise.all([...boards.slice(0,quick?2:5),...(quick?[]:fives)].map(async q=>{const c=CLIPS.get(q.id),u=c&&USERP['music:fam-qp-'+c[0]];if(!u)return;try{const b=await assetBytes(u);snd.add('q-'+q.id,b.slice(c[1],c[1]+c[2]));}catch{}}));
+ const voices=Promise.all(asked.map(async q=>{const c=CLIPS.get(q.id),u=c&&USERP['music:fam-qp-'+c[0]];if(!u)return;try{const b=await assetBytes(u);snd.add('q-'+q.id,b.slice(c[1],c[1]+c[2]));}catch{}}));
  // ---- what the shots draw
  const st={shot:'title',t0:0,f:0,k:0,q:null,open:new Set(),flip:new Map(),bank:0,mult:1,strikes:0,x:null,hp:'talk',hx:0,shout:null,banner:null,lt:null,lit:-1,buzz:-1,pair:[0,0],kiss:null,still:0,rows:[],total:0,talk:false,tags:false,walkT:0,mood:'win'};
- let time=0,hurry=false,waiting=0,calm=0,adDraw=null,held=false,buzzWait=null,asking=null,askNow=null,typeNow=null;
+ let time=0,calm=0,adDraw=null,held=false,buzzWait=null,asking=null,askNow=null,typeNow=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,kiss:null,tags:false,...o,shot,t0:time});};
- const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
+ const pace=createPacer(s,{snd,fast:()=>FAST()}),nap=pace.nap;
  const readMs=(t,min=1700)=>Math.max(min,900+String(t).length*55);
  const caption=h=>{cap.innerHTML=h||'';};
- async function hear(p){let done=false;p.then(()=>{done=true;});await new Promise(r=>{waiting++;const f=()=>{if(done||!s.alive||hurry||FAST()>2.5){hurry=false;waiting--;snd.skip();return r();}setTimeout(f,30);};f();});}
+ const hear=async p=>{if(FAST()>2.5)snd.skip();else await pace.hear(p);};
  async function say(key,o={}){if(!s.alive)return;const p=snd.say(key,o),ann=p.who==='ann';caption(`<b>${ann?'Announcer':'Lucky'}:</b> ${e(p.text)}`);st.talk=!ann;await hear(p);st.talk=false;if(!s.alive)return;if(FAST()>=2.5)await nap(1300);else if(!quick)await nap(260);}
  const shout=(text,x=.5)=>{st.shout={text,x};};
  const banner=(text,col='#ffd76a',secs=2.2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
@@ -88,7 +94,7 @@ async function familySquabble(s){
  const gone=()=>!s.alive,setScores=()=>s.setScores?.(s.players.map((_,i)=>T[i].score+T[i].cash));
  // ---- touch: the buzzer, else a tap hurries things along
  const buzzAt=(x)=>{if(!buzzWait)return;const both=T[0].human&&T[1].human,f=both?(x<s.W/2?0:1):T[0].human?0:1;buzzWait(f);};
- g.canvas.addEventListener('pointerdown',ev=>{if(s.paused)return;const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width;if(buzzWait)return buzzAt(x);if(waiting&&!asking&&!askNow&&time>calm)hurry=true;});
+ onShowTap(s,ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width;if(buzzWait)return buzzAt(x);if(!asking&&!askNow&&time>calm)pace.tap();});
  const onKey=ev=>{if(s.paused||!buzzWait||ev.repeat)return;const k=ev.key.toLowerCase();if(k===' '||k==='enter')buzzAt(0);else if(k==='a')buzzAt(0);else if(k==='l')buzzAt(s.W);};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
  function buttons(list){bar.innerHTML='';return new Promise(res=>{asking=v=>{asking=null;bar.innerHTML='';calm=time+.6;res(v);};for(const [label,val,cls] of list){const b=document.createElement('button');b.className='sq-btn '+(cls||'');b.textContent=label;b.onclick=()=>{vibrate(10);asking?.(val);};bar.append(b);}});}
  // the answer box sits at the TOP (a phone's keyboard covers the bottom half). Resolves with the text, '' = pass / out of time
@@ -203,8 +209,8 @@ async function familySquabble(s){
   const left=[...Array(n).keys()].filter(i=>!st.open.has(i)).reverse();if(left.length){cut('board',{hp:'point'});if(!quick)await say('rest');for(const i of left){if(gone())return;st.open.add(i);st.flip.set(i,time);snd.sfx.ding();caption(`<b>${e(st.q.a[i].say.toUpperCase())}</b>: ${st.q.a[i].pts}`);await nap(quick?700:1250);}await nap(700);}
   poses(0,'stand');poses(1,'stand');if(gone())return;st.q=null;st.strikes=0;st.turn=-1;cut('wide',{hp:'talk'});caption(`<b>${e(T[0].fam)}</b> ${T[0].score} · <b>${e(T[1].fam)}</b> ${T[1].score}`);await nap(quick?1500:3000);}
  // ---- a commercial, like every show on the channel
- async function commercial(){cut('host',{hp:'talk'});await say('break');if(gone())return;snd.musicOff(.3);caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;const CM=require('src/engines/gameshow/commercials.js'),o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};snd.musicOff(.3);
-  const c=CM.pickSpot({airs:'fam',rand:R});if(c.spot)await CM.playSpot(c.spot,o);else await CM.playTpirAd(CM.nextTpirAd(R),o);adDraw=null;if(gone())return;caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;snd.musicOff(.5);cut('host',{hp:'talk'});await say('back');}
+ async function commercial(){cut('host',{hp:'talk'});await say('break');if(gone())return;snd.musicOff(.3);caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;const o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};snd.musicOff(.3);
+  await CM.playBreak(BREAK||CM.pickBreak({airs:'fam',rand:R}),o);adDraw=null;if(gone())return;caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;snd.musicOff(.5);cut('host',{hp:'talk'});await say('back');}
  // ---- THE QUICK FIVE
  async function quickFive(f){fives.forEach(markSeen);const t=T[f];st.f=f;st.banner=null;st.rows=fives.map(()=>({}));st.total=0;st.q=null;poses(f,'stand');cut('host',{hp:'cheer'});snd.cue('sting',{vol:.6});await say('five-1');if(gone())return false;
   for(const turn of [0,1]){const k=turn?0:Math.min(1,t.m.length-1),m=t.m[k];st.k=k;cut('quick',{f,k,hp:'talk',lt:null});caption(`<b>${e(m.short)}</b>${turn?'':' goes first'}`);await nap(1500);if(turn)await say('five-2');if(gone())return false;await say('five-go');if(gone())return false;
@@ -216,7 +222,7 @@ async function familySquabble(s){
    for(let n=0;n<5;n++){const q=fives[n],text=said[n]||'',i=text?RU.match(q,text):-1,p=i>=0?q.a[i].pts:0,row=st.rows[n];caption(`${e(q.q)}`);row[turn?'b':'a']=text;snd.sfx.click();await nap(1500);if(gone())return false;row[turn?'pb':'pa']=p;st.total+=p;if(p){snd.sfx.ding();snd.crowd(p>=25?'cheer':'applause',.35);m.pose='clap';}else{snd.sfx.buzz();snd.crowd('aww',.35);m.pose='sad';}m.mood=p?'win':'sad';await nap(p>=25?1500:1200);if(gone())return false;if(st.total>=RU.FIVE_GOAL)break;}
    if(st.total>=RU.FIVE_GOAL)break;await nap(900);}
   const ok=st.total>=RU.FIVE_GOAL;t.cash=ok?RU.FIVE_PRIZE:st.total*RU.FIVE_POINT;setScores();st.mood=ok?'win':'good';poses(f,'cheer','win');snd.cue('win',{vol:.7});snd.crowd('cheer',.65);cut('win',{f,hp:ok?'cheer':'sorry'});banner(ok?'TEN THOUSAND DOLLARS!':`${money(t.cash)}!`,'#9dff8a',4);await say(ok?'five-win':'five-lose');if(gone())return false;await nap(2600);return ok;}
- s.debug={engine:'squabble',st,T,D,get waiting(){return buzzWait?'buzz':askNow?'type':asking?'ask':'';},buzz:f=>buzzWait?.(f),type:v=>typeNow?.(v),pass:()=>askNow?.(''),choose:v=>asking?.(v),skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},fives,boards};
+ s.debug={pace,engine:'squabble',st,T,D,get waiting(){return buzzWait?'buzz':askNow?'type':asking?'ask':'';},buzz:f=>buzzWait?.(f),type:v=>typeNow?.(v),pass:()=>askNow?.(''),choose:v=>asking?.(v),skip(){pace.tap();},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},fives,boards};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...taken,...crowdIds.map(c=>c.id)],5000);
  await Promise.all([SQ.ready(SQ.SLOT_NAMES.filter(n=>SQ.tierOf(n)<3&&!n.startsWith('body-')),6000),D.readyBodies(6000),Promise.race([voices,new Promise(r=>setTimeout(r,8000))])]);await faces;if(gone())return;
  // ---- the open

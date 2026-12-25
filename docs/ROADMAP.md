@@ -266,6 +266,9 @@ GUTS! The Aggro Crag (R54) · REZN pinball (R67) · Road to the Elite Four (I10,
   picture (characters, enemies, weapons, effects, ground, props, icons).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
+- **R141** `[verify]` (owner, Dec 25; v0.102.1) iPHONE/iPAD: every game's files on the device before it starts (loading card, first time only), game show
+  voices and songs play every time, a tap moves every shot on, no long hangs. Only checked with Safari's rules imitated in Chromium: needs the
+  owner's and his mom's iPads.
 - **R140** `[waiting]` (owner, Dec 25: "Add it to roadmap") THE PRICE IS RIGHT ANNOUNCER: 125 characters aren't called down by name yet (they get the
   plain "Come on down!" with the name on screen; `node tools/gameshow/tpir-voice.mjs --dry` lists them, keys `dn-*`). The owner wants no substitute
   voice unless he picks it; the two he linked so far are copies of Rich Fields, a living person, so no new lines with them. Waiting for a

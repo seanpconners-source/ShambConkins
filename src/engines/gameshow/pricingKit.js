@@ -3,6 +3,7 @@
 // the start, the two contestants one after the other (pass card on one phone), name tags, lit buttons, banners and the result.
 // A game gives: kind (studio picture stage-<kind>), clips, and run({title, sub, col, pass, intro, ready, play(i), result()}).
 // Online: the contestant's phone decides, the game sends its own small messages with K.net.send and reads them with K.recv().
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const {clamp}=require("src/utils.js");
@@ -91,6 +92,7 @@ function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  // the show: start card, curtain + title + the host's rules, then each contestant, then the winner
  K.run=async({title,sub,col='#ffe23a',pass,intro=[],ready=[],play,result})=>{
   if(!s.fromMenu&&!await s.pass(0,pass,'Come on down!'))return;
+  if(!await s.getReady([...snd.files(),...prizeKeys(s.debug&&s.debug.P)]))return;
   const bk=ST.STAGE_BORROW[kind];await SS.ready(ready.concat(['curtain',...['','-tall','-fold'].flatMap(f=>[`stage-${kind}${f}`,...(bk?[`stage-${bk}${f}`]:[])])]),5000);if(!s.alive)return;
   if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});K.mode='intro';K.introT=s.episode&&!s.episode.single?2.3:0;
   K.show(title+'!',sub,2.6,col);snd.voice('say-lets-play',{at:.6,alt:'v-lets-'+kind});await K.wait(2600);

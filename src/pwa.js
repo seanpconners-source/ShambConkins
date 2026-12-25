@@ -29,15 +29,14 @@ async function folderManifest(){try{const r=await fetch('manifest.webmanifest',{
 // release shows an Update button (#sc-ready) that reloads the page. Settings → Check for updates asks by hand.
 let reg=null,ready=false,updating=false,lastAsk=0,canRestart=()=>true,current=null;
 // The app build's pictures and sounds, [file name in a/, bytes] (tools/build.mjs --pwa; null in the one-file game). The
-// service worker downloads the ones it doesn't have yet for offline play; sent at start and on coming back on screen
+// ones this phone doesn't have yet are downloaded for offline play, at start and on coming back on screen
 // (a download that was cut off carries on).
 const APP_FILES=/*@@APP_FILES@@*/null;
 // Songs, the Doom data and each game's own sprites/pictures belong to a few games, so they aren't downloaded at install:
-// each game's files come the first time it opens (wantGameFiles, from the game session) or all at once from Settings
-// (wantAllFiles). Keys by the games that use them; every other file (portraits, items, Arcade art) still comes at install.
+// each game's files come before it starts (src/gameFiles.js) or all at once from Settings (wantAllFiles). Keys by the games that use them; every other file (portraits, items, Arcade art) still comes at install.
 // Played offline before its files are in, a game is silent and uses its drawn art. A new game with its own big art or
 // sounds gets a line here.
-const LATER={'trun:':['raiders-ball-run','midwest'],'city:':['midwest'],'music:mwr-':['midwest'],'music:mws-':['midwest'],'music:mws-crowd':['midwest','major-league-fielding','major-league-bats'],'music:mws-cheer':['midwest','major-league-fielding','major-league-bats'],'music:bb-':['major-league-fielding','major-league-bats'],'music:nly-':['newlywed-spirit','game-show-guide'],'show:ad-':['midwest'],'bf:':['broforce','broforce-jungle','broforce-factory','broforce-city','broforce-desert','broforce-space','broforce-hell','broforce-dimension','broforce-games'],'pool:':['color-of-money','paddys-eight-ball','paddys-story','paddys-beer-pong','flipadelphia-cup','paddys-darts'],'bowl:':['kingpin-bowling','lebowski-bowling'],'minigolf:':['happy-gilmore-golf','caddyshack-golf','walkabout-golf'],'baseketball:':['baseketball-shootout','baseketball-hoop-jones'],'tapper:':['banana-money-grab'],'music:tapper-':['banana-money-grab'],'music:bhpin-':['bucketheadland-pinball'],'music:kgpin-':['king-gizzard-pinball'],'music:rzpin-':['rezn-pinball'],'music:bspin-':['black-sabbath-pinball'],'music:thps-':['greed-island-mancala'],'music:sotn-':['cv-symphony'],'music:cv-symphony-':['cv-symphony'],'music:smb-':['smb-world-1','smb-coin-rush','smb-castle-dash'],'music:s3k-':['sonic-ring-rush','sonic-goal-dash','sonic3-test','sonic3-zone1','sonic3-zone1-act2','sonic3-zone1-act3','sonic3-zone2','sonic3-zone2-act2','sonic3-zone2-act3'],
+const LATER={'trun:':['raiders-ball-run','midwest'],'city:':['midwest'],'music:mwr-':['midwest'],'music:mws-':['midwest'],'music:mws-crowd':['midwest','major-league-fielding','major-league-bats'],'music:mws-cheer':['midwest','major-league-fielding','major-league-bats'],'music:bb-':['major-league-fielding','major-league-bats'],'music:tpir-crowd-aww-1':['major-league-fielding','major-league-bats'],'music:tpir-crowd-ooh-1':['major-league-fielding','major-league-bats'],'music:nly-':['newlywed-spirit','game-show-guide'],'show:ad-':['midwest'],'bf:':['broforce','broforce-jungle','broforce-factory','broforce-city','broforce-desert','broforce-space','broforce-hell','broforce-dimension','broforce-games'],'pool:':['color-of-money','paddys-eight-ball','paddys-story','paddys-beer-pong','flipadelphia-cup','paddys-darts'],'bowl:':['kingpin-bowling','lebowski-bowling'],'minigolf:':['happy-gilmore-golf','caddyshack-golf','walkabout-golf'],'baseketball:':['baseketball-shootout','baseketball-hoop-jones'],'tapper:':['banana-money-grab'],'music:tapper-':['banana-money-grab'],'music:bhpin-':['bucketheadland-pinball'],'music:kgpin-':['king-gizzard-pinball'],'music:rzpin-':['rezn-pinball'],'music:bspin-':['black-sabbath-pinball'],'music:thps-':['greed-island-mancala'],'music:sotn-':['cv-symphony'],'music:cv-symphony-':['cv-symphony'],'music:smb-':['smb-world-1','smb-coin-rush','smb-castle-dash'],'music:s3k-':['sonic-ring-rush','sonic-goal-dash','sonic3-test','sonic3-zone1','sonic3-zone1-act2','sonic3-zone1-act3','sonic3-zone2','sonic3-zone2-act2','sonic3-zone2-act3'],
  // the studio audience every game show shares (gameshow/houseCrowd.js)
  ...Object.fromEntries(['music:deal-applause','music:deal-cheer','music:deal-aww'].map(k=>[k,['family-squabble','newlywed-spirit','wheel-of-fortune','mega-money-quiz','trivia-hardcore','little-buff-boys','clock-game','plinko-show','big-wheel','cliff-hangers','contestants-row','range-game','safe-crackers','race-game','punch-a-bunch','hi-lo','three-strikes','hole-in-one','squeeze-play','switch-game','bonkers','lucky-seven','shell-game','grocery-game','ten-chances','cover-up','golden-road','any-number','dice-game','money-game','pathfinder','price-bid-off']])),
  // Family Squabble: its own, plus the bodies (until it has its own), crowd, names, ads and trailers it shares
@@ -53,19 +52,60 @@ for(const k of ['wof:body','dv:body','wm:set-audience','music:ann-nm','music:cm-
 // the act-kit games of Dec 24: their own picture folders (assets/art/<kit>), and the 3D bodies some of them share
 const KITS={kart:'rainbow-road-kart kart-grand-prix-pass kart-time-trial rainbow-balloon-battle',elite:'pokemon-elite-four',paper:'paper-route',guts:'aggro-crag',pump:'housewives-pump',tequila:'tequila-bar',newly:'newlywed-spirit game-show-guide',rpg:'shamb-golf-story',redrum:'redrum-words',grossman:'box-office-bomb',video:'movie-link',sur:'sur-last-call',work:'get-weird',lucy:'lucy-chocolates',gates:'gate-army',waste:'thunder-rally',metal:'louder-than-hell',mega:'mega-shamb',persia:'shamb-of-persia'},BODIES3D=['shamb-golf-story','shamb-of-persia','crash-chase','shamb-fighter'];
 for(const [k,id] of Object.entries(KITS))LATER['art:'+k+':']=id.split(' ');
-LATER['trun:'].push(...BODIES3D);(LATER['art:body:']=LATER['art:body:']||[]).push(...BODIES3D);
+LATER['trun:'].push(...BODIES3D);for(const k of ['trun:props','trun:ptex'])LATER[k]=['rainbow-road-kart','kart-grand-prix-pass','kart-time-trial','rainbow-balloon-battle'];(LATER['art:body:']=LATER['art:body:']||[]).push(...BODIES3D);
 // a prefix with no games = files a game fetches one by one while it plays (Regis reading the question that's up, 180 MB in all): only "all songs" gets them ahead
-const asked=k=>Object.keys(LATER).some(p=>!LATER[p].length&&k.startsWith(p));
+const ASKED=Object.keys(LATER).filter(p=>!LATER[p].length),asked=k=>ASKED.some(p=>k.startsWith(p));
 // [name, bytes] of the later files (all, or only those of prefixes that pass `which`)
 function laterFiles(which=()=>true){if(!APP_FILES)return [];let up={};try{up=require("src/data/userPortraits.js").USER_PORTRAITS;}catch{}
  const names=new Set();for(const [k,url] of Object.entries(up))for(const pre of Object.keys(LATER))if(k.startsWith(pre)&&which(pre)&&(!LATER[pre].length||!asked(k))&&typeof url==='string')names.add(url.replace(/^a\//,''));
  return APP_FILES.filter(([n])=>names.has(n));}
 const post=m=>navigator.serviceWorker?.ready.then(r=>r.active?.postMessage(m)).catch(()=>{});
-function sendFiles(){if(APP_FILES&&current)post({type:'sc-files',version:current,files:APP_FILES,later:laterFiles().map(f=>f[0])});}
-// a game is starting: get its songs now if they aren't saved yet (the service worker skips the ones it has)
-function wantGameFiles(id){if(!APP_FILES||!served())return;const files=laterFiles(pre=>LATER[pre].includes(id));if(files.length)post({type:'sc-want',files});}
+// ---- DOWNLOADS. The PAGE fetches the files (through the service worker, which saves each one before it answers): iPhones and
+// iPads stop a service worker that works on its own for long, so a download run by it never got to the end there (owner, Dec 25).
+// Two lines: what a game about to start is waiting for (getFiles: all lanes), and the rest in the background, which stands still meanwhile.
+const SIZE=new Map(APP_FILES||[]),known=new Set();   // known = files seen in the offline store since the page opened
+const nameOf=url=>String(url).replace(/^a\//,''),urlAt=n=>new URL('a/'+n,document.baseURI).href;
+const fileBytes=url=>SIZE.get(nameOf(url))||0;
+const TYPE={webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',webm:'video/webm'};
+let cacheP=null;const cache=()=>cacheP||(cacheP=globalThis.caches?caches.open('sc-assets').catch(()=>null):Promise.resolve(null));
+const lanes=async(n,list,fn)=>{let i=0;await Promise.all([...Array(Math.min(n,list.length))].map(async()=>{while(i<list.length)await fn(list[i++]);}));};
+// which of these files aren't on this phone yet
+async function missing(names){const c=await cache(),out=[];await lanes(24,names,async n=>{if(known.has(n))return;let hit=null;try{hit=c&&await c.match(urlAt(n));}catch{}if(hit)known.add(n);else out.push(n);});return out;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function getFile(n,signal){let err=null;
+ for(let k=0;k<4;k++){if(signal?.aborted)throw new Error('stopped');if(k)await sleep(400*k*k);
+  const ctl=new AbortController(),stop=()=>ctl.abort(),t=setTimeout(stop,20000+(SIZE.get(n)||0)/40);signal?.addEventListener('abort',stop,{once:true});
+  try{const r=await fetch('a/'+n,{signal:ctl.signal});if(!r.ok)throw new Error('a/'+n+': '+r.status);
+   // the service worker has it saved by the time it answers; before there is one (first visit) the page saves it itself
+   if(navigator.serviceWorker?.controller)void r.body?.cancel?.().catch(()=>{});
+   else{const b=await r.blob(),c=await cache();if(SIZE.get(n)&&b.size!==SIZE.get(n))throw new Error('a/'+n+': cut off');await c?.put(urlAt(n),new Response(b,{headers:{'content-type':TYPE[n.split('.').pop()]||'application/octet-stream'}})).catch(()=>{});}
+   known.add(n);return true;}
+  catch(e){err=e;if(navigator.onLine===false&&k>0)break;}
+  finally{clearTimeout(t);signal?.removeEventListener('abort',stop);}}
+ throw err;}
+let front=0;
+// everything in `names` on this phone. onProgress({got,total} in bytes); resolves {failed:[names]}; signal stops it
+async function getFiles(names,{onProgress=null,signal=null}={}){if(!APP_FILES||!served())return {failed:[]};names=[...new Set(names)];front++;
+ try{const todo=await missing(names);if(!todo.length)return {failed:[],had:true};const total=todo.reduce((s,n)=>s+(SIZE.get(n)||0),0),failed=[];let got=0,lost=0;onProgress?.({got,total});
+  await lanes(12,todo.sort((a,b)=>(SIZE.get(b)||0)-(SIZE.get(a)||0)),async n=>{if(signal?.aborted||lost>=6){failed.push(n);return;}try{await getFile(n,signal);lost=0;got+=SIZE.get(n)||0;onProgress?.({got,total});}catch{failed.push(n);lost++;}});
+  return {failed};}
+ finally{front--;}}
+// the background line: at install / after an update everything but the LATER files, then the rest of a game that was opened
+let backQ=[],backOn=false,backKind='app';
+function later(names,kind){const have=new Set(backQ);const add=names.filter(n=>!known.has(n)&&!have.has(n));if(!add.length)return;
+ // a game's own files go ahead of the install's
+ backQ=kind==='app'?backQ.concat(add):add.concat(backQ);if(kind!=='app')backKind=kind;void backRun();}
+async function backRun(){if(backOn||!APP_FILES||!served())return;backOn=true;let got=0,shown=0,failed=0;
+ try{while(backQ.length&&failed<4){const chunk=await missing(backQ.splice(0,48));const left=()=>backQ.reduce((s,n)=>s+(known.has(n)?0:SIZE.get(n)||0),0);if(!chunk.length)continue;let rest=left()+chunk.reduce((s,n)=>s+(SIZE.get(n)||0),0);
+   await lanes(4,chunk,async n=>{while(front>0)await sleep(400);if(failed>=4){backQ.push(n);return;}
+    try{await getFile(n);failed=0;}catch{failed++;backQ.push(n);return;}got+=SIZE.get(n)||0;rest-=SIZE.get(n)||0;if(Date.now()-shown>400){shown=Date.now();downloadBar({kind:backKind,got,total:got+Math.max(0,rest)},updating);}});}
+  if(got)downloadBar(failed>=4?{kind:backKind,failed:true}:{kind:backKind,got,total:got,done:true},updating);}
+ finally{backOn=false;if(!backQ.length)backKind='app';else if(failed>=4)setTimeout(()=>void backRun(),60000);}}
+// the service worker keeps this version's list (and drops files no version needs any more); it isn't asked to download
+function sendFiles(){if(!APP_FILES||!current)return;const all=APP_FILES.map(f=>f[0]),wait=new Set(laterFiles().map(f=>f[0]));post({type:'sc-files',version:current,files:APP_FILES,later:all});later(all.filter(n=>!wait.has(n)),'app');}
+const keysOf=id=>{let up={};try{up=require("src/data/userPortraits.js").USER_PORTRAITS;}catch{}const pres=Object.keys(LATER).filter(p=>LATER[p].includes(id));return Object.keys(up).filter(k=>pres.some(p=>k.startsWith(p))&&!asked(k));};
 // Settings → Download all songs: total MB asked for (the ones already saved are skipped, the bar shows the rest)
-function wantAllFiles(){const files=laterFiles();if(files.length)post({type:'sc-want',files});return files.reduce((s,[,b])=>s+b,0);}
+function wantAllFiles(){const files=laterFiles();later(files.map(f=>f[0]),'songs');return files.reduce((s,[,b])=>s+b,0);}
 const laterBytes=()=>laterFiles().reduce((s,[,b])=>s+b,0);
 const ASK_EVERY=5*60*1000;
 // last answer from the site: {ok, ms, error} (Settings shows it when a check fails, to tell a blocked network from a slow one)
@@ -93,7 +133,7 @@ async function initPWA({onUpdate,restartOK,version}={}){current=version||null;
  if(!folder||!navigator.serviceWorker)return;
  updating=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!updating)return;ready=true;readyPill();onUpdate?.();});
- navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='sc-download')downloadBar(e.data,updating);
+ navigator.serviceWorker.addEventListener('message',e=>{
   // a start that played the saved copy (the site was slow) has since saved the new one: offer the restart
   if(e.data?.type==='sc-saved'&&updating){ready=true;readyPill();}});
  try{reg=await navigator.serviceWorker.register('sw.js');}catch{return;}
@@ -147,7 +187,7 @@ function readyPill(latest){
 // Download bar while the service worker saves pictures and sounds for offline play (all of them on the first visit, the
 // new ones after an update). Whatever arrived before a stop is kept (tools/build.mjs).
 function downloadBar(m,updating){
- let el=document.getElementById('sc-dl');
+ let el=document.getElementById('sc-dl');if(!canRestart()||document.getElementById('sc-gate')){el?.remove();return;}// never over a game: it covered the captions
  if(!el){el=Object.assign(document.createElement('div'),{id:'sc-dl',innerHTML:'<span></span><i><b></b></i>'});el.setAttribute('role','status');document.body.append(el);}
  const pct=m.total?Math.min(100,Math.round(m.got/m.total*100)):0;
  el.querySelector('span').textContent=m.failed?'Download stopped. It carries on from there next time.':m.done?(m.kind==='songs'?'Songs saved for offline play':'Saved for offline play'):`${m.kind==='songs'?'Downloading songs':updating?'Saving new pictures and sounds':'Saving for offline play'} · ${pct}%`;
@@ -159,4 +199,4 @@ async function installApp(){
  if(deferred){const e=deferred;deferred=null;syncInstallButtons();try{await e.prompt();return (await e.userChoice).outcome;}catch{return 'menu';}}
  return isIOS()?'ios':'menu';
 }
-Object.assign(exports,{wantGameFiles,wantAllFiles,laterBytes,initPWA,installApp,canInstall,installOffered,standalone,checkForUpdate,restartApp,updateApp});
+Object.assign(exports,{laterFiles,served,hasFiles:()=>!!APP_FILES&&served(),fileBytes,nameOf,getFiles,later,keysOf,wantAllFiles,laterBytes,initPWA,installApp,canInstall,installOffered,standalone,checkForUpdate,restartApp,updateApp});

@@ -1,3 +1,4 @@
+require("src/compat.js");
 const {triviaSeconds}=require("src/engines/trivia.js");
 const {triviaCue}=require("src/triviaFeedback.js");
 const {initFullscreen, toggleFullscreen, fullscreenSupported, fullscreenButton, exitFullscreen}=require("src/fullscreen.js");

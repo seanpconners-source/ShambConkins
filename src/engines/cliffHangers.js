@@ -7,6 +7,7 @@
 // {cg:[prize,guess]} and both phones climb the same steps. Pictures (all optional, drawn fallback): src/data/showSprites.js
 // cliff-mountain / cliff-climber / cliff-stand / cliff-logo / stage-cliff(-tall/-fold); sounds = the show's cues
 // (tpir-cliff-hangers = the yodel while he climbs, resumed where it stopped; tpir-cliff-hangers-crash-2 = the fall).
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const SP=require("src/data/showPrizes.js");
@@ -204,6 +205,7 @@ async function cliffHangers(s){
   bot:net?()=>{if(!mine(cur))return '';if(mode==='guess'){const q=P[cur].prizes[pk];submit(clamp(q.price+Math.round((Math.random()-.5)*16),1,99));return 'guess';}hurry=true;return '';}:null};
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'CLIFF HANGERS online: take turns guessing three small prices. Every dollar off is one step up the mountain; past 25 he falls.':cpu?`CLIFF HANGERS vs ${names[1]}: guess three small prices. Every dollar off = one step; past 25 the climber falls off the cliff.`:'CLIFF HANGERS: guess three small prices. Every dollar off = one step up the mountain; past 25 he falls off the cliff.','Come on down!'))return;
+ if(!await s.getReady([...snd.files(),...prizeKeys(P,grand)]))return;
  await SS.ready(['stage-cliff','stage-cliff-tall','stage-cliff-fold','curtain','cliff-mountain','cliff-climber','cliff-stand','cliff-logo'],5000);
  if(!s.fromMenu)snd.title(true);snd.crowd(3,.9,{at:.3});mode='intro';introT=s.episode&&!s.episode.single?2.3:0;
  banner={big:'CLIFF HANGERS!',small:`Playing for ${grand[1]} · ${money(grand[2])}`,t:2.8,col:'#7fd8ff'};await wait(2800);

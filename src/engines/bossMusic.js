@@ -7,6 +7,7 @@
 // createBossMusic({bossId,seed,musicOn}) → {active, phase(n,last), cut(on), end(won), tick(), stop()}.
 // tick() each frame; when frames stop (pause menu, hidden tab) the song pauses, and stop() when the fight is over.
 // During the partner-down cutscene the song slows and drops in pitch like a tape (cut(true)).
+const {Audio}=require('src/gameAudio.js');
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 const url=k=>USER_PORTRAITS['music:'+k]||null;
 function pool(prefix){const out=[];if(url(prefix))out.push(prefix);for(let i=1;i<=30;i++)if(url(prefix+'-'+i))out.push(prefix+'-'+i);return out;}

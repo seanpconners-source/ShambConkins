@@ -6,6 +6,7 @@
 // Runs as a segment of the episode: s.episode.sc = {who:[A,B], top:0|1}, A/B = {name, p (player seat) | id (guest character),
 // body, won (so far), cpu (the game bids for them), human (this phone bids)}. Out: s.episode.out = {won:[a,b], winner, bids, arps}.
 // Pictures: stage-showcase(-tall/-fold) with the doors painted in (SS.SC_DOOR = their opening), turntable, showcase-podium.
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const SP=require("src/data/showPrizes.js");
@@ -144,6 +145,7 @@ async function showcase(s){
   await K.sleep(1400+R()*1400);const sk=o.skill??.4,tot=cases[n].total,est=tot*(1-(.04+R()*.22)*(1-sk*.5)+(R()-.35)*(.3-.2*sk));bidder=-1;const u=R()<.5?500:100;return Math.max(1000,Math.round(est/u)*u);}
  s.debug={get who(){return who;},cases,get door(){return door;},get prize(){return cur&&curT>1.2?cur[0]:null;},get choosing(){return !!choose;},get bidder(){return bidder;},bid(v){typed=String(v);press('BID');},get waiting(){return !!resolveBid;},choose:c=>choose&&choose(c),set hurry(v){K.hurry=v;},
   autoBid(){if(!resolveBid)return;const n=bidOn[bidder];typed=String(Math.round(cases[n].total*(globalThis.__tpirSharp?.96+Math.random()*.035:.85+Math.random()*.2)));press('BID');}};
+ if(!await s.getReady([...snd.files(),...prizeKeys(cases)]))return;
  await SS.ready(['stage-showcase','stage-showcase-tall','stage-showcase-fold','showcase-podium','turntable','cr-body-1','cr-body-2','cr-body-3','cr-body-4','host','model','model-2'],5000);if(!s.alive)return;
  K.mode='play';snd.music(false);sfx.applause(3,.9);K.show('THE SHOWCASE!',who.map(o=>String(o.name).toUpperCase()).join('  vs  '),2.6,'#ffe23a');K.say('It\'s time for the Showcase!',2400);await K.wait(2600);if(!s.alive)return;
  // like the show (owner, Nov 27): the first showcase is presented, THEN the top winner of the wheel decides to bid on it or pass it

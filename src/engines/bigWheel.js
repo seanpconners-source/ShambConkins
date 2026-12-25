@@ -7,6 +7,7 @@
 // Spin = a fixed-step simulation from the pull speed (simSpin), so both phones online turn it the same: the spinner's phone
 // sends {sp:[w0]} and {ch:'again'|'stay'}; the studio contestant decides from the seed. Score: total cents (0 over), +200 for
 // the winner, + bonus dollars / 100.
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const {clamp,seededRandom}=require("src/utils.js");
@@ -202,6 +203,7 @@ async function bigWheel(s){
   bot:net?()=>{if(!human(cur))return '';if(mode==='pull'){startSpin(10+Math.random()*12);return 'spin';}if(mode==='choose'){choose(C[cur].total<55?'again':'stay');return 'choose';}hurry=true;return '';}:null};
  // ---- the show
  if(!s.fromMenu&&!await s.pass(0,net?'THE BIG WHEEL online: three contestants, closest to $1.00 without going over wins.':cpu?`THE BIG WHEEL vs ${names[1]} and a studio contestant: pull the wheel down hard, closest to $1.00 without going over wins.`:'THE BIG WHEEL: two players and a studio contestant. Pull the wheel down hard; closest to $1.00 without going over wins.','Come on down!'))return;
+ if(!await s.getReady([...snd.files(),...prizeKeys(null)]))return;
  await SS.ready(['stage-wheel','stage-wheel-tall','curtain','wheel-frame','wheel-logo','host','model','model-2','nametag'],5000);
  if(!s.fromMenu)snd.title(true);snd.music(true);snd.crowd(3.2,.9,{at:.3});mode='intro';introT=s.episode&&!s.episode.single?2.3:0;
  banner={big:'SHOWCASE SHOWDOWN!',small:C.map(o=>o.name.toUpperCase()).join(' · '),t:2.6,col:'#ffe23a'};await wait(2600);

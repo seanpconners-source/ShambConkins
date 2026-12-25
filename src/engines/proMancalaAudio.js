@@ -8,6 +8,7 @@
 //   thps-mancala.* or thps-mancala-1.* .. thps-mancala-9.*   in-game playlist (loops, replaces the synth songs)
 //   thps-sfx-<name>.*             one sound effect each (names: the keys of SFX below)
 // Follows the Sound and Music settings.
+const {Audio}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");

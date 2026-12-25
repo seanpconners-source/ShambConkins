@@ -16,7 +16,7 @@ import {launchBrowser,root,screenshotPath} from './lib.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
 const dir=path.join(root,'dist/pwa');
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),cur=html.match(/VERSION='([^']+)'/)[1],next=cur.replace(/(\d+)$/,n=>+n+1);
-const FILES=JSON.parse(html.match(/const APP_FILES=(\[\[.*?\]\]);/)[1]);
+let FILES=JSON.parse(html.match(/const APP_FILES=(\[\[.*?\]\]);/)[1]);
 // the next release: version bumped, plus one new picture in its list of a/ files (like a new portrait)
 const NEW='0123456789abcdef.webp',newBytes=Buffer.from('RIFF\0\0\0\0WEBPtest picture');
 const nextHtml=html.replace(`VERSION='${cur}'`,`VERSION='${next}'`).replace('const APP_FILES=[[',`const APP_FILES=[${JSON.stringify([NEW,newBytes.length])},[`);
@@ -59,6 +59,8 @@ async function checkUpdates(p){await p.evaluate(()=>{const b=document.createElem
  // the loading screen's progress messages (sw.js 'sc-load') as a new version downloads
  await p.exposeFunction('__ldMsg',m=>ld.push(m));await p.addInitScript(()=>navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='sc-load')window.__ldMsg(e.data);}));
  await openGame(p);check(await ver(p)===cur,`first visit runs v${cur}`);
+ // what an install brings in: everything but the games' own files (they come before their game's first start)
+ {const wait=new Set(await p.evaluate(()=>ShambConkins.mod('src/pwa.js').laterFiles().map(f=>f[0])));FILES=FILES.filter(([n])=>!wait.has(n));}
  check(await until(p,async()=>{const c=await caches.open('shambconkins-app');return !!(await c.match('index.html'));},90000),'page kept for offline play after first visit');
  check(await until(p,async n=>(await (await caches.open('sc-assets')).keys()).length>n,180000,FILES.length),`first visit saves all ${FILES.length} pictures and sounds (${MB(sum(FILES))})`);
  console.log(`     first visit downloaded ${MB(sum(served))}`);
@@ -104,14 +106,12 @@ live={tag:cur,html,sw:OLD_SW};
  check(!errors.length,'no page errors'+(errors.length?': '+errors.slice(0,2).join(' | '):''));await ctx.close();}
 // ---- 5: a first visit whose picture download stops part-way carries on next time
 live={tag:cur,html,sw:null};
-{const {ctx,p,errors}=await phone();let failAt=400,aReq=0;const dl=[];
- await p.exposeFunction('__dlMsg',m=>dl.push(m));
- await p.addInitScript(()=>navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='sc-download')window.__dlMsg(e.data);}));
+{const {ctx,p,errors}=await phone();let failAt=400,aReq=0;
  // from the 400th a/ request on, the network is "gone"
  await ctx.route('**/a/**',route=>{if(failAt>0&&++aReq>=failAt)return route.fulfill({status:503,body:'busy'});return route.continue();});
  await openGame(p);
- for(let t=0;t<180000&&!dl.some(m=>m.failed);t+=250)await p.waitForTimeout(250);
- check(dl.some(m=>m.failed),'a download error stops the picture download');
+ for(let t=0;t<180000&&aReq<failAt+40;t+=250)await p.waitForTimeout(250);
+ check(aReq>=failAt+40,'the network fails part-way through the pictures');
  await p.waitForTimeout(1500);const kept=await assetCount(p);
  failAt=-1;served=[];await openGame(p);
  check(await until(p,async n=>(await (await caches.open('sc-assets')).keys()).length>n,180000,FILES.length),'the next start finishes it');
