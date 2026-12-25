@@ -13,24 +13,24 @@
 const STATES=[
  {id:'OH',name:'OHIO',box:{x0:-720,x1:4900,z0:-2700,z1:720},col:'#c8102e'},
  {id:'KY',name:'KENTUCKY',box:{x0:-160,x1:1330,z0:330,z1:1040},col:'#2a5ab8'},
- {id:'IN',name:'INDIANA',box:{x0:-3150,x1:720,z0:-11120,z1:-880},col:'#d9a520'},
- {id:'IL',name:'ILLINOIS',box:{x0:-5020,x1:-3380,z0:-14120,z1:-10680},col:'#1e7a3c'}];
-const IL_LINE=-3400;// the WELCOME TO ILLINOIS sign on I-90
-function stateAt(x,z){if(x<IL_LINE&&z<-10500)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-330)return 'KY';if(z>-900&&x>-720)return 'OH';if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
+ {id:'IN',name:'INDIANA',box:{x0:-6700,x1:-500,z0:-8650,z1:-450},col:'#d9a520'},
+ {id:'IL',name:'ILLINOIS',box:{x0:-8562,x1:-6922,z0:-11650,z1:-8210},col:'#1e7a3c'}];
+const IL_LINE=-6942;// the WELCOME TO ILLINOIS sign on I-90
+function stateAt(x,z){if(x<IL_LINE&&z<-8030)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-330)return 'KY';if(z>-2000&&x>-1100)return 'OH';/* the Ohio-Indiana line runs north-south west of Cincinnati (indy.js OH_IN) */if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
 // [name, x, z, size] size 1 = city, 2 = neighbourhood, 3 = road
 const AREAS=[
  ['CINCINNATI',-20,-130,1],['Over-the-Rhine',30,-600,2],['West End',-330,-480,2],['Findlay Market',-108,-714,3],['Union Terminal',-420,-546,3],['Washington Park',-108,-546,3],['Downtown',0,40,2],['The Banks',60,300,2],['Ohio River',-180,480,3],
  ['COVINGTON',0,700,2],['NEWPORT',380,690,2],['BELLEVUE',600,690,2],['DAYTON',860,730,2],['Riverpointe',1090,812,2],
  ['I-71',300,-1100,3],['KINGS ISLAND',-90,-2230,1],['Mason',160,-1730,3],['International Street',0,-1890,3],['Coney Mall',-200,-1960,3],['Action Zone',-330,-2420,3],['Area 72',-60,-2420,3],['Rivertown',200,-2120,3],
- ['I-74',-600,-1800,3],['Batesville',-600,-1300,3],['Greensburg',-600,-2100,3],['Shelbyville',-600,-3000,3],
- ['INDIANAPOLIS',-600,-4700,1],['Mile Square',-600,-4450,2],['White River',-200,-5700,2],['Keystone at the Crossing',-150,-6450,2],['Solana',-330,-5170,2],
- ['I-65',-1500,-4890,3],['Whitestown',-2300,-5150,2],['Lebanon',-2600,-5400,3],['Lafayette · Purdue',-2600,-6200,3],['Remington',-2600,-7100,3],
- ['Rensselaer',-2600,-7900,3],['Fair Oaks',-2600,-8700,3],['Merrillville',-2600,-9900,3],
- ['GARY',-2820,-10640,1],['Gary Works',-2660,-10960,2],['I-90',-3200,-10860,3],['Chicago Skyway',-4215,-10860,3],['Dan Ryan',-4900,-11600,3],
- ['CHICAGO',-4400,-12750,1],['The Loop',-4380,-12780,2],['South Loop',-4400,-12230,2],['West Loop',-4800,-12700,2],['River North',-4400,-13230,2],
- ['Magnificent Mile',-4140,-13280,2],['Gold Coast',-4150,-13560,2],['Lincoln Park',-4250,-13750,2],['Wrigleyville',-4380,-13980,2],
- ['Navy Pier',-3800,-13280,2],['Museum Campus',-4000,-12140,2],['Grant Park',-4080,-12650,2],['Lake Michigan',-3600,-12600,1],
- ['Chinatown',-4700,-11950,2],['Bridgeport',-4820,-11600,2]];
+ ['I-74',-1485,-1618,3],['Batesville',-1826,-1652,3],['Greensburg',-2290,-1715,3],['Shelbyville',-2838,-1791,3],
+ ['INDIANAPOLIS',-4142,-2230,1],['Mile Square',-4142,-1980,2],['White River',-3742,-3230,2],['Keystone at the Crossing',-3692,-3980,2],['Solana',-3872,-2700,2],
+ ['I-65',-5042,-2420,3],['Whitestown',-5842,-2680,2],['Lebanon',-6142,-2930,3],['Lafayette · Purdue',-6142,-3730,3],['Remington',-6142,-4630,3],
+ ['Rensselaer',-6142,-5430,3],['Fair Oaks',-6142,-6230,3],['Merrillville',-6142,-7430,3],
+ ['GARY',-6362,-8170,1],['Gary Works',-6202,-8490,2],['I-90',-6742,-8390,3],['Chicago Skyway',-7757,-8390,3],['Dan Ryan',-8442,-9130,3],
+ ['CHICAGO',-7942,-10280,1],['The Loop',-7922,-10310,2],['South Loop',-7942,-9760,2],['West Loop',-8342,-10230,2],['River North',-7942,-10760,2],
+ ['Magnificent Mile',-7682,-10810,2],['Gold Coast',-7692,-11090,2],['Lincoln Park',-7792,-11280,2],['Wrigleyville',-7922,-11510,2],
+ ['Navy Pier',-7342,-10810,2],['Museum Campus',-7542,-9670,2],['Grant Park',-7622,-10180,2],['Lake Michigan',-7142,-10130,1],
+ ['Chinatown',-8242,-9480,2],['Bridgeport',-8362,-9130,2]];
 // services. kind: hospital | police | guns | spray | safe. at = the sidewalk spot (door goes on the nearest building face)
 const POIS=[
  // Ohio + Kentucky
@@ -42,20 +42,20 @@ const POIS=[
  {id:'ky-hosp',kind:'hospital',name:'St. Elizabeth Covington',at:[30,628]},
  {id:'ky-pd',kind:'police',name:'Newport Police',at:[392,628]},
  // Indiana
- {id:'ind-hosp',kind:'hospital',name:'IU Health Methodist',at:[-780,-4964]},
- {id:'ind-pd',kind:'police',name:'IMPD Downtown',at:[-348,-4544]},
- {id:'ind-guns',kind:'guns',name:'Indy Arms Company',at:[-420,-4376],room:'shop-pawn'},
- {id:'ind-spray',kind:'spray',name:'Pit Stop Paint & Body',at:[-852,-4460]},
+ {id:'ind-hosp',kind:'hospital',name:'IU Health Methodist',at:[-4322,-2494]},
+ {id:'ind-pd',kind:'police',name:'IMPD Downtown',at:[-3890,-2074]},
+ {id:'ind-guns',kind:'guns',name:'Indy Arms Company',at:[-3962,-1906],room:'shop-pawn'},
+ {id:'ind-spray',kind:'spray',name:'Pit Stop Paint & Body',at:[-4394,-1990]},
  {id:'ind-safe',kind:'safe',name:'Home',at:null},// placed by the game (the house's front door)
- {id:'gary-hosp',kind:'hospital',name:'Methodist Hospitals Northlake',at:[-2788,-10620]},
- {id:'gary-pd',kind:'police',name:'Gary Police',at:[-2772,-10780]},
- {id:'gary-guns',kind:'guns',name:'Cash & Guns',at:[-2900,-10428],room:'shop-pawn'},
- {id:'gary-spray',kind:'spray',name:"Gary's Paint",at:[-2852,-10500]},
+ {id:'gary-hosp',kind:'hospital',name:'Methodist Hospitals Northlake',at:[-6330,-8150]},
+ {id:'gary-pd',kind:'police',name:'Gary Police',at:[-6314,-8310]},
+ {id:'gary-guns',kind:'guns',name:'Cash & Guns',at:[-6442,-7958],room:'shop-pawn'},
+ {id:'gary-spray',kind:'spray',name:"Gary's Paint",at:[-6394,-8030]},
  // Illinois
- {id:'chi-hosp',kind:'hospital',name:'Northwestern Memorial Hospital',at:[-4800,-12408]},
- {id:'chi-pd',kind:'police',name:'CPD 1st District',at:[-4272,-12250]},
- {id:'chi-guns',kind:'guns',name:"Chuck's Gun Shop & Range",at:[-4390,-13168],room:'shop-pawn'},
- {id:'chi-spray',kind:'spray',name:"Bueller's Body Shop",at:[-4880,-12796]},
+ {id:'chi-hosp',kind:'hospital',name:'Northwestern Memorial Hospital',at:[-8342,-9938]},
+ {id:'chi-pd',kind:'police',name:'CPD 1st District',at:[-7814,-9780]},
+ {id:'chi-guns',kind:'guns',name:"Chuck's Gun Shop & Range",at:[-7932,-10698],room:'shop-pawn'},
+ {id:'chi-spray',kind:'spray',name:"Bueller's Body Shop",at:[-8422,-10326]},
  // ---- the famous places to eat, sleep and live (Dec 24, owner: "restaurants. hotels. apartments... realistic"): real
  // restaurants and hotels on (the scaled version of) their real blocks; room = the room behind the door, menu = ITEMS key;
  // apartments: price to buy, then a safehouse. (Street numbers only to place them on the right block; none are shown.)
@@ -64,12 +64,12 @@ const POIS=[
  {id:'cin-tafts',kind:'bar',name:"Taft's Ale House",at:[-66,-560],room:'shop-bar',menu:'bar'},// OTR, Race St
  {id:'cin-moerlein',kind:'bar',name:'Moerlein Lager House',at:[60,326],room:'shop-bar',menu:'bar'},// the riverfront by the ballpark
  {id:'ky-hofbrau',kind:'bar',name:'Hofbräuhaus Newport',at:[378,644],room:'shop-bar',menu:'bier'},// Newport on the Levee
- {id:'ind-noodle',kind:'bar',name:'Slippery Noodle Inn',at:[-594,-4420],room:'shop-bar',menu:'blues'},// S Meridian St: Indiana's oldest bar
- {id:'ind-sunking',kind:'bar',name:'Sun King Brewing',at:[-318,-4600],room:'shop-bar',menu:'bar'},// College Ave
- {id:'ind-bazbeaux',kind:'food',name:'Bazbeaux Pizza',at:[-390,-4700],room:'rest-pizza',menu:'pizza'},// Mass Ave
- {id:'chi-berghoff',kind:'bar',name:'The Berghoff',at:[-4316,-12650],room:'shop-bar',menu:'bier'},// W Adams St
- {id:'chi-greenmill',kind:'bar',name:'Green Mill Cocktail Lounge',at:[-4300,-13990],room:'shop-bar',menu:'blues'},// Uptown jazz
- {id:'chi-giordanos',kind:'food',name:"Giordano's",at:[-4170,-13300],room:'rest-pizza',menu:'pizza'},// Rush St
+ {id:'ind-noodle',kind:'bar',name:'Slippery Noodle Inn',at:[-4136,-1950],room:'shop-bar',menu:'blues'},// S Meridian St: Indiana's oldest bar
+ {id:'ind-sunking',kind:'bar',name:'Sun King Brewing',at:[-3860,-2130],room:'shop-bar',menu:'bar'},// College Ave
+ {id:'ind-bazbeaux',kind:'food',name:'Bazbeaux Pizza',at:[-3932,-2230],room:'rest-pizza',menu:'pizza'},// Mass Ave
+ {id:'chi-berghoff',kind:'bar',name:'The Berghoff',at:[-7858,-10180],room:'shop-bar',menu:'bier'},// W Adams St
+ {id:'chi-greenmill',kind:'bar',name:'Green Mill Cocktail Lounge',at:[-7842,-11520],room:'shop-bar',menu:'blues'},// Uptown jazz
+ {id:'chi-giordanos',kind:'food',name:"Giordano's",at:[-7712,-10830],room:'rest-pizza',menu:'pizza'},// Rush St
  // the convention centers (a different show every visit)
  {id:'cin-conv',kind:'conv',name:'Duke Energy Convention Center',lm:'convention',side:'s',room:'convention',menu:'conv'},
  {id:'ind-conv',kind:'conv',name:'Indiana Convention Center',lm:'iccindy',side:'s',room:'convention',menu:'conv'},
@@ -84,19 +84,19 @@ const POIS=[
  {id:'ky-hotel',kind:'hotel',name:'Hotel Covington',at:[-64,700],room:'hotel-lobby',price:110},// Madison Ave, Covington
  {id:'ky-goldstar',kind:'food',name:'Dixie Chili',at:[392,700],room:'rest-chili',menu:'chili'},// Monmouth St, Newport
  // Indianapolis
- {id:'ind-stelmo',kind:'food',name:'St. Elmo Steak House',at:[-664,-4510],room:'rest-steak',menu:'steak'},// S Illinois St
- {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-592,-4340],room:'rest-pizza',menu:'deli'},
- {id:'ind-hotel',kind:'hotel',name:'The Alexander Hotel',at:[-448,-4340],room:'hotel-lobby',price:130},// S Delaware St
- {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-479,-4757],room:'apt-loft',price:5000},
+ {id:'ind-stelmo',kind:'food',name:'St. Elmo Steak House',at:[-4206,-2040],room:'rest-steak',menu:'steak'},// S Illinois St
+ {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-4134,-1870],room:'rest-pizza',menu:'deli'},
+ {id:'ind-hotel',kind:'hotel',name:'The Alexander Hotel',at:[-3990,-1870],room:'hotel-lobby',price:130},// S Delaware St
+ {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-4021,-2287],room:'apt-loft',price:5000},
  // Chicago
- {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-4416,-13312],room:'rest-pizza',menu:'beef'},// Clark & Ontario
- {id:'chi-malnatis',kind:'food',name:"Lou Malnati's",at:[-4560,-13200],room:'rest-pizza',menu:'pizza'},// N Wells St
- {id:'chi-uno',kind:'food',name:'Pizzeria Uno',at:[-4200,-13280],room:'rest-pizza',menu:'pizza'},// Wabash & Ohio
- {id:'chi-billygoat',kind:'food',name:'Billy Goat Tavern',at:[-4144,-13190],room:'rest-steak',menu:'goat'},// lower Michigan Ave
- {id:'chi-palmer',kind:'hotel',name:'Palmer House',at:[-4244,-12712],room:'hotel-lobby',price:180},// E Monroe St
- {id:'chi-drake',kind:'hotel',name:'The Drake',at:[-4128,-13482],room:'hotel-lobby',price:220},// Michigan & Oak
- {id:'chi-apt',kind:'apt',name:'River North Condo',at:[-4488,-13180],room:'apt-loft',price:9000},
- {id:'gary-apt',kind:'apt',name:'Broadway Walk-Up',at:[-2760,-10520],room:'apt-loft',price:1500},
+ {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-7958,-10842],room:'rest-pizza',menu:'beef'},// Clark & Ontario
+ {id:'chi-malnatis',kind:'food',name:"Lou Malnati's",at:[-8102,-10730],room:'rest-pizza',menu:'pizza'},// N Wells St
+ {id:'chi-uno',kind:'food',name:'Pizzeria Uno',at:[-7742,-10810],room:'rest-pizza',menu:'pizza'},// Wabash & Ohio
+ {id:'chi-billygoat',kind:'food',name:'Billy Goat Tavern',at:[-7686,-10720],room:'rest-steak',menu:'goat'},// lower Michigan Ave
+ {id:'chi-palmer',kind:'hotel',name:'Palmer House',at:[-7786,-10242],room:'hotel-lobby',price:180},// E Monroe St
+ {id:'chi-drake',kind:'hotel',name:'The Drake',at:[-7670,-11012],room:'hotel-lobby',price:220},// Michigan & Oak
+ {id:'chi-apt',kind:'apt',name:'River North Condo',at:[-8030,-10710],room:'apt-loft',price:9000},
+ {id:'gary-apt',kind:'apt',name:'Broadway Walk-Up',at:[-6302,-8050],room:'apt-loft',price:1500},
  // Kings Island's International Street (both real: Graeter's and LaRosa's have shops in the park)
  {id:'ki-graeters',kind:'food',name:"Graeter's · Kings Island",at:[24,-1896],room:'rest-sweets',menu:'sweets'},
  {id:'ki-larosas',kind:'food',name:"LaRosa's Pizzeria",at:[-24,-1896],room:'rest-pizza',menu:'pizza'},
@@ -112,38 +112,38 @@ const POIS=[
  // places"): real banks, casinos, clubs, gyms and stores near where they really are; the cabarets are made-up names
  {id:'cin-53',kind:'bank',name:'Fifth Third Bank',at:[100,-44],room:'bank-hall',menu:'bank'},// Fifth Third Center, by Fountain Square
  {id:'cin-pnc',kind:'bank',name:'PNC Bank · PNC Tower',at:[-36,92],room:'bank-hall',menu:'bank'},// 4th & Vine
- {id:'ind-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-540,-4700],room:'bank-hall',menu:'bank'},// Ohio & Pennsylvania, off the Circle
- {id:'chi-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-4340,-12770],room:'bank-hall',menu:'bank'},// Dearborn & Madison
- {id:'gary-bank',kind:'bank',name:'PNC Bank · Gary',at:[-2830,-10620],room:'bank-hall',menu:'bank'},
+ {id:'ind-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-4082,-2230],room:'bank-hall',menu:'bank'},// Ohio & Pennsylvania, off the Circle
+ {id:'chi-chase',kind:'bank',name:'Chase Bank · Chase Tower',at:[-7882,-10300],room:'bank-hall',menu:'bank'},// Dearborn & Madison
+ {id:'gary-bank',kind:'bank',name:'PNC Bank · Gary',at:[-6372,-8150],room:'bank-hall',menu:'bank'},
  {id:'cin-pawn',kind:'pawn',name:'Cash America Pawn',at:[210,-630],room:'pawn-shop',menu:'pawn'},
- {id:'ind-pawn',kind:'pawn',name:'Cash America Pawn',at:[-549,-4390],room:'pawn-shop',menu:'pawn'},
- {id:'chi-pawn',kind:'pawn',name:'EZPAWN',at:[-4430,-12380],room:'pawn-shop',menu:'pawn'},
+ {id:'ind-pawn',kind:'pawn',name:'Cash America Pawn',at:[-4091,-1920],room:'pawn-shop',menu:'pawn'},
+ {id:'chi-pawn',kind:'pawn',name:'EZPAWN',at:[-7972,-9910],room:'pawn-shop',menu:'pawn'},
  {id:'cin-hardrock',kind:'casino',name:'Hard Rock Casino Cincinnati',at:[262,-416],room:'casino',menu:'casino'},// Broadway, north of downtown
- {id:'chi-ballys',kind:'casino',name:"Bally's Chicago",at:[-4195,-13285],room:'casino',menu:'casino'},// the Medinah Temple, River North
- {id:'gary-hardrock',kind:'casino',name:'Hard Rock Casino Northern Indiana',at:[-2915,-10712],room:'casino',menu:'casino'},
+ {id:'chi-ballys',kind:'casino',name:"Bally's Chicago",at:[-7737,-10815],room:'casino',menu:'casino'},// the Medinah Temple, River North
+ {id:'gary-hardrock',kind:'casino',name:'Hard Rock Casino Northern Indiana',at:[-6457,-8242],room:'casino',menu:'casino'},
  {id:'ky-southgate',kind:'club',name:'Southgate House Revival',at:[385,690],room:'nightclub',menu:'club',cover:20},// Newport, KY
  {id:'ky-madison',kind:'club',name:'Madison Theater',at:[10,700],room:'nightclub',menu:'club',cover:20},// Covington, KY
- {id:'chi-spybar',kind:'club',name:'Spybar',at:[-4560,-13344],room:'nightclub',menu:'club',cover:25},// River North
+ {id:'chi-spybar',kind:'club',name:'Spybar',at:[-8102,-10874],room:'nightclub',menu:'club',cover:25},// River North
  {id:'ky-velvet',kind:'cabaret',name:'The Velvet Room',at:[392,760],room:'cabaret',menu:'cabaret',cover:10},// made up (Newport's old nightlife)
- {id:'gary-steel',kind:'cabaret',name:'Steel Curtain Cabaret',at:[-2720,-10460],room:'cabaret',menu:'cabaret',cover:10},// made up
+ {id:'gary-steel',kind:'cabaret',name:'Steel Curtain Cabaret',at:[-6262,-7990],room:'cabaret',menu:'cabaret',cover:10},// made up
  {id:'cin-ymca',kind:'gym',name:'Central Parkway YMCA',at:[-150,-430],room:'gym',menu:'gym'},// Central Pkwy & Elm
- {id:'chi-ebc',kind:'gym',name:'East Bank Club',at:[-4560,-13209],room:'gym',menu:'gym'},// on the river's North Branch
- {id:'ind-gym',kind:'gym',name:'Planet Fitness · Downtown',at:[-700,-4480],room:'gym',menu:'gym'},
+ {id:'chi-ebc',kind:'gym',name:'East Bank Club',at:[-8102,-10739],room:'gym',menu:'gym'},// on the river's North Branch
+ {id:'ind-gym',kind:'gym',name:'Planet Fitness · Downtown',at:[-4242,-2010],room:'gym',menu:'gym'},
  {id:'cin-article',kind:'clothes',name:'Article · OTR',at:[6,-560],room:'shop-clothes',menu:'clothes',stock:[6,9,8,11]},// Vine St menswear
- {id:'ind-ccm',kind:'clothes',name:'Circle Centre Mall',at:[-640,-4560],room:'shop-clothes',menu:'clothes',stock:[7,8,10,11]},
- {id:'chi-macys',kind:'clothes',name:"Macy's · State Street",at:[-4270,-12880],room:'shop-clothes',menu:'clothes',stock:[6,7,8,9,10,11]},
- {id:'chi-nord',kind:'clothes',name:'Nordstrom · Michigan Ave',at:[-4186,-13207],room:'shop-clothes',menu:'clothes',stock:[6,9,10,11]},
+ {id:'ind-ccm',kind:'clothes',name:'Circle Centre Mall',at:[-4182,-2090],room:'shop-clothes',menu:'clothes',stock:[7,8,10,11]},
+ {id:'chi-macys',kind:'clothes',name:"Macy's · State Street",at:[-7812,-10410],room:'shop-clothes',menu:'clothes',stock:[6,7,8,9,10,11]},
+ {id:'chi-nord',kind:'clothes',name:'Nordstrom · Michigan Ave',at:[-7728,-10737],room:'shop-clothes',menu:'clothes',stock:[6,9,10,11]},
  {id:'cin-row',kind:'apt',name:'Pendleton Rowhouse',at:[262,-560],room:'house-row',price:12000},
  {id:'ee-lady',kind:'apt',name:'Columbia-Tusculum Painted Lady',at:[1600,240],room:'house-grand',price:18000},
  {id:'ky-cottage',kind:'apt',name:'Bellevue Riverside Cottage',at:[620,660],room:'house-row',price:9000},
- {id:'ind-lockerbie',kind:'apt',name:'Lockerbie Square Cottage',at:[-340,-4720],room:'house-row',price:14000},
- {id:'chi-goldcoast',kind:'apt',name:'Gold Coast Brownstone',at:[-4252,-13497],room:'house-grand',price:30000}];
+ {id:'ind-lockerbie',kind:'apt',name:'Lockerbie Square Cottage',at:[-3882,-2250],room:'house-row',price:14000},
+ {id:'chi-goldcoast',kind:'apt',name:'Gold Coast Brownstone',at:[-7794,-11027],room:'house-grand',price:30000}];
 // the open-air stands you buy from without going in: Findlay Market's stalls, street carts in each city, Kings Island's
 // stands [id, name, x, z, menu, cart?]
 const BH=require("src/engines/mw/brewHaHa.js");
 const VENDORS=[...BH.TENTS.map(([id,name,x,z])=>[id,name,x,z+4.2,'bhbeer']),...BH.TRUCKS.map(([x,z,label],i)=>['bh-truck'+i,label[0]+label.slice(1).toLowerCase()+' truck',x-.5,z-2.6,'bhfood']),['fm-goetta','Eckerlin Meats',-123,-733,'goetta'],['fm-gelato','Dojo Gelato',-108,-733,'gelato'],['fm-waffle','Taste of Belgium',-93,-733,'waffle'],
  ['fm-produce','Fresh produce',-123,-695,'produce'],['fm-pretzel','Mustard pretzels',-108,-695,'pretzel'],['fm-flowers','Flowers',-93,-695,'flowers'],
- ['cin-cart','Hot dogs',10,-20,'hotdog',1],['cin-cart2','Hot dogs',150,248,'hotdog',1],['ind-cart','Hot dogs',-588,-4612,'hotdog',1],['chi-cart','Maxwell Street Polish',-4288.3,-12810,'polish',1],['chi-cart2','Chicago dogs',-4127,-12880,'chidog',1],
+ ['cin-cart','Hot dogs',10,-20,'hotdog',1],['cin-cart2','Hot dogs',150,248,'hotdog',1],['ind-cart','Hot dogs',-4130,-2142,'hotdog',1],['chi-cart','Maxwell Street Polish',-7830.3,-10340,'polish',1],['chi-cart2','Chicago dogs',-7669,-10410,'chidog',1],
  ['ki-stand','Funnel cakes',-20,-2000,'funnel',1],['ki-stand2','Ice cream',40,-2050,'kiice',1]];
 // what's on the menu: [key, label, price, health, extra]
 const MENUS={
@@ -227,7 +227,7 @@ const SHOP_LISTS={
   ["GARY'S SHOES",'clothes'],["CALVIN'S BARBERSHOP",'clothes'],['MAGIC CITY PAWN','pawn'],['DEEP DISH DELI','diner'],['LOOP DRUGS','mart'],['THE BLUES BAR','bar'],
   ['WINDY CITY OUTFITTERS','clothes'],['SUPER FANS SPORTS BAR','bar'],['OLD STYLE TAP','bar']]};
 // which list an area's shops use
-function shopListAt(x,z){if(z<-10300)return x>IL_LINE?'gary':'chicago';if(x<-1400&&z<-5480)return 'highway';if(z<-4150)return 'indy';if(z<-400&&!(z>-810&&x>-490&&x<270))return 'highway';return 'cincy';}
+function shopListAt(x,z){if(z<-7830)return x>IL_LINE?'gary':'chicago';if(x<-4942&&z<-3010)return 'highway';if(x<-2900&&z<-1680)return 'indy';if(z<-400&&!(z>-810&&x>-490&&x<270))return 'highway';return 'cincy';}
 const ROOM_TYPES={mart:'shop-mart',diner:'shop-diner',bar:'shop-bar',pawn:'shop-pawn',clothes:'shop-clothes'};
 // every shop name once (world.js makes one sign texture per name)
 const ALL_SHOPS=[...new Set(Object.values(SHOP_LISTS).flat().map(s=>s[0]))];

@@ -15,19 +15,19 @@
 //    Millennium Park on the lake, the Museum Campus, River North, the Magnificent Mile, the Gold Coast, Lincoln Park,
 //    Wrigleyville, Navy Pier, Lake Michigan.
 // Pure data, no DOM; indy.js merges it into the map (city.js reads IND.*).
-const HX=-2600,ZJ=-4888;// I-65 north leg (x), where it meets the I-65 out of downtown Indy (z)
-const ZT=-10860;// I-90: Indiana Toll Road -> Chicago Skyway
-const XR=-4900;// the Dan Ryan
-const GX=[['Jackson St',-2940],['Washington St',-2860],['Broadway',-2780],['Massachusetts St',-2700]];
-const GZ=[['4th Ave',-10820],['5th Ave',-10740],['6th Ave',-10660],['7th Ave',-10580],['9th Ave',-10500],['11th Ave',-10420]];
+const HX=-6142,ZJ=-2418;// I-65 north leg (x), where it meets the I-65 out of downtown Indy (z)
+const ZT=-8390;// I-90: Indiana Toll Road -> Chicago Skyway
+const XR=-8442;// the Dan Ryan
+const GX=[['Jackson St',-6482],['Washington St',-6402],['Broadway',-6322],['Massachusetts St',-6242]];
+const GZ=[['4th Ave',-8350],['5th Ave',-8270],['6th Ave',-8190],['7th Ave',-8110],['9th Ave',-8030],['11th Ave',-7950]];
 const G0=GZ[0][1],G1=GZ[GZ.length-1][1];
 // Chicago streets (x west->east, z north->south)
-const CX={canal:-4740,wackerW:-4640,wells:-4568,lasalle:-4496,clark:-4424,dearborn:-4352,state:-4280,wabash:-4208,mich:-4136,columbus:-4040,lsd:-3940,sheffield:-4250};
-const CZ={addison:-14020,fullerton:-13840,north:-13640,oak:-13490,chicago:-13400,ontario:-13320,grand:-13240,kinzie:-13160,riverN:-13104,riverS:-13068,
- wacker:-13040,lake:-12976,randolph:-12912,washington:-12848,madison:-12784,monroe:-12720,adams:-12656,jackson:-12592,vanburen:-12528,congress:-12464,
- harrison:-12400,roosevelt:-12300,mcfetridge:-12160,south:-12010};
-const LAKE_X=-3918;// the lakefront downtown
-const BR={x0:-4704,x1:-4660};// the river's south/north branch (between Canal St and Wacker Dr)
+const CX={canal:-8282,wackerW:-8182,wells:-8110,lasalle:-8038,clark:-7966,dearborn:-7894,state:-7822,wabash:-7750,mich:-7678,columbus:-7582,lsd:-7482,sheffield:-7792};
+const CZ={addison:-11550,fullerton:-11370,north:-11170,oak:-11020,chicago:-10930,ontario:-10850,grand:-10770,kinzie:-10690,riverN:-10634,riverS:-10598,
+ wacker:-10570,lake:-10506,randolph:-10442,washington:-10378,madison:-10314,monroe:-10250,adams:-10186,jackson:-10122,vanburen:-10058,congress:-9994,
+ harrison:-9930,roosevelt:-9830,mcfetridge:-9690,south:-9540};
+const LAKE_X=-7460;// the lakefront downtown
+const BR={x0:-8246,x1:-8202};// the river's south/north branch (between Canal St and Wacker Dr)
 const CORE={x:CX.state,z:CZ.madison};// State & Madison: the middle of the city's address grid
 
 const NS=[
@@ -60,20 +60,20 @@ const HWY=['I-90','Dan Ryan Expy'];
 
 // where you can be
 const REGIONS=[
- {x0:-2670,x1:-2530,z0:-10920,z1:-4820,name:'I-65',hwy:true},
- {x0:-3000,x1:-2560,z0:-10880,z1:-10380,name:'Gary'},
- {x0:-3010,x1:-2290,z0:-11100,z1:-10915,name:'Gary Works'},
- {x0:-4960,x1:-2540,z0:-10920,z1:-10800,name:'I-90',hwy:true},
- {x0:-4960,x1:-4840,z0:-12480,z1:-10800,name:'Dan Ryan Expy',hwy:true},
- {x0:-4910,x1:-4730,z0:-12880,z1:-12010,name:'West Loop'},
- {x0:-4840,x1:-4660,z0:-11720,z1:-11520,name:'Rate Field'},// the White Sox (real: 35th St at the Dan Ryan)
- {x0:-4760,x1:LAKE_X,z0:-13070,z1:-12010,name:'The Loop'},
- {x0:-4590,x1:LAKE_X,z0:-13410,z1:-13060,name:'River North'},
- {x0:-4440,x1:LAKE_X,z0:-14040,z1:-13400,name:'North Side'},
- {x0:LAKE_X-8,x1:-3520,z0:-13262,z1:-13218,name:'Navy Pier'},
- {x0:LAKE_X-8,x1:-3866,z0:-13900,z1:-13420,name:'Oak Street Beach'},
- {x0:LAKE_X-8,x1:-3786,z0:-12334,z1:-12186,name:'Museum Campus'}];
-const WORLD={x0:-5000,z0:-14100};// merged with Indy's
+ {x0:-6212,x1:-6072,z0:-8450,z1:-2350,name:'I-65',hwy:true},
+ {x0:-6542,x1:-6102,z0:-8410,z1:-7910,name:'Gary'},
+ {x0:-6552,x1:-5832,z0:-8630,z1:-8445,name:'Gary Works'},
+ {x0:-8502,x1:-6082,z0:-8450,z1:-8330,name:'I-90',hwy:true},
+ {x0:-8502,x1:-8382,z0:-10010,z1:-8330,name:'Dan Ryan Expy',hwy:true},
+ {x0:-8452,x1:-8272,z0:-10410,z1:-9540,name:'West Loop'},
+ {x0:-8382,x1:-8202,z0:-9250,z1:-9050,name:'Rate Field'},// the White Sox (real: 35th St at the Dan Ryan)
+ {x0:-8302,x1:LAKE_X,z0:-10600,z1:-9540,name:'The Loop'},
+ {x0:-8132,x1:LAKE_X,z0:-10940,z1:-10590,name:'River North'},
+ {x0:-7982,x1:LAKE_X,z0:-11570,z1:-10930,name:'North Side'},
+ {x0:LAKE_X-8,x1:-7062,z0:-10792,z1:-10748,name:'Navy Pier'},
+ {x0:LAKE_X-8,x1:-7408,z0:-11430,z1:-10950,name:'Oak Street Beach'},
+ {x0:LAKE_X-8,x1:-7328,z0:-9864,z1:-9716,name:'Museum Campus'}];
+const WORLD={x0:-8542,z0:-11630};// merged with Indy's
 
 // blocks
 function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
@@ -81,8 +81,8 @@ function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
  const gx=GX.map(q=>q[1]),gz=GZ.map(q=>q[1]);
  for(let i=0;i+1<gx.length;i++)for(let j=0;j+1<gz.length;j++)P(gx[i],gx[i+1],gz[j],gz[j+1],{town:'gary'});
  for(let j=0;j+1<gz.length;j++)P(gx[gx.length-1],HX-4,gz[j],gz[j+1],{town:'garyeast'});
- P(-3000,-2300,-11100,-10915,{town:'mill',noSlab:true});
- P(-4840,-4660,-11720,-11540,{town:'sox',open:'w'});// Rate Field, east of the Dan Ryan at 35th St
+ P(-6542,-5842,-8630,-8445,{town:'mill',noSlab:true});
+ P(-8382,-8202,-9250,-9070,{town:'sox',open:'w'});// Rate Field, east of the Dan Ryan at 35th St
  // the Loop (LaSalle stops at Jackson: the Board of Trade's block runs Wells to Clark)
  const LC=[CX.wackerW,CX.wells,CX.lasalle,CX.clark,CX.dearborn,CX.state,CX.wabash,CX.mich];
  const LR=[CZ.wacker,CZ.lake,CZ.randolph,CZ.washington,CZ.madison,CZ.monroe,CZ.adams,CZ.jackson,CZ.vanburen,CZ.congress,CZ.harrison,CZ.roosevelt];
@@ -96,7 +96,7 @@ function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
  for(let i=0;i+1<SC.length;i++)P(SC[i],SC[i+1],CZ.roosevelt,CZ.south,{town:'southloop',open:'s'});
  // West Loop: west of Canal
  const WR=[CZ.washington,CZ.madison,CZ.adams,CZ.jackson,CZ.congress,CZ.roosevelt];
- for(let j=0;j+1<WR.length;j++)P(-4904,CX.canal,WR[j],WR[j+1],{town:'westloop',open:'w'});
+ for(let j=0;j+1<WR.length;j++)P(-8446,CX.canal,WR[j],WR[j+1],{town:'westloop',open:'w'});
  // River North: the riverfront row (river edge to Kinzie), then Kinzie .. Chicago Ave
  const RC=[CX.wells,CX.lasalle,CX.clark,CX.dearborn,CX.state,CX.wabash,CX.mich,CX.columbus];
  for(let i=0;i+1<RC.length;i++)P(RC[i],RC[i+1],CZ.kinzie,CZ.riverN,{town:'rivern',riverfront:true});
@@ -110,9 +110,9 @@ function cells(){const out=[],P=(x0,x1,z0,z1,o)=>out.push({x0,x1,z0,z1,...o});
  P(CX.clark,CX.lsd,CZ.north,CZ.oak,{town:'goldcoast'});P(CX.clark,CX.lsd,CZ.fullerton,CZ.north,{town:'lincolnpark'});
  P(CX.clark,CX.sheffield,CZ.addison,CZ.fullerton,{town:'wrigleyville'});P(CX.sheffield,CX.lsd,CZ.addison,CZ.fullerton,{town:'lincolnpark'});
  // the lakefront: Navy Pier, Oak Street Beach, the Museum Campus point
- P(LAKE_X-8,-3520,-13262,-13218,{town:'pier',noSlab:true});
- P(LAKE_X-8,-3866,-13900,-13420,{town:'beach',noSlab:true});
- P(LAKE_X-8,-3786,-12334,-12186,{town:'point',noSlab:true});
+ P(LAKE_X-8,-7062,-10792,-10748,{town:'pier',noSlab:true});
+ P(LAKE_X-8,-7408,-11430,-10950,{town:'beach',noSlab:true});
+ P(LAKE_X-8,-7328,-9864,-9716,{town:'point',noSlab:true});
  // riverfront cells: the sidewalk on the river side is the Riverwalk; cells with an `open` side have no street there
  const ROAD=12,WALK=4.5,h=ROAD/2,w=ROAD/2+WALK;
  for(const c of out){if(c.noSlab)continue;if(c.riverfront){c.walk={x0:c.x0+h,x1:c.x1-h,z0:c.z0+h,z1:c.z1};c.lot={x0:c.x0+w,x1:c.x1-w,z0:c.z0+w,z1:c.z1-5};c.keep=true;}
@@ -126,8 +126,8 @@ const LANDMARKS=[
  {id:'daley',name:'Daley Plaza',x0:CX.clark,z0:CZ.randolph},
  {id:'chitheatre',name:'The Chicago Theatre',x0:CX.state,z0:CZ.lake},
  {id:'cityhallchi',name:'City Hall',x0:CX.lasalle,z0:CZ.randolph},
- {id:'unionchi',name:'Union Station',x0:-4904,z0:CZ.adams},
- {id:'firehouse',name:'Firehouse 51',x0:-4904,z0:CZ.washington},
+ {id:'unionchi',name:'Union Station',x0:-8446,z0:CZ.adams},
+ {id:'firehouse',name:'Firehouse 51',x0:-8446,z0:CZ.washington},
  {id:'millennium',name:'Millennium Park',x0:CX.mich,z0:CZ.randolph},
  {id:'artinst',name:'The Art Institute of Chicago',x0:CX.mich,z0:CZ.monroe},
  {id:'aon',name:'Aon Center',x0:CX.mich,z0:CZ.wacker},// real: west of Columbus, Lake to Randolph (Prudential Plaza beside it on Michigan)
@@ -136,7 +136,7 @@ const LANDMARKS=[
  {id:'buckingham',name:'Buckingham Fountain',x0:CX.columbus,z0:CZ.jackson},
  {id:'field',name:'The Field Museum',x0:CX.columbus,z0:CZ.roosevelt},
  {id:'soldier',name:'Soldier Field',x0:CX.columbus,z0:CZ.mcfetridge},
- {id:'shedd',name:'Shedd Aquarium',x0:LAKE_X-8,z0:-12334},
+ {id:'shedd',name:'Shedd Aquarium',x0:LAKE_X-8,z0:-9864},
  // north of the river
  {id:'marina',name:'Marina City',x0:CX.dearborn,z0:CZ.kinzie},
  {id:'trump',name:'Riverfront Tower',x0:CX.state,z0:CZ.kinzie},
@@ -147,17 +147,17 @@ const LANDMARKS=[
  {id:'hancock',name:'John Hancock Center',x0:CX.mich,z0:CZ.oak},
  {id:'lpzoo',name:'Lincoln Park',x0:CX.clark,z0:CZ.fullerton},
  {id:'wrigley',name:'Wrigley Field',x0:CX.clark,z0:CZ.addison},
- {id:'navypier',name:'Navy Pier',x0:LAKE_X-8,z0:-13262},
- {id:'oakbeach',name:'Oak Street Beach',x0:LAKE_X-8,z0:-13900},
+ {id:'navypier',name:'Navy Pier',x0:LAKE_X-8,z0:-10792},
+ {id:'oakbeach',name:'Oak Street Beach',x0:LAKE_X-8,z0:-11430},
  // Gary
- {id:'methodist',name:'City Methodist Church (ruins)',x0:-2860,z0:-10740},
- {id:'garyunion',name:'Gary Union Station (abandoned)',x0:-2860,z0:-10820},
- {id:'hotelgary',name:'Hotel Gary',x0:-2780,z0:-10820},
- {id:'palace',name:'Palace Theater (abandoned)',x0:-2780,z0:-10660},
- {id:'jackson5',name:'The Jackson 5 house',x0:-2940,z0:-10500},
- {id:'garyworks',name:'Gary Works',x0:-3000,z0:-11100},
- {id:'steelyard',name:'U.S. Steel Yard',x0:-2940,z0:-10820},// the RailCats' ballpark by the toll road
- {id:'ratefield',name:'Rate Field',x0:-4840,z0:-11720}];
+ {id:'methodist',name:'City Methodist Church (ruins)',x0:-6402,z0:-8270},
+ {id:'garyunion',name:'Gary Union Station (abandoned)',x0:-6402,z0:-8350},
+ {id:'hotelgary',name:'Hotel Gary',x0:-6322,z0:-8350},
+ {id:'palace',name:'Palace Theater (abandoned)',x0:-6322,z0:-8190},
+ {id:'jackson5',name:'The Jackson 5 house',x0:-6482,z0:-8030},
+ {id:'garyworks',name:'Gary Works',x0:-6542,z0:-8630},
+ {id:'steelyard',name:'U.S. Steel Yard',x0:-6482,z0:-8350},// the RailCats' ballpark by the toll road
+ {id:'ratefield',name:'Rate Field',x0:-8382,z0:-9250}];
 
 // what stands on the landmark cells. ctx = {blds,parks,lots,plazas,R,pick,split}
 function special(c,lm,ctx){const {blds,lots,plazas,R,pick}=ctx,L=c.lot,cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2;
@@ -248,23 +248,23 @@ function fillOld(c,L,blds,R,pick){// low old brick buildings (lofts, warehouses)
  let x=L.x0;while(x<L.x1-6){const w=Math.min(L.x1-x,12+R()*14);blds.push({x0:x,x1:x+w,z0:L.z0,z1:L.z1,h:12+R()*16,style:pick(['brick','brickTan','warehouse']),shop:R()<.5});x+=w;}}
 
 // ---------------------------------------------------------------- water: the Chicago River + branches, Lake Michigan, the Calumet River
-const LAKE=[[LAKE_X,-14300],[-1500,-14300],[-1500,-11100],[-3600,-11100],[-3800,-11400],[-3800,CZ.south],[LAKE_X,CZ.south],[LAKE_X,-12186],[-3786,-12186],[-3786,-12334],[LAKE_X,-12334],
- [LAKE_X,-13218],[-3520,-13218],[-3520,-13262],[LAKE_X,-13262],[LAKE_X,-13420],[-3866,-13420],[-3866,-13900],[LAKE_X,-13900]];
+const LAKE=[[LAKE_X,-11830],[-5042,-11830],[-5042,-8630],[-7142,-8630],[-7342,-8930],[-7342,CZ.south],[LAKE_X,CZ.south],[LAKE_X,-9716],[-7328,-9716],[-7328,-9864],[LAKE_X,-9864],
+ [LAKE_X,-10748],[-7062,-10748],[-7062,-10792],[LAKE_X,-10792],[LAKE_X,-10950],[-7408,-10950],[-7408,-11430],[LAKE_X,-11430]];
 const WATER=[
- {name:'Chicago River',pts:[[BR.x0,CZ.riverN],[LAKE_X,CZ.riverN],[LAKE_X,CZ.riverS],[BR.x1,CZ.riverS],[BR.x1,-12006],[BR.x0,-12006],[BR.x0,CZ.riverS]],river:true,y:-3},
- {name:'Chicago River',pts:[[BR.x0,-13460],[BR.x1,-13460],[BR.x1,CZ.riverN],[BR.x0,CZ.riverN]],river:true,y:-3},
+ {name:'Chicago River',pts:[[BR.x0,CZ.riverN],[LAKE_X,CZ.riverN],[LAKE_X,CZ.riverS],[BR.x1,CZ.riverS],[BR.x1,-9536],[BR.x0,-9536],[BR.x0,CZ.riverS]],river:true,y:-3},
+ {name:'Chicago River',pts:[[BR.x0,-10990],[BR.x1,-10990],[BR.x1,CZ.riverN],[BR.x0,CZ.riverN]],river:true,y:-3},
  {name:'Lake Michigan',pts:LAKE,lake:true,y:-1},
- {name:'Calumet River',pts:[[-4250,-11300],[-4180,-11300],[-4180,-10400],[-4250,-10400]],river:true,y:-3}];
+ {name:'Calumet River',pts:[[-7792,-8830],[-7722,-8830],[-7722,-7930],[-7792,-7930]],river:true,y:-3}];
 const BRIDGES=[
  ...[CZ.washington,CZ.madison,CZ.adams,CZ.jackson,CZ.congress,CZ.roosevelt].map(z=>({x0:BR.x0-4,x1:BR.x1+4,z0:z-8,z1:z+8,kind:'bascule'})),
  ...[CX.wells,CX.lasalle,CX.clark,CX.dearborn,CX.state,CX.wabash,CX.mich,CX.columbus,CX.lsd].map(x=>({x0:x-8,x1:x+8,z0:CZ.riverN-4,z1:CZ.riverS+4,kind:'bascule'})),
- {x0:LAKE_X-8,x1:-3520,z0:-13262,z1:-13218,kind:'pier'},
- {x0:-4440,x1:-3990,z0:ZT-10,z1:ZT+10,kind:'skyway'}];
-const SKY={x0:-4440,x1:-3990,top:14};
+ {x0:LAKE_X-8,x1:-7062,z0:-10792,z1:-10748,kind:'pier'},
+ {x0:-7982,x1:-7532,z0:ZT-10,z1:ZT+10,kind:'skyway'}];
+const SKY={x0:-7982,x1:-7532,top:14};
 function heightAt(x,z){if(Math.abs(z-ZT)<10&&x>SKY.x0&&x<SKY.x1)return SKY.top*Math.sin(Math.PI*(x-SKY.x0)/(SKY.x1-SKY.x0));return 0;}
 function inPoly(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 const WBOX=WATER.map(w=>({x0:Math.min(...w.pts.map(p=>p[0])),x1:Math.max(...w.pts.map(p=>p[0])),z0:Math.min(...w.pts.map(p=>p[1])),z1:Math.max(...w.pts.map(p=>p[1]))}));
-function waterAt(x,z){if(z>-10300)return null;for(let i=0;i<WATER.length;i++){const b=WBOX[i];if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;if(inPoly(WATER[i].pts,x,z))return WATER[i];}return null;}
+function waterAt(x,z){if(z>-7830)return null;for(let i=0;i<WATER.length;i++){const b=WBOX[i];if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;if(inPoly(WATER[i].pts,x,z))return WATER[i];}return null;}
 const inWater=(x,z)=>!!waterAt(x,z);
 const onBridge=(x,z)=>BRIDGES.some(b=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1);
 // a water box minus the bridges that cross it
@@ -273,9 +273,9 @@ function cutBridges(q){let parts=[q];for(const b of BRIDGES){const nx=[];for(con
   if(alongX){if(p.x0<b.x0)nx.push({...p,x1:b.x0});if(p.x1>b.x1)nx.push({...p,x0:b.x1});}else{if(p.z0<b.z0)nx.push({...p,z1:b.z0});if(p.z1>b.z1)nx.push({...p,z0:b.z1});}}parts=nx;}return parts;}
 
 // ---------------------------------------------------------------- the road north: exits, overpasses, the L
-const EXITS=[[-5400,'LEBANON 1 MI'],[-6200,'LAFAYETTE  PURDUE  EXIT 172'],[-7100,'REMINGTON  EXIT 201'],[-7900,'RENSSELAER  EXIT 215'],[-8700,'FAIR OAKS FARMS  EXIT 220'],
- [-9500,'MERRILLVILLE  EXIT 253'],[-10150,'GARY  I-90  CHICAGO 2 MI']];
-const OVERPASSES=[-5900,-7400,-8900,-9900];
+const EXITS=[[-2930,'LEBANON 1 MI'],[-3730,'LAFAYETTE  PURDUE  EXIT 172'],[-4630,'REMINGTON  EXIT 201'],[-5430,'RENSSELAER  EXIT 215'],[-6230,'FAIR OAKS FARMS  EXIT 220'],
+ [-7030,'MERRILLVILLE  EXIT 253'],[-7680,'GARY  I-90  CHICAGO 2 MI']];
+const OVERPASSES=[-3430,-4930,-6430,-7430];
 // the elevated Loop: Lake St (Wells..Wabash), Wabash (Lake..Van Buren), Van Buren (Wabash..Wells), Wells (Van Buren..Lake)
 const LOOP_L=[[CX.wells,CZ.lake],[CX.wabash,CZ.lake],[CX.wabash,CZ.vanburen],[CX.wells,CZ.vanburen]];
 const L_Y=7;// deck height
@@ -285,20 +285,20 @@ function solids(){const out=[];for(let i=0;i<4;i++){const [ax,az]=LOOP_L[i],[bx,
  return out;}
 
 // zones for the world meshes: 'h' = the road north of the Indy map, 'k' = Gary + Chicago
-function zoneOf(x,z){if(z>-6800||x>-1500)return null;return z>-10300?'h':'k';}
-function placeName(x,z){if(z>-5500||x>-2300)return null;
+function zoneOf(x,z){if(z>-4330||x>-5042)return null;return z>-7830?'h':'k';}
+function placeName(x,z){if(z>-3030||x>-5842)return null;
  const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;
  if(Math.abs(z-ZT)<20&&x>SKY.x0&&x<SKY.x1)return 'Chicago Skyway';
  // south of Gary everything is the I-65 corridor (fields, exits, the shoulders), whatever the distance from the road
- if(z>-10360)return z>-6600?'I-65 · Boone County':z>-8000?'I-65 · Tippecanoe County':z>-9300?'I-65 · Jasper County':'I-65 · Lake County';
- if(x>-3020&&x<-2540&&z>-10890&&z<-10380)return 'Gary, IN';
- if(x>-3020&&x<-2280&&z>-11110&&z<-10910)return 'Gary Works · Gary, IN';
- if(Math.abs(z-ZT)<70)return x>-3400?'I-90 · Gary, IN':'I-90 · Chicago';
- if(Math.abs(x-XR)<70&&z>-12480)return 'Dan Ryan Expressway';
+ if(z>-7890)return z>-4130?'I-65 · Boone County':z>-5530?'I-65 · Tippecanoe County':z>-6830?'I-65 · Jasper County':'I-65 · Lake County';
+ if(x>-6562&&x<-6082&&z>-8420&&z<-7910)return 'Gary, IN';
+ if(x>-6562&&x<-5822&&z>-8640&&z<-8440)return 'Gary Works · Gary, IN';
+ if(Math.abs(z-ZT)<70)return x>-6942?'I-90 · Gary, IN':'I-90 · Chicago';
+ if(Math.abs(x-XR)<70&&z>-10010)return 'Dan Ryan Expressway';
  const lm=LANDMARKS.find(l=>{const c=CELLS_BY.get(l.x0+','+l.z0);return c&&x>=c.x0&&x<=c.x1&&z>=c.z0&&z<=c.z1;});if(lm)return lm.name;
  if(z<CZ.fullerton)return 'Wrigleyville · Chicago';if(z<CZ.north)return 'Lincoln Park · Chicago';if(z<CZ.chicago)return 'Gold Coast · Chicago';
  if(z<CZ.riverN)return x>CX.wabash-6?'Magnificent Mile · Chicago':'River North · Chicago';
- if(z>CZ.roosevelt+320)return x>-3400?'Northwest Indiana':'South Side · Chicago';if(z>CZ.roosevelt)return 'South Loop · Chicago';if(x<CX.canal+8)return 'West Loop · Chicago';return 'The Loop · Chicago';}
+ if(z>CZ.roosevelt+320)return x>-6942?'Northwest Indiana':'South Side · Chicago';if(z>CZ.roosevelt)return 'South Loop · Chicago';if(x<CX.canal+8)return 'West Loop · Chicago';return 'The Loop · Chicago';}
 const CELLS_BY=new Map(cells().map(c=>[c.x0+','+c.z0,c]));
 
 Object.assign(exports,{HX,ZJ,ZT,XR,GX,GZ,CX,CZ,LAKE_X,BR,CORE,NS,EW,HWY,REGIONS,WORLD,cells,LANDMARKS,special,fill,WATER,BRIDGES,SKY,heightAt,waterAt,inWater,onBridge,cutBridges,

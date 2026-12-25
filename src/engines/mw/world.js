@@ -254,7 +254,12 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const mover=(key,build,inst)=>{if(!movG[key]){movG[key]=geo();build(movG[key]);}const P=inst.path,cum=[0];for(let i=1;i<=P.length;i++){const a=P[i-1],b=P[i%P.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));}movers.push({key,...inst,cum,len:cum[cum.length-1]});};
  const W=[255,255,255,255],gray=v=>[v,v,v,255];
  // ground: one asphalt sheet under the city (north bank) and Kentucky
- const ga=bk('asphalt');const flat=(g,x0,z0,x1,z1,y,s,col=W)=>quad(g,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],[[x0/s,z1/s],[x1/s,z1/s],[x1/s,z0/s],[x0/s,z0/s]],col);
+ const ga=bk('asphalt');
+ // a flat sheet; a big one is cut into <= 240 m tiles (a single km-wide triangle loses depth precision when the GPU clips it,
+ // and the road 3 cm above it flickered away in some views)
+ const flat=(g,x0,z0,x1,z1,y,s,col=W)=>{const nx=Math.max(1,Math.ceil((x1-x0)/240)),nz=Math.max(1,Math.ceil((z1-z0)/240));
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a0=x0+(x1-x0)*i/nx,a1=x0+(x1-x0)*(i+1)/nx,b0=z0+(z1-z0)*j/nz,b1=z0+(z1-z0)*(j+1)/nz;
+   quad(g,[a0,y,b1],[a1,y,b1],[a1,y,b0],[a0,y,b0],[0,1,0],[[a0/s,b1/s],[a1/s,b1/s],[a1/s,b0/s],[a0/s,b0/s]],col);}};
  const gG=bk('grass'),gw=bk('water'),gc=bk('walk');
  const gao=geo();
  // a building / lot / plaza with `rot` (radians, clockwise on the map) is built axis-aligned, then everything it added to
@@ -514,7 +519,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     quad(g,[p[0]+n[0]*o0,y,p[1]+n[1]*o0],[p[0]+n[0]*o1,y,p[1]+n[1]*o1],[q[0]+m[0]*o1,y,q[1]+m[1]*o1],[q[0]+m[0]*o0,y,q[1]+m[1]*o0],[0,1,0],[[0,run/uvS],[(o1-o0)/uvS,run/uvS],[(o1-o0)/uvS,(run+L)/uvS],[0,(run+L)/uvS]],col);}};
   const fixUp=g=>{};void fixUp;
   for(const sg of city.segs){const cv=sg.curve;if(!cv||done.has(cv))continue;done.add(cv);
-   const P=[[cv.x+cv.uA[0]*(cv.R+10),cv.z+cv.uA[1]*(cv.R+10)],...cv.pts,[cv.x+cv.uB[0]*(cv.R+10),cv.z+cv.uB[1]*(cv.R+10)]];
+   const P=cv.draw||[[cv.x+cv.uA[0]*(cv.R+10),cv.z+cv.uA[1]*(cv.R+10)],...cv.pts,[cv.x+cv.uB[0]*(cv.R+10),cv.z+cv.uB[1]*(cv.R+10)]];
    ribbon(ga,P,-9.2,9.2,0,W);
    const hw=C.IND.HWY.has(cv.name)||cv.name==='Dan Ryan Expy';if(!hw)continue;
    for(const sx of [-1,1]){ribbon(Gp,P,sx*.5-.08,sx*.5+.08,Y,yel);ribbon(Gp,P,sx*6-.08,sx*6+.08,Y,white);ribbon(Gp,P,sx*3-.07,sx*3+.07,Y,white,3);}

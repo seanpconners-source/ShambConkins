@@ -52,7 +52,9 @@ function loadStore(){try{const o=JSON.parse(localStorage.getItem(STORE)||'{}');r
   outfit:Number.isInteger(o.outfit)?o.outfit:null,station:Number.isInteger(o.station)?o.station:1,own:Array.isArray(o.own)?o.own.filter(k=>['bat','pistol','shotgun','smg'].includes(k)):[],ammo:o.ammo&&typeof o.ammo==='object'?{pistol:Math.max(0,o.ammo.pistol|0),shotgun:Math.max(0,o.ammo.shotgun|0),smg:Math.max(0,o.ammo.smg|0)}:{},armor:Math.max(0,Math.min(100,o.armor|0)),
   // Dec 24 (GTA round 2): apartments you own, the car kept in each garage, where you last slept (start there), settings
   props:[...new Set(['childhome',...(Array.isArray(o.props)?o.props.filter(x=>typeof x==='string'):[])])],/* the childhood home is yours from the start */garage:o.garage&&typeof o.garage==='object'?Object.fromEntries(Object.entries(o.garage).filter(([k,v])=>typeof k==='string'&&v&&typeof v.kind==='string'&&Array.isArray(v.paint)).map(([k,v])=>[k,{kind:v.kind,paint:v.paint.slice(0,3).map(n=>Math.max(0,Math.min(255,n|0))),mods:cleanMods(v.mods)}])):{},
-  save:o.save&&isFinite(o.save.x)&&isFinite(o.save.z)?{x:+o.save.x,z:+o.save.z,yaw:+o.save.yaw||0,hour:isFinite(o.save.hour)?+o.save.hour:null}:null,
+  save:(()=>{if(!(o.save&&isFinite(o.save.x)&&isFinite(o.save.z)))return null;const v={x:+o.save.x,z:+o.save.z,yaw:+o.save.yaw||0,hour:isFinite(o.save.hour)?+o.save.hour:null};
+   /* map v2 (Dec 25): the Indy side + I-65 + Chicago moved to their real direction (indy.js SHIFT); the old straight I-74 is gone */
+   if(o.mapv!==2){if(v.z<-4290){v.x+=CITY.IND.SHIFT[0];v.z+=CITY.IND.SHIFT[1];}else if(v.x<-480&&v.x>-720&&v.z<-1400)return null;}return v;})(),mapv:2,
   set:{traffic:clampSet(o.set&&o.set.traffic),people:clampSet(o.set&&o.set.people),gfx:o.set&&['low','med','high'].includes(o.set.gfx)?o.set.gfx:null,mph:!(o.set&&o.set.mph===false),film:!(o.set&&o.set.film===false),cam:o.set&&isFinite(o.set.cam)?+o.set.cam:0,weather:o.set&&WX_KINDS.includes(o.set.weather)?o.set.weather:'auto'},
   lastCar:o.lastCar&&typeof o.lastCar.kind==='string'&&Array.isArray(o.lastCar.paint)?{kind:o.lastCar.kind,paint:o.lastCar.paint.slice(0,3).map(n=>Math.max(0,Math.min(255,n|0))),mods:cleanMods(o.lastCar.mods)}:null,
   stats:{miles:0,fares:0,tickets:0,meals:0,nights:0,rides:0,...(o.stats&&typeof o.stats==='object'?Object.fromEntries(Object.entries(o.stats).filter(([k,v])=>/^[a-z]{2,16}$/.test(k)&&isFinite(v)).map(([k,v])=>[k,Math.max(0,+v)])):{})},
@@ -105,7 +107,7 @@ async function midwest(s){
    worldN=WB.buildWorld(R,CITY.cityPart(city,'n'),{ads,art,zone:'n',share:world});loadK=.82;loadMsg='Building I-65 to Gary…';await new Promise(r=>setTimeout(r,20));
    const worldH=WB.buildWorld(R,CITY.cityPart(city,'h'),{ads,art,zone:'h',share:world});loadK=.84;loadMsg='Building Chicago…';await new Promise(r=>setTimeout(r,20));
    const worldK=WB.buildWorld(R,CITY.cityPart(city,'k'),{ads,art,zone:'k',share:world});
-   world.box={x0:-1500,x1:4950,z0:-1000,z1:1700};/* Cincinnati + the East End along Kellogg */worldN.box={x0:-3800,x1:600,z0:-6900,z1:-300};worldH.box={x0:-3800,x1:-1400,z0:-10300,z1:-4800};worldK.box={x0:-5800,x1:-1300,z0:-15000,z1:-10300};worlds=[world,worldN,worldH,worldK];brk.init(worlds);W.shops=worlds.flatMap(w=>w.shopDoors||[]);W.pois=worlds.flatMap(w=>w.poiDoors||[]);for(const q of W.pois)q.venue=PL.POIS.find(o=>o.id===q.id&&o.room)||null;
+   world.box={x0:-1500,x1:4950,z0:-1000,z1:1700};/* Cincinnati + the East End along Kellogg */worldN.box={x0:-6300,x1:600,z0:-4430,z1:-300};worldH.box={x0:-7342,x1:-4942,z0:-7830,z1:-2330};worldK.box={x0:-9342,x1:-4842,z0:-12530,z1:-7830};/* the Indy side sits WNW of Cincinnati (indy.js SHIFT) */worlds=[world,worldN,worldH,worldK];brk.init(worlds);W.shops=worlds.flatMap(w=>w.shopDoors||[]);W.pois=worlds.flatMap(w=>w.poiDoors||[]);for(const q of W.pois)q.venue=PL.POIS.find(o=>o.id===q.id&&o.room)||null;
    kiR=KI.makeRides();for(const r of KI.RIDES)W.pois.push({id:'ride-'+r.id,kind:'ride',name:r.name,x:r.x,z:r.z,nx:0,nz:1,ride:r});}loadK=.85;
   try{masks=LT.windowMasks(R,world.src,require("src/data/cityTextures.js").SLOTS);}catch(e){console.warn('window masks',e);}
   {const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);blob=R.texture(cv,{mips:true});
@@ -262,7 +264,7 @@ async function midwest(s){
   // a police car outside every station, taxis waiting in each downtown (side jobs)
   const parkAt=(kind,x,z,nx,nz,paint)=>{let px=x,pz=z,ok=false;for(let k=0;k<30;k++){px+=nx*.5;pz+=nz*.5;if(CITY.surfaceAt(city,px,pz)==='road'){px+=nx*1.6;pz+=nz*1.6;ok=true;break;}}if(!ok)return;const c2=K.makeCar(kind,px,pz,Math.atan2(-nz,nx),paint||K.PAINTS[0]);c2.parked=true;c2.keep=true;traffic.parked.push(c2);};
   for(const q of W.pois)if(q.kind==='police')parkAt('cruiser',q.x,q.z,q.nx,q.nz,[245,245,245]);
-  for(const [x,z,nx,nz] of [[30,-6,0,1],[-600,-4560,0,1],[-4300,-12760,-1,0],[-2775,-10600,1,0]])parkAt('taxi',x,z,nx,nz,[242,194,29]);
+  for(const [x,z,nx,nz] of [[30,-6,0,1],[-4142,-2090,0,1],[-7842,-10290,-1,0],[-6317,-8130,1,0]])parkAt('taxi',x,z,nx,nz,[242,194,29]);
 
   // bike share docks (Red Bike in Cincinnati + Covington, Pacers Bikeshare in Indy, Divvy in Chicago): $2 to unlock a bike; a few motorcycles parked round town
   const walkNear=(x,z,want='walk')=>{for(let r=0;r<26;r+=1)for(let a=0;a<8;a++){const px=x+Math.cos(a*Math.PI/4)*r,pz=z+Math.sin(a*Math.PI/4)*r;if(CITY.surfaceAt(city,px,pz)===want&&(([qx,qz])=>Math.hypot(qx-px,qz-pz)<.01)(P.pushOut(city,px,pz,.7)))return [px,pz];}return null;};
@@ -280,7 +282,7 @@ async function midwest(s){
  // pickups: the pistol at Fountain Square, cash bundles, hidden goetta packages, health
  const PK_SPOTS=[[-176,-128],[118,212],[-250,300],[252,-300],[35,560],[-30,700],[205,140],[-120,-300]];
  function placePickups(){pickups.length=0;pickups.push({kind:'gun',x:24,z:-14,r:1.2});pickups.push({kind:'health',x:-60,z:300,r:1.2});pickups.push({kind:'health',x:150,z:-200,r:1.2});
-  for(const [kind,x,z] of [['armor',-252,300],['gun',-680,-4600],['health',-520,-4600],['armor',-2771,-10700],['gun',-2852,-10428],['health',-4080,-12650],['gun',-4120,-12880],['armor',-4240,-13700],['health',-2560,-7400]])pickups.push({kind,x,z,r:1.2});
+  for(const [kind,x,z] of [['armor',-252,300],['gun',-4222,-2130],['health',-4062,-2130],['armor',-6313,-8230],['gun',-6394,-7958],['health',-7622,-10180],['gun',-7662,-10410],['armor',-7782,-11230],['health',-6102,-4930]])pickups.push({kind,x,z,r:1.2});
   for(let i=0;i<10;i++){const c2=city.cells[Math.floor(rand()*city.cells.length)],w=c2.walk;if(c2.noSlab)continue;pickups.push({kind:'cash',x:w.x0+1.5+rand()*(w.x1-w.x0-3),z:w.z0+1.2,r:1.2,n:20+Math.floor(rand()*6)*10});}
   PK_SPOTS.forEach(([x,z],i)=>{if(!ST.pk.has(i))pickups.push({kind:'goetta',x,z,r:1.4,i});});}
 
@@ -290,11 +292,11 @@ async function midwest(s){
  const ROBS=[{id:'kwik',name:'the UDF',x:-40,z:-160},{id:'pawn',name:'Queen City Pawn',x:170,z:-8.2},{id:'liquor',name:'Riverboat Liquor',x:-190,z:159.8}];
  // street ATMs (a $3 fee; deposits only at a bank teller)
  const ATM_SPOTS=[['ATM · Fountain Square',40,-90],['ATM · Findlay Market',-130,-700],['ATM · The Banks',40,300],['ATM · Covington',72,700],['ATM · Newport',380,650],['ATM · Bellevue',600,700],['ATM · Columbia-Tusculum',1500,330],
-  ['ATM · Monument Circle',-560,-4600],['ATM · Mass Ave',-460,-4760],['ATM · Gary',-2800,-10560],['ATM · State St',-4290,-12820],['ATM · River North',-4420,-13300],['ATM · Kings Island',10,-1880]];
+  ['ATM · Monument Circle',-4102,-2130],['ATM · Mass Ave',-4002,-2290],['ATM · Gary',-6342,-8090],['ATM · State St',-7832,-10350],['ATM · River North',-7962,-10830],['ATM · Kings Island',10,-1880]];
  const BIKE_DOCKS=[['Red Bike · Fountain Square',60,-12,[.86,.12,.16]],['Red Bike · Washington Park',-108,-500,[.86,.12,.16]],['Red Bike · Smale Park',140,300,[.86,.12,.16]],['Red Bike · Findlay Market',-80,-660,[.86,.12,.16]],
-  ['Red Bike · Covington',72,620,[.86,.12,.16]],['Pacers Bikeshare · Monument Circle',-640,-4600,[.95,.75,.1]],['Pacers Bikeshare · Mass Ave',-420,-4720,[.95,.75,.1]],
-  ['Divvy · Millennium Park',-4128,-12850,[.35,.75,.95]],['Divvy · Navy Pier',-3930,-13240,[.35,.75,.95]],['Divvy · Wrigleyville',-4250,-13990,[.35,.75,.95]]];
- const MOTO_SPOTS=[[520,700],[-60,-560],[-2860,-10620],[-4400,-13200],[-500,-4460],[2600,320],[180,240],[-4200,-12500]];
+  ['Red Bike · Covington',72,620,[.86,.12,.16]],['Pacers Bikeshare · Monument Circle',-4182,-2130,[.95,.75,.1]],['Pacers Bikeshare · Mass Ave',-3962,-2250,[.95,.75,.1]],
+  ['Divvy · Millennium Park',-7670,-10380,[.35,.75,.95]],['Divvy · Navy Pier',-7472,-10770,[.35,.75,.95]],['Divvy · Wrigleyville',-7792,-11520,[.35,.75,.95]]];
+ const MOTO_SPOTS=[[520,700],[-60,-560],[-6402,-8150],[-7942,-10730],[-4042,-1990],[2600,320],[180,240],[-7742,-10030]];
  let giver=null;
  // the side missions: Carlos at Slow Ride Vintage (three jobs, one after the other; pink marker at the shop door) and strangers
  // around town (yellow). Steps: to = [x,z] or 'shop' (back to Slow Ride), any = several stops in any order, car = needs a car,
@@ -819,7 +821,7 @@ async function midwest(s){
  const PHONE_APPS=[['map','🗺','MAP'],['taxi','🚕','CAB'],['wallet','💳','WALLET'],['races','🏁','RACES'],['mech','🔧','MECHANIC'],['stats','📊','STATS'],['pct','💯','100%'],['camera','📷','CAMERA'],['set','⚙','SETTINGS'],['save','💾','SAVE']];
  function cabSpots(){const out=[{name:'Your place (downtown)',x:HOME.x,z:HOME.z}];const ih=entSpot('indyhome');if(ih)out.push({name:'Home (Indianapolis)',x:ih.x+ih.n[0]*3,z:ih.z+ih.n[1]*3});
   for(const q of W.pois)if(q.venue&&q.venue.kind==='apt'&&owns(q.venue.id))out.push({name:q.name,x:q.x+q.nx*1.5,z:q.z+q.nz*1.5});
-  out.push({name:'Fountain Square',x:MARK.square[0],z:MARK.square[1]},{name:'Kings Island',x:0,z:KI.GZ+12},{name:'Downtown Indianapolis',x:-600,z:-4570},{name:'Chicago · the Loop',x:-4300,z:-12760});
+  out.push({name:'Fountain Square',x:MARK.square[0],z:MARK.square[1]},{name:'Kings Island',x:0,z:KI.GZ+12},{name:'Downtown Indianapolis',x:-4142,z:-2100},{name:'Chicago · the Loop',x:-7842,z:-10290});
   if(ST.wp)out.push({name:'Your waypoint',x:ST.wp.x,z:ST.wp.z});
   return out.map(d=>({...d,price:Math.round(8+Math.hypot(d.x-player.x,d.z-player.z)/60)}));}
  function phoneTap(id){const P2=W.phone;if(!P2)return;SFX.pick();
@@ -1408,7 +1410,7 @@ async function midwest(s){
  const RCH=400,RMK=.75,rChunks=new Map();
  function radarChunk(i,j){const key=i+','+j;let cv=rChunks.get(key);if(cv)return cv;cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(RCH*RMK);const g=cv.getContext('2d'),ox=i*RCH,oz=j*RCH,k=RMK;
   const X=x=>(x-ox)*k,Z=z=>(z-oz)*k,R2=(x0,z0,x1,z1)=>{if(x1<ox||x0>ox+RCH||z1<oz||z0>oz+RCH)return;g.fillRect(X(x0),Z(z0),(x1-x0)*k,(z1-z0)*k);};
-  g.fillStyle='#34452e';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#3b3f45';const C0=CITY.CINCY;R2(C0.x0,C0.z0,C0.x1,C0.z1);const I0=CITY.IND;R2(I0.IX0-22,I0.IZ0-22,I0.IX1+22,-4150);
+  g.fillStyle='#34452e';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#3b3f45';const C0=CITY.CINCY;R2(C0.x0,C0.z0,C0.x1,C0.z1);const I0=CITY.IND;R2(I0.IX0-22,I0.IZ0-22,I0.IX1+22,-1680);
   for(const sg of city.segs){const a=city.nodes[sg.a],b=city.nodes[sg.b],hw=sg.hwy?9:6.5;if(sg.dir==='d'){g.strokeStyle=g.fillStyle;g.lineWidth=2*hw*k;g.lineCap='round';g.beginPath();g.moveTo(X(a.x),Z(a.z));g.lineTo(X(b.x),Z(b.z));g.stroke();continue;}R2(Math.min(a.x,b.x)-hw,Math.min(a.z,b.z)-hw,Math.max(a.x,b.x)+hw,Math.max(a.z,b.z)+hw);}
   g.fillStyle='#2a5f8a';R2(-3000,CITY.RIVER.z0,3000,CITY.RIVER.z1);const poly=P=>{g.beginPath();P.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.closePath();g.fill();};for(const w of I0.WATER)poly(w.pts);
   for(const c2 of city.cells){if(c2.noSlab)continue;g.fillStyle=c2.lm==='park'?'#3d6b33':c2.lm==='ballpark'?'#4f7f3d':c2.town==='river'||c2.town==='burbs'||c2.town==='park'?'#4a6640':'#6d6f73';R2(c2.walk.x0,c2.walk.z0,c2.walk.x1,c2.walk.z1);}

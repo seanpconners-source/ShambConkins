@@ -23,8 +23,8 @@ for(const e of IN.ENTRANCES.filter(e=>ids.includes(e.room))){if(await D(`${ss}.i
  await D(`${ss}.teleport(${sp.x+sp.n[0]*4},${sp.z+sp.n[1]*4})`);await until(`!${ss}.st.noEnter&&${ss}.st.doorCD<=0`);await D(`${ss}.teleport(${sp.x},${sp.z})`);await until(`${ss}.inside==='${e.room}'`);const now=await D(`${ss}.inside`);if(now!==e.room)fails.push(`entrance ${e.id} ended in ${now} at ${JSON.stringify(await D(`[${ss}.player.x,${ss}.player.z,${ss}.st.noEnter,${ss}.st.doorCD,${ss}.st.mode,${ss}.st.wanted]`))} spot ${sp.x},${sp.z}`);}
 if(await D(`${ss}.inside`)){await D(`${ss}.leaveShop()`);await wait(1500);}
 const shot=async(n,p,a)=>{await D(`${ss}.teleport(${p[0]},${p[1]})`);await wait(700);await D(`${ss}.camAt(${a.join(',')})`);await wait(1100);await page.screenshot({path:OUT+`indy-${n}-${W}x${H}.png`});await D(`${ss}.camAt()`);};
-await shot('i74',[-596,-1700],[-610,4,-1610,-596,4,-1720]);await shot('circle',[-600,-4560],[-600,30,-4560,-600,20,-4636]);
-await shot('home',[-300,-5964],[-318,6,-5958,-280,3,-5964]);await shot('uss',[-2262,-5180],[-2268,5,-5168,-2226,4,-5250]);await shot('home-back',[-262,-5958],[-245,10,-5950,-276,0,-5962]);
-await shot('solana',[-403,-5097],[-418,3.5,-5104,-400,5,-5080]);await shot('lakeclearwater',[325,-6505],[312,4,-6500,325,5,-6518]);await shot('lakeclearwater-air',[330,-6495],[380,55,-6470,310,0,-6520]);
+await shot('i74',[-1800,-1798],[-1700,5,-1788,-1900,4,-1810]);await shot('circle',[-4142,-2090],[-4142,30,-2090,-4142,20,-2166]);
+await shot('home',[-3842,-3494],[-3860,6,-3488,-3822,3,-3494]);await shot('uss',[-5804,-2710],[-5810,5,-2698,-5768,4,-2780]);await shot('home-back',[-3804,-3488],[-3787,10,-3480,-3818,0,-3492]);
+await shot('solana',[-3945,-2627],[-3960,3.5,-2634,-3942,5,-2610]);await shot('lakeclearwater',[-3217,-4035],[-3230,4,-4030,-3217,5,-4048]);await shot('lakeclearwater-air',[-3212,-4025],[-3162,55,-4000,-3232,0,-4050]);
 await shot('riverpointe',[1080,885],[1095,8,895,1066,4,874]);
 console.log('rooms',ids.length,'errors',errs);await b.close();if(errs.length||fails.length){console.log('FAIL',fails);process.exit(1);}console.log('midwest-rooms OK');

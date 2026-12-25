@@ -35,7 +35,7 @@ const LICKING={x0:330,x1:360,bz0:612,bz1:628};// the drivable/walkable box (wall
 const KY={z0:612};
 
 // deck height over the river (a gentle hump); 0 everywhere else
-function heightAt(x,z){const rp=RP.rampAt(x,z);if(rp>0)return rp;/* stunt ramps (mw/ramps.js) */if(z<-10300)return IND.CHI.heightAt(x,z);if(x>292&&z<-1832&&z>-2310&&x<532)return IND.KI.SC.depthAt(x,z);// Soak City's pools (you wade)
+function heightAt(x,z){const rp=RP.rampAt(x,z);if(rp>0)return rp;/* stunt ramps (mw/ramps.js) */if(z<-7830)return IND.CHI.heightAt(x,z);if(x>292&&z<-1832&&z>-2310&&x<532)return IND.KI.SC.depthAt(x,z);// Soak City's pools (you wade)
  if(Math.abs(x-BRIDGE.x)<BRIDGE.w/2+.5&&z>BRIDGE.z0&&z<BRIDGE.z1){const k=(z-BRIDGE.z0)/(BRIDGE.z1-BRIDGE.z0);return BRIDGE.top*Math.sin(Math.PI*k);}
  if(x>330){const d=IND.EE.deckAt(x,z);if(d>0)return d;const p=IND.EE.poolDepth(x,z);if(p<0)return p;}/* the Purple People Bridge, Sunlite Pool (you wade) */return TR.terrainAt(x,z);/* the hills (mw/terrain.js) */}
 const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE.z1+2;
@@ -65,6 +65,10 @@ function buildRoads(){
   n.links=[];n.dead=true;const P=cv.pts;let prev=tips[0];
   for(let i=4;i<P.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P[i][0],z:P[i][1],links:[],streets:[cv.name],curve:true});const sg=link(prev,id,cv.name,'d');sg.hwy=true;sg.curve=cv;prev=id;}
   const sg=link(prev,tips[1],cv.name,'d');sg.hwy=true;sg.curve=cv;}
+ // polyline roads (indy.js PATHS: I-74 to Indy): a chain of 'd' segments between its two end nodes, a node every ~24 m
+ for(const P of IND.PATHS){const f=P.pts[0],l=P.pts[P.pts.length-1],A=nodes.find(q=>q.x===f[0]&&q.z===f[1]),Bn=nodes.find(q=>q.x===l[0]&&q.z===l[1]);if(!A||!Bn)continue;
+  let prev=A.id;for(let i=4;i<P.pts.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P.pts[i][0],z:P.pts[i][1],links:[],streets:[P.name],curve:true});const sg=link(prev,id,P.name,'d');sg.hwy=true;sg.curve=P;prev=id;}
+  const sg=link(prev,Bn.id,P.name,'d');sg.hwy=true;sg.curve=P;}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
  for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
  // bus stops: about one city block in four, a little past the middle (a shelter on the curb each way; buses pull in)
@@ -133,7 +137,7 @@ function buildBlocks(seed){const cells=blockCells(),R=seededRandom(seed+':city')
   if(c.ky){fillLow(c,L,c.town==='dayton'?pick(['ky','brickTan']):'ky',8,c.town==='dayton'?12:16);continue;}
   if(c.edge){edgeRow(c,L);continue;}
   // height by distance from the core (5th & Vine): towers in the middle, brick lowrise north of 7th (Over-the-Rhine side)
-  const [kx,kz]=c.town==='indy'?[IND.MER,-4636]:[30,40],d=Math.hypot(c.cx-kx,(c.cz-kz)*1.15),otr=!c.town&&c.cz<-168,core=d<150,mid=d<260;
+  const [kx,kz]=c.town==='indy'?[IND.MER,IND.CIRCLE.z]:[30,40],d=Math.hypot(c.cx-kx,(c.cz-kz)*1.15),otr=!c.town&&c.cz<-168,core=d<150,mid=d<260;
   if(otr){fillLow(c,L,R()<.5?'brick':'brickTan',11,19);continue;}
   if(R()<.08&&!core){lots.push({...L,cars:true});continue;}// surface parking
   if(core&&R()<.55){// one tower on a podium
@@ -298,11 +302,11 @@ function solidIndex(S,cell=24){const g=new Map(),k=(i,j)=>i*4096+j;
 // on a street of the map (Cincinnati/KY + Indy)
 const onStreet=(x,z,m)=>NS.some(([,sx,z0,z1])=>Math.abs(x-sx)<m&&z>z0-m&&z<z1+m)||EW.some(([,sz,x0,x1])=>Math.abs(z-sz)<m&&x>x0-m&&x<x1+m);
 // where a point is: 'road' | 'walk' | 'lot' | 'water' | 'park'
-function surfaceAt(city,x,z){if(z<-10300&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(z<-4000&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z)&&!IND.EE.dryBank(x,z)&&!IND.EE.onPPB(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
+function surfaceAt(city,x,z){if(z<-7830&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge(x,z))return 'water';if(x<-2900&&z<-1500&&IND.inWater(x,z)&&!IND.onBridge(x,z))return 'water';if(z>RIVER.z0&&z<RIVER.z1&&!onBridge(x,z)&&!IND.EE.dryBank(x,z)&&!IND.EE.onPPB(x,z))return 'water';if(x>LICKING.x0&&x<LICKING.x1&&z>LICKING.bz1)return 'water';
  if(IND.onCurve(x,z,6.6))return 'road';// a highway curve (indy.js CURVES) wins over the blocks it cuts the corner of
  for(const c of city.cells){if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;if(c.noSlab)return onStreet(x,z,6.6)?'road':'lot';const L=c.lot,Wk=c.walk;if(x>L.x0&&x<L.x1&&z>L.z0&&z<L.z1)return c.lm==='park'?'park':'lot';if(x>Wk.x0&&x<Wk.x1&&z>Wk.z0&&z<Wk.z1)return 'walk';return 'road';}
  {const e=IND.EE.surfaceAt(x,z);if(e)return e;}
- if(z<-4000&&!IND.onRoad(x,z,6.6))return 'lot';
+ if(x<-2900&&z<-1500&&!IND.onRoad(x,z,6.6))return 'lot';// the Indy side + I-65 + Chicago
  if(IND.KI.inPark(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// Kings Island: the park's walks and lawns, the gate plaza
  if(IND.OTR.inside(x,z)&&!IND.onRoad(x,z,6.6))return 'lot';// the West End's lawn + Union Terminal's plaza
  return 'road';}

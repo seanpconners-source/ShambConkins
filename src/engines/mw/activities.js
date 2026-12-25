@@ -12,8 +12,8 @@ const RP=require("src/engines/mw/ramps.js");
 const RACES=[
  {id:'qc',name:'Queen City Circuit',city:'Cincinnati',start:[30,0,Math.PI/2],cps:[[144,0],[144,-336],[144,-504],[0,-672],[-144,-756],[-216,-420],[-288,-168],[-288,336],[288,336],[288,84],[24,0]]},
  {id:'bridges',name:'Bridge Run',city:'Covington · Newport · Bellevue',start:[72,760,Math.PI],cps:[[72,620],[72,300],[288,336],[288,0],[72,0],[72,252],[72,620],[400,620],[400,700],[640,700],[900,700]]},
- {id:'circle',name:'Circle City Sprint',city:'Indianapolis',start:[-600,-4520,Math.PI],cps:[[-600,-4552],[-312,-4552],[-312,-4972],[-888,-4972],[-888,-4300],[-456,-4300],[-456,-4720],[-528,-4636]]},
- {id:'loop',name:'Loop Run',city:'Chicago',start:[-4280,-12690,Math.PI],cps:[[-4280,-12720],[-4136,-12912],[-3940,-13240],[-3940,-13640],[-4424,-14020],[-4424,-13400],[-4568,-13040],[-4496,-12592],[-4040,-12464]]}];
+ {id:'circle',name:'Circle City Sprint',city:'Indianapolis',start:[-4142,-2050,Math.PI],cps:[[-4142,-2082],[-3854,-2082],[-3854,-2502],[-4430,-2502],[-4430,-1830],[-3998,-1830],[-3998,-2250],[-4070,-2166]]},
+ {id:'loop',name:'Loop Run',city:'Chicago',start:[-7822,-10220,Math.PI],cps:[[-7822,-10250],[-7678,-10442],[-7482,-10770],[-7482,-11170],[-7966,-11550],[-7966,-10930],[-8110,-10570],[-8038,-10122],[-7582,-9994]]}];
 RACES.push(...require("src/engines/mw/boats.js").RACES);
 for(const r of RACES){let L=Math.hypot(r.cps[0][0]-r.start[0],r.cps[0][1]-r.start[1]);for(let i=1;i<r.cps.length;i++)L+=Math.hypot(r.cps[i][0]-r.cps[i-1][0],r.cps[i][1]-r.cps[i-1][1]);
  r.len=L;const v=r.boat?[19,15,11]:[27,22,17];r.gold=Math.round(L/v[0]);r.silver=Math.round(L/v[1]);r.bronze=Math.round(L/v[2]);}
