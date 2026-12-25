@@ -17,7 +17,6 @@ const {fruitslice}=require("src/engines/fruitSlice.js");
 const uno=s=>require("src/engines/unoTable.js").unoTable(s);
 const {microrelay}=require("src/engines/microRelay.js");
 const {pinball}=require("src/engines/pinball.js");
-const {baseballfield}=require("src/engines/baseballField.js");
 const {bowling}=require("src/engines/movieSports.js");
 const {minigolf}=require("src/engines/puttPutt.js");
 const {terminatorChase:chase}=require("src/engines/terminatorChase.js"); // old freewayChase.js unused
@@ -43,7 +42,7 @@ const {vegasBaccarat}=require("src/engines/vegasBaccarat.js");
 const {vegasPoker}=require("src/engines/vegasPoker.js");
 const {vegasRoulette}=require("src/engines/vegasRoulette.js");
 const {rouletteGame}=require("src/engines/rouletteGame.js");
-const {griffeyBall}=require("src/engines/griffeyBall.js");
+const {ballgame}=require("src/engines/ballgame.js");
 
 // Dec 24 rebuilds (engines/act/kit.js): loaded when the game opens
 const lazyE=(f,n)=>s=>require(f)[n](s);
@@ -76,7 +75,6 @@ const {fruitmerge}=require("src/engines/brawndoMerge.js");
 const {hole,airhockey,bomber}=require("src/engines/mobile.js");
 const {flappy}=require("src/engines/flappyDisaster.js");
 const {frogger,crossyRoad:crossy}=require("src/engines/froggerCrossy.js");
-const {baseball}=require("src/engines/homeRunDerby.js");
 const {airshootout}=require("src/engines/duels.js");
 const {pacMan:pacmaze}=require("src/engines/pacMan.js");
 const {tank}=require("src/engines/atariCombat.js");
@@ -86,6 +84,6 @@ const {boxing}=require("src/engines/fightNight.js");
 // Paddy's Pool (8-ball / 9-ball with the upgrade hall) for the Arcade ids; the board event 'paddys-pool' keeps the old quick table
 function themedPool(s){const id=s.game?.id;return id==='color-of-money'||id==='paddys-eight-ball'?paddysPool(s):s.game?.source==='The Color of Money'?nineball(s):pool(s);}
 const PACKS=require("src/packs/index.js");
-const ENGINES=Object.freeze({blocks,shred,dodgeball,boxing,gophers,archery,sokoban,pipeconnect,sonargrid:motionTracker,connect4,reversi,blackjack:vegasBlackjack,poker:vegasPoker,roulette:rouletteGame,baccarat:vegasBaccarat,yahtzee,trivia,millionaire,stickdot,towerstack,darts,kitchen,task,hole,bike,baseball:griffeyBall,baseballfield:griffeyBall,pinball,coopRivals,artillery,airshootout,curling,minigolf,bowling:kingpinBowling,lander,missiledefense,breakout,asteroids,galaga,snake,bomber,pacmaze,tank,chase,crossy,frogger,pong,pool:themedPool,airhockey,flappy,tictactoe,sewer,bondmission,lightcycle,minichess,fruitmerge,slingshot,penalty,sumo,dualrace,snakeduel,moneygrab,sword2p,basketball2p,ballrun2p,conesort,paperboy,brawler,battleroyale,skynetid,pancakes,duckturn,hangman,photohunt,headlaunch,ballvolley,horde,ultimate,mancala,dots,checkers,chess,guesswho,beerpong,flipcup,fruitslice,uno,microrelay,...PACKS.engines});
+const ENGINES=Object.freeze({blocks,shred,dodgeball,boxing,gophers,archery,sokoban,pipeconnect,sonargrid:motionTracker,connect4,reversi,blackjack:vegasBlackjack,poker:vegasPoker,roulette:rouletteGame,baccarat:vegasBaccarat,yahtzee,trivia,millionaire,stickdot,towerstack,darts,kitchen,task,hole,bike,baseball:ballgame,baseballfield:ballgame,pinball,coopRivals,artillery,airshootout,curling,minigolf,bowling:kingpinBowling,lander,missiledefense,breakout,asteroids,galaga,snake,bomber,pacmaze,tank,chase,crossy,frogger,pong,pool:themedPool,airhockey,flappy,tictactoe,sewer,bondmission,lightcycle,minichess,fruitmerge,slingshot,penalty,sumo,dualrace,snakeduel,moneygrab,sword2p,basketball2p,ballrun2p,conesort,paperboy,brawler,battleroyale,skynetid,pancakes,duckturn,hangman,photohunt,headlaunch,ballvolley,horde,ultimate,mancala,dots,checkers,chess,guesswho,beerpong,flipcup,fruitslice,uno,microrelay,...PACKS.engines});
 
 Object.assign(exports,{ENGINES});

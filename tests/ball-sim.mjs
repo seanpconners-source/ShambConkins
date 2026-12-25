@@ -1,0 +1,34 @@
+// Baseball rules and the play simulation (src/engines/ball/): thousands of CPU plate appearances give believable numbers, and the rule book holds.
+import {req} from './load.mjs';
+const R = req('src/engines/ball/rules.js'), {makePlay} = req('src/engines/ball/play.js');
+let bad = 0; const check = (ok, m) => {console.log((ok ? 'ok   ' : 'FAIL ') + m); if (!ok) bad++;};
+let seed = 7; const rand = () => {seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;};
+const man = (id, o) => ({id, r: R.ratings(id, o)}), nine = n => Array.from({length: 9}, (_, i) => man(n + i));
+const play = o => {const P = makePlay({rand, outs: 0, fielders: nine('f'), batter: man('bat'), bases: [null, null, null], skill: .6, ...o}); let n = 0; while (!P.ended && n++ < 2400) P.step(); return P;};
+// ---- a season of CPU baseball
+const N = +(process.argv[2] || 9000), S = {pa: 0, ab: 0, h: 0, hr: 0, bb: 0, k: 0, xb: 0, runs: 0, inn: 0, dp: 0, err: 0, dive: 0, rob: 0, long: 0, foul: 0, pit: 0, T: 0, plays: 0, in: 0};
+const teams = [nine('a'), nine('b')]; let half = 0, outs = 0, bases = [null, null, null], ord = [0, 0], cnt = R.newCount();
+const t0 = Date.now(); for (let i = 0; i < N; i++) {
+  const bat = teams[half][ord[half] % 9], P = teams[1 - half][0], kinds = R.arsenal(P.id), c = R.cpuPitch(kinds, cnt, .6, rand), p = R.makePitch(c.kind, c.u, c.v, c.miss, P.r, 0, rand), sw = R.cpuSwing(p, cnt, .6, bat.r, rand); S.pit++;
+  let res = !sw ? (R.inZone(p.u, p.v) ? 'strike' : 'ball') : null, hit = null;
+  if (sw) {S.sw = (S.sw || 0) + 1; const q = R.contact(p, sw.at, sw, sw.kind, bat.r, rand); res = q.kind === 'miss' ? 'swing' : 'foul'; if (q.kind === 'fair') {const f = R.flight(q, 2.6); if (!f.foul) {res = 'hit'; hit = q;}}}
+  if (res === 'foul') S.foul++; if (res === 'swing') S.miss = (S.miss || 0) + 1; if (R.inZone(p.u, p.v)) S.zone = (S.zone || 0) + 1;
+  if (res === 'hit') {S.pa++; S.ab++; ord[half]++; const pl = play({hit, outs, bases, batter: bat, fielders: teams[1 - half]}), u = pl.sum; S.plays++; S.T += pl.t; S.long = Math.max(S.long, pl.t); if (pl.why === 'time') bad++, console.log('stall', JSON.stringify(hit), pl.ball.mode); S.runs += u.runs; outs += u.outs; if (u.dp) S.dp++; if (u.dive) S.dive++; if (u.robbed) S.rob++; if (pl.error) S.err++;
+    if (['single', 'double', 'triple', 'hr', 'inside'].includes(u.kind)) {S.h++; if (u.kind !== 'single') S.xb++; if (u.kind === 'hr') S.hr++;} const by = id => teams[half].find(m => m.id === id) || null; bases = u.bases.map(id => id && by(id)); cnt = R.newCount();}
+  else {const t = R.tally(cnt, res); cnt = t.count; if (t.k) {S.pa++; S.ab++; S.k++; outs++; ord[half]++;} if (t.walk) {S.pa++; S.bb++; ord[half]++; const b = [...bases]; if (b[0]) {if (b[1]) {if (b[2]) S.runs++; b[2] = b[1];} b[1] = b[0];} b[0] = bat; bases = b;}}
+  if (outs >= 3) {outs = 0; bases = [null, null, null]; half = 1 - half; cnt = R.newCount(); S.inn += .5;}}
+const avg = S.h / S.ab, rpg = S.runs / S.inn / 2 * 9; console.log(`${S.pa} PA · avg ${avg.toFixed(3)} · HR ${(S.hr / S.pa * 100).toFixed(1)}% · BB ${(S.bb / S.pa * 100).toFixed(1)}% · K ${(S.k / S.pa * 100).toFixed(1)}% · XB ${(S.xb / S.h * 100).toFixed(0)}% of hits · ${rpg.toFixed(1)} runs a game a side · ${(S.pit / S.pa).toFixed(1)} pitches a batter · zone ${(S.zone / S.pit).toFixed(2)} swing ${(S.sw / S.pit).toFixed(2)} miss ${(S.miss / S.sw).toFixed(2)} foul ${(S.foul / S.sw).toFixed(2)} · DP ${S.dp} err ${S.err} dives ${S.dive} robbed ${S.rob} · play ${(S.T / S.plays).toFixed(1)} s, longest ${S.long.toFixed(1)} · ${Date.now() - t0} ms`);
+check(avg > .24 && avg < .37, 'batting average is baseball'); check(S.hr / S.pa > .025 && S.hr / S.pa < .1, 'home runs happen, not always'); check(S.k / S.pa > .1 && S.k / S.pa < .32, 'strikeouts'); check(S.bb / S.pa > .015 && S.bb / S.pa < .16, 'walks'); check(rpg > 3.5 && rpg < 13, 'runs a game'); check(S.T / S.plays < 9, 'plays are quick');
+// ---- the rule book
+const run = (id, sp = .6) => man(id, {speed: sp, power: .5, contact: .5, arm: .5, control: .5, velo: .5, glove: .5}), st = {speed: .6, arm: .75, glove: .9, power: .5, contact: .5, control: .5, velo: .5}, good = Array.from({length: 9}, (_, i) => man('g' + i, st)), D = Math.PI / 180;
+const many = (o, n = 60) => Array.from({length: n}, () => play({fielders: good, ...o})), share = (L, f) => L.filter(f).length / L.length;
+const gs = {mph: 82, phi: -6, theta: -14 * D}, fly = {mph: 88, phi: 38, theta: 2 * D}, single = {mph: 84, phi: 14, theta: -1 * D};
+let L = many({hit: gs}); check(share(L, p => p.sum.kind === 'out') > .75, `a grounder to short is an out (${share(L, p => p.sum.kind === 'out').toFixed(2)})`);
+L = many({hit: gs, bases: [run('r1', .3), null, null], batter: run('b', .3)}); check(share(L, p => p.sum.dp) > .3, `with a man on first it is often two (${share(L, p => p.sum.dp).toFixed(2)})`);
+L = many({hit: fly, bases: [null, null, run('r3', .8)]}); check(share(L, p => p.caught) > .9 && share(L, p => p.sum.runs === 1 && p.sum.outs === 1) > .5, `a deep fly scores the man on third (${share(L, p => p.sum.runs === 1).toFixed(2)})`);
+L = many({hit: fly, outs: 2, bases: [null, null, run('r3')]}); check(L.every(p => !p.caught || p.sum.runs === 0), 'two outs, a caught fly: no run');
+L = many({hit: gs, outs: 2, bases: [null, null, run('r3', 1)], batter: run('b', .1)}); check(L.every(p => p.sum.outs < 1 || p.sum.runs === 0), 'the run does not count when the batter is the third out at first');
+L = many({hit: single, bases: [run('r1'), run('r2'), run('r3')]}); check(share(L, p => p.sum.runs >= 1) > .8, 'bases loaded single scores somebody'); for (const p of L) if (p.sum.bases.filter(Boolean).length + p.sum.runs + p.sum.outs !== 4) {console.log(p.why, p.t.toFixed(2), JSON.stringify(p.sum), JSON.stringify(p.runners.map(r => [r.id, +r.s.toFixed(2), r.g, r.st, r.out])), JSON.stringify(p.ev.map(e => e.type + (e.id || e.by || '') + (e.base ?? '')))); break;} check(L.every(p => new Set(p.sum.bases.filter(Boolean)).size === p.sum.bases.filter(Boolean).length && p.sum.bases.filter(Boolean).length + p.sum.runs + p.sum.outs === 4), 'nobody disappears: 4 = on base + home + out');
+L = many({hit: {mph: 112, phi: 28, theta: 0}, bases: [run('r1'), null, null]}); check(share(L, p => p.sum.kind === 'hr' && p.sum.runs === 2) > .9, 'a two-run homer');
+L = many({start: 'steal', hit: null, bases: [run('r1', .95), null, null], lead: [.42, 0, 0], going: [true, false, false]}); const fast = share(L, p => !p.outs); L = many({start: 'steal', hit: null, bases: [run('r1', .1), null, null], lead: [.3, 0, 0], going: [true, false, false]}); const slow = share(L, p => !p.outs); check(fast > slow + .2 && fast > .5, `speed steals bases (${fast.toFixed(2)} vs ${slow.toFixed(2)})`);
+console.log(bad ? bad + ' problem(s)' : 'BALL SIM OK'); process.exit(bad ? 1 : 0);

@@ -42,7 +42,7 @@ function contact(p,dt,cu,cv,bat={power:.6,contact:.6},rand=Math.random){
 
 // ---- ball flight: drag, bounces, rolling, the fence; a list of samples [t,x,y,z] at 1/60 s plus what happened
 const G=32.2,DRAG=.128,REST=.36,ROLL=38;
-function flight(hit,startZ=3){const v=hit.mph*MPH,ph=hit.phi*D2R,th=hit.theta||0;let vh=v*Math.cos(ph),vz=v*Math.sin(ph),dx=Math.sin(th),dy=Math.cos(th);
+function flight(hit,startZ=3,park=null){const fenceAt=park?.f||(typeof park?.fence==='function'?park.fence:null)||((th)=>330+70*Math.cos(2*th)),FENCE_H=park?.wallH||10;const v=hit.mph*MPH,ph=hit.phi*D2R,th=hit.theta||0;let vh=v*Math.cos(ph),vz=v*Math.sin(ph),dx=Math.sin(th),dy=Math.cos(th);
  let x=0,y=0,z=startZ,t=0,bounces=0,landed=null,hr=false,wall=false;const path=[[0,x,y,z]],dt=1/60;
  for(let i=0;i<2400;i++){const k=Math.exp(-DRAG*dt);
   if(z>0||vz>0){vh*=k;vz=vz*k-G*dt;x+=dx*vh*dt;y+=dy*vh*dt;z+=vz*dt;
