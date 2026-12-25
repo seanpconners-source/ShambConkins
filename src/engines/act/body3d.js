@@ -64,7 +64,7 @@ function createStage(G){
  St.begin=({eye,look,up=[0,1,0],fov=1,...o})=>{const w=s.W,h=s.H,b=glc.style;const L=(c.offsetLeft||0)+'px',Tt=(c.offsetTop||0)+'px';if(b.left!==L)b.left=L;if(b.top!==Tt)b.top=Tt;const cw=c.clientWidth+'px',chh=c.clientHeight+'px';if(b.width!==cw)b.width=cw;if(b.height!==chh)b.height=chh;
   // too slow for this phone: fewer pixels, not fewer frames
   if(G.real>1/38)slow=Math.min(200,slow+1);else slow=Math.max(0,slow-.25);if(slow>50&&res>.62){res-=.13;slow=0;}
-  const kk=cap()*res,view=GR.lookAt(eye,look,up),proj=GR.perspective(fov,w/Math.max(1,h),.1,o.far||240);St.k=kk;St.eye=eye;St.view=view;St.proj=proj;St.right=[view[0],view[4],view[8]];St.up=[view[1],view[5],view[9]];St.time=G.T;St.vp=S.mul(proj,view,new Float32Array(16));if(St.props)WD.setProps(St.props);
+  const kk=cap()*res,view=GR.lookAt(eye,look,up),proj=GR.perspective(fov,w/Math.max(1,h),.1,o.far||240);if(o.off){proj[8]-=o.off[0];proj[9]-=o.off[1];}/* off = where the middle of the picture goes, in half screens (right, up) */St.k=kk;St.eye=eye;St.view=view;St.proj=proj;St.right=[view[0],view[4],view[8]];St.up=[view[1],view[5],view[9]];St.time=G.T;St.vp=S.mul(proj,view,new Float32Array(16));if(St.props)WD.setProps(St.props);
   return R.begin({w:Math.max(2,Math.round(w*kk)),h:Math.max(2,Math.round(h*kk)),view,proj,eye,sun:[.35,.8,.48],...o});};
  St.draw=(m,model,o)=>R.draw(m,model||ID,o);
  // world -> the 2D canvas (css px): [x,y,depth] or null behind the camera

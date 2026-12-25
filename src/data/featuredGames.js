@@ -8,6 +8,7 @@ const FEATURED_GAMES=[
  'tequila-bar',                // Pee-wee: Big Shoes, Small Bar (Dec 25)
  'housewives-pump',            // Housewives: Pump It Up (Dec 25)
  'aggro-crag',                 // GUTS! The Aggro Crag (Dec 25)
+ 'pokemon-elite-four',         // Pokémon · Road to the Elite Four (Dec 25)
  'thunder-rally',             // Mad Max: Thunder Rally (Dec 25)
  'louder-than-hell',          // Heavy Metal: Louder Than Hell (Dec 25)
  'sonic3-zone1',              // Seanic, now with Zone 2: Shamb Vegas (Dec 25)

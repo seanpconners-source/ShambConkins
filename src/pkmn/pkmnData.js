@@ -230,6 +230,9 @@ const SOURCE_TYPES={
 };
 // Hand-picked for the household and a few favourites: [types, signature, ability].
 const OVERRIDES={
+ // the gym leaders and the Elite Four are what they are (their types came out of a hash before)
+ brock:[['ROCK','GROUND'],'ROCK SLIDE','STURDY'],misty:[['WATER'],'SURF','OWN TEMPO'],'lt-surge':[['ELECTRIC'],'THUNDERBOLT','STATIC'],'erika-gym':[['GRASS'],'PETAL DANCE','SECOND WIND'],'koga-gym':[['POISON'],'SLUDGE','POISON POINT'],'sabrina-gym':[['PSYCHIC'],'PSYCHIC','KEEN EYE'],'blaine-gym':[['FIRE'],'FIRE BLAST','FLAME BODY'],giovanni:[['GROUND'],'EARTHQUAKE','INTIMIDATE'],
+ lorelei:[['ICE','WATER'],'BLIZZARD','OWN TEMPO'],'bruno-elite':[['FIGHTING'],'SUBMISSION','GUTS'],'agatha-elite':[['GHOST','POISON'],'NIGHT SHADE','PRESSURE'],'lance-dragon':[['DRAGON','FLYING'],'DRAGONBREATH','INTIMIDATE'],
  // Catwoman: her random roll was GHOST/ICE (NORMAL and FIGHTING moves do nothing) with HUGE POWER and a never-miss BATARANG (ROADMAP PK3).
  'catwoman-returns':[['NORMAL','FIGHTING'],'WHIP CRACK','SHED SKIN'],
  sean:[['POISON','PSYCHIC'],'MAD SCIENCE','PLOT ARMOR'],amber:[['PSYCHIC','ELECTRIC'],'SPARKLE','SERENE GRACE'],

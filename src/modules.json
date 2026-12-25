@@ -937,7 +937,13 @@
   "src/engines/pinball/tables/reznMusic.js",
   "src/engines/pinball/tables/reznAudio.js",
   "src/engines/pinball/tables/reznDmd.js",
-  "src/engines/pinball/tables/reznArt.js"
+  "src/engines/pinball/tables/reznArt.js",
+  "src/engines/elite/sim.js",
+  "src/engines/elite/road.js",
+  "src/engines/elite/halls.js",
+  "src/engines/elite/fx.js",
+  "src/engines/eliteFour.js",
+  "src/data/kits/elite.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

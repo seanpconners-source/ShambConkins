@@ -66,6 +66,9 @@ const ROWS7=[
  ['giovanni','Giovanni','Pokémon','🐈','Giovanni (Pokémon)','scavenger','Gym leader by day, gang boss by slightly later in the day. The cat has better seats than you.'],
  ['lt-surge','Lt. Surge','Pokémon','🔌','Lt. Surge','competitor','Wired the whole gym himself. The bins are locked. Nobody knows why.'],
  ['sabrina-gym','Sabrina','Pokémon','🥄','Sabrina (Pokémon)','explorer','Knew you would pick her. Knew you would say that too.'],
+ ['erika-gym','Erika','Pokémon','🌸','Erika (Pokémon)','explorer','Teaches flower arranging. Falls asleep during it.'],
+ ['koga-gym','Koga','Pokémon','🥷','Koga (Pokémon)','survivor','Built invisible walls in his own gym. Walks into them too.'],
+ ['blaine-gym','Blaine','Pokémon','🌋','Blaine (Pokémon)','scavenger','A quiz, a volcano and no hair. In that order.'],
 ];
 const NEW_CHARACTERS7=ROWS7.map(([id,name,source,icon,actor,perk,line,extra={}])=>({
  id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS7[perk]||PERKS7.competitor,unlockPhrase:line,

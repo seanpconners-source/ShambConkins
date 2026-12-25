@@ -13,6 +13,7 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  golfstory:lazy('src/engines/golfStory.js','golfStory'),
  linkbattle:lazy('src/engines/linkBattle.js','linkBattle'),
  getweird:lazy('src/engines/getWeird.js','getWeird'),
+ elitefour:lazy('src/engines/eliteFour.js','eliteFour'),
  aggrocrag:lazy('src/engines/aggroCrag.js','aggroCrag'),
  pumpitup:lazy('src/engines/pumpItUp.js','pumpItUp'),
  tequilabar:lazy('src/engines/tequilaBar.js','tequilaBar')};
@@ -49,5 +50,7 @@ const games=[
  {...N,id:'housewives-pump',engine:'pumpitup',title:'Housewives: Pump It Up',source:'The Real Housewives',icon:'🎈',category:'party',level:'body',duration:'ten episodes, about a minute and a half each',soloKind:'levels',
   rules:'One golden bicycle pump, a chair, and ten made-up cartoon Housewives with balloon lips, balloon hair and balloon cheeks. Drag the handle down to pump, tap lips, hair or cheeks to choose where the air goes. Bigger sells more magazines, but she blushes, wobbles and squeaks before she BLOWS. Call the photographer in time. Ten episodes alone; two players pump the same guests side by side.'},
  {...N,id:'aggro-crag',engine:'aggrocrag',title:'GUTS! The Aggro Crag',source:'Nickelodeon GUTS',icon:'⛰️',category:'sports',level:'body',duration:'ten nights, about five minutes each',soloKind:'levels',
-  rules:'Three contestants, four events, one glowing mountain. Bungee dunks, swinging throws, an obstacle course, a run against a bungee, a wave pool full of rubber sharks and a cannon that never stops: 300, 200 and 100 points. Then climb the AGGRO CRAG: tap or hold to climb, swipe to change lanes, hit all eight buttons, dodge boulders, lightning and glitter. Ten nights alone; two players climb at the same time on two halves of the screen.'}];
+  rules:'Three contestants, four events, one glowing mountain. Bungee dunks, swinging throws, an obstacle course, a run against a bungee, a wave pool full of rubber sharks and a cannon that never stops: 300, 200 and 100 points. Then climb the AGGRO CRAG: tap or hold to climb, swipe to change lanes, hit all eight buttons, dodge boulders, lightning and glitter. Ten nights alone; two players climb at the same time on two halves of the screen.'},
+ {...N,id:'pokemon-elite-four',engine:'elitefour',title:'Pokémon · Road to the Elite Four',source:'Pokémon',icon:'🏅',category:'strategy',level:'body',duration:'fourteen halls, a few minutes each',soloKind:'levels',
+  rules:'Two against two, always together. You each lead a small team of characters and command one fighter; both pick at the same time. Eight gyms, the rival on Victory Road, then the Elite Four and the Champion in one go. Tap a foe to aim, tap a move to use it. Hit the same foe together to fill the TEAM meter, then let loose a DUO move. After every win you each take a card: levels, new moves, potions or a new friend. The road is saved. Alone you command both; online each player uses their own phone.'}];
 Object.assign(exports,{engines,games,events:[]});
