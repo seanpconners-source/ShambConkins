@@ -951,7 +951,8 @@
   "src/engines/kart3d/hazart.js",
   "src/engines/kart3d/stage.js",
   "src/engines/kart3d/icons.js",
-  "src/engines/kart3d/menu.js"
+  "src/engines/kart3d/menu.js",
+  "src/data/kits/kart.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
