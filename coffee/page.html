@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap"><style>
 :root{color-scheme:light;--red:#c4152d;--deep:#970c20;--ink:#3a1512;--gold:#f4b63f;--pink:#f6c7c2;--blush:#fbe3df}*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--blush);color:var(--ink);font:18px/1.5 Figtree,"Segoe UI",Arial,sans-serif}
-header{background:var(--red);color:#fff;padding:34px max(5vw,20px) 92px}.w{max-width:680px;margin:auto}h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0}h1{font-size:clamp(36px,8vw,52px)}h2{font-size:27px;margin-bottom:14px}p{margin:0}header p{margin-top:10px;font-size:19px}
+header{background:var(--red);color:#fff;padding:34px max(5vw,20px) 92px}.w{max-width:680px;margin:auto}h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(36px,8vw,52px)}h2{font-size:27px;margin-bottom:14px}p{margin:0}header p{margin-top:10px;font-size:19px}
 a{color:inherit}.back{display:inline-block;padding:8px 0;margin-bottom:14px;font-weight:600}
 main{padding:0 max(5vw,16px) 60px;margin-top:-62px}.card{background:#fff;border-radius:24px;padding:clamp(22px,5vw,38px);margin-bottom:20px}
 fieldset{border:0;padding:0;margin:0 0 28px}legend{font-weight:800;font-size:20px;padding:0;margin-bottom:12px}
@@ -14,7 +14,7 @@ textarea{width:100%;font:18px/1.45 Figtree,Arial,sans-serif;color:inherit;border
 button{width:100%;min-height:62px;border:0;border-radius:99px;background:var(--red);color:#fff;font:800 20px Figtree,Arial,sans-serif;box-shadow:0 5px 0 var(--deep);cursor:pointer}button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}button:disabled{background:#e6a49e;box-shadow:none;cursor:default}
 .err{color:var(--deep);font-weight:600;margin-top:14px}.err:empty{display:none}
 #ok{text-align:center}#ok svg{width:92px;margin:0 auto 14px;display:block}#ok path{stroke-dasharray:60;animation:d .6s .2s both}@keyframes d{from{stroke-dashoffset:60}}#ok button{margin-top:24px}#ok:focus{outline:0}
-#mine li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:2px solid var(--blush)}#mine ul{list-style:none;margin:0;padding:0}#mine b{white-space:nowrap;color:var(--deep)}[hidden]{display:none!important}
+#mine li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:2px solid var(--blush)}#mine ul{list-style:none;margin:0;padding:0}#mine b{flex:none;white-space:nowrap;color:var(--deep)}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></head><body>
 <header><div class="w"><a class="back" id="back" hidden>← Back to your coffee</a><h1>Manage your deliveries</h1><p>Need more time, or want something different? Pick a change below.</p></div></header>
 <main><div class="w"><form class="card" id="f">
