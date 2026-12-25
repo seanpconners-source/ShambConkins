@@ -11,10 +11,11 @@ let flat=!API;const tune=()=>flat?`audio/${songs[song]}-2.mp3`:`music/${songs[so
 const wake=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();mix=ac.createGain();mix.connect(ac.destination);for(const k in FX){const b=Uint8Array.from(atob(FX[k]),c=>c.charCodeAt());ac.decodeAudioData(b.buffer,d=>buf[k]=d,()=>{})}}if(ac.state!=='running')ac.resume()};
 const play=(k,vol=1,at=0,rate=1)=>{if(!on||!ac)return;late.push(wait(()=>{if(!on||!buf[k]||document.hidden)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(mix);s.start();played.push(k)},at))};
 const played=[],hush=()=>{late.forEach(clearTimeout);late=[]};
-const draw=()=>{const b=$('#snd');b.setAttribute('aria-pressed',on);b.classList.toggle('playing',on);b.querySelector('b').textContent=on?'Sound on':'Sound off'};
-const sound=(v,save)=>{on=v;if(save)store('coffee-sound',v?'1':'0');if(v){wake();if(home){draw();return}if(!mus.src)mus.src=tune();mus.volume=1;mus.play().catch(()=>{})}else{mus.pause();hush()}draw()};
-const first=()=>{if(on){if(ac&&ac.state!=='running')ac.resume();if(!home&&mus.src&&mus.paused&&!document.hidden)mus.play().catch(()=>{})}else if(store('coffee-sound')!=='0')sound(true)};
-$('#snd').onclick=()=>{sound(!on,true);play('click',1,.12)};
+// every visit starts with sound on: a phone only allows it from the first tap, so until then the button already says on
+let muted=false;const draw=()=>{const b=$('#snd'),s=!muted;b.setAttribute('aria-pressed',s);b.classList.toggle('playing',s);b.querySelector('b').textContent=s?'Sound on':'Sound off'};
+const sound=v=>{on=v;muted=!v;if(v){wake();if(home){draw();return}if(!mus.src)mus.src=tune();mus.volume=1;mus.play().catch(()=>{})}else{mus.pause();hush()}draw()};
+const first=()=>{if(on){if(ac&&ac.state!=='running')ac.resume();if(!home&&mus.src&&mus.paused&&!document.hidden)mus.play().catch(()=>{})}else if(!muted)sound(true)};
+$('#snd').onclick=()=>{sound(!on);play('click',1,.12)};
 addEventListener('visibilitychange',()=>{if(document.hidden)mus.pause();else if(on&&!home){mus.play().catch(()=>{});ac&&ac.resume()}});addEventListener('pagehide',()=>mus.pause());
 
 /* ---------- snow and gold ---------- */
