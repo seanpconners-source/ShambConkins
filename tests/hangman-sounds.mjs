@@ -44,7 +44,7 @@ for(const id of ['django-hangman','django-hangman-showdown','django-hangman-want
 }
 check(new Set(songs).size===songs.length,'each game got a different song: '+songs.join(', '));
 // Music off: no jingle, no song, the game still runs
-await page.evaluate(()=>{window.ShambConkins.store.profile.settings.music=false;});await launch('django-hangman');await page.waitForTimeout(2500);
+await page.evaluate(()=>{window.ShambConkins.store.profile.settings.music=false;});await launch('django-hangman');await wait(()=>false,5000);
 const off=await state();check(off&&!off.song&&!off.on,'Music setting off: silence '+JSON.stringify(off));await leave();
 const errs=errors.filter(x=>!/favicon|net::|Failed to load resource/.test(x));check(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
 await browser.close();console.log(bad?`${bad} problem(s)`:'HANGMAN SOUNDS OK');process.exit(bad?1:0);

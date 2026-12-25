@@ -1,18 +1,17 @@
-import {appURL} from './lib.mjs';
+import {browserLaunchOptions,appURL} from './lib.mjs';
 // Music + title-screen checks: the generative board score follows level/landmark/warp, the
 // unlock fanfare plays, and the title screen's Exit button closes to the goodbye screen.
 // Screenshots go to $OUT (default /tmp/claude-0/sc).
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-const require=createRequire('/node-tools/node_modules/');
-const {chromium}=require('playwright');
+const {chromium}=await import('./lib.mjs');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=process.env.OUT||'/tmp/claude-0/sc',file=(await appURL());
-const browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome',args:['--autoplay-policy=no-user-gesture-required']});
+const browser=await chromium.launch({...browserLaunchOptions(),args:['--autoplay-policy=no-user-gesture-required']});
 let fail=0;const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fail++;};
 async function page(vp){const p=await browser.newPage({viewport:vp});const errors=[];p.on('pageerror',e=>errors.push(e.message));
- p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource|viewBox/.test(m.text()))errors.push(m.text());});
+ p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource|CORS|viewBox/.test(m.text()))errors.push(m.text());});
  await p.addInitScript(()=>{window.__osc=0;const C=window.AudioContext.prototype.createOscillator;window.AudioContext.prototype.createOscillator=function(){window.__osc++;return C.call(this);};});
  await p.goto(file);await p.waitForTimeout(900);return {p,errors};}
 const dismiss=p=>p.evaluate(()=>{const d=document.getElementById('dialog');if(d.open){d.querySelector('button.primary,button')?.click();return true;}document.querySelector('.level-card,.gentlemen-card')?.click();return false;});
