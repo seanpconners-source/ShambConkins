@@ -47,7 +47,7 @@ const FAMILIES=[
  ['ducks','The Mighty Ducks','Air hockey and shootout',null,['rink-rivals','office-hockey-shootout']],
  ['matrix','The Matrix','Nine Realities and Hardline Hack','neo',['matrix-ultimate','matrix-hardline-hack']],
  ['terminator','Terminator','Skynet scan and freeway chase','terminator',['terminator-scan','t800-scan-long']],
- ['pokemon','Pokémon Battles','Wild and trainer battles','pikachu',['pkmn-wild','pkmn-trainer']]];
+ ['pokemon','Pokémon Battles','Link battles, wild ones and trainers','pikachu',['pokemon-link-battle','pkmn-wild','pkmn-trainer']]];
 const FAMILY=new Map(FAMILIES.map(([key,title,sub,hero,ids])=>[key,{key,title,sub,hero,ids}]));
 const FAMILY_OF=new Map();for(const f of FAMILY.values())for(const id of f.ids||[])FAMILY_OF.set(id,f.key);
 FAMILY_OF.set('game-show-guide','shows');// the Game Shows tile keeps the old collection's picture, logo and icon (picker-locked as 'shows')

@@ -462,7 +462,10 @@ async function resolveLanding(){const run=store.run,token=movementToken;if(!run|
   case 'shop':await visitShop();break;
   case 'event':{if(warpTheme(run)){await resolveEvent(warpCard(run,random,findItem));break;}let ev=drawEvent(run,store.profile,random);for(let i=0;i<6&&ev.question;i++)ev=drawEvent(run,store.profile,random);// Trivia lives on trivia spaces; a Chance card is a card.
   if(ev.e?.[0]==='unlockChar'&&PK.isWildable(character(ev.e[1]))&&canRecruitReward(store.profile,ev.e[1],p.owner,'encounter')){logRun(`${p.name}: a wild ${character(ev.e[1]).name} appeared!`);await pkWild(run,p,{id:ev.e[1],cause:'event'});if(store.run!==run||movementToken!==token)return;await finishEncounter();break;}await resolveEvent(ev);break;}
-  case 'trainer':await pkTrainer(run,p);if(store.run!==run||movementToken!==token)return;run.roundsWithoutGame=0;endTurn();break;
+  case 'trainer':
+   // one Poké Ball space in three: the trainer standing there is the other player (Link Battle, engines/linkBattle.js)
+   if(run.players.length>1&&random()<.34){const rival=run.players.find(q=>q!==p);const go=await showDialog({title:`${rival.name.toUpperCase()} WANTS TO BATTLE!`,source:'Pokémon',body:`The trainer turns round and it is ${escapeHTML(rival.name)}, holding a link cable. Three against three, everybody at level 50.`,choices:[{label:'Plug it in',value:'go',primary:true}]});if(store.run!==run||movementToken!==token)return;void go;run.roundsWithoutGame=0;await requestGame({id:'pokemon-link-battle'});break;}
+   await pkTrainer(run,p);if(store.run!==run||movementToken!==token)return;run.roundsWithoutGame=0;endTurn();break;
   case 'grass':if(p.wildTurn!==run.turn&&random()<.55){await pkWild(run,p);if(store.run!==run||movementToken!==token)return;}await finishEncounter();break;
   case 'center':await pokemonCenter(p);if(store.run!==run||movementToken!==token)return;await finishEncounter();break;
   case 'pkitem':{const it=pick(PKMN_CATALOG_ITEMS.filter(i=>i.findWeight>=1),random),found=acquireItem(run,store.profile,p,it);logRun(`${p.name}: ${found.message}`);saveRun();await cpuPk(p,()=>gbMessages([`${p.name.toUpperCase()} found ${it.name.toUpperCase()}!`,`${p.name.toUpperCase()} put it in the POKéMON bag.`],{jingle:'item'}));startMusic();if(store.run!==run||movementToken!==token)return;await finishEncounter();break;}

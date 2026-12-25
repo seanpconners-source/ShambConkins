@@ -895,7 +895,8 @@
   "src/engines/work/art.js",
   "src/engines/getWeird.js",
   "src/warpScenes2.js",
-  "src/toonHeads.js"
+  "src/toonHeads.js",
+  "src/engines/linkBattle.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

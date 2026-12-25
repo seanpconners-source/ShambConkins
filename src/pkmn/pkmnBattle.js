@@ -169,14 +169,14 @@ function render(){
 }
 
 // ---------------------------------------------------------------- text + menus
-async function say(text,{wait=true,auto=false,pause=40}={}){
- if(!live())return;const S=G.S,lines=wrapText(text,18);let shown=[];
+async function say(text,{wait=true,auto=false,pause=40,hold=false}={}){
+ if(!live())return;if(G.autoText&&wait&&!hold){auto=true;pause=Math.max(pause,46);}const S=G.S,lines=wrapText(text,18);let shown=[];
  for(let i=0;i<lines.length;i++){
   if(shown.length===2){shown=[shown[1]];S.text={lines:[shown[0],''],count:shown[0].length,arrow:false};await frames(4);}
   shown.push(lines[i]);S.text={lines:[...shown],count:shown.slice(0,-1).join('').length,arrow:false};
   const total=shown.join('').length;
   while(live()&&S.text.count<total){S.text.count+=autoPilot?999:G.held.a||G.held.b?4:1;await frames(1);}
-  if(i<lines.length-1&&shown.length===2){S.text.arrow=true;if(autoPilot)await frames(4);else await waitA();S.text.arrow=false;AU.sfx('press');}
+  if(i<lines.length-1&&shown.length===2){S.text.arrow=true;if(autoPilot)await frames(4);else if(G.autoText)await waitAOrFrames(40);else await waitA();if(S.text)S.text.arrow=false;AU.sfx('press');}
  }
  if(!live())return;
  if(wait&&!auto){S.text.arrow=true;if(autoPilot)await frames(4);else await waitA();if(S.text)S.text.arrow=false;}
@@ -314,7 +314,7 @@ const prefix=b=>b.side==='enemy'?'Enemy ':'';
 
 // ---------------------------------------------------------------- the battle
 async function battle(opts){
- const R=opts.random||seededRandom('battle:'+Date.now()),wild=opts.mode==='wild',trainerName=opts.foe?.label||'';
+ const link=opts.link||null,R=opts.random||seededRandom('battle:'+Date.now()),wild=opts.mode==='wild',trainerName=opts.foe?.label||'';
  const team=opts.player.team,bag=opts.player.bag,foeTeam=opts.foe.team,playerName=(opts.player.name||'RED').toUpperCase().slice(0,10);
  const result={outcome:null,defeated:[],caught:null,levelUps:[]};
  // Sprites (portraits may still be loading) are prepared while the music starts and the screen wipes.
@@ -326,12 +326,12 @@ async function battle(opts){
  let layer=null;
  if(G)await transition(kind);
  else{try{layer=await boardTransition(kind);}catch(err){console.error(err);}}
- const g=openGB(),S=g.S;S.mode='black';S.overlay=null;
+ const g=openGB(),S=g.S;S.mode='black';S.overlay=null;g.autoText=!!link;
  if(layer)setTimeout(()=>layer.remove(),320);
  await sprites;
  if(!live()){layer?.remove();return result;}
  const firstAlive=()=>team.findIndex(m=>m.hp>0);
- let pi=firstAlive(),ei=0,P=battler(team[pi],'player'),E=foeBattler(foeTeam[0]),runs=0;P.participated=true;
+ let pi=firstAlive(),ei=0,P=mine(team[pi]),E=foeBattler(foeTeam[0]),runs=0;P.participated=true;
  const participants=new Set([pi]);
  await frames(8);S.mode='battle';
  // ---- intro: trainers / wild mon slide in as black silhouettes, then the colours come back
@@ -348,6 +348,8 @@ async function battle(opts){
   await slideOut(S.enemy,1);await say(`${trainerName} sent out ${E.name}!`,{auto:true,pause:10});await sendOut(S.enemy,E);
  }
  await slideOut(S.player,-1);await say(`Go! ${P.name}!`,{auto:true,pause:10});await sendOut(S.player,P);
+ let turnNo=0;const ui={move:linkMove,mon:s=>linkMon(s,false),brain:linkBrain,say,text:l=>{if(G)G.S.text={lines:l,count:999};},clear:clearText,hp:()=>[0,1].map(s=>bt(s).mon.hp),fix(h){[0,1].forEach(s=>{if(Number.isFinite(h?.[s]))bt(s).mon.hp=clamp(Math.round(h[s]),0,bt(s).stats.hp);});if(S.pHud)S.pHud.shownHp=P.mon.hp;if(S.eHud)S.eHud.shownHp=E.mon.hp;}};
+ if(link){await entryAbility(bt(0),bt(1));await entryAbility(bt(1),bt(0));await linkMatch();AU.lowHpAlarm(false);return result;}
  await entryAbility(P,E);await entryAbility(E,P);
  alarm();
  // ---- turns
@@ -383,7 +385,59 @@ async function battle(opts){
  // ---------------- helpers bound to this battle
  // Like Gen 1 trainer AI item counts: a foe can only patch itself up a few times (heal and rest
  // moves such as RECOVER, WAFFLES or PIZZA TIME), so nothing out-heals your damage forever.
- function foeBattler(mon){const b=battler(mon,'enemy');b.healsLeft=opts.mode==='gym'?2:1;return b;}
+ function foeBattler(mon){const b=battler(mon,'enemy');b.healsLeft=link?3:opts.mode==='gym'?2:1;return b;}
+ function mine(mon){const b=battler(mon,'player');if(link)b.healsLeft=3;return b;}
+ // ---- link battle: two people (or the CPU). Everything random happens in SEAT order (0, then 1), never "mine first", so two phones that
+ // each show their own side at the bottom play the very same battle from one seed. link = {me, names, decide(kind, seats, ui) -> [action, action]}
+ // actions: {k:'m', m: move id | null} · {k:'s', i: party slot} · {k:'r'} forfeit; null = they left.
+ function bt(s){return s===link.me?P:E;}
+ function teamOf(s){return s===link.me?team:foeTeam;}
+ async function linkMove(s){const b=bt(s);
+  while(live()){S.text={lines:['',''],count:0};const main=mainMenu();main.cursor=S['main'+s]||0;const c=await choose({...main,cancel:false,seat:s});S['main'+s]=Math.max(0,c);
+   if(c===0){if(b.recharge)return {k:'m',m:null};if(b.moves.every(m=>ppLeft(b.mon,m)<=0))return {k:'m',m:'STRUGGLE'};const m=await choose(fightMenu(b));if(m<0)continue;b.lastMove=m;const id=b.moves[m];
+    if(ppLeft(b.mon,id)<=0){if(autoPilot)return {k:'m',m:b.moves.find(x=>ppLeft(b.mon,x)>0)};await say('No PP left for this move!');continue;}return {k:'m',m:id};}
+   if(c===1){const i=await linkMon(s,true);if(i!=null&&i>=0)return {k:'s',i};continue;}
+   if(c===2){await say('Items can’t be used in a link battle!');continue;}
+   if(c===3){await say('Forfeit the match?',{wait:false,auto:true,pause:1});if(await choose(yesNo())===0)return {k:'r'};}}
+  return null;}
+ async function linkMon(s,optional){let out=null;const T=teamOf(s),b=bt(s),cur=s===link.me?pi:ei;
+  await partyScreen(T,{prompt:'Bring out which POKéMON?',cancel:optional,ot:link.names[s],onPick:async i=>{
+   if(optional){const sub=await choose(subMenu(['SWITCH','STATS','CANCEL']));if(sub===1){await showStats(T[i],link.names[s]);return null;}if(sub!==0)return null;}
+   if(T[i].hp<=0){await say('There’s no will to fight!');return null;}if(i===cur&&b.mon.hp>0){await say(`${b.name} is already out!`);return null;}out=i;return i;}});return out;}
+ // the CPU trainer: the move that should hurt most, a status move now and then, a switch when the match-up is hopeless
+ function linkBrain(s,kind,skill=.7){const b=bt(s),o=bt(1-s),T=teamOf(s),cur=s===link.me?pi:ei,rate=(mon)=>{const m=mon===b.mon?b:battler(mon,'enemy');return Math.max(...m.moves.map(id=>{const q=move(id);return q.power||q.level||q.fixed?effectiveness(q.type,o.types)*(q.power||60)*(m.types.includes(q.type)?1.5:1):0;}),1)/Math.max(.25,Math.max(...o.types.map(t=>effectiveness(t,m.types))))*(.4+.6*mon.hp/m.stats.hp);};
+  const others=T.map((m,i)=>i).filter(i=>i!==cur&&T[i].hp>0).sort((a,c)=>rate(T[c])-rate(T[a]));
+  if(kind==='mon')return {k:'s',i:Math.random()<skill?others[0]:others[Math.floor(Math.random()*others.length)]};
+  if(b.recharge)return {k:'m',m:null};const ok=b.moves.filter(m=>ppLeft(b.mon,m)>0);if(!ok.length)return {k:'m',m:'STRUGGLE'};
+  if(others.length&&b.mon.hp>b.stats.hp*.35&&rate(T[others[0]])>rate(b.mon)*2.6&&Math.random()<skill*.5&&b.switched!==turnNo-1){return {k:'s',i:others[0]};}
+  const val=id=>{const m=move(id);if(m.power||m.fixed||m.level){const e=m.type==='GROUND'&&o.ability==='LEVITATE'?0:effectiveness(m.type,o.types);if(!e)return 0;const d=m.fixed||m.level?calc(b,o,m,false).dmg:calc(b,o,m,false).dmg*(m.multi?3:m.twice?2:1);return Math.min(1.25,d/Math.max(1,o.mon.hp))*(m.acc||100)/100*(d>=o.mon.hp?1.5:1)*(m.explode?.35:1)*(m.recharge?.8:1);}
+   if(m.heal||m.rest)return b.healsLeft>0&&b.mon.hp<b.stats.hp*.45?.75:0;if(m.fx.some(f=>f.kind==='status'))return o.mon.status?.02:.34;if(m.fx.some(f=>f.kind==='stat'))return b.mon.hp>b.stats.hp*.7?.26:.06;return .1;};
+  const list=ok.map(id=>[id,val(id)]).sort((a,c)=>c[1]-a[1]);return {k:'m',m:Math.random()<.35+skill*.62?list[0][0]:ok[Math.floor(Math.random()*ok.length)]};}
+ async function putIn(s,i){const me=s===link.me,b=bt(s),T=teamOf(s),nm=link.names[s];
+  if(b.mon.hp>0){if(b.ability==='REGENERATOR')b.mon.hp=Math.min(b.stats.hp,b.mon.hp+Math.floor(b.stats.hp/3));await say(me?`${b.name} enough! Come back!`:`${nm} withdrew ${b.name}!`,{auto:true,pause:20});await recall(me?S.player:S.enemy);}
+  if(me){S.pHud=null;pi=i;P=mine(T[i]);P.switched=turnNo;S.player={...mon0(8,40,'back'),sp:SP.spriteOf(P.mon.id,'back'),pal:P.types[0]};}else{S.eHud=null;ei=i;E=foeBattler(T[i]);E.switched=turnNo;S.enemy={...mon0(96,0,'front'),sp:SP.spriteOf(E.mon.id,'front'),pal:E.types[0]};}
+  await say(me?`Go! ${P.name}!`:`${nm} sent out ${E.name}!`,{auto:true,pause:10});await sendOut(me?S.player:S.enemy,bt(s));}
+ async function linkFaints(order){let any=false;
+  for(const s of order){const b=bt(s),me=s===link.me;if(b.mon.hp>0||b.fainted)continue;any=true;b.fainted=true;if(me)AU.lowHpAlarm(false);AU.cry(b.mon.id,{faint:true});await faintAnim(me?S.player:S.enemy);if(me)S.pHud=null;else{S.eHud=null;result.defeated.push(b.mon.id);}await say(`${prefix(b)}${b.name} fainted!`);}
+  if(!any||!live())return any;const alive=[0,1].map(s=>teamOf(s).some(m=>m.hp>0));
+  if(!alive[0]||!alive[1]){await linkOver(alive[0]===alive[1]?-1:alive[0]?0:1);return true;}
+  const need=[0,1].filter(s=>bt(s).mon.hp<=0),a=await link.decide('mon',need,ui);if(!live())return true;if(!a){await linkGone();return true;}
+  for(const s of need)await putIn(s,safeSlot(s,a[s]?.i));for(const s of need)if(live())await entryAbility(bt(s),bt(1-s));alarm();return true;}
+ function safeSlot(s,i){const T=teamOf(s),cur=s===link.me?pi:ei;return T[i]?.hp>0&&i!==cur?i:T.findIndex((m,k)=>k!==cur&&m.hp>0);}
+ async function linkGone(){result.outcome='win';result.left=true;result.lost=team.filter(m=>m.hp<=0).length;if(live())await say(`${link.names[1-link.me]} left the match!`);}
+ async function linkOver(w){result.winner=w;result.lost=team.filter(m=>m.hp<=0).length;result.outcome=w<0?'draw':w===link.me?'win':'lose';AU.lowHpAlarm(false);if(!live())return;
+  if(w<0){AU.stopSong();await say('Nobody is left standing. It’s a draw!');return;}
+  const seen=w===link.me||!link.net;AU.playSong('victory');S.eHud=null;S.enemy={...mon0(96,0,'front'),sp:SP.spriteOf(opts.foe.character,'front')||await SP.characterSprite(opts.foe.character,'front'),pal:'trainer',show:true,trainer:true,mood:w===link.me?'sad':'win'};void seen;
+  for(let f=0;f<=30;f++){S.enemy.dx=Math.round(80*(1-f/30));await frames(1);}await say(`${link.names[w]} defeated ${link.names[1-w]}!`);const q=w===link.me?opts.foe.lose:opts.foe.win;if(q)await say(q,{hold:!link.net});}
+ async function linkMatch(){alarm();
+  while(live()&&!result.outcome){turnNo++;clearText();S.player.mood='think';const a=await link.decide('move',[0,1],ui);S.player.mood=null;clearText();if(!live())break;if(!a){await linkGone();break;}
+   const quit=[0,1].filter(s=>a[s]?.k==='r');if(quit.length){for(const s of quit)await say(`${link.names[s]} gave up!`);await linkOver(quit.length>1?-1:1-quit[0]);break;}
+   for(const s of [0,1])if(a[s].k==='s'&&live()){await putIn(s,safeSlot(s,a[s].i));await entryAbility(bt(s),bt(1-s));}
+   const go=[0,1].filter(s=>a[s].k==='m');if(go.length===2&&!priority(a[0].m,{move:a[1].m},bt(0),bt(1)))go.reverse();let down=false;
+   for(const s of go){if(!live())break;const b=bt(s),o=bt(1-s);if(b.mon.hp>0&&o.mon.hp>0)await useMove(b,o,a[s].m);if(await linkFaints([1-s,s])){down=true;break;}}
+   if(!live()||result.outcome)break;
+   if(!down){for(const s of [0,1]){if(!live()||down)break;const b=bt(s),o=bt(1-s);if(b.mon.hp>0&&o.mon.hp>0){await endOfTurn(b,o);if(await linkFaints([0,1]))down=true;}}}
+   alarm();}}
  function isHeal(id){const m=move(id);return !!(m.heal||m.rest);}
  function alarm(){AU.lowHpAlarm(P.mon.hp>0&&P.mon.hp<=P.stats.hp*.2&&live());}
  async function playerAction(){
@@ -591,9 +645,9 @@ async function battle(opts){
    else if(f.kind==='stat'){const chance=m.cat==='status'?100:f.chance*grace;if(R()*100<chance){await changeStat(f.who==='self'?a:t,f.stat,f.n,m.cat!=='status');did=true;}}
    else if(f.kind==='focus'){a.focus=true;await say(`${prefix(a)}${a.name}’s getting pumped!`);did=true;}
   }
-  const healsGone=a.side==='enemy'&&!(a.healsLeft>0);
-  if(m.heal){if(a.mon.hp>=a.stats.hp||healsGone){await say('But, it failed!');}else{if(a.side==='enemy')a.healsLeft--;AU.sfx('heal');await heal(a,Math.floor(a.stats.hp/2));await say(`${prefix(a)}${a.name} regained health!`);}did=true;}
-  if(m.rest){if(a.mon.hp>=a.stats.hp&&!a.mon.status||healsGone){await say('But, it failed!');}else{if(a.side==='enemy')a.healsLeft--;a.mon.status='slp';a.mon.slp=2;await say(`${prefix(a)}${a.name} started sleeping!`);AU.sfx('heal');await heal(a,a.stats.hp);Object.assign(a===P?S.pHud:S.eHud,{status:'slp'});}did=true;}
+  const heals=!!link||a.side==='enemy',healsGone=heals&&!(a.healsLeft>0);
+  if(m.heal){if(a.mon.hp>=a.stats.hp||healsGone){await say('But, it failed!');}else{if(heals)a.healsLeft--;AU.sfx('heal');await heal(a,Math.floor(a.stats.hp/2));await say(`${prefix(a)}${a.name} regained health!`);}did=true;}
+  if(m.rest){if(a.mon.hp>=a.stats.hp&&!a.mon.status||healsGone){await say('But, it failed!');}else{if(heals)a.healsLeft--;a.mon.status='slp';a.mon.slp=2;await say(`${prefix(a)}${a.name} started sleeping!`);AU.sfx('heal');await heal(a,a.stats.hp);Object.assign(a===P?S.pHud:S.eHud,{status:'slp'});}did=true;}
   if(m.leech){if(t.types.includes('GRASS')||t.leech){await say('But, it failed!');}else{t.leech=true;await say(`${prefix(t)}${t.name} was seeded!`);}did=true;}
   if(m.haze){for(const b of [P,E]){b.stages={atk:0,def:0,spc:0,spd:0,acc:0,eva:0};b.conf=0;}await say('All STATUS changes are eliminated!');did=true;}
   if(m.nothing){await say('But nothing happened!');did=true;}
