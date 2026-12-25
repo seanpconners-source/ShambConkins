@@ -9,7 +9,6 @@ const {pairPace}=require("src/pairs.js");
 const {inputMode, listenGameInput}=require("src/touchInput.js");
 const {fullscreenButton}=require("src/fullscreen.js");
 const BB=require("src/blackBox.js");const {VERSION}=require("src/version.js");
-const {dressRoom}=require("src/dress.js");
 const spriteCache=new Map();
 let SESSION_N=0;// counts sessions, part of each session's seed
 // Auto-sized heads (no {exact:true}) are drawn large enough to read faces and expressions on a phone.
@@ -89,7 +88,7 @@ class GameSession {
   const lean=motion?(sad?Math.sin(now*19)*.065:celebrate?Math.sin(now*7)*.075:Math.sin(now*4+player)*.035):0;
   x.save();x.translate(cx,cy+bob);x.rotate(lean);
   let cached=spriteCache.get(key),image=cached?.src===src?cached.image:null;if(!image&&src){image=new Image();if(src.startsWith('https:'))image.onerror=()=>{image.onerror=null;image.src=portraitFallbackURL(id);};if(['sean','amber'].includes(id)&&!/^data:image\/png|\.png$/i.test(src))image.onload=()=>{const rendered=createHeadCutout(image,src);if(rendered!==src){image.onload=null;image.src=rendered;}};image.src=headDisplayURL(src);spriteCache.set(key,{src,image});}
-  if(image?.complete&&image.naturalWidth){const room=dressRoom(id),scale=Math.min((size-3)/image.naturalWidth,(size-3)/image.naturalHeight)*room.k;x.drawImage(image,-image.naturalWidth*scale*(.5+room.ox),-image.naturalHeight*scale*(.5+room.oy),image.naturalWidth*scale,image.naturalHeight*scale);if(options.box){options.box.w=image.naturalWidth*scale;options.box.h=image.naturalHeight*scale;}}
+  if(image?.complete&&image.naturalWidth){const scale=Math.min((size-3)/image.naturalWidth,(size-3)/image.naturalHeight);x.drawImage(image,-image.naturalWidth*scale/2,-image.naturalHeight*scale/2,image.naturalWidth*scale,image.naturalHeight*scale);if(options.box){options.box.w=image.naturalWidth*scale;options.box.h=image.naturalHeight*scale;}}
   else{x.font=`${size*.72}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(character(id).icon,0,0);}
   if((celebrate||sad)&&!options.noBadge){x.font=`${Math.max(11,size*.28)}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(sad?'!':mood==='silly'?'✦':'♥',size*.36,-size*.35);}
   x.restore();

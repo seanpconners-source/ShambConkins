@@ -12,7 +12,7 @@ in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, 
 ## ALSO NEW (Dec 25): the second everything round, v0.101.0
 
 The owner picked options 6-25 of a roadmap list in one go ("absolutely all of them... templates for all"). All of it is built and
-released from `claude/laughing-carson-52ljnn`: 13 new games, baseball / Newlywed / pinball made again, Seanic Zone 2, outfits, five
+released from `claude/laughing-carson-52ljnn`: 13 new games, baseball / Newlywed / pinball made again, Seanic Zone 2, five
 pricing games, more golf and minigolf, Workaholics (first paragraph of `docs/AI_STATE.md`; roadmap R120-R139 `[verify]`). Waiting for the
 owner: playing them on a real phone, and his pictures (every kit is a row in `docs/art-for-gpt/START-HERE.md`; the shortest way to make the
 Arcade look finished is `ARCADE-NEW-GAMES.md`, 25 games x background, icon, logo). When pictures come in: `tools/art-kit.mjs` slots are
@@ -298,10 +298,8 @@ the morning. Everything below is on branch `claude/v0.75.0-release-roadmap-so2z5
    to lap forever with "no turn limit"). OK?
 5. **Boss music** (K22): the slots are ready; ask for songs: `boss-<boss id>.mp3` per boss, optional `-p2/-p3/-final`,
    a shared pool `boss-any-1.mp3`…, `boss-final.mp3`, `boss-win.mp3`, `boss-lose.mp3` (assets/music/README.md).
-6. **Outfits** (K8-K12) need answers before building: (a) the groups found by name are Batman (9 actors), Superman (9),
-   James Bond (7 incl. GoldenEye 64); any others to group (Doctors, Jokers, Links…)? (b) which outfit is the
-   character's default face on the board? (c) boss tier outfit names: Claude proposes names like "Turbo Kandy" per
-   boss for the owner to edit, or the owner names them? (d) art: styled stand-ins until the owner draws them, OK?
+6. **Outfits** (K8-K12): built in v0.101.0 and SCRAPPED right after (owner, Dec 25: "This was not what I intended. Let's revisit that one
+   later."). Ask what he had in mind and show one finished example before building anything (old code: commit 720fccb0).
 7. **Bomber look** (D5): controls are rebuilt; the arena still looks like before. Want the full SNES Super Bomberman
    look (stage themes, bomb-kick/punch power-ups, Louie mounts) or just the controls?
 8. **TowerFall** (D7, not started): what was confusing: the controls (drag run / flick jump / tap shoot), not knowing

@@ -1590,20 +1590,3 @@ body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
 .arcade-console .arc-modes button.on{background:#fff;color:#0a1022;border-color:transparent;box-shadow:0 0 16px -4px #4d8dffaa}
 @media (max-height:480px){.arcade-console .arc-modes small{display:none}.arcade-console .arc-modes{margin:0}.arcade-console .arc-modes>div{padding:1px 2px 2px;gap:5px}.arcade-console .arc-modes button{min-height:26px;padding:4px 10px;font-size:11.5px}.arcade-console .arc-info:has(.arc-modes) .arc-rules{display:none}}
 @media (max-height:480px){.arcade-console .arc-info:has(.arc-modes) .arc-src{display:none}.arcade-console .arc-info:has(.arc-modes) .arc-title-logo img{max-height:38px}}
-
-/* ---- wardrobe strip: versions of a person and outfits (src/outfits.js) ---- */
-.fit-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 6px;scrollbar-width:none;touch-action:pan-x;text-transform:none;letter-spacing:0;-webkit-overflow-scrolling:touch}
-.fit-strip::-webkit-scrollbar{display:none}
-.fit-strip .fit-b{flex:none;width:78px;min-height:92px;padding:4px;border-radius:14px;border:2px solid #ffffff22;background:linear-gradient(180deg,#22336a,#121c3c);color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:none;position:relative}
-.fit-strip .fit-b.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}
-.fit-strip .fit-b span{display:grid;place-items:center;width:66px;height:60px;overflow:visible}
-.fit-strip .fit-b img{max-width:66px!important;max-height:60px!important;width:auto!important;height:auto!important;object-fit:contain;border-radius:0;border:0;background:none;filter:drop-shadow(0 2px 3px #0008)}
-.fit-strip .fit-b .portrait{width:auto!important;height:60px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0;overflow:visible}
-.fit-strip .fit-b i{font:800 10px/1.1 "SC Nunito",system-ui,sans-serif;text-align:center;max-height:22px;overflow:hidden}
-.fit-strip .fit-b.locked img{filter:brightness(0) drop-shadow(0 0 2px #8ab0ff)}
-.fit-strip .fit-b.locked::after{content:"🔒";position:absolute;right:4px;top:2px;font-size:12px}
-.fit-gap{flex:none;width:3px;border-radius:2px;background:#ffffff33;margin:10px 2px}
-.mx-vers{position:absolute;left:5px;top:5px;z-index:2;font:900 10px/1 "SC Nunito",system-ui,sans-serif;font-style:normal;background:#ffd23f;color:#1a1206;border-radius:8px;padding:3px 6px}
-.col-tile{position:relative}.col-tile-art{position:relative}
-.fit-news{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0 10px}.fit-new{margin:0;width:min(150px,40%);text-align:center;font:800 13px "SC Nunito",system-ui,sans-serif}.fit-new img{width:100%;height:150px;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)}
-@media (max-height:480px){.fit-strip .fit-b{width:62px;min-height:66px}.fit-strip .fit-b span{width:52px;height:42px}.fit-strip .fit-b img{max-height:42px!important}.fit-strip .fit-b .portrait{height:42px!important}.fit-strip .fit-b i{max-height:11px;font-size:9px}.fit-new{width:22%}.fit-new img{height:92px}}

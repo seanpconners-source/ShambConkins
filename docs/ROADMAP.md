@@ -143,7 +143,7 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
   **R126** `[verify]` Lucy's chocolate factory (H2) · **R127** `[verify]` SUR bartending (H33) · **R128** `[verify]` movie link + box office + Boggle
   (H31, H32, H29) · **R129** `[verify]` Seanic Zone 2 (R96) · **R130** `[verify]` more pricing games (R68) · **R131** `[verify]` Newlywed Game (R109) ·
   **R132** `[verify]` more Sitabout courses (R99) · **R133** `[verify]` more Pro Tour courses + modes (R100) · **R134** `[verify]` Workaholics (R91) ·
-  **R135** `[verify]` Pokémon battles online (I9) · **R136** `[verify]` outfits (K8-K12) · **R137** `[verify]` pinball feel (G9) ·
+  **R135** `[verify]` Pokémon battles online (I9) · **R136** `[later]` outfits (K8-K12; scrapped, to be thought out again) · **R137** `[verify]` pinball feel (G9) ·
   **R138** `[verify]` baseball (R103, R41-R43) · **R139** `[verify]` Pro Mancala intro on PC + chat lock-up (R5, I4b).
 
 ### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
@@ -261,6 +261,10 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
   picture (characters, enemies, weapons, effects, ground, props, icons).
 
 ### Owner's notes, Nov 24 2026 (The Price Is Right)
+- **R140** `[waiting]` (owner, Dec 25: "Add it to roadmap") THE PRICE IS RIGHT ANNOUNCER: 125 characters aren't called down by name yet (they get the
+  plain "Come on down!" with the name on screen; `node tools/gameshow/tpir-voice.mjs --dry` lists them, keys `dn-*`). The owner wants no substitute
+  voice unless he picks it; the two he linked so far are copies of Rich Fields, a living person, so no new lines with them. Waiting for a
+  fish.audio link to a voice that isn't a real person: put it in VOICE_MODELS (src/data/tpirVoice.js) for those keys, make them on env USS Suite.
 - **R68** `[doing]` (Dec 25, v0.101.0: + Cover Up, Golden Road, Any Number, Dice Game, Money Game = 25 games) THE PRICE IS RIGHT: build EVERY pricing game, one at a time, each played like the show and with GPT sprite templates
   "exactly like the show" (owner). One Arcade entry (price-bid-off = tpirShow.js menu); each game = one PRICING_GAMES row + its own id.
   `[verify]` Plinko, The Big Wheel, Cliff Hangers, The Clock Game (Nov 24; Clock Game prize photos still to add), Range Game, Safe Crackers,
@@ -841,16 +845,20 @@ Boss Select ladder
   outfit: <name>" with an art reveal.
 
 Outfits (for every character, not only bosses)
-- **K8** `[verify]` (Dec 25, v0.101.0: one tile per person, src/outfits.js) Group real versions under one character: James Bond (6: Connery, Lazenby, Moore, Dalton, Brosnan,
+SCRAPPED Dec 25 (owner: "Scrap the outfits. This was not what I intended. Let's revisit that one later."). The v0.101.0 version (drawn hats,
+costumes and glows over the face, a wardrobe strip, versions of a person folded into one tile, reveal card, art kit) was taken out completely;
+its code is only in git (commit 720fccb0). Before building it again: ask the owner what he had in mind and show him ONE finished example
+first. Boss medals on the character page stay.
+- **K8** `[later]` (scrapped Dec 25: the v0.101.0 version came out again, see the note above) Group real versions under one character: James Bond (6: Connery, Lazenby, Moore, Dalton, Brosnan,
   Craig — `movieBonds.js`), the Batmans, Supermans, etc. Each outfit keeps its existing character id and still unlocks
   on its own, so old saves keep what they have (ids never renamed).
-- **K9** `[verify]` (Dec 25, v0.101.0: outfit strip on Choose Characters) Character select: pick the character, swipe through outfits; locked outfits = silhouette + how to get
+- **K9** `[later]` (scrapped Dec 25: the v0.101.0 version came out again, see the note above) Character select: pick the character, swipe through outfits; locked outfits = silhouette + how to get
   it. Collection shows "3/6 outfits". Roster stops being crowded with duplicates (replaces P5).
-- **K10** `[verify]` (Dec 25, v0.101.0: three per boss, stand-in paint until the pictures are in) Each boss gets 3 tier outfits (Medium / Hard / Extreme), each with a name (e.g. "Turbo Kandy") and a
+- **K10** `[later]` (scrapped Dec 25: the v0.101.0 version came out again, see the note above) Each boss gets 3 tier outfits (Medium / Hard / Extreme), each with a name (e.g. "Turbo Kandy") and a
   drop-in art slot for the owner. Until the art exists the game draws a styled stand-in from the normal portrait
   (recolor / glow / flames by tier).
-- **K11** `[verify]` (Dec 25, v0.101.0: the wardrobe card) "NEW OUTFIT!" reveal card when one unlocks.
-- **K12** `[verify]` (Dec 25, v0.101.0: docs/art-for-gpt/OUTFITS.md) List of every outfit art slot for the owner to fill.
+- **K11** `[later]` (scrapped Dec 25: the v0.101.0 version came out again, see the note above) "NEW OUTFIT!" reveal card when one unlocks.
+- **K12** `[later]` (scrapped Dec 25: the v0.101.0 version came out again, see the note above) List of every outfit art slot for the owner to fill.
 
 Make boss fights super badass (owner, Nov 2: "let's make the boss fights so much fun!")
 - **K15** `[part]` (Nov 2 night: ships redrawn with shading, stripes, nav lights, flames, power-up pods; done before: phase-break blasts, damage smoke/fire, hotter edge tint and aura per phase, final-phase embers; left: better player ships, more boss art) Graphics: distinct-looking phases, better boss art, better player ships; heads/expressions on the

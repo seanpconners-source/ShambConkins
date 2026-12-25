@@ -163,9 +163,8 @@ function buildStage(seed,si){
 const HEADS=new Map();
 // size: the head canvas's side in px (72 for the bros; games that draw faces big, like Pro Mancala, ask for more)
 // face=true (Sean of a Gun's own heads): sized and placed by the FACE from src/headFacts.js, see renderHead
-const {dressTag}=require('src/dress.js');
 function headCanvas(id,mood='normal',size=72,face=false){
- const sk=(size!==72?':'+size:'')+(face?':f':'')+dressTag(id),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
+ const sk=(size!==72?':'+size:'')+(face?':f':''),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
  h={c:null};HEADS.set(key,h);
  try{
   const {portraitURL,portraitFallbackURL}=require('src/assets.js'),{headDisplayURL}=require('src/headCutouts.js');

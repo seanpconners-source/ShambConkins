@@ -62,7 +62,6 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Box Office Bomb** (box office guessing game; 18 pictures) | `docs/art-for-gpt/BOX-OFFICE-ART.md` | `docs/art-for-gpt/grossman-templates/` | ✅ marks in that file; files are in `assets/art/grossman/` |
 | **The Shining: REDRUM** (word game in the snowed-in hotel; 23 pictures) | `docs/art-for-gpt/REDRUM-ART.md` | `docs/art-for-gpt/redrum-templates/` | ✅ marks in that file; files are in `assets/art/redrum/` |
 | **Baseball round 2** (dive, jump, slide, cheer, bunt, bat flip; five ballparks: walls and backdrops) | `docs/art-for-gpt/BASEBALL-ROUND2.md` | `docs/art-for-gpt/baseball-round2-templates/` | upload to `art-inbox/baseball/` |
-| **Boss outfits** (114 heads in outfits, the Medium / Hard / Extreme prizes) | `docs/art-for-gpt/OUTFITS.md` | `docs/art-for-gpt/outfit-templates/` | upload to `art-inbox/outfits/` |
 | **Warp zone maps** (one big painted map per warp zone, 13; Rancho Cucamonga and The Machine Works are new) | `docs/art-for-gpt/WARP-MAPS.md` | `docs/art-for-gpt/warp-map-templates/` | upload to `art-inbox/warp/` |
 | **Workaholics: TelAmeriCorp** (call centre comedy game; 35 pictures, 4 new ones: bear, jump, pool, beast) | `docs/art-for-gpt/WORKAHOLICS-ART.md` | `docs/art-for-gpt/work-templates/` | ✅ marks in that file; files are in `assets/art/work/` |
 | **Arcade pictures for the new games** (background, icon, logo; START HERE for Arcade art) | `docs/art-for-gpt/ARCADE-NEW-GAMES.md` | photos of Sean and Amber | upload to `art-inbox/arcade/` |

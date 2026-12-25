@@ -11,5 +11,4 @@ function droid(mood){const {paint}=require('src/engines/metal/art.js');return pa
  P.vol([[90,152],[166,152],[158,200],[98,200]],D,{x:104,y:156,r:70,w:4});g.strokeStyle='#8a94a8';g.lineWidth=5;for(let i=0;i<5;i++){g.beginPath();g.moveTo(104+i*12,160);g.lineTo(106+i*11,192);g.stroke();}
  g.fillStyle='#10141e';g.font='900 20px sans-serif';g.textAlign='center';g.fillText('209',128,56);});}
 function toonHead(id,mood='normal'){const k=id+':'+mood;if(!made.has(k))made.set(k,id==='ed-209'?droid(mood):art().head(id,mood));return made.get(k);}
-const TOON_FACTS=id=>id==='ed-209'?{face:{x:.234,y:.258,w:.53,h:.5},head:{x:.1,y:.15,w:.8,h:.72},look:0,conf:.5,found:true,aspect:1}:{face:{x:.27,y:.366,w:.46,h:.4375},head:{x:.2,y:.12,w:.6,h:.7},look:0,conf:.5,found:true,aspect:1};
-Object.assign(exports,{TOON_FACTS,hasToon,toonHead});
+Object.assign(exports,{hasToon,toonHead});
