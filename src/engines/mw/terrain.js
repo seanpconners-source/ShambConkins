@@ -15,7 +15,10 @@ const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t
 const lerp=(a,b,k)=>a+(b-a)*k;
 // the East End's hilltop: the house on the corner of Gwendolyn and Kentucky View sits a little above the street
 const HOME_KNOLL={x:4436,z:-279,r:68,h:2.6};
+const SKI=require("src/engines/mw/skiHill.js");
 const FIELDS=[
+ // Perfect North Slopes (mw/skiHill.js): the ski hill south of I-74 in Indiana
+ {id:'perfectNorth',x0:SKI.BOX.x0-80,x1:SKI.BOX.x1+80,z0:SKI.ZB-20,z1:SKI.ZBACK,res:8,h:(x,z)=>SKI.skiH(x,z)},
  // the East End above Kellogg Avenue: the bluff climbs from the flats (Coney Island, California) to a rolling plateau
  {id:'eastEnd',x0:3530,x1:4860,z0:-760,z1:330,res:7,
   h(x,z){const rise=sm(256,-170,z)*sm(3530,3610,x);if(rise<=0)return 0;const roll=sm(-60,-160,z)*(2.6*Math.sin(x/83)*Math.cos(z/61)+1.8*Math.sin((x+z)/47));
@@ -33,7 +36,11 @@ const GRID=(()=>{if(!TG)return null;const raw=typeof atob==='function'?atob(TG.d
 function gridAt(x,z){const g=GRID;if(!g)return 0;const fx=(x-g.x0)/g.c,fz=(z-g.z0)/g.c;if(fx<0||fz<0||fx>=g.nx-1||fz>=g.nz-1)return 0;const i=fx|0,j=fz|0,tx=fx-i,tz=fz-j,H=g.H,p=j*g.nx+i;
  return (H[p]*(1-tx)+H[p+1]*tx)*(1-tz)+(H[p+g.nx]*(1-tx)+H[p+g.nx+1]*tx)*tz;}
 const gridHot=(x,z)=>{const g=GRID;if(!g)return false;const u=Math.floor((x-g.x0)/g.T),v=Math.floor((z-g.z0)/g.T);return u>=0&&v>=0&&u<g.tx&&v<g.tz&&g.hot[v*g.tx+u]===1;};
-function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}return h;}
+// interstates are graded (Dec 25: the hills had risen through I-71's northbound lanes): flat within 30 m of I-71 and of
+// I-74's first leg, easing into the real ground by 130 m (the highways run in a cut, like the real ones through Norwood)
+const smG=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function gradeK(x,z){let k=1;if(z<-372&&z>-1820)k=Math.min(k,smG((Math.abs(x-288)-30)/100));if(z<-500&&z>-1400&&x<-400&&x>-800)k=Math.min(k,smG((Math.abs(x+600)-30)/100));return k;}
+function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}const k=gradeK(x,z);return k<1?h*k-.09*(1-k):h;}/* a hair below the highway's pavement so the grass never shows through it */
 const fieldAt=(x,z)=>FIELDS.find(f=>x>=f.x0&&x<=f.x1&&z>=f.z0&&z<=f.z1)||(gridHot(x,z)?GRID_FIELD:null);
 const GRID_FIELD={id:'grid',res:8};
 // the ground's normal (for lighting the draped faces that face up)
@@ -41,7 +48,10 @@ function normalAt(x,z){const e=1.5,dx=(terrainAt(x+e,z)-terrainAt(x-e,z))/(2*e),
 // drape a mesh in progress (mw/world.js geo: P,N,U,Cl,I) over the hills: triangles touching a hill box are cut until
 // their sides are under that box's `res` metres (on the ground plan), then every vertex in a box is lifted by the ground
 // there; faces that point up take the ground's slope for their normal
-function drape(g){if(!g||!g.I.length)return;const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.I;
+// kind: 'base' = the ground itself (grass, fields): drawn a few cm lower in the hills; anything else (roads, walks, paint,
+// props) follows the ground closer (3 cm) and sits a few cm higher, so the two never fight where their triangles differ
+// (Dec 25: the roads looked torn on the East End's hills: road and lawn each bent to 10 cm in different places)
+function drape(g,kind){if(!g||!g.I.length)return;const base=kind==='base';const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.I;
  const inBox=(x,z)=>{for(const f of FIELDS)if(x>=f.x0-1&&x<=f.x1+1&&z>=f.z0-1&&z<=f.z1+1)return f;return gridHot(x,z)?GRID_FIELD:null;};
  const A=g.A,rig=v=>A&&v<A.length&&A[v]===A[v];// rigid: a number (not NaN)
  const nv=()=>P.length/3;
@@ -62,9 +72,9 @@ function drape(g){if(!g||!g.I.length)return;const P=g.P,N=g.N,U=g.U,Cl=g.Cl,I=g.
   if(m===ab){const d=mid(a,b);split(a,d,c,res,depth+1);split(d,b,c,res,depth+1);}else if(m===bc){const d=mid(b,c);split(a,b,d,res,depth+1);split(a,d,c,res,depth+1);}else{const d=mid(c,a);split(a,b,d,res,depth+1);split(d,b,c,res,depth+1);}};
  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(rig(a)&&rig(b)&&rig(c)){out.push(a,b,c);continue;}let f=null;for(const v of [a,b,c]){f=inBox(P[v*3],P[v*3+2]);if(f)break;}
   if(!f){const cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;f=inBox(cx,cz);}
-  if(f){const px=(P[a*3]+P[b*3]+P[c*3])/3,pz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?.1:.6;split(a,b,c,pl?f.res:16,0);}else out.push(a,b,c);}
+  if(f){const px=(P[a*3]+P[b*3]+P[c*3])/3,pz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?(base?.1:.03):.6;split(a,b,c,pl?f.res:16,0);}else out.push(a,b,c);}
  g.I=out;const n=nv();void n0;
- for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h;if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
+ for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h+(h>.3?(base?-.08:.03):0);if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
 // the lowest and highest ground under a footprint (rigid things stand on it)
 function footprint(x0,z0,x1,z1){let lo=1e9,hi=-1e9;const nx=Math.max(1,Math.ceil((x1-x0)/6)),nz=Math.max(1,Math.ceil((z1-z0)/6));for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const h=terrainAt(x0+(x1-x0)*i/nx,z0+(z1-z0)*j/nz);if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};}
 Object.assign(exports,{FIELDS,terrainAt,normalAt,fieldAt,drape,HOME_KNOLL,gridAt,gridHot,footprint});

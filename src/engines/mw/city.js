@@ -42,6 +42,14 @@ const onBridge=(x,z)=>Math.abs(x-BRIDGE.x)<BRIDGE.w/2+2&&z>BRIDGE.z0-2&&z<BRIDGE
 
 // each intersection's lights run on one of 4 offsets (a quarter of the cycle apart), so the city doesn't flip all at once
 // and a run of green lights rolls along a street like a timed downtown grid
+// the main streets of the quiet parts of the map (Bellevue, Newport, Dayton, the East End, Indy's north side, Gary, Lincoln Park)
+const MAJOR=new Set(['Fairfield Ave','Riverside Dr','Eastern Ave','Kellogg Ave','Delta Ave','Columbia Pkwy','Monmouth St','York St','Dayton Pike',
+ 'Keystone Ave','E 82nd St','E 86th St','Broadway','5th Ave','Lake Shore Dr','Fullerton Ave','North Ave','Clark St','Washington St','Beechmont Ave',
+ 'Sutton Rd','Four Mile Rd','Union Chapel Rd','Dayton Ave','Taylor Ave','Madison Ave','Riverbend Dr','Coney Island Dr']);
+// where the neighbourhoods are (everywhere else every junction of three roads or more has a light)
+function quietAt(x,z){const nm=IND.placeName?IND.placeName(x,z):null;
+ if(nm&&/White River|Solana|Keystone|Gary|Columbia-Tusculum|California|Kentucky View|Lincoln Park|Riverpointe|Lake Clearwater|Mt\. Lookout|Linwood|East End|Fulton/.test(nm))return true;
+ if(z>604&&x>330)return true;/* Newport, Bellevue, Dayton */if(x>700&&z<604&&z>-400)return true;/* the East End */return false;}
 function signalGroup(n){return ((Math.round(n.x/60)+Math.round(n.z/70)*3)%4+4)%4;}
 // ---------------------------------------------------------------- road graph: intersections + segments
 function buildRoads(){
@@ -67,10 +75,19 @@ function buildRoads(){
   const sg=link(prev,tips[1],cv.name,'d');sg.hwy=true;sg.curve=cv;}
  // polyline roads (indy.js PATHS: I-74 to Indy): a chain of 'd' segments between its two end nodes, a node every ~24 m
  for(const P of IND.PATHS){const f=P.pts[0],l=P.pts[P.pts.length-1],A=nodes.find(q=>q.x===f[0]&&q.z===f[1]),Bn=nodes.find(q=>q.x===l[0]&&q.z===l[1]);if(!A||!Bn)continue;
-  let prev=A.id;for(let i=4;i<P.pts.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P.pts[i][0],z:P.pts[i][1],links:[],streets:[P.name],curve:true});const sg=link(prev,id,P.name,'d');sg.hwy=true;sg.curve=P;prev=id;}
-  const sg=link(prev,Bn.id,P.name,'d');sg.hwy=true;sg.curve=P;}
+  let prev=A.id;for(let i=4;i<P.pts.length-2;i+=4){const id=nodes.length;nodes.push({id,x:P.pts[i][0],z:P.pts[i][1],links:[],streets:[P.name],curve:true});const sg=link(prev,id,P.name,'d');sg.hwy=!P.local;sg.curve=P;prev=id;}
+  const sg=link(prev,Bn.id,P.name,'d');sg.hwy=!P.local;sg.curve=P;}
  // a highway running through a junction (an exit, the Dan Ryan's end) gets no traffic light
  for(const n of nodes){n.hwyThru=n.links.filter(id=>segs[id].hwy).length>=2;n.grp=signalGroup(n);}
+ // who has the right of way (Dec 25, owner: "traffic lights, stop signs... just like the real world"): downtowns and two main
+ // streets meeting = a traffic light; in the neighbourhoods a side street meeting a main street stops (two-way stop) and two
+ // side streets meeting = an all-way stop. n.ctl 'signal' | 'stop2' | 'stop'; n.stopSegs = the segments whose traffic stops.
+ for(const n of nodes){n.ctl=null;n.stopSegs=null;if(n.links.length<3||n.hwyThru||n.dead)continue;
+  if(!quietAt(n.x,n.z)){n.ctl='signal';continue;}
+  const major=n.links.filter(id=>MAJOR.has(segs[id].name)||segs[id].hwy);
+  if(major.length>=2&&new Set(major.map(id=>segs[id].name)).size>=2)n.ctl='signal';
+  else if(major.length>=1){n.ctl='stop2';n.stopSegs=new Set(n.links.filter(id=>!major.includes(id)));}
+  else{n.ctl='stop';n.stopSegs=new Set(n.links);}}
  // bus stops: about one city block in four, a little past the middle (a shelter on the curb each way; buses pull in)
  for(const s of segs)if(!s.hwy&&!s.bridge&&s.len>50&&s.len<400&&((s.id*7)%4===0))s.busStop=.6;
  return {nodes,segs};}
@@ -287,7 +304,7 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
  for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
- box.push(...IND.CHI.solids(),...IND.KI.solids());
+ box.push(...IND.CHI.solids(),...IND.KI.solids());{const s=require("src/engines/mw/skiHill.js").solids();box.push(...s.box);}
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
@@ -315,7 +332,7 @@ function surfaceAt(city,x,z){if(z<-7830&&IND.CHI.inWater(x,z)&&!IND.CHI.onBridge
 // north to Gary, 'k' = Gary + Chicago
 const zoneOf=(x,z)=>IND.inCincy(x,z)?'c':IND.CHI.zoneOf(x,z)||'n';
 function cityPart(city,zone){const inC=(x,z)=>zoneOf(x,z)===zone;const mid=o=>inC((o.x0+o.x1)/2,(o.z0+o.z1)/2);
- return {...city,zone,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
+ return {...city,zone,allSegs:city.segs,segs:city.segs.filter(s=>{const a=city.nodes[s.a],b=city.nodes[s.b];return inC((a.x+b.x)/2,(a.z+b.z)/2);}),cells:city.cells.filter(mid),blds:city.blds.filter(mid),
   parks:city.parks.filter(mid),lots:city.lots.filter(mid),plazas:city.plazas.filter(p=>p.x0!=null?mid(p):p.pts?inC(...p.pts[0]):p.poly?inC(...p.poly[0]):inC(p.x,p.z)),nodeOk:n=>inC(n.x,n.z)};}
 function makeCity(seed='cincy'){const roads=buildRoads(),blocks=buildBlocks(seed),city={...roads,...blocks,seed};city.solid=solids(city);city.solid.box.push(...require("src/engines/mw/interiors.js").interiorSolids());city.index=solidIndex(city.solid);return city;}
-Object.assign(exports,{signalGroup,makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});
+Object.assign(exports,{signalGroup,quietAt,MAJOR,makeCity,cityPart,zoneOf,CINCY,IND,heightAt,onBridge,surfaceAt,ROAD,WALK,LANE,NS,EW,RIVER,BRIDGE,WORLD,KY,LICKING,LANDMARKS,cellAt});

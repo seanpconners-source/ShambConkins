@@ -26,9 +26,16 @@ playing them on a real phone, and pictures (kits in `docs/art-for-gpt/START-HERE
 `PORTRAITS-TODO.md`; Arcade backgrounds/icons/logos for the new games, which go through the Background Picker). The fish.audio key is saved
 on the cloud environment "USS Suite" only: voice jobs run in a session there, never ask the owner for a new key.
 
-## START HERE (Dec 25): the open-world city game ("Test Game"), v0.100.4
+## START HERE (Dec 25): the open-world city game ("Test Game"), v0.100.5
 
-**Where the code is:** `main` = v0.100.4 = branch `claude/quirky-allen-mnaxiu` (merged with the other session's v0.100.3).
+**Where the code is:** `main` = v0.100.5 = branch `claude/quirky-allen-mnaxiu`.
+
+**Round 6 (v0.100.5):** right of way (signals / two-way / all-way stops), road signs and street lights everywhere
+(`mw/roadKit.js`), crosswalks, the empty land filled with real-looking towns, suburbs, malls and exits (`mw/fill.js`), real
+houses on the East End hilltop, Perfect North Slopes with skiing (`mw/skiHill.js` + `mw/ski.js`), car clear-coat + clouds
+(`trun/render.js` uGloss/uCloud), street scenes (`mw/streetScenes.js`). Details: `docs/AI_STATE.md` first line.
+Open: OSM import (the env allows overpass-api.de but the tunnel closed every connection); the owner calls the Gwendolyn Dr
+house "Mom and Dad's" while the game's Mom & Dad's is the Riverpointe townhome: ask which name each should carry.
 Start new work on a fresh branch from main. Nothing city-related is uncommitted or waiting on another branch.
 
 **Round 5 (v0.100.4, owner's Dec 24-25 list: hills, roads into grass, GPS, coasters, stairs, steering, "super real", GPT

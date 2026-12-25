@@ -93,12 +93,19 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  // ================================================================ I-65 north: farm country, the wind farms, exits, Gary ahead
  function highway(){const X=HX,ZA=-3130,ZB=-7830;
   flat(gG,-7342,ZB,-4942,-4430,-.03,10,gray(225));
+  // the towns at their exits (Dec 25, real order up I-65): Lebanon, Lafayette / West Lafayette (Purdue), Rensselaer, and
+  // Merrillville's sprawl before Gary; [z0,z1,side] (side +1 = east of the road); the fields and farms stand back from them
+  const T65=[[-3300,-3020,-1,'Lebanon'],[-3900,-3540,1,'Lafayette'],[-3820,-3600,-1,'West Lafayette'],[-6040,-5820,1,'Rensselaer'],[-7760,-7330,-1,'Merrillville'],[-7760,-7330,1,'Merrillville']];
+  const inT=(z0,z1,sx)=>T65.some(([a,b,sd])=>sd===sx&&z1>a-30&&z0<b+30);
   for(const sx of [-1,1]){const fx=X+sx*68;
    for(let z=ZB;z<ZA;z+=4)boxP(Gp,fx-.06,0,z,fx+.06,1.3,z+.12,[110,90,70,255]);for(const y of [.6,1.1])boxP(Gp,fx-.02,y,ZB,fx+.02,y+.03,ZA,gray(150));
-   let z=ZB;while(z<ZA){const len=180+rnd()*280,k=rnd()<.55?'corn':'beans';flat(bk(k),sx<0?X-760:fx+1,z,sx<0?fx-1:X+760,Math.min(ZA,z+len-6),.015,8);z+=len;}
+   let z=ZB;while(z<ZA){const len=180+rnd()*280,k=rnd()<.55?'corn':'beans';if(!inT(z,z+len,sx))flat(bk(k),sx<0?X-760:fx+1,z,sx<0?fx-1:X+760,Math.min(ZA,z+len-6),.015,8);z+=len;}
    for(let z=ZB+100;z<ZA;z+=340+rnd()*240)for(let d=0;d<640;d+=14+rnd()*10)tree(fx+sx*(10+d),z+rnd()*6,0);
    for(let z=ZB;z<ZA;z+=70+rnd()*150)if(rnd()<.35)tree(X+sx*(26+rnd()*36),z,0);}
-  for(let z=ZB+180,i=0;z<ZA-150;z+=380+rnd()*300,i++){if(z>-5330&&z<-3730)continue;const sx=i%2?1:-1;farm(X+sx*(150+rnd()*220),z,sx);}
+  for(let z=ZB+180,i=0;z<ZA-150;z+=380+rnd()*300,i++){if(z>-5330&&z<-3730)continue;const sx=i%2?1:-1;if(inT(z-40,z+40,sx))continue;farm(X+sx*(150+rnd()*220),z,sx);}
+  if(x.fill){const F=x.fill;for(const [z0,z1,sd,nm] of T65){const R=sd>0?{x0:X+262,z0,x1:X+(nm==='Lafayette'?900:680),z1}:{x0:X-(nm==='Merrillville'?820:680),z0,x1:X-262,z1};F.town(R,nm==='Lafayette'||nm==='West Lafayette'?'urban':'suburb',x.keep);
+    // the exit's own row: a gas station and a strip of shops by the road
+    const gz=(z0+z1)/2;F.gas(X+sd*128,gz-60,sd>0?'fl:speedway':'fl:marathon');F.strip(sd>0?{x0:X+96,z0:gz+10,x1:X+250,z1:gz+80}:{x0:X-250,z0:gz+10,x1:X-96,z1:gz+80},sd>0?'w':'e',['fl:meijer','fl:target','fl:steaknshake','fl:dollar'].slice(0,2+(nm.length%3)));}}
   // the wind farms round Remington / Fowler Ridge: rows of white turbines either side of the road, blades turning
   for(let z=-5280;z<-3780;z+=190)for(const sx of [-1,1])for(let d=170+rnd()*40;d<1150;d+=230+rnd()*60){const tx=X+sx*d,tz=z+rnd()*60;turbine(tx,tz);}
   // overpasses

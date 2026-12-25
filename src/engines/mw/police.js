@@ -17,8 +17,8 @@ const P=require("src/engines/mw/people.js");
 const RT=require("src/engines/mw/route.js");
 const C=require("src/engines/mw/city.js");
 
-const FINES={red:75,speed:100,wrongway:120,sidewalk:150,crash:200};
-const OFFENCE={red:'running a red light',speed:'speeding',wrongway:'driving the wrong way on a one-way street',sidewalk:'driving on the sidewalk',crash:'reckless driving'};
+const FINES={stop:60,red:75,speed:100,wrongway:120,sidewalk:150,crash:200};
+const OFFENCE={stop:'rolling through a stop sign',red:'running a red light',speed:'speeding',wrongway:'driving the wrong way on a one-way street',sidewalk:'driving on the sidewalk',crash:'reckless driving'};
 const FOOT_MAX=[0,2,3,4,4,5],CAR_MAX=[0,1,2,3,4,5];
 const SEE_FOOT=42,SEE_CAR=60,SEE_HELI=150;
 
@@ -58,6 +58,9 @@ function makePolice(env){const {city,traffic,cops,ST}=env;const rand=Math.random
    if(e.seg.oneway&&dot<-.6&&sp>4)off='wrongway';
    // ran a red: crossed the stop line on this lane while it was red
    if(S.lastEdge&&S.lastEdge.e===e&&dot>.6&&S.lastEdge.s<e.stop&&ea.s>=e.stop&&traffic.signal.has(e.to)&&traffic.lightAt(e.to,e.dir)==='r'&&sp>3)off='red';
+   // a stop sign: the slowest you went over the last 12 m before the line; over 2.5 m/s when you cross it = you rolled it
+   const N=city.nodes[e.to];if(N.stopSegs&&N.stopSegs.has(e.seg.id)&&dot>.6){const d=e.stop-ea.s;if(d>0&&d<12){if(S.stopE!==e){S.stopE=e;S.stopMin=sp;}else S.stopMin=Math.min(S.stopMin,sp);}
+    else if(d<=0&&d>-4&&S.stopE===e){if(S.stopMin>2.5)off=off||'stop';S.stopE=null;}}
    const lim=e.seg.hwy?31:15.6;if(sp>lim*1.5)off=off||'speed';}
   S.lastEdge=ea?{e:ea.e,s:ea.s}:null;
   if(!off&&C.surfaceAt(city,car.x,car.z)==='walk'&&sp>5)off='sidewalk';

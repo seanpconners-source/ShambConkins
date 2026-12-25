@@ -6,8 +6,10 @@
 // Price Is Right show (show:ad-<id> pictures, shrunk). Street-name blades, shop signs and landmark signs come from one
 // text atlas.
 const C=require("src/engines/mw/city.js");
+const FILL=require("src/engines/mw/fill.js");
+const RK=require("src/engines/mw/roadKit.js");
 const RP=require("src/engines/mw/ramps.js");
-const TR=require("src/engines/mw/terrain.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
+const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
 const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");
 const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
@@ -24,6 +26,9 @@ function vtx(g,p,n,u,c){g.P.push(p[0],p[1],p[2]);g.N.push(n[0],n[1],n[2]);g.U.pu
 // the ground under it, and a stone foundation fills down to the lowest ground (the downhill side's basement wall)
 function stand(x0,z0,x1,z1,fn,fg){const f=TR.footprint(x0,z0,x1,z1);if(!(f.hi>.05)||RIG!==null){fn();return;}const base=(f.lo+f.hi)/2;RIG=base;
  try{fn();if(base-f.lo>.1&&fg)walls(fg,x0+.04,z0+.04,x1-.04,z1-.04,f.lo-base-.8,.05,3,3,[176,170,160,255]);}finally{RIG=null;}}
+// a small thing (a tree, a parked car, a lamp) set down whole on the ground at (x,z): lifted as one piece instead of being
+// cut up to follow the slope under it (that cutting had quadrupled the triangles of the wooded hills)
+function rigAt(x,z,fn){if(RIG!==null){fn();return;}RIG=TR.terrainAt(x,z);try{fn();}finally{RIG=null;}}
 function quad(g,a,b,c,d,n,uv=[[0,0],[1,0],[1,1],[0,1]],col=[255,255,255,255]){const i=vtx(g,a,n,uv[0],col),j=vtx(g,b,n,uv[1],col),k=vtx(g,c,n,uv[2],col),l=vtx(g,d,n,uv[3],col);g.I.push(i,j,k,i,k,l);}
 function tri(g,a,b,c,col=[255,255,255,255],uv){const n=norm(cross(sub(b,a),sub(c,a)));const i=vtx(g,a,n,uv?uv[0]:[0,0],col),j=vtx(g,b,n,uv?uv[1]:[0,0],col),k=vtx(g,c,n,uv?uv[2]:[0,0],col);g.I.push(i,j,k);}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l);};
@@ -51,6 +56,16 @@ function blob(g,cx,cy,cz,r,col,sy=1){// low-poly ball (tree crowns)
  const st=6,sl=4;const P=(i,j)=>{const t=i/st*Math.PI*2,p=j/sl*Math.PI-Math.PI/2;return [cx+Math.cos(t)*Math.cos(p)*r,cy+Math.sin(p)*r*sy,cz+Math.sin(t)*Math.cos(p)*r];};
  for(let i=0;i<st;i++)for(let j=0;j<sl;j++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);const n=norm(sub([(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2],[cx,cy,cz]));quad(g,a,d,c,b,n,undefined,col);}}
 function bake(R,g){if(!g.I.length)return null;globalThis.__mwTris=(globalThis.__mwTris||0)+g.I.length/3;/* triangle count (tests read it) */const n=g.P.length/3;return R.mesh({pos:new Float32Array(g.P),nrm:new Float32Array(g.N),uv:new Float32Array(g.U),col:new Uint8Array(g.Cl),idx:n>65535?new Uint32Array(g.I):new Uint16Array(g.I)});}
+/* bakeChunks (Dec 25): split one bucket into ~256 m squares (by triangle middle) so the game draws only the squares the
+   camera can see (midwest.js inView) and the sun's shadow square (updateShadow). Each piece = {m, box:{x0,y0,z0,x1,y1,z1}}. */
+function boxOf(P){const b={x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9};for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;if(z<b.z0)b.z0=z;if(z>b.z1)b.z1=z;}return b;}
+function bakeChunks(R,g,CH=400){if(!g.I.length)return [];const P=g.P,I=g.I,cells=new Map();
+ for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,k=Math.floor((P[a]+P[b]+P[c])/3/CH)+','+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/CH);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(t);}
+ if(cells.size===1){const m=bake(R,g);return m?[{m,box:boxOf(P)}]:[];}
+ const out=[];for(const L of cells.values()){const n=geo(),map=new Map();
+  for(const t of L)for(let j=0;j<3;j++){const v=I[t+j];let w=map.get(v);if(w==null){w=n.P.length/3;map.set(v,w);n.P.push(P[v*3],P[v*3+1],P[v*3+2]);n.N.push(g.N[v*3],g.N[v*3+1],g.N[v*3+2]);n.U.push(g.U[v*2],g.U[v*2+1]);n.Cl.push(g.Cl[v*4],g.Cl[v*4+1],g.Cl[v*4+2],g.Cl[v*4+3]);}n.I.push(w);}
+  const m=bake(R,n);if(m)out.push({m,box:boxOf(n.P)});}
+ return out;}
 
 // ---------------------------------------------------------------- textures (painted once)
 function canvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];}
@@ -61,6 +76,8 @@ function windowPane(g,x,y,w,h,{frame='#e8e2d4',fw=3,dark='#24303c',light=false}=
  if(Math.random()<.3){g.fillStyle=`rgba(${200+Math.random()*50|0},${170+Math.random()*60|0},${120+Math.random()*60|0},.55)`;g.fillRect(x,y,w,h*(.3+Math.random()*.5));}
  g.fillStyle=frame;g.fillRect(x+w/2-1,y,2,h);g.fillRect(x,y+h*.45,w,2);}
 const TEX={
+ rsign(){return RK.paintSheet();},
+ snow(){const [c,g]=canvas(256);noiseFill(g,256,256,'#eef3f8',.06,5000,2);for(let y=0;y<256;y+=4){g.fillStyle=`rgba(140,160,190,${.05+Math.random()*.04})`;g.fillRect(0,y,256,1.5);}for(let i=0;i<300;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.random()*256,Math.random()*256,1,1);}return c;},/* groomed snow: corduroy lines, sparkle */
  asphalt(){const [c,g]=canvas(512);noiseFill(g,512,512,'#3d3f42',.12,26000,2);for(let i=0;i<30;i++){g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*512,y=Math.random()*512;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*60;y+=(Math.random()-.5)*60;g.lineTo(x,y);}g.stroke();}
   for(let i=0;i<8;i++){g.fillStyle='rgba(0,0,0,.12)';g.beginPath();g.ellipse(Math.random()*512,Math.random()*512,20+Math.random()*50,10+Math.random()*30,Math.random()*3,0,7);g.fill();}return c;},
  walk(){const [c,g]=canvas(512);noiseFill(g,512,512,'#a7a39b',.1,14000,2);g.strokeStyle='rgba(60,55,50,.45)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,512);g.stroke();g.beginPath();g.moveTo(0,i*128);g.lineTo(512,i*128);g.stroke();}
@@ -221,7 +238,7 @@ const OWN_PLAZA=new Set(['millennium','buckingham','soldier','marina','navypier'
 const BRK_CURB=.15;
 function bakeBreakables(R,items){const G=geo(),H=geo(),g45=[45,45,45,255];
  for(const b of items){const y=b.y+BRK_CURB;
-  if(b.k==='lamp'){cyl(G,b.x,y,b.z,.12,.1,5.4,6,g45,{cap:false});obox(G,b.x+b.ax/2,y+5.25,b.z,.8,.05,.05,0,g45);obox(H,b.x+b.ax,y+5.1,b.z,.35,.08,.18,0,[255,255,255,255]);}
+  if(b.k==='lamp'){const ax=b.ax||0,az=b.az||0;cyl(G,b.x,y,b.z,.12,.1,5.4,6,g45,{cap:false});obox(G,b.x+ax/2,y+5.25,b.z+az/2,Math.abs(ax)/2+.05,.05,Math.abs(az)/2+.05,0,g45);obox(H,b.x+ax,y+5.1,b.z+az,az?.18:.35,.08,az?.35:.18,0,[255,255,255,255]);}
   else if(b.k==='hydrant'){cyl(G,b.x,y,b.z,.2,.18,.7,6,[200,40,30,255]);cyl(G,b.x,y+.7,b.z,.13,.08,.14,6,[170,30,24,255]);}
   else if(b.k==='trash')cyl(G,b.x,y,b.z,.3,.3,.9,8,[40,70,50,255]);}
  return {m:bake(R,G),head:bake(R,H)};}
@@ -243,7 +260,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   ...C.IND.KI.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','EMPRESS CHILI','#1d4f9b','#f2b51d'],['lm:convention','DUKE ENERGY CONVENTION CENTER','#0a2a4a','#ffffff'],['lm:iccindy','INDIANA CONVENTION CENTER','#1a1a1a','#ffffff'],['lm:heritage','HERITAGE BANK CENTER','#0a2a4a','#ffffff'],['lm:tql','TQL STADIUM','#f05123','#13294b'],['lm:victory','VICTORY FIELD','#c8102e','#ffffff'],['lm:ratefield','RATE FIELD','#000000','#ffffff'],['lm:steelyard','U.S. STEEL YARD','#1b3a6b','#ffffff'],
   ['lm:ballpark','GREAT AMERICAN BALL PARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
-  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS];
+  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
  const sign=(g,key,p,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
@@ -278,8 +295,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const fillT=(x0,z0,x1,z1,town)=>{for(let x=x0;x<x1;x+=40)for(let z=z0;z<z1;z+=40){const xa=x,xb=Math.min(x+40,x1),za=z,zb=Math.min(z+40,z1),f=TR.footprint(xa,za,xb,zb);
    if(town&&f.hi-f.lo<1.6&&f.hi<3)flat(ga,xa,za,xb,zb,-.02,8,gray(200));else{flat(gG,xa,za,xb,zb,-.02,10,f.hi-f.lo>2.5?[150,175,130,255]:gray(220));
     const cx=(xa+xb)/2,cz=(za+zb)/2,town2=Math.hypot(cx,cz)<840&&cz<340||cx>-620&&cx<620&&cz>630&&cz<1010;if(f.hi-f.lo>4&&!town2){const n=2+(rf()*2|0);for(let k=0;k<n;k++)wood(xa+rf()*(xb-xa),za+rf()*(zb-za));}}}};
- fillT(-1500,-1300,-640,-380,true);fillT(-560,-1300,1400,-380,true);fillT(-1500,-380,-330,346,true);fillT(330,-380,700,190,true);
- fillT(-1500,610,-90,1700,false);fillT(900,610,1400,1700,false);fillT(-90,800,900,1700,false);
+ // (Dec 25: the old flat 'town' tiles and bare grass hills here are now real neighbourhoods: mw/fill.js, after the road kit)
  // river + banks
  flat(gw,-1400,C.RIVER.z0-6,1400,C.RIVER.z1+6,C.RIVER.y+1.2,30);
  for(const [z,f] of [[346,1],[610,-1]])quad(gc,[-1400,0,z],[1400,0,z],[1400,C.RIVER.y,z],[-1400,C.RIVER.y,z],[0,0,f],[[0,0],[700,0],[700,1.5],[0,1.5]],gray(170));
@@ -294,17 +310,24 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const Y=.02,mk=(x0,z0,x1,z1,col)=>quad(Gp,[x0,Y,z1],[x1,Y,z1],[x1,Y,z0],[x0,Y,z0],[0,1,0],undefined,col);
  const yellow=[230,190,40,255],white=[236,236,230,255];
  const zebra=(x0,z0,x1,z1,alongX)=>{if(alongX)for(let x=x0+.4;x<x1-.4;x+=1.2)mk(x,z0,x+.6,z1,white);else for(let z=z0+.4;z<z1-.4;z+=1.2)mk(x0,z,x1,z+.6,white);};
+ // Dec 25: each end of a block is painted by who controls that corner: a light = zebra crosswalk + stop line, a stop sign =
+ // a two-line crosswalk + stop line (only on the lanes that stop), a bend or a dead end = nothing
+ const ladder=(x0,z0,x1,z1,alongX)=>{if(alongX){mk(x0+.3,z0,x1-.3,z0+.25,white);mk(x0+.3,z1-.25,x1-.3,z1,white);}else{mk(x0,z0+.3,x0+.25,z1-.3,white);mk(x1-.25,z0+.3,x1,z1-.3,white);}};
+ const endOf=(s,n)=>{if(!n.ctl)return {cw:null,stop:false};return {cw:n.ctl==='signal'?zebra:ladder,stop:n.ctl==='signal'||!!(n.stopSegs&&n.stopSegs.has(s.id))};};
  for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],h=C.ROAD/2+.5,R2=C.ROAD/2;if(s.bridge||s.hwy)continue;
-  if(s.oneway){// one-way: a white dashed line between its two lanes, no stop line across the far half
-   if(s.dir==='ns'){const z0=a.z+h,z1=b.z-h;for(let z=z0+4;z<z1-4;z+=9)mk(a.x-.07,z,a.x+.07,z+3,white);zebra(a.x-R2,z0,a.x+R2,z0+3,true);zebra(a.x-R2,z1-3,a.x+R2,z1,true);
-    if(s.oneway==='ab')mk(a.x-R2+.3,z1-3.9,a.x+R2-.3,z1-3.4,white);else mk(a.x-R2+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);}
-   else{const x0=a.x+h,x1=b.x-h;for(let x=x0+4;x<x1-4;x+=9)mk(x,a.z-.07,x+3,a.z+.07,white);zebra(x0,a.z-R2,x0+3,a.z+R2,false);zebra(x1-3,a.z-R2,x1,a.z+R2,false);
-    if(s.oneway==='ab')mk(x1-3.9,a.z-R2+.3,x1-3.4,a.z+R2-.3,white);else mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z+R2-.3,white);}
+  const lo=s.dir==='ns'?(a.z<b.z?a:b):(a.x<b.x?a:b),hi=lo===a?b:a,E0=endOf(s,lo),E1=endOf(s,hi);
+  // which way a one-way block runs: 'ab' = from a to b; in = traffic arriving at the lo/hi end
+  const inLo=!s.oneway||(s.oneway==='ab'?hi===a:hi===b),inHi=!s.oneway||(s.oneway==='ab'?lo===a:lo===b);
+  if(s.oneway){
+   if(s.dir==='ns'){const z0=lo.z+h,z1=hi.z-h;for(let z=z0+4;z<z1-4;z+=9)mk(a.x-.07,z,a.x+.07,z+3,white);if(E0.cw)E0.cw(a.x-R2,z0,a.x+R2,z0+3,true);if(E1.cw)E1.cw(a.x-R2,z1-3,a.x+R2,z1,true);
+    if(E1.stop&&inHi)mk(a.x-R2+.3,z1-3.9,a.x+R2-.3,z1-3.4,white);if(E0.stop&&inLo)mk(a.x-R2+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);}
+   else{const x0=lo.x+h,x1=hi.x-h;for(let x=x0+4;x<x1-4;x+=9)mk(x,a.z-.07,x+3,a.z+.07,white);if(E0.cw)E0.cw(x0,a.z-R2,x0+3,a.z+R2,false);if(E1.cw)E1.cw(x1-3,a.z-R2,x1,a.z+R2,false);
+    if(E1.stop&&inHi)mk(x1-3.9,a.z-R2+.3,x1-3.4,a.z+R2-.3,white);if(E0.stop&&inLo)mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z+R2-.3,white);}
    continue;}
-  if(s.dir==='ns'){const z0=a.z+h,z1=b.z-h;mk(a.x-.22,z0,a.x-.07,z1,yellow);mk(a.x+.07,z0,a.x+.22,z1,yellow);
-   zebra(a.x-R2,z0,a.x+R2,z0+3,true);zebra(a.x-R2,z1-3,a.x+R2,z1,true);mk(a.x+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);mk(a.x-R2+.3,z1-3.9,a.x-.3,z1-3.4,white);}
-  else{const x0=a.x+h,x1=b.x-h;mk(x0,a.z-.22,x1,a.z-.07,yellow);mk(x0,a.z+.07,x1,a.z+.22,yellow);
-   zebra(x0,a.z-R2,x0+3,a.z+R2,false);zebra(x1-3,a.z-R2,x1,a.z+R2,false);mk(x1-3.9,a.z+.3,x1-3.4,a.z+R2-.3,white);mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z-.3,white);}}
+  if(s.dir==='ns'){const z0=lo.z+h,z1=hi.z-h;mk(a.x-.22,z0,a.x-.07,z1,yellow);mk(a.x+.07,z0,a.x+.22,z1,yellow);
+   if(E0.cw)E0.cw(a.x-R2,z0,a.x+R2,z0+3,true);if(E1.cw)E1.cw(a.x-R2,z1-3,a.x+R2,z1,true);if(E0.stop)mk(a.x+.3,z0+3.4,a.x+R2-.3,z0+3.9,white);if(E1.stop)mk(a.x-R2+.3,z1-3.9,a.x-.3,z1-3.4,white);}
+  else if(s.dir==='ew'){const x0=lo.x+h,x1=hi.x-h;mk(x0,a.z-.22,x1,a.z-.07,yellow);mk(x0,a.z+.07,x1,a.z+.22,yellow);
+   if(E0.cw)E0.cw(x0,a.z-R2,x0+3,a.z+R2,false);if(E1.cw)E1.cw(x1-3,a.z-R2,x1,a.z+R2,false);if(E1.stop)mk(x1-3.9,a.z+.3,x1-3.4,a.z+R2-.3,white);if(E0.stop)mk(x0+3.4,a.z-R2+.3,x0+3.9,a.z-.3,white);}}
  // ---- bus stop shelters (city.js marks the blocks; the bus pulls in beside them): glass sides, a back panel, a roof,
  // a bench and the blue bus-stop sign
  for(const s of city.segs){if(!s.busStop)continue;const A=city.nodes[s.a],B=city.nodes[s.b];
@@ -335,7 +358,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const n=side==='n'?[0,-1]:side==='s'?[0,1]:side==='e'?[1,0]:[-1,0],along=side==='n'||side==='s'?Math.max(b.x0+2,Math.min(b.x1-2,px)):Math.max(b.z0+2,Math.min(b.z1-2,pz));
   const fx=side==='e'?b.x1:side==='w'?b.x0:along,fz=side==='n'?b.z0:side==='s'?b.z1:along;(b.poiSide||(b.poiSide={}))[side]=P;
   poiDoors.push({id:P.id,kind:P.kind,name:P.name,x:fx+n[0]*1.5,z:fz+n[1]*1.5,nx:n[0],nz:n[1],fx,fz,b});}
- for(const b of city.blds){if(b.hidden)continue;const fp=b.rot?null:TR.footprint(b.x0,b.z0,b.x1,b.z1),rig=fp&&fp.hi>.05?(fp.lo+fp.hi)/2:null;if(rig!==null){RIG=rig;if(rig-fp.lo>.1&&!b.y0)walls(bk('stone'),b.x0+.04,b.z0+.04,b.x1-.04,b.z1-.04,fp.lo-rig-.8,.05,3,3,[176,170,160,255]);}
+ for(const b of city.blds){if(b.hidden||b.own)continue;const fp=b.rot?null:TR.footprint(b.x0,b.z0,b.x1,b.z1),rig=fp&&fp.hi>.05?(fp.lo+fp.hi)/2:null;if(rig!==null){RIG=rig;if(rig-fp.lo>.1&&!b.y0)walls(bk('stone'),b.x0+.04,b.z0+.04,b.x1-.04,b.z1-.04,fp.lo-rig-.8,.05,3,3,[176,170,160,255]);}
   const s0=b.rot?snapG():null;const y0=b.y0||0,y1=y0+b.h,[su,sv]=FACADE[b.style]||[8,8];const tint=b.lm?W:[235+rnd()*20|0,230+rnd()*25|0,225+rnd()*30|0,255];
   let base=y0;if(y0===0)aoStrip(b,CURB+.022);
   if(b.shop&&y0===0){walls(bk('shop'),b.x0,b.z0,b.x1,b.z1,0,4.6,8,4.6,[200+rnd()*55|0,200+rnd()*55|0,200+rnd()*55|0,255],{v0:0});base=4.6;
@@ -454,7 +477,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=n.x+sx*h,z=n.z+sz*h;
    if(C.surfaceAt(city,x,z)!=='walk')continue;
    // pole (the traffic-signal poles are baked; streetlamps are BREAKABLE (Dec 24): drawn in chunks by midwest.js, see breaks)
-   const sig=nl>=3&&!n.hwyThru&&((sx<0&&sz<0)||(sx>0&&sz>0));if(sig)cyl(Gp,x,CURB,z,.12,.1,5.4,6,gray(45),{cap:false});
+   const sig=(n.ctl!==undefined?n.ctl==='signal':(nl>=3&&!n.hwyThru))&&((sx<0&&sz<0)||(sx>0&&sz>0));if(sig)cyl(Gp,x,CURB,z,.12,.1,5.4,6,gray(45),{cap:false});
    if(sig){// signal heads on two corners: one over each street
     for(const [dir,ax,az] of [['ns',0,-sz],['ew',-sx,0]]){const ln=4.6;const ex=x+ax*ln,ez=z+az*ln;obox(Gp,(x+ex)/2,5.3,(z+ez)/2,Math.abs(ax)*ln/2+.06,.06,Math.abs(az)*ln/2+.06,0,gray(40));
      const fx=dir==='ns'?0:-sx,fz=dir==='ns'?-sz:0;// the face looks along the street, at oncoming cars
@@ -471,6 +494,24 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     if(nmEW){sign(Gs,'st:'+nmEW,[x,3.85,z],1,0,2.4,.6,[0,0,-1]);sign(Gs,'st:'+nmEW,[x,3.85,z],-1,0,2.4,.6,[0,0,1]);}}
    if(rnd()<.3)breaks.push({k:'hydrant',x:x+sx*1.4,z:z-sz*.3});// hydrant
    if(rnd()<.25)breaks.push({k:'trash',x:x-sx*.2,z:z-sz*1.6});}}
+ // ---- the road kit (mw/roadKit.js, Dec 25): stop signs, street lights along the blocks, utility poles + wires, speed limits,
+ // one-way signs, warnings, and the interstates' shields, mile markers and city lights
+ { const I74=C.IND.I74,rural=(x,z)=>{const n=I74&&I74.near(x,z);if(n&&n.d<40)return n.s>900&&n.s<I74.len-520;if(x<-5000&&x>-7300&&z<-3200&&z>-7300)return true;/* I-65 across the farm country */return false;};
+  RK.dressRoads({city,zone,rs:bk('rsign'),Gp,quad,obox,cyl,breaks,lampPos,rnd,lampHead,urbanHwy:(x,z)=>!rural(x,z)});}
+ // ---- the land round the playable map (mw/fill.js, Dec 25): Cincinnati's and Northern Kentucky's neighbourhoods on the
+ // flat land, wooded hillsides where it's steep; kept out of every playable area and back from the highways
+ const FL=FILL.makeFill({bk,Gp,quad,walls,flat,boxP,obox,cyl,blob,stand,tri,rigAt,rnd:seededRandom(city.seed+':fill2'+zone),FACADE,lampHead,lampPos,sign:(k,p,a,b,w,h,n)=>sign(Gs,k,p,a,b,w,h,n)});
+ const keepOut=(x0,z0,x1,z1)=>C.IND.REGIONS.some(r=>{const m=r.hwy||/^I-/.test(r.name||'')?26:8;return x1>r.x0-m&&x0<r.x1+m&&z1>r.z0-m&&z0<r.z1+m;})||(z1>C.RIVER.z0-30&&z0<C.RIVER.z1+20&&x1>-1500&&x0<1400);
+ // what's really there: Walnut Hills / Mt. Auburn / Clifton just north of downtown, Norwood and Kenwood's suburbs up I-71,
+ // Queensgate's rail yards and warehouses west of downtown with Price Hill on the hill behind, Mt. Adams to the east, and
+ // over the river Covington / Ludlow / Fort Wright (older town) and Fort Thomas (suburbs)
+ if(Zc&&!globalThis.__mwNoFill){for(const [R,k] of [[{x0:-1500,z0:-1300,x1:-640,z1:-380},'urban'],[{x0:-560,z0:-700,x1:1400,z1:-380},'urban'],[{x0:-560,z0:-1300,x1:1400,z1:-700},'suburb'],[{x0:-1500,z0:-380,x1:-900,z1:346},'urban'],[{x0:330,z0:-380,x1:700,z1:190},'urban'],
+   [{x0:-1500,z0:610,x1:-90,z1:1700},'urban'],[{x0:900,z0:610,x1:1400,z1:1700},'suburb'],[{x0:-90,z0:800,x1:900,z1:1700},'urban']]){flat(gG,R.x0,R.z0,R.x1,R.z1,-.025,10,[205,220,190,255]);FL.town(R,k,keepOut);}
+  flat(gG,-640,-1300,-560,-380,-.025,10,[205,220,190,255]);/* the strip I-74 runs up */
+  FL.yard({x0:-900,z0:-380,x1:-330,z1:330},keepOut);
+  // Kenwood Towne Centre and the strip malls round the Kenwood exit, east of I-71
+  FL.mall({x0:360,z0:-880,x1:560,z1:-740},'w');FL.strip({x0:360,z0:-980,x1:500,z1:-905},'w',FILL.STRIP_SETS[4]);FL.strip({x0:150,z0:-980,x1:250,z1:-905},'e',FILL.STRIP_SETS[0]);FL.gas(206,-870,'fl:speedway');}
+
  if(Zc){
  // ---- the Roebling bridge: deck, stone towers with twin arches, blue main cables and suspenders, railings
  roebling();
@@ -520,6 +561,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   const fixUp=g=>{};void fixUp;
   for(const sg of city.segs){const cv=sg.curve;if(!cv||done.has(cv))continue;done.add(cv);
    const P=cv.draw||[[cv.x+cv.uA[0]*(cv.R+10),cv.z+cv.uA[1]*(cv.R+10)],...cv.pts,[cv.x+cv.uB[0]*(cv.R+10),cv.z+cv.uB[1]*(cv.R+10)]];
+   if(cv.local){ribbon(ga,P,-4.4,4.4,0,W);ribbon(Gp,P,-.12,.12,Y,yel);for(const sx of [-1,1])ribbon(Gp,P,sx*4.1-.07,sx*4.1+.07,Y,white);continue;}/* a two-lane country road */
    ribbon(ga,P,-9.2,9.2,0,W);
    const hw=C.IND.HWY.has(cv.name)||cv.name==='Dan Ryan Expy';if(!hw)continue;
    for(const sx of [-1,1]){ribbon(Gp,P,sx*.5-.08,sx*.5+.08,Y,yel);ribbon(Gp,P,sx*6-.08,sx*6+.08,Y,white);ribbon(Gp,P,sx*3-.07,sx*3+.07,Y,white,3);}
@@ -540,9 +582,9 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     for(const o of [-.15,.15]){const p=P(t,o-.07),q=P(t,o+.07),r=P(t+20,o+.07),w=P(t+20,o-.07);quad(Gp,[p[0],.02,p[1]],[q[0],.02,q[1]],[r[0],.02,r[1]],[w[0],.02,w[1]],[0,1,0],undefined,[230,190,40,255]);}}
    for(let o=-h+1;o<=h-1;o+=2.4){const c=P(1.5,o);for(let k=0;k<3;k++)obox(Gp,c[0],.35+k*.32,c[1],.95,.12,.06,Math.atan2(-uz,ux)+Math.PI/2,k%2?[240,240,236,255]:[236,110,20,255]);
     for(const s2 of [-.85,.85]){const f=P(1.5,o+s2);boxP(Gp,f[0]-.05,0,f[1]-.05,f[0]+.05,1.1,f[1]+.05,gray(60));}}}}}
- if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads});}
- else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover});
- else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover});}
+ if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});SKI.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,rnd,mover,lampPos,lampHead,fill:FL});}
+ else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover,fill:FL,keep:keepOut});
+ else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover,fill:FL});}
  RP.dress({bk,Gp,Gs,quad,boxP,sign},C.zoneOf,zone);// stunt jump ramps
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls
  { let k=1;const cands=city.blds.filter(b=>!b.y0&&!b.rot&&b.h>12&&b.h<34&&(b.x1-b.x0)>14&&!b.lm);for(let i=cands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]];}
@@ -574,12 +616,12 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  }
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground
- if(Zc){for(const g of [...Object.values(B),gao,lampHead,...Object.values(spinG).filter(()=>false)])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
+ if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);for(const [k,g] of Object.entries(B))TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
   for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
- const meshes=[];for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const m=bake(R,g);if(m)meshes.push({m,tex:T[k]||R.white,key:k});}
- meshes.push({m:bake(R,Gp),tex:R.white,key:'plain'});meshes.push({m:bake(R,Gs),tex:atlasTex,key:'sign'});
- const lamps=bake(R,lampHead),ao=bake(R,gao);
+ const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[k]||R.white,key:k});}
+ for(const c of bakeChunks(R,Gp))meshes.push({m:c.m,box:c.box,tex:R.white,key:'plain'});for(const c of bakeChunks(R,Gs))meshes.push({m:c.m,box:c.box,tex:atlasTex,key:'sign'});
+ const lamps=bake(R,lampHead),ao=bakeChunks(R,gao);
  // what casts sun shadows (the ground buckets don't)
  const casters=meshes.filter(m=>!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
  const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
@@ -588,4 +630,4 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  for(const b of breaks)if(b.y==null)b.y=0;
  return {breaks,meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
 
-Object.assign(exports,{bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,canvas,SHOPS});
+Object.assign(exports,{bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,bakeChunks,boxOf,canvas,SHOPS});

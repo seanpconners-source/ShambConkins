@@ -96,7 +96,7 @@ function stepPed(p,dt,env){p.t+=dt;if(p.dead){p.deadT+=dt;if(p.anim!=='die')play
  // walk the ring; at a corner sometimes cross to the next block (straight on, over the crosswalk)
  if(!p.ring){p.speed=0;play(p,'idle');return;}
  const L=ringLen(p.ring),t0=p.ringT,sp=p.jog?3.1:1.35;p.ringT+=p.ringDir*sp*dt;
- if(env.crossAt&&Math.random()<.32){const r=p.ring,w=r.x1-r.x0,d=r.z1-r.z0,cs=[0,w,w+d,2*w+d];const a=((t0%L)+L)%L,b=((p.ringT%L)+L)%L;
+ if(env.crossAt&&!p.noCross&&Math.random()<.32){const r=p.ring,w=r.x1-r.x0,d=r.z1-r.z0,cs=[0,w,w+d,2*w+d];const a=((t0%L)+L)%L,b=((p.ringT%L)+L)%L;
   for(const k of cs){const hit=p.ringDir>0?(a<=k&&b>k)||(a>b&&(k>=a||k<b)):(a>=k&&b<k)||(b>a&&(k<=a||k>b));if(!hit)continue;const X=env.crossAt(p,k);if(X){p.cross=X;return;}}}
  const [tx,tz]=ringPos(p.ring,p.ringT+p.ringDir*.8);
  const want=Math.atan2(tx-p.x,tz-p.z);turnTo(p,want,dt*5);p.speed=sp;play(p,p.jog?'jog':'walk',{speed:p.jog?1:.95});move(p,dt,env,true);

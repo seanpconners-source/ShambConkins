@@ -29,6 +29,9 @@
 - A backup file now carries your progress in every campaign too.
 - Pro Mancala starts without the slow intro on a computer, and chat no longer locks it.
 
+## v0.100.5
+- More work on an unfinished Test Game.
+
 ## v0.100.4
 - More work on an unfinished Test Game.
 

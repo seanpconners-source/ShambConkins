@@ -132,6 +132,13 @@ function dress(x){const {bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard
  flat(gG,240,-1800,340,-372,-.02,10,gray(225));flat(gG,BOX.x0,BOX.z0,BOX.x1,BOX.z1,-.015,10,gray(225));
  for(const r of RINGS)flat(gP,r.x0-4,r.z0-4,r.x1+4,r.z1+4,.02,6);
  flat(gP,-32,-1966,32,GZ,.025,6);flat(gP,-70,-2130,70,-1960,.025,6);flat(gP,-60,GZ,60,ROAD_Z+9,.02,6);
+ // up I-71 between Cincinnati's edge and Kings Island (Dec 25): Montgomery and Blue Ash's subdivisions both sides, Blue Ash's
+ // office parks east of the highway, the Mason exit's shopping and a gas station (mw/fill.js; Cincinnati's own map part
+ // fills the land up to z -1300)
+ if(x.fill){const F=x.fill,keep=x.keep;flat(gG,-300,-1700,236,-1300,-.03,10,gray(220));flat(gG,340,-1700,900,-1300,-.03,10,gray(220));
+  F.town({x0:-300,z0:-1690,x1:236,z1:-1300},'suburb',keep);F.town({x0:560,z0:-1690,x1:900,z1:-1300},'suburb',keep);
+  F.office(420,-1340,46,26,4);F.office(490,-1420,38,24,3);F.office(420,-1460,30,20,5);
+  F.strip({x0:345,z0:-1620,x1:520,z1:-1540},'w',['fl:meijer','fl:homedepot']);F.gas(380,-1510,'fl:shell');F.strip({x0:120,z0:-1640,x1:236,z1:-1570},'e',['fl:skyline','fl:graeters','fl:cvs']);}
  // I-71: exit signs, a fence each side, a few trees and billboards
  cyl(Gp,301,0,-1500,.12,.12,6.2,6,gray(150));cyl(Gp,307,0,-1500,.12,.12,6.2,6,gray(150));boxP(Gp,300,3.6,-1500,308,6.4,-1499.92,[30,100,58,255]);sign(Gs,'ki:exit',[304,3.75,-1499.9],1,0,7.6,2.5,[0,0,1]);
  cyl(Gp,301,0,-900,.12,.12,6.2,6,gray(150));cyl(Gp,307,0,-900,.12,.12,6.2,6,gray(150));boxP(Gp,300,3.6,-900,308,6.4,-899.92,[30,100,58,255]);sign(Gs,'ki:mason',[304,3.75,-899.9],1,0,7.6,2.5,[0,0,1]);
