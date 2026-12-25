@@ -13,6 +13,13 @@ const ROWS6=[
  ['fred-mertz','Fred Mertz','I Love Lucy','🎩','William Frawley','scavenger','Belt above the ribs, wallet welded shut. Counts the chocolates and then the people.'],
  ['candy-supervisor','The Candy Factory Supervisor','I Love Lucy','📋','Elvia Allman','competitor','Runs the wrapping room like a battleship. Pleased exactly once, and it made everything worse.'],
  ['lucille-ball','Lucille Ball','I Love Lucy','📺','Lucille Ball','explorer','Comedian, studio boss, and the reason a starship ever got a second pilot. Here as herself.'],
+ // ---- the film games: Box Office Bomb and Movie Link
+ ['les-grossman','Les Grossman','Tropic Thunder','💼','Les Grossman','competitor','Studio boss. Reads two things: the grosses and the room. Dances exactly when it hurts the most.'],
+ ['kirk-lazarus','Kirk Lazarus','Tropic Thunder','🎭','Robert Downey Jr.','explorer','Five-time award winner who does not break character until the commentary track.'],
+ ['jeff-portnoy','Jeff Portnoy','Tropic Thunder','🍗','Jack Black','survivor','Star of the family comedies with all the noises. Having a very bad week in the jungle.'],
+ ['tugg-speedman','Tugg Speedman','Tropic Thunder','🐼','Ben Stiller','competitor','Action star of six identical sequels. Adopted a panda for about an hour.'],
+ ['jerry-gerber','Jerry','Be Kind Rewind','🧲','Jack Black','scavenger','Got a bit magnetised at the power station and wiped every tape in the shop. Will re-film them himself. All of them.'],
+ ['mike-coolwell','Mike','Be Kind Rewind','📼','Yasiin Bey','explorer','Minds the last video shop in Passaic. Camera, cardboard and a very short deadline.'],
  // ---- Workaholics
  ['adam-demamp','Adam DeMamp','Workaholics','💪','Adam DeVine','competitor','Self-appointed alpha of the cubicle. Sells nothing, flexes at everything.'],
  ['blake-henderson','Blake Henderson','Workaholics','🐻','Blake Anderson','survivor','Hair like a lion, coat like a bear, no meetings before noon.'],
@@ -29,5 +36,5 @@ const NEW_CHARACTERS6=ROWS6.map(([id,name,source,icon,actor,perk,line,extra={}])
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
 // the board landmarks for the sources that had none (src/data/iconicPlaces.js names them)
-const NEW_SOURCES6=['I Love Lucy','Workaholics'];
+const NEW_SOURCES6=['I Love Lucy','Workaholics','Tropic Thunder','Be Kind Rewind'];
 Object.assign(exports,{NEW_CHARACTERS6,ROWS6,NEW_SOURCES6});

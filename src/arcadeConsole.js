@@ -68,7 +68,7 @@ const COLLECTIONS=[
  // GAME SHOWS (owner, Dec 21): ONE tile, the Game Show Channel (the TV guide) = the only way into The Price Is Right,
  // Millionaire, Little Buff Boys and the rest (their games are guideOnly in gameRegistry); Trivia Night is its own tile
  ['!game-show-guide'],['@trivia'],
- ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead','tm-cones','griswold-lights']],
+ ['movies','Movie Night','Tarantino, Bond, Terminator and friends','tarantino-crazy88',['redrum-words','box-office-bomb','movie-link','@tarantino','@bond','@terminator','@hangman','raiders-ball-run','alien-sonar-grid','sean-of-the-dead','tm-cones','griswold-lights']],
  ['@casino'],['@pinball'],['@bosses']];
 // A collection that is just one franchise ('@casino') puts that franchise on the top shelf as it is.
 const GROUP=new Map();// key -> {key,title,sub,hero,cover,kids:[{f:key}|{id}],collection}
@@ -93,9 +93,9 @@ const CAT_IDS={
  retro:'frogger-heads pong-duel breakout-party task-tallest-thing asteroid-drift space-swarm space-swarm-versus space-swarm-coop snake-run pac-maze-duel moonraker-lander mars-missile-defense duck-hunt-turn crossy-chaos block-battle t800-scan-long driller-duel bubble-battle flappy-disaster paper-route banana-money-grab metal-gear-tank-duel derezzed-cycles snake-v-snake bomber-duel sewer-clash neon-ball-storm smb-world-1 cv-vampire-killer doom',
  sports:'thunder-rally rainbow-road-kart taskmaster-curling kart-grand-prix-pass kart-time-trial rainbow-balloon-battle fast-quarter-mile radical-bike major-league-bats major-league-fielding league-penalties baseketball-shootout color-of-money paddys-eight-ball happy-gilmore-golf kingpin-bowling underdog-dodgeball fight-night wind-archery disc-duel rink-rivals office-hockey-shootout taskmaster-curling sp-dodgeball',
  board:'shamb-uno goldfinger-rummy egyptian-rat-screw traitors-keep paddys-story traitors-guess-who matrix-ultimate greed-island-mancala deadite-checkers ten-forward-chess office-dots-boxes wopr-grid trek-mini-chess strategema-grid four-lights battleship-fog clue-whodunit clue-lineup monopoly-speed-die monopoly-auction chutes-ladder-rush chutes-spinner-showdown candy-color-dash smb3-nspade full-shambyahtzee',
- puzzle:'color-sort griswold-lights insane-aquarium crappy-crush sqwordle words-n-shit megatouch-photohunt brawndo-fruit-merge warehouse-shift matrix-hardline-hack alien-sonar-grid paddys-hole bricks-breaker-quest tm-cones simon-faceoff django-hangman django-hangman-showdown django-hangman-wanted bubble-battle block-battle',
+ puzzle:'redrum-words movie-link color-sort griswold-lights insane-aquarium crappy-crush sqwordle words-n-shit megatouch-photohunt brawndo-fruit-merge warehouse-shift matrix-hardline-hack alien-sonar-grid paddys-hole bricks-breaker-quest tm-cones simon-faceoff django-hangman django-hangman-showdown django-hangman-wanted bubble-battle block-battle',
  party:'taskmaster-micro-relay taskmaster-fruit-ninja taskmaster-sumo tm-cones microgame-rush rush-marathon review-pancakes newlywed-spirit roast-battle draw-it kitchen-service paddys-beer-pong flipadelphia-cup paddys-darts terminator-scan hungry-hungry-heads home-alone-paint-can angry-heads gopher-hunt tarantino-twist tarantino-adrenaline tarantino-standoff tarantino-chase bond-laser-vault bond-golden-gun bond-goldfinger-bomb sp-cheesy-poofs sp-killed-kenny snowball-fight candy-gumdrop-catch smb3-spade-slots',
- trivia:'price-bid-off newlywed-spirit',
+ trivia:'box-office-bomb movie-link price-bid-off newlywed-spirit',
  casino:'blackjack five-card roulette bond-baccarat liars-dice full-shambyahtzee',
  pinball:'bucketheadland-pinball black-sabbath-pinball king-gizzard-pinball',
  coop:'living-dead-horde space-swarm-coop rainbow-rivals'};

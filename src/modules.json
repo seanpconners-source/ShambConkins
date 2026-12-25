@@ -855,7 +855,18 @@
   "src/engines/speedItUp.js",
   "src/engines/sur/sim.js",
   "src/engines/sur/art.js",
-  "src/engines/lastCall.js"
+  "src/engines/lastCall.js",
+  "src/data/boxOffice.js",
+  "src/engines/links/sim.js",
+  "src/engines/bomb/sim.js",
+  "src/engines/redrum/sim.js",
+  "src/data/movieCasts.js",
+  "src/engines/links/art.js",
+  "src/engines/bomb/art.js",
+  "src/engines/redrum/art.js",
+  "src/engines/movieLink.js",
+  "src/engines/boxOffice.js",
+  "src/engines/redrumWords.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

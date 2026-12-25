@@ -1,0 +1,17 @@
+// Les Grossman's Box Office Bomb rules (pure): a meeting = ten questions about real grosses. Kinds: hi (did B make more than A), bomb (hit or bomb), num (name the
+// number on a dial), line (put four in order), odd (which one made the most). Money in millions of dollars.
+const {FILMS}=require('src/data/boxOffice.js');
+const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const MEET=[['The Mail Room',['hi','hi','bomb'],3.2,16],['The Reading Pile',['hi','bomb','odd'],2.6,15],['Lunch With an Agent',['hi','odd','num'],2.2,15],['The Pitch',['hi','bomb','line','num'],2,16],['Test Screening',['odd','bomb','num'],1.8,14],['Opening Weekend',['hi','line','odd'],1.7,14],['Awards Season',['num','line','bomb'],1.6,15],['The Sequel',['hi','odd','num','line'],1.5,13],['The Corner Office',['num','line','odd','bomb'],1.4,13],['Big Dance Number',['hi','num','line','odd','bomb'],1.3,12]].map(([name,kinds,gap,secs])=>({name,kinds,gap,secs}));
+const money=v=>v>=1000?`$${(v/1000).toFixed(2)} billion`:v>=10?`$${Math.round(v)} million`:v>=1?`$${(+v).toFixed(1).replace('.0','')} million`:`$${Math.round(v*1000)} thousand`;
+const HIT=f=>f.g>=f.b*2.2,BOMB=f=>f.g<f.b*1.25;
+function make(n,{seed=1,count=10}={}){const M=MEET[n%MEET.length],R=rng(seed*431+n*71),used=new Set(),big=FILMS.filter(f=>f.g>=18),pick=(ok=()=>true)=>{let L=big.filter(f=>!used.has(f.t)&&ok(f));if(!L.length)L=big.filter(ok);const f=L[Math.floor(R()*L.length)];used.add(f.t);return f;};const Q=[];let last=null;
+ for(let i=0;i<count;i++){let k=M.kinds[i%M.kinds.length];const g=M.gap;if(k==='hi'){const a=last&&R()<.7?last:pick(),b=pick(f=>{const r=f.g/a.g;return r>g||r<1/g?r<g*3.4&&r>1/(g*3.4):false;})||pick();Q.push({k,a,b,ans:b.g>a.g?1:0});last=b;}else if(k==='bomb'){const f=R()<.5?pick(BOMB):pick(HIT);Q.push({k,f,ans:HIT(f)?1:0});last=f;}else if(k==='num'){const f=pick(q=>q.g>=25);Q.push({k,f,ans:f.g});last=f;}else{const L=[];let t=0;while(L.length<(k==='line'?4:3)&&t++<300){const f=pick(q=>L.every(o=>{const r=q.g/o.g;return r>g*.92||r<1/(g*.92);}));if(f&&!L.includes(f)&&L.every(o=>{const r=f.g/o.g;return r>1.15||r<.87;}))L.push(f);}const O=[...L].sort((a,b)=>b.g-a.g);Q.push(k==='line'?{k,L,ans:O.map(f=>L.indexOf(f))}:{k,L,ans:L.indexOf(O[0])});last=O[0];}}
+ return {n,M,Q,i:0,score:0,right:0,streak:0,best:0,mood:.5,left:M.secs,over:null,log:[],ev:[]};}
+const need=w=>Math.ceil(w.Q.length*.6);
+// answer: hi/bomb 0|1, odd index, num millions, line = indexes from most to least. null = out of time. Returns {ok,pts,close}
+function answer(w,v){const q=w.Q[w.i];if(!q||w.over)return null;let ok=false,k=0;if(v!=null){if(q.k==='num'){const r=Math.abs(Math.log(v/q.ans)/Math.log(2));k=Math.max(0,1-r/1.6);ok=r<.5;}else if(q.k==='line'){const good=q.ans.filter((j,i)=>v[i]===j).length;k=good/q.ans.length;ok=good===q.ans.length;}else{ok=v===q.ans;k=ok?1:0;}}
+ w.streak=ok?w.streak+1:0;w.best=Math.max(w.best,w.streak);const pts=Math.round((k*(q.k==='line'||q.k==='num'?220:140)+(ok?Math.max(0,w.left)*6:0))*(1+.1*Math.min(6,Math.max(0,w.streak-1))));w.score+=pts;if(ok)w.right++;w.mood=Math.max(0,Math.min(1,w.mood+(ok?.13:k>.4?-.03:-.16)));w.log.push({q,v,ok,pts,k});return {ok,pts,k};}
+function next(w){w.i++;w.left=w.M.secs*(['num','line'].includes(w.Q[w.i]?.k)?1.5:1);if(w.i>=w.Q.length)w.over={won:w.right>=need(w)};return !w.over;}
+const stars=w=>w.right>=w.Q.length*.9?3:w.right>=w.Q.length*.75?2:w.right>=need(w)?1:0;
+Object.assign(exports,{FILMS,MEET,money,HIT,BOMB,make,answer,next,need,stars});

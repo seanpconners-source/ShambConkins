@@ -6,7 +6,10 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  thunderrally:lazy('src/engines/thunderRally.js','thunderRally'),
  liveforever:lazy('src/engines/liveForever.js','liveForever'),
  speeditup:lazy('src/engines/speedItUp.js','speedItUp'),
- lastcall:lazy('src/engines/lastCall.js','lastCall')};
+ lastcall:lazy('src/engines/lastCall.js','lastCall'),
+ movielink:lazy('src/engines/movieLink.js','movieLink'),
+ boxoffice:lazy('src/engines/boxOffice.js','boxOffice'),
+ redrumwords:lazy('src/engines/redrumWords.js','redrumWords')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -22,5 +25,11 @@ const games=[
  {...N,id:'lucy-chocolates',engine:'speeditup',title:'I Love Lucy: Speed It Up a Little!',source:'I Love Lucy',icon:'🍫',category:'retro',level:'body',duration:'about a minute a shift',soloKind:'levels',
   rules:'Chocolates come down the belt. Tap to wrap each one before the hatch; flick away the ones you cannot get to: up into the hat, sideways into your mouth, down the front of the dress. When the supervisor looks, nobody may be hiding or chewing. Twelve shifts alone, or two belts at once for two.'},
  {...N,id:'sur-last-call',engine:'lastcall',title:'Vanderpump Rules: Last Call at SUR',source:'Vanderpump Rules',icon:'🍸',category:'shows',level:'body',duration:'about a minute a night',soloKind:'levels',
-  rules:'Tend bar in West Hollywood. Hold a bottle to pour and let go at the gold line, shake the shaken ones, add the garnish and the drink slides over. The staff keeps walking up with gossip: it costs seconds and fills the ratings bar. Twelve nights in three bars alone; two players pour for the same guests, best tips win.'}];
+  rules:'Tend bar in West Hollywood. Hold a bottle to pour and let go at the gold line, shake the shaken ones, add the garnish and the drink slides over. The staff keeps walking up with gossip: it costs seconds and fills the ratings bar. Twelve nights in three bars alone; two players pour for the same guests, best tips win.'},
+ {...N,id:'movie-link',engine:'movielink',title:'Be Kind Rewind: Movie Link',source:'Be Kind Rewind',icon:'📼',category:'party',level:'body',duration:'about a minute a shelf',soloKind:'levels',
+  rules:'Two films are linked when somebody is in both. Tap tapes to get from the film on the counter to the one on the return slip, one shared actor at a time. Wrong tapes cost seconds and late fees. Twenty-four shelves alone; two players race through the same tapes for the most links.'},
+ {...N,id:'box-office-bomb',engine:'boxoffice',title:'Les Grossman’s Box Office Bomb',source:'Tropic Thunder',icon:'💣',category:'party',level:'body',duration:'about two minutes a meeting',soloKind:'levels',
+  rules:'A furious studio boss asks what films really made, worldwide. More or less, hit or bomb, line four up, or drag the money to the number. Six right out of ten and you are hired; a streak makes him dance. Ten meetings alone; two players answer the same questions.'},
+ {...N,id:'redrum-words',engine:'redrumwords',title:'The Shining: REDRUM',source:'The Shining',icon:'🪓',category:'puzzle',level:'body',duration:'about ninety seconds a night',soloKind:'levels',
+  rules:'Drag through neighbouring letters to type words while the hotel wakes up. Words that also read backwards count double. Letters go bad, hallways shift, the lamps die and the cold speeds up the clock. Ten nights alone; two players get the same letters.'}];
 Object.assign(exports,{engines,games,events:[]});

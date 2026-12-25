@@ -21,7 +21,7 @@ const {lengthChips}=require("src/data/gameLength.js");
 // Engines that open on their own title/menu screen (Seanic, SMB, Sean of a Gun, The Price Is Right guide, the Pool Hall...):
 // our title screen is never shown for them (owner, Dec 20): Play starts straight on theirs, Exit goes back to the Arcade
 // and a finished run shows the plain result card (gameLauncher). Their mode is picked on the Arcade hero.
-const OWN_TITLE=new Set(['lastcall','speeditup','liveforever','thunderrally','louderthanhell','megashamb','shambofpersia','midwest','broforce','sonic3','marioBros','sotn','sundown','boxing','chase','brawler','partyPrice','arcadegolf',
+const OWN_TITLE=new Set(['redrumwords','boxoffice','movielink','lastcall','speeditup','liveforever','thunderrally','louderthanhell','megashamb','shambofpersia','midwest','broforce','sonic3','marioBros','sotn','sundown','boxing','chase','brawler','partyPrice','arcadegolf',
  'crappycrush','bricksQuest','doom','strands','pinball','minigolf','pool','bowling','headlaunch','hole','penalty','partySimon','blocks',
  'mancala','castlevania','stickdot']);
 const ownTitle=g=>!!g&&OWN_TITLE.has(g.engine);
