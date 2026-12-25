@@ -374,5 +374,10 @@ function placeName(x,z){
  if(z<-1850&&z>-2490&&x<-4422&&x>-5942)return 'I-65';
  if(z<=-1680&&x<-3700){const lm=LANDMARKS.find(l=>{const cc=l;return x>=cc.x0&&x<=cc.x0+(l.id==='circle'?144:l.id==='lucas'?216:(l.id==='jw'||l.id==='eiteljorg')?88:72)&&z>=cc.z0&&z<=cc.z0+(l.id==='circle'||l.id==='statehouse'?168:l.id==='lucas'?130:84);});return lm?lm.name:'Downtown Indianapolis';}
  {const n=onPath(x,z,160)&&I74.near(x,z);if(n){const f=n.s/I74.len;return x>OH_IN?'I-74 · Ohio':f<.72?'I-74 · Indiana':'I-74 · Shelby County';}}
- if(x<-330&&z<-322&&z>-1500)return 'I-74 · Ohio';return null;}
+ if(x<-330&&z<-322&&z>-1500)return 'I-74 · Ohio';
+ // off the highway in the country: the town you're in or the county (real I-74: Hamilton County OH, then Dearborn, Ripley,
+ // Decatur and Shelby counties in Indiana), from the nearest point of the road
+ if(x<-480&&x>-4500&&z<-1200&&z>-2600){let bd=1e18,bs=0;const P=I74.pts;for(let i=0;i<P.length;i+=4){const d=(P[i][0]-x)**2+(P[i][1]-z)**2;if(d<bd){bd=d;bs=I74.cum[i];}}
+  if(bd<1100*1100){const f=bs/I74.len;const T=[[.30,.355,'Harrison, OH'],[.505,.56,'Batesville, IN'],[.615,.67,'Greensburg, IN'],[.745,.80,'Shelbyville, IN']].find(t=>f>t[0]-.01&&f<t[1]+.01&&bd<650*650);if(T)return T[2];
+   return x>OH_IN?'Hamilton County, OH':f<.47?'Dearborn County, IN':f<.59?'Ripley County, IN':f<.71?'Decatur County, IN':f<.9?'Shelby County, IN':'Marion County, IN';}}return null;}
 Object.assign(exports,{OH_IN,SHIFT,I74,PATHS,onPath,makePath,I74X,CORNERS,CURVES,onCurve,EE,OTR,KI,CHI,CINCY,RIVERPOINTE,WORLD,REGIONS,NS,EW,HWY,cells,LANDMARKS,special,CIRCLE,HOME,HOME_POOL,USS,LC_O,Z80,WRD,Z82,EXITS,OVERPASSES,edgeBoxes,inRegion,inCincy,placeName,MER,PERRY,IX0,IX1,IZ0,IZ1,WATER,BRIDGES,inWater,waterAt,onBridge,onRoad,polyStrips,rectPts,cutBridges,inPoly,scan});

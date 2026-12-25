@@ -121,14 +121,21 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  // graded); the hills rise beyond the fence, out of reach behind the edge walls, so only the scenery follows them.
  const HA=s=>{const f=s/PT.len,M=32;return f<.3?M*Math.max(0,(f-.22)/.08):f<.55?M:f<.68?M*(1-(f-.55)/.13):0;};
  const nzz=(x,z)=>Math.sin(x/173+Math.sin(z/311)*1.7)*.5+Math.sin(z/229-x/401)*.35+Math.sin((x+z)/97)*.15;
- const hillAt=(s,o,x,z)=>{const a=HA(s);if(a<=0)return 0;const r=Math.max(0,Math.min(1,(Math.abs(o)-110)/220));return a*r*r*(3-2*r)*(.55+.45*nzz(x,z));};
+ // the towns at the exits (Dec 25: "fill in with what is actually in this area"): Harrison (Ohio side of the line),
+ // Batesville, Greensburg, Shelbyville; each = [s0,s1,side,o0,o1] along the road, and the exit's own services strip
+ // (gas, fast food, a motel) on the other side. The fields and the hills stand back from them.
+ const TOWNS=[[.30,.355,-1,110,520,'Harrison'],[.505,.56,1,110,480,'Batesville'],[.615,.67,-1,110,560,'Greensburg'],[.745,.80,1,110,600,'Shelbyville'],[.86,.955,-1,110,640,'Indianapolis'],[.86,.955,1,110,640,'Indianapolis']].map(([a,b,sd,o0,o1,nm])=>({s0:a*PT.len,s1:b*PT.len,sd,o0,o1,nm}));
+ const SERV=IND.EXITS.slice(1).map(([es],i)=>({s0:es-90,s1:es+120,sd:i%2?-1:1,o0:95,o1:240}));
+ const inBox=(s,o,B)=>s>B.s0&&s<B.s1&&o*B.sd>B.o0&&o*B.sd<B.o1;
+ const townK=(s,o)=>{let k=1;for(const B of [...TOWNS,...SERV]){if(o*B.sd<=0)continue;const ds=Math.max(B.s0-s,0,s-B.s1),dd=Math.max(B.o0-o*B.sd,0,o*B.sd-B.o1),d=Math.hypot(ds,dd);k=Math.min(k,Math.min(1,d/120));}return k;};
+ const hillAt=(s,o,x,z)=>{const a=HA(s)*townK(s,o);if(a<=0)return 0;const r=Math.max(0,Math.min(1,(Math.abs(o)-110)/220));return a*r*r*(3-2*r)*(.55+.45*nzz(x,z));};
  const lift=(m0,h)=>{if(!h)return;const m1=snapG();for(const [g,n1] of m1){const n0=m0.get(g)??0;for(let i=n0;i<n1;i+=3)g.P[i+1]+=h;}};
  {const HS0=Math.max(S0,PT.len*.22),HS1=PT.len*.68,DS=25,DO=40;
   for(const sx of [-1,1])for(let s=HS0;s<HS1;s+=DS)for(let o=100;o<900;o+=DO){
    const pa=PT.at(s),pb=PT.at(Math.min(HS1,s+DS)),sb=Math.min(HS1,s+DS),C=[[pa,s,o],[pa,s,o+DO],[pb,sb,o+DO],[pb,sb,o]].map(([p,ss,oo])=>{const q=off(p,oo*sx);return [q[0],hillAt(ss,oo,q[0],q[1]),q[1]];});
    let A=0;for(let i=0;i<4;i++){const a=C[i],b=C[(i+1)%4];A+=a[0]*b[2]-b[0]*a[2];}const Q=A>0?[...C].reverse():C;
    const ux=Q[2][0]-Q[0][0],uy=Q[2][1]-Q[0][1],uz=Q[2][2]-Q[0][2],vx=Q[3][0]-Q[1][0],vy=Q[3][1]-Q[1][1],vz=Q[3][2]-Q[1][2];let n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];if(n[1]<0)n=n.map(v=>-v);const l=Math.hypot(...n)||1;n=n.map(v=>v/l);
-   const fld=((Math.floor(s/310)*7+Math.floor(o/430)*3+(sx>0?1:0))%5+5)%5,k=fld===4?'grass':fld%2?'beans':'corn';
+   const fld=((Math.floor(s/310)*7+Math.floor(o/430)*3+(sx>0?1:0))%5+5)%5,k=fld===4?'grass':fld%2?'beans':'corn';if(TOWNS.concat(SERV).some(B=>inBox(s+DS/2,(o+DO/2)*sx,B)))continue;/* the town's own ground */
    quad(bk(k),Q[0],Q[1],Q[2],Q[3],n,Q.map(q=>[q[0]/8,q[2]/8]));
    // woods on the steeper slopes and in the hollows
    if(n[1]<.96&&rnd()<.65){const t=[(Q[0][0]+Q[2][0])/2,(Q[0][2]+Q[2][2])/2];tree(t[0]+rnd()*10-5,t[1]+rnd()*10-5,(Q[0][1]+Q[2][1])/2-.3);}}}
@@ -137,13 +144,26 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
   let last=null;for(let s=S0;s<S1;s+=4){const f=off(PT.at(s),90*sx);boxP(Gp,f[0]-.06,0,f[1]-.06,f[0]+.06,1.3,f[1]+.06,[110,90,70,255]);if(last&&((s-S0)%20===0)){wire(last,f,.6);wire(last,f,1.1);}if((s-S0)%20===0)last=f;}
   // fields beyond it: corn and soybeans in strips along the road, a tree line between fields
   let s=S0;while(s<S1){const len=180+rnd()*260,k=rnd()<.6?'corn':'beans',e=Math.min(S1,s+len-6),a=PT.at(s),b=PT.at(e);
-   if(!(HA(s)>0||HA(e)>0))flatQ(bk(k),[off(a,91*sx),off(a,700*sx),off(b,700*sx),off(b,91*sx)],.015,8);
+   if(!(HA(s)>0||HA(e)>0)&&!TOWNS.concat(SERV).some(B=>B.sd===sx&&e>B.s0-20&&s<B.s1+20))flatQ(bk(k),[off(a,91*sx),off(a,700*sx),off(b,700*sx),off(b,91*sx)],.015,8);
    if(rnd()<.7)for(let d=0;d<600;d+=14+rnd()*10){const t=off(PT.at(e+3),(100+d)*sx);tree(t[0],t[1],hillAt(e+3,100+d,t[0],t[1]));}
    s+=len;}
   // a few lone trees in the verge
   for(let s=S0;s<S1;s+=60+rnd()*140)if(rnd()<.4){const t=off(PT.at(s),(30+rnd()*50)*sx);tree(t[0],t[1],0);}}
  // farmsteads: white house, red barn with a gambrel roof, silos, a grain bin (off the road on alternate sides)
- for(let s=S0+150,i=0;s<S1-150;s+=420+rnd()*260,i++){const sx=i%2?1:-1,o=140+rnd()*160,f=off(PT.at(s),sx*o),m0=snapG();farm(f[0],f[1],sx);lift(m0,hillAt(s,o,f[0],f[1]));}
+ for(let s=S0+150,i=0;s<S1-150;s+=420+rnd()*260,i++){const sx=i%2?1:-1,o=140+rnd()*160;if(TOWNS.concat(SERV).some(B=>B.sd===sx&&s>B.s0-80&&s<B.s1+80))continue;const f=off(PT.at(s),sx*o),m0=snapG();farm(f[0],f[1],sx);lift(m0,hillAt(s,o,f[0],f[1]));}
+ // the towns and the exit services (mw/fill.js), only on ground the town owns
+ if(x.fill){const F=x.fill;const side=(px,pz)=>{let bd=1e18,bs=0;for(let i=0;i<PT.pts.length;i+=3){const q=PT.pts[i],d=(q[0]-px)**2+(q[1]-pz)**2;if(d<bd){bd=d;bs=PT.cum[i];}}if(bd>900*900)return null;const p=PT.at(bs);return {s:bs,o:((px-p.x)*p.nx+(pz-p.z)*p.nz)};};
+  const box=B=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const ss of [B.s0,(B.s0+B.s1)/2,B.s1])for(const oo of [B.o0,B.o1]){const q=off(PT.at(ss),oo*B.sd);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1]);}return {x0,z0,x1,z1};};
+  for(const B of TOWNS){const R=box(B);F.town(R,'suburb',(a0,b0,a1,b1)=>{for(const [px,pz] of [[a0,b0],[a1,b0],[a0,b1],[a1,b1]]){const q=side(px,pz);if(!q||!inBox(q.s,q.o,{...B,o0:B.o0+20}))return true;}return false;});
+   // the old town square: a courthouse on the main street (Greensburg's has the famous tree growing out of its tower)
+   const c=off(PT.at((B.s0+B.s1)/2),B.sd*(B.o0+B.o1)/2);walls(bk('brickTan'),c[0]-14,c[1]-14,c[0]+14,c[1]+14,0,14,8,7.2,W,{top:true,topG:Gp});walls(bk('stone'),c[0]-4,c[1]-4,c[0]+4,c[1]+4,14,26,8,8,W);blob(Gp,c[0],30,c[1],B.nm==='Greensburg'?4.2:2.4,B.nm==='Greensburg'?[70,120,50,255]:[90,96,100,255],1);}
+  SERV.forEach((B,i)=>{const p=PT.at((B.s0+B.s1)/2),g=off(p,B.sd*150);F.gas(g[0],g[1],['fl:speedway','fl:marathon','fl:shell','fl:pilot'][i%4]);
+   const q=off(PT.at(B.s0+40),B.sd*200);walls(bk('shop'),q[0]-9,q[1]-7,q[0]+9,q[1]+7,0,4.6,4.6,4.6,W,{top:true,topG:Gp});sign(Gs,['fl:wendys','fl:waffle','fl:steaknshake','fl:cracker'][i%4],[q[0],4.75,q[1]-7.1],0,0,10,1.1,[0,0,-1]);
+   const m=off(PT.at(B.s1-30),B.sd*190);walls(bk('house'),m[0]-20,m[1]-6,m[0]+20,m[1]+6,0,6.2,8,7,W,{top:true,topG:Gp});sign(Gs,'fl:motel',[m[0],6.3,m[1]-6.1],0,0,12,1.2,[0,0,-1]);flat(ga,m[0]-22,m[1]-20,m[0]+22,m[1]-7,.02,8);});}
+ // round Indianapolis (Dec 25): the south side's neighbourhoods below downtown (Fountain Square, Garfield Park, Beech Grove),
+ // Whitestown's distribution warehouses west of I-65 and Zionsville's subdivisions north of Whitestown
+ if(x.fill){const F=x.fill,keep=x.keep;flat(gG,-5300,-1460,-3000,-1000,-.032,10,gray(222));F.town({x0:-5300,z0:-1460,x1:-3000,z1:-1220},'urban',keep);F.town({x0:-5300,z0:-1220,x1:-3000,z1:-1000},'suburb',keep);
+  F.yard({x0:-6900,z0:-3000,x1:-6260,z1:-2460},keep);F.town({x0:-6050,z0:-3560,x1:-5550,z1:-3060},'suburb',keep);}
  // overpasses: a county road bridge across the highway (deck, rails, piers outside the shoulders), square to the road
  for(const s of IND.OVERPASSES){const p=PT.at(s),yaw=Math.atan2(-p.nz,p.nx);// local x = across the highway
   obox(Gp,p.x,6.45,p.z,160,.45,5,yaw,gray(175));for(const sz of [-1,1]){const q=[p.x+p.tx*4.8*sz,p.z+p.tz*4.8*sz];obox(Gp,q[0],7.4,q[1],160,.5,.2,yaw,gray(195));}
