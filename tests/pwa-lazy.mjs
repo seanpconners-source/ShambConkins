@@ -21,7 +21,7 @@ const songsRow=await page.evaluate(async()=>{document.querySelector('[data-actio
 check(/songs &? ?(and )?pictures for offline play \(\d+ MB/i.test(songsRow),`Settings offers the songs download: "${(songsRow.match(/pictures for offline play[^\n]*/)||[''])[0]}"`);
 // open Hangman: its Sunset Riders songs come in
 await page.evaluate(()=>{void window.ShambConkins.requestGame({id:'django-hangman-showdown',origin:'arcade',quick:true});});
-for(let t=0;t<60&&(await counts()).mp3<40;t++)await page.waitForTimeout(1000);
+for(let t=0;t<60&&(await counts()).mp3<40;t++){await page.evaluate(()=>[...document.querySelectorAll('#dialog[open] button')].find(b=>/^Start game/.test(b.textContent.trim()))?.click());await page.waitForTimeout(1000);}
 c=await counts();check(c.mp3>=40&&c.mp3<120,`opening Hangman downloads its songs and only those (${c.mp3} MP3)`);
 await page.evaluate(()=>{const s=window.ShambConkins.store.session;if(s)s.finish([0,0],'test');});await page.waitForTimeout(1500);
 await page.evaluate(()=>{const d=document.querySelector('#dialog[open]');if(d)[...d.querySelectorAll('button')].find(b=>/back|arcade|done|ok/i.test(b.textContent))?.click();});
