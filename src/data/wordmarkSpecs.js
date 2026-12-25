@@ -490,6 +490,8 @@ Nickelodeon GUTS;#ffe05a,#ff5a1f;GUTS;f=bungee;g=#7a3fff
 GUTS;#ffe05a,#ff5a1f;GUTS;f=bungee;g=#7a3fff
 Nirvanna the Band the Show;#ffffff,#ffe05a;NIRVANNA/~THE BAND THE SHOW;f=bodoni;g=
 @creep
+The Ring;#dff0f4,#7fa8b8;~THE/RING;f=playfair
+The Exorcist;#e8c8ff,#7a4ab0;~THE/EXORCIST;f=playfair
 Halloween;#ffb04a,#e0601a;HALLOWEEN;f=playfair
 The Texas Chain Saw Massacre;#ffe05a,#e0302a;~THE TEXAS/CHAIN SAW/MASSACRE;f=bangers
 Beetlejuice;#e8ffb0,#5fc83a;BEETLEJUICE

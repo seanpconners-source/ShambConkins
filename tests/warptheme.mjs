@@ -10,7 +10,8 @@ const drain=async(max=30)=>{for(let i=0;i<max;i++){const st=await page.evaluate(
   if(window.ShambConkins.store.session){document.querySelector('[data-action=exit-game]')?.click();return 'game';}
   return S.store.busy?'busy':'idle';});if(st==='idle'&&i>1)return;await page.waitForTimeout(350);}};
 for(let i=0;i<40;i++){await page.waitForTimeout(300);await drain(2);const ready=await page.evaluate(()=>!!window.ShambConkins.store.run&&!window.ShambConkins.store.busy);if(ready&&i>8)break;}
-const ids=await page.evaluate(()=>Object.keys(window.ShambConkins.warpThemes));
+// node tests/warptheme.mjs [id-regex]: only those zones (each takes ~20 s; run a few at a time side by side)
+const only=new RegExp(process.argv[2]||'.'),ids=(await page.evaluate(()=>Object.keys(window.ShambConkins.warpThemes))).filter(id=>only.test(id));
 for(const id of ids){
  await page.evaluate(id=>{const S=window.ShambConkins,run=S.store.run;if(run.mainBoard){run.board=run.mainBoard;delete run.mainBoard;}const b=S.buildWarpBoard(id,'test:'+id);run.mainBoard=run.board;run.board=b;run.warp={id,returns:run.players.map(q=>q.node),bossId:b.warp.bossId};for(const q of run.players){q.visited=[];q.node=b.realms.warp.start;}run.maxTurns=9999;run.finished=false;run.phase='board';run.pending=null;run.roundsWithoutGame=0;S.store.busy=false;S.updateBoard(true);},id);
  const theme=await page.evaluate(id=>window.ShambConkins.warpThemes[id],id);

@@ -38,7 +38,7 @@ const {showLevelCard,dismissLevelCard}=require("src/levelCard.js");
 const {levelLabel,levelInfo}=require("src/levels.js");
 const {showBossCard,showDragBanner,showGentlemenCard,showSmashCard,showLandingBanner}=require("src/levelCard.js");
 const {warpTransition}=require("src/warpFx.js");
-const {buildWarpBoard,pickWarpId,WARP_DEFS}=require("src/warpBoards.js");
+const {buildWarpBoard,pickWarpId,pickWarpBoss,WARP_DEFS}=require("src/warpBoards.js");
 const {WARP_THEMES,warpTheme,warpItem,warpCard,warpFortune}=require("src/warpThemes.js");
 const {ensureLevelBosses,bossById,castleName,bossTierFor,BOSS_TIERS}=require("src/bossGate.js");
 const {GAMES, PHONE_TASK, gameById}=require("src/gameRegistry.js");
@@ -239,8 +239,8 @@ async function announceLevel(p){
 
 // ------------------------------------------------------------ warp zones and bosses
 async function enterWarpZone(pipe=null){
- const run=store.run,token=movementToken,id=pickWarpId(run,random),def=WARP_DEFS[id],boss=bossById(def.bossId);
- const choice=await showDialog({title:'A warp pipe!',source:def.source,rare:true,body:`${def.title}. ${def.intro} You will both be warped there.${boss?id==='bond-lair'?` ${boss.name} waits in SPECTRE HQ at the end: beat him and he hands over a Bond villain neither of you has.`:id==='south-park'?` ${boss.name} is stomping around Stark’s Pond at the end: beat her and Barbra Streisand joins you. Every game you win in town recruits another South Park character.`:` ${boss.name} guards the castle at the end, and beating them unlocks a new character.`:''}${boss&&id!=='pokemon'?' First one to the end wins the zone; the other is dragged to the boss at half a point a space.':''}`,choices:[{label:`Jump in · ${def.title}`,value:'go',primary:true},{label:'Walk on by',value:'no'}]});
+ const run=store.run,token=movementToken,id=pickWarpId(run,random),def=WARP_DEFS[id],boss=def.bossIds?null:bossById(def.bossId);
+ const choice=await showDialog({title:'A warp pipe!',source:def.source,rare:true,body:`${def.title}. ${def.intro} You will both be warped there.${boss?id==='bond-lair'?` ${boss.name} waits in SPECTRE HQ at the end: beat him and he hands over a Bond villain neither of you has.`:id==='south-park'?` ${boss.name} is stomping around Stark’s Pond at the end: beat her and Barbra Streisand joins you. Every game you win in town recruits another South Park character.`:` ${boss.name} guards the castle at the end, and beating them unlocks a new character.`:''}${(boss||def.bossIds)&&id!=='pokemon'?' First one to the end wins the zone; the other is dragged to the boss at half a point a space.':''}`,choices:[{label:`Jump in · ${def.title}`,value:'go',primary:true},{label:'Walk on by',value:'no'}]});
  if(choice===null||store.run!==run||token!==movementToken)return;
  if(choice!=='go'){if(pipe){(pipe.warpDeclined||=[]).push(run.current);saveRun();}await finishEncounter();return;}
  if(pipe)pipe.warpUsed=true;
@@ -253,9 +253,9 @@ function nextBossTier(bossId){const p=store.profile,best=p.bossTiers?.[bossId]??
 // Swap the party onto warp board `id` (from a pipe, or a New Game started on Warp Zones: they come back to where they
 // stood, i.e. the start of Level I). Remembers the warp in the profile so New Game can offer it.
 async function warpInto(run,id,{instant=false}={}){
- const def=WARP_DEFS[id],boss=bossById(def.bossId);
- const board=buildWarpBoard(id,`${run.seed}:${run.turn}`);if(boss)board.warp.bossName=boss.name;
- run.warpsVisited=[...(run.warpsVisited||[]),id];run.warp={id,returns:run.players.map(q=>q.node),bossId:def.bossId,realm:run.board.nodes[run.players[run.current].node]?.realm};
+ const def=WARP_DEFS[id],bossId=pickWarpBoss(id,store.profile,random),boss=bossById(bossId);
+ const board=buildWarpBoard(id,`${run.seed}:${run.turn}`);board.warp.bossId=bossId;if(boss)board.warp.bossName=boss.name;
+ run.warpsVisited=[...(run.warpsVisited||[]),id];run.warp={id,returns:run.players.map(q=>q.node),bossId,realm:run.board.nodes[run.players[run.current].node]?.realm};
  {const seen=store.profile.warpsSeen||=[];if(!seen.includes(id)){seen.push(id);saveProfile(store.profile);}}
  logRun(`The party warps to ${def.title}.`);saveRun();
  const swap=()=>{run.mainBoard=run.board;run.savedTraps=run.traps;run.traps=[];run.savedMarks=run.marks||[];run.marks=[];run.board=board;for(const q of run.players){q.warpVisited=q.visited;q.visited=[];q.node=board.realms.warp.start;}run.camera='follow';run.pan=null;focusBoardAction(run,run.players.map(q=>q.node));updateBoard(true);};
@@ -278,7 +278,9 @@ async function southParkWelcome(run){
 }
 // Rancho Cucamonga and the Machine Works: somebody from around there joins each player on arrival.
 const LOCALS={rancho:{place:'Rancho Cucamonga',ids:['adam-demamp','blake-henderson','anders-holmvik','karl-hevacheck','jillian-belk','montez-walker','bill-telamericorp','waymond-womano']},
- machine:{place:'the Machine Works',ids:['dave-bowman','ref-alexmurphy','neo','trinity-matrix','morpheus-matrix','terminator','ripley']}};
+ machine:{place:'the Machine Works',ids:['dave-bowman','ref-alexmurphy','neo','trinity-matrix','morpheus-matrix','terminator','ripley']},
+ scifi:{place:'the Wrong Side of Space',ids:['agent-j','agent-k','frank-pug','dizzy-flores','carmen-ibanez','jean-rasczak','career-zim','rico','dwayne-hicks','william-hudson','jenette-vasquez','newt-jorden','bishop-android','obi-wan','r2-d2','c-3po','han-solo','luke','leia','chewie','scotty','uhura','bones-mccoy','will-riker','spock']},
+ deadend:{place:'Dead End',ids:['laurie-strode','dr-loomis','nancy-thompson','sidney-prescott','dewey-riley','gale-weathers','tommy-jarvis','sally-hardesty','danny-torrance','kirsty-cotton','andy-barclay','samara-morgan','regan-macneil','father-karras','ash','macready']}};
 async function localsWelcome(run,L){
  for(const q of run.players){const have=new Set(availableCharacters(store.profile,q.owner)),open=L.ids.filter(id=>!have.has(id)&&canRecruit(store.profile,id,q.owner));if(!open.length)continue;
   const actual=recruitReward(store.profile,open[Math.floor(random()*open.length)],q.owner);if(!actual)continue;

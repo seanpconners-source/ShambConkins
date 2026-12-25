@@ -65,6 +65,13 @@ const PRESETS={
  hyrule:[['stars',0,{n:60}],['mountains',.4,{}],['fog',1,{n:10,col:'rgba(180,140,255,.14)'}],['embers',1.5,{n:30,col:'#ffd23c'}]],
  southpark:[['mountains',.4,{col:'#5a6a8a'}],['snow',1.2,{n:120}],['clouds',.7,{n:5,col:'rgba(255,255,255,.25)'}]],
  lair:[['mountains',.4,{col:'#2a1712'}],['glowlines',.6,{col:'#c8161d'}],['embers',1.4,{n:70,col:'#ff5a1f'}]],
+ hive:[['pillars',1,{col:'#18242c'}],['waves',.6,{col:'#5a7a4a'}],['fog',1.2,{n:14,col:'rgba(150,200,150,.13)'}],['embers',.9,{n:18,col:'#b6ff4a'}]],
+ klendathu:[['stars',0,{n:80}],['mountains',.4,{col:'#5a2a20'}],['embers',1.4,{n:50,col:'#ff8a3a'}],['fog',1,{n:8,col:'rgba(255,160,90,.12)'}]],
+ worldsfair:[['stars',0,{n:70}],['skyline',.5,{dark:true,tall:1.1}],['spots',0,{}],['foliage',1.2,{n:12}]],
+ boiler:[['bricks',.4,{}],['glowlines',.6,{col:'#ff7a1a'}],['embers',1.5,{n:80,col:'#ff7a2a'}],['fog',1,{n:10,col:'rgba(255,140,70,.13)'}]],
+ camp:[['stars',0,{n:60}],['foliage',.7,{n:30}],['fog',1.2,{n:14,col:'rgba(170,200,230,.16)'}]],
+ slaughter:[['bricks',.3,{}],['banners',1,{col:'#7a1a10'}],['embers',1.3,{n:30,col:'#ffb060'}],['fog',1,{n:8,col:'rgba(200,120,80,.12)'}]],
+ suburb:[['stars',0,{n:90}],['skyline',.5,{dark:true,tall:.7,win:'#ffd87a'}],['foliage',1.1,{n:18}],['fog',1.3,{n:8,col:'rgba(180,180,220,.12)'}]],
  office:[['wallpaper',.4,{s:60}],['tiles',.7,{s:70,a:'rgba(255,255,255,.05)',b:'rgba(0,0,0,.08)'}],['pillars',1,{col:'#5e847c'}],['clouds',1.5,{n:4,col:'rgba(255,255,255,.16)'}]],
  greenhill:[['clouds',.5,{n:6}],['tiles',.8,{s:52,a:'#c98a3a',b:'#a86a22'}],['hills',1,{}]]
 };

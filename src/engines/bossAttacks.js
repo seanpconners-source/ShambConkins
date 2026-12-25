@@ -252,7 +252,7 @@ function* gumdrops(F,pp){const p=D(pp,{n:4});const n=cnt(F,p.n);F.say('Gumdrop M
 function* jailbars(F,pp){const p=D(pp,{n:3});const tele=tl(F,1.1);F.say('Go directly to jail!');
  for(let r=0;r<p.n;r++){const gaps=F.rand()<.5?1:2,gapW=118;const gx=[clampN(F.target().x,gapW/2+12,F.W-gapW/2-12)];if(gaps>1)gx.push(clampN(F.W-gx[0]+(F.rand()-.5)*40,gapW/2+12,F.W-gapW/2-12));
   const bars=[];for(let x=18;x<F.W-10;x+=36)if(gx.every(g=>Math.abs(x-g)>gapW/2+8))bars.push(x);F.sfx('charge');
-  for(const x of bars){F.warn({shape:'rect',x,y:F.H/2+40,w:20,h:F.H,dur:tele,col:'#ff3b2f'});F.hazard({shape:'rect',x,y:F.H/2+40,w:20,h:F.H,tele,dur:1,tween:{x,y:F.H/2+40,t:.18,fromY:-F.H},col:'#d8d8d8',kind:'bar'});}
+  for(const x of bars){F.warn({shape:'rect',x,y:F.H/2+40,w:20,h:F.H,dur:tele,col:'#ff3b2f'});F.hazard({shape:'rect',x,y:F.H/2+40,w:20,h:F.H,tele,dur:1,tween:{x,y:F.H/2+40,t:.18,fromY:-F.H},col:'#d8d8d8',kind:F.bossId==='pinhead-boss'?'chain':'bar'});}
   for(const g of gx)F.warn({shape:'rect',x:g,y:F.H/2+40,w:gapW,h:F.H,dur:tele+.2,col:'#5dff9a',mark:'safe',alpha:.14});
   yield tele+1.5;}
  yield .3;}
@@ -343,9 +343,29 @@ function* carpet(F,pp){const p=D(pp,{n:6,r:54});const b=F.boss,dir=F.rand()<.5?1
  for(let i=0;i<n;i++){const x=((dir>0?i:n-1-i)+.5)/n*F.W;F.warn({shape:'circle',x,y,r:p.r,dur:fl,col:'#ff7a1a',mark:'!'});
   F.bullet({x:b.x,y:b.y+30,vx:0,vy:0,kind:'bomb',r:12,life:fl+.5,ghost:true,sx:b.x,sy:b.y+30,tx:x,ty:y,ft:fl,br:p.r,sh:cnt(F,3),sp:150*F.k.spd,step:lobBombStep});yield 1.3/n;}
  yield fl;F.place(b.hx,-280);F.move(b.hx,b.hy,.9,'out');yield 1.2;}
-const PATTERNS={ambush,bombs,carpet,aimed,fan,spiral,rain,laser,dive,minions,homing,ring,edge,gapwall,strike,wave,lob,bounce,
+// ---- Dec 25: the sci-fi and horror warps' own moves
+// SABRE THROW: a spinning blade flies to where you are and comes back the same way; the lane lights up first.
+function* saberthrow(F,pp){const p=D(pp,{n:2});const tele=tl(F,.95);
+ for(let i=0;i<p.n;i++){const m=F.muzzle('r'),t=F.targets()[i%F.targets().length]||F.target(),a=F.aim(m,t),len=Math.min(620,Math.hypot(t.x-m.x,t.y-m.y)+110),ex=clampN(m.x+Math.cos(a)*len,24,F.W-24),ey=clampN(m.y+Math.sin(a)*len,120,F.H-40);
+  F.pose('windup',tele);F.sfx('charge');F.warn({shape:'circle',x:ex,y:ey,r:44,dur:tele+.55,col:'#ff3b30',mark:'!'});
+  F.hazard({shape:'circle',x:m.x,y:m.y,r:30,tele,dur:.62,col:'#ff3b30',kind:'saber',tween:{x:ex,y:ey,t:.6}});yield tele+.62;F.sfx('shot');
+  F.hazard({shape:'circle',x:ex,y:ey,r:34,tele:.02,dur:1.05,col:'#ff3b30',kind:'saber',tween:{x:m.x,y:m.y,t:1}});
+  for(let j=0;j<cnt(F,5);j++)F.shot(ex,ey,j/cnt(F,5)*TAU+i,165*F.k.spd,pinkOpts({kind:'orb'},j===1));yield .95;}
+ yield .5;}
+// EGG CHAMBER: eggs land around the arena; shoot them before they open, or something quick comes out.
+function* eggs(F,pp){const p=D(pp,{n:4,hp:4});if(F.minionCount()>7)return;const n=cnt(F,p.n);F.say('*wet clicking*');F.sfx('charge');F.pose('windup',.8);
+ for(let i=0;i<n;i++){const y=F.wide?150+((i*97)%5)*62:250+((i*97)%4)*56;F.minion({x:F.W*(i+.5)/n+(F.rand()-.5)*40,y,r:19,hp:p.hp,kind:'egg',ang:PI/2,turn:1.7,speed:0,run:145*F.k.spd,hatch:2.9+i*.35,life:9.5,step:eggStep,keep:true});F.sfx('spawn');yield .22;}
+ yield 2.4;}
+function eggStep(F,m,dt){if(m.age<m.hatch)return;if(m.kind==='egg'){m.kind='hugger';m.r=13;m.speed=m.run;m.hp=Math.min(m.hp,2);F.sfx('spawn');}homingStep(F,m,dt);}
+// FOUR BLADES: four parallel cuts across the whole arena, through where you stand; the gaps between them are safe.
+function* rake(F,pp){const p=D(pp,{n:3});const tele=tl(F,1);
+ for(let i=0;i<p.n;i++){const ts=F.wide?F.alive():[F.target()],a=PI/2+(i%2?-1:1)*(.32+F.rand()*.3),gap=F.wide?74:66;F.pose('windup',tele);F.sfx('charge');
+  for(const t of ts){const nx=-Math.sin(a),ny=Math.cos(a),off=(F.rand()-.5)*gap;for(let j=0;j<4;j++){const q=(j-1.5)*gap+off;F.hazard({shape:'beam',x:t.x+nx*q-Math.cos(a)*900,y:t.y+ny*q-Math.sin(a)*900,a,w:17,len:1900,tele,dur:.4,col:'#f4f6ff'});}}
+  yield tele;F.pose('fire',.35);F.sfx('shot');F.shake(4);yield .75;}
+ yield .4;}
+const PATTERNS={saberthrow,eggs,rake,ambush,bombs,carpet,aimed,fan,spiral,rain,laser,dive,minions,homing,ring,edge,gapwall,strike,wave,lob,bounce,
  doors,rinka,wilybomb,riddle,bullettime,stab,shockwave,glove,puddles,piledriver,iceshards,slam,lockon,ladle,shock,plates,hounds,volley,sidedash,greatknife,rocket,balloons,batswarm,spiderheads,tentaclegrid,flamebreath,gumdrops,jailbars,hypno,flail,passage,energyball,wrecking,trapdoor,zinthar,sickles};
-const SIGNATURES={doors:'POD BAY DOORS',rinka:'RINKA SWARM',wilybomb:'WILY BOMB',riddle:'RIDDLE ME THIS',bullettime:'BULLET TIME',stab:'LIQUID BLADE',shockwave:'SHOCKWAVE',glove:'IRON GLOVE',puddles:'VENOM PUDDLES',piledriver:'SPINNING PILEDRIVER',iceshards:'ICE ERUPTION',slam:'MOUNTAIN SLAM',lockon:'PLASMA LOCK-ON',ladle:'SOUP LADLE',shock:'SHOCK THERAPY',plates:'KITTEN PLATES',hounds:'RELEASE THE HOUNDS',volley:'ROYAL VOLLEY',sidedash:'HOVERBOARD RUSH',greatknife:'GREAT KNIFE',rocket:'ROCKET LAUNCHER',balloons:'FLOATING BALLOONS',batswarm:'BAT SWARM',spiderheads:'SPIDER HEADS',tentaclegrid:'TENTACLE GRID',flamebreath:'FLAME BREATH',gumdrops:'GUMDROP BOUNCE',jailbars:'GO TO JAIL',hypno:'HYPNO RINGS',flail:'SPIN FLAIL',passage:'SECRET PASSAGE',energyball:'REFLECT THE ORB',wrecking:'WRECKING BALL',trapdoor:'PIRANHA TRAPDOORS',zinthar:'TRIANGLE OF ZINTHAR',sickles:'DEATH’S SICKLES'};
+const SIGNATURES={saberthrow:'SABRE THROW',eggs:'EGG CHAMBER',rake:'FOUR BLADES',doors:'POD BAY DOORS',rinka:'RINKA SWARM',wilybomb:'WILY BOMB',riddle:'RIDDLE ME THIS',bullettime:'BULLET TIME',stab:'LIQUID BLADE',shockwave:'SHOCKWAVE',glove:'IRON GLOVE',puddles:'VENOM PUDDLES',piledriver:'SPINNING PILEDRIVER',iceshards:'ICE ERUPTION',slam:'MOUNTAIN SLAM',lockon:'PLASMA LOCK-ON',ladle:'SOUP LADLE',shock:'SHOCK THERAPY',plates:'KITTEN PLATES',hounds:'RELEASE THE HOUNDS',volley:'ROYAL VOLLEY',sidedash:'HOVERBOARD RUSH',greatknife:'GREAT KNIFE',rocket:'ROCKET LAUNCHER',balloons:'FLOATING BALLOONS',batswarm:'BAT SWARM',spiderheads:'SPIDER HEADS',tentaclegrid:'TENTACLE GRID',flamebreath:'FLAME BREATH',gumdrops:'GUMDROP BOUNCE',jailbars:'GO TO JAIL',hypno:'HYPNO RINGS',flail:'SPIN FLAIL',passage:'SECRET PASSAGE',energyball:'REFLECT THE ORB',wrecking:'WRECKING BALL',trapdoor:'PIRANHA TRAPDOORS',zinthar:'TRIANGLE OF ZINTHAR',sickles:'DEATH’S SICKLES'};
 // step functions by name (online the other phone rebuilds bullets from player 1's phone and needs their steps)
-const STEPS={lobBombStep,balloonStep,batStep,bombStep,freezeStep,glideDown,headStep,homingStep,houndStep,hoverStep,orbitStep,sickleStep};
+const STEPS={eggStep,lobBombStep,balloonStep,batStep,bombStep,freezeStep,glideDown,headStep,homingStep,houndStep,hoverStep,orbitStep,sickleStep};
 Object.assign(exports,{PATTERNS,SIGNATURES,K,TAU,STEPS});

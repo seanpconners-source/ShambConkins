@@ -16,6 +16,7 @@ const {NEW_CHARACTERS3}=require("src/data/legendsPack3.js");
 const {NEW_CHARACTERS4}=require("src/data/legendsPack4.js");
 const {NEW_CHARACTERS5}=require("src/data/legendsPack5.js");
 const {NEW_CHARACTERS6}=require("src/data/legendsPack6.js");
+const {NEW_CHARACTERS7}=require("src/data/legendsPack7.js");
 const {LEGENDS_TRIVIA}=require("src/data/legendsTrivia.js");
 const {TRIVIA3}=require("src/data/trivia3.js");
 const {WARP_TRIVIA}=require("src/data/warpTrivia.js");
@@ -57,6 +58,7 @@ ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS3.filter(c=>!ACTIVE_CATALOG.char
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS4.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS5.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS6.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
+ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS7.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...LAIR_VILLAIN_CHARACTERS);
 ACTIVE_CATALOG.characters.push(...SOUTH_PARK_CHARACTERS);
 ACTIVE_CATALOG.characters.push(...DEALER_CHARACTERS.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));

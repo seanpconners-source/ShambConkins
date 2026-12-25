@@ -130,6 +130,23 @@ const WARP_ITEMS=[
  ...packItems('The Terminator',[['tin-hat','Tin Foil Hat','🎩','cloak',3]],'wz-').map(rare),
  ...packItems('Chopping Mall',[['mall-badge','Mall Security Badge','🪪','gateDividend',6]],'wz-').map(rare),
  ...packItems('The Matrix',[['red-pill','Red Pill','💊','preview']],'wz-').map(rare),
+ // the Wrong Side of Space
+ ...packItems('Star Wars',[['tractor-beam','Tractor Beam Remote','🧲','pushOther',4],['blue-milk','Blue Milk','🥛','bundle',{points:4,shields:1}]],'wz-').map(rare),
+ ...packItems('Star Trek',[['hull-plate','Spare Hull Plate','🛡️','bundle',{shields:2}]],'wz-').map(rare),
+ ...packItems('Men in Black',[['galaxy-collar','Cat Collar with a Galaxy on It','🐈','gateDividend',6]],'wz-').map(rare),
+ ...packItems('Aliens',[['knuckle-gloves','Knuckle-Knife Gloves','🧤','cloak',3],['pulse-torch','Shoulder Lamp','🔦','preview']],'wz-').map(rare),
+ ...packItems('Moon',[['moon-suit','Second-Hand Moon Suit','🧑‍🚀','bundle',{shields:1,ward:1}]],'wz-').map(rare),
+ ...packItems('Starship Troopers',[['hold-music','Federal Broadcast','📺','bounty',4]],'wz-').map(rare),
+ challenge('drop-order','Drop Order','Starship Troopers','🪂','gate-army','Report to the gate: start Live Forever right now.'),
+ // Dead End
+ ...packItems('A Nightmare on Elm Street',[['strong-coffee','A Seventh Coffee','☕','rollDouble']],'wz-').map(rare),
+ ...packItems('Halloween',[['porch-light','Porch Light','💡','preview'],['spare-fuse','Spare Fuse','🔌','bundle',{ward:1,points:3}]],'wz-').map(rare),
+ ...packItems('Friday the 13th',[['camp-whistle','Camp Whistle','🎽','pushOther',4]],'wz-').map(rare),
+ ...packItems('Scream',[['good-running-shoes','Shoes You Can Run In','👟','forward',6]],'wz-').map(rare),
+ ...packItems('The Ring',[['rewind-fee','Unlabelled Tape','📼','strongTrap',6]],'wz-').map(rare),
+ ...packItems('The Texas Chain Saw Massacre',[['car-keys','Keys to Somebody’s Truck','🛻','bundle',{boost:3,rollFloor:4}]],'wz-').map(rare),
+ ...packItems('The Exorcist',[['dead-batteries','Flashlight, No Batteries','🔦','badDie']],'wz-').map(rare),
+ challenge('typewriter-page','Page from the Typewriter','The Shining','📄','redrum-words','All work and no play: start Redrum right now.'),
  challenge('arm-cannon','Arm Cannon','Mega Man','🦾','mega-shamb','Strap it on: start Mega Shamb right now.')
 ];
 Object.assign(exports,{WARP_ITEMS});

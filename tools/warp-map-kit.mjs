@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {chromium, browserLaunchOptions, root} from '../tests/lib.mjs';
 import {req} from '../tests/load.mjs';
-const B = req('src/warpBoards.js'), S2 = req('src/warpScenes2.js'), ST = {rancho: S2.RANCHO_ST, machine: S2.MACHINE_ST}, out = path.join(root, 'docs/art-for-gpt/warp-map-templates'), css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+const B = req('src/warpBoards.js'), S2 = req('src/warpScenes2.js'), S3 = req('src/warpScenes3.js'), ST = {rancho: S2.RANCHO_ST, machine: S2.MACHINE_ST, scifi: S3.SPACE_ST, deadend: S3.DEAD_ST}, out = path.join(root, 'docs/art-for-gpt/warp-map-templates'), css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
 const LOOK = {
   rancho: 'a sunny Southern California suburb at golden hour seen from above like a theme park map: palm trees, low stucco houses, a party house with three garden chairs on its roof and a kiddie pool in the garden, a van with a lizard painted on it, a taco truck, a corner shop, a bus bench, a dull beige two-storey office at the top right',
   machine: 'the inside of a gigantic evil robot factory seen from above like a theme park map: steel floor plates, pipes, big gears, a glowing pot of molten steel, a white space-station room with one red camera eye, a tiny wild west saloon, a small pink shopping mall, a truck with a goblin grille, a glowing neon grid, and a dark tower with a red eye at the top right',
@@ -15,6 +15,8 @@ const LOOK = {
   'mario-world': 'a bright cartoon grassland map with hills with eyes, palm trees, a pipe or two, a fort and a desert corner', clue: 'the floor plan of a rich old mansion seen from above: ballroom, library, study, kitchen, lounge, conservatory, secret passages',
   hyrule: 'a fantasy kingdom map: green fields, a dark forest, a lake, a graveyard, a mountain and a castle', 'green-hill': 'sunny tropical hills with checkered brown earth, loops, waterfalls and sunflowers',
   'bond-lair': 'a secret base inside a hollow volcano: rocket on its pad, monorail, shark pool, control room, crater open to the stars', 'south-park': 'a small snowy mountain town in simple cut-paper style: main street, school, bus stop, frozen pond, mountains',
+  scifi: 'deep space as a theme park map: a small desert world with two suns and white domes, a round steel moon that is still being built, a sleek white starship, a crashed horseshoe-shaped wreck with leathery eggs, a red rocky world full of giant beetles with a little fort, a glass office block, all our own designs, no film logos or exact film ships',
+  deadend: 'a small American town on Halloween night seen from above like a theme park map: a summer camp by a misty lake, a video shop, white hedges, a green-doored house on a maple street, a boiler room, a lonely farmhouse, a big old mountain hotel, a toy shop, a cabin in the woods and a crooked mansion at the end of the road under a huge moon; no people, no gore',
   castlevania: 'a gothic castle and its grounds at night as an old map: graveyard, clock tower, bridge, waterfall caves, great hall, keep under a huge moon'};
 fs.rmSync(out, {recursive: true, force: true}); fs.mkdirSync(out, {recursive: true});
 const browser = await chromium.launch(browserLaunchOptions()), page = await browser.newPage({viewport: {width: 1200, height: 800}});

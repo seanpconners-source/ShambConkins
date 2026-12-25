@@ -631,6 +631,8 @@ Workaholics|TelAmeriCorp
 Fear and Loathing in Las Vegas|Bat Country
 Lost|The Hatch
 The Shining|The Overlook Hotel
+The Ring|The Well
+The Exorcist|The Stairs in Georgetown
 WarioWare (Nintendo)|WarioWare HQ
 WarioWare: Smooth Moves|The Smooth Moves Studio
 Wayne’s World|Stan Mikita’s
