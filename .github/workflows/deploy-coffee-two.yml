@@ -1,0 +1,35 @@
+name: Deploy the second coffee page
+
+# Deploys coffee-two/ as its own Cloudflare Worker, "holiday-coffee". It never touches coffee/ or the game.
+on:
+  push:
+    branches:
+      - claude/sharp-brahmagupta-nb1qcp
+    paths:
+      - 'coffee-two/**'
+      - '.github/workflows/deploy-coffee-two.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-coffee-two
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'seanpconners-source/ShambConkins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: coffee-two
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: coffee-two
+          wranglerVersion: '4.152.0'
+          command: deploy
