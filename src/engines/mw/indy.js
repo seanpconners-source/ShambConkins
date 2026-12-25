@@ -8,7 +8,7 @@
 // White River = HOME (the owner's house, a wooded lot; NO address anywhere in the game, it is just "Home"); west on I-65
 // to Whitestown's business park = UNLIMITED SAVORY SYSTEMS (the owner's work). Hand-placed from public knowledge and the
 // owner's own photos/plans (kept off the repo). Pure data, no DOM; city.js merges it into the map.
-const CHI=require("src/engines/mw/chicago.js");const KI=require("src/engines/mw/kingsIsland.js");const OTR=require("src/engines/mw/otr.js");const EE=require("src/engines/mw/eastEnd.js");/* the East End along Kellogg Ave */// Over-the-Rhine + the West End (Union Terminal)// Kings Island + I-71 (mw/kingsIsland.js)// the road on to Gary and Chicago (merged in below)
+const AIRS=require("src/engines/mw/airports.js");/* the airports (CVG, Lunken, IND, Gary): their roads, boxes, highways in */const CHI=require("src/engines/mw/chicago.js");const KI=require("src/engines/mw/kingsIsland.js");const OTR=require("src/engines/mw/otr.js");const EE=require("src/engines/mw/eastEnd.js");/* the East End along Kellogg Ave */// Over-the-Rhine + the West End (Union Terminal)// Kings Island + I-71 (mw/kingsIsland.js)// the road on to Gary and Chicago (merged in below)
 const CINCY={x0:-330,x1:1090,z0:-378,z1:800};// the old map (everything else is 'north')
 const MER=-4142;// Meridian St (the middle of downtown Indy)
 const XS=[['West St',-4430],['Senate Ave',-4358],['Capitol Ave',-4286],['Illinois St',-4214],['Meridian St',MER],['Pennsylvania St',-4070],['Delaware St',-3998],['Alabama St',-3926],['East St',-3854]];
@@ -45,7 +45,7 @@ const NS=[
  // dead ends (one node each, no segment): the side streets stop short of Keystone, Solana Pl / Solana Way curve away
  ['',XSTUB,ZA,ZA],['',XSTUB,ZB,ZB],['',XSTUB,ZBEACH,ZBEACH],['',XE205,ZB,ZB],['',XSPL_E,ZSPL,ZSPL],['',XSWAY_E,ZSWAY,ZSWAY],['',XCL+120,Z82,Z82],
  ['Fieldstone Dr',PERRY,-2930,-2418],['Park Dr',-5622,-2930,-2690],
- ...CHI.NS,...KI.NS,...OTR.NS,...EE.NS];
+ ...CHI.NS,...KI.NS,...OTR.NS,...EE.NS,...AIRS.LIST.flatMap(a=>a.roads?a.roads.NS:[])];
 const EW=[
  ['',-1112,-1960,-1960],// Perfect North's lot (the end of Perfect Place)
  ...ZS.filter(([n])=>n!=='Market St').map(([n,z])=>[n,z,IX0,IX1]),
@@ -55,7 +55,7 @@ const EW=[
  ['E 82nd St',Z82,MER,XCL+120],['E 80th St',Z80,MER,WRD],['',ZA,XSTUB,WRD],['',ZB,XSTUB,XE205],['Beach Ave',ZBEACH,XSTUB,WRD],['E 78th St',Z78,MER,WRD],
  ['Solana Pl',ZSPL,XSOLDR,XSPL_E],['Solana Way',ZSWAY,XSOLDR,XSWAY_E],
  ['Whitestown Pkwy',-2930,PERRY,-5622],['Perry Blvd',-2690,PERRY,-5622],
- ...CHI.EW,...KI.EW,...OTR.EW,...EE.EW];
+ ...CHI.EW,...KI.EW,...OTR.EW,...EE.EW,...AIRS.LIST.flatMap(a=>a.roads?a.roads.EW:[])];
 const HWY=new Set(['I-74','I-65',...CHI.HWY,...KI.HWY]);
 
 // where you can be (the edge walls fill everything else in WORLD)
@@ -95,11 +95,15 @@ const I74=makePath('I-74',[[I74X,I74Z0,0],[I74X,-1680,260],[-1800,-1800,3000],[-
 // (real order going west: the Ohio line, the Lawrenceburg / St. Leon exit for Perfect North, then Sunman and Batesville)
 const PN_A=(()=>{let bi=4,bd=1e18;for(let i=4;i<I74.pts.length-2;i+=4){const d=Math.abs(I74.cum[i]-I74.len*.45);if(d<bd){bd=d;bi=i;}}return I74.pts[bi];})();
 const PNRD=makePath('Perfect Place',[[PN_A[0],PN_A[1],0],[PN_A[0]-6,-1560,160],[-1560,-1290,200],[-1730,-1150,200],[-1960,-1112,0]]);PNRD.local=true;
-const PATHS=[I74,PNRD];
+// the airport highways: I-71/75 + I-275 from Covington to CVG, I-70 from downtown Indy to IND (mw/airports.js)
+const AIRPATHS=AIRS.LIST.filter(a=>a.path).map(a=>{const P=makePath(a.path.name,a.path.pts);P.local=!!a.path.local;P.ap=a.id;return P;});
+const PATHS=[I74,PNRD,...AIRPATHS];
+// CVG's road climbs from Covington onto the airport's hill (a graded cut through the hills: mw/terrain.js addPathPad)
+{const TRN=require("src/engines/mw/terrain.js");const P=AIRPATHS.find(q=>q.ap==='cvg');if(P)TRN.addPathPad(P.pts,P.cum,Math.max(0,TRN.gridAt0(P.pts[0][0],P.pts[0][1])),AIRS.AIRPORTS.cvg.h,9,55);}
 // open ground round the path (the edge walls fill everything else): a box round it every 40 m
 const PATH_BOX=[];for(const P of PATHS)for(let s=0;s<=P.len;s+=40){const p=P.at(s);PATH_BOX.push({x0:p.x-70,x1:p.x+70,z0:p.z-70,z1:p.z+70,name:P.name,hwy:!P.local});}
 const onPath=(x,z,m)=>PATHS.some(P=>x>P.box.x0&&x<P.box.x1&&z>P.box.z0&&z<P.box.z1&&(P.near(x,z)?.d??1e9)<m);
-const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),...PATH_BOX,
+const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),...PATH_BOX,...AIRS.REGIONS,
  {x0:-640,x1:-320,z0:-362,z1:-310,name:'9th St'},
  {x0:-4522,x1:-3782,z0:-2590,z1:-1680,name:'Downtown Indianapolis'},
  {x0:-4202,x1:-2942,z0:-4230,z1:-3730,name:'Keystone at the Crossing'},
@@ -110,7 +114,7 @@ const REGIONS=[CINCY,RIVERPOINTE,...CURVES.map(c=>c.box),...PATH_BOX,
  {x0:-6122,x1:-5582,z0:-3000,z1:-2350,name:'Whitestown'},
  {...require("src/engines/mw/skiHill.js").BOX,name:'Perfect North Slopes'},
  ...CHI.REGIONS,...KI.REGIONS,...OTR.REGIONS,...EE.REGIONS];
-const WORLD={x0:CHI.WORLD.x0,x1:EE.BOX.x1,z0:CHI.WORLD.z0,z1:1022};
+const WORLD={x0:CHI.WORLD.x0,x1:EE.BOX.x1,z0:CHI.WORLD.z0,z1:AIRS.AIRPORTS.cvg.box.z1+20};/* down to CVG's south fence */
 
 // Indy blocks. The four blocks round Meridian & Market are one: Monument Circle.
 function cells(){const out=[],xs=XS.map(q=>q[1]),zs=ZS.map(q=>q[1]);
@@ -365,9 +369,12 @@ function edgeBoxes(top=9){const xs=[...new Set([WORLD.x0,WORLD.x1,...REGIONS.fla
  out.push({x0:WORLD.x0-40,x1:WORLD.x0,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},{x0:WORLD.x1,x1:WORLD.x1+40,z0:WORLD.z0-40,z1:WORLD.z1+40,top,kind:'edge'},
   {x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z0-40,z1:WORLD.z0,top,kind:'edge'},{x0:WORLD.x0,x1:WORLD.x1,z0:WORLD.z1,z1:WORLD.z1+40,top,kind:'edge'});
  return out;}
-const inCincy=(x,z)=>OTR.inside(x,z)||EE.inside(x,z)||x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
+// CVG and its road are drawn with Cincinnati (zone 'c': the hills under them)
+const CVGP=AIRPATHS.find(P=>P.ap==='cvg'),onCvg=(x,z)=>AIRS.inBox(AIRS.AIRPORTS.cvg,x,z,30)||(x>CVGP.box.x0&&x<CVGP.box.x1&&z>CVGP.box.z0&&z<CVGP.box.z1&&(CVGP.near(x,z)?.d??1e9)<80);
+const inCincy=(x,z)=>OTR.inside(x,z)||EE.inside(x,z)||onCvg(x,z)||x>=CINCY.x0&&x<=CINCY.x1&&z>=CINCY.z0&&z<=CINCY.z1||x>=RIVERPOINTE.x0&&x<=RIVERPOINTE.x1&&z>=RIVERPOINTE.z0&&z<=RIVERPOINTE.z1;
 // a place name for the HUD
 function placeName(x,z){
+ {const ap=AIRS.airportAt(x,z);if(ap)return ap.place;if(onCvg(x,z))return 'I-71/75 · Northern Kentucky';}
  {const n=CHI.placeName(x,z)||KI.placeName(x,z)||OTR.placeName(x,z)||EE.placeName(x,z);if(n)return n;}
  if(x<-5542)return 'Whitestown, IN';
  if(z<-2570&&x>-4242&&x<-2900){const w=onBridge(x,z)?null:waterAt(x,z);if(w)return w.name;

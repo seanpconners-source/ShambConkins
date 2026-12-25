@@ -47,7 +47,7 @@ function shoreNear(city,x,z,r=6){let best=null,bd=1e9;for(let rr=1;rr<=r;rr+=.5)
 // the marinas: where to rent, which boats, the spot each boat waits in (on the water, nose along the bank)
 const MARINAS=[
  {id:'landing',name:'Public Landing',city:'Cincinnati',at:[290,343],boats:[['jetski',268,347.3,Math.PI/2],['jetski',276,347.3,Math.PI/2],['speedboat',290,347.9,Math.PI/2],['pontoon',306,348.1,Math.PI/2]]},
- {id:'newport',name:'Newport Riverfront · BB Riverboats',city:'Newport, KY',at:[440,616],boats:[['jetski',426,608.7,-Math.PI/2],['jetski',434,608.7,-Math.PI/2],['pontoon',448,608.1,-Math.PI/2],['speedboat',464,608.3,-Math.PI/2]]},
+ {id:'newport',name:'Newport Riverfront',city:'Newport, KY',at:[440,616],boats:[['jetski',426,608.7,-Math.PI/2],['jetski',434,608.7,-Math.PI/2],['pontoon',448,608.1,-Math.PI/2],['speedboat',464,608.3,-Math.PI/2]]},
  {id:'fourseasons',name:'Four Seasons Marina',city:'East End',at:[2300,343],boats:[['pontoon',2268,348.1,Math.PI/2],['pontoon',2280,348.1,Math.PI/2],['jetski',2292,347.3,Math.PI/2],['jetski',2300,347.3,Math.PI/2],['speedboat',2312,347.9,Math.PI/2]]},
  {id:'dusable',name:'DuSable Harbor',city:'Chicago',at:[-7467,-10380],boats:[['speedboat',-7458.6,-10398,Math.PI],['jetski',-7459,-10388,Math.PI],['jetski',-7459,-10382,Math.PI],['pontoon',-7458.5,-10370,Math.PI]]}];
 const PRICE={jetski:40,pontoon:60,speedboat:90};

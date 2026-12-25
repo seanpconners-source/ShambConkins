@@ -9,7 +9,7 @@ const C=require("src/engines/mw/city.js");
 const FILL=require("src/engines/mw/fill.js");
 const RK=require("src/engines/mw/roadKit.js");
 const RP=require("src/engines/mw/ramps.js");
-const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
+const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const AIRW=require("src/engines/mw/airWorld.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
 const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");
 const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
@@ -260,7 +260,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   ...C.IND.KI.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','EMPRESS CHILI','#1d4f9b','#f2b51d'],['lm:convention','DUKE ENERGY CONVENTION CENTER','#0a2a4a','#ffffff'],['lm:iccindy','INDIANA CONVENTION CENTER','#1a1a1a','#ffffff'],['lm:heritage','HERITAGE BANK CENTER','#0a2a4a','#ffffff'],['lm:tql','TQL STADIUM','#f05123','#13294b'],['lm:victory','VICTORY FIELD','#c8102e','#ffffff'],['lm:ratefield','RATE FIELD','#000000','#ffffff'],['lm:steelyard','U.S. STEEL YARD','#1b3a6b','#ffffff'],
   ['lm:ballpark','GREAT AMERICAN BALL PARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
-  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS];
+  ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS,...AIRW.LABELS,...require("src/engines/mw/riverboats.js").LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
  const sign=(g,key,p,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
@@ -585,6 +585,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});SKI.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,rnd,mover,lampPos,lampHead,fill:FL});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover,fill:FL,keep:keepOut});
  else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover,fill:FL});}
+ AIRW.dress({bk,Gp,Gs,quad,walls,boxP,obox,cyl,sign,lampHead,fill:FL,atlasAt:k=>A.at[k]},zone);// the airports (mw/airWorld.js)
  RP.dress({bk,Gp,Gs,quad,boxP,sign},C.zoneOf,zone);// stunt jump ramps
  // ---- billboards with the Price Is Right commercials: on mid-height roofs facing the street, a few on walls
  { let k=1;const cands=city.blds.filter(b=>!b.y0&&!b.rot&&b.h>12&&b.h<34&&(b.x1-b.x0)>14&&!b.lm);for(let i=cands.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cands[i],cands[j]]=[cands[j],cands[i]];}

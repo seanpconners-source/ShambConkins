@@ -815,7 +815,11 @@
   "src/engines/mw/fill.js",
   "src/engines/mw/skiHill.js",
   "src/engines/mw/ski.js",
-  "src/engines/mw/streetScenes.js"
+  "src/engines/mw/streetScenes.js",
+  "src/engines/mw/airports.js",
+  "src/engines/mw/flight.js",
+  "src/engines/mw/airWorld.js",
+  "src/engines/mw/riverboats.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
