@@ -927,7 +927,11 @@
   "src/engines/guts/sim.js",
   "src/data/kits/guts.js",
   "src/engines/guts/art.js",
-  "src/engines/aggroCrag.js"
+  "src/engines/aggroCrag.js",
+  "src/engines/paper/sim.js",
+  "src/data/kits/paper.js",
+  "src/engines/paper/art.js",
+  "src/engines/paper/scene.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
