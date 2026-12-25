@@ -15,7 +15,7 @@ const LIGHT=`
 uniform vec3 uSun,uSunCol,uSky,uGround,uFogCol,uEye;uniform vec2 uFog;uniform float uHFog;uniform float uUnlit,uAlpha;uniform vec4 uTint;
 uniform mediump sampler2DShadow uShadow;uniform mat4 uSVP;uniform float uShadowK;uniform vec4 uSBox;
 uniform vec4 uPL[12],uPLC[12],uPLD[12];uniform int uPLN;
-uniform float uTone,uExpo,uWet,uSpec;// city extras (0 = off): filmic tone mapping + grade, wet ground, sun specular
+uniform float uTone,uExpo,uWet,uSpec,uGloss;// city extras (uGloss = a clear-coat: car paint mirrors the sky) (0 = off): filmic tone mapping + grade, wet ground, sun specular
 vec3 toLin(vec3 c){return c*c;}
 vec3 outCol(vec3 lin){if(uTone>0.){vec3 x=lin*uExpo;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,1.08)*vec3(1.015,1.,.975);return sqrt(max(x,0.));}return sqrt(max(lin,0.));}
 float sunShadow(vec3 wp,vec3 N){if(uShadowK<=0.)return 1.;
@@ -34,6 +34,8 @@ vec4 shadeE(vec3 base,vec3 n,vec3 wp,vec3 emis){
   float cone=uPLD[i].w>0.?smoothstep(uPLD[i].w,mix(uPLD[i].w,1.,.5),dot(-L,uPLD[i].xyz)):1.;
   col+=lin*uPLC[i].rgb*(a*a)*cone*(max(dot(N,L),0.)*.8+.2);}
  float rim=pow(1.-max(dot(N,V),0.),3.);col+=lin*uSky*rim*.6;
+ if(uGloss>0.){vec3 Rf=reflect(-V,N);float up=clamp(Rf.y,-1.,1.);vec3 env=up>0.?mix(uSky*1.25,uSky*.55+uSunCol*.05,pow(1.-up,3.)):uGround*.45;float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);
+  col=mix(col,env,clamp(fr*uGloss*1.2+.06*uGloss,0.,1.));vec3 Hs=normalize(uSun+V);col+=uSunCol*pow(max(dot(N,Hs),0.),180.)*uGloss*2.2*sh*step(0.,dot(N,uSun));}
  // sun glints (Fresnel) and, in the rain, ground that is darker, glossy and mirrors the sky
  float wk=uWet*smoothstep(.8,.97,N.y);if(uSpec>0.||wk>0.){vec3 H=normalize(uSun+V);float nh=max(dot(N,H),0.),fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);
   col*=1.-wk*.38;col+=uSunCol*pow(nh,mix(40.,260.,wk))*(uSpec+wk*2.5)*fr*sh*step(0.,dot(N,uSun))*4.;col=mix(col,toLin(uSky)*.9,fr*wk*.6);}
@@ -75,12 +77,20 @@ void main(){vec4 t=texture(uT,vU)*vC;if(t.a<uCut)discard;vec3 N=gl_FrontFacing?v
 const FS_DEPTH=HEAD+`out vec4 o;void main(){o=vec4(1.);}`;
 // sky dome: gradient + sun glow, drawn first without depth
 const VS_SKY=HEAD+`in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.9999,1.);}`;
-const FS_SKY=HEAD+`in vec2 vP;uniform mat4 uInvVP;uniform vec3 uTop,uHor,uBot,uSun,uSunCol,uMoon;uniform float uStars,uTone,uExpo;out vec4 o;
+const FS_SKY=HEAD+`in vec2 vP;uniform mat4 uInvVP;uniform vec3 uTop,uHor,uBot,uSun,uSunCol,uMoon;uniform float uStars,uTone,uExpo,uCloud,uCT;out vec4 o;
+// clouds (city only, uCloud = cover 0..1): value-noise fbm on a layer high over the ground, drifting, lit by the sun
+float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*vn(p);p=p*2.03+vec2(17.,9.);a*=.5;}return v;}
 void main(){vec4 a=uInvVP*vec4(vP,-1.,1.),b=uInvVP*vec4(vP,1.,1.);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);
  float y=d.y;vec3 c=y>0.?mix(uHor,uTop,pow(clamp(y,0.,1.),.6)):mix(uHor,uBot,clamp(-y*3.,0.,1.));
  float s=max(dot(d,uSun),0.);c+=uSunCol*(pow(s,200.)*1.2+pow(s,12.)*.18);
  if(uStars>0.&&y>0.){vec3 g=floor(d*180.);float h=fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453);float tw=step(.9965,h)*smoothstep(0.,.25,y);c+=vec3(.9,.92,1.)*tw*uStars*(.4+.6*fract(h*77.));
   float m=max(dot(d,uMoon),0.);c+=vec3(.85,.88,1.)*uStars*(smoothstep(.9994,.9997,m)*1.4+pow(m,60.)*.12);}
+ if(uCloud>0.&&y>.0){vec2 p=d.xz/(y+.08)*1.6+vec2(uCT*.012,uCT*.005);float n=fbm(p),cov=smoothstep(.95-uCloud*.7,1.15-uCloud*.6,n+.2*uCloud);
+  float lit=clamp(.55+.45*dot(normalize(vec3(d.x,.0,d.z)+.0001),normalize(vec3(uSun.x,0.,uSun.z)+.0001))*max(uSun.y+.3,0.),0.,1.),dn=1.-smoothstep(.0,.12,fbm(p*1.7+3.)-.45);
+  vec3 day=mix(uHor*.85+vec3(.12),vec3(1.)*(.82+.25*lit),.75)*mix(1.,.7,uCloud*dn),glow=uSunCol*pow(max(dot(d,uSun),0.),6.)*.5;vec3 cc=day*clamp(uSun.y*2.5+.25,.08,1.)+glow+uSunCol*.12*(1.-clamp(uSun.y*4.,0.,1.));
+  c=mix(c,cc,cov*smoothstep(0.,.1,y)*.95);}
  if(uTone>0.){vec3 x=c*c*uExpo;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,1.08)*vec3(1.015,1.,.975);c=sqrt(x);}
  o=vec4(c,1.);}`;
 
@@ -156,12 +166,12 @@ function createRenderer(canvas){
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
    gl.clearColor(...(f.clear||[0,0,0]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    if(f.skyTop){const s=P.sky;gl.useProgram(s.p);gl.depthMask(false);gl.uniformMatrix4fv(s.u.uInvVP,false,invert(VP));
-    gl.uniform3fv(s.u.uTop,f.skyTop);gl.uniform3fv(s.u.uHor,f.skyHor);gl.uniform3fv(s.u.uBot,f.skyBot||f.skyHor);gl.uniform3fv(s.u.uSun,f.sunSky||f.sun);gl.uniform3fv(s.u.uSunCol,f.sunGlow||[1,.9,.7]);gl.uniform1f(s.u.uStars,f.stars||0);if(s.u.uTone){gl.uniform1f(s.u.uTone,f.tone||0);gl.uniform1f(s.u.uExpo,f.expo||.72);}gl.uniform3fv(s.u.uMoon,f.moon||[0,1,0]);
+    gl.uniform3fv(s.u.uTop,f.skyTop);gl.uniform3fv(s.u.uHor,f.skyHor);gl.uniform3fv(s.u.uBot,f.skyBot||f.skyHor);gl.uniform3fv(s.u.uSun,f.sunSky||f.sun);gl.uniform3fv(s.u.uSunCol,f.sunGlow||[1,.9,.7]);gl.uniform1f(s.u.uStars,f.stars||0);if(s.u.uTone){gl.uniform1f(s.u.uTone,f.tone||0);gl.uniform1f(s.u.uExpo,f.expo||.72);}gl.uniform3fv(s.u.uMoon,f.moon||[0,1,0]);if(s.u.uCloud){gl.uniform1f(s.u.uCloud,f.cloud||0);gl.uniform1f(s.u.uCT,f.cloudT||0);}
     gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);gl.depthMask(true);}
    return true;},
   _common(p,o){const u=p.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,F.sun);gl.uniform3fv(u.uSunCol,F.sunCol||[1,.95,.85]);gl.uniform3fv(u.uSky,F.sky||[.5,.6,.7]);gl.uniform3fv(u.uGround,F.ground||[.25,.22,.18]);
    gl.uniform3fv(u.uFogCol,F.fog||[.6,.65,.7]);gl.uniform2f(u.uFog,F.fogNear??30,F.fogFar??90);gl.uniform1f(u.uHFog,F.hfog??0);gl.uniform3fv(u.uEye,F.eye);gl.uniform1f(u.uUnlit,o.unlit||0);
-   gl.uniform1f(u.uAlpha,o.alpha??1);gl.uniform4fv(u.uTint,o.tint||[1,1,1,1]);gl.uniform1f(u.uCut,o.cut??.02);if(u.uTone){gl.uniform1f(u.uTone,F.tone||0);gl.uniform1f(u.uExpo,F.expo||.72);gl.uniform1f(u.uWet,F.wet||0);gl.uniform1f(u.uSpec,F.spec||0);}
+   gl.uniform1f(u.uAlpha,o.alpha??1);gl.uniform4fv(u.uTint,o.tint||[1,1,1,1]);gl.uniform1f(u.uCut,o.cut??.02);if(u.uTone){gl.uniform1f(u.uTone,F.tone||0);gl.uniform1f(u.uExpo,F.expo||.72);gl.uniform1f(u.uWet,F.wet||0);gl.uniform1f(u.uSpec,F.spec||0);if(u.uGloss)gl.uniform1f(u.uGloss,o.gloss||0);}
    const shOn=F.shadowK>0&&SH&&SH.vp;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shOn?SH.tex:noShadow);gl.uniform1i(u.uShadow,2);gl.uniform1f(u.uShadowK,shOn?F.shadowK*(o.shadow??1):0);
    if(shOn){gl.uniformMatrix4fv(u.uSVP,false,SH.vp);gl.uniform4f(u.uSBox,.75/SH.size,F.shadowBias??.0004,F.shadowEdge??14,0);}
    const Lt=F.lights;gl.uniform1i(u.uPLN,Lt&&!o.unlit?Lt.n:0);if(Lt&&Lt.n&&!o.unlit){gl.uniform4fv(u.uPL,Lt.pos);gl.uniform4fv(u.uPLC,Lt.col);gl.uniform4fv(u.uPLD,Lt.dir);}
