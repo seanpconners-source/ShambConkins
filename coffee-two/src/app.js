@@ -41,10 +41,10 @@ $$('section:not(#top) h2').forEach(h=>{h.removeAttribute('data-a');h.setAttribut
 /* ---------- each step: what happens as it comes into view ---------- */
 const countUp=()=>$$('.facts b').forEach((e,i)=>{const to=+e.dataset.to,a=+(e.dataset.from||0);if(R)return;e.textContent=a;const t0=performance.now()+300+i*160,f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/1300));e.textContent=Math.round(a+(to-a)*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 const ENTER={gift(){countUp();play('sparkle',1,.3);[0,1,2,3].forEach(i=>play('pop',.6,.35+i*.12,1+i*.09))},
-trip(){play('bells',.8);play('drive',.9,.3);play('horn',.7,3.6);play('box',1,5.1);play('doorbell',.9,5.4);play('bark1',.7,6.6)},
+trip(){play('bells',.8);play('drive',.9,.3);play('horn',.7,3.6);play('box',1,5.1);play('doorbell',.9,5.4);play('pour',1.6,5.9);play('bark1',.6,8.6)},
 why(){play('gleam',.8,.2);play('chime',.8,.5);play('chime',.8,.8,1.12)},
 end(){play('bells',1);play('gleam',1,.4);['sean','amber','mylo','kc'].forEach((k,i)=>play(k==='mylo'?'bark1':k==='kc'?'bark2':'chime',.7,1+i*.45,1+i*.05));wait(()=>{burst(W*.25,Hh*.55,70);burst(W*.75,Hh*.55,70)},.5)},
-start(){play('box',.9,.2);[0,1,2].forEach(i=>play('chime',.8,.6+i*.35,1+i*.12));play('gleam',.9,1.7)}};
+start(){play('box',.9,.2);[0,1,2].forEach(i=>play('chime',.8,.6+i*.35,1+i*.12));play('gleam',.9,1.7);play('pour',1.4,2.1)}};
 const secs=()=>$$('section');
 const enter=s=>{if(s.id==='top'||home)return;s.classList.add('in');if(visited.has(s.id))return;visited.add(s.id);hush();ENTER[s.id]&&ENTER[s.id]()};
 
@@ -60,7 +60,7 @@ let pq;const prep=()=>{clearTimeout(pq);pq=setTimeout(function go(){if(home)retu
 const fit=one=>{if(one&&one.id)return meas([one]);L.forEach(s=>delete s.dataset.fit);if(home)return meas(L);if(cur.id!=='top')meas([cur]);prep()};
 const tint=s=>{const d=s.classList.contains('dark'),c=getComputedStyle(s).backgroundColor,l=/rgba\(0, 0, 0, 0\)|transparent/.test(c)?(nite.matches?'#201613':'#f7f1ee'):c;H.style.backgroundColor=document.body.style.backgroundColor=d?'#26090f':l;$('meta[name=theme-color]').content=d?'#5b101d':l};
 // Next rests (hidden) until the page's animation is done; a page already seen only waits for the slide
-const RUN={why:1900,taste:3000,gift:1900,trip:5300,bags:2700,passport:2600,map:3300,brew:2600,ask:1900,end:2100,start:2300},seen_=new Set();let held=0,ht,homeAt=0;
+const RUN={why:1900,taste:3000,gift:1900,trip:6600,bags:2700,passport:2600,map:3300,brew:2600,ask:1900,end:2100,start:2300},seen_=new Set();let held=0,ht,homeAt=0;
 const hold=ms=>{clearTimeout(ht);held=Date.now()+ms;[Go,$('#prev')].forEach(b=>b.classList.toggle('wait',ms>0));Go.setAttribute('aria-disabled',ms>0);if(ms>0)ht=setTimeout(()=>hold(0),ms)};
 const step=(k,quiet)=>{k=Math.max(0,Math.min(L.length-1,k));if(k===idx&&!quiet)return;idx=k;cur=L[k];L.forEach((s,i)=>{s.classList.toggle('cur',i===k);s.classList.toggle('gone',i<k);s.inert=i!==k});
 dark=cur.classList.contains('dark');$('#bar').style.transform=`scaleX(${k/(L.length-1)})`;const n=L[k+1];lab.textContent=n?`Next: ${n.dataset.n}`:'';H.classList.toggle('last',!n);if(!n&&!quiet){store('coffee-done','1');unfull()}H.classList.toggle('first',k===0);$$('#dots button').forEach((b,i)=>i===k?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));

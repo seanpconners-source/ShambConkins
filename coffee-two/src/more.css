@@ -194,7 +194,7 @@ dialog::backdrop{background:#0a0403cc}#pot path[stroke-width="18"]{stroke:#8b645
 /* the river view */
 .boat,.in .boat{animation:boat 40s linear infinite alternate}@keyframes boat{from{transform:translateX(8px)}to{transform:translateX(-70px)}}
 .glit{animation:glit 2.6s ease-in-out infinite alternate}@keyframes glit{from{opacity:.25}to{opacity:.75}}
-.mugs{opacity:0;transition:opacity .6s 6s}.in .mugs{opacity:1}.steam{animation:glit 1.8s ease-in-out infinite alternate}
+.mugs{opacity:0;transition:opacity .6s 5.8s}.in .mugs{opacity:1}.steam{animation:glit 1.8s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.boat,.glit,.steam{animation:none}}
 
 /* first page: a quiet note about the sound */
