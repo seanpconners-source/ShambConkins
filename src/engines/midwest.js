@@ -33,7 +33,7 @@ const KI=require("src/engines/mw/kingsIsland.js");
 const LT=require("src/engines/mw/light.js");
 const PL=require("src/engines/mw/places.js");
 const RT=require("src/engines/mw/route.js");
-const AC=require("src/engines/mw/activities.js");
+const AC=require("src/engines/mw/activities.js");const SSC=require("src/engines/mw/streetScenes.js");
 const RD=require("src/engines/mw/radio.js"),RLOGO=require("src/engines/mw/radioLogos.js");
 const EG=require("src/engines/mw/eeGame.js");
 const BH=require("src/engines/mw/brewHaHa.js");
@@ -88,7 +88,7 @@ async function midwest(s){
  const skm=async n=>{const u=USER_PORTRAITS['trun:'+n];if(!u)throw new Error('missing trun:'+n);return S.parseSKM(await gunzip(await assetBytes(u)));};
  const pic=n=>new Promise(res=>{const u=USER_PORTRAITS[n];if(!u)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u;});
  let loadMsg='Loading the city…',loadK=0;const W={phase:'load'};
- let acts=null,eeg=null,boats=null,skiR=null,life=null,clips,kits={},city,world,worldN,worlds=[],carM,traffic,adTex={},shop=null,house=null,carlos=null,homeFolks=null,roomMesh={},folks={},cityArt={},masks={},blob=null,flatQuad=null;W.hour=START_HOUR;W.timeK=1;
+ let acts=null,scenes=null,eeg=null,boats=null,skiR=null,life=null,clips,kits={},city,world,worldN,worlds=[],carM,traffic,adTex={},shop=null,house=null,carlos=null,homeFolks=null,roomMesh={},folks={},cityArt={},masks={},blob=null,flatQuad=null;W.hour=START_HOUR;W.timeK=1;
  const ready=(async()=>{
   clips=S.makeClips(await skm('anims'));loadK=.15;
   kits.m=await P.loadBody(R,'citym',skm,pic);loadK=.35;kits.f=await P.loadBody(R,'cityf',skm,pic);loadK=.5;
@@ -258,6 +258,7 @@ async function midwest(s){
    radio:{live(){radio.tune(0);radio.duck(1);},endLive(){if(ST.mode==='car'&&STATIONS[ST.station]&&STATIONS[ST.station][1])tune(ST.station,false);else radio.off();}}});
   acts=AC.makeActivities({ST,W,store,save:()=>saveStore(store),player:()=>player,say,big,cash,SFX,peds:()=>peds,spawnPed,makeHostile,bubble,sidewalkSpot,placeName,areas:PL.AREAS,
    pois:()=>W.pois.filter(q=>q.kind!=='safe'),PL,missionCount:()=>MISSION_IDS.length,propCount:()=>PL.POIS.filter(q=>q.kind==='apt').length,pkCount:()=>PK_SPOTS.length});
+  scenes=SSC.makeScenes({W,ST,player:()=>player,peds:()=>peds,spawnPed,bubble,placeName,SFX,R,unitBox,boxM,heightAt:(x,z)=>CITY.heightAt(x,z),city,rand,hand:p=>{if(!p.rig)return null;const m=p.rig.jointMatrix('hand_r',tmpM);const g2=mulM(G.placeY(p.x,p.y,p.z,p.yaw),m);return [g2[12],g2[13],g2[14]];}});
   // the safehouses on the map: your place downtown, Home in Indy
   {const ih=entSpot('indyhome');W.pois=W.pois.filter(q=>q.kind!=='safe');W.pois.push({id:'cin-safe',kind:'safe',name:'Your place',x:HOME.x,z:HOME.z,nx:0,nz:-1});if(ih)W.pois.push({id:'ind-safe',kind:'safe',name:'Home',x:ih.x,z:ih.z,nx:ih.n[0],nz:ih.n[1]});}
   W.stateNow=PL.stateAt(sp0.x,sp0.z);cam.tx=sp0.x;cam.tz=sp0.z;
@@ -751,7 +752,7 @@ async function midwest(s){
   // wading in Soak City's pools: the waves lift you, a splash going in
   if(ST.mode==='foot'&&!ST.air&&!W.inside){const S=KI.SC,inW=S.inside(player.x,player.z)&&player.y<0;if(inW&&player.x>S.WAVE.x0&&player.x<S.WAVE.x1)player.y+=S.waveAt(player.z,W.time);if(inW&&!ST.wet)SFX.splash();ST.wet=inW;}
   ST.nearAtm=null;if(ST.mode==='foot'&&!W.inside&&W.atms)for(const a of W.atms)if(Math.abs(a.x-player.x)<1.8&&Math.abs(a.z-player.z)<1.8){ST.nearAtm=a;break;}
-  stepWorld(dt);crashFx(dt);brk.step(dt);autoSave(dt);festStep(dt);missionStep(dt);doors(dt);streetLife(dt);jobStep(dt);updateRoute(dt);sprayShops(dt);kiGate();vendorNear();if(acts)acts.step(dt);if(eeg)eeg.step(dt);if(boats)boats.step(dt);if(skiR)skiR.step(dt);tipsStep();streetName(dt);radio.tick();ambience();
+  stepWorld(dt);crashFx(dt);brk.step(dt);autoSave(dt);festStep(dt);missionStep(dt);doors(dt);streetLife(dt);jobStep(dt);updateRoute(dt);sprayShops(dt);kiGate();vendorNear();if(acts)acts.step(dt);if(scenes)scenes.step(dt);if(eeg)eeg.step(dt);if(boats)boats.step(dt);if(skiR)skiR.step(dt);tipsStep();streetName(dt);radio.tick();ambience();
   if(!W.inside){const stN=PL.stateAt(player.x,player.z);if(W.stateNow&&stN!==W.stateNow){const st=PL.STATES.find(q=>q.id===stN);W.stateBan={text:st.name,col:st.col,t:3.2};}W.stateNow=stN;}
   // markers: start jobs / robberies
   for(const m of jobMarkers()){if(Math.hypot(m.x-player.x,m.z-player.z)>(ST.mode==='car'?7:2.6))continue;
@@ -1101,6 +1102,7 @@ async function midwest(s){
   if(c2.landed>0){const v=c2.landed;c2.landed=0;if(v>4){cam.shake=Math.min(.7,v*.05);SFX.crash(Math.min(1.2,v/14));vibrate(Math.min(90,v*5));}if(v>9)c2.health-=(v-9)*9;}
   if(c2.M.boat){/* boats float: the shore bump is the crash above */}
   else if(!c2.air&&inRiver(c2.x,c2.z)){SFX.splash();big('SPLASH!','#7ab8ff',2);c2.dead=true;c2.health=0;c2.sunk=true;leaveCar(true);const [bx,bz]=P.pushOut(city,player.x,player.z,.6);player.x=bx;player.z=bz;say('Your car is at the bottom of the river.',3);const i=traffic.cars.indexOf(c2);if(i>=0)traffic.cars.splice(i,1);const j=traffic.parked.indexOf(c2);if(j>=0)traffic.parked.splice(j,1);return;}
+  if(c2.M.ski&&!ST.skiTold){ST.skiTold=true;say(c2.M.ski==='tube'?'Snow tube: ride the carpet up (stop on its line at the bottom), then let go down a lane. EXIT to get off.':'On skis: the stick turns, BRAKE = snowplough, DRIFT = hockey stop, GAS = skate on the flat. Stop on a lift\'s blue line to ride up; jump the park\'s kickers and spin for cash; the SLALOM starts at the top of the Front Side.',7);}
   player.x=c2.x;player.z=c2.z;player.y=c2.y+.25;player.yaw=c2.yaw;P.play(player,c2.M.ski?(c2.lift||c2.M.ski==='tube'?'sit':'crouch'):'drive');player.rig.update(dt);
   A.set(Math.min(1.3,Math.abs(c2.vf)/c2.M.top*1.6+.08),Math.abs(thr),c2.skid,true);
   // running people over
@@ -1250,6 +1252,7 @@ async function midwest(s){
   for(const q of W.pois){if(!q.patio||Math.abs(q.x-eye[0])>110||Math.abs(q.z-eye[2])>110)continue;for(const [x,z] of q.patio.tabs){const y=CITY.heightAt(x,z)+.15;R.draw(unitBox,boxM(x,y+.36,z,0,.05,.36,.05),{tint:[.3,.3,.32,1]});R.draw(unitBox,boxM(x,y+.74,z,0,.42,.025,.42),{tint:[.9,.9,.88,1]});
     R.draw(unitBox,boxM(x,y+1.2,z,0,.025,1.2,.025),{tint:[.5,.5,.5,1]});R.draw(unitBox,boxM(x,y+2.35,z,0,1.2,.05,1.2),{tint:q.kind==='bar'?[.15,.35,.2,1]:[.75,.2,.18,1]});for(const s of [-1,1])R.draw(unitBox,boxM(x+(-(q.nz||0))*s*.62,y+.23,z+(q.nx||0)*s*.62,0,.2,.23,.2),{tint:[.25,.22,.2,1]});}}
   for(const p of peds)if(p.tourist&&p.scen==='photo'&&((W.time||0)*1.1+p.t*.37)%3.2<.07&&Math.abs(p.x-eye[0])<60&&Math.abs(p.z-eye[2])<60)R.draw(unitBox,boxM(p.x+Math.sin(p.yaw)*.35,(p.y||0)+1.55,p.z+Math.cos(p.yaw)*.35,0,.09,.09,.09),{tint:[3,3,3,1],unlit:1});
+  if(scenes)scenes.draw(eye);
   if(boats)boats.draw(eye,t,allCars().filter(c3=>c3.M.boat&&Math.abs(c3.x-eye[0])<200&&Math.abs(c3.z-eye[2])<200));
   for(const a of W.atms||[]){if(Math.abs(a.x-eye[0])>80||Math.abs(a.z-eye[2])>80)continue;const y=CITY.heightAt(a.x,a.z)+.15;R.draw(unitBox,boxM(a.x,y+.8,a.z,0,.32,.8,.26),{tint:[.16,.3,.52,1]});R.draw(unitBox,boxM(a.x,y+1.22,a.z,0,.24,.16,.27),{tint:[.5,.9,1.2,1],unlit:1});R.draw(unitBox,boxM(a.x,y+1.75,a.z,0,.34,.12,.28),{tint:[.2,.8,.45,1],unlit:.6});}
   for(const d of W.docks||[]){if(Math.abs(d.x-eye[0])>90||Math.abs(d.z-eye[2])>90)continue;const y=CITY.heightAt(d.x,d.z);R.draw(unitBox,boxM(d.x,y+.06,d.z-.45,0,1.75,.06,.12),{tint:[.25,.25,.27,1]});
@@ -1407,7 +1410,7 @@ function inView(b,m){if(!b||!m)return true;let o0=0,o1=0,o2=0,o3=0,o4=0,o5=0;
 function mulM(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s2=0;for(let k=0;k<4;k++)s2+=a[k*4+j]*b[i*4+k];o[i*4+j]=s2;}return o;}
  function drawPerson(p,d){const kit=p.kit,M2=G.placeY(p.x,p.y,p.z,p.yaw);const cop=p.cop;
   const texs={skin:kit.outfits[cop?1:p.outfit]||kit.outfits[0],hair:kit.hairs[p.hair]||kit.hairs[0]};
-  R.drawChar(kit.ch,p.rig,M2,{texs,tint:cop?[.55,.62,1,1]:[1,1,1,1]});
+  R.drawChar(kit.ch,p.rig,M2,{texs,tint:cop?[.55,.62,1,1]:p.tint||[1,1,1,1]});
   if(p.faceT&&d<70)R.drawProp(kit.face,p.rig,M2,{tex:p.faceT.tex});
   if(cop||(p===player&&gunOut())||(p.hostile&&p.hostile.kind==='gun')){const m=p.rig.jointMatrix('hand_r',tmpM);const gm=mulM(M2,m);R.draw(unitBox,mulM(gm,boxM(.0,.07,.05,0,.025,.1,.03)),{tint:[.12,.12,.13,1]});R.draw(unitBox,mulM(gm,boxM(0,.13,.0,0,.025,.03,.09)),{tint:[.15,.15,.16,1]});}
   if(cop)R.draw(unitBox,mulM(M2,mulM(p.rig.jointMatrix('Head',tmpM),boxM(0,.12,.02,0,.13,.05,.14))),{tint:[.08,.1,.25,1]});}
@@ -1648,7 +1651,7 @@ function mulM(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;
   hostile:(kind='fist')=>{const p=peds.filter(q=>!q.dead).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];if(p){makeHostile(p,kind);return true;}return false;},
   give:(id='pistol',n)=>{giveWpn(id,n??(WPN[id].box||0));},get wpn(){return ST.wpn;},project,get occupiedCars(){return traffic.cars.filter(occupied).length;},talk,get talkTo(){return ST.talkTo;},
   get job(){return ST.job;},toggleJob,hurt,  get phase(){return W.phase;},get loaded(){return loadK;},pick:i=>{pickI=i;begin();},get st(){return ST;},get mtarget(){return missionTarget();},get life(){return life;},leaveRoom:()=>{if(W.inside)leaveRoom();},buyApt:id=>{const q=PL.POIS.find(o=>o.id===id);if(q)ST.forSale=q;buyApt();return store.props.includes(id);},sleepHere:()=>sleep(),get boats(){return boats;},get map(){return MAP;},openMap,mapButton,cabRide,phoneTap,get phoneState(){return W.phone;},carButton,enterCar,get atms(){return W.atms;},get acts(){return acts;},get car(){return ST.car;},carCamMode:m=>{store.set.cam=m;},walkTo:(x,z,yaw=0)=>{if(W.inside)leaveRoom();if(ST.mode==="car")leaveCar(true);player.x=x;player.z=z;player.yaw=yaw;cam.tx=x;cam.tz=z;cam.cd=null;cam.yaw=yaw;return 1;},
-  get carArt(){return W.carArt||[];},get fest(){return W.fest;},get festNear(){return W.festNear;},proj:(x,y,z)=>project(x,y,z),get festBtn(){return ST.festBtn;},hitFrom:(x,z)=>hitFrom(x,z),failNow:w=>failMission(w||'Test.'),startM:id=>startMission(id),get retryOffer(){return ST.retry&&{id:ST.retry.id,t:ST.retry.t};},retry:()=>retryMission(),get obj(){return ST.obj;},autoSaveNow:()=>{W.autoSaveT=999;},get autoSaved(){return W.autoSaved||0;},unstick:()=>unstick(),get brkInfo(){let n=0,ch=0;for(const c of brk.chunks.values()){ch++;n+=c.items.length;}return {n,ch,loose:brk.loose.length,jets:brk.jets.length};},brk,putInCar:(kind,x,z,yaw)=>{const c2=K.makeCar(kind,x,z,yaw,K.PAINTS[1]);traffic.parked.push(c2);ST.mode='car';ST.car=c2;c2.driverPlayer=true;P.play(player,c2.M.ski?(c2.M.ski==='tube'?'sit':'crouch'):'drive');player.x=x;player.z=z;cam.tx=x;cam.tz=z;cam.cd=null;return c2.id;},photo:()=>{W.photo={dist:6,flash:0};},get player(){return player;},get cam(){return cam;},get ski(){return skiR;},
+  get carArt(){return W.carArt||[];},get fest(){return W.fest;},get festNear(){return W.festNear;},proj:(x,y,z)=>project(x,y,z),get festBtn(){return ST.festBtn;},hitFrom:(x,z)=>hitFrom(x,z),failNow:w=>failMission(w||'Test.'),startM:id=>startMission(id),get retryOffer(){return ST.retry&&{id:ST.retry.id,t:ST.retry.t};},retry:()=>retryMission(),get obj(){return ST.obj;},autoSaveNow:()=>{W.autoSaveT=999;},get autoSaved(){return W.autoSaved||0;},unstick:()=>unstick(),get brkInfo(){let n=0,ch=0;for(const c of brk.chunks.values()){ch++;n+=c.items.length;}return {n,ch,loose:brk.loose.length,jets:brk.jets.length};},brk,putInCar:(kind,x,z,yaw)=>{const c2=K.makeCar(kind,x,z,yaw,K.PAINTS[1]);traffic.parked.push(c2);ST.mode='car';ST.car=c2;c2.driverPlayer=true;P.play(player,c2.M.ski?(c2.M.ski==='tube'?'sit':'crouch'):'drive');player.x=x;player.z=z;cam.tx=x;cam.tz=z;cam.cd=null;return c2.id;},photo:()=>{W.photo={dist:6,flash:0};},get player(){return player;},get cam(){return cam;},get ski(){return skiR;},get scenes(){return scenes;},
   get city(){return city;},get cars(){return allCars();},get peds(){return peds;},get cops(){return cops;},teleport:(x,z)=>{if(ST.car){ST.car.x=x;ST.car.z=z;}player.x=x;player.z=z;cam.tx=x;cam.tz=z;},
   enterNearest:()=>{const c2=nearCar();if(c2)enterCar(c2);return !!c2;},drive:(thr,steer,hb)=>{keys.clear();if(thr>0)keys.add('w');if(thr<0)keys.add('s');if(steer>0)keys.add('d');if(steer<0)keys.add('a');if(hb)keys.add(' ');},
   art:()=>W.art||[],hour:h=>{if(h!=null)W.hour=h;return W.hour;},timeScale:k=>{W.timeK=k;},get day(){return W.day;},get shadows(){return shadowState.frames;},masks:()=>Object.keys(masks),maskImg:k=>masks[k]?.canvas.toDataURL(),texImg:k=>{const s0=world.src[k];const cv=document.createElement("canvas");cv.width=256;cv.height=Math.round(256*s0.height/s0.width);cv.getContext("2d").drawImage(s0,0,0,cv.width,cv.height);return cv.toDataURL();},wanted:n=>{ST.wanted=n;if(police&&n){police.S.lastSeen={x:player.x,z:player.z};police.S.unseenT=0;police.S.searching=false;}},get police(){return police&&police.S;},crime:(n,o)=>crime(n,null,null,o||{}),
