@@ -7,12 +7,12 @@ const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorag
 
 /* ---------- sound: recorded music (audio element) + recorded effects (Web Audio) ---------- */
 const FX=/*@@FX@@*/{},buf={},songs=['wish','manger','auld'];let ac,mix,on=false,song=0,late=[];
-const mus=new Audio();mus.preload='none';mus.onended=()=>{song=(song+1)%songs.length;mus.src=`audio/${songs[song]}-2.mp3`;if(on)mus.play().catch(()=>{})};
+let flat=!API;const tune=()=>flat?`audio/${songs[song]}-2.mp3`:`music/${songs[song]}.mp3`,mus=new Audio();mus.preload='none';mus.onerror=()=>{if(flat)return;flat=true;mus.src=tune();if(on&&!home)mus.play().catch(()=>{})};mus.onended=()=>{song=(song+1)%songs.length;mus.src=tune();if(on)mus.play().catch(()=>{})};
 const wake=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();mix=ac.createGain();mix.connect(ac.destination);for(const k in FX){const b=Uint8Array.from(atob(FX[k]),c=>c.charCodeAt());ac.decodeAudioData(b.buffer,d=>buf[k]=d,()=>{})}}if(ac.state!=='running')ac.resume()};
 const play=(k,vol=1,at=0,rate=1)=>{if(!on||!ac)return;late.push(wait(()=>{if(!on||!buf[k]||document.hidden)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[k];s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(mix);s.start();played.push(k)},at))};
 const played=[],hush=()=>{late.forEach(clearTimeout);late=[]};
 const draw=()=>{const b=$('#snd');b.setAttribute('aria-pressed',on);b.classList.toggle('playing',on);b.querySelector('b').textContent=on?'Sound on':'Sound off'};
-const sound=(v,save)=>{on=v;if(save)store('coffee-sound',v?'1':'0');if(v){wake();if(home){draw();return}if(!mus.src)mus.src=`audio/${songs[song]}-2.mp3`;mus.volume=1;mus.play().catch(()=>{})}else{mus.pause();hush()}draw()};
+const sound=(v,save)=>{on=v;if(save)store('coffee-sound',v?'1':'0');if(v){wake();if(home){draw();return}if(!mus.src)mus.src=tune();mus.volume=1;mus.play().catch(()=>{})}else{mus.pause();hush()}draw()};
 const first=()=>{if(on){if(ac&&ac.state!=='running')ac.resume();if(!home&&mus.src&&mus.paused&&!document.hidden)mus.play().catch(()=>{})}else if(store('coffee-sound')!=='0')sound(true)};
 $('#snd').onclick=()=>{sound(!on,true);play('click',1,.12)};
 addEventListener('visibilitychange',()=>{if(document.hidden)mus.pause();else if(on&&!home){mus.play().catch(()=>{});ac&&ac.resume()}});addEventListener('pagehide',()=>mus.pause());
