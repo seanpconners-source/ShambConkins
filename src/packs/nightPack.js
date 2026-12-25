@@ -5,7 +5,8 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  louderthanhell:lazy('src/engines/louderThanHell.js','louderThanHell'),
  thunderrally:lazy('src/engines/thunderRally.js','thunderRally'),
  liveforever:lazy('src/engines/liveForever.js','liveForever'),
- speeditup:lazy('src/engines/speedItUp.js','speedItUp')};
+ speeditup:lazy('src/engines/speedItUp.js','speedItUp'),
+ lastcall:lazy('src/engines/lastCall.js','lastCall')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -19,5 +20,7 @@ const games=[
  {...N,id:'gate-army',engine:'liveforever',title:'Do You Want to Live Forever?',source:'Starship Troopers',icon:'🪖',category:'mobile',level:'body',duration:'about a minute a level',soloKind:'levels',
   rules:'Lead a crowd up the road. Drag left and right; everybody shoots by themselves. Gates add, multiply, shrink or arm your crowd, and the bad ones turn good if you shoot them enough. Bugs on some worlds, zombies on the others, a giant at the end of each. Dog tags buy upgrades. Two players lead the same road one after the other for points.'},
  {...N,id:'lucy-chocolates',engine:'speeditup',title:'I Love Lucy: Speed It Up a Little!',source:'I Love Lucy',icon:'🍫',category:'retro',level:'body',duration:'about a minute a shift',soloKind:'levels',
-  rules:'Chocolates come down the belt. Tap to wrap each one before the hatch; flick away the ones you cannot get to: up into the hat, sideways into your mouth, down the front of the dress. When the supervisor looks, nobody may be hiding or chewing. Twelve shifts alone, or two belts at once for two.'}];
+  rules:'Chocolates come down the belt. Tap to wrap each one before the hatch; flick away the ones you cannot get to: up into the hat, sideways into your mouth, down the front of the dress. When the supervisor looks, nobody may be hiding or chewing. Twelve shifts alone, or two belts at once for two.'},
+ {...N,id:'sur-last-call',engine:'lastcall',title:'Vanderpump Rules: Last Call at SUR',source:'Vanderpump Rules',icon:'🍸',category:'shows',level:'body',duration:'about a minute a night',soloKind:'levels',
+  rules:'Tend bar in West Hollywood. Hold a bottle to pour and let go at the gold line, shake the shaken ones, add the garnish and the drink slides over. The staff keeps walking up with gossip: it costs seconds and fills the ratings bar. Twelve nights in three bars alone; two players pour for the same guests, best tips win.'}];
 Object.assign(exports,{engines,games,events:[]});

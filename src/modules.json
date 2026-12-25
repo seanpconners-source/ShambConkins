@@ -852,7 +852,10 @@
   "src/data/legendsPack6.js",
   "src/engines/lucy/sim.js",
   "src/engines/lucy/art.js",
-  "src/engines/speedItUp.js"
+  "src/engines/speedItUp.js",
+  "src/engines/sur/sim.js",
+  "src/engines/sur/art.js",
+  "src/engines/lastCall.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
