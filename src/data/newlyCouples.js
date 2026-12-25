@@ -132,7 +132,7 @@ const COUPLES=[
 // The host, our own: Dickie Sunshine. key, line; the ones with a key are voiced (tools/gameshow/newly-voice.mjs)
 const HOST_NAME='Dickie Sunshine';
 // the host's voice: a public stock voice on fish.audio (nobody's clone), lines by tools/gameshow/host-voice.mjs -> assets/music/nly-v-<key>-1.mp3
-const HOST_REF=null;
+const HOST_REF='08a022426c95494e897f1f15efb74848';// 'Energetic Game Host' on fish.audio (stock: male, warm, cheerful, animated; not Dan Vega's voice of the same title)
 const HOST=[
  ['hello-1','Hello, hello, hello, lovebirds! I am Dickie Sunshine, and this is the Newlywed Game!'],['hello-2','Welcome back, you beautiful newlyweds! Four couples, one grand prize, and not one good night\'s sleep between them!'],
  ['meet','Let\'s meet our couples!'],['meet-last','And right down here on the end, our very own local lovebirds!'],
