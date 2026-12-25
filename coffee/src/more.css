@@ -176,6 +176,5 @@ dialog::backdrop{background:#0a0403cc}#pot path[stroke-width="18"]{stroke:#8b645
 .sam .gold:not(:disabled){color:transparent;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM04eRnYGBgYmBgYGBgAAAD3wBQ3T0P0wAAAABJRU5ErkJggg==),url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAACCAIAAABQeUCfAAAAYklEQVR42u2OwQ3AIBRCgbk6aZfqRuLB/FqNGntt+k/kASKv8yAFkhQokqD4EFC1QjT5rlismtHozXm9cfWi2O8SsG0DDpF64lRCsEMsiW0YTiG2yXB9QTb/c5P5uvDfpy8DRDGx1o0TxfEAAAAASUVORK5CYII=);background-size:auto,200% 100%;-webkit-background-clip:text,border-box;background-clip:text,border-box}
 .sam .gold svg{filter:brightness(0);opacity:.85}.sam .gold svg path{stroke:#fff}
 .sam .x::before,.sam .x::after{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM82dXAwMDAxMDAwMDAAAAWVwHXB4y8jwAAAABJRU5ErkJggg==)}.sam #snd i{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mN8tCOBgYGBiYGBgYGBAQAYZAH+IZ+svgAAAABJRU5ErkJggg==)}.sam.home #snd i{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mO87BHPwMDAxMDAwMDAAAASVgF+MQDp1QAAAABJRU5ErkJggg==)}
-#nav #go{transition:opacity .4s,box-shadow .4s,transform .3s}
-#nav #go.wait{background:#b5aaa7!important;color:#54474a!important;box-shadow:none;cursor:default;-webkit-background-clip:border-box!important;background-clip:border-box!important;opacity:.75;transform:none}
-#nav #go.wait svg{animation:none;opacity:.45}
+#nav #go,#nav #prev{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+#nav #go.wait,#nav #prev.wait{opacity:0;transform:translateY(14px) scale(.97);transition:opacity .14s,transform 0s .14s;cursor:default}
