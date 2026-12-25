@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.101.0
+**New games**
+- Shamb Golf Story: walk through eight lands full of people from the roster, do favours, win medals and buy strange clubs. Every problem is solved with a golf ball.
+- The Shamb of Persia: a palace platformer with ten floors, sword fights, traps and one long hourglass.
+- Mega Shamb: Rise of the Machines: nine film machines have a stage each. Beat one, take its weapon.
+- Heavy Metal: Louder Than Hell: fly a winged beast through six album covers, each with its own headliner.
+- Mad Max: Thunder Rally: four junk trucks, eight dirt tracks and a scrapyard full of parts.
+- Do You Want to Live Forever?: lead a crowd through gates that multiply it, against bugs, zombies and six giants.
+- I Love Lucy: Speed It Up a Little!: twelve shifts at the chocolate belt, in black and white.
+- Workaholics: Get Weird: fifteen episodes of not doing your job. Adam, Blake, Ders and six more join the roster, and there are two new warp zones: Rancho Cucamonga and The Machine Works.
+- Vanderpump Rules: Last Call at SUR: a real pouring bar with twelve nights of gossip.
+- Be Kind Rewind: Movie Link, Les Grossman's Box Office Bomb and The Shining: REDRUM: three film and word games.
+- Pokémon Link Battle: fight the other player with teams from your own roster, on one phone or two, or climb the Tower alone.
+
+**Made again**
+- Major League Baseball: five ballparks in 3D, a clear strike zone, real pitching with a target and a timing ring, diving catches, steals and pick-offs, an announcer in the booth, and a Pennant Race against eight clubs. The Home Run Derby is new too.
+- The Newlywed Game: a whole 1970s show with 21 famous couples, a soundproof room and Dickie Sunshine. Alone you can marry anybody.
+- Seanic has a second zone: Shamb Vegas, three acts of bumpers, flippers, slot machines and roulette wheels, and The House at the end.
+- Pinball: the ball rolls like a real one and no longer drags near the flippers, on all three tables.
+
+**More of everything**
+- Outfits: every boss gives three (Medium, Hard, Extreme), and Sean, Amber and the dogs have a wardrobe. The Bonds, the Batmans and others share one tile now: tap it and pick a version.
+- The Price Is Right: Cover Up, Golden Road, Any Number, Dice Game and Money Game.
+- Sitabout Mini Golf: three trick courses with loops, tubes, cannons, a T. rex and an axe.
+- Shooter McGavin's Pro Tour: four more worlds, a tour of eight tournaments, a pro shop, skins, closest to the pin and long drive.
+- 47 new characters.
+- A backup file now carries your progress in every campaign too.
+- Pro Mancala starts without the slow intro on a computer, and chat no longer locks it.
+
 ## v0.100.4
 - More work on an unfinished Test Game.
 

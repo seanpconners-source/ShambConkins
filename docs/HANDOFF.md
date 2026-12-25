@@ -1,6 +1,6 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
+Last updated Dec 25 2026: v0.101.0 released (the second everything round, below). Before it v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
 line of `docs/AI_STATE.md`). Before it v0.99.116 (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
 casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
 see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
@@ -8,6 +8,15 @@ childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Car
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
+
+## ALSO NEW (Dec 25): the second everything round, v0.101.0
+
+The owner picked options 6-25 of a roadmap list in one go ("absolutely all of them... templates for all"). All of it is built and
+released from `claude/laughing-carson-52ljnn`: 13 new games, baseball / Newlywed / pinball made again, Seanic Zone 2, outfits, five
+pricing games, more golf and minigolf, Workaholics (first paragraph of `docs/AI_STATE.md`; roadmap R120-R139 `[verify]`). Waiting for the
+owner: playing them on a real phone, and his pictures (every kit is a row in `docs/art-for-gpt/START-HERE.md`; the shortest way to make the
+Arcade look finished is `ARCADE-NEW-GAMES.md`, 25 games x background, icon, logo). When pictures come in: `tools/art-kit.mjs` slots are
+plain drop-ins (`assets/<folder of the kit>/<slot>.webp`), Arcade backgrounds go through the Background Picker first.
 
 ## ALSO NEW (Dec 24): the everything round, v0.99.115
 
