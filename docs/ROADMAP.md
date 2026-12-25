@@ -39,6 +39,7 @@ All built and `[verify]`: released together Dec 24; the owner plays them next.
 - **R100** GOLF: "other than trees, textures look like a large smeary mess": real free textures or generated ones; more realistic and fun, like the
   actual Golden Tee; the trackball's spin angles don't work: "curve the shots and do exactly what the actual golden tee game would do".
 - **R116** `[verify]` Flip cup, beer pong and darts makeover ("cups aren't very good 3d... make them super fun and modern"): src/engines/pub/.
+- **R119** `[verify]` (v0.100.0) Millionaire: Regis reads the questions and answers; heads, hands, his walk, longer themes. Shambtal Kombat: a real CPU rival, heads that fit.
 - **R117** `[verify]` Millionaire heads a little higher; Wheel of Fortune: loud crowd right after the chant, announcer says "Say-jack".
 - **R118** `[verify]` Every named Always Sunny character in the pub and the roster (Ben the Soldier, Gail the Snail, Z...). People without a photo have a
   drawn head until a picture `assets/portraits/sunny-<id>.webp` comes in (list: docs/art-for-gpt/PORTRAITS-TODO.md).

@@ -6,7 +6,8 @@ async function versus(G,{sim,opts={},seed=null,pad=null,bot=null,draw,onEvent=()
  const {s,net,cpu}=G,bits={};(pad?.buttons||[]).forEach((b,i)=>{bits[b.id]=b.bit??(1<<i);});
  if(pad){G.vpad=G.vpad||G.pad(pad);G.vpad.buttons=pad.buttons;G.vpad.on(true);}
  const mem=[{s:11},{s:29}],latch=[0,0];let D=null;
- const read=(i,st)=>{if(cpu&&i===1)return bot(st,1,G.skill(),mem[1]);if(G.st.auto&&bot)return bot(st,i,G.st.botSkill??.7,mem[i]);
+ // the other side is a person only when two play here or online; alone (a ladder, vs the CPU) the brain has it
+ const read=(i,st)=>{if(i===1&&bot&&!net&&(cpu||G.np<2))return bot(st,1,G.skill(),mem[1]);if(G.st.auto&&bot)return bot(st,i,G.st.botSkill??.7,mem[i]);
   const li=G.np>1?i:0,q=G.vpad?G.vpad.read(li):{x:0,y:0,held:{},pressed:{}};let b=0;for(const k in bits)if(q.held[k]||q.pressed[k])b|=bits[k];b|=latch[i];latch[i]=0;const o={x:q.x,y:q.y,b};return map?map(i,o,st):o;};
  const sd=seed??Math.floor((net?s.random():G.rand())*1e9);D=createDriver(s,{sim,seed:sd,opts,read,onEvent});G.driver=D;s.debug.driver=D;
  if(net){// both phones start this round at the same moment

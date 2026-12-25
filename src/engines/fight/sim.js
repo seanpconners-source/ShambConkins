@@ -30,7 +30,7 @@ const hurtH=f=>f.st==='down'||f.st==='rise'?0:f.cr&&f.y<=0&&!/hurt|launch/.test(
 function say(st,...a){st.ev.push(a);}
 function gain(f,v){f.mt=clamp(f.mt+v,0,BAR*3);}
 // somebody is hit: a = attacker index, m = the move, q = where
-function strike(st,a,m,{proj=false,x=null,y=1.2}={}){const A=st.f[a],D=st.f[other(a)],T=TYPES[A.ty];if(D.inv>0||D.st==='down'||D.st==='rise'||D.st==='ko'||D.st==='held')return 0;if(st.ph==='finish'){if(D.st==='wob'){set(D,'ko');D.vy=.1;D.vx=A.f*.03;D.y=.02;st.win=a;st.ph='ko';st.pt=0;say(st,'hit',D.x,1.2,20,'big');say(st,'ko',other(a));}return 1;}if(st.ph!=='fight')return 0;const px=x??(A.x+D.x)/2+A.f*.1,g=m.g||'m';
+function strike(st,a,m,{proj=false,x=null,y=1.2}={}){const A=st.f[a],D=st.f[other(a)],T=TYPES[A.ty];if(D.inv>0||D.st==='down'||D.st==='rise'||D.st==='ko'||D.st==='held')return 0;if(st.ph==='finish'){if(D.st==='wob'){set(D,'ko');D.vy=.1;D.vx=A.f*.03;D.y=.02;st.win=a;st.ph='ko';st.pt=0;say(st,'hit',D.x,1.2,20,'big',other(a),0);say(st,'ko',other(a));}return 1;}if(st.ph!=='fight')return 0;const px=x??(A.x+D.x)/2+A.f*.1,g=m.g||'m';
  const low=g==='l'||m.low,can=D.bl&&D.y<=0&&(D.st==='block'||D.st==='bstun')&&g!=='u'&&(low?D.cr:g==='o'?!D.cr:true)&&!(m.behind);
  if(can){const chip=Math.max(0,Math.round(m.d*A.dk*(m.k?.16:.05)*10)/10);D.hp=Math.max(.5,D.hp-chip/D.hk);D.stun=Math.max(8,Math.round((m.st||18)*.55)+(st.od===a?1:0));set(D,'bstun');D.vx=A.f*(m.kb||.03)*.9;if(!proj&&A.y<=0)A.vx-=A.f*.022;st.hs=4;gain(A,m.d*.5);gain(D,m.d*.6);say(st,'block',px,y,other(a));return 2;}
  if(D.arm>0&&!m.k?.startsWith?.('grab')&&g!=='u'){D.arm--;D.hp=Math.max(.5,D.hp-m.d*.5*A.dk/D.hk);st.hs=5;say(st,'armor',px,y);return 3;}

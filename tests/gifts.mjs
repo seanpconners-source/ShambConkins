@@ -33,7 +33,18 @@ check(!G.pickGifts(p,['houston','uss-lydia']).length,'stage 2 happens once');
  // Nikki (Nov 27): one stage, her own pictures
  for(const n of ['Nikki','nikki','Nikki C']){const q=prof();const g=G.startGifts(q,['Sean',n]);check(g.length===1&&g[0].gift.id==='nikki-gift'&&g[0].added.join()==='nikki'&&q.gifts['nikki-gift']==='done',`the name "${n}" gets Nikki`);}
  {const q=prof();G.startGifts(q,['Nikki']);check(P.availableCharacters(q,'Sean').includes('nikki')&&P.availableCharacters(q,'Amber').includes('nikki'),'Nikki joins both rosters');check(!G.startGifts(q,['Nikki']).length,'Nikki only once');check(!!character('nikki')&&character('nikki').name==='Nikki','nikki is in the catalog as "Nikki"');check(!G.startGifts(prof(),['Nick']).length,'"Nick" does not get Nikki');}
+// Derrick and Vito (owner, Dec 24): timed drops. Only the owner's phone counts as the host; "Sean" alone is every new phone's player 1
+for(const [did,dname] of [['derrick','Derrick'],['vito','Vito']]){const d=G.DROPS.find(x=>x.id===did),own=(names,facts={},edit=()=>{})=>{const q=prof();edit(q);return G.ownerPhone(d,q,names,facts);},long=q=>{q.played=Array.from({length:30},(_,i)=>'g'+i);};
+ check(!!character(did)&&character(did).name===dname&&!character(did).unlockBy&&CATALOG.characters.some(c=>c.id===did),`${dname} is in the catalog and unlocks the normal way`);
+ check(!own(['Sean','Amber']),'a new phone with the starting names is not the owner\'s');
+ check(own(['Sean','Amber'],{testGame:true})&&own(['sean','Amber'],{},q=>{q.settings.devMode=true;})&&own(['Sean','Amber'],{who:0},long),'Sean + Test Game save, dev mode or a long history is');
+ check(!own(['Sean','Amber'],{who:1},long),'a long history played as Amber is not');
+ check(!own(['Lydia','Amber'],{testGame:true},long)&&!own(['Seannie','Amber'],{testGame:true}),'another name is not, whatever the history');
+ check(own(['Sean C','Amber']),'"Sean C" counts by itself');
+ const q=prof();G.setDrop(q,d,'given');check(G.dropState(q,d)==='given'&&!q.shared.includes(did),'the drop state is kept apart from the gifts');
+ check(!G.startGifts(q,['Sean']).length&&!G.pickGifts(q,[did,'sean']).length,'friend gifts leave the drop alone');}
 // the gift state survives a save/load
 {const m=new Map();globalThis.localStorage??={getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
- try{P.saveProfile(p);const q=P.loadProfile();check(q.gifts?.['lydia-crew']==='done'&&q.shared.includes('ezra'),'gift state and Ezra are kept in the save');}catch(e){check(false,'save/load: '+e.message);}}
+ try{P.saveProfile(p);const q=P.loadProfile();check(q.gifts?.['lydia-crew']==='done'&&q.shared.includes('ezra'),'gift state and Ezra are kept in the save');
+  G.setDrop(q,G.DROPS[0],'given');P.saveProfile(q);check(G.dropState(P.loadProfile(),G.DROPS[0])==='given'&&!G.dropState(P.loadProfile(),G.DROPS[1]),'a drop the site hasn\'t heard about is kept in the save');}catch(e){check(false,'save/load: '+e.message);}}
 console.log(bad?`${bad} problem(s)`:'gifts OK');process.exit(bad?1:0);

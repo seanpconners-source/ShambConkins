@@ -8,12 +8,15 @@
 //  SKIN   hands and neck are recoloured to the face with a mask (<slot>-mask pictures, tools/gameshow/body-masks.py: red = skin,
 //         green = the hand that goes in front of the head again). Never guess "is this skin?" while drawing: it speckles the clothes.
 // tools/gameshow/show-shots.mjs takes a picture of every camera shot of a show: look at them after touching any of this.
-const {faceGeom,faceHeight,drawFaceById,faceSprite,headFacts,skinOf,skinReady}=require('src/headFacts.js');
+const {faceGeom,faceHeight,drawFaceById,faceSprite,headFacts,flipFor,skinOf,skinReady}=require('src/headFacts.js');
 const CHIN_DROP=.39;
 const SC=new Map();
 function headScale(id){if(SC.has(id))return SC.get(id);let s=1;try{const o=faceGeom(id,'normal',100,0,0,false);if(o){const seen=Math.sqrt(o.head.w*o.head.h)/100;s=Math.max(.86,Math.min(1.2,Math.sqrt(1.4/seen)));s=Math.max(.5,Math.min(s,260/o.head.h));}}catch{}SC.set(id,s);return s;}
-// the face with its bottom at (x,chinY), w = the width this body asks for
-function headAt(g,id,mood,x,chinY,w,dir){const fw=w*headScale(id);return drawFaceById(g,id,mood,x,chinY-faceHeight(id,mood,fw)*.5,fw,dir);}
+// a head turned to one side: its face is off the middle of the skull, and the neck is under the skull. How far (face widths, screen
+// direction) to slide the head so it doesn't hang off one shoulder; long hair on one side is no skull, so only trusted on a close outline
+function skullShift(id,mood,dir){const f=headFacts(id,mood);if(!f||f.head.w>f.face.w*1.3)return 0;const o=(f.head.x+f.head.w/2-f.face.x-f.face.w/2)/f.face.w;return Math.max(-.07,Math.min(.07,o*.5))*(flipFor(id,mood,dir)?1:-1);}
+// the face with its bottom at (x,chinY), w = the width this body asks for. even = how much of headScale's evening out to use (1 = all)
+function headAt(g,id,mood,x,chinY,w,dir,{even=1,skull=false}={}){let q=headScale(id);if(q>.85)q=1+(q-1)*even;const fw=w*q;return drawFaceById(g,id,mood,x+(skull?skullShift(id,mood,dir)*fw:0),chinY-faceHeight(id,mood,fw)*.5,fw,dir);}
 // the same through the sprite cache (crowds: dozens a frame)
 function headSprite(g,id,mood,x,chinY,w,dir){const fw=w*headScale(id);for(const m of [mood,'normal'])if(headFacts(id,m)){const sp=faceSprite(id,m,fw,dir);if(sp){g.drawImage(sp.cv,x+sp.x,chinY-faceHeight(id,m,fw)*.5+sp.y);return true;}}return false;}
 // ---- bodies recoloured with their mask, at the size they show at. cut = [sx,sy,sw,sh] of the picture; w,h = the size drawn

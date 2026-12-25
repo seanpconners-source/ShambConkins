@@ -92,6 +92,8 @@ for(const [p,d] of Object.entries(HOST_STAND))person('host-stand-'+p,'hostStand'
 for(const b of Object.keys(BODIES)){for(const [p,d] of Object.entries(CON_SIT))person(`con-${b}-sit-${p}`,'conSit',p,d);for(const [p,d] of Object.entries(CON_CU))person(`con-${b}-cu-${p}`,'conCU',p,d);for(const [p,d] of Object.entries(CON_STAND))person(`con-${b}-stand-${p}`,'conStand',p,d);}
 for(const [n,[group,who]] of Object.entries(CROWDS))SLOTS[n]={type:'strip',kind:'crowd',group,who,poses:CROWD_POSES[group],...KINDS.crowd};
 for(const [n,p] of Object.entries(PROPS))SLOTS[n]={type:'prop',...p};
+// made here, not by GPT: his walking cycle out of host-stand-walk1 (tools/millionaire/regis-walk.py)
+const MADE=['host-walk'];
 // Tiers for GPT (what makes the show work first). Everything else = tier 3.
 const TIER1=['set-hotseat','set-hotseat-tall','set-hotseat-fold','hotseat-chair','host-sit-neutral','host-sit-lean','host-sit-smile','host-sit-stare','host-cu-neutral','host-cu-final','host-cu-smile',
  'con-a-sit-neutral','con-a-sit-think','con-a-sit-happy','con-a-sit-sad','con-b-sit-neutral','con-b-sit-think','con-b-sit-happy','con-b-sit-sad','logo','q-frame','a-frame','a-frame-sel','a-frame-right','money-tree','tree-row',
@@ -109,5 +111,5 @@ const urlOf=name=>USER['wm:'+name]||null;
 // the backdrop for this screen: its own shape first, then the nearest one
 function backdrop(base,W,H){const a=W/H,sh=a<.78?'tall':a>1.3?'wide':'fold',order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?base:`${base}-${s}`;const im=picture(n);if(im)return {im,slot:SLOTS[n],shape:s};}return {im:null,slot:SLOTS[sh==='wide'?base:`${base}-${sh}`],shape:sh};}
-function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+function ready(names=[...SLOT_NAMES,...MADE],ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
 Object.assign(exports,{SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,KINDS,BODIES,CROWDS,PROPS,HOST_SIT,HOST_CU,HOST_STAND,CON_SIT,CON_CU,CON_STAND,CROWD_POSES,TIER1,TIER2,tierOf,picture,has,urlOf,backdrop,ready});
