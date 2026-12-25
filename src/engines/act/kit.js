@@ -115,7 +115,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  G.dim=(a=.6)=>{x.fillStyle=`rgba(5,4,8,${a})`;x.fillRect(0,0,s.W,s.H);};
  // ---- song: a name in table/tunes.js, a song object (songs.js) or null
  G.music=(t,level=1)=>{const n=typeof t==='string'?t:t?.id||'';if(tune&&n===tuneName){tune.level(level);return;}tune?.stop();tune=null;tuneName=n;if(!t)return;tune=createTune(s,t);tune.level(level);tune.start();};
- G.musicLevel=v=>tune?.level(v);if(song)G.music(song);
+ G.musicLevel=v=>tune?.level(v);G.songPos=()=>tune?.pos?.()??null;if(song)G.music(song);
  // ---- input
  const ptr=new Map();G.ptr=ptr;let pad=null;G.pad=o=>{pad=makePad(s,c,G,{np:G.np,...o});return pad.on(true);};G.padOff=()=>{pad?.on(false);};
  const at=ev=>{const p=s.pointer(ev);return {x:p.x,y:p.y,id:ev.pointerId};},when=ev=>{const n=performance.now(),q=ev.timeStamp;return q>0&&Math.abs(n-q)<4000?q:n;};// the finger's own clock: a slow frame must not make a flick slow

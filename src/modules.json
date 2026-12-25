@@ -915,7 +915,15 @@
   "src/engines/bossBodies2.js",
   "src/warpScenes3.js",
   "src/data/legendsPack7.js",
-  "src/data/toonCast.js"
+  "src/data/toonCast.js",
+  "src/engines/tequila/sim.js",
+  "src/data/kits/tequila.js",
+  "src/engines/tequila/art.js",
+  "src/engines/tequilaBar.js",
+  "src/engines/pump/sim.js",
+  "src/data/kits/pump.js",
+  "src/engines/pump/art.js",
+  "src/engines/pumpItUp.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

@@ -5,6 +5,8 @@ const FEATURED_GAMES=[
  'shamb-of-persia',           // The Shamb of Persia (Dec 25)
  'mega-shamb',                // Mega Shamb (Dec 25)
  'major-league-fielding',     // Major League Baseball, rebuilt (Dec 25)
+ 'tequila-bar',                // Pee-wee: Big Shoes, Small Bar (Dec 25)
+ 'housewives-pump',            // Housewives: Pump It Up (Dec 25)
  'thunder-rally',             // Mad Max: Thunder Rally (Dec 25)
  'louder-than-hell',          // Heavy Metal: Louder Than Hell (Dec 25)
  'sonic3-zone1',              // Seanic, now with Zone 2: Shamb Vegas (Dec 25)

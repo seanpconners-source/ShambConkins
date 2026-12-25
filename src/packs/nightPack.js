@@ -12,7 +12,9 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  redrumwords:lazy('src/engines/redrumWords.js','redrumWords'),
  golfstory:lazy('src/engines/golfStory.js','golfStory'),
  linkbattle:lazy('src/engines/linkBattle.js','linkBattle'),
- getweird:lazy('src/engines/getWeird.js','getWeird')};
+ getweird:lazy('src/engines/getWeird.js','getWeird'),
+ pumpitup:lazy('src/engines/pumpItUp.js','pumpItUp'),
+ tequilabar:lazy('src/engines/tequilaBar.js','tequilaBar')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -40,5 +42,9 @@ const games=[
  {...N,id:'redrum-words',engine:'redrumwords',title:'The Shining: REDRUM',source:'The Shining',icon:'🪓',category:'puzzle',level:'body',duration:'about ninety seconds a night',soloKind:'levels',
   rules:'Drag through neighbouring letters to type words while the hotel wakes up. Words that also read backwards count double. Letters go bad, hallways shift, the lamps die and the cold speeds up the clock. Ten nights alone; two players get the same letters.'},
  {...N,id:'shamb-golf-story',engine:'golfstory',title:'Shamb Golf Story',source:'Golf Story',icon:'⛳',category:'sports',level:'body',duration:'a long story, saved as you go',soloKind:'levels',
-  rules:'A letter meant for somebody else, eight lands full of people with problems, and one golf ball to solve them all. Walk, talk, do favours, win medals, buy strange clubs. Two players play the same holes for the fewest strokes.'}];
+  rules:'A letter meant for somebody else, eight lands full of people with problems, and one golf ball to solve them all. Walk, talk, do favours, win medals, buy strange clubs. Two players play the same holes for the fewest strokes.'},
+ {...N,id:'tequila-bar',engine:'tequilabar',title:'Pee-wee: Big Shoes, Small Bar',source:'Pee-wee\'s Big Adventure',icon:'👞',category:'party',level:'body',duration:'ten nights, about a minute each',soloKind:'levels',
+  rules:'You knocked over eleven motorcycles and there is one way out: put on the cook\'s giant shoes, climb on the bar and dance. Drag left and right to keep your balance. Tap when a shoe reaches the ring. Flick up to hop over what rolls, flick down to duck what flies, lean away from the pool cue. When the band stops, SAY IT. Fill the meter past the mark before the song ends; three falls and you are out. Ten nights in six places alone; two players dance on two bars at once.'},
+ {...N,id:'housewives-pump',engine:'pumpitup',title:'Housewives: Pump It Up',source:'The Real Housewives',icon:'🎈',category:'party',level:'body',duration:'ten episodes, about a minute and a half each',soloKind:'levels',
+  rules:'One golden bicycle pump, a chair, and ten made-up cartoon Housewives with balloon lips, balloon hair and balloon cheeks. Drag the handle down to pump, tap lips, hair or cheeks to choose where the air goes. Bigger sells more magazines, but she blushes, wobbles and squeaks before she BLOWS. Call the photographer in time. Ten episodes alone; two players pump the same guests side by side.'}];
 Object.assign(exports,{engines,games,events:[]});

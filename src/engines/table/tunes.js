@@ -75,6 +75,8 @@ function createTune(s,name){let T=typeof name==='string'?TUNES[name]:name,a=null
    id=setInterval(()=>{if(!s.alive)return M.stop();const now=a.currentTime;if(s.paused){if(!M._p)M._p=now;return;}if(M._p){t0+=now-M._p;M._p=0;}
     for(const v of V)for(let n=0;n<40;n++){const e=v.ev[v.i],at=t0+(v.lap*v.len+e.at)*beat;if(at>now+.35)break;const t=Math.max(at,now+.005);if(at>now-.1){if(v.inst==='drum')drum(e.drum,t,v.vol);else for(const m of e.notes)I[v.inst](hz(m),t,e.beats*beat,v.vol);}if(++v.i>=v.ev.length){v.i=0;v.lap++;}}},90);},
   stop(){if(id)clearInterval(id);id=null;M._p=0;if(out&&a){try{out.gain.setTargetAtTime(.0001,a.currentTime,.12);const o=out;setTimeout(()=>{try{o.disconnect();}catch{}},900);}catch{}out=null;}},
+  // seconds since the first note (what the ear hears now), so a rhythm game can follow the band; null while silent
+  pos(){return id&&a&&!M._p?a.currentTime-t0:null;},
   // 1 = normal; lower while a scene has the floor
   level(v){level=v;if(out)out.gain.setTargetAtTime(Math.max(.0001,.55*v),a.currentTime,.15);}};
  s.cleanup(()=>M.stop());return M;}

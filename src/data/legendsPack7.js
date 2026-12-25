@@ -42,10 +42,19 @@ const ROWS7=[
  ['regan-macneil','Regan MacNeil','The Exorcist','🛏️','Linda Blair','competitor','Lovely girl. Very good neck.'],
  ['father-karras','Father Karras','The Exorcist','✝️','Jason Miller','survivor','Boxer, psychiatrist, priest. Tonight he needs all three.'],
  // ---- the Tequila bar
- ['large-marge','Large Marge','Pee-wee’s Big Adventure','🚛','Alice Nunn','survivor','Picks up hitch-hikers on this very road. Ten years ago. Tonight.'],
- ['francis-buxton','Francis Buxton','Pee-wee’s Big Adventure','🛁','Mark Holton','competitor','Rich boy, big bath, wants exactly one bicycle and it is not for sale.'],
- ['amazing-larry','Amazing Larry','Pee-wee’s Big Adventure','🎨','Lou Cutell','scavenger','Sat at the back of the meeting with that hair and thought nobody would mention it.'],
- ['simone-diner','Simone','Pee-wee’s Big Adventure','🗼','Diane Salinger','explorer','Waits tables under a dinosaur and dreams about Paris. Goes to Paris.'],
+ ['large-marge','Large Marge','Pee-wee\'s Big Adventure','🚛','Alice Nunn','survivor','Picks up hitch-hikers on this very road. Ten years ago. Tonight.'],
+ ['francis-buxton','Francis Buxton','Pee-wee\'s Big Adventure','🛁','Mark Holton','competitor','Rich boy, big bath, wants exactly one bicycle and it is not for sale.'],
+ ['amazing-larry','Amazing Larry','Pee-wee\'s Big Adventure','🎨','Lou Cutell','scavenger','Sat at the back of the meeting with that hair and thought nobody would mention it.'],
+ ['simone-diner','Simone','Pee-wee\'s Big Adventure','🗼','Diane Salinger','explorer','Waits tables under a dinosaur and dreams about Paris. Goes to Paris.'],
+ // ---- The Real Housewives (Pump It Up)
+ ['nene-leakes','NeNe Leakes','The Real Housewives','🍑','NeNe Leakes','competitor','Said what she said. Has not taken any of it back.'],
+ ['sheree-whitfield','Shereé Whitfield','The Real Housewives','👗','Shereé Whitfield','competitor','A fashion show, a big house and one question for the party planner.'],
+ ['kenya-moore','Kenya Moore','The Real Housewives','💃','Kenya Moore','explorer','Exits a party the way other people enter one.'],
+ ['dorinda-medley','Dorinda Medley','The Real Housewives','🍸','Dorinda Medley','scavenger','Cooks, decorates, hosts. Will tell you exactly how she is doing.'],
+ ['luann-de-lesseps','Countess Luann','The Real Housewives','👑','Luann de Lesseps','explorer','Etiquette, cabaret, a statement necklace. In that order.'],
+ ['bethenny-frankel','Bethenny Frankel','The Real Housewives','🍹','Bethenny Frankel','competitor','Talks faster than the subtitles.'],
+ ['karen-huger','Karen Huger','The Real Housewives','👒','Karen Huger','survivor','The Grande Dame. Find her if you can.'],
+ ['heather-gay','Heather Gay','The Real Housewives','🧾','Heather Gay','scavenger','Has the receipts. All of them. In order.'],
  // ---- GUTS!
  ['mike-omalley','Mike O’Malley','Nickelodeon GUTS','🎙️','Mike O\'Malley','competitor','Host of the Extreme Arena. Everything he says has an exclamation mark and he means it.'],
  ['mo-quirk','Mo','Nickelodeon GUTS','🏁','Moira Quirk','explorer','The referee. Has the official results, the whistle and the only calm voice in the building.'],
@@ -62,5 +71,5 @@ const NEW_CHARACTERS7=ROWS7.map(([id,name,source,icon,actor,perk,line,extra={}])
  id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS7[perk]||PERKS7.competitor,unlockPhrase:line,
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
-const NEW_SOURCES7=['The Ring','The Exorcist'];// new names on the map (src/data/iconicPlaces.js)
+const NEW_SOURCES7=['The Ring','The Exorcist','The Real Housewives'];// new names on the map (src/data/iconicPlaces.js)
 Object.assign(exports,{NEW_CHARACTERS7,ROWS7,NEW_SOURCES7});

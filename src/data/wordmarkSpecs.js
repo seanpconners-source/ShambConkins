@@ -485,6 +485,7 @@ The Price Is Right;#ffe05a,#ff9a1c;~THE/PRICE/IS RIGHT;f=righteous;g=
 Deal or No Deal;#ffe9a0,#e0a12e;DEAL/~OR/NO DEAL;f=archivo;g=
 Who Wants to Be a Millionaire;#e8d0ff,#8f6fff;~WHO WANTS TO BE A/MILLIONAIRE;f=playfair;g=#5a3fff
 Jeopardy!;#ffffff,#8fb8ff;JEOPARDY!;f=anton;g=
+The Real Housewives;#ffe9f4,#ff5ab0;~THE REAL/HOUSEWIVES;f=playfair;g=#a0206a
 The Newlywed Game;#ffb0d8,#ff4f8a;THE/NEWLYWED/GAME;f=shrikhand;low=1;g=
 Nickelodeon GUTS;#ffe05a,#ff5a1f;GUTS;f=bungee;g=#7a3fff
 GUTS;#ffe05a,#ff5a1f;GUTS;f=bungee;g=#7a3fff
