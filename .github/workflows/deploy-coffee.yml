@@ -1,0 +1,36 @@
+name: Deploy the coffee page
+
+# Deploys coffee/ (the coffee gift's "Manage deliveries" page) as its own Cloudflare Worker, "coffee-gift". It never
+# touches the game's Worker. Runs only when coffee/ changes on its own branch, or by hand.
+on:
+  push:
+    branches:
+      - claude/sharp-brahmagupta-nb1qcp
+    paths:
+      - 'coffee/**'
+      - '.github/workflows/deploy-coffee.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-coffee
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'seanpconners-source/ShambConkins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: coffee
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: coffee
+          wranglerVersion: '4.152.0'
+          command: deploy

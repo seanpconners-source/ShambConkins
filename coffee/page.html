@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Manage deliveries</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap"><style>
+:root{color-scheme:light;--red:#c4152d;--deep:#970c20;--ink:#3a1512;--gold:#f4b63f;--pink:#f6c7c2;--blush:#fbe3df}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blush);color:var(--ink);font:18px/1.5 Figtree,"Segoe UI",Arial,sans-serif}
+header{background:var(--red);color:#fff;padding:34px max(5vw,20px) 92px}.w{max-width:680px;margin:auto}h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0}h1{font-size:clamp(36px,8vw,52px)}h2{font-size:27px;margin-bottom:14px}p{margin:0}header p{margin-top:10px;font-size:19px}
+a{color:inherit}.back{display:inline-block;padding:8px 0;margin-bottom:14px;font-weight:600}
+main{padding:0 max(5vw,16px) 60px;margin-top:-62px}.card{background:#fff;border-radius:24px;padding:clamp(22px,5vw,38px);margin-bottom:20px}
+fieldset{border:0;padding:0;margin:0 0 28px}legend{font-weight:800;font-size:20px;padding:0;margin-bottom:12px}
+label.o{display:block;position:relative;cursor:pointer}label.o input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+label.o span{display:block;border:3px solid var(--pink);border-radius:16px;padding:13px 18px;margin-bottom:10px;font-weight:600}label.o small{display:block;font-weight:400;font-size:16px}
+label.o input:checked+span{border-color:var(--red);background:var(--blush)}label.o input:focus-visible+span,button:focus-visible,textarea:focus-visible,a:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:0 10px}.chips span{border-radius:99px;padding:10px 20px}
+textarea{width:100%;font:18px/1.45 Figtree,Arial,sans-serif;color:inherit;border:3px solid var(--pink);border-radius:16px;padding:12px 16px;min-height:96px;resize:vertical}
+button{width:100%;min-height:62px;border:0;border-radius:99px;background:var(--red);color:#fff;font:800 20px Figtree,Arial,sans-serif;box-shadow:0 5px 0 var(--deep);cursor:pointer}button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}button:disabled{background:#e6a49e;box-shadow:none;cursor:default}
+.err{color:var(--deep);font-weight:600;margin-top:14px}.err:empty{display:none}
+#ok{text-align:center}#ok svg{width:92px;margin:0 auto 14px;display:block}#ok path{stroke-dasharray:60;animation:d .6s .2s both}@keyframes d{from{stroke-dashoffset:60}}#ok button{margin-top:24px}#ok:focus{outline:0}
+#mine li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:2px solid var(--blush)}#mine ul{list-style:none;margin:0;padding:0}#mine b{white-space:nowrap;color:var(--deep)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></head><body>
+<header><div class="w"><a class="back" id="back" hidden>← Back to your coffee</a><h1>Manage your deliveries</h1><p>Need more time, or want something different? Pick a change below.</p></div></header>
+<main><div class="w"><form class="card" id="f">
+<fieldset id="which" hidden><legend>Which coffee?</legend><div id="bags"></div></fieldset>
+<fieldset><legend>What would you like to do?</legend><div id="acts"></div></fieldset>
+<fieldset id="more" hidden><legend></legend><div class="chips"></div></fieldset>
+<fieldset><legend><label for="note">Anything to add?</label></legend><textarea id="note" maxlength="300"></textarea></fieldset>
+<button id="go" disabled>Send my change</button><p class="err" id="err" role="alert"></p></form>
+<section class="card" id="ok" tabindex="-1" hidden><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="46" fill="#c4152d"/><path d="M27 47l13 13 25-27" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Got it, your change is in</h2><p>Your tracker will update once it's all set.</p><button type="button" id="again">Make another change</button></section>
+<section class="card" id="mine" hidden><h2>Your changes</h2><ul></ul></section></div></main>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const A={delay:['Push a delivery back','Give yourselves time to finish the last bag.','How long?',['1 week','2 weeks']],skip:['Skip a delivery','We\'ll pass on this one and send the next.'],sooner:['Send it sooner','Running low? Let\'s speed things up.'],swap:['Swap the coffee','Trade it for something else.','What sounds good?',['Darker','Milder','More chocolaty','Decaf','Surprise us']],other:['Something else','Tell us below.']};
+const from=new URLSearchParams(location.search).get('from')||'';if(/^[A-Za-z0-9]{10,40}$/.test(from)){$('#back').href='https://claude.ai/artifact/'+from;$('#back').hidden=false}
+const opt=(n,v,t,s='')=>`<label class="o"><input type="radio" name="${n}" value="${esc(v)}"><span>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</span></label>`;
+const bags=(new URLSearchParams(location.search).get('bags')||'').split('|').map(s=>s.slice(0,60)).filter(Boolean).slice(0,4);
+if(bags.length){$('#bags').innerHTML=bags.concat('The one after that').map(b=>opt('bag',b,b)).join('');$('#which').hidden=false;$('[name=bag]').checked=true}
+$('#acts').innerHTML=Object.entries(A).map(([k,a])=>opt('act',k,a[0],a[1])).join('');
+const val=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
+const ready=()=>{const a=val('act');$('#go').disabled=!a||(A[a][3]&&!val('det'))||(a==='other'&&!$('#note').value.trim())};
+$('#f').onchange=e=>{if(e.target.name==='act'){const a=A[e.target.value];$('#more').hidden=!a[3];$('#more legend').textContent=a[2]||'';$('#more .chips').innerHTML=(a[3]||[]).map(x=>opt('det',x,x)).join('')}ready()};$('#note').oninput=ready;
+const load=()=>{try{return JSON.parse(localStorage.getItem('coffee-changes'))||[]}catch{return[]}},save=l=>{try{localStorage.setItem('coffee-changes',JSON.stringify(l.slice(0,10)))}catch{}};
+let list=load();
+const draw=st=>{$('#mine').hidden=!list.length;$('#mine ul').innerHTML=list.map(c=>`<li><span>${esc(c.t)}<br><small>${esc(c.d)}</small></span><b>${{done:'All set',working:'In progress'}[st[c.id]]||'Received'}</b></li>`).join('')};
+const refresh=async()=>{draw({});if(list.length)try{draw(await(await fetch('/status?ids='+list.map(c=>c.id))).json())}catch{}};refresh();
+$('#f').onsubmit=async e=>{e.preventDefault();const a=val('act'),b={action:a,bag:val('bag'),detail:val('det'),note:$('#note').value};$('#go').disabled=true;$('#err').textContent='';
+try{const r=await fetch('/change',{method:'POST',body:JSON.stringify(b)}),j=await r.json();if(!j.id)throw r.status;list.unshift({id:j.id,t:A[a][0]+(b.detail?`: ${b.detail}`:'')+(b.bag?` (${b.bag})`:''),d:new Date().toLocaleDateString('en-US',{month:'long',day:'numeric'})});save(list);refresh();$('#f').hidden=true;$('#ok').hidden=false;scrollTo(0,0);$('#ok').focus()}
+catch(x){$('#err').textContent=x===429?'That\'s a lot of changes for one day. Please try again tomorrow.':'That didn\'t go through. Check your connection and try again.';ready()}};
+$('#again').onclick=()=>{$('#f').reset();$('#more').hidden=true;if(bags.length)$('[name=bag]').checked=true;ready();$('#ok').hidden=true;$('#f').hidden=false;scrollTo(0,0)};
+}</script></body></html>
