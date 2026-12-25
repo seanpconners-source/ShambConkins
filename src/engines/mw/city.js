@@ -304,11 +304,16 @@ function solids(city){const box=[],circ=[];
  for(const w of IND.CHI.WATER)if(w.river)for(const q of IND.polyStrips(w.pts,3,{top:-1,kind:'river'}))box.push(...IND.CHI.cutBridges(q));
  for(const br of IND.CHI.BRIDGES){if(br.kind!=='bascule')continue;const nsB=br.x1-br.x0<br.z1-br.z0;if(nsB)box.push({x0:br.x0,x1:br.x0+.4,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'},{x0:br.x1-.4,x1:br.x1,z0:br.z0,z1:br.z1,top:1.2,kind:'fence'});
   else box.push({x0:br.x0,x1:br.x1,z0:br.z0,z1:br.z0+.4,top:1.2,kind:'fence'},{x0:br.x0,x1:br.x1,z0:br.z1-.4,z1:br.z1,top:1.2,kind:'fence'});}
- box.push(...IND.CHI.solids(),...IND.KI.solids());{const s=require("src/engines/mw/skiHill.js").solids();box.push(...s.box);}
+ box.push(...IND.CHI.solids(),...IND.KI.solids());{const s=require("src/engines/mw/skiHill.js").solids();box.push(...s.box);}box.push(...require("src/engines/mw/airports.js").solids());/* the airports' buildings */
  // rotated plazas that stand up (a fenced pool)
  for(const p of city.plazas)if(p.rot&&p.kind==='pool2')box.push(...IND.polyStrips(IND.rectPts(p),1.2,{top:1.2,kind:'fence'}));
  // Kentucky side: only the blocks south of Riverside Dr are land; the rest of that bank is closed off
- box.push({x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1,top:9,kind:'edge'});// (the Ohio side east of Broadway: the East End, mw/eastEnd.js, closes its own bluffs)
+ {let parts=[{x0:W.x0,x1:-84,z0:r.z1+6,z1:W.z1}];// minus CVG and the road to it (their boxes in IND.REGIONS, all but the city's own)
+  const holes=IND.REGIONS.filter(q=>q!==IND.CINCY&&q!==IND.RIVERPOINTE&&q.x0<-84&&q.z1>r.z1+6&&q.x1>W.x0);
+  for(const h of holes){const nx=[];for(const p of parts){if(h.x1<=p.x0||h.x0>=p.x1||h.z1<=p.z0||h.z0>=p.z1){nx.push(p);continue;}
+    if(h.x0>p.x0)nx.push({x0:p.x0,x1:h.x0,z0:p.z0,z1:p.z1});if(h.x1<p.x1)nx.push({x0:h.x1,x1:p.x1,z0:p.z0,z1:p.z1});const xa=Math.max(p.x0,h.x0),xb=Math.min(p.x1,h.x1);
+    if(h.z0>p.z0)nx.push({x0:xa,x1:xb,z0:p.z0,z1:h.z0});if(h.z1<p.z1)nx.push({x0:xa,x1:xb,z0:h.z1,z1:p.z1});}parts=nx;}
+  for(const p of parts)if(p.x1-p.x0>.5&&p.z1-p.z0>.5)box.push({...p,top:9,kind:'edge'});}// (the Ohio side east of Broadway: the East End, mw/eastEnd.js, closes its own bluffs)
  return {box,circ};}
 
 // a coarse grid over the boxes so a lookup only tests nearby ones

@@ -180,7 +180,7 @@ function createRenderer(canvas){
    if(o.add){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);}// additive glow (halos)
    else if(o.alpha!=null&&o.alpha<1||o.blend){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(!o.noDepthWrite);}else{gl.disable(gl.BLEND);gl.depthMask(true);}
    if(o.cull){gl.enable(gl.CULL_FACE);}else gl.disable(gl.CULL_FACE);},
-  draw(m,model,o={}){const p=P.mesh;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);
+  draw(m,model,o={}){if(!m)return;const p=P.mesh;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);
    if(p.u.uDentN){if(o.dents&&o.dents.n){gl.uniform4fv(p.u.uDent,o.dents.c);gl.uniform4fv(p.u.uDentP,o.dents.p);gl.uniform1f(p.u.uDentN,o.dents.n);}else gl.uniform1f(p.u.uDentN,0);}// dents (the city game's crashed cars): up to 6 spheres in model space pushing the surface in
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.emis||white);gl.uniform1i(p.u.uE,1);gl.uniform1f(p.u.uGlow,o.emis?o.glow||0:0);gl.uniform1f(p.u.uLit,o.lit??.5);gl.uniform2fv(p.u.uWin,o.win||[2,2]);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||white);gl.uniform1i(p.u.uT,0);

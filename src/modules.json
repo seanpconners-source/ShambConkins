@@ -952,7 +952,11 @@
   "src/engines/kart3d/stage.js",
   "src/engines/kart3d/icons.js",
   "src/engines/kart3d/menu.js",
-  "src/data/kits/kart.js"
+  "src/data/kits/kart.js",
+  "src/engines/mw/airports.js",
+  "src/engines/mw/flight.js",
+  "src/engines/mw/airWorld.js",
+  "src/engines/mw/riverboats.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

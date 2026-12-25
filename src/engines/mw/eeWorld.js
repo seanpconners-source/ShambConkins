@@ -46,13 +46,8 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tr
  // ---- Columbia-Tusculum: the painted ladies (city.js blocks, roofs + porches by indyWorld's dressSites), its sign
  sign(Gs,'ee:ctus',[X.delta-8,1.4,ZK-9],-1,0,10,1,[0,0,-1]);boxP(Gp,X.delta-13.2,0,ZK-9.4,X.delta-2.8,1.4,ZK-9,[96,72,60,255]);
  // ---- Lunken Airport: the field (mown grass, the runways), the apron, small planes, a windsock, the deco terminal's tower
- {const L=EE.LUNKEN;flat(gG,X.wilmer+6,-240,L.x1,248,.01,12,[178,208,150,255]);
-  for(const [x0,z0,x1,z1] of [[2000,-60,3380,-28],[2100,200,3300,228],[2200,-200,2232,150]])flat(ga,x0,z0,x1,z1,.03,8,gray(150));
-  for(let xx=2010;xx<3370;xx+=24)flat(gk,xx,-45,xx+12,-43,.05,4,W);flat(ga,1995,190,2400,245,.03,8,gray(170));
-  const plane=(px,pz,yaw,col)=>{const c=Math.cos(yaw),s=Math.sin(yaw),P2=(a,b)=>[px+a*c+b*s,pz-a*s+b*c];const [cx2,cz2]=P2(0,0);obox(Gp,cx2,1.2,cz2,.6,.6,4,yaw,W);
-   const [wx,wz]=P2(0,.6);obox(Gp,wx,1.3,wz,5.2,.08,.9,yaw,col);const [tx,tz]=P2(0,-3.6);obox(Gp,tx,2,tz,.08,.8,.5,yaw,col);obox(Gp,tx,1.4,tz,1.6,.06,.4,yaw,col);const [nx,nz]=P2(0,4.1);obox(Gp,nx,1.2,nz,.25,.25,.15,yaw,gray(60));
-   for(const sx of [-1,1]){const [lx,lz]=P2(sx*1.4,.4);cyl(Gp,lx,0,lz,.18,.18,.36,8,gray(40));}};
-  plane(2030,215,0.3,[200,40,40,255]);plane(2080,222,-.2,[40,80,180,255]);plane(2140,212,1.2,[240,200,40,255]);plane(2290,205,2.6,[40,140,80,255]);
+ {const L=EE.LUNKEN;flat(gG,X.wilmer+6,-262,L.x1,248,.01,12,[178,208,150,255]);/* the runways, ramps, hangars, planes: mw/airWorld.js */
+  flat(ga,1995,190,2400,245,.03,8,gray(170));
   cyl(Gp,1960,0,246,.1,.1,7,6,gray(200));obox(Gp,1961.4,6.6,246,1.4,.3,.3,0,[240,120,30,255]);
   const t=L.terminal;boxP(Gp,t.x0+30,15,t.z0-6,t.x0+50,17,t.z0+2,gray(70));boxP(bk('glass'),t.x0+32,17,t.z0-4,t.x0+48,19.6,t.z0,W);boxP(Gp,t.x0+31,19.6,t.z0-5,t.x0+49,20.2,t.z0+1,gray(70));
   sign(Gs,'ee:lunken',[(t.x0+t.x1)/2,6.4,t.z1+.08],1,0,18,1.8,[0,0,1]);

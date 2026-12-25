@@ -14,12 +14,12 @@
 const TR=require("src/engines/mw/terrain.js");
 const ZK=336;// Riverside Dr / Eastern Ave / Kellogg Ave run at the water's edge like Mehring Way downtown
 const X={broadway:288,ppb:384,delta:1460,kemper:1580,tusculum:1700,stanley:1820,wilmer:1880,lmW:3460,lmE:3530,coney:3600,riverbend:4060,sutton:4240,gwen:4480,gwenEnd:4600,four:4720,end:4800};
-const Z={strafer:172,golden:250,wilmerEnd:262,kyview:-200,gwenN:-420,suttonN:-320,coneyLot:404};
+const Z={strafer:172,golden:250,wilmerEnd:262,lunkN:-238,kyview:-200,gwenN:-420,suttonN:-320,coneyLot:404};
 const NS=[['Delta Ave',X.delta,Z.strafer,ZK],['Kemper Ln',X.kemper,Z.strafer,ZK],['Tusculum Ave',X.tusculum,Z.strafer,ZK],['Stanley Ave',X.stanley,Z.strafer,ZK],
- ['Wilmer Ave',X.wilmer,Z.wilmerEnd,ZK],['Coney Island Dr',X.coney,ZK,Z.coneyLot],['Riverbend Dr',X.riverbend,ZK,Z.coneyLot],
+ ['Wilmer Ave',X.wilmer,Z.lunkN,ZK],['Coney Island Dr',X.coney,ZK,Z.coneyLot],['Riverbend Dr',X.riverbend,ZK,Z.coneyLot],
  ['Sutton Rd',X.sutton,Z.suttonN,ZK],['Gwendolyn Dr',X.gwen,Z.gwenN,Z.kyview],['Four Mile Rd',X.four,Z.kyview,ZK],['',X.gwenEnd,Z.gwenN,Z.gwenN],['',X.end,ZK,ZK]];
 const EW=[['Riverside Dr',ZK,X.broadway,X.delta],['Eastern Ave',ZK,X.delta,X.wilmer],['Kellogg Ave',ZK,X.wilmer,X.end],
- ['Golden Ave',Z.golden,X.delta,X.stanley],['Strafer St',Z.strafer,X.delta,X.stanley],['',Z.wilmerEnd,X.wilmer,X.wilmer],['',Z.coneyLot,X.coney,X.coney],['',Z.coneyLot,X.riverbend,X.riverbend],
+ ['Golden Ave',Z.golden,X.delta,X.stanley],['Strafer St',Z.strafer,X.delta,X.stanley],['',Z.lunkN,X.wilmer,X.wilmer],['',Z.coneyLot,X.coney,X.coney],['',Z.coneyLot,X.riverbend,X.riverbend],
  ['Kentucky View Dr',Z.kyview,X.sutton,X.four],['Gwendolyn Dr',Z.gwenN,X.gwen,X.gwenEnd],['',Z.suttonN,X.sutton,X.sutton]];
 const BOX={x0:1090,x1:4860,z0:-560,z1:700};// zone 'c' (city.js zoneOf): drawn with Cincinnati
 const inside=(x,z)=>x>=BOX.x0&&x<=BOX.x1&&z>=BOX.z0&&z<=BOX.z1;
@@ -48,7 +48,7 @@ const CONEY={x0:3540,x1:3940,z0:440,z1:672,gate:{x0:3640,x1:3700,z:440}};
 const RIVERBEND={x0:3960,x1:4160,z0:352,z1:672,stage:{x0:4020,x1:4100,z0:620,z1:648},pav:{x0:3995,x1:4125,z0:548,z1:618},lawn:{x0:3985,x1:4135,z0:446,z1:548}};
 const TRACK={cx:4500,cz:528,r:72,half:120,w:18};// Belterra Park's oval (a 5/8-mile dirt track here; the real one is a mile)
 const BELTERRA={x0:4170,x1:4780,z0:352,z1:672,stand:{x0:4370,x1:4630,z0:404,z1:436},hall:{x0:4180,x1:4300,z0:362,z1:432}};
-const LUNKEN={x0:1900,x1:3440,z0:-240,z1:300,terminal:{x0:1910,x1:1990,z0:258,z1:296}};
+const LUNKEN={x0:1900,x1:3440,z0:-262,z1:300,terminal:{x0:1910,x1:1990,z0:258,z1:296}};
 const HOME={x0:4370,x1:4472,z0:-338,z1:-207,main:{x0:4428,x1:4440,z0:-291,z1:-273},wing:{x0:4430,x1:4439,z0:-273,z1:-263},ell:{x0:4420,x1:4428,z0:-281,z1:-273},
  shed:{x0:4405,x1:4412,z0:-283,z1:-276},circle:{x:4458,z:-278,rx:8.5,rz:12.5},door:{x:4442,z:-282}};
 const AREAS=[['Little Miami River',X.lmW-6,-760,X.lmE+6,690],['Sawyer Point',288,200,1090,346],['Columbia-Tusculum',1400,150,1890,346],['Lunken Airport',1890,-260,3450,346],['Coney Island',3540,346,3950,690],['Riverbend Music Center',3950,346,4165,690],
@@ -160,7 +160,7 @@ function solids(){const box=[],F=(x0,z0,x1,z1,top,kind='bldg')=>box.push({x0,x1,
  F(330,-900,700,200,40,'edge');F(700,-900,X.delta-6,318,40,'edge');F(X.delta-6,-900,X.stanley+30,Z.strafer-6,40,'edge');F(X.stanley+30,-900,X.wilmer-6,318,40,'edge');
  // Lunken: the fence along Kellogg, the field behind it closed off round the block where the game keeps its indoor
  // rooms (mw/interiors.js, x 2000-3060 z 0-110: no solids may overlap it)
- fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-40,30,'edge');F(X.wilmer-6,140,LUNKEN.x1,248,30,'edge');F(X.wilmer-6,-40,1985,140,30,'edge');F(3200,-40,LUNKEN.x1,140,30,'edge');/* the interiors block x 1985..3200 stays free */
+ fence(X.wilmer+6,248,LUNKEN.x1,250,2.4);F(X.wilmer-6,-900,LUNKEN.x1,-262,30,'edge');F(1985,-40,3200,-38,5,'edge');F(1985,138,3200,140,5,'edge');F(1985,-40,1987,140,5,'edge');F(3198,-40,3200,140,5,'edge');/* the field is open (planes: mw/airports.js); a ring wall keeps you out of the interiors block x 1985..3200 z -40..140 (the rooms stand inside it: never fill it), low enough to fly over */
  F(LUNKEN.x1,-900,LM.x0-6,318,30,'edge');
  F(X.lmE+6,-900,X.sutton-26,240,40,'edge');F(BOX.x1-40,-900,BOX.x1+60,674,60,'edge');F(X.lmE+6,-900,BOX.x1,-520,60,'edge');
  // Coney Island's fence (the gate gap), Lake Como's rail, Sunlite's deck rail, the track's rails, Riverbend's stage

@@ -40,7 +40,17 @@ const gridHot=(x,z)=>{const g=GRID;if(!g)return false;const u=Math.floor((x-g.x0
 // I-74's first leg, easing into the real ground by 130 m (the highways run in a cut, like the real ones through Norwood)
 const smG=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function gradeK(x,z){let k=1;if(z<-372&&z>-1820)k=Math.min(k,smG((Math.abs(x-288)-30)/100));if(z<-500&&z>-1400&&x<-400&&x>-800)k=Math.min(k,smG((Math.abs(x+600)-30)/100));return k;}
-function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}const k=gradeK(x,z);return k<1?h*k-.09*(1-k):h;}/* a hair below the highway's pavement so the grass never shows through it */
+// PADS (Dec 25): ground levelled to a height (CVG's plateau: mw/airports.js PADS) and graded roads (the CVG highway climbing
+// from Covington onto the hill: indy.js addPathPad) - full weight inside, fading out over b metres
+const PADS=require("src/engines/mw/airports.js").PADS,RPADS=[];
+function addPathPad(pts,cum,h0,h1,w,b){const C2=40,G=new Map(),key=(i,j)=>i*100003+j,len=cum[cum.length-1];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+ for(let i=0;i+1<pts.length;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1];x0=Math.min(x0,ax,bx);x1=Math.max(x1,ax,bx);z0=Math.min(z0,az,bz);z1=Math.max(z1,az,bz);
+  for(let gi=Math.floor((Math.min(ax,bx)-b)/C2);gi<=Math.floor((Math.max(ax,bx)+b)/C2);gi++)for(let gj=Math.floor((Math.min(az,bz)-b)/C2);gj<=Math.floor((Math.max(az,bz)+b)/C2);gj++){const k=key(gi,gj);if(!G.has(k))G.set(k,[]);G.get(k).push(i);}}
+ RPADS.push({pts,cum,len,h0,h1,w,b,G,key,C2,x0:x0-b,x1:x1+b,z0:z0-b,z1:z1+b});}
+function padAt(x,z,h){for(const p of PADS){const dx=Math.max(p.x0-x,0,x-p.x1),dz=Math.max(p.z0-z,0,z-p.z1);if(dx>=p.b||dz>=p.b)continue;const d=Math.hypot(dx,dz);if(d<p.b){const w=smG(1-d/p.b);h=h*(1-w)+p.h*w;}}
+ for(const p of RPADS){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;const L=p.G.get(p.key(Math.floor(x/p.C2),Math.floor(z/p.C2)));if(!L)continue;let bd=1e9,bs=0;for(const i of L){const [ax,az]=p.pts[i],[bx,bz]=p.pts[i+1],ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/l2)),d=Math.hypot(ax+ex*t-x,az+ez*t-z);if(d<bd){bd=d;bs=p.cum[i]+t*Math.sqrt(l2);}}
+  if(bd<p.b){const w=smG(1-Math.max(0,bd-p.w)/(p.b-p.w)),hh=p.h0+(p.h1-p.h0)*smG(bs/p.len);h=h*(1-w)+hh*w;}}return h;}
+function terrainAt(x,z){let h=gridAt(x,z);for(const f of FIELDS){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const v=f.h(x,z);if(v>h)h=v;}if(PADS.length||RPADS.length)h=padAt(x,z,h);const k=gradeK(x,z);return k<1?h*k-.09*(1-k):h;}/* a hair below the highway's pavement so the grass never shows through it */
 const fieldAt=(x,z)=>FIELDS.find(f=>x>=f.x0&&x<=f.x1&&z>=f.z0&&z<=f.z1)||(gridHot(x,z)?GRID_FIELD:null);
 const GRID_FIELD={id:'grid',res:8};
 // the ground's normal (for lighting the draped faces that face up)
@@ -77,4 +87,4 @@ function drape(g,kind){if(!g||!g.I.length)return;const base=kind==='base';const 
  for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h+(h>.3?(base?-.08:.03):0);if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
 // the lowest and highest ground under a footprint (rigid things stand on it)
 function footprint(x0,z0,x1,z1){let lo=1e9,hi=-1e9;const nx=Math.max(1,Math.ceil((x1-x0)/6)),nz=Math.max(1,Math.ceil((z1-z0)/6));for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const h=terrainAt(x0+(x1-x0)*i/nx,z0+(z1-z0)*j/nz);if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};}
-Object.assign(exports,{FIELDS,terrainAt,normalAt,fieldAt,drape,HOME_KNOLL,gridAt,gridHot,footprint});
+Object.assign(exports,{addPathPad,gridAt0:(x,z)=>gridAt(x,z),FIELDS,terrainAt,normalAt,fieldAt,drape,HOME_KNOLL,gridAt,gridHot,footprint});

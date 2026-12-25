@@ -3,6 +3,9 @@
 ## Unreleased
 - Outfits are gone again: no costumes, wardrobe or grouped versions. Everybody looks like themselves, and every Bond and Batman has their own tile again. Boss medals stay on the character page.
 
+## v0.101.1
+- More work on an unfinished Test Game.
+
 ## v0.101.0
 **New games**
 - Shamb Golf Story: walk through eight lands full of people from the roster, do favours, win medals and buy strange clubs. Every problem is solved with a golf ball.
