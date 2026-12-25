@@ -845,7 +845,10 @@
   "src/engines/rally/track.js",
   "src/engines/rally/sim.js",
   "src/engines/rally/scene.js",
-  "src/engines/thunderRally.js"
+  "src/engines/thunderRally.js",
+  "src/engines/gates/sim.js",
+  "src/engines/gates/art.js",
+  "src/engines/liveForever.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
