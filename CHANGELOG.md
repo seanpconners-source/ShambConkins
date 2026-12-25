@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.100.4
+- More work on an unfinished Test Game.
+
 ## v0.100.3
 - New character: Vito, with six faces.
 - For 24 hours, everyone who opens the game (online, with this update) gets Vito, to keep. After that Vito turns up like everybody else: beat a game, or stop by The Garage.
