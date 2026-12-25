@@ -1,6 +1,6 @@
 # Shamb Golf Story: art kit
 
-Made by `node tools/art-kit.mjs rpg` from `src/data/kits/rpg.js`: don't edit by hand. ✅ = already in the game (0 of 113).
+Made by `node tools/art-kit.mjs rpg` from `src/data/kits/rpg.js`: don't edit by hand. ✅ = already in the game (0 of 125).
 
 ## Paste this first
 
@@ -9,6 +9,7 @@ You are making the pictures for a game called "Shamb Golf Story". The look of ev
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture for sheets, but never draw its pink or grey marks. No signature, no watermark, no frame, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
+
 
 The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/rpg/` on GitHub or to the Drive folder "Shamb Golf Story — Art" and tell Claude **"import the new art"**.
 
@@ -30,7 +31,7 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ⬜ **`title-fold.png`** · 1504x1670  
   Title picture: a small golfer with a bag looks from a hill over a patchwork world: a green club, a city, snow mountains, a jungle volcano, a desert and the moon above; calm sky in the upper third for the logo (nearly square, open Galaxy Fold)
 
-## 4. Single things (68)
+## 4. Single things (80)
 
 Transparent background (real alpha), one thing, filling the picture, no floor and no shadow box round it.
 
@@ -42,6 +43,30 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   A small blank wooden signpost.
 - ⬜ **`teebox.png`** · 512x256  
   Two wooden tee markers on a small mown square, from above at an angle.
+- ⬜ **`ball.png`** · 256x256  
+  One white golf ball with crisp dimples, filling the picture.
+- ⬜ **`cup.png`** · 256x256  
+  A golf hole from straight above: a dark round hole with a thin white rim, filling the picture.
+- ⬜ **`raft.png`** · 1024x640  
+  A round red and white rubber raft with a tiny bar on it, floating, from above at an angle.
+- ⬜ **`mound.png`** · 512x512  
+  A burrow: a low heap of earth round a dark hole, in the lower half of the picture.
+- ⬜ **`rat.png`** · 768x512  
+  A cheeky brown city rat seen from the side, looking right.
+- ⬜ **`snake.png`** · 768x512  
+  A friendly green desert snake with its head up, looking right.
+- ⬜ **`head.png`** · 512x512  
+  A groaning grey ghoul head with glowing eyes and wild hair, front view, comic, not gory.
+- ⬜ **`bobble.png`** · 512x768  
+  A bobblehead figure with glasses and a mustard shirt on top of a fence post.
+- ⬜ **`breaker.png`** · 512x768  
+  A yellow electrical breaker box on a post with a big red lever pulled down.
+- ⬜ **`pot.png`** · 512x512  
+  A big black stew pot, full.
+- ⬜ **`barrel.png`** · 512x640  
+  A rusty oil drum with a fire glowing inside.
+- ⬜ **`find.png`** · 512x512  
+  A golden four-pointed sparkle with a soft glow.
 - ⬜ **`bushwood-b1.png`** · 1024x1024  
   A building seen from above at an angle, front facing us, standing on the bottom edge: a grand white clubhouse with columns, in a snobbish country club with perfect lawns.
 - ⬜ **`bushwood-b2.png`** · 1024x1024  

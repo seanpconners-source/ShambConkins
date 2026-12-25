@@ -9,7 +9,7 @@ const MODE_SETS=[
  ['traitors','The Traitors','Game',[['traitors-keep','Traitors’ Keep'],['traitors-guess-who','Find the Traitor']]],
  ['horde','Horde','Level',[['living-dead-horde','1 · The Living Dead'],['drop-zone-six','2 · Drop Zone Six']]],
  ['kart','Mario Kart','Cup',[['rainbow-road-kart','Grand Prix'],['kart-grand-prix-pass','GP Pass & Play'],['kart-time-trial','Time Trials'],['rainbow-balloon-battle','Balloon Battle']]],
- ['seanic','Seanic the Hedgehog','Act',[['sonic3-zone1','Act 1'],['sonic3-zone1-act2','Act 2'],['sonic3-zone1-act3','Act 3']]],
+ ['seanic','Seanic the Hedgehog','Act',[['sonic3-zone1','Act 1'],['sonic3-zone1-act2','Act 2'],['sonic3-zone1-act3','Act 3'],['sonic3-zone2','Zone 2 Act 1'],['sonic3-zone2-act2','Zone 2 Act 2'],['sonic3-zone2-act3','Zone 2 Act 3']]],
  ['trivia','Trivia Night','Show',[['trivia-mixed','Reference Roulette'],['trivia-lightning','Lightning'],['trivia-wager','Risk & Reward'],['trivia-survival','Three Strikes'],['trivia-sitcom','Sitcoms'],['trivia-nick90','Slime Time'],['trivia-dbz','World Tournament'],['trivia-hxh','Written Exam']]],
  ['casino','Casino Night','Table',[['blackjack','Blackjack'],['five-card','Poker'],['roulette','Roulette'],['bond-baccarat','Baccarat'],['liars-dice',"Liar's Dice"]]],
  ['rush','Microgame Rush','Mode',[['microgame-rush','Rush'],['rush-marathon','Marathon']]],

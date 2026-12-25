@@ -871,7 +871,11 @@
   "src/data/golfStory.js",
   "src/engines/story/art.js",
   "src/engines/story/world.js",
-  "src/engines/golfStory.js"
+  "src/engines/golfStory.js",
+  "src/engines/s3/casino.js",
+  "src/engines/s3/zone2.js",
+  "src/engines/s3/cityArt.js",
+  "src/data/kits/vegas.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

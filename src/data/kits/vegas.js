@@ -1,0 +1,8 @@
+// Seanic Zone 2, Shamb Vegas: the kit for the owner's pictures. The slots themselves live in src/data/sonic3Sprites.js (city-*), files go to assets/sonic3/.
+const {SHEETS,PICTURES}=require('src/data/sonic3Sprites.js');
+const KIT={key:'vegas',at:'assets/sonic3',refs:'src/engines/s3/cityArt.js',doc:'SHAMB-VEGAS-ART',dir:'vegas-templates',title:'Seanic: Shamb Vegas Zone',look:'A neon casino city at night in the spirit of a 1990s 16-bit platform game, redrawn as crisp modern art: glossy, saturated, thick dark outlines, violet night, hot pink and cyan neon, gold trim, warm marquee bulbs. Everything is our own design: no real casino names, no existing game characters or sprites.'};
+const SLOTS={},K=4;
+for(const [n,d] of Object.entries(PICTURES))if(/^city-/.test(n)){const [w,h]=d.size;SLOTS[n]={w:w*K,h:h*K,kind:d.tile&&d.opaque&&w===h?'tex':d.opaque?'strip':'obj',what:(d.note||n)+(d.tile==='x'?'. The left and right edges must join up (it repeats sideways)':d.tile?'. It repeats in both directions':'')+(d.opaque?'':'. Anchor (the point that sits on the game’s ground line): '+d.anchor.map(v=>v*K).join(', ')+' px')};}
+for(const [n,d] of Object.entries(SHEETS))if(/^city-/.test(n)){const [fw,fh]=d.frame,rows=Object.entries(d.rows),cols=Math.max(...rows.map(r=>r[1])),poses=[];for(const [r,k] of rows)for(let i=0;i<cols;i++)poses.push(i<k?`${r} ${i+1}`:'(leave empty)');
+ SLOTS[n]={w:cols*fw*K,h:rows.length*fh*K,kind:'sheet',cell:[fw*K,fh*K],cols,poses,foot:d.foot.map(v=>v*K),face:d.head?[d.head[0]*K,d.head[1]*K,d.headSize*K]:null,what:(d.note||n)+'. Rows: '+rows.map(([r,k])=>`${r} (${k})`).join(', ')+(d.head?'. The round glass dome stays EMPTY where the FACE circle is: a real character’s face goes there':'')};}
+Object.assign(exports,{KIT,SLOTS});

@@ -106,7 +106,7 @@ const mix=(a,b,k)=>{const A=rgbOf(a),B=rgbOf(b);return `rgb(${A.map((v,i)=>Math.
 // ---------------- the title screen. t = seconds since it opened
 const backdrop=new R.Backdrop();
 function scene(x,W,H,t,u){const bg=SP.picture('title-bg');
- if(bg){fitBg(x,bg,W,H,'sky',t);return;}
+ if(bg&&SP.themeName()!=='city'){fitBg(x,bg,W,H,'sky',t);return;}
  const k=Math.max(u,H/400),vh=H/k;backdrop.draw(x,{W,H,k,vh,x:t*48,y:-vh*.18},t,0);}
 function drawTitle(x,W,H,t,{head,i=0,foxI=1,mode='1 PLAYER',tap=true}){const u=Math.min(W/320,H/224);x.save();
  scene(x,W,H,t,u);
