@@ -10,8 +10,8 @@ const K=require("src/engines/mw/cars.js");
 const I=C.IND;
 // the water's surface where a boat can float, else null. (Bridges don't stop boats: they go under.)
 function waterY(x,z){
- if(z<-10300){const w=I.CHI.waterAt(x,z);return w?w.y:null;}
- if(z<-4000){const w=I.waterAt(x,z);return w?(w.y??-1.2):null;}
+ if(z<-7830){const w=I.CHI.waterAt(x,z);return w?w.y:null;}
+ if(x<-2900&&z<-1500){const w=I.waterAt(x,z);return w?(w.y??-1.2):null;}
  if(x>=1300){if(I.EE.inWater(x,z))return -3.8;const bn=I.EE.bankN(x);return z>346.2&&z<=bn+.3&&I.EE.inWater(x,bn+1)?-3.8:null;}/* the strip between the walk and the river's own bank line */
  if(z>C.RIVER.z0-6&&z<C.RIVER.z1+6&&x>-1400)return -3.8;
  if(x>C.LICKING.x0&&x<C.LICKING.x1&&z>=C.RIVER.z1+6&&z<1600)return -3.8;
@@ -49,7 +49,7 @@ const MARINAS=[
  {id:'landing',name:'Public Landing',city:'Cincinnati',at:[290,343],boats:[['jetski',268,347.3,Math.PI/2],['jetski',276,347.3,Math.PI/2],['speedboat',290,347.9,Math.PI/2],['pontoon',306,348.1,Math.PI/2]]},
  {id:'newport',name:'Newport Riverfront · BB Riverboats',city:'Newport, KY',at:[440,616],boats:[['jetski',426,608.7,-Math.PI/2],['jetski',434,608.7,-Math.PI/2],['pontoon',448,608.1,-Math.PI/2],['speedboat',464,608.3,-Math.PI/2]]},
  {id:'fourseasons',name:'Four Seasons Marina',city:'East End',at:[2300,343],boats:[['pontoon',2268,348.1,Math.PI/2],['pontoon',2280,348.1,Math.PI/2],['jetski',2292,347.3,Math.PI/2],['jetski',2300,347.3,Math.PI/2],['speedboat',2312,347.9,Math.PI/2]]},
- {id:'dusable',name:'DuSable Harbor',city:'Chicago',at:[-3925,-12850],boats:[['speedboat',-3916.6,-12868,Math.PI],['jetski',-3917,-12858,Math.PI],['jetski',-3917,-12852,Math.PI],['pontoon',-3916.5,-12840,Math.PI]]}];
+ {id:'dusable',name:'DuSable Harbor',city:'Chicago',at:[-7467,-10380],boats:[['speedboat',-7458.6,-10398,Math.PI],['jetski',-7459,-10388,Math.PI],['jetski',-7459,-10382,Math.PI],['pontoon',-7458.5,-10370,Math.PI]]}];
 const PRICE={jetski:40,pontoon:60,speedboat:90};
 function makeBoats(env){const {R,unitBox,boxM,traffic,ST,say,cash,big,SFX,player}=env;const out={};
  const boats=[];
@@ -84,11 +84,11 @@ function makeBoats(env){const {R,unitBox,boxM,traffic,ST,say,cash,big,SFX,player
  return out;}
 // the cruising boats' loops: [kind, route (water points in order), starting point]
 const OHIO=[[-300,470],[150,455],[700,450],[1150,470],[1280,530],[1150,575],[700,580],[150,575],[-300,560],[-450,515]];
-const LAKE=[[-3880,-12900],[-3640,-13000],[-3560,-13300],[-3700,-13700],[-3820,-13900],[-3780,-13400],[-3880,-13100]];
+const LAKE=[[-7422,-10430],[-7182,-10530],[-7102,-10830],[-7242,-11230],[-7362,-11430],[-7322,-10930],[-7422,-10630]];
 const NPC_ROUTES=[['pontoon',OHIO,0],['speedboat',OHIO,4],['pontoon',OHIO,7],['speedboat',LAKE,0],['pontoon',LAKE,3],['speedboat',LAKE,5]];
 // the boat races (activities.js RACES with boat:true)
 const RACES=[
  {id:'regatta',boat:true,name:'Riverfront Regatta',city:'Cincinnati · the Ohio River',start:[300,470,Math.PI/2],cps:[[700,470],[1150,470],[1290,520],[1150,560],[700,560],[100,560],[-300,520],[-300,420],[100,420],[300,470]]},
- {id:'lakefront',boat:true,name:'Lakefront Dash',city:'Chicago · Lake Michigan',start:[-3860,-12860,Math.PI],cps:[[-3860,-13100],[-3480,-13180],[-3460,-13300],[-3860,-13380],[-3860,-13760],[-3700,-13760],[-3700,-12800],[-3860,-12860]]}];
+ {id:'lakefront',boat:true,name:'Lakefront Dash',city:'Chicago · Lake Michigan',start:[-7402,-10390,Math.PI],cps:[[-7402,-10630],[-7022,-10710],[-7002,-10830],[-7402,-10910],[-7402,-11290],[-7242,-11290],[-7242,-10330],[-7402,-10390]]}];
 K.boatStep=step;K.waterY=waterY;
 Object.assign(exports,{waterY,afloat,step,shoreNear,MARINAS,PRICE,makeBoats,RACES});

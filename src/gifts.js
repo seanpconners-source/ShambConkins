@@ -20,6 +20,27 @@ const GIFTS=[
  {id:'nikki-gift',who:/^\s*nikki\b/i,give:['nikki'],
   hello:{title:'Hey Nikki!',body:'Surprise! You\'re in the game: Nikki just joined your roster. Pick yourself on Characters and have fun!'}}
 ];
+// TIMED DROPS (owner, Dec 24): the owner's phone gets the character the next time the game opens there; that opening also starts
+// a window on the game's site (cloudflare/worker.js /gifts/<id>, `hours` there), and every phone that opens the game inside it
+// gets the character too, to keep. The window starts once and never moves. After it the character is a normal unlock.
+// profile.gifts['drop-<id>']: 'given' = the owner has him but the site hasn't been told yet (offline: tried again at each
+// start) → 'done' = nothing left to do on this phone (given, or the window is over). src/drops.js does the talking.
+const DROPS=[
+ {id:'derrick',give:['derrick'],who:/^\s*sean\b/i,sure:/^\s*sean\s+c/i,
+  host:{title:'Derrick is in the game!',body:'He just joined your roster.'},
+  guest:{title:'Derrick is in the game!',body:'You opened ShambConkins at the right time: he joins your roster, and he’s yours to keep. Pick him on Characters.'}},
+ {id:'vito',give:['vito'],who:/^\s*sean\b/i,sure:/^\s*sean\s+c/i,
+  host:{title:'Vito is in the game!',body:'Vito just joined your roster.'},
+  guest:{title:'Vito is in the game!',body:'You opened ShambConkins at the right time: Vito joins your roster, to keep. Pick Vito on Characters.'}}
+];
+// "Sean" is also player 1's name on every new phone, so the name alone doesn't make it the owner's: it has to come with dev mode
+// or a Test Game save (only he uses those), or a long history (30 different games) on a phone that plays 1P as Sean, not
+// Amber. A name like "Sean C" counts by itself. facts = {testGame, who} (app.js reads them off the phone).
+const HISTORY=30;
+function ownerPhone(d,profile,names,facts={}){const named=re=>names.some(n=>typeof n==='string'&&re.test(n));
+ return named(d.sure)||named(d.who)&&(!!facts.testGame||profile.settings?.devMode===true||(profile.played||[]).length>=HISTORY&&facts.who!==1);}
+const dropKey=d=>'drop-'+d.id,dropState=(profile,d)=>profile.gifts?.[dropKey(d)]||null;
+const setDrop=(profile,d,v)=>{(profile.gifts||={})[dropKey(d)]=v;};
 const has=(profile,id)=>[...profile.shared,...Object.values(profile.rosters||{}).flat()].some(c=>characterIdentity(c)===characterIdentity(id));
 const add=(profile,ids)=>{const out=[];for(const id of ids)if(!profile.shared.some(c=>characterIdentity(c)===characterIdentity(id))){profile.shared.push(id);out.push(id);}return out;};
 const matches=(g,names)=>names.some(n=>typeof n==='string'&&g.who.test(n));
@@ -30,4 +51,4 @@ function startGifts(profile,names){const out=[];profile.gifts||={};
 function pickGifts(profile,picked){const out=[],ids=picked.map(id=>characterIdentity(id));
  for(const g of GIFTS){if(profile.gifts?.[g.id]!=='given'||!g.then?.length)continue;if(!g.pair.every(id=>ids.includes(characterIdentity(id))))continue;
   profile.gifts[g.id]='done';out.push({gift:g,added:add(profile,g.then)});}return out;}
-Object.assign(exports,{GIFTS,startGifts,pickGifts,has});
+Object.assign(exports,{GIFTS,DROPS,startGifts,pickGifts,has,give:add,ownerPhone,dropState,setDrop});

@@ -7,10 +7,10 @@
 const RAMPS=[
  {id:0,name:'Fountain Leap',where:'Union Terminal',x:-330,z:-515,yaw:Math.PI,len:11,h:2.3,w:5,land:[-330,-605,18]},
  {id:1,name:'Parking Lot Leap',where:'Kings Island',x:20,z:-1730,yaw:Math.PI/2,len:10,h:2.1,w:5,land:[112,-1730,18]},
- {id:2,name:'The Crossing Hop',where:'Keystone at the Crossing',x:-560,z:-6350,yaw:Math.PI/2,len:11,h:2.4,w:5,land:[-465,-6350,20]},
- {id:3,name:'South Loop Hop',where:'South Loop',x:-4088,z:-12250,yaw:Math.PI,len:11,h:2.4,w:5,land:[-4088,-12345,20]},
- {id:4,name:'Broadway Bounce',where:'Gary',x:-2685,z:-10700,yaw:Math.PI/2,len:9,h:2,w:5,land:[-2588,-10700,18]},
- {id:5,name:'Mall Lot Launch',where:'Keystone at the Crossing',x:-200,z:-6305,yaw:Math.PI,len:10,h:2.2,w:5,land:[-200,-6395,18]}];
+ {id:2,name:'The Crossing Hop',where:'Keystone at the Crossing',x:-4102,z:-3880,yaw:Math.PI/2,len:11,h:2.4,w:5,land:[-4007,-3880,20]},
+ {id:3,name:'South Loop Hop',where:'South Loop',x:-7630,z:-9780,yaw:Math.PI,len:11,h:2.4,w:5,land:[-7630,-9875,20]},
+ {id:4,name:'Broadway Bounce',where:'Gary',x:-6227,z:-8230,yaw:Math.PI/2,len:9,h:2,w:5,land:[-6130,-8230,18]},
+ {id:5,name:'Mall Lot Launch',where:'Keystone at the Crossing',x:-3742,z:-3835,yaw:Math.PI,len:10,h:2.2,w:5,land:[-3742,-3925,18]}];
 for(const r of RAMPS){r.fx=Math.round(Math.sin(r.yaw));r.fz=Math.round(Math.cos(r.yaw));r.rx=r.fz;r.rz=-r.fx;
  const ex=r.x+r.fx*r.len,ez=r.z+r.fz*r.len,hw=r.w/2;r.box={x0:Math.min(r.x,ex)-hw-.1,x1:Math.max(r.x,ex)+hw+.1,z0:Math.min(r.z,ez)-hw-.1,z1:Math.max(r.z,ez)+hw+.1};}
 const BB={x0:Math.min(...RAMPS.map(r=>r.box.x0)),x1:Math.max(...RAMPS.map(r=>r.box.x1)),z0:Math.min(...RAMPS.map(r=>r.box.z0)),z1:Math.max(...RAMPS.map(r=>r.box.z1))};

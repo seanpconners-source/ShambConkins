@@ -31,6 +31,7 @@ const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9'
 function handVal(h){let v=0,a=0;for(const c of h){const r=c[0];if(r==='A'){a++;v+=11;}else if(r==='J'||r==='Q'||r==='K')v+=10;else v+=+r;}while(v>21&&a){v-=10;a--;}return v;}
 // the dance floor: four lanes, notes on a 120 bpm beat, 32 s
 const LANES=['←','↓','↑','→'],LANE_COL=['#ff4ad8','#4ad8ff','#7dff5a','#ffd23a'];
+const BH=require("src/engines/mw/brewHaHa.js");
 function makeLife(env){const {ST,W,store,save,say,big,cash,SFX,player,rand,roundRect,bubble,P}=env;
  const L={ov:null,rects:[],t:0};
  // ---- save fields (loadStore in midwest.js validates them): bank, loot, closet, skills
@@ -58,7 +59,9 @@ function makeLife(env){const {ST,W,store,save,say,big,cash,SFX,player,rand,round
   if(kind==='roul'){L.ov.bet=10;L.ov.pick=17;L.ov.bets={};L.ov.ang=0;}
   if(kind==='dance')startDance();if(kind==='lift')Object.assign(L.ov,{bar:0,reps:0,set:1,timeLeft:20,go:-1.5});if(kind==='run')Object.assign(L.ov,{v:0,dist:0,timeLeft:20,last:null,go:-1.5,zoneT:0});
   if(kind==='bag')Object.assign(L.ov,{hits:0,tries:0,ph:0,go:-1.5,flash:0,combo:0});
-  if(kind==='shop'||kind==='wardrobe')Object.assign(L.ov,{scroll:0});};
+  if(kind==='shop'||kind==='wardrobe')Object.assign(L.ov,{scroll:0});
+  if(kind==='openmic')Object.assign(L.ov,{beat:0,meter:.5,said:[],react:null,reactT:0,done:false,opts:BH.OPEN_MIC.map(b=>b.slice().sort(()=>rand()-.5))});
+  if(kind==='cornhole'){cash(-10,'');Object.assign(L.ov,{bag:0,me:0,them:0,phase:'aim',p:0,dir:1,fly:null,log:[],done:false});}};
  L.close=()=>{const o=L.ov;L.ov=null;L.rects=[];if(o&&o.onClose)o.onClose();if(o&&(o.kind==='dance'||o.kind==='lift'||o.kind==='run'||o.kind==='bag')&&player())P.play(player(),'idle',{fade:.2});};
  // ---- menu actions from places.js MENUS rows flagged 'life'
  L.act=(k,v,price)=>{const r=ST;
@@ -210,16 +213,59 @@ function makeLife(env){const {ST,W,store,save,say,big,cash,SFX,player,rand,round
  function tapShop(id){const o=L.ov,p=player();if(id==='hairw'){p.hair=((p.hair|0)+1)%4;store.hair=p.hair;save();return;}if(!id.startsWith('o:'))return;const i=+id.slice(2);
   if(!L.owns(i)){const pr=OUTFIT_PRICE[i]||100;if(ST.money<pr){say(`${L.outfitName(i)}: ${fmt(pr)}.`,1.8);return;}cash(-pr,'');store.closet.push(i);SFX.cash&&SFX.cash();say(`${L.outfitName(i)}: yours.`,1.8);}
   env.wear(i);}
+ // ---- BREW HA HA: the open mic (four beats, pick a line; the room decides) and cornhole (four bags each)
+ function drawMic(g,w,h,dt){const o=L.ov,A=lay(g,w,h,'OPEN MIC · THE LAUGH TENT','#ffcf3a','Four beats. Pick your line. Read the room.');const M=A.main,C=A.ctl;
+  g.fillStyle='#1a1018';g.fillRect(M.x,M.y,M.w,M.h);const cx=M.x+M.w/2;
+  // the room: a meter (cold .. on fire) and the last reaction
+  const mw=M.w*.8,mx=M.x+M.w*.1,my=M.y+18;g.fillStyle='#333';g.fillRect(mx,my,mw,12);const k=Math.max(0,Math.min(1,o.meter));const gr=g.createLinearGradient(mx,0,mx+mw,0);gr.addColorStop(0,'#4a6aff');gr.addColorStop(.5,'#e8c03a');gr.addColorStop(1,'#ff3a2a');g.fillStyle=gr;g.fillRect(mx,my,mw*k,12);
+  g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='left';g.fillText('COLD',mx,my+26);g.textAlign='right';g.fillText('ON FIRE',mx+mw,my+26);
+  if(o.react){o.reactT-=dt;g.globalAlpha=Math.max(0,Math.min(1,o.reactT));fitFont(g,o.react,26,M.w*.9);g.textAlign='center';g.fillStyle=o.reactCol||'#fff';g.fillText(o.react,cx,M.y+M.h*.45);g.globalAlpha=1;}
+  g.font='13px sans-serif';g.fillStyle='#d8c8e8';g.textAlign='center';const last=o.said[o.said.length-1];if(last){const ls=wrapT(g,'"'+last+'"',M.w*.86);ls.forEach((l,i)=>g.fillText(l,cx,M.y+M.h*.62+i*16));}
+  if(o.done){wrapAt(g,C,o.result);btn(g,'x',C.x,C.y+C.h-46,C.w,40,'TAKE A BOW',true,'#ffcf3a');return;}
+  g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='left';g.fillText(`BEAT ${o.beat+1} OF ${o.opts.length}`,C.x,C.y+14);
+  const bh=Math.min(58,(C.h-30)/3-8);o.opts[o.beat].forEach(([text],i)=>{btn(g,'line:'+i,C.x,C.y+24+i*(bh+8),C.w,bh,'',true,'#3a2a4a');g.fillStyle='#fff';g.font=`${bh<46?11:12}px sans-serif`;g.textAlign='left';wrapT(g,text,C.w-20).slice(0,3).forEach((l,j)=>g.fillText(l,C.x+10,C.y+24+i*(bh+8)+18+j*14));});}
+ function wrapAt(g,r,text){g.font='bold 15px sans-serif';g.fillStyle='#fff';g.textAlign='center';const ls=wrapT(g,text,r.w-16);ls.forEach((l,i)=>g.fillText(l,r.x+r.w/2,r.y+r.h*.35+i*20-(ls.length-1)*10));}
+ function wrapT(g,text,mw){const out=[];let line='';for(const wd of String(text).split(' ')){const t2=line?line+' '+wd:wd;if(g.measureText(t2).width>mw&&line){out.push(line);line=wd;}else line=t2;}if(line)out.push(line);return out;}
+ function tapMic(id){const o=L.ov;if(o.done||!id.startsWith('line:'))return;const [text,q]=o.opts[o.beat][+id.slice(5)];o.said.push(text);
+  // the room: the line's quality, how warm they already are, a little luck, and liquid courage helps a bit
+  const roll=q*.75+o.meter*.15+(rand()-.5)*.3+Math.min(.08,(ST.drunk||0)/300);let d,txt,col;
+  if(roll>.68){d=.22;txt=['HUGE LAUGH!','THEY LOVE IT!','APPLAUSE BREAK!'][Math.floor(rand()*3)];col='#7dff5a';SFX.cheer&&SFX.cheer();}
+  else if(roll>.45){d=.06;txt=['Chuckles.','A few laughs.','Polite laughter.'][Math.floor(rand()*3)];col='#e8c03a';}
+  else{d=-.2;txt=['...crickets.','Somebody coughs.','A groan from the back.'][Math.floor(rand()*3)];col='#7a8aff';}
+  o.meter=Math.max(0,Math.min(1,o.meter+d));o.react=txt;o.reactCol=col;o.reactT=1.8;o.beat++;
+  if(o.beat>=o.opts.length){o.done=true;const tips=Math.round(o.meter*o.meter*150/5)*5;if(tips>0)cash(tips,'TIPS');store.stats.sets=(store.stats.sets||0)+1;if(o.meter>.85){store.stats.killed=(store.stats.killed||0)+1;big('YOU KILLED!','#7dff5a',2.2);}save();
+   o.result=o.meter>.85?`You killed. $${tips} in the tip jar and a booker wants your number.`:o.meter>.55?`Solid set. $${tips} in tips.`:o.meter>.25?`You survived. $${tips} in pity tips.`:'You bombed. The MC takes the mic back gently.';}}
+ function drawCorn(g,w,h,dt){const o=L.ov,A=lay(g,w,h,'CORNHOLE','#ff6a3a','Hold to wind up, let go to throw. Board 1, in the hole 3.');const M=A.main,C=A.ctl;
+  // the lane seen from behind you: the board up the middle, the hole
+  g.fillStyle='#3a6a2a';g.fillRect(M.x,M.y,M.w,M.h);const bx=M.x+M.w/2,by=M.y+M.h*.3,bw=M.w*.16,bh=M.h*.32;g.fillStyle='#b02a24';g.beginPath();g.moveTo(bx-bw*.5,by);g.lineTo(bx+bw*.5,by);g.lineTo(bx+bw*.7,by+bh);g.lineTo(bx-bw*.7,by+bh);g.closePath();g.fill();
+  const hx=bx,hy=by+bh*.22,hr=bw*.18;g.fillStyle='#120808';g.beginPath();g.ellipse(hx,hy,hr,hr*.7,0,0,7);g.fill();
+  for(const b of o.log)if(b.on!=='miss'||true){g.fillStyle=b.me?'#2a6aff':'#e8c03a';g.fillRect(b.x-6,b.y-4,12,8);}
+  if(o.fly){o.fly.t+=dt*1.6;const f=o.fly,k=Math.min(1,f.t),x=M.x+M.w/2+(f.tx-M.x-M.w/2)*k,y=M.y+M.h*.95+(f.ty-M.y-M.h*.95)*k-Math.sin(k*Math.PI)*M.h*.25;g.fillStyle=f.me?'#2a6aff':'#e8c03a';g.fillRect(x-7,y-5,14,10);
+   if(k>=1){o.log.push({x:f.tx,y:f.ty,me:f.me});const pts=f.res==='hole'?3:f.res==='board'?1:0;if(f.me)o.me+=pts;else o.them+=pts;o.fly=null;o.msg=f.res==='hole'?'IN THE HOLE! +3':f.res==='board'?'On the board +1':'Off the board';o.msgT=1.2;
+    if(f.me){o.phase='cpu';o.cpuT=.9;}else{o.bag++;o.phase=o.bag>=4?'done':'aim';if(o.phase==='done'){o.done=true;const win=o.me>o.them;if(win){cash(25,'CORNHOLE');}o.result=win?`You win ${o.me}-${o.them}. +$25`:o.me===o.them?`A tie, ${o.me}-${o.them}. Buy each other a beer.`:`They win ${o.them}-${o.me}.`;save();}}}}
+  if(o.phase==='cpu'&&!o.fly){o.cpuT-=dt;if(o.cpuT<=0)throwBag(false,.5+(rand()-.5)*.36,M);}
+  if(o.msgT>0){o.msgT-=dt;g.font='bold 20px sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(o.msg,M.x+M.w/2,M.y+M.h*.8);}
+  g.fillStyle='#fff';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText(`YOU ${o.me}   THEM ${o.them}   BAG ${Math.min(4,o.bag+1)}/4`,C.x,C.y+16);
+  if(o.done){wrapAt(g,C,o.result);btn(g,'x',C.x,C.y+C.h-46,C.w,40,'DONE',true,'#ff6a3a');return;}
+  // the power meter: hold THROW, it swings; the sweet spot is the middle
+  if(o.hold){o.p+=o.dir*dt*1.15;if(o.p>1){o.p=1;o.dir=-1;}if(o.p<0){o.p=0;o.dir=1;}}
+  const pw=C.w,py=C.y+40;g.fillStyle='#333';g.fillRect(C.x,py,pw,16);g.fillStyle='#2fbf5a';g.fillRect(C.x+pw*.42,py,pw*.16,16);g.fillStyle='#fff';g.fillRect(C.x+pw*o.p-2,py-4,4,24);
+  btn(g,'throw',C.x,C.y+C.h-58,C.w,52,o.phase==='aim'?(o.hold?'LET GO!':'HOLD TO THROW'):'…',o.phase==='aim'&&!o.fly,'#ff6a3a');o.M=M;}
+ function throwBag(me,p,M){const o=L.ov,err=Math.abs(p-.5),bx=M.x+M.w/2,by=M.y+M.h*.3,bw=M.w*.16,bh=M.h*.32;let res,tx,ty;
+  if(err<.06){res='hole';tx=bx;ty=by+bh*.22;}else if(err<.22){res='board';tx=bx+(rand()-.5)*bw*.8;ty=by+bh*(.15+(p-.5)*-1.2+.4);}else{res='miss';tx=bx+(rand()-.5)*bw*2.6;ty=p>.5?by-14:by+bh+20;}
+  o.fly={t:0,tx,ty,res,me};}
+ function tapCorn(id){const o=L.ov;if(id==='throw'&&o.phase==='aim'&&!o.fly&&!o.hold){o.hold=true;o.p=0;o.dir=1;}}
+ L.release=()=>{const o=L.ov;if(o&&o.kind==='cornhole'&&o.hold){o.hold=false;throwBag(true,o.p,o.M);o.phase='flying';}};
  // ---- the frame hook: overlays, plus the dancer near you in a cabaret
  L.step=dt=>{if(L.ov){L.ov.t+=dt;ST.busy=Math.max(ST.busy||0,.2);if(ST.deadT>0||ST.wanted>0&&L.ov.kind!=='atm')L.close();}};
  L.draw=(g,w,h,dt=1/60)=>{const o=L.ov;if(!o)return;L.rects=[];
   if(o.kind==='bank')drawBank(g,w,h,false);else if(o.kind==='atm')drawBank(g,w,h,true);else if(o.kind==='pawn')drawPawn(g,w,h);else if(o.kind==='slots')drawSlots(g,w,h,dt);else if(o.kind==='bj')drawBJ(g,w,h);
   else if(o.kind==='roul')drawRoul(g,w,h,dt);else if(o.kind==='dance')drawDance(g,w,h,dt);else if(o.kind==='lift')drawLift(g,w,h,dt);else if(o.kind==='run')drawRun(g,w,h,dt);else if(o.kind==='bag')drawBag(g,w,h,dt);
-  else if(o.kind==='shop')drawShop(g,w,h,false);else if(o.kind==='wardrobe')drawShop(g,w,h,true);};
+  else if(o.kind==='shop')drawShop(g,w,h,false);else if(o.kind==='wardrobe')drawShop(g,w,h,true);else if(o.kind==='openmic')drawMic(g,w,h,dt);else if(o.kind==='cornhole')drawCorn(g,w,h,dt);};
  L.tap=(x,y,w,h)=>{const o=L.ov;if(!o)return false;const r=L.rects.find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
   if(r&&r.id==='x'){L.close();return true;}if(o.kind==='dance'&&!r){tapDance(x,y,w,h);return true;}if(!r||!r.on)return true;
   if(o.kind==='bank'||o.kind==='atm')tapBank(r.id,o.kind==='atm');else if(o.kind==='pawn')tapPawn(r.id);else if(o.kind==='slots')tapSlots(r.id);else if(o.kind==='bj')tapBJ(r.id);else if(o.kind==='roul')tapRoul(r.id);
-  else if(o.kind==='lift'||o.kind==='run'||o.kind==='bag')tapGym(r.id);else if(o.kind==='shop'||o.kind==='wardrobe')tapShop(r.id);return true;};
+  else if(o.kind==='lift'||o.kind==='run'||o.kind==='bag')tapGym(r.id);else if(o.kind==='shop'||o.kind==='wardrobe')tapShop(r.id);else if(o.kind==='openmic')tapMic(r.id);else if(o.kind==='cornhole')tapCorn(r.id);return true;};
  // debug for tests
  L.debug={get ov(){return L.ov;},rects:()=>L.rects,press:id=>{const r=L.rects.find(q=>q.id===id);if(r)L.tap(r.x+r.w/2,r.y+r.h/2,env.size().w,env.size().h);return !!r;},slotPay,handVal,rwin,LOOT};
  return L;}

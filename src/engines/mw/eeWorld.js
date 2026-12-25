@@ -34,7 +34,7 @@ function dress(x){const {bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tr
  {const y=CURB+.01;for(let xx=340;xx<690;xx+=45)flat(gc,xx,226,xx+3,326,y,4);flat(gc,330,282,700,286,y,4);
   for(let k=0;k<4;k++)boxP(gc,330,-1.2-k*1.1,346+k*1.8,1090,-.8-k*1.1,348+k*1.8,gray(200));
   sign(Gs,'ee:sawyer',[360,y+.3,329.6],-1,0,7,.9,[0,0,-1]);boxP(Gp,356,y,329.2,364,y+.3,329.6,gray(90));
-  for(let i=0;i<30;i++)tree(R(340,690),R(212,322));boxP(Gp,560,y,250,580,y+.2,266,gray(210));for(const [px,pz] of [[561,251],[579,251],[561,265],[579,265]])cyl(Gp,px,y,pz,.25,.25,3.4,8,W);boxP(Gp,558,3.6,248,582,4,268,[150,40,40,255]);}
+  for(let i=0;i<24;i++)tree(R(340,590),R(212,322));/* the east half is Brew Ha Ha's grounds */require("src/engines/mw/brewHaHa.js").dress({Gp,Gs,boxP,cyl,quad,sign,flat,bk,TR});boxP(Gp,560,y,250,580,y+.2,266,gray(210));for(const [px,pz] of [[561,251],[579,251],[561,265],[579,265]])cyl(Gp,px,y,pz,.25,.25,3.4,8,W);boxP(Gp,558,3.6,248,582,4,268,[150,40,40,255]);}
  // ---- the bluffs: woods up the hillsides (clumps, cheaper than single trees), houses along the top (Mt Adams / Mt Lookout)
  const woods=(x0,z0,x1,z1,n,{houses=0}={})=>{for(let i=0;i<n;i++){const xx=R(x0,x1),zz=R(z0,z1);if(EE.onRoad(xx,zz,9)||EE.inWater(xx,zz))continue;const h=TR.terrainAt(xx,zz);if(h<2&&zz<300&&houses===0)continue;
    const g=[46+rnd()*26|0,88+rnd()*36|0,38+rnd()*18|0,255],ht=6+rnd()*6;cyl(Gp,xx,0,zz,.35,.25,ht*.6,4,[78,62,48,255],{cap:false});blob(Gp,xx,ht,zz,3+rnd()*2.2,g,1.1);}

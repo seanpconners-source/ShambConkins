@@ -14,7 +14,7 @@ function makeMap(CITY,city){
   // land: farm country, the towns' paved cores, the walkable areas a touch lighter
   g.fillStyle='#4b5e3f';g.fillRect(0,0,w,h);
   g.fillStyle='#55684a';for(const r of IND.REGIONS)if(!r.hwy)R(r.x0,r.z0,r.x1,r.z1);
-  g.fillStyle='#6b6e72';const C0=CITY.CINCY;R(C0.x0,C0.z0,C0.x1,612);R(IND.IX0-22,IND.IZ0-22,IND.IX1+22,-4150);
+  g.fillStyle='#6b6e72';const C0=CITY.CINCY;R(C0.x0,C0.z0,C0.x1,612);R(IND.IX0-22,IND.IZ0-22,IND.IX1+22,-1680);
   for(const c of city.cells){if(c.noSlab||!c.walk)continue;if(c.town==='river'||c.town==='burbs'||c.town==='park'||c.town==='farm')continue;R(c.walk.x0,c.walk.z0,c.walk.x1,c.walk.z1);}
   g.fillStyle='#4f8a42';for(const c of parks)R(c.x0,c.z0,c.x1,c.z1);
   // water
@@ -39,8 +39,8 @@ function makeMap(CITY,city){
    const fs=sz===1?Math.max(16,Math.min(34,k*90)):sz===2?Math.max(11,Math.min(18,k*40)):11;g.font=`${sz===3?'italic ':''}900 ${fs|0}px "Arial Black",Arial,sans-serif`;
    g.lineWidth=sz===1?5:3;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle=sz===1?'#fff2c8':sz===2?'#ffffff':'#f6e3a0';g.strokeText(name,X(x),Z(z));g.fillText(name,X(x),Z(z));}
   // the state lines: Ohio/Indiana on I-74, Illinois on I-90 (dashed)
-  g.setLineDash([8,6]);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2;g.beginPath();g.moveTo(X(-1400),Z(-900));g.lineTo(X(600),Z(-900));g.stroke();
-  g.beginPath();g.moveTo(X(PL.IL_LINE),Z(-11300));g.lineTo(X(PL.IL_LINE),Z(-10500));g.stroke();g.setLineDash([]);}
+  g.setLineDash([8,6]);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2;g.beginPath();g.moveTo(X(IND.OH_IN),Z(-2100));g.lineTo(X(IND.OH_IN),Z(-430));g.stroke();
+  g.beginPath();g.moveTo(X(PL.IL_LINE),Z(-8830));g.lineTo(X(PL.IL_LINE),Z(-8030));g.stroke();g.setLineDash([]);}
  // the base layer, redrawn only when the view moves
  function baseLayer(v,w,h,dpr){const key=[v.cx|0,v.cz|0,v.k.toFixed(4),w,h,dpr].join(',');if(base.key===key)return base.cv;
   if(!base.cv)base.cv=document.createElement('canvas');const cv=base.cv;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);drawBase(g,v,w,h);base.key=key;return cv;}

@@ -80,9 +80,9 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
   if(dir==='ns'){const z0=Math.min(a.z,b.z)+8,z1=Math.max(a.z,b.z)-8,x=a.x;boxP(Gp,x-.25,0,z0,x+.25,.8,z1,gray(185));for(const sx of [-1,1]){mk(x+sx*.5-.08,z0,x+sx*.5+.08,z1,yel);mk(x+sx*6-.08,z0,x+sx*6+.08,z1,white);for(let z=z0;z<z1;z+=12)mk(x+sx*3-.07,z,x+sx*3+.07,z+3,white);}}
   else{const xa=x0c??Math.min(a.x,b.x)+8,xb=x1c??Math.max(a.x,b.x)-8,z=a.z;if(xb<=xa)return;boxP(Gp,xa,0,z-.25,xb,.8,z+.25,gray(185));for(const sz of [-1,1]){mk(xa,z+sz*.5-.08,xb,z+sz*.5+.08,yel);mk(xa,z+sz*6-.08,xb,z+sz*6+.08,white);for(let xx=xa;xx<xb;xx+=12)mk(xx,z+sz*3-.07,xx+3,z+sz*3+.07,white);}}}
  // ---- roads: asphalt per segment (Chicago's core and Gary sit on one paved sheet), highway markings
- const CORE_BOX=[{x0:-4891,x1:BR.x0,z0:-12880,z1:CZ.south},{x0:BR.x1,x1:LAKE_X,z0:CZ.riverS,z1:CZ.south},{x0:-4590,x1:LAKE_X,z0:-13410,z1:CZ.riverN},{x0:-4440,x1:LAKE_X,z0:-14040,z1:-13410},{x0:-3000,x1:HX-9,z0:-10880,z1:-10380}];
+ const CORE_BOX=[{x0:-8433,x1:BR.x0,z0:-10410,z1:CZ.south},{x0:BR.x1,x1:LAKE_X,z0:CZ.riverS,z1:CZ.south},{x0:-8132,x1:LAKE_X,z0:-10940,z1:CZ.riverN},{x0:-7982,x1:LAKE_X,z0:-11570,z1:-10940},{x0:-6542,x1:HX-9,z0:-8410,z1:-7910}];
  const inCore=(px,pz)=>CORE_BOX.some(b=>px>b.x0&&px<b.x1&&pz>b.z0&&pz<b.z1);
- for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;if(s.bridge||inCore(mx,mz))continue;const hw=s.hwy?9:6.5;
+ for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;if(s.dir==='d'||s.bridge||inCore(mx,mz))continue;const hw=s.hwy?9:6.5;/* curves: world.js draws them */
   if(s.dir==='ns')flat(ga,a.x-hw,Math.min(a.z,b.z)-hw,a.x+hw,Math.max(a.z,b.z)+hw,0,8);
   else if(s.name==='I-90'){const xa=Math.min(a.x,b.x)-hw,xb=Math.max(a.x,b.x)+hw;flat(ga,xa,a.z-hw,SKY.x0,a.z+hw,0,8);flat(ga,SKY.x1,a.z-hw,xb,a.z+hw,0,8);}
   else flat(ga,Math.min(a.x,b.x)-hw,a.z-hw,Math.max(a.x,b.x)+hw,a.z+hw,0,8);
@@ -91,38 +91,38 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  IW.dressSites(x);
 
  // ================================================================ I-65 north: farm country, the wind farms, exits, Gary ahead
- function highway(){const X=HX,ZA=-5600,ZB=-10300;
-  flat(gG,-3800,ZB,-1400,-6900,-.03,10,gray(225));
+ function highway(){const X=HX,ZA=-3130,ZB=-7830;
+  flat(gG,-7342,ZB,-4942,-4430,-.03,10,gray(225));
   for(const sx of [-1,1]){const fx=X+sx*68;
    for(let z=ZB;z<ZA;z+=4)boxP(Gp,fx-.06,0,z,fx+.06,1.3,z+.12,[110,90,70,255]);for(const y of [.6,1.1])boxP(Gp,fx-.02,y,ZB,fx+.02,y+.03,ZA,gray(150));
    let z=ZB;while(z<ZA){const len=180+rnd()*280,k=rnd()<.55?'corn':'beans';flat(bk(k),sx<0?X-760:fx+1,z,sx<0?fx-1:X+760,Math.min(ZA,z+len-6),.015,8);z+=len;}
    for(let z=ZB+100;z<ZA;z+=340+rnd()*240)for(let d=0;d<640;d+=14+rnd()*10)tree(fx+sx*(10+d),z+rnd()*6,0);
    for(let z=ZB;z<ZA;z+=70+rnd()*150)if(rnd()<.35)tree(X+sx*(26+rnd()*36),z,0);}
-  for(let z=ZB+180,i=0;z<ZA-150;z+=380+rnd()*300,i++){if(z>-7800&&z<-6200)continue;const sx=i%2?1:-1;farm(X+sx*(150+rnd()*220),z,sx);}
+  for(let z=ZB+180,i=0;z<ZA-150;z+=380+rnd()*300,i++){if(z>-5330&&z<-3730)continue;const sx=i%2?1:-1;farm(X+sx*(150+rnd()*220),z,sx);}
   // the wind farms round Remington / Fowler Ridge: rows of white turbines either side of the road, blades turning
-  for(let z=-7750;z<-6250;z+=190)for(const sx of [-1,1])for(let d=170+rnd()*40;d<1150;d+=230+rnd()*60){const tx=X+sx*d,tz=z+rnd()*60;turbine(tx,tz);}
+  for(let z=-5280;z<-3780;z+=190)for(const sx of [-1,1])for(let d=170+rnd()*40;d<1150;d+=230+rnd()*60){const tx=X+sx*d,tz=z+rnd()*60;turbine(tx,tz);}
   // overpasses
   for(const z of CHI.OVERPASSES){boxP(Gp,X-160,6,z-5,X+160,6.9,z+5,gray(175));for(const sz of [-1,1])boxP(Gp,X-160,6.9,z+sz*4.8-.2,X+160,7.9,z+sz*4.8+.2,gray(195));
    for(const px of [X-12,X+12,X-40,X+40])for(const pz of [z-3,z+3])cyl(Gp,px,0,pz,.7,.7,6,8,gray(165));boxP(Gp,X-160,4.9,z-4,X+160,6,z+4,gray(150));
    quad(ga,[X-160,7,z+5],[X+160,7,z+5],[X+160,7,z-5],[X-160,7,z-5],[0,1,0],[[0,0],[40,0],[40,1.2],[0,1.2]]);}
   // exits for northbound drivers (on the right = +x), Indianapolis for southbound
   CHI.EXITS.forEach(([z],i)=>{const sx=X+13;cyl(Gp,sx-3.6,0,z,.12,.12,6.4,6,gray(150));cyl(Gp,sx+3.6,0,z,.12,.12,6.4,6,gray(150));boxP(Gp,sx-4.4,3.6,z-.08,sx+4.4,6.6,z,[30,100,58,255]);sign(Gs,'cx:'+i,[sx,3.75,z+.01],1,0,8.4,2.7,[0,0,1]);});
-  {const z=-9700,sx=X-13;cyl(Gp,sx,0,z,.15,.15,6,6,gray(150));boxP(Gp,sx-3.5,3.8,z,sx+3.5,5.9,z+.08,[30,100,58,255]);sign(Gs,'lm:indy150',[sx,3.95,z-.01],-1,0,6.6,1.8,[0,0,-1]);}
-  {const z=-9000,sx=X+13;cyl(Gp,sx,0,z,.15,.15,5,6,gray(150));boxP(Gp,sx-2.6,3,z-.08,sx+2.6,4.6,z,[30,100,58,255]);sign(Gs,'lm:lakecounty',[sx,3.1,z+.01],1,0,5,1.4,[0,0,1]);}
+  {const z=-7230,sx=X-13;cyl(Gp,sx,0,z,.15,.15,6,6,gray(150));boxP(Gp,sx-3.5,3.8,z,sx+3.5,5.9,z+.08,[30,100,58,255]);sign(Gs,'lm:indy150',[sx,3.95,z-.01],-1,0,6.6,1.8,[0,0,-1]);}
+  {const z=-6530,sx=X+13;cyl(Gp,sx,0,z,.15,.15,5,6,gray(150));boxP(Gp,sx-2.6,3,z-.08,sx+2.6,4.6,z,[30,100,58,255]);sign(Gs,'lm:lakecounty',[sx,3.1,z+.01],1,0,5,1.4,[0,0,1]);}
   // billboards facing the northbound lanes (the show's ads), an adult superstore, a lawyer
   for(let i=0;i<9&&ads.length;i++){const z=ZA-300-i*480,bx=X+(i%2?62:-62),w=12,h=6.75;cyl(Gp,bx-3,0,z,.25,.25,8,6,gray(90));cyl(Gp,bx+3,0,z,.25,.25,8,6,gray(90));addBoard([bx,8,z],[0,0,1],w,h,ads[(i*5+2)%ads.length]);}
-  textBoard(X+64,-7350,'lm:adult');textBoard(X-64,-9300,'lm:saul');textBoard(X+64,-10050,'lm:saul');
+  textBoard(X+64,-4880,'lm:adult');textBoard(X-64,-6830,'lm:saul');textBoard(X+64,-7580,'lm:saul');
   // Purdue's water tower off the Lafayette exit
-  {const wx=X+240,wz=-6150;for(const [dx,dz] of [[-3,-3],[3,-3],[-3,3],[3,3]])cyl(Gp,wx+dx,0,wz+dz,.3,.3,24,6,gray(170));cyl(Gp,wx,24,wz,6.5,6.5,6,16,[30,30,30,255]);blob(Gp,wx,30,wz,6.5,[30,30,30,255],.6);sign(Gs,'lm:purdue',[wx,25.5,wz+6.6],1,0,9,2.4,[0,0,1]);}
+  {const wx=X+240,wz=-3680;for(const [dx,dz] of [[-3,-3],[3,-3],[-3,3],[3,3]])cyl(Gp,wx+dx,0,wz+dz,.3,.3,24,6,gray(170));cyl(Gp,wx,24,wz,6.5,6.5,6,16,[30,30,30,255]);blob(Gp,wx,30,wz,6.5,[30,30,30,255],.6);sign(Gs,'lm:purdue',[wx,25.5,wz+6.6],1,0,9,2.4,[0,0,1]);}
   // Fair Oaks Farms: the big dairy barns + its cow by the road
-  {const fx=X-220,fz=-8700;for(let k=0;k<3;k++){boxP(Gp,fx-60+k*42,0,fz-30,fx-24+k*42,8,fz+10,[236,234,226,255]);gableRoof(fx-61+k*42,fz-31,fx-23+k*42,fz+11,8,4,[50,60,90,255]);}
+  {const fx=X-220,fz=-6230;for(let k=0;k<3;k++){boxP(Gp,fx-60+k*42,0,fz-30,fx-24+k*42,8,fz+10,[236,234,226,255]);gableRoof(fx-61+k*42,fz-31,fx-23+k*42,fz+11,8,4,[50,60,90,255]);}
    cow(X-90,fz+20,3.2);boxP(Gp,X-100,0,fz+40,X-86,3.4,fz+40.4,[26,74,138,255]);sign(Gs,'lm:fairoaks',[X-93,.9,fz+40.42],1,0,13,2.2,[0,0,1]);}
   // a truck stop off Merrillville: the canopy, pumps, the store, parked semis
-  {const tx=X+190,tz=-9250;flat(ga,tx-70,tz-60,tx+70,tz+60,.02,8);boxP(Gp,tx-40,6,tz-20,tx+40,7.2,tz+20,[236,236,232,255]);boxP(Gp,tx-40,6.6,tz-20.2,tx+40,7.2,tz-19.8,[176,30,36,255]);
+  {const tx=X+190,tz=-6780;flat(ga,tx-70,tz-60,tx+70,tz+60,.02,8);boxP(Gp,tx-40,6,tz-20,tx+40,7.2,tz+20,[236,236,232,255]);boxP(Gp,tx-40,6.6,tz-20.2,tx+40,7.2,tz-19.8,[176,30,36,255]);
    for(let i=-3;i<=3;i++){cyl(Gp,tx+i*11,0,tz-10,.35,.35,6,6,gray(200));cyl(Gp,tx+i*11,0,tz+10,.35,.35,6,6,gray(200));boxP(Gp,tx+i*11-.6,0,tz-.6,tx+i*11+.6,1.8,tz+.6,[200,40,40,255]);}
    boxP(Gp,tx-30,0,tz+30,tx+30,6,tz+52,[220,210,190,255]);sign(Gs,'lm:truckstop',[tx,6.2,tz+29.9],1,0,24,3,[0,0,-1]);for(let k=0;k<5;k++)semi(tx-60+k*9,tz-45);}
   // GARY ahead: the welcome sign, the mill's stacks over the trees
-  {const z=-10380,sx=X+16;boxP(Gp,sx-5,0,z-.5,sx+5,3.2,z+.5,[90,90,96,255]);sign(Gs,'lm:gary',[sx,1.6,z+.52],1,0,9,1.4,[0,0,1]);}}
+  {const z=-7910,sx=X+16;boxP(Gp,sx-5,0,z-.5,sx+5,3.2,z+.5,[90,90,96,255]);sign(Gs,'lm:gary',[sx,1.6,z+.52],1,0,9,1.4,[0,0,1]);}}
  function farm(fx,z,sx){const house=[238,236,228,255],red=[150,32,28,255],roof=[60,58,56,255];walls(bk('house'),fx-5,z-4,fx+5,z+4,0,6,8,7,W,{});gableRoof(fx-5.4,z-4.4,fx+5.4,z+4.4,6,3,roof);
   const bx=fx+sx*30;boxP(Gp,bx-9,0,z-6,bx+9,6,z+6,red);gableRoof(bx-9.4,z-6.4,bx+9.4,z+6.4,6,4.5,roof);for(const k of [0,1]){const sxp=bx+sx*(14+k*7);cyl(Gp,sxp,0,z-2,2.6,2.6,16+k*3,12,gray(200));blob(Gp,sxp,16+k*3,z-2,2.6,[120,124,128,255],.5);}
   cyl(Gp,bx-sx*16,0,z+10,4,4,6,14,gray(190));for(let i=0;i<6;i++)tree(fx+(rnd()-.5)*40,z+12+rnd()*16,0);}
@@ -139,10 +139,10 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
 
  // ================================================================ Gary + I-90 + Chicago
  function chicago(){
-  const X0=-5800,X1=-1300,Z0=-15600,Z1=-10300;
+  const X0=-9342,X1=-4842,Z0=-13130,Z1=-7830;
   land(gG,X0,X1,Z0,Z1,-.03,gray(222),CHI.WATER);
   for(const b of CORE_BOX)flat(ga,b.x0,b.z0,b.x1,b.z1,0,8);
-  flat(bk('gravel'),-3000,-11100,-2300,-10915,.01,4,[150,130,110,255]);
+  flat(bk('gravel'),-6542,-8630,-5842,-8445,.01,4,[150,130,110,255]);
   water();bridges();skyway();lTracks();i90();danRyan();landmarks();lakefront();filler();
   for(const p of city.plazas){if(p.kind==='lawn'&&p.trees)for(let i=0;i<(p.x1-p.x0)*(p.z1-p.z0)/220;i++)tree(p.x0+3+rnd()*(p.x1-p.x0-6),p.z0+3+rnd()*(p.z1-p.z0-6),CURB);
    if(p.zoo)zoo(p);if(p.kind==='weeds')weeds(p);}}
@@ -168,7 +168,7 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
    for(const sz of [-1,1])obox(Gp,(xa+xb)/2,(ya+yb)/2+.55,z+sz*(hw-.2),(xb-xa)/2,.55,.15,0,gray(190));
    if(i%4===0&&ya>2)for(const sz of [-1,1])boxP(Gp,xa-.8,-3,z+sz*(hw-2)-.8,xa+.8,ya-1.4,z+sz*(hw-2)+.8,gray(150));
    // the truss over the main span
-   if(xa>-4290&&xb<-4140){const top=ya+9;for(const sz of [-1,1]){boxP(Gp,xa,top,z+sz*hw-.25,xb,top+.5,z+sz*hw+.25,[50,80,120,255]);obox(Gp,xa,(ya+top)/2,z+sz*hw,.2,(top-ya)/2,.2,0,[50,80,120,255]);}}}}
+   if(xa>-7832&&xb<-7682){const top=ya+9;for(const sz of [-1,1]){boxP(Gp,xa,top,z+sz*hw-.25,xb,top+.5,z+sz*hw+.25,[50,80,120,255]);obox(Gp,xa,(ya+top)/2,z+sz*hw,.2,(top-ya)/2,.2,0,[50,80,120,255]);}}}}
  // ---- the L round the Loop: green steel on columns over the street, two tracks, stations; trains go round
  function lTracks(){const L=CHI.LOOP_L,Y=CHI.L_Y;for(let i=0;i<4;i++){const [ax,az]=L[i],[bx,bz]=L[(i+1)%4],alongX=az===bz,a=alongX?Math.min(ax,bx):Math.min(az,bz),b=alongX?Math.max(ax,bx):Math.max(az,bz);
    const span=(a0,b0,off0,off1,y0,y1,col)=>alongX?boxP(Gp,a0,y0,az+off0,b0,y1,az+off1,col):boxP(Gp,ax+off0,y0,a0,ax+off1,y1,b0,col);
@@ -188,26 +188,26 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
    mover('lcar',car,{path:ring(2.25),y:Y+.32,speed:11,cars:4,gap:15,off:0});mover('lcar',car,{path:ring(2.25),y:Y+.32,speed:11,cars:4,gap:15,off:800});
    mover('lcar',car,{path:ring(.85).reverse(),y:Y+.32,speed:10,cars:4,gap:15,off:300});}}
  // ---- I-90 through north-west Indiana: sound walls, the refinery by the lake, the state line, the toll gantry
- function i90(){const z=ZT;for(const sz of [-1,1])for(let xx=-3900;xx<-2700;xx+=6)boxP(Gp,xx,0,z+sz*24-.2,xx+5.8,4.5,z+sz*24+.2,[150,146,138,255]);
+ function i90(){const z=ZT;for(const sz of [-1,1])for(let xx=-7442;xx<-6242;xx+=6)boxP(Gp,xx,0,z+sz*24-.2,xx+5.8,4.5,z+sz*24+.2,[150,146,138,255]);
   // the refinery tanks + a flare stack between the road and the lake (Whiting)
-  for(let xx=-3760;xx<-3150;xx+=46)for(const zz of [-11005,-11060]){if(rnd()<.2)continue;const r=12+rnd()*6;cyl(Gp,xx,0,zz,r,r,10+rnd()*6,18,gray(226));}
-  for(const xx of [-3300,-3500]){cyl(Gp,xx,0,-10960,1.2,1,48,8,gray(160));blob(Gp,xx,49.5,-10960,1.8,[255,150,40,255],1.6);}
-  for(let xx=-3650;xx<-3200;xx+=30){cyl(Gp,xx,0,-10945,2,2,30,10,gray(170));}
+  for(let xx=-7302;xx<-6692;xx+=46)for(const zz of [-8535,-8590]){if(rnd()<.2)continue;const r=12+rnd()*6;cyl(Gp,xx,0,zz,r,r,10+rnd()*6,18,gray(226));}
+  for(const xx of [-6842,-7042]){cyl(Gp,xx,0,-8490,1.2,1,48,8,gray(160));blob(Gp,xx,49.5,-8490,1.8,[255,150,40,255],1.6);}
+  for(let xx=-7192;xx<-6742;xx+=30){cyl(Gp,xx,0,-8475,2,2,30,10,gray(170));}
   // the Illinois line + the Skyway's toll gantry + the green signs
-  {const xx=-3400,zz=z+14;boxP(Gp,xx-.5,0,zz-5,xx+.5,3.2,zz+5,[90,90,96,255]);sign(Gs,'lm:illinois',[xx-.52,1.6,zz],0,-1,9,1.4,[-1,0,0]);}
-  {const xx=-3700;for(const sz of [-1,1])cyl(Gp,xx,0,z+sz*10,.4,.4,8,8,gray(170));boxP(Gp,xx-.6,7,z-10,xx+.6,8.2,z+10,gray(160));boxP(Gp,xx-.9,8.2,z-9,xx-.6,10.4,z+9,[30,100,58,255]);sign(Gs,'lm:skyway',[xx-.92,8.3,z],0,-1,17,2,[-1,0,0]);}
-  {const xx=-4600;cyl(Gp,xx,0,z+13,.15,.15,6.4,6,gray(150));boxP(Gp,xx-.08,3.6,z+8,xx,6.6,z+18,[30,100,58,255]);sign(Gs,'lm:danryan',[xx-.09,3.75,z+13],0,-1,9.6,2.7,[-1,0,0]);}
+  {const xx=-6942,zz=z+14;boxP(Gp,xx-.5,0,zz-5,xx+.5,3.2,zz+5,[90,90,96,255]);sign(Gs,'lm:illinois',[xx-.52,1.6,zz],0,-1,9,1.4,[-1,0,0]);}
+  {const xx=-7242;for(const sz of [-1,1])cyl(Gp,xx,0,z+sz*10,.4,.4,8,8,gray(170));boxP(Gp,xx-.6,7,z-10,xx+.6,8.2,z+10,gray(160));boxP(Gp,xx-.9,8.2,z-9,xx-.6,10.4,z+9,[30,100,58,255]);sign(Gs,'lm:skyway',[xx-.92,8.3,z],0,-1,17,2,[-1,0,0]);}
+  {const xx=-8142;cyl(Gp,xx,0,z+13,.15,.15,6.4,6,gray(150));boxP(Gp,xx-.08,3.6,z+8,xx,6.6,z+18,[30,100,58,255]);sign(Gs,'lm:danryan',[xx-.09,3.75,z+13],0,-1,9.6,2.7,[-1,0,0]);}
   // north-west Indiana's industry south of the road (warehouses, rusty sheds, rail cars)
-  for(let xx=-4100;xx<-2700;xx+=90+rnd()*40){if(Math.abs(xx+3400)<40)continue;const st=rnd()<.5?'rust':'warehouse';walls(bk(st),xx,z+40,xx+40+rnd()*30,z+80+rnd()*40,0,9+rnd()*8,8,8,W,{top:true,topG:bk('roof')});}}
+  for(let xx=-7642;xx<-6242;xx+=90+rnd()*40){if(Math.abs(xx+6942)<40)continue;const st=rnd()<.5?'rust':'warehouse';walls(bk(st),xx,z+40,xx+40+rnd()*30,z+80+rnd()*40,0,9+rnd()*8,8,8,W,{top:true,topG:bk('roof')});}}
  // ---- the Dan Ryan: walls, the Sox park beside it, Chinatown's gate, the skyline ahead
- function danRyan(){for(const sx of [-1,1])for(let zz=-12460;zz<-10930;zz+=6)boxP(Gp,XR+sx*22-.2,0,zz,XR+sx*22+.2,3.6,zz+5.8,[150,146,138,255]);
+ function danRyan(){for(const sx of [-1,1])for(let zz=-9990;zz<-8460;zz+=6)boxP(Gp,XR+sx*22-.2,0,zz,XR+sx*22+.2,3.6,zz+5.8,[150,146,138,255]);
   // the Sox park: a modern bowl, light towers
-  {const cx=-4730,cz=-11520,r=70;for(let k=0;k<4;k++)cyl(Gp,cx,k*6,cz,r-k*6,r-k*6-2,6,28,k%2?gray(80):gray(200),{cap:false});cyl(Gp,cx,0,cz,r-26,r-26,.3,28,[60,120,50,255]);
+  {const cx=-8272,cz=-9050,r=70;for(let k=0;k<4;k++)cyl(Gp,cx,k*6,cz,r-k*6,r-k*6-2,6,28,k%2?gray(80):gray(200),{cap:false});cyl(Gp,cx,0,cz,r-26,r-26,.3,28,[60,120,50,255]);
    for(const a of [.6,2.2,3.8,5.4]){const lx=cx+Math.cos(a)*(r+4),lz=cz+Math.sin(a)*(r+4);cyl(Gp,lx,0,lz,.6,.5,46,8,gray(170));boxP(Gp,lx-4,46,lz-.5,lx+4,50,lz+.5,gray(230));}
    boxP(Gp,cx-10,24,cz-r-2,cx+10,30,cz-r+1,gray(20));sign(Gs,'lm:sox',[cx,25,cz-r-2.05],-1,0,18,4,[0,0,-1]);}
   // Chinatown's gate (Wentworth & Cermak) just off the expressway
-  {const gx=-4800,gz=-11960;for(const s of [-1,1])boxP(Gp,gx+s*8-.6,0,gz-.6,gx+s*8+.6,9,gz+.6,[176,30,36,255]);boxP(Gp,gx-11,9,gz-1.4,gx+11,10,gz+1.4,[40,120,70,255]);boxP(Gp,gx-9,10,gz-1,gx+9,11.4,gz+1,[176,30,36,255]);sign(Gs,'lm:chinatown',[gx,7.2,gz+.62],1,0,10,1.6,[0,0,1]);}
-  {const xx=XR+13,zz=-12380;cyl(Gp,xx,0,zz,.15,.15,6.4,6,gray(150));boxP(Gp,xx-4.4,3.6,zz-.08,xx+4.4,6.6,zz,[30,100,58,255]);sign(Gs,'lm:congress',[xx,3.75,zz+.01],1,0,8.4,2.7,[0,0,1]);}}
+  {const gx=-8342,gz=-9490;for(const s of [-1,1])boxP(Gp,gx+s*8-.6,0,gz-.6,gx+s*8+.6,9,gz+.6,[176,30,36,255]);boxP(Gp,gx-11,9,gz-1.4,gx+11,10,gz+1.4,[40,120,70,255]);boxP(Gp,gx-9,10,gz-1,gx+9,11.4,gz+1,[176,30,36,255]);sign(Gs,'lm:chinatown',[gx,7.2,gz+.62],1,0,10,1.6,[0,0,1]);}
+  {const xx=XR+13,zz=-9910;cyl(Gp,xx,0,zz,.15,.15,6.4,6,gray(150));boxP(Gp,xx-4.4,3.6,zz-.08,xx+4.4,6.6,zz,[30,100,58,255]);sign(Gs,'lm:congress',[xx,3.75,zz+.01],1,0,8.4,2.7,[0,0,1]);}}
  // ---- landmarks (by building lm / plaza kind)
  function landmarks(){const byLm=new Map();for(const b of city.blds)if(b.lm){if(!byLm.has(b.lm))byLm.set(b.lm,[]);byLm.get(b.lm).push(b);}const one=k=>(byLm.get(k)||[])[0];
   // Willis Tower: the two white antennas, the Skydeck's glass ledges
@@ -246,12 +246,12 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
   // the Jackson 5 house: flowers + the fence
   {const b=one('jackson5');if(b){for(let k=0;k<12;k++)blob(Gp,b.x0-1+rnd()*10,CURB+.3,b.z1+1+rnd()*2,.35,[[220,60,80,255],[250,200,60,255],[240,240,240,255]][k%3],.8);for(let x=b.x0-3;x<b.x1+3;x+=.4)boxP(Gp,x,CURB,b.z1+4,x+.08,CURB+1,b.z1+4.08,[240,240,240,255]);}}
   // town signs + the WELCOME TO CHICAGO sign where the Dan Ryan comes in
-  {const xx=XR+16,zz=-12100;boxP(Gp,xx-5,0,zz-.5,xx+5,3.2,zz+.5,[60,70,90,255]);sign(Gs,'lm:chicago',[xx,1.4,zz+.52],1,0,9,1.6,[0,0,1]);}
+  {const xx=XR+16,zz=-9630;boxP(Gp,xx-5,0,zz-.5,xx+5,3.2,zz+.5,[60,70,90,255]);sign(Gs,'lm:chicago',[xx,1.4,zz+.52],1,0,9,1.6,[0,0,1]);}
   {const c=city.cells.find(c=>c.lm==='navypier');if(c){const x=c.x0+12,zz=(c.z0+c.z1)/2;for(const s of [-1,1])cyl(Gp,x,0,zz+s*14,.5,.5,9,8,[40,60,120,255]);boxP(Gp,x-.6,9,zz-15,x+.6,10.8,zz+15,[40,60,120,255]);sign(Gs,'lm:navypier',[x-.65,9.1,zz],0,1,12,1.6,[-1,0,0]);}}
   {const c=city.cells.find(c=>c.lm==='millennium');if(c)sign(Gs,'lm:millennium',[c.x0+10.6,.4,c.cz],0,1,8,1,[-1,0,0]);}
   {const c=city.cells.find(c=>c.lm==='lpzoo');if(c){const x=c.x0+10.6;boxP(Gp,x-.3,0,c.cz-3,x+.3,2.2,c.cz+3,[60,80,60,255]);sign(Gs,'lm:lpzoo',[x-.32,.6,c.cz],0,1,5.6,1.2,[-1,0,0]);}}
   {const c=city.cells.find(c=>c.lm==='oakbeach');if(c){const x=c.x0+4;boxP(Gp,x-.3,0,c.z1-40,x+.3,2.2,c.z1-34,[40,80,120,255]);sign(Gs,'lm:oakbeach',[x-.32,.6,c.z1-37],0,1,5.6,1.2,[-1,0,0]);}}
-  {const c=city.cells.find(c=>c.lm==='garyworks');if(c){const x=-2780,zz=c.z1-2;for(let xx=c.x0;xx<c.x1;xx+=3){if(Math.abs(xx-x)<6)continue;boxP(Gp,xx,0,zz,xx+.08,2.4,zz+.08,gray(120));}boxP(Gp,c.x0,2.2,zz,c.x1,2.3,zz+.08,gray(130));sign(Gs,'lm:garyworks',[x,2.6,zz+.1],1,0,8,1.4,[0,0,1]);}}}
+  {const c=city.cells.find(c=>c.lm==='garyworks');if(c){const x=-6322,zz=c.z1-2;for(let xx=c.x0;xx<c.x1;xx+=3){if(Math.abs(xx-x)<6)continue;boxP(Gp,xx,0,zz,xx+.08,2.4,zz+.08,gray(120));}boxP(Gp,c.x0,2.2,zz,c.x1,2.3,zz+.08,gray(130));sign(Gs,'lm:garyworks',[x,2.6,zz+.1],1,0,8,1.4,[0,0,1]);}}}
  function lion(x,y,z){const c=[80,96,72,255];boxP(Gp,x-1,y,z-.5,x+1,y+1,z+.5,c);boxP(Gp,x-1.1,y+.6,z-.55,x-.2,y+1.7,z+.55,c);blob(Gp,x-.8,y+1.6,z,.6,c,1);}
  function hancock(b){const x0=b.x0,x1=b.x1,z0=b.z0,z1=b.z1,cx=(x0+x1)/2,cz=(z0+z1)/2,H=200,k=.6,G=bk('blackglass');
   const P=(t,sx,sz)=>{const f=1-(1-k)*t;return [cx+sx*(x1-x0)/2*f,t*H,cz+sz*(z1-z0)/2*f];};
@@ -321,22 +321,22 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  function zoo(p){for(let k=0;k<5;k++){const x=p.x0+30+k*60,z=p.z0+40+rnd()*60;boxP(Gp,x,CURB,z,x+14,CURB+5,z+10,[160,140,110,255]);gableRoof(x-.3,z-.3,x+14.3,z+10.3,CURB+5,2,[90,70,60,255]);}
   {const x=p.x1-60,z=p.z0+40;walls(bk('glass'),x,z,x+30,z+16,CURB,CURB+8,7,8,W,{});blob(Gp,x+15,CURB+8,z+8,8,[170,200,190,255],.6);}}
  // the lakefront: Lake Shore Dr's park strip, trees, the path along the water
- function lakefront(){for(let z=-14000;z<-12020;z+=9){if(z>-13265&&z<-13215)continue;if(z>-13905&&z<-13415)continue;if(z>-12338&&z<-12182)continue;flat(bk('plaza'),-3932,z,LAKE_X,z+9,.02,6);if(rnd()<.55)tree(-3926,z+4,0);}}
+ function lakefront(){for(let z=-11530;z<-9550;z+=9){if(z>-10795&&z<-10745)continue;if(z>-11435&&z<-10945)continue;if(z>-9868&&z<-9712)continue;flat(bk('plaza'),-7474,z,LAKE_X,z+9,.02,6);if(rnd()<.55)tree(-7468,z+4,0);}}
  // ---- beyond the playable streets: more city (towers near the Loop, three-flats north, two-flats south), Gary's rot, industry
  function filler(){const st=['brick','brickTan','concrete','stone','glass','chiglass','limestone'];
-  for(let gx=-80;gx<=-18;gx++)for(let gz=-186;gz<=-123;gz++){const x0=gx*72,z0=gz*84,x1=x0+72,z1=z0+84,cx=(x0+x1)/2,cz=(z0+z1)/2;
+  for(let gx=-80;gx<=-18;gx++)for(let gz=-186;gz<=-123;gz++){const x0=gx*72-3542,z0=gz*84+2470,x1=x0+72,z1=z0+84,cx=(x0+x1)/2,cz=(z0+z1)/2;
    if(IND_inRegion(cx,cz,46)||[[x0,z0],[x1,z0],[x0,z1],[x1,z1],[cx,cz]].some(([a,b])=>CHI.inWater(a,b)||IND_inRegion(a,b,8)))continue;
-   if(Math.abs(cz-ZT)<120||Math.abs(cx-XR)<40&&cz>-12480&&cz<-10800||Math.abs(cx-HX)<90&&cz>-10900)continue;
-   if(Math.hypot(cx+4730,cz+11520)<110||Math.abs(cx+4800)<30&&Math.abs(cz+11960)<20)continue;
-   if(cz>-10300||cx<-5800)continue;
+   if(Math.abs(cz-ZT)<120||Math.abs(cx-XR)<40&&cz>-10010&&cz<-8330||Math.abs(cx-HX)<90&&cz>-8430)continue;
+   if(Math.hypot(cx+8272,cz+9050)<110||Math.abs(cx+8342)<30&&Math.abs(cz+9490)<20)continue;
+   if(cz>-7830||cx<-9342)continue;
    const L={x0:x0+10.5,x1:x1-10.5,z0:z0+10.5,z1:z1-10.5},d=Math.hypot(cx-CORE.x,cz-CORE.z);flat(ga,x0,z0,x1,z1,.005,8);
-   if(cx>-3420&&cz>-11120){// Gary's neighbourhoods: burned and boarded houses, weeds
+   if(cx>-6962&&cz>-8650){// Gary's neighbourhoods: burned and boarded houses, weeds
     flat(bk('weeds'),L.x0,L.z0,L.x1,L.z1,.01,6);for(let k=0;k<4;k++)if(rnd()<.6){const hx=L.x0+rnd()*40,hz=L.z0+rnd()*50;walls(bk(rnd()<.4?'burnt':'garysiding'),hx,hz,hx+9,hz+8,0,5.5,8,5.5,W,{});gableRoof(hx-.3,hz-.3,hx+9.3,hz+8.3,5.5,2.2,[60,54,50,255]);}continue;}
-   if(cz>-11120&&cx>-4800){if(rnd()<.6)walls(bk(rnd()<.5?'rust':'warehouse'),L.x0,L.z0,L.x1,L.z1,0,8+rnd()*8,8,8,W,{top:true,topG:bk('roof')});continue;}
+   if(cz>-8650&&cx>-8342){if(rnd()<.6)walls(bk(rnd()<.5?'rust':'warehouse'),L.x0,L.z0,L.x1,L.z1,0,8+rnd()*8,8,8,W,{top:true,topG:bk('roof')});continue;}
    if(d<1100){const tall=d<700?(rnd()<.35?70+rnd()*110:24+rnd()*50):14+rnd()*30;const xm=(L.x0+L.x1)/2;for(const [a,b2] of [[L.x0,xm],[xm,L.x1]]){const h=tall*(.6+rnd()*.6),s=st[Math.floor(rnd()*st.length)],[su,sv]=x.FACADE[s]||[8,8];
      walls(bk(s),a,L.z0,b2,L.z1,0,h,su,sv,[230+rnd()*25|0,225+rnd()*30|0,220+rnd()*35|0,255],{top:true,topG:bk('roof')});}flat(bk('walk'),x0+6,z0+6,x1-6,z1-6,.15,4);continue;}
    // the neighbourhoods: three-flats and two-flats, trees
-   for(const sd of [0,1])for(let xx=L.x0;xx<L.x1-8;xx+=9){if(rnd()<.2)continue;const z=sd?L.z1-14:L.z0;walls(bk(cz<-13400?'brownstone':rnd()<.6?'brick':'brickTan'),xx,z,xx+8,z+14,0,9+rnd()*3,8,cz<-13400?11:7.2,W,{top:true,topG:bk('roof')});}
+   for(const sd of [0,1])for(let xx=L.x0;xx<L.x1-8;xx+=9){if(rnd()<.2)continue;const z=sd?L.z1-14:L.z0;walls(bk(cz<-10930?'brownstone':rnd()<.6?'brick':'brickTan'),xx,z,xx+8,z+14,0,9+rnd()*3,8,cz<-10930?11:7.2,W,{top:true,topG:bk('roof')});}
    for(let k=0;k<4;k++)tree(x0+rnd()*72,z0+40+rnd()*6,0);}}
 }
 Object.assign(exports,{TEX,FACADE,LABELS,dress});

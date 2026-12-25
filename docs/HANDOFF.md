@@ -1,10 +1,10 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 24 2026: v0.100.1 released (online head-to-head matches end; see the top of AI_STATE.md); before it v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
+Last updated Dec 24 2026: v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
 line of `docs/AI_STATE.md`). Before it v0.99.116 (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
 casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
 see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
-childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Carlos missions, bikes, real radio). Read "START HERE" first. Written for the next
+childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Carlos missions, bikes, real radio; round 5 moved Indy/Chicago to their real direction). Read "START HERE" first. Written for the next
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
@@ -17,10 +17,31 @@ playing them on a real phone, and pictures (kits in `docs/art-for-gpt/START-HERE
 `PORTRAITS-TODO.md`; Arcade backgrounds/icons/logos for the new games, which go through the Background Picker). The fish.audio key is saved
 on the cloud environment "USS Suite" only: voice jobs run in a session there, never ask the owner for a new key.
 
-## START HERE (Dec 24): the open-world city game ("Test Game"), v0.99.116
+## START HERE (Dec 25): the open-world city game ("Test Game"), v0.100.4
 
-**Where the code is:** `main` = v0.99.116 = branch `claude/quirky-allen-mnaxiu` (same commit). Start new work on a fresh
-branch from main. Nothing city-related is uncommitted or waiting on another branch.
+**Where the code is:** `main` = v0.100.4 = branch `claude/quirky-allen-mnaxiu` (merged with the other session's v0.100.3).
+Start new work on a fresh branch from main. Nothing city-related is uncommitted or waiting on another branch.
+
+**Round 5 (v0.100.4, owner's Dec 24-25 list: hills, roads into grass, GPS, coasters, stairs, steering, "super real", GPT
+textures for everything, Brew Ha Ha, the whole map laid out like the real one, curved highways, destruction, more QoL,
+radio logos, car textures, templates):** details in `docs/AI_STATE.md` (first line). The big one: **the Indy side, I-65,
+Gary and Chicago were moved** to their real direction from Cincinnati (indy.js `SHIFT` = [-3542,+2470]; Indy is now WNW,
+like the real one). Every coordinate in those files was shifted (not a runtime offset), so new data for that part of the
+map is written in the new coordinates. I-74 is a polyline road (`indy.js makePath`), not a straight N-S street: put new
+highways the same way (corners with radii -> `PATHS`). New files: `mw/brewHaHa.js`, `mw/coasterTrack.js`,
+`mw/radioLogos.js`, `src/data/cityTerrain.js`; kits in `docs/art-for-gpt/` (`city-templates` batch 8, `city-cars`,
+`radio-logos`).
+
+**Terrain (real ground under Cincinnati + Northern Kentucky):** `src/data/cityTerrain.js` is made by
+`node tools/city/terrain-grid.mjs <dir> [--png check.png]` from `<dir>/dem.f32` + `<dir>/dem.json`. To make those again:
+download the AWS Terrain Tiles (public domain USGS 3DEP/SRTM, Terrarium PNG, zoom 14:
+`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/<x>/<y>.png`) covering Cincinnati, Covington/Newport and the
+East End to Coney Island; decode each pixel as `h = R*256 + G + B/256 - 32768` metres; mosaic them into one Float32 array
+(`dem.f32`, row by row) and write `dem.json` = `{z:14, x0, y0 (first tile), w, h (mosaic px), line:[[px,py]...] (the Ohio's
+centre line traced on the water, west to east), hw:[...] (the river's half width in px at each line point)}`. The tool
+turns game points into real places (street grid downtown, distance along the river east of Broadway) and keeps the East
+End plateau and Riverpointe hand-made (nothing tied to the owner's family homes). South-east Indiana's hills along I-74 are
+not from the DEM: `indyWorld.js` HA/hillAt (scenery past the fence).
 
 **Round 4 (v0.99.116, owner: "fast travel (click on poe in map)... Outfits. Stores. Restaurants. Houses. Apartments. Bank and
 cash system. Pawn shops. Night clubs. Bars. Strip clubs... base off of real places... Boats!! Jetskis. Pontoon... Racing.

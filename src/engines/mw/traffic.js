@@ -37,7 +37,7 @@ function bez(p,t){const u=1-t;return [u*u*p.ax+2*u*t*p.cx+t*t*p.bx,u*u*p.az+2*u*
 const smooth=k=>k<=0?0:k>=1?1:k*k*(3-2*k);
 
 // cruising speeds: the interstates are fast, long suburban roads a bit faster than downtown
-const wantOn=e=>e.seg.hwy?(e.k===0?29:25)+Math.random()*5:e.seg.len>220?14+Math.random()*3:10+Math.random()*3;
+const wantOn=e=>e.seg.curve?Math.min(30,Math.sqrt(4.2*e.seg.curve.R))*(e.k===0?1:.92)+Math.random()*2:e.seg.hwy?(e.k===0?29:25)+Math.random()*5:e.seg.len>220?14+Math.random()*3:10+Math.random()*3;
 // what spawns in traffic (kind, weight); emergency vehicles and buses are rarer
 const MIX=[['sedan',30],['hatch',22],['pickup',13],['van',7],['muscle',5],['taxi',8],['bus',3],['ambulance',.8],['firetruck',.5]];
 const MIX_HWY=[['sedan',30],['hatch',18],['pickup',16],['van',8],['muscle',7],['truck',9],['semi',8],['ambulance',.4]];

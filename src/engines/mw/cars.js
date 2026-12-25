@@ -118,6 +118,26 @@ function parseCarLib(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLe
 function rangeMesh(R,lib,[first,count]){if(!count)return null;const map=new Map(),P=[],N=[],C=[],I=new Uint32Array(count);
  for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);}I[k]=j;}
  return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),idx:map.size>65535?I:new Uint16Array(I)});}
+// CAR PICTURES (Dec 24, owner: "great car models... custom textures for all"): one picture per model, 1024 x 1024, laid out
+// as four straight-on views of that model (CAR_SHEET): the SIDE (front of the car to the RIGHT; both sides use it), the
+// TOP (front to the right, the car's left side up), the FRONT and the REAR. Each face of the model takes the view it faces
+// most. Body panels are painted WHITE so the game can tint each car its own colour; police/taxi/ambulance/fire/bus models
+// carry their real livery colours (not tinted). Templates: tools/city/car-templates.py -> docs/art-for-gpt/city-cars/.
+const CAR_SHEET={side:[0,0,1,.4],top:[0,.42,.62,1],front:[.64,.42,1,.71],rear:[.64,.71,1,1]};
+const CAR_ART=[...new Set(Object.values(VARIANTS).flat())];
+function sheetUV(meta,x,y,z,nx,ny,nz){const L=meta.L,Wd=meta.W,H=meta.H,ax=Math.abs(nx),ay=Math.abs(ny),az=Math.abs(nz),cl=v=>Math.max(0,Math.min(1,v));
+ const u0=cl(z/L+.5),xs=cl(x/Wd+.5),yh=cl(y/H);let r,u,v;
+ if(ax>=ay&&ax>=az){r=CAR_SHEET.side;u=u0;v=1-yh;}else if(ay>=az){r=CAR_SHEET.top;u=u0;v=1-xs;}else if(nz>0){r=CAR_SHEET.front;u=xs;v=1-yh;}else{r=CAR_SHEET.rear;u=1-xs;v=1-yh;}
+ return [r[0]+(r[2]-r[0])*u,r[1]+(r[3]-r[1])*v];}
+// a range as its own triangles with sheet UVs (faces don't share corners: each takes its own view); white = no colours
+function sheetMesh(R,lib,[first,count],meta,white){if(!count)return null;const P=new Float32Array(count*3),N=new Float32Array(count*3),U=new Float32Array(count*2),C=white?null:new Uint8Array(count*4);
+ for(let t=0;t<count;t+=3){const vs=[lib.ib[first+t],lib.ib[first+t+1],lib.ib[first+t+2]];const a=vs.map(v=>[lib.f[v*7],lib.f[v*7+1],lib.f[v*7+2]]);
+  const e1=[a[1][0]-a[0][0],a[1][1]-a[0][1],a[1][2]-a[0][2]],e2=[a[2][0]-a[0][0],a[2][1]-a[0][1],a[2][2]-a[0][2]],fn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+  for(let k=0;k<3;k++){const v=vs[k],o=v*7,j=t+k;P.set(a[k],j*3);N.set([lib.f[o+3],lib.f[o+4],lib.f[o+5]],j*3);U.set(sheetUV(meta,a[k][0],a[k][1],a[k][2],fn[0],fn[1],fn[2]),j*2);if(C){const q=v*28+24;C.set([lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]],j*4);}}}
+ return R.mesh({pos:P,nrm:N,uv:U,col:C||undefined});}
+// give the models that have a picture their textured meshes (arts: {Model: canvas|image})
+function texModels(R,lib,models,arts){for(const [name,img] of Object.entries(arts||{})){const mm=models[name];if(!mm||!img)continue;const m=mm.meta;
+ mm.tex=R.texture(img,{mips:true});if(m.livery)mm.trimT=sheetMesh(R,lib,m.trim,m,true);else mm.paintT=sheetMesh(R,lib,m.paint,m,true);}}
 function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
  for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
 // which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
@@ -152,7 +172,9 @@ function stepCar(c,dt,inp){if(c.M.boat&&exports.boatStep)return exports.boatStep
  if(hb){const d=4*dt;vf=Math.abs(vf)<=d?0:vf-Math.sign(vf)*d;c.brakeLit=true;}
  const grip=(hb?1.1:(Math.abs(vs)>5?M.grip*.5:M.grip))*(c.gripK||1);/* gripK < 1 on wet roads */const kept=Math.exp(-grip*dt);vf+=Math.abs(vs)*(1-kept)*.25*Math.sign(vf||1);vs*=kept;
  // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
- const target=-(inp.steer||0)*M.steer/(1+Math.abs(vf)/30);c.steer+=(target-c.steer)*Math.min(1,dt*8);
+ // the wheel angle the input asks for shrinks with speed (a real driver needs little lock on the highway), more on two
+ // wheels (a bike steers by leaning); the wheel follows the hand quickly at low speed, more calmly at speed
+ const vk=Math.abs(vf),lock=M.steer/(1+vk/(M.two?18:30)+(M.two?(vk/40)**2:0));const target=-(inp.steer||0)*lock;c.steer+=(target-c.steer)*Math.min(1,dt*(vk<8?10:6));
  const sp=Math.abs(vf),maxW=sp<1?9:(hb?34:20)/sp;let wT=vf*Math.tan(c.steer)/M.wb;wT=Math.max(-maxW,Math.min(maxW,wT));if(hb&&sp>6)wT*=1.6;
  c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
  c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
@@ -172,10 +194,19 @@ function vsCircle(c,x,z,r){const o=obb(c),dx=x-c.x,dz=z-c.z,lf=dx*o.ax[0][0]+dz*
 function vsCar(a,b){const oa=obb(a),ob=obb(b),axes=[oa.ax[0],oa.ax[1],ob.ax[0],ob.ax[1]];let best=null;
  for(const [nx,nz] of axes){const dist=(a.x-b.x)*nx+(a.z-b.z)*nz,ov=projO(oa,nx,nz)+projO(ob,nx,nz)-Math.abs(dist);if(ov<=0)return null;if(!best||ov<best.d)best={nx:nx*Math.sign(dist||1),nz:nz*Math.sign(dist||1),d:ov};}return best;}
 // push out + bounce; returns the impact speed (m/s into the wall) for damage/sound
-function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx+c.vz*h.nz;if(vn>=0)return 0;
+// DENTS (Dec 24, owner: "cars should deform and fall apart as they get destroyed"): a hard hit pushes the body in where it
+// was hit: up to 6 dents per car [x,y,z (car metres: +X = the car's left, +Z forward), radius, depth], merged when a hit
+// lands on an old dent. Drawn by the mesh shader (render.js uDent), so every car crumples on its own with no mesh copies.
+function dent(c,dx,dz,sev){if(!c||!c.M||c.M.two||c.M.boat||sev<3.2)return;const [fx,fz]=fwd(c),M=c.M,l=Math.hypot(dx,dz)||1;let lx=(dx*fz-dz*fx)/l,lz=(dx*fx+dz*fz)/l;
+ const t=Math.min((M.Wd/2)/Math.max(1e-3,Math.abs(lx)),(M.L/2)/Math.max(1e-3,Math.abs(lz))),x=lx*t,z=lz*t,y=M.H*.5,depth=Math.min(.42,.05+(sev-3.2)*.028),r=Math.min(1.25,.55+sev*.035);
+ const D=c.dents||(c.dents=[]);let hit=null;for(const q of D)if(Math.hypot(q[0]-x,q[2]-z)<.6){hit=q;break;}
+ if(hit){hit[4]=Math.min(.55,hit[4]+depth*.55);hit[3]=Math.max(hit[3],r);}else{D.push([x,y,z,r,depth,lx,lz]);if(D.length>6){D.sort((a,b)=>b[4]-a[4]);D.length=6;}}
+ c.dentV=(c.dentV||0)+1;c.dmg=(c.dmg||0)+sev;c.lastHit={lx,lz,sev,t:0};
+ if(lz>.6&&sev>9)c.headBroken=Math.min(2,(c.headBroken||0)+1);if(lz<-.6&&sev>9)c.tailBroken=Math.min(2,(c.tailBroken||0)+1);}
+function resolveStatic(c,h,e=.25){c.x+=h.nx*h.d;c.z+=h.nz*h.d;const vn=c.vx*h.nx+c.vz*h.nz;if(vn>=0)return 0;if(-vn>3.2)dent(c,-h.nx,-h.nz,-vn);
  c.vx-=(1+e)*vn*h.nx;c.vz-=(1+e)*vn*h.nz;c.vx*=.92;c.vz*=.92;// scrape
  const [fx,fz]=fwd(c);c.w+=(fx*h.nz-fz*h.nx)*vn*.06;return -vn;}
-function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;
+function resolveCars(a,b,h,e=.3){const ma=a.M.mass*(a.parked?3:1),mb=b.M.mass*(b.parked?3:1),t=ma+mb;a.x+=h.nx*h.d*mb/t;a.z+=h.nz*h.d*mb/t;b.x-=h.nx*h.d*ma/t;b.z-=h.nz*h.d*ma/t;{const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv<-3.2){dent(a,-h.nx,-h.nz,-rv*mb/t*1.6);dent(b,h.nx,h.nz,-rv*ma/t*1.6);}}
  const rv=(a.vx-b.vx)*h.nx+(a.vz-b.vz)*h.nz;if(rv>=0)return 0;const j=-(1+e)*rv/(1/ma+1/mb);
  a.vx+=j*h.nx/ma;a.vz+=j*h.nz/ma;b.vx-=j*h.nx/mb;b.vz-=j*h.nz/mb;const [fx,fz]=fwd(b);b.w-=(fx*h.nz-fz*h.nx)*rv*.05;return -rv;}
 function collideWorld(c,city){if(c.M.boat)return c.bump||0;/* boats meet the shore in mw/boats.js */let hard=0;const near=city.index.near(c.x,c.z,4);for(const b of near){if(b.top<-.5&&c.y>.5||c.air&&c.y>b.top+.1)continue;if(b.kind==='ramp'&&(c.air||c.vx*b.fx+c.vz*b.fz>0))continue;/* a ramp's back only stops cars coming from behind */const h=vsBox(c,b);if(h)hard=Math.max(hard,resolveStatic(c,b.kind==='edge'||b.kind==='river'?{...h}:h));}
@@ -192,4 +223,4 @@ function wheelMatrix(car,lx,ly,lz,steer,spin,w,r,o=new Float32Array(16)){const c
  // local = Ry(steer) * Rx(spin) * S(w,r,r)
  const L=[cs*w,0,-ss*w,0, ss*sp*r,cp*r,cs*sp*r,0, ss*cp*r,-sp*r,cs*cp*r,0, lx,ly,lz,1];const Cm=carMatrix(car);
  for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=Cm[k*4+j]*L[i*4+k];o[i*4+j]=s;}return o;}
-Object.assign(exports,{VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});
+Object.assign(exports,{CAR_SHEET,CAR_ART,sheetUV,texModels,dent,VARIANTS,parseCarLib,buildModelMeshes,carModel,MODELS,PAINTS,TRAFFIC,buildCarMeshes,makeCar,stepCar,vsBox,vsCircle,vsCar,resolveStatic,resolveCars,collideWorld,carMatrix,wheelMatrix,fwd,rgt,obb});

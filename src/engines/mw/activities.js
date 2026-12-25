@@ -12,8 +12,8 @@ const RP=require("src/engines/mw/ramps.js");
 const RACES=[
  {id:'qc',name:'Queen City Circuit',city:'Cincinnati',start:[30,0,Math.PI/2],cps:[[144,0],[144,-336],[144,-504],[0,-672],[-144,-756],[-216,-420],[-288,-168],[-288,336],[288,336],[288,84],[24,0]]},
  {id:'bridges',name:'Bridge Run',city:'Covington · Newport · Bellevue',start:[72,760,Math.PI],cps:[[72,620],[72,300],[288,336],[288,0],[72,0],[72,252],[72,620],[400,620],[400,700],[640,700],[900,700]]},
- {id:'circle',name:'Circle City Sprint',city:'Indianapolis',start:[-600,-4520,Math.PI],cps:[[-600,-4552],[-312,-4552],[-312,-4972],[-888,-4972],[-888,-4300],[-456,-4300],[-456,-4720],[-528,-4636]]},
- {id:'loop',name:'Loop Run',city:'Chicago',start:[-4280,-12690,Math.PI],cps:[[-4280,-12720],[-4136,-12912],[-3940,-13240],[-3940,-13640],[-4424,-14020],[-4424,-13400],[-4568,-13040],[-4496,-12592],[-4040,-12464]]}];
+ {id:'circle',name:'Circle City Sprint',city:'Indianapolis',start:[-4142,-2050,Math.PI],cps:[[-4142,-2082],[-3854,-2082],[-3854,-2502],[-4430,-2502],[-4430,-1830],[-3998,-1830],[-3998,-2250],[-4070,-2166]]},
+ {id:'loop',name:'Loop Run',city:'Chicago',start:[-7822,-10220,Math.PI],cps:[[-7822,-10250],[-7678,-10442],[-7482,-10770],[-7482,-11170],[-7966,-11550],[-7966,-10930],[-8110,-10570],[-8038,-10122],[-7582,-9994]]}];
 RACES.push(...require("src/engines/mw/boats.js").RACES);
 for(const r of RACES){let L=Math.hypot(r.cps[0][0]-r.start[0],r.cps[0][1]-r.start[1]);for(let i=1;i<r.cps.length;i++)L+=Math.hypot(r.cps[i][0]-r.cps[i-1][0],r.cps[i][1]-r.cps[i-1][1]);
  r.len=L;const v=r.boat?[19,15,11]:[27,22,17];r.gold=Math.round(L/v[0]);r.silver=Math.round(L/v[1]);r.bronze=Math.round(L/v[2]);}
@@ -120,7 +120,7 @@ function makeActivities(env){const {ST,W}=env,store=env.store;
  A.step=function(dt){stepTips(dt);stepDiscover();stepStunt(dt);stepRace(dt);stepEvent(dt);if(A.disc&&!ST.big){A.disc.t-=dt;if(A.disc.t<=0)A.disc=null;}};
  A.cancel=function(){if(A.event){const E=A.event;for(const q of [E.v,E.t,E.m,E.h])if(q&&q.scen==='ev'){q.scenT=0;q.scen=null;}}A.event=null;A.race=null;A.stunt=null;A.slow=1;};
  // ---- the 2D bits: the help box (top left, under the radar), the discovery toast, the race clock
- A.draw=function(g,w,h,top,busy){if(A.tipBox){const b=A.tipBox,bw=Math.min(300,w*.46),pad=10;g.globalAlpha=Math.min(1,b.t*2)*.92;g.font='13px sans-serif';const lines=wrap(g,b.text,bw-pad*2);const bh=lines.length*17+pad*2,bx=10,by=top;
+ A.draw=function(g,w,h,top,busy,left=10){if(A.tipBox){const b=A.tipBox,bw=Math.min(300,w*.46,w-left-12),pad=10;g.globalAlpha=Math.min(1,b.t*2)*.92;g.font='13px sans-serif';const lines=wrap(g,b.text,bw-pad*2);const bh=lines.length*17+pad*2,bx=left,by=top;
    g.fillStyle='#0b0f16';rr(g,bx,by,bw,bh,8);g.fill();g.fillStyle='#e8eef6';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,bx+pad,by+pad+13+i*17));g.globalAlpha=1;}
   if(A.disc&&!busy){const d=A.disc;g.globalAlpha=Math.min(1,d.t*1.5);g.textAlign='center';g.font='bold 13px sans-serif';g.fillStyle='#9fd6ff';g.strokeStyle='#000';g.lineWidth=4;g.strokeText('NEW PLACE DISCOVERED',w/2,h*.2);g.fillText('NEW PLACE DISCOVERED',w/2,h*.2);
    g.font='italic bold 24px Georgia,serif';g.fillStyle='#fff';g.strokeText(d.text,w/2,h*.2+28);g.fillText(d.text,w/2,h*.2+28);g.font='bold 13px sans-serif';g.fillStyle='#7dff5a';g.strokeText('+$'+d.pay,w/2,h*.2+48);g.fillText('+$'+d.pay,w/2,h*.2+48);g.globalAlpha=1;}

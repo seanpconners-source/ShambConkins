@@ -903,7 +903,12 @@
   "src/engines/ball/park.js",
   "src/engines/ball/men.js",
   "src/engines/ball/sound.js",
-  "src/engines/ballgame.js"
+  "src/engines/ballgame.js",
+  "src/data/cityTerrain.js",
+  "src/engines/mw/coasterTrack.js",
+  "src/engines/mw/radioLogos.js",
+  "src/engines/mw/brewHaHa.js",
+  "src/drops.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

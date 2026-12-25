@@ -39,5 +39,5 @@ const TALK={
 };
 const pick=(arr,r=Math.random)=>arr[Math.floor(r()*arr.length)];
 // which talk list a place uses
-function talkAt(x,z){if(z<-10300)return x>-3400?TALK.gary:TALK.chicago;if(x<-1400&&z<-5480)return TALK.highway;if(z<-4150)return TALK.indy;if(z<-400)return TALK.highway;if(z>352&&x>-330)return TALK.ky;return TALK.cincy;}
+function talkAt(x,z){if(z<-7830)return x>-6942?TALK.gary:TALK.chicago;if(x<-4942&&z<-3010)return TALK.highway;if(x<-2900&&z<-1680)return TALK.indy;if(z<-400)return TALK.highway;if(z>352&&x>-330)return TALK.ky;return TALK.cincy;}
 Object.assign(exports,{LINES:L,TALK,pick,talkAt});
