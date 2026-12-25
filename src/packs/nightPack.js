@@ -13,6 +13,7 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  golfstory:lazy('src/engines/golfStory.js','golfStory'),
  linkbattle:lazy('src/engines/linkBattle.js','linkBattle'),
  getweird:lazy('src/engines/getWeird.js','getWeird'),
+ aggrocrag:lazy('src/engines/aggroCrag.js','aggroCrag'),
  pumpitup:lazy('src/engines/pumpItUp.js','pumpItUp'),
  tequilabar:lazy('src/engines/tequilaBar.js','tequilaBar')};
 const N={noBleed:true};
@@ -46,5 +47,7 @@ const games=[
  {...N,id:'tequila-bar',engine:'tequilabar',title:'Pee-wee: Big Shoes, Small Bar',source:'Pee-wee\'s Big Adventure',icon:'👞',category:'party',level:'body',duration:'ten nights, about a minute each',soloKind:'levels',
   rules:'You knocked over eleven motorcycles and there is one way out: put on the cook\'s giant shoes, climb on the bar and dance. Drag left and right to keep your balance. Tap when a shoe reaches the ring. Flick up to hop over what rolls, flick down to duck what flies, lean away from the pool cue. When the band stops, SAY IT. Fill the meter past the mark before the song ends; three falls and you are out. Ten nights in six places alone; two players dance on two bars at once.'},
  {...N,id:'housewives-pump',engine:'pumpitup',title:'Housewives: Pump It Up',source:'The Real Housewives',icon:'🎈',category:'party',level:'body',duration:'ten episodes, about a minute and a half each',soloKind:'levels',
-  rules:'One golden bicycle pump, a chair, and ten made-up cartoon Housewives with balloon lips, balloon hair and balloon cheeks. Drag the handle down to pump, tap lips, hair or cheeks to choose where the air goes. Bigger sells more magazines, but she blushes, wobbles and squeaks before she BLOWS. Call the photographer in time. Ten episodes alone; two players pump the same guests side by side.'}];
+  rules:'One golden bicycle pump, a chair, and ten made-up cartoon Housewives with balloon lips, balloon hair and balloon cheeks. Drag the handle down to pump, tap lips, hair or cheeks to choose where the air goes. Bigger sells more magazines, but she blushes, wobbles and squeaks before she BLOWS. Call the photographer in time. Ten episodes alone; two players pump the same guests side by side.'},
+ {...N,id:'aggro-crag',engine:'aggrocrag',title:'GUTS! The Aggro Crag',source:'Nickelodeon GUTS',icon:'⛰️',category:'sports',level:'body',duration:'ten nights, about five minutes each',soloKind:'levels',
+  rules:'Three contestants, four events, one glowing mountain. Bungee dunks, swinging throws, an obstacle course, a run against a bungee, a wave pool full of rubber sharks and a cannon that never stops: 300, 200 and 100 points. Then climb the AGGRO CRAG: tap or hold to climb, swipe to change lanes, hit all eight buttons, dodge boulders, lightning and glitter. Ten nights alone; two players climb at the same time on two halves of the screen.'}];
 Object.assign(exports,{engines,games,events:[]});

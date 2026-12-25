@@ -923,7 +923,11 @@
   "src/engines/pump/sim.js",
   "src/data/kits/pump.js",
   "src/engines/pump/art.js",
-  "src/engines/pumpItUp.js"
+  "src/engines/pumpItUp.js",
+  "src/engines/guts/sim.js",
+  "src/data/kits/guts.js",
+  "src/engines/guts/art.js",
+  "src/engines/aggroCrag.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

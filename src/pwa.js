@@ -51,7 +51,7 @@ const LATER={'trun:':['raiders-ball-run','midwest'],'city:':['midwest'],'music:m
 // what Family Squabble shares with other shows: bodies (until its own are in), crowd, names, ads, trailers. Added to a prefix that's there already
 for(const k of ['wof:body','dv:body','wm:set-audience','music:ann-nm','music:cm-','clip:','music:tpir-v-ep-ad-','show:ad-'])(LATER[k]=LATER[k]||[]).push('family-squabble');
 // the act-kit games of Dec 24: their own picture folders (assets/art/<kit>), and the 3D bodies some of them share
-const KITS={pump:'housewives-pump',tequila:'tequila-bar',newly:'newlywed-spirit game-show-guide',rpg:'shamb-golf-story',redrum:'redrum-words',grossman:'box-office-bomb',video:'movie-link',sur:'sur-last-call',work:'get-weird',lucy:'lucy-chocolates',gates:'gate-army',waste:'thunder-rally',metal:'louder-than-hell',mega:'mega-shamb',persia:'shamb-of-persia'},BODIES3D=['shamb-golf-story','shamb-of-persia','crash-chase','shamb-fighter'];
+const KITS={guts:'aggro-crag',pump:'housewives-pump',tequila:'tequila-bar',newly:'newlywed-spirit game-show-guide',rpg:'shamb-golf-story',redrum:'redrum-words',grossman:'box-office-bomb',video:'movie-link',sur:'sur-last-call',work:'get-weird',lucy:'lucy-chocolates',gates:'gate-army',waste:'thunder-rally',metal:'louder-than-hell',mega:'mega-shamb',persia:'shamb-of-persia'},BODIES3D=['shamb-golf-story','shamb-of-persia','crash-chase','shamb-fighter'];
 for(const [k,id] of Object.entries(KITS))LATER['art:'+k+':']=id.split(' ');
 LATER['trun:'].push(...BODIES3D);(LATER['art:body:']=LATER['art:body:']||[]).push(...BODIES3D);
 // a prefix with no games = files a game fetches one by one while it plays (Regis reading the question that's up, 180 MB in all): only "all songs" gets them ahead
