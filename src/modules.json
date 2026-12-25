@@ -878,7 +878,10 @@
   "src/data/kits/vegas.js",
   "src/data/tpirKit3.js",
   "src/engines/tpir/kit3Art.js",
-  "src/engines/tpirKit3.js"
+  "src/engines/tpirKit3.js",
+  "src/data/newlyCouples.js",
+  "src/engines/newly/art.js",
+  "src/engines/newlywedGame.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
