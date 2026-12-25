@@ -23,13 +23,7 @@ function elsewhere(id,k){if(k.startsWith('show:')&&PART[id]){const n=k.slice(5),
  if(id==='game-show-guide')return !/^(show|art:newly|music:nly)/.test(k);// the promos' own pictures come in behind it
  if(k.startsWith('bf:'))return /^bf:(foe|dead|boss)-/.test(k)&&k!=='bf:dead-bro'||WORLDS.some(w=>k.endsWith('-'+w)&&id!=='broforce-'+w);
  return false;}
-const shapeNow=()=>{const a=innerWidth/Math.max(1,innerHeight);return a<.78?'tall':a>1.3?'wide':'fold';};
-// {name, name-tall, name-fold} or {name-wide, name-tall, name-fold}: only the one this screen shows (src/bgShape.js picks the same way)
-function forShape(keys,sh=shapeNow()){const all=new Set(keys),groups=new Map(),out=[];
- for(const k of keys){let b=k,s=all.has(k+'-wide')?'tall':'wide';if(!all.has(k+'-tall')&&!all.has(k+'-fold')&&!all.has(k+'-wide')){const m=/^(.*)-(tall|fold|wide)$/.exec(k);if(!m){out.push(k);continue;}b=m[1];s=m[2];}
-  if(!groups.has(b))groups.set(b,{});groups.get(b)[s]=k;}
- const pref={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
- for(const g of groups.values())out.push(g[pref.find(s=>g[s])]);return out;}
+const {forShape}=require("src/bgShape.js");
 // {must:[keys], rest:[keys]} of a game
 function filesOf(id){const all=PWA.keysOf(id),pile=k=>PILES.some(r=>r.test(k)),core=all.filter(k=>!pile(k)&&!elsewhere(id,k)),must=new Set(forShape(core));return {must:[...must],rest:all.filter(k=>!must.has(k)&&!/^music:mwr/.test(k))};}
 const namesOf=keys=>{const up=UP();return [...new Set(keys.map(k=>up[k]).filter(u=>typeof u==='string'&&/^a\//.test(u)).map(PWA.nameOf))];};

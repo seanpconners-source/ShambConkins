@@ -4,7 +4,7 @@
 **Sound and downloads, on every phone and iPad**
 - Every game now gets its pictures, voices and music onto your device before it starts, with a loading card that shows how far it is. It only happens the first time; after that a game opens right away. If the connection drops, it says so and you can try again or play anyway.
 - iPhone and iPad: voices, songs and crowds in the game shows play every time. The sound also comes back by itself after a call or after switching apps.
-- The Price Is Right waits a moment for a voice line that is still loading instead of skipping it.
+- The Price Is Right waits a moment for a voice line that is still loading instead of skipping it, and needs about 400 MB less memory, which could make an iPad drop the sound or close the game.
 - The download bar no longer covers the captions while you play.
 
 **Taps in the game shows**

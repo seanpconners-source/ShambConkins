@@ -99,5 +99,5 @@ const has=name=>!!USER['deal:'+name];
 const shapeOf=(W,H)=>{const a=W/Math.max(1,H);return a<.78?'tall':a>1.3?'wide':'fold';};
 function backdrop(b,W,H){const sh=shapeOf(W,H),order={tall:['tall','fold','wide'],fold:['fold','wide','tall'],wide:['wide','fold','tall']}[sh];
  for(const s of order){const n=s==='wide'?b:`${b}-${s}`,im=picture(n);if(im)return {im,shape:s};}return {im:null,shape:sh};}
-function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok||imgs.get(n)?.bad)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+function ready(names=SLOT_NAMES,ms=4000){names=require('src/bgShape.js').forShape([...names].filter(n=>has(n)));for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok||imgs.get(n)?.bad)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
 Object.assign(exports,{modelWin,PEOPLE,isPack,MODEL,NM,BODY,BODY_FIT,bodyDef,STEPS,SLOTS,SLOT_NAMES,SHAPES,BACKDROPS,LOOK,tierOf,picture,has,backdrop,shapeOf,ready,PREFIX:'deal'});

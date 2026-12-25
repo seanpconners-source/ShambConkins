@@ -74,7 +74,7 @@ const imgs=new Map();let ver=0;
 function picture(name){const url=USER['tc:'+name];if(!url||typeof Image==='undefined')return null;
  let e=imgs.get(name);if(!e){e={img:new Image(),ok:false};e.img.decoding='async';e.img.onload=()=>{e.ok=true;ver++;};e.img.src=url;imgs.set(name,e);}return e.ok?e.img:null;}
 const has=name=>!!USER['tc:'+name];
-function ready(names,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+function ready(names,ms=4000){names=require('src/bgShape.js').forShape([...names].filter(n=>has(n)));for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
 // draw frame f of a sheet centred at (x,y), size in game units (w = cell width / PX), rotated by a
 function sheet(x,name,f,cx,cy,a=0,k=1){const d=SHEETS[name],img=picture(name);if(!d||!img)return false;const [cw,ch]=d.cell,i=Math.max(0,Math.min(d.frames.length-1,f|0));
  x.save();x.translate(cx,cy);if(a)x.rotate(a);x.drawImage(img,i*cw,0,cw,ch,-cw/PX/2*k,-ch/PX/2*k,cw/PX*k,ch/PX*k);x.restore();return true;}

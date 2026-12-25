@@ -9,7 +9,7 @@ const imgs=new Map();
 function artSet(key,SLOTS){const url=n=>USER[`art:${key}:${n}`];
  const has=n=>!!url(n);
  function pic(n){const u=url(n);if(!u||typeof Image==='undefined')return null;const k=key+':'+n;let e=imgs.get(k);if(!e){e={img:new Image(),ok:false};e.img.decoding='async';e.img.onload=()=>{e.ok=true;};e.img.src=u;imgs.set(k,e);}return e.ok?e.img:null;}
- function ready(names=Object.keys(SLOTS),ms=5000){const w=names.filter(has);for(const n of w)pic(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(w.every(n=>pic(n))||Date.now()-t0>ms)return r();setTimeout(go,50);};go();});}
+ function ready(names=Object.keys(SLOTS),ms=5000){const w=require('src/bgShape.js').forShape([...names].filter(has));for(const n of w)pic(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(w.every(n=>pic(n))||Date.now()-t0>ms)return r();setTimeout(go,50);};go();});}
  function cell(n,pose){const d=SLOTS[n],im=pic(n);if(!im||!d?.poses)return null;const i=d.poses.indexOf(pose);if(i<0)return null;const cols=d.cols||d.poses.length,k=im.naturalWidth/(d.cell[0]*cols);return {im,sx:(i%cols)*d.cell[0]*k,sy:Math.floor(i/cols)*d.cell[1]*k,sw:d.cell[0]*k,sh:d.cell[1]*k,w:d.cell[0],h:d.cell[1],foot:d.foot||[d.cell[0]/2,d.cell[1]-6],face:Array.isArray(d.face)?d.face:d.face?.[pose]||null};}
  // cover the screen with the backdrop made for its shape; returns false when there's none
  function bg(g,n,W,H,{ox=.5,oy=.5}={}){const im=pick(W,H,{wide:n,tall:n+'-tall',fold:n+'-fold'},pic);if(!im)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.drawImage(im,(W-w)*ox,(H-h)*oy,w,h);return true;}
