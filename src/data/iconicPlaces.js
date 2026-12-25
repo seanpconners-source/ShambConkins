@@ -628,6 +628,9 @@ Walk Hard|Dewey Cox’s Studio
 Walkabout Mini Golf|The Walkabout Course
 WarioWare|Diamond City
 Workaholics|TelAmeriCorp
+Fear and Loathing in Las Vegas|Bat Country
+Lost|The Hatch
+The Shining|The Overlook Hotel
 WarioWare (Nintendo)|WarioWare HQ
 WarioWare: Smooth Moves|The Smooth Moves Studio
 Wayne’s World|Stan Mikita’s

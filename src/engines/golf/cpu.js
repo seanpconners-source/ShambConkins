@@ -3,7 +3,7 @@
 // slopes, trees, water) and keeps the best, then its hand shakes by skill. Putts: reads the break by trying lines.
 const P=require("src/engines/golf/physics.js");
 const C=require("src/engines/golf/courses.js");
-const PEN={water:70,ob:70,sand:16,waste:9,deep:12,rough:6,fringe:1.5,green:0,fair:0,tee:0,path:2,cup:-5};
+const PEN={water:70,ob:70,sand:16,waste:9,deep:12,rough:6,snow:13,dust:9,beach:12,ice:4,fringe:1.5,green:0,fair:0,tee:0,path:2,cup:-5};
 // the point along the hole's centre line `d` metres further on from the closest point to (x,z)
 function along(hole,x,z,d){const [,t]=C.polyDist(hole.pts,x,z);let want=t+d,acc=0;const p=hole.pts;
  for(let i=0;i+1<p.length;i++){const a=p[i],b=p[i+1],L=Math.hypot(b.x-a.x,b.z-a.z);if(acc+L>=want||i===p.length-2){const f=Math.max(0,Math.min(1,(want-acc)/L));return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f};}acc+=L;}
@@ -11,19 +11,19 @@ function along(hole,x,z,d){const [,t]=C.polyDist(hole.pts,x,z);let want=t+d,acc=
 const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
 function sim(hole,ball,lie,club,yaw,power,curve=0){const S=P.makeShot(hole,{x:ball.x,y:hole.height(ball.x,ball.z),z:ball.z,yaw,power,curve},club,lie);return S.run(45);}
 // the club a person would take for distance D (m) from this lie: the shortest club whose full flat total reaches D
-function suggestClub(D,lie){const list=P.CLUBS.filter(c=>c.kind!=='putter'&&(c.id!=='dr'||lie==='tee'));
- let pick=list[0];for(const c of list){if(P.clubDistance(c,1,'fair').total>=D*.97)pick=c;}return pick;}
+function suggestClub(D,lie,env){const list=P.CLUBS.filter(c=>c.kind!=='putter'&&(c.id!=='dr'||lie==='tee'));
+ let pick=list[0];for(const c of list){if(P.clubDistance(c,1,'fair',env).total>=D*.97)pick=c;}return pick;}
 // best shot from here. opts: skill 0..1, rand(), quick (fewer tries)
 function plan(hole,ball,lie,{skill=.6,rand=Math.random,wind}={}){
  const cup=hole.cup,D=Math.hypot(cup.x-ball.x,cup.z-ball.z);
  if(lie==='green'||(lie==='fringe'&&D<18))return planPutt(hole,ball,lie,skill,rand);
  const clubs=P.CLUBS.filter(c=>c.kind!=='putter'&&(c.id!=='dr'||lie==='tee'));
- const reach=Math.max(...clubs.map(c=>P.clubDistance(c,1,lie).total))*(P.LIES[lie]?.next||1);
+ const reach=Math.max(...clubs.map(c=>P.clubDistance(c,1,lie,hole.env).total))*(P.LIES[lie]?.next||1);
  // target: the flag if we can get there, else a lay-up spot in the fairway
  let target=cup,goFlag=true;if(D>reach*1.02){goFlag=false;target=along(hole,ball.x,ball.z,Math.min(reach*.96,D-60));}
  const Dt=Math.hypot(target.x-ball.x,target.z-ball.z),base=yawTo(ball.x,ball.z,target.x,target.z);
  // two or three clubs around the distance
- const sorted=clubs.map(c=>({c,d:P.clubDistance(c,1,lie).total*(P.LIES[lie]?.next||1)})).sort((a,b)=>a.d-b.d);
+ const sorted=clubs.map(c=>({c,d:P.clubDistance(c,1,lie,hole.env).total*(P.LIES[lie]?.next||1)})).sort((a,b)=>a.d-b.d);
  let i0=sorted.findIndex(s=>s.d>=Dt*.98);if(i0<0)i0=sorted.length-1;const cand=[sorted[i0],sorted[Math.min(sorted.length-1,i0+1)],sorted[Math.max(0,i0-1)]].filter((v,i,a)=>a.indexOf(v)===i);
  let best=null;
  for(const {c,d} of cand){const pw0=Math.min(1,Math.max(.35,Dt/Math.max(1,d)));
