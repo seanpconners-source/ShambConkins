@@ -154,7 +154,7 @@ $('#pass').addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(
 const sync=async()=>{if(!API)return;const my=turn;try{const j=await(await fetch('/state')).json(),k=JSON.stringify(j);if(k===was||my!==turn)return;was=k;asked=j.changes||[];if(j.data&&Array.isArray(j.data.bags)){D=j.data;B=D.bags}paint()}catch{}};
 addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});sync();
 $$('#end [data-who]').forEach(b=>b.onclick=()=>{first();voice(b.dataset.who);const a=b.querySelector('.av'),r=a.getBoundingClientRect();a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');burst(r.left+r.width/2,r.top+r.height/2,26,.6)});
-const mq=matchMedia('(max-width:900px)'),road=()=>$('#road').setAttribute('viewBox',mq.matches?'330 40 540 330':'0 40 1000 330');road();mq.addEventListener&&mq.addEventListener('change',road);
+const mq=matchMedia('(max-width:900px)'),road=()=>$('#road').setAttribute('viewBox',mq.matches?'363 40 540 330':'0 40 1000 330');road();mq.addEventListener&&mq.addEventListener('change',road);
 dots();draw();H.classList.add('deck');step(0,1);fit();const hs=location.hash,opened=+store('coffee-opened')||0;const seen=store('coffee-done')||(opened&&Date.now()-opened>216e5),day1=now_<new Date(2026,11,27);if(hs==='#home'||(hs!=='#gift'&&!day1&&seen))goHome(1);$('#skip').hidden=!seen;
 window.__gift={played,goHome,state:()=>({on,cur:cur.id,song:songs[song],t:mus.currentTime,paused:mus.paused,dec:Object.keys(buf).length})};
 }
