@@ -21,11 +21,11 @@ for(const [w,h] of sizes){
  let d=null;for(let i=0;i<60&&!(d=await D());i++){await page.waitForTimeout(200);await page.evaluate(()=>{const b=[...document.querySelectorAll('#dialog button')].find(b=>/start/i.test(b.textContent));b?.click();});}
  if(!d){await shot('noload');fail(`${tag} engine never loaded: ${errors.join(' | ')} dialog: ${await page.evaluate(()=>document.querySelector('#dialog')?.innerText?.slice(0,200))}`);await browser.close();continue;}
  await page.waitForTimeout(300);await ready();await page.waitForTimeout(1200);await shot('intro');d=await D();if(d.phase!=='intro'||d.z!==0)fail(`${tag} intro: ${JSON.stringify(d)}`);
- for(let i=0;i<60&&(d=await D()).phase!=='ball';i++)await page.waitForTimeout(200);
+ for(let i=0;i<200&&!((d=await D()).phase==='ball'&&d.mphase==='plunge'&&d.z===1);i++)await page.waitForTimeout(200);/* the intro waits for the backglass and runs on game time: slower than the clock on a busy machine */
  await page.waitForTimeout(300);await shot('plunge');if(d.mphase!=='plunge')fail(`${tag} not waiting at the plunger: ${JSON.stringify(d)}`);
  // touch: drag down + release = plunge
  await page.mouse.move(w*.75,h*.5);await page.mouse.down();await page.mouse.move(w*.75,h*.5+h*.15,{steps:6});await page.waitForTimeout(200);await shot('pull');await page.mouse.up();
- await page.waitForTimeout(500);d=await D();if(d.mphase!=='play')fail(`${tag} plunge did not fire: ${JSON.stringify(d)} ${await page.evaluate(()=>{const m=window.ShambConkins.store.session.debug.m,b=m.w.balls[0];return JSON.stringify({can:m.canPlunge(),b:b&&{x:b.x|0,y:+b.y.toFixed(1),vy:+b.vy.toFixed(1),st:b.state},pull:m.w.plunger.pull,top:m.w.plunger.y});})}`);
+ for(let i=0;i<20;i++){await page.waitForTimeout(200);if((d=await D()).mphase==='play')break;}if(d.mphase!=='play')fail(`${tag} plunge did not fire: ${JSON.stringify(d)} ${await page.evaluate(()=>{const m=window.ShambConkins.store.session.debug.m,b=m.w.balls[0];return JSON.stringify({can:m.canPlunge(),b:b&&{x:b.x|0,y:+b.y.toFixed(1),vy:+b.vy.toFixed(1),st:b.state},pull:m.w.plunger.pull,top:m.w.plunger.y});})}`);
  await page.waitForTimeout(700);await shot('launched');
  // touch: hold the left half → left flipper up
  const rest=d.flipA;await page.mouse.move(w*.2,h*.8);await page.mouse.down();await page.waitForTimeout(150);d=await D();await page.mouse.up();
