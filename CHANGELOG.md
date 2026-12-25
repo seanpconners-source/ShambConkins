@@ -1,7 +1,23 @@
 # Changelog
 
 ## Unreleased
-- Outfits are gone again: no costumes, wardrobe or grouped versions. Everybody looks like themselves, and every Bond and Batman has their own tile again. Boss medals stay on the character page.
+**New games**
+- GUTS! The Aggro Crag: three contestants, six bungee events and one glowing mountain. Ten nights alone, or two of you climbing side by side.
+- Pokémon: Road to the Elite Four: you two against the world, two on two. Eight gyms, the rival, the Elite Four and the Champion, on one phone or two. The road is saved.
+- REZN: The Infinite Dream Pinball: a fourth band table with a drifting moon, a tide that turns the table and a descent to the monolith. The band is back in the roster.
+- Pee-wee: Big Shoes, Small Bar: dance on a biker bar in giant shoes without falling off. Ten nights in six places.
+- Housewives: Pump It Up: ten made-up cartoon Housewives, one golden bicycle pump, and a photographer who needs to be quick.
+
+**Made again**
+- Shamb Kart: the kart game is now our own. 16 new courses with split roads, jumps, loops and trouble on the track, plus the four classics; five cups with trophies; three speeds; helmets, look-backs, slipstream and our own items.
+- Paper Route: a whole 3D street, ten mornings, houses that pay and houses that don't, dogs, weather, a training course and your own front page.
+
+**The board**
+- Two new warp worlds: The Wrong Side of Space, and Dead End, a Halloween town you can only reach from Level IV. Nine new bosses and 48 new characters live there.
+- Every show, film, game and band has its own clean logo now, built in. No more wrong, blurry or Polish ones.
+
+**Gone**
+- Outfits: no costumes, wardrobe or grouped versions. Everybody looks like themselves, and every Bond and Batman has their own tile again. Boss medals stay on the character page.
 
 ## v0.101.1
 - More work on an unfinished Test Game.

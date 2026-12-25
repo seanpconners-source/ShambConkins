@@ -1,6 +1,6 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 25 2026: v0.101.1 released (city round 7: airports, planes, riverboats; see START HERE (the city game)). Before it v0.101.0 (the second everything round, below). Before it v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
+Last updated Dec 25 2026: v0.102.0 released (the third everything round, below). Before it v0.101.1 (city round 7: airports, planes, riverboats; see START HERE (the city game)). Before it v0.101.0 (the second everything round, below). Before it v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
 line of `docs/AI_STATE.md`). Before it v0.99.116 (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
 casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
 see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
@@ -8,6 +8,14 @@ childhood home, hills, real places, stadiums, bars, conventions, gun ranges, Car
 Claude session, which may run on a different account with none of the earlier conversation or memory. Everything needed is
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
+
+## ALSO NEW (Dec 25): the third everything round, v0.102.0
+
+The owner picked "2. 7-13. 16. 18." of the next roadmap list ("finish everything until perfect, then release all"). Built and released from
+`claude/laughing-carson-52ljnn`: Shamb Kart (our own kart racer in place of the old one), two warp worlds, five new games, Paper Route in 3D, the REZN
+table and clean logos for every show; outfits were taken out (details: first paragraph of `docs/AI_STATE.md`). Waiting for the owner: playing it all on a
+real phone; pictures (six new kits in START-HERE, plus a new Arcade background and icon for Shamb Kart: the old ones still show the old game); the song
+"Tequila" as `assets/music/tequila-song.mp3` and REZN songs if he has them; photos of Rob McWilliams and Spencer Ouellette of REZN.
 
 ## ALSO NEW (Dec 25): the second everything round, v0.101.0
 

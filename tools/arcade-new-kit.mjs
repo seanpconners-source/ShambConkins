@@ -8,8 +8,8 @@ import {SCENES} from './arcade-scenes.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), {GAMES} = req('src/gameRegistry.js');
 const has = (d, n) => fs.readdirSync(path.join(root, 'assets', d)).some(f => f.replace(/\.(webp|png|jpe?g)$/i, '') === n) ? '✅' : '⬜';
 let n = 0;
-const rows = Object.entries(SCENES).map(([id, [scene, icon, words, look]]) => {const g = GAMES.find(g => g.id === id); if (!g) throw new Error('no game ' + id); const m = [has('keyart', id), has('tiles', id), has('keyart', id + '-logo')]; n += m.filter(x => x === '⬜').length;
-  return `### ${g.title}\n- ${m[0]} \`${id}-art.png\` · 1600 x 900: ${scene}.\n- ${m[1]} \`${id}-icon.png\` · 512 x 512: ${icon}.\n- ${m[2]} \`${id}-logo.png\` · about 1100 wide: the words “${words}”, ${look}.`;});
+const rows = Object.entries(SCENES).map(([id, [scene, icon, words, look, slot, redo]]) => {const g = GAMES.find(g => g.id === id); if (!g) throw new Error('no game ' + id); const at = slot || id, m = redo ? ['⬜', '⬜', '✅'] : [has('keyart', at), has('tiles', at), has('keyart', at + '-logo')]; n += m.filter(x => x === '⬜').length;
+  return `### ${(g.arcadeTitle || g.title)}${redo ? `\n${redo}` : ''}\n- ${m[0]} \`${at}-art.png\` · 1600 x 900: ${scene}.\n- ${m[1]} \`${at}-icon.png\` · 512 x 512: ${icon}.\n- ${m[2]} \`${at}-logo.png\` · about 1100 wide: the words “${words}”, ${look}.`;});
 fs.writeFileSync(path.join(root, 'docs/art-for-gpt/ARCADE-NEW-GAMES.md'), `# Arcade pictures for the new games
 
 Made by \`node tools/arcade-new-kit.mjs\`: don't edit by hand. ${n} pictures still to make (⬜). Three per game: the big background, the tile icon, the logo.

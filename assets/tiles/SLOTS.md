@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 261 slots: 116 have key art, 119 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 266 slots: 116 have key art, 119 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -8,9 +8,9 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | slot | game | kind | key art / icon |
 |---|---|---|---|
 | `bosses` | Boss Select (every boss) | family | ✅ / ✅ |
-| `pinball` | Pinball Tables (bucketheadland-pinball, black-sabbath-pinball, king-gizzard-pinball) | family | ✅ / ✅ |
+| `pinball` | Pinball Tables (bucketheadland-pinball, black-sabbath-pinball, king-gizzard-pinball, rezn-pinball) | family | ✅ / ✅ |
 | `smb` | Super Mario Bros. (smb-world-1, smb-coin-rush, smb-castle-dash, smb3-nspade, smb3-spade-slots) | family | ✅ / ✅ |
-| `kart` | Mario Kart (rainbow-road-kart, kart-grand-prix-pass, kart-time-trial, rainbow-balloon-battle) | family | ✅ / ✅ |
+| `kart` | Shamb Kart (rainbow-road-kart, kart-grand-prix-pass, kart-time-trial, rainbow-balloon-battle) | family | ✅ / ✅ |
 | `castlevania` | Castlevania (cv-symphony, cv-vampire-killer, cv-candle-hunt) | family | ✅ / ✅ |
 | `sonic` | Seanic the Hedgehog (sonic-ring-rush, sonic-goal-dash, sonic3-zone1, sonic3-zone1-act2, sonic3-zone1-act3, sonic3-zone2, sonic3-zone2-act2, sonic3-zone2-act3, sonic3-test) | family | ✅ / ✅ |
 | `doom` | DOOM (doom) | family | ✅ / ✅ |
@@ -115,6 +115,10 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `box-office-bomb` | Les Grossman’s Box Office Bomb | game | · / · |
 | `redrum-words` | The Shining: REDRUM | game | · / · |
 | `shamb-golf-story` | Shamb Golf Story | game | · / · |
+| `tequila-bar` | Pee-wee: Big Shoes, Small Bar | game | · / · |
+| `housewives-pump` | Housewives: Pump It Up | game | · / · |
+| `aggro-crag` | GUTS! The Aggro Crag | game | · / · |
+| `pokemon-elite-four` | Pokémon · Road to the Elite Four | game | · / · |
 | `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | · / · |
 | `newlywed-spirit` | The Newlywed Game | game | · / ✅ |
 | `roast-battle` | Roast Battle · Crowd Meter | game | · / ✅ |
@@ -247,10 +251,10 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `smb-castle-dash` | Super Mario Bros. · Castle Dash | version of smb | · / · |
 | `smb3-nspade` | Super Mario Bros. 3 · N-Spade | version of smb | ✅ / ✅ |
 | `smb3-spade-slots` | Super Mario Bros. 3 · Spade Panel | version of smb | ✅ / ✅ |
-| `rainbow-road-kart` | Mario Kart · Grand Prix (VS) | version of kart | · / · |
-| `kart-grand-prix-pass` | Mario Kart · Grand Prix (Pass & Play) | version of kart | · / · |
-| `kart-time-trial` | Mario Kart · Time Trials (Pass & Play) | version of kart | · / · |
-| `rainbow-balloon-battle` | Mario Kart · Balloon Battle (VS) | version of kart | · / · |
+| `rainbow-road-kart` | Shamb Kart · Grand Prix (VS) | version of kart | · / · |
+| `kart-grand-prix-pass` | Shamb Kart · Grand Prix (Pass & Play) | version of kart | · / · |
+| `kart-time-trial` | Shamb Kart · Time Trials (Pass & Play) | version of kart | · / · |
+| `rainbow-balloon-battle` | Shamb Kart · Balloon Battle (VS) | version of kart | · / · |
 | `sonic-ring-rush` | Sonic the Hedgehog · Green Hill Boss Act | version of sonic | · / · |
 | `sonic-goal-dash` | Sonic the Hedgehog · Green Hill Goal Dash | version of sonic | · / · |
 | `sonic3-zone1` | Seanic the Hedgehog · Shamb Island Zone Act 1 | version of sonic | · / · |
@@ -268,3 +272,4 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `doom` | DOOM | version of doom | ✅ / ✅ |
 | `black-sabbath-pinball` | Black Sabbath · Doom Pinball | version of pinball | ✅ / ✅ |
 | `king-gizzard-pinball` | King Gizzard · Nonagon Infinity Pinball | version of pinball | ✅ / ✅ |
+| `rezn-pinball` | REZN · The Infinite Dream Pinball | version of pinball | · / · |

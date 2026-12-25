@@ -146,6 +146,11 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
   **R135** `[verify]` Pokémon battles online (I9) · **R136** `[later]` outfits (K8-K12; scrapped, to be thought out again) · **R137** `[verify]` pinball feel (G9) ·
   **R138** `[verify]` baseball (R103, R41-R43) · **R139** `[verify]` Pro Mancala intro on PC + chat lock-up (R5, I4b).
 
+### Owner's order, Dec 25 2026: "2. 7-13. 16. 18... finish everything until perfect, then release all" (all built, v0.102.0, waiting for the owner to play)
+Shamb Kart (R39, G3; our own racer: own name, courses, items, look; the two Arcade pictures are still the old ones, new ones asked for in ARCADE-NEW-GAMES) · sci-fi warp world The Wrong Side of
+Space (H12) · horror warp world Dead End off Level IV (E9) · Big Shoes, Small Bar (H35) · Housewives: Pump It Up (H34; the balloons are lips, hair and cheeks of made-up cartoon women, no chest) ·
+GUTS! The Aggro Crag (R54) · REZN pinball (R67) · Road to the Elite Four (I10, I11) · Paper Route in 3D (T4) · clean built-in logos for every show (P8, P13).
+
 ### Owner's notes, Dec 20 2026 (big content round; all `[todo]`, plan each before starting)
 - **R96** `[verify]` (Dec 25, v0.101.0: Zone 2 = Shamb Vegas, three acts + THE HOUSE; Zone 3 still open) SEANIC: more worlds (Zone 2, 3...) after Zone 1's three acts, each with its own set pieces, badniks, mini-boss
   + boss, music and GPT art kit (same whole-sheet style).
@@ -282,7 +287,7 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
 - **R60** `[verify]` Crappy Crush (crappy-crush): Candy Crush with our item pictures as the pieces. 1P = stage map (19 worlds x 5 stages, goals, stars) or vs CPU; 2P/online = 90 s race where combos dump crap on the other board. Art brief: docs/art-for-gpt/CRAPPY-CRUSH-ART.md (tile + 19 world backgrounds).
 - **R61** `[verify]` (Dec 24: RADICAL BIKE TRIALS, a real balance bike, 24 tracks) (soon) Bike game: "terrible", needs lots of work. ASK: which old apps the owner has in mind.
 - **R62** `[verify]` Tetris / Block Battle 1P: Arcade 1P asks CLASSIC (start level 1/5/10/15; a level every 10 lines, guideline gravity, until you top out) or VS CPU (Block Battle as before). Board/online unchanged. tests/tetris.mjs.
-- **R67** `[todo]` (later, owner Nov 20) REZN PINBALL TABLE: a band table for REZN (Chicago psych/doom; like Bucketheadland / Black Sabbath / King Gizzard: own playfield, toys, modes, songs if the owner sends them). The REZN band members (rob-mcwilliams, spencer-ouellette, patrick-dunn, phil-cangelosi) were taken out of the character lineup on Nov 20 (contentPolicy RETIRED_CHARACTERS) and come back with the table, with the owner's pictures and quotes. Their ids are kept for that.
+- **R67** `[verify]` (later, owner Nov 20) REZN PINBALL TABLE: a band table for REZN (Chicago psych/doom; like Bucketheadland / Black Sabbath / King Gizzard: own playfield, toys, modes, songs if the owner sends them). The REZN band members (rob-mcwilliams, spencer-ouellette, patrick-dunn, phil-cangelosi) were taken out of the character lineup on Nov 20 (contentPolicy RETIRED_CHARACTERS) and come back with the table, with the owner's pictures and quotes. Their ids are kept for that.
 - **R66** `[todo]` (soon, owner Nov 19) GIFT LINK for a new player (iPhone): a link like /?gift=<secret code> opens an install screen in Safari (no game in the browser; arrow to Share → Add to Home Screen), the installed icon opens with the code (page + manifest start_url carry it), first open greets on the home screen and adds the gift characters to the roster (once per phone, like the Lydia/Hannah gifts in src/gifts.js). Backup: the install screen shows the code; an installed app with an empty save shows "Got a gift code?". WAITING: who, which characters (+ photos), greeting. Test once on a real iPhone before sending.
 - **R65** `[verify]` Crappy Crush: 576 stages (72 worlds x 8; the 19 franchise worlds + 53 new: second worlds for the big franchises and themed mixes of the smaller ones), Candy Land = a ridiculously easy tutorial with a tip per stage, difficulty rises over all 576 (bot-tuned per kind and board shape, tests/crappy-stages.mjs); specials are the dog coins: 4 in a row = Mylo Coin, L/T = KC Coin, 5 = Loki Coin. World background prompts for all 72 in docs/art-for-gpt/CRAPPY-CRUSH-ART.md.
 - **R64** `[verify]` Arcade tiles: a tile with a logo keeps the icon picture in the top part and the logo in its own band at the bottom (the logo used to cover the bottom ~45%: dice, cups, balls hidden).
@@ -336,7 +341,7 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
 - **R36** Beer Pong: Paddy's sounds and gang quotes arguing behind us; rebuttal when the final shot is made; Frank clip "I love this feeling!" on a bonus shot (owner supplies clips).
 - **R37** Paddy's bar games are sweet: any more to add?
 - **R38** Photo Hunt needs a huge number of pictures (owner supplies).
-- **R39** `[idea]` Mario Kart, BIG item for soonish (owner, Nov 10): make it feel like a professional game. Tracks more intricate and varied with multiple paths and levels; better 3D models (find out how to get or make good ones); modern polish throughout. Needs a plan first.
+- **R39** `[verify]` Mario Kart, BIG item for soonish (owner, Nov 10): make it feel like a professional game. Tracks more intricate and varied with multiple paths and levels; better 3D models (find out how to get or make good ones); modern polish throughout. Needs a plan first.
 - **R40** Asteroids is great (keep).
 
 **Baseball**
@@ -361,7 +366,7 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
 **New games**
 - **R52** `[idea]` Wordle; maybe the real Wordle of the day (needs online).
 - **R53** `[idea]` Baby of the Year contest game (I Think You Should Leave). Tabled: needs a funny design.
-- **R54** `[idea]` Aggro Crag / GUTS! game.
+- **R54** `[verify]` Aggro Crag / GUTS! game.
 - **R55** `[idea]` "Conners 4 real": a silly game, for later (owner will explain).
 - **R58** `[idea]` Game shows: a chunky game show like ITYSL; Jeopardy, Wheel of Fortune, Deal or No Deal style games; polish Millionaire and Price Is Right to look like the real shows (Price Is Right also needs to be much more fun).
 - **R59** `[part]` Sonic rebuild (owner, Nov 10, NOW; owner then chose SONIC 3, plan docs/sonic3/PLAN.md; engine terrain + physics done, sounds in): Sonic 2 style zones: big acts with many routes, loops, springs, spikes, then a boss; a few acts per zone, more zones later. Then full stage + character sprite kits (bodies that take the players' faces). Owner is gathering sounds and music.
@@ -461,7 +466,7 @@ Order of work: art kits first (owner makes pictures meanwhile), then the games. 
 - **T1** `[verify]` (triage note, built Nov 3 night) trivia-hardcore = Who Wants to Be a Shambillionaire (`engines/millionaire.js`): ladder, safe havens, three lifelines, final answer, walk away; pass and play, vs CPU, online. Our own synth tension music, no theme tune: the owner can supply sounds and the show's music. Not on real phones.
 - **T2** `[verify]` (triage note, built Nov 3 night) office-dots-boxes = Call of Duty: Modern Stick Dot (`engines/modernStickDot.js`): title, mission card, map, rifle / sniper / AC-130 kill cams, killstreak banners. Sound is synth, not real weapons or music: slots for real sounds not built. Not heard by ears.
 - **T3** `[verify]` (triage note, built Nov 3 night) Battleship cut scenes (`engines/battleshipCuts.js`): deck gun on a hit, Abandon Ship on a sink. Torpedo crews and cannon variety could come later.
-- **T4** `[part]` (triage note, Nov 3 night) Paper Route: dogs fixed (give up, leave after a bite, a paper scares them). Better graphics and play still to do.
+- **T4** `[verify]` (triage note, Nov 3 night) Paper Route: dogs fixed (give up, leave after a bite, a paper scares them). Better graphics and play still to do.
 - **T5** `[verify]` (triage note, Nov 3 night) Asteroids less zoomed in on big screens (at most 5.2 px per unit). Clearer controls still to do.
 - **T6** `[verify]` (triage note, Nov 3 night) price-bid-off = a Price Is Right episode (`engines/priceShow.js`): One Bid, Plinko, Cliff Hangers, Big Wheel. Original yodel and fanfares; the Showcase and more pricing games can be added in `PLAN`.
 - **T7** `[verify]` (triage note, Nov 3 night) Crossy Chaos split: `frogger-heads` (new, arcade layout) and `crossy-chaos` = voxel Crossy Road, both in `engines/froggerCrossy.js`.
@@ -622,7 +627,7 @@ Level IV
 - **E6** `[part]` (9 horror landmarks already in Level IV; some horror ones sit in II/III, see handoff Q13) Random horror landmarks like the other levels: Evil Dead cabin, Camp Crystal Lake, Haddonfield, Elm Street, Jigsaw's warehouse...
 - **E7** `[todo]` Review its minigame pool; mostly horror games and horror reskins, add new ones where needed.
 - **E8** `[part]` (Myers, Jason, Freddy, Leatherface, Chucky, Pinhead, Jigsaw, Ghostface already unlock in Horror) Michael Myers, Jason, Freddy etc. discoverable and unlockable here.
-- **E9** `[todo]` A separate unlockable Horror warp world reached from Level IV.
+- **E9** `[verify]` A separate unlockable Horror warp world reached from Level IV.
 
 Endings
 - **E10** `[verify]` (Nov 2 night: src/endings.js 'fake') Level 3: deliberately strange, a bit unsatisfying fake ending.
@@ -660,7 +665,7 @@ Endings
 - **G1** `[verify]` (owner's picks Nov 4: drawn Vegas table, themed dealer + regulars + the F10 unlock. All four tables built on `engines/vegasTable.js` (+ `vegasGame.js` scaffold for the last three): BLACKJACK (owner approved the screenshots), BACCARAT (Casino Royale, squeeze the cards, bead road, 10 coups), FIVE-CARD DRAW ($10 ante, $20/$40 limit, draw, side pots, SHOW for pass and play, 8 hands), ROULETTE (spinning wheel and ball, the real layout, own chip colours, 10 spins); all vs CPU and online) Casino games: real Vegas tables, cards dealt, dealer animations, players around the table, atmosphere.
 - **G2** `[verify]` (rebuilt as Penalty Shootout, v0.99.45) Penalty Kicks: fun already; better graphics, animations, sound, presentation. Owner, Nov 5: "kind of fun,
   but overall really bad. I see a fun game here. Make it happen." Treat as a real rebuild of the presentation and feel.
-- **G3** `[todo]` Mario Kart: backs of heads with helmets, frequent look-backs, wider courses, more interesting play, more stages and many more tracks.
+- **G3** `[verify]` Mario Kart: backs of heads with helmets, frequent look-backs, wider courses, more interesting play, more stages and many more tracks.
 - **G4** `[part]` Hole.it (owner, Nov 2: good start; the first levels are close, later levels fall apart). Next: study
   many more real levels, early and late, model the gameplay exactly everywhere we can, then make lots of unique
   levels from what we learn. Earlier notes: camera much further out (show more playfield on big screens, don't scale objects up); mechanics closer to the reference (video: https://youtu.be/91ly46-nhwc). Lots already measured from earlier owner videos.
@@ -750,7 +755,7 @@ Reuse engines with new skins wherever possible.
   NES physics and art), with our own level layouts in that style.
 - **H10** `[todo]` Warp worlds: visiting one unlocks it in New Game; beating its boss unlocks the boss in Boss Select + the character.
 - **H11** `[todo]` Review every existing warp world (play, variety, theme, quality); keep special mechanics (Pokémon, Chutes jumps).
-- **H12** `[idea]` Sci-Fi warp world: random Star Wars / Star Trek / Alien / Starship Troopers / MIB places; random boss (Vader, Xenomorph Queen, giant Klendathu bug, Edgar). Edgar unlock TBD.
+- **H12** `[verify]` Sci-Fi warp world: random Star Wars / Star Trek / Alien / Starship Troopers / MIB places; random boss (Vader, Xenomorph Queen, giant Klendathu bug, Edgar). Edgar unlock TBD.
 - **H13** `[todo]` Better Edgar portrait (the real MIB character).
 - **H14** `[idea]` More themed warp worlds later.
 - **H23** `[verify]` (Dec 24: GOLDFINGER'S RUMMY, one hand or first to 25/50) (owner, Nov 3) **Rummy** (card game: melds, sets/runs, discard pile; pass and play, vs CPU, online like the other card games).
@@ -784,9 +789,9 @@ Reuse engines with new skins wherever possible.
   Note for H26-H32: we build our own levels, art, words and music in those games' style, not copies of the originals.
 - **H33** `[verify]` (Dec 25, v0.101.0: sur-last-call) (owner, Nov 14) **Vanderpump Rules bartending game at SUR**: a bartending/serving game set in SUR (the
   cast as customers and coworkers, Lisa watching, drama interrupting service). Builds on the Tapper rebuild (TAP1).
-- **H34** `[idea]` (owner, Nov 14) **Real Housewives balloon game**: pump to inflate a Housewife's boobs and lips; too much
+- **H34** `[verify]` (owner, Nov 14) **Real Housewives balloon game**: pump to inflate a Housewife's boobs and lips; too much
   and they POP (push-your-luck like Balloon Fight / "pump it" games). Quotes from the shows when players win and lose.
-- **H35** `[idea]` (owner, Nov 14) **Balance game in the Pee-wee bar dance**: balance on a bar top while dodging bottles,
+- **H35** `[verify]` (owner, Nov 14) **Balance game in the Pee-wee bar dance**: balance on a bar top while dodging bottles,
   the character dressed like Pee-wee Herman in the "Tequila" bar scene (Pee-wee's Big Adventure); "Tequila" playing
   (owner supplies the song file).
 - **H36** `[soon]` (owner, Nov 14: "I want to make pool very fun!!!") Pool overhaul: see R27 (power control, graphics,
@@ -807,8 +812,8 @@ Reuse engines with new skins wherever possible.
 - **I7** `[todo]` Better watch views, visible scores, turn-taking.
 - **I8** `[todo]` Real test on two separate phones (owner).
 - **I9** `[verify]` (Dec 25, v0.101.0: pokemon-link-battle) Pokémon: online battles vs the other human.
-- **I10** `[todo]` Pokémon: online co-op vs trainers.
-- **I11** `[idea]` Pokémon: co-op Elite Four challenge.
+- **I10** `[verify]` Pokémon: online co-op vs trainers.
+- **I11** `[verify]` Pokémon: co-op Elite Four challenge.
 - **I12** `[todo]` Review the Pokémon warp world, incl. online.
 
 ## Boss tiers and outfits (section 8 + outfits from 13; CURRENT WORK, design agreed Nov 2 2026)
@@ -889,8 +894,8 @@ Other boss items
 - **P3** `[todo]` Back-of-head art (DOOM, Mario Kart).
 - **P4** `[todo]` Expressions/reactions used more consistently.
 - **P5** → now K8-K12 (outfits).
-- **P8** `[todo]` (owner, Nov 3) Transparent logos everywhere a property is shown (Army of Darkness, Always Sunny, Black Sabbath…): audit `brandHTML`/`logoURL` (assets.js) and the references' logo sources; where the online logo is poor or has a box behind it, download a clean transparent one into the repo (drop-in folder like `assets/logos/<source-key>.webp|svg`, embedded by build.mjs, preferred over the online one), list the ones still missing for the owner.
-- **P13** `[todo]` (owner, Nov 5: "South Park - kwiek prawdy?? The fuck?") Fix ALL property logos: South Park shows a
+- **P8** `[verify]` (owner, Nov 3) Transparent logos everywhere a property is shown (Army of Darkness, Always Sunny, Black Sabbath…): audit `brandHTML`/`logoURL` (assets.js) and the references' logo sources; where the online logo is poor or has a box behind it, download a clean transparent one into the repo (drop-in folder like `assets/logos/<source-key>.webp|svg`, embedded by build.mjs, preferred over the online one), list the ones still missing for the owner.
+- **P13** `[verify]` (owner, Nov 5: "South Park - kwiek prawdy?? The fuck?") Fix ALL property logos: South Park shows a
   foreign-language game logo (Polish "Kijek Prawdy" = Stick of Truth). Audit every property's logo (wrong language, wrong
   game, blurry, cut off, unreadable on the dark background) and make each one read cleanly and look as intended (ties to P8).
 - **P6** `[todo]` Memorable unlock announcements: proper art and animation.

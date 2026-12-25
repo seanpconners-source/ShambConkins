@@ -33,15 +33,15 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 > Square game icon for "Super Mario Bros." (Super Mario Bros. tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## Mario Kart · `kart`
+## Shamb Kart · `kart`
 
 **Key art** ✅
 
-> Key art for "Mario Kart", a minigame in a party video game that pays tribute to Mario Kart. Scene: Grand Prix, time trials, battle. 3D kart racing, both players at once on a side-by-side split screen (P1 left, P2 right), against six CPU racers from your rosters. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shamb Kart", a minigame in a party video game that pays tribute to Mario Kart. Scene: 20 courses, cups, time trials, battle. Our own 3D kart racer, both players at once on a side-by-side split screen (P1 left, P2 right), against six CPU racers from your rosters. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** ✅
 
-> Square game icon for "Mario Kart" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Shamb Kart" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Castlevania · `castlevania`
 
@@ -547,7 +547,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** ✅
 
-> Key art for "Paper Route", a minigame in a party video game that pays tribute to Paperboy. Scene: Ride the same street in turns. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Paper Route", a minigame in a party video game that pays tribute to Paperboy. Scene: a sunny 1980s suburban street in the morning: Sean and Amber ride red BMX bikes side by side with canvas newspaper bags, throwing rolled newspapers at the camera; a window shatters, an angry dog chases them, a runaway tyre and a breakdancer on the pavement. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** ✅
 
@@ -1082,6 +1082,46 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 **Icon** 
 
 > Square game icon for "Shamb Golf Story" (Golf Story tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Pee-wee: Big Shoes, Small Bar · `tequila-bar`
+
+**Key art** 
+
+> Key art for "Pee-wee: Big Shoes, Small Bar", a minigame in a party video game that pays tribute to Pee-wee's Big Adventure. Scene: a smoky biker roadhouse at night full of neon: Sean in a tight light grey suit with a red bow tie and Amber in a powder-blue one, both in gigantic white platform shoes, dancing on top of the bar on tiptoe with silly arms while a crowd of huge bikers claps and a bottle flies past. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Pee-wee: Big Shoes, Small Bar" (Pee-wee's Big Adventure tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Housewives: Pump It Up · `housewives-pump`
+
+**Key art** 
+
+> Key art for "Housewives: Pump It Up", a minigame in a party video game that pays tribute to The Real Housewives. Scene: a pink glittering television reunion set: Sean in a white tuxedo pumps a huge golden bicycle pump and Amber in a sparkling evening gown holds a paparazzi camera, while a made-up cartoon socialite with enormous balloon lips and a gigantic balloon hairdo floats between them like a parade balloon. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Housewives: Pump It Up" (The Real Housewives tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## GUTS! The Aggro Crag · `aggro-crag`
+
+**Key art** 
+
+> Key art for "GUTS! The Aggro Crag", a minigame in a party video game that pays tribute to Nickelodeon GUTS. Scene: a dark 1990s sports arena with neon green and orange light: Sean in a shiny blue jersey and blue helmet and Amber in a shiny red jersey and red helmet race up a giant glowing fake mountain, boulders and glitter flying past them, lightning around the top. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "GUTS! The Aggro Crag" (Nickelodeon GUTS tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Pokémon · Road to the Elite Four · `pokemon-elite-four`
+
+**Key art** 
+
+> Key art for "Pokémon · Road to the Elite Four", a minigame in a party video game that pays tribute to Pokémon. Scene: a huge stadium battle floor at night under floodlights, seen from the side: Sean in a red jacket and Amber in a blue jacket stand together with fists up on the left, facing two shadowy masked champions on the right, fire and water effects swirling between them, a cheering crowd behind. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Pokémon · Road to the Elite Four" (Pokémon tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Shooter McGavin's Pro Tour · `mcgavin-pro-tour`
 
@@ -2403,45 +2443,45 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 > Square game icon for "Super Mario Bros. 3 · Spade Panel" (Super Mario Bros. 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## Mario Kart · Grand Prix (VS) · `rainbow-road-kart`
+## Shamb Kart · Grand Prix (VS) · `rainbow-road-kart`
 
 **Key art** 
 
-> Key art for "Mario Kart · Grand Prix (VS)", a minigame in a party video game that pays tribute to Mario Kart. Scene: 3D kart racing, both players at once on a side-by-side split screen (P1 left, P2 right), against six CPU racers from your rosters. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shamb Kart · Grand Prix (VS)", a minigame in a party video game that pays tribute to Mario Kart. Scene: the finish straight of our own kart race at sunset: Sean in a red open-face helmet and Amber in a blue one, faces clearly visible, side by side in chunky home-built karts with big black tyres, laughing; behind them the road splits, one lane climbing over a flyover past a stone clock tower, the other diving into neon city streets, a giant yellow rubber duck looming over the roofs, sparks and confetti everywhere. An ORIGINAL kart racer: no characters, karts, tracks or items from any existing racing game (save it as kart-art.png). Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
-> Square game icon for "Mario Kart · Grand Prix (VS)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Shamb Kart · Grand Prix (VS)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## Mario Kart · Grand Prix (Pass & Play) · `kart-grand-prix-pass`
+## Shamb Kart · Grand Prix (Pass & Play) · `kart-grand-prix-pass`
 
 **Key art** 
 
-> Key art for "Mario Kart · Grand Prix (Pass & Play)", a minigame in a party video game that pays tribute to Mario Kart. Scene: Pick a course: Rainbow Road (hills, a glider over the void, an anti-gravity loop and an upside-down corkscrew), Moo Moo Meadows, Cheep Cheep Beach or Bowser’s Castle. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shamb Kart · Grand Prix (Pass & Play)", a minigame in a party video game that pays tribute to Mario Kart. Scene: Our own 3D kart racer on the full screen. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
-> Square game icon for "Mario Kart · Grand Prix (Pass & Play)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Shamb Kart · Grand Prix (Pass & Play)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## Mario Kart · Time Trials (Pass & Play) · `kart-time-trial`
+## Shamb Kart · Time Trials (Pass & Play) · `kart-time-trial`
 
 **Key art** 
 
-> Key art for "Mario Kart · Time Trials (Pass & Play)", a minigame in a party video game that pays tribute to Mario Kart. Scene: Pick a course: Rainbow Road (hills, a glider over the void, an anti-gravity loop and an upside-down corkscrew), Moo Moo Meadows, Cheep Cheep Beach or Bowser’s Castle. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shamb Kart · Time Trials (Pass & Play)", a minigame in a party video game that pays tribute to Mario Kart. Scene: Our own 3D kart racer against the clock. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
-> Square game icon for "Mario Kart · Time Trials (Pass & Play)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Shamb Kart · Time Trials (Pass & Play)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## Mario Kart · Balloon Battle (VS) · `rainbow-balloon-battle`
+## Shamb Kart · Balloon Battle (VS) · `rainbow-balloon-battle`
 
 **Key art** 
 
-> Key art for "Mario Kart · Balloon Battle (VS)", a minigame in a party video game that pays tribute to Mario Kart. Scene: 3D Balloon Battle on a floating rainbow ring, side-by-side split screen (P1 left, P2 right). Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shamb Kart · Balloon Battle (VS)", a minigame in a party video game that pays tribute to Mario Kart. Scene: 3D Balloon Battle on a floating disco ring, side-by-side split screen (P1 left, P2 right). Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
-> Square game icon for "Mario Kart · Balloon Battle (VS)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Shamb Kart · Balloon Battle (VS)" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Sonic the Hedgehog · Green Hill Boss Act · `sonic-ring-rush`
 
@@ -2612,3 +2652,13 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 **Icon** ✅
 
 > Square game icon for "King Gizzard · Nonagon Infinity Pinball" (King Gizzard tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## REZN · The Infinite Dream Pinball · `rezn-pinball`
+
+**Key art** 
+
+> Key art for "REZN · The Infinite Dream Pinball", a minigame in a party video game that pays tribute to REZN. Scene: a black calm sea at night under a gigantic full moon, a flooded stone stairway leading down to a glowing monolith; Sean stands knee-deep and plays a huge brass saxophone, Amber floats cross-legged above the water holding a steel pinball that glows like a small moon. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "REZN · The Infinite Dream Pinball" (REZN tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
