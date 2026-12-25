@@ -63,6 +63,7 @@ time, in order, skipping anything marked done (✅). Name every file exactly as 
 | **Boss outfits** (114 heads in outfits, the Medium / Hard / Extreme prizes) | `docs/art-for-gpt/OUTFITS.md` | `docs/art-for-gpt/outfit-templates/` | upload to `art-inbox/outfits/` |
 | **Warp zone maps** (one big painted map per warp zone, 13; Rancho Cucamonga and The Machine Works are new) | `docs/art-for-gpt/WARP-MAPS.md` | `docs/art-for-gpt/warp-map-templates/` | upload to `art-inbox/warp/` |
 | **Workaholics: TelAmeriCorp** (call centre comedy game; 35 pictures, 4 new ones: bear, jump, pool, beast) | `docs/art-for-gpt/WORKAHOLICS-ART.md` | `docs/art-for-gpt/work-templates/` | ✅ marks in that file; files are in `assets/art/work/` |
+| **Arcade pictures for the new games** (background, icon, logo; START HERE for Arcade art) | `docs/art-for-gpt/ARCADE-NEW-GAMES.md` | photos of Sean and Amber | upload to `art-inbox/arcade/` |
 | **Arcade key art, logos, icons** (picture behind each game, its logo, its tile icon) | `docs/arcade-art/PROMPTS.md` (a ready prompt per slot; ✅ = done) | | `assets/tiles/SLOTS.md` |
 | **Game title screens** (tall 1080x1920 versions of the backgrounds; missing backgrounds/logos) | `docs/art-for-gpt/TITLE-SCREENS.md` | `docs/art-for-gpt/title-templates/*.png` | `docs/art-for-gpt/TITLE-SCREENS-TODO.md` |
 | **Item pictures** | this file → "Item pictures" | `docs/art-for-gpt/ITEMS-TODO.md` (every item still without art) | same list |

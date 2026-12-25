@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 240 slots: 116 have key art, 119 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 261 slots: 116 have key art, 119 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -12,7 +12,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `smb` | Super Mario Bros. (smb-world-1, smb-coin-rush, smb-castle-dash, smb3-nspade, smb3-spade-slots) | family | ✅ / ✅ |
 | `kart` | Mario Kart (rainbow-road-kart, kart-grand-prix-pass, kart-time-trial, rainbow-balloon-battle) | family | ✅ / ✅ |
 | `castlevania` | Castlevania (cv-symphony, cv-vampire-killer, cv-candle-hunt) | family | ✅ / ✅ |
-| `sonic` | Seanic the Hedgehog (sonic-ring-rush, sonic-goal-dash, sonic3-zone1, sonic3-zone1-act2, sonic3-zone1-act3, sonic3-test) | family | ✅ / ✅ |
+| `sonic` | Seanic the Hedgehog (sonic-ring-rush, sonic-goal-dash, sonic3-zone1, sonic3-zone1-act2, sonic3-zone1-act3, sonic3-zone2, sonic3-zone2-act2, sonic3-zone2-act3, sonic3-test) | family | ✅ / ✅ |
 | `doom` | DOOM (doom) | family | ✅ / ✅ |
 | `hangman` | Hangman Unchained (django-hangman, django-hangman-showdown, django-hangman-wanted) | family | ✅ / ✅ |
 | `invaders` | Space Invaders (space-swarm, space-swarm-versus, space-swarm-coop) | family | ✅ / ✅ |
@@ -35,7 +35,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `ducks` | The Mighty Ducks (rink-rivals, office-hockey-shootout) | family | ✅ / ✅ |
 | `matrix` | The Matrix (matrix-ultimate, matrix-hardline-hack) | family | ✅ / ✅ |
 | `terminator` | Terminator (terminator-scan, t800-scan-long) | family | ✅ / ✅ |
-| `pokemon` | Pokémon Battles (pkmn-wild, pkmn-trainer) | family | ✅ / ✅ |
+| `pokemon` | Pokémon Battles (pokemon-link-battle, pkmn-wild, pkmn-trainer) | family | ✅ / ✅ |
 | `shamb-uno` | Shamb Uno | game | ✅ / ✅ |
 | `traitors-guess-who` | The Traitors · Find the Traitor | game | ✅ / ✅ |
 | `greed-island-mancala` | Tony Hawk’s Pro Mancala | game | ✅ / ✅ |
@@ -103,8 +103,20 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `paddys-story` | Last Call at Paddy’s | game | · / · |
 | `traitors-keep` | Traitors’ Keep | game | · / · |
 | `drop-zone-six` | Drop Zone Six · Horde Level 2 | game | · / · |
+| `shamb-of-persia` | The Shamb of Persia | game | · / · |
+| `mega-shamb` | Mega Shamb: Rise of the Machines | game | · / · |
+| `louder-than-hell` | Heavy Metal: Louder Than Hell | game | · / · |
+| `thunder-rally` | Mad Max: Thunder Rally | game | · / · |
+| `gate-army` | Do You Want to Live Forever? | game | · / · |
+| `lucy-chocolates` | I Love Lucy: Speed It Up a Little! | game | · / · |
+| `get-weird` | Workaholics: Get Weird | game | · / · |
+| `sur-last-call` | Vanderpump Rules: Last Call at SUR | game | · / · |
+| `movie-link` | Be Kind Rewind: Movie Link | game | · / · |
+| `box-office-bomb` | Les Grossman’s Box Office Bomb | game | · / · |
+| `redrum-words` | The Shining: REDRUM | game | · / · |
+| `shamb-golf-story` | Shamb Golf Story | game | · / · |
 | `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | · / · |
-| `newlywed-spirit` | The Newlywed Game · Spirit Battery | game | · / ✅ |
+| `newlywed-spirit` | The Newlywed Game | game | · / ✅ |
 | `roast-battle` | Roast Battle · Crowd Meter | game | · / ✅ |
 | `deal-or-no-deal` | Deal or No Deal | game | ✅ / · |
 | `family-squabble` | Family Squabble | game | · / · |
@@ -127,6 +139,11 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `shell-game` | Shell Game | game | · / · |
 | `grocery-game` | Grocery Game | game | · / · |
 | `ten-chances` | Ten Chances | game | · / · |
+| `cover-up` | Cover Up | game | · / · |
+| `golden-road` | Golden Road | game | · / · |
+| `any-number` | Any Number | game | · / · |
+| `dice-game` | Dice Game | game | · / · |
+| `money-game` | Money Game | game | · / · |
 | `pathfinder` | Pathfinder | game | · / · |
 | `safe-crackers` | Safe Crackers | game | · / · |
 | `race-game` | Race Game | game | · / · |
@@ -195,6 +212,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `trivia-lightning` | Lightning Trivia · 60-Second Sprint | version of trivia | · / · |
 | `trivia-wager` | Trivia Casino · Risk & Reward | version of trivia | · / · |
 | `trivia-survival` | Three-Strikes Trivia · Last Brain Standing | version of trivia | · / · |
+| `pokemon-link-battle` | Pokémon · Link Battle | version of pokemon | · / · |
 | `liars-dice` | Pirates of the Caribbean · Liar’s Dice | version of casino | · / · |
 | `game-show-guide` | The Game Show Channel | version of shows | · / · |
 | `snowball-fight` | South Park · Snowball Fight | version of southpark | · / · |
@@ -238,6 +256,9 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `sonic3-zone1` | Seanic the Hedgehog · Shamb Island Zone Act 1 | version of sonic | · / · |
 | `sonic3-zone1-act2` | Seanic the Hedgehog · Shamb Island Zone Act 2 | version of sonic | · / · |
 | `sonic3-zone1-act3` | Seanic the Hedgehog · Shamb Island Zone Act 3 | version of sonic | · / · |
+| `sonic3-zone2` | Seanic the Hedgehog · Shamb Vegas Zone Act 1 | version of sonic | · / · |
+| `sonic3-zone2-act2` | Seanic the Hedgehog · Shamb Vegas Zone Act 2 | version of sonic | · / · |
+| `sonic3-zone2-act3` | Seanic the Hedgehog · Shamb Vegas Zone Act 3 | version of sonic | · / · |
 | `sonic3-test` | Sonic 3 · Test Zone (new engine preview) | version of sonic | · / · |
 | `space-swarm-versus` | Space Invaders · Mars Attacks! Versus | version of invaders | · / · |
 | `space-swarm-coop` | Space Invaders · Mars Attacks! Co-op | version of invaders | · / · |

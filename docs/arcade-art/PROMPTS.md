@@ -287,11 +287,11 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** ✅
 
-> Key art for "Pokémon Battles", a minigame in a party video game that pays tribute to pop culture. Scene: a monster-catching battle on a grassy route, a red-and-white capture ball flying. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Pokémon Battles", a minigame in a party video game that pays tribute to Pokémon. Scene: a monster-catching battle on a grassy route, a red-and-white capture ball flying. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** ✅
 
-> Square game icon for "Pokémon Battles" (pop culture tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "Pokémon Battles" (Pokémon tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Shamb Uno · `shamb-uno`
 
@@ -537,7 +537,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Coneheads · Ring Toss", a minigame in a party video game that pays tribute to Coneheads. Scene: The family game from the film. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Coneheads · Ring Toss", a minigame in a party video game that pays tribute to Coneheads. Scene: a garden party in the suburbs where everybody has a tall pointed head; Sean and Amber throw glowing rings over the cones. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -687,7 +687,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Olympic Curling", a minigame in a party video game that pays tribute to Curling. Scene: Olympic curling, taking turns: four stones each per end, two ends. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Olympic Curling", a minigame in a party video game that pays tribute to Curling. Scene: an Olympic ice rink with a glowing target; Sean on one knee letting go of a granite stone, Amber sweeping like a maniac, ice spraying. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -887,7 +887,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Breaking Bad · Color Sort", a minigame in a party video game that pays tribute to Breaking Bad. Scene: The pouring puzzle, cooked in the RV. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Breaking Bad · Color Sort", a minigame in a party video game that pays tribute to Breaking Bad. Scene: the inside of a cook’s RV in the desert at sunrise, glass flasks filled with bright coloured layers; Sean and Amber in yellow suits pour one flask into another very carefully. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -897,7 +897,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Christmas Vacation · Lights Out", a minigame in a party video game that pays tribute to Christmas Vacation. Scene: Lights Out the way Clark Griswold plays it: every bulb has to be ON. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Christmas Vacation · Lights Out", a minigame in a party video game that pays tribute to Christmas Vacation. Scene: a suburban house covered in far too many Christmas lights blowing the whole street’s power; Sean on the roof tangled in cable, Amber at a huge plug with sparks. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -907,7 +907,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "The Life Aquatic · Insane Tank", a minigame in a party video game that pays tribute to The Life Aquatic. Scene: An aquarium on board, and the fish wear your roster’s heads. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "The Life Aquatic · Insane Tank", a minigame in a party video game that pays tribute to The Life Aquatic. Scene: the inside of an old research ship with a giant aquarium window; Sean and Amber in light-blue suits and red knit caps feed fish that have human grins, gold coins sink through the water. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -917,7 +917,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Don’t Look Back", a minigame in a party video game that pays tribute to Crash Bandicoot. Scene: A Bang crate gives you three seconds; a purple Fizz crate gives you none. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Don’t Look Back", a minigame in a party video game that pays tribute to Crash Bandicoot. Scene: a jungle ruin path running TOWARDS the viewer: Sean and Amber sprint at the camera screaming, a gigantic stone ball with teeth right behind them, crates bursting. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -927,7 +927,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Shambtal Kombat", a minigame in a party video game that pays tribute to Mortal Kombat. Scene: One against one, best of three. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shambtal Kombat", a minigame in a party video game that pays tribute to Mortal Kombat. Scene: a stone arena on a mountain at night with torches, monks in the shadows and a purple storm; Sean and Amber in fighting stance in the middle, fists glowing blue and red. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -937,7 +937,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Last Call at Paddy’s", a minigame in a party video game that pays tribute to Always Sunny. Scene: Every episode is a new scheme with a match in it: pool, darts, beer pong or flip cup, harder as you go. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Last Call at Paddy’s", a minigame in a party video game that pays tribute to Always Sunny. Scene: a run-down Philadelphia corner bar at night in the rain, green neon light on wet asphalt; Sean and Amber pushed through the door by five shouting regulars seen from behind, a bus broken down in the street. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -947,7 +947,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Traitors’ Keep", a minigame in a party video game that pays tribute to The Traitors. Scene: Fourteen guests in a castle, and three of them are Traitors: maybe you. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Traitors’ Keep", a minigame in a party video game that pays tribute to The Traitors. Scene: a candle-lit Scottish castle hall with a round table, hooded cloaks and a wax-sealed letter; Sean in a green cloak whispers behind Amber’s back, Amber holds a lantern. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -957,31 +957,151 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Drop Zone Six · Horde Level 2", a minigame in a party video game that pays tribute to Starship Troopers. Scene: Horde, level 2: a squad of marines, six worlds and one dropship home. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Drop Zone Six · Horde Level 2", a minigame in a party video game that pays tribute to Starship Troopers. Scene: an alien planet at night lit by flares: hundreds of giant bugs close in on a dropship ramp, Sean and Amber in heavy marine armour fire in two directions. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
 > Square game icon for "Drop Zone Six · Horde Level 2" (Starship Troopers tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
+## The Shamb of Persia · `shamb-of-persia`
+
+**Key art** 
+
+> Key art for "The Shamb of Persia", a minigame in a party video game that pays tribute to Prince of Persia. Scene: a moonlit Arabian palace seen from its highest balcony, blue domes and lanterns; Sean in a white tunic leaps across a broken bridge over a spike pit, Amber holds a curved sword and a torch behind him, a huge glowing hourglass runs out in the sky. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "The Shamb of Persia" (Prince of Persia tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Mega Shamb: Rise of the Machines · `mega-shamb`
+
+**Key art** 
+
+> Key art for "Mega Shamb: Rise of the Machines", a minigame in a party video game that pays tribute to Mega Man. Scene: a dark factory floor where nine killer film machines step out of the smoke (a law-and-order droid, a chrome skeleton, a red computer eye, a runaway truck); Sean in chunky blue hero armour with an arm cannon and Amber in red armour stand back to back, charging a shot. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Mega Shamb: Rise of the Machines" (Mega Man tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Heavy Metal: Louder Than Hell · `louder-than-hell`
+
+**Key art** 
+
+> Key art for "Heavy Metal: Louder Than Hell", a minigame in a party video game that pays tribute to Heavy Metal. Scene: an airbrushed 1980s metal album cover: Sean and Amber ride a huge winged beast between lava towers and lightning, a burning green orb in the storm behind them, swords and chains everywhere. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Heavy Metal: Louder Than Hell" (Heavy Metal tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Mad Max: Thunder Rally · `thunder-rally`
+
+**Key art** 
+
+> Key art for "Mad Max: Thunder Rally", a minigame in a party video game that pays tribute to Mad Max. Scene: a dirt track through the desert wasteland in a sandstorm: two welded-together junk trucks with skulls and spikes jump side by side, Sean and Amber in goggles leaning out of the windows, flames from the exhausts. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Mad Max: Thunder Rally" (Mad Max tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Do You Want to Live Forever? · `gate-army`
+
+**Key art** 
+
+> Key art for "Do You Want to Live Forever?", a minigame in a party video game that pays tribute to Starship Troopers. Scene: a long bridge full of hundreds of tiny space marines running through glowing blue x2 gates (no readable numbers), a giant brain bug at the far end; Sean and Amber in battered marine armour lead the crowd, screaming. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Do You Want to Live Forever?" (Starship Troopers tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## I Love Lucy: Speed It Up a Little! · `lucy-chocolates`
+
+**Key art** 
+
+> Key art for "I Love Lucy: Speed It Up a Little!", a minigame in a party video game that pays tribute to I Love Lucy. Scene: a 1950s candy factory in warm black-and-white-turning-colour light: Sean and Amber in white aprons and tall paper hats with cheeks stuffed full, a conveyor belt of chocolates going far too fast, a stern supervisor in the doorway. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "I Love Lucy: Speed It Up a Little!" (I Love Lucy tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Workaholics: Get Weird · `get-weird`
+
+**Key art** 
+
+> Key art for "Workaholics: Get Weird", a minigame in a party video game that pays tribute to Workaholics. Scene: a messy suburban garden at golden hour: a couch on the roof, a paddling pool, a bear suit; Sean and Amber in short-sleeved office shirts and loose ties leap off the roof with staplers in their hands. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Workaholics: Get Weird" (Workaholics tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Vanderpump Rules: Last Call at SUR · `sur-last-call`
+
+**Key art** 
+
+> Key art for "Vanderpump Rules: Last Call at SUR", a minigame in a party video game that pays tribute to Vanderpump Rules. Scene: a glamorous West Hollywood bar at night, chandeliers, pink light, candles and flowers; Sean and Amber behind the bar in black, one pouring a tall stream, the other shaking, a crowd of gossiping staff in the dark. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Vanderpump Rules: Last Call at SUR" (Vanderpump Rules tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Be Kind Rewind: Movie Link · `movie-link`
+
+**Key art** 
+
+> Key art for "Be Kind Rewind: Movie Link", a minigame in a party video game that pays tribute to Be Kind Rewind. Scene: a small old video shop at night, shelves of tapes to the ceiling, tapes joined by glowing red strings; Sean and Amber in home-made cardboard film costumes hold two tapes together with sparks. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Be Kind Rewind: Movie Link" (Be Kind Rewind tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Les Grossman’s Box Office Bomb · `box-office-bomb`
+
+**Key art** 
+
+> Key art for "Les Grossman’s Box Office Bomb", a minigame in a party video game that pays tribute to Tropic Thunder. Scene: a studio boss office high over Hollywood with a wall of money and film posters without words; Sean and Amber dance on the huge desk while cash rains and a round black bomb with a lit fuse sits in a director’s chair. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Les Grossman’s Box Office Bomb" (Tropic Thunder tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## The Shining: REDRUM · `redrum-words`
+
+**Key art** 
+
+> Key art for "The Shining: REDRUM", a minigame in a party video game that pays tribute to The Shining. Scene: a snowed-in mountain hotel corridor with a bold carpet pattern of our own, a wave of red light at the end; Sean at an old typewriter in the hall, Amber behind him with a torch, letters peeling off the walls. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "The Shining: REDRUM" (The Shining tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Shamb Golf Story · `shamb-golf-story`
+
+**Key art** 
+
+> Key art for "Shamb Golf Story", a minigame in a party video game that pays tribute to Golf Story. Scene: a storybook golf world at sunset with eight different lands in one view (swamp, desert, neon town, castle, volcano, beach, snow, farm); Sean with a golf bag bigger than himself and Amber with a crumpled letter on a hill. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Shamb Golf Story" (Golf Story tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
 ## Shooter McGavin's Pro Tour · `mcgavin-pro-tour`
 
 **Key art** 
 
-> Key art for "Shooter McGavin's Pro Tour", a minigame in a party video game that pays tribute to Happy Gilmore. Scene: 3D arcade trackball golf. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Shooter McGavin's Pro Tour", a minigame in a party video game that pays tribute to Happy Gilmore. Scene: the last green of a golf major at sunset, packed stands, a gold jacket glowing on a stand; Sean and Amber do finger-guns at each other over the winning putt. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
 > Square game icon for "Shooter McGavin's Pro Tour" (Happy Gilmore tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
-## The Newlywed Game · Spirit Battery · `newlywed-spirit`
+## The Newlywed Game · `newlywed-spirit`
 
 **Key art** 
 
-> Key art for "The Newlywed Game · Spirit Battery", a minigame in a party video game that pays tribute to The Newlywed Game. Scene: Answer a question about yourself in secret while your partner secretly guesses it. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "The Newlywed Game", a minigame in a party video game that pays tribute to The Newlywed Game. Scene: One waits in the soundproof room while the other writes down what they will say: 10 points for every card that matches, 25 for the bonus question. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** ✅
 
-> Square game icon for "The Newlywed Game · Spirit Battery" (The Newlywed Game tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+> Square game icon for "The Newlywed Game" (The Newlywed Game tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Roast Battle · Crowd Meter · `roast-battle`
 
@@ -1202,6 +1322,56 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 **Icon** 
 
 > Square game icon for "Ten Chances" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Cover Up · `cover-up`
+
+**Key art** 
+
+> Key art for "Cover Up", a minigame in a party video game that pays tribute to The Price Is Right. Scene: Every digit of the car price on the board is wrong. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Cover Up" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Golden Road · `golden-road`
+
+**Key art** 
+
+> Key art for "Golden Road", a minigame in a party video game that pays tribute to The Price Is Right. Scene: One digit is missing from each price: it is always one of the digits of the price before it. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Golden Road" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Any Number · `any-number`
+
+**Key art** 
+
+> Key art for "Any Number", a minigame in a party video game that pays tribute to The Price Is Right. Scene: The digits 0 to 9 hide a car, a smaller prize and a piggy bank. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Any Number" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Dice Game · `dice-game`
+
+**Key art** 
+
+> Key art for "Dice Game", a minigame in a party video game that pays tribute to The Price Is Right. Scene: The car price has only 1 to 6 after its first digit. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Dice Game" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Money Game · `money-game`
+
+**Key art** 
+
+> Key art for "Money Game", a minigame in a party video game that pays tribute to The Price Is Right. Scene: Nine numbers: one is the first two digits of the car price, one the last two. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Money Game" (The Price Is Right tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Pathfinder · `pathfinder`
 
@@ -1537,7 +1707,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "Goldfinger’s Rummy", a minigame in a party video game that pays tribute to Goldfinger. Scene: Rummy by the pool in Miami Beach, at Goldfinger’s own table. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "Goldfinger’s Rummy", a minigame in a party video game that pays tribute to Goldfinger. Scene: a 1960s Miami Beach hotel pool terrace, a card table, a gold-painted glamour of champagne and sun; Sean in a white dinner jacket and Amber in a gold sixties gown and sunglasses hold their cards close, somebody watches with binoculars from a balcony. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -1547,7 +1717,7 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 
 **Key art** 
 
-> Key art for "The Gang Plays Egyptian Rat Screw", a minigame in a party video game that pays tribute to Always Sunny. Scene: Charlie has turned Paddy’s basement into a tomb. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+> Key art for "The Gang Plays Egyptian Rat Screw", a minigame in a party video game that pays tribute to Always Sunny. Scene: a pub basement turned into a cardboard Egyptian tomb with torches and a rat in a pharaoh hat; Sean and Amber wrapped in toilet-paper bandages both slam a hand on a pile of cards. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
 
 **Icon** 
 
@@ -1882,6 +2052,16 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 **Icon** 
 
 > Square game icon for "Three-Strikes Trivia · Last Brain Standing" (The Weakest Link tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Pokémon · Link Battle · `pokemon-link-battle`
+
+**Key art** 
+
+> Key art for "Pokémon · Link Battle", a minigame in a party video game that pays tribute to Pokémon. Scene: Plug in the link cable. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Pokémon · Link Battle" (Pokémon tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Pirates of the Caribbean · Liar’s Dice · `liars-dice`
 
@@ -2312,6 +2492,36 @@ Made by `node tools/arcade-art-slots.mjs`. Paste a prompt into an image generato
 **Icon** 
 
 > Square game icon for "Seanic the Hedgehog · Shamb Island Zone Act 3" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Seanic the Hedgehog · Shamb Vegas Zone Act 1 · `sonic3-zone2`
+
+**Key art** 
+
+> Key art for "Seanic the Hedgehog · Shamb Vegas Zone Act 1", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, the neon casino city, Act 1: Neon strip. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Seanic the Hedgehog · Shamb Vegas Zone Act 1" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Seanic the Hedgehog · Shamb Vegas Zone Act 2 · `sonic3-zone2-act2`
+
+**Key art** 
+
+> Key art for "Seanic the Hedgehog · Shamb Vegas Zone Act 2", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 2: Pinball palace. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Seanic the Hedgehog · Shamb Vegas Zone Act 2" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
+
+## Seanic the Hedgehog · Shamb Vegas Zone Act 3 · `sonic3-zone2-act3`
+
+**Key art** 
+
+> Key art for "Seanic the Hedgehog · Shamb Vegas Zone Act 3", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 3: THE House. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.
+
+**Icon** 
+
+> Square game icon for "Seanic the Hedgehog · Shamb Vegas Zone Act 3" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark.
 
 ## Sonic 3 · Test Zone (new engine preview) · `sonic3-test`
 
