@@ -20,7 +20,8 @@ const st=k=>D(`${ss}.st.${k}`);const game=async sec=>{const t0=await D(`${ss}.ti
 const ok=(c,m)=>{if(!c){errs.push('FLOW: '+m);console.log('FLOW FAIL',m);}else console.log('ok',m);};
 const shot=n=>page.screenshot({path:OUT+`r4-${n}-${W}x${H}.png`});
 // a button press, then a frame or two so the screen redraws (its buttons switch on and off like a real phone's)
-const press=async id=>{await D(`${L}.debug.press('${id}')`);await wait(450);};
+// (the overlay's buttons exist once it has been drawn: on a slow headless frame that can take a moment, so keep trying for 3 s)
+const press=async id=>{for(let i=0;i<12;i++){if(await D(`${L}.debug.press('${id}')`))break;await wait(250);}await wait(450);};
 const money=()=>st('money');const store=k=>D(`JSON.parse(localStorage.getItem('sc-mw-v1')||'{}').${k}`);
 await D(`(()=>{const d=${ss};d.st.money=20000;d.st.mission=null;})()`);
 // ---- the big map: tap a place, GO THERE by cab
@@ -48,7 +49,8 @@ await D(`${L}.gainLoot('Test')`);await D(`${L}.gainLoot('Test')`);ok((await stor
 ok(await D(`${ss}.venue('cin-pawn')`)==='pawn-shop','into Cash America Pawn');await game(1);await D(`${L}.act('sell',{name:'Cash America Pawn'})`);const p0=await money();await press('sellall');
 ok(await money()>p0&&(await store('loot')).length===0,'pawned the loot');await shot('pawn');await D(`${L}.close()`);await D(`${ss}.leaveRoom()`);await game(.5);
 // ---- the nightclub: cover charge, the dance floor
-await D(`${ss}.walkTo(385,676,0)`);await game(.5);const k0=await money();ok(await D(`${ss}.venue('ky-southgate')`)==='nightclub','into Southgate House Revival');ok(k0-await money()===20,'paid the $20 cover');await game(1.5);await shot('club');
+// (the area's NEW PLACE DISCOVERED reward is checked every 20 frames: let it land before reading the money, or it lands inside the cover)
+await D(`${ss}.walkTo(385,676,0)`);await game(.5);{let m=await money();for(let i=0;i<14;i++){await game(.4);const n=await money();if(n!==m){m=n;i=0;}else if(i>=5)break;}}const k0=await money();ok(await D(`${ss}.venue('ky-southgate')`)==='nightclub','into Southgate House Revival');ok(k0-await money()===20,'paid the $20 cover');await game(1.5);await shot('club');
 await D(`${L}.act('dance')`);await game(3);await shot('dance');ok(await D(`${L}.debug.ov&&${L}.debug.ov.kind==='dance'`),'dancing');await D(`${L}.close()`);await D(`${ss}.leaveRoom()`);await game(.5);
 // ---- the cabaret: tip at the stage (no nudity: dancers in dresses)
 await D(`${ss}.walkTo(392,770,0)`);await game(.5);ok(await D(`${ss}.venue('ky-velvet')`)==='cabaret','into The Velvet Room');await game(1.5);await shot('cabaret');
