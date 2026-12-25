@@ -140,3 +140,39 @@ dialog:not([open]){display:none}dialog.old{position:fixed;left:0;right:0;bottom:
 #story .fade:first-child::before,.shot::after{content:"";position:absolute;left:12%;right:12%;bottom:-12px;height:26px;border-radius:50%;background:radial-gradient(closest-side,#0009,transparent)}
 .shot::after{left:14%;right:14%;bottom:-14px;background:radial-gradient(closest-side,#3a091155,transparent);z-index:0}.shot img,.shot svg{z-index:1}
 @media(max-height:480px) and (orientation:landscape){#top.open .w{padding-bottom:36px}}
+
+/* gradients as tiny pictures: browsers that force their own dark mode repaint CSS gradients but leave pictures alone */
+.gold{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAACCAIAAABQeUCfAAAAYklEQVR42u2OwQ3AIBRCgbk6aZfqRuLB/FqNGntt+k/kASKv8yAFkhQokqD4EFC1QjT5rlismtHozXm9cfWi2O8SsG0DDpF64lRCsEMsiW0YTiG2yXB9QTb/c5P5uvDfpy8DRDGx1o0TxfEAAAAASUVORK5CYII=);background-size:200% 100%}#bar,.steps li::after{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAACCAIAAABQeUCfAAAAWUlEQVR42u2QsQ2AQAwD75iJPZmLrWg+JBFUKRGpXrb/YsXz2FERAeMtoBYFFAyRiKVS/mrQIlDcZXZ4cp7wRk73rWpdHbEGv1ePas+vlKuHtYdX2vjn03MBtxIClck73qMAAAAASUVORK5CYII=);background-size:100% 100%}.meter{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAACCAIAAABQeUCfAAAAZklEQVR42u2NUQqAMAxDo/c/gDfyMp4hz4/arYOBIH6JgUGbvmTLsW+AuNSGqalc7jGeYnq1bWaGHLZjAOQ8OBO+Xp4A99ko0KHBeQrGpWqIq/8ilUjzZUAFq4BGrADW0LPq16d1AoezopnRfvd2AAAAAElFTkSuQmCC);background-size:100% 100%}
+.tip{color:#6b4a4a}
+.calc button{flex:none}@media(min-width:561px) and (max-width:900px){.calc{gap:12px}.calc div{min-width:104px}}
+/* an unfolded phone: the delivery picture gets the full width */
+@media(min-width:561px) and (max-width:900px) and (min-height:481px) and (max-height:930px){.deck #trip .w{display:block}.deck #trip #road{height:auto;width:100%;aspect-ratio:618/300;margin:14px 0 18px}.deck #trip .steps{grid-template-columns:1fr 1fr;gap:16px 26px;margin:0}}
+/* our own dark look */
+@media(prefers-color-scheme:dark){
+:root{--ink:#fbeee9;--soft:#201613;--line:#4a3531;--card:#2b1e1b;--mute:#d8bfb8;--rose:#ff9dac}
+.light{background:#1a1110}.tint,#bags,#brew,#gift{background:var(--soft)}
+.facts div,.now,.next,.need div,.calc button,dialog,.home #snd,#tabs button{background:var(--card);box-shadow:0 24px 60px -24px #000a}
+#tabs button,.home #snd,.calc button{box-shadow:none}.now{box-shadow:0 34px 70px -36px #000c,0 0 0 1px #ffffff0d}
+.facts b{background-image:linear-gradient(120deg,#ff8c9d,#ffc3a8)}
+.facts p,.why dd,.calc div,.need div,.ans p,.note span,#hi p,.abm p,.tip,.ends,.spec dt,.pass span,#upd,#tabbar button,#tabs button{color:var(--mute)}
+.calc button,.calc output,.home #snd{color:var(--ink)}
+.need b,.no,.next b,#why .us p,.undo button,.info,.err,.q9 i,#tabbar [aria-current],.pass em{color:var(--rose)}
+.eta{background:#4b1822;color:#ffc4cc}.shot::before{background:radial-gradient(closest-side,#5a322a,transparent)}
+.track i{background:var(--card);color:#b5968f}.track .ok i{background:#b91f38;border-color:#b91f38;color:#fff}.track::after{background:linear-gradient(90deg,#b91f38,#ff7387)}
+.bar .f::before{background:#d79a6a}
+.pass .q,.q9 i{border-color:#6b4d46;color:#d99c93;background:#2b1e1b}.pass em{background:#201613f2}
+.tabs button,.four button,.rate button,.opts button,.line,textarea{border-color:#5d443e;background:#35262200}
+#tabs button:last-child:not([aria-pressed=true]){background:none}
+.four button,.rate button,.opts button,.line{background:#372723;color:var(--ink)}
+.four button:hover,.rate button:hover,.opts button:hover,.line:hover,.four button:active,.rate button:active,.opts button:active,.line:active{background:#4b1822;border-color:var(--rose)}
+#tabs [aria-pressed=true],#tabs [aria-pressed=true] b,.opts [aria-pressed=true]{background:#b91f38;border-color:#b91f38;color:#fff}
+.four svg{stroke:var(--rose)}.note,.x{background:#3a2925}.note.ok{background:#20382a}
+.home #tabbar{background:#231816;border-top-color:#3d2b27}.home #snd{border-color:#4a3531}.home #snd i,.qs i::before,.qs i::after{background:var(--rose)}
+#db .gold:disabled{background:#3a2a26;color:#a88d86}textarea{background:#1a1110}
+dialog::backdrop{background:#0a0403cc}#pot path[stroke-width="18"]{stroke:#8b6458}#pot rect{fill:#8b6458}
+@keyframes shim{0%,82%,100%{background:#2b1e1b;transform:none}90%{background:#6b4a2a;transform:translateY(-6px)}}
+}
+/* Samsung's browser can force its own colors over any page: these parts are drawn from tiny pictures there so they stay readable */
+.sam .gold:not(:disabled){color:transparent;background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM04eRnYGBgYmBgYGBgAAAD3wBQ3T0P0wAAAABJRU5ErkJggg==),url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAACCAIAAABQeUCfAAAAYklEQVR42u2OwQ3AIBRCgbk6aZfqRuLB/FqNGntt+k/kASKv8yAFkhQokqD4EFC1QjT5rlismtHozXm9cfWi2O8SsG0DDpF64lRCsEMsiW0YTiG2yXB9QTb/c5P5uvDfpy8DRDGx1o0TxfEAAAAASUVORK5CYII=);background-size:auto,200% 100%;-webkit-background-clip:text,border-box;background-clip:text,border-box}
+.sam .gold svg{filter:brightness(0);opacity:.85}.sam .gold svg path{stroke:#fff}
+.sam .x::before,.sam .x::after{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM82dXAwMDAxMDAwMDAAAAWVwHXB4y8jwAAAABJRU5ErkJggg==)}.sam #snd i{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mN8tCOBgYGBiYGBgYGBAQAYZAH+IZ+svgAAAABJRU5ErkJggg==)}.sam.home #snd i{background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mO87BHPwMDAxMDAwMDAAAASVgF+MQDp1QAAAABJRU5ErkJggg==)}
