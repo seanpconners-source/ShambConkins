@@ -48,7 +48,6 @@
   "src/data/facePack.js",
   "src/headCutouts.js",
   "src/data/originalPortraits.js",
-  "src/data/logos.js",
   "src/media.js",
   "src/references.js",
   "src/referenceSources.js",
@@ -59,7 +58,6 @@
   "src/data/triviaFixes.js",
   "src/encounterGames.js",
   "src/itemDrops.js",
-  "src/propertyLogos.js",
   "src/locationScenes.js",
   "src/venueScenes.js",
   "src/boardZones.js",
@@ -910,7 +908,10 @@
   "src/engines/mw/fill.js",
   "src/engines/mw/skiHill.js",
   "src/engines/mw/ski.js",
-  "src/engines/mw/streetScenes.js"
+  "src/engines/mw/streetScenes.js",
+  "src/data/wordmarkFonts.js",
+  "src/data/wordmarkSpecs.js",
+  "src/wordmarks.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

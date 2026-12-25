@@ -62,7 +62,7 @@ body select option{background:var(--t-s2);color:var(--t-text)}
 body .panel,body .player-setup,body .roster-card,body .arcade-card{color:var(--t-text);background:linear-gradient(180deg,var(--t-s1) 0%,var(--t-s2) 100%);border:2px solid var(--t-edge);border-radius:18px;box-shadow:inset 0 0 0 1px var(--t-hair),inset 0 2px 0 var(--t-shine),0 5px 0 var(--t-edge)}
 body .panel p,body .roster-card p,body .arcade-card p{color:var(--t-sub)}
 /* Property logos sit on a small light chip so dark logos stay legible on the dark theme. */
-body .property-logo:not(.roster-card .property-logo),body .player-source-logo,body .unlock-property-logo{background:#f6efe0e6;border-radius:8px}
+body .property-logo:not(.roster-card .property-logo),body .player-source-logo,body .unlock-property-logo{background:none}
 
 /* Top bars on setup / catalog screens */
 body .topbar{background:color-mix(in srgb,var(--t-well) 70%,transparent);border:2px solid var(--t-edge);border-radius:16px;box-shadow:inset 0 0 0 1px var(--t-hair),0 4px 14px #0007;padding:6px 10px}
@@ -788,7 +788,7 @@ body .mx-shell .mx-done{min-height:0;border:0;border-radius:999px;padding:9px 16
 .mx-slot-name{font:800 15px var(--c-text)}
 .mx-char{margin:2px 0 0;font:400 20px/1 var(--c-display)!important;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-src{display:flex;align-items:center;gap:6px;min-width:0;font:700 11px var(--c-text);color:#aebbe0}
-.mx-src img,.mx-src .brand-logo{max-height:16px;max-width:60px}.mx-src span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-src img,.mx-src .brand-logo{max-height:30px;max-width:96px;object-fit:contain}.mx-src span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-perk{margin:2px 0 0;font:600 11.5px/1.35 var(--c-text);color:#c9d6f5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mx-skills{display:flex;flex-wrap:wrap;gap:4px}.mx-skills span{font:800 9.5px var(--c-text);background:#ffffff17;border-radius:6px;padding:3px 6px}
 .mx-grid-head{grid-row:2;grid-column:1/-1;font:800 10.5px var(--c-text);letter-spacing:.14em;text-transform:uppercase;color:#aebbe0}

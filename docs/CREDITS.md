@@ -100,6 +100,7 @@ Real product photos from Wikimedia Commons, resized to 512 px. File name on Comm
 ## Fonts (Wheel of Fortune lettering)
 - Alfa Slab One (assets/fonts/alfaslab-latin.woff2): JM Solé, SIL Open Font License 1.1, from Google Fonts.
 - Roboto Condensed Bold (assets/fonts/robotocond-latin.woff2): Christian Robertson / Google, SIL Open Font License 1.1, from Google Fonts.
+- The built-in show wordmarks (src/data/wordmarkFonts.js) use letter outlines from the 47 free fonts listed in tools/logos/fonts.txt (Anton, Bebas Neue, Bangers, Playfair Display SC, Righteous, Creepster and others; SIL Open Font License 1.1, a few Apache 2.0), from github.com/google/fonts.
 - Montserrat ExtraBold (assets/fonts/montserrat-latin.woff2): Julieta Ulanovsky and others, SIL Open Font License 1.1, from Google Fonts.
 
 ## City game radio (assets/music/mwr-*)

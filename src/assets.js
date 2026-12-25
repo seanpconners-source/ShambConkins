@@ -5,7 +5,6 @@ const {USER_PORTRAITS,isRasterArt}=require("src/data/userPortraits.js");
 const {mergedCharacterId}=require("src/data/characterMerge.js");
 const {sunnyArt}=require("src/sunnyArt.js"),{FACE_OF}=require("src/data/paddysCrowd.js");// the gang under another name (Green Man, Dr. Toboggan...) wear their own faces
 const {ORIGINAL_REMOTE_PORTRAITS}=require("src/data/originalPortraits.js");
-const {ORIGINAL_LOGOS}=require("src/data/logos.js");
 const {store}=require("src/state.js");
 const {travelToolDrawing}=require("src/data/travelItems.js");
 const {slug, escapeHTML, hash}=require("src/utils.js");
@@ -13,10 +12,9 @@ const {character}=require("src/characters.js");
 const {mediaSource, referenceArtHTML}=require("src/media.js");
 const {locationSceneSVG}=require("src/locationScenes.js");
 const {martianPortrait}=require("src/martianArt.js");
-const {correctedLogoURL, logoCorrection, pinnedFilmLogoURL}=require("src/propertyLogos.js");
+const {wordmarkURL}=require("src/wordmarks.js");
 const {suppliedPortraitURL}=require("src/suppliedPortraits.js");
 const svgURL = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-const logoCache = new Map();
 const portraitFallbackCache = new Map();
 function portraitFallbackURL(id) {
  if(portraitFallbackCache.has(id))return portraitFallbackCache.get(id);
@@ -27,35 +25,14 @@ function portraitFallbackURL(id) {
  const url=svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 50 272 318"><defs><radialGradient id="g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="hsl(${hue} 62% 70%)"/><stop offset="1" stop-color="hsl(${hue} 48% 38%)"/></radialGradient></defs><path d="M151 175q-8-108 105-108t105 108v66q-14 99-105 111-91-12-105-111z" fill="url(#g)" stroke="hsl(${hue} 40% 24%)" stroke-width="6"/>${icon?`<text x="256" y="236" text-anchor="middle" font-size="124">${escapeHTML(icon)}</text>`:''}<text x="256" y="${icon?'328':'250'}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="${icon?'40':'86'}" fill="#fff" stroke="hsl(${hue} 40% 20%)" stroke-width="3" paint-order="stroke">${escapeHTML(initials)}</text></svg>`);
  portraitFallbackCache.set(id,url);return url;
 }
+// A show's logo: the owner's picture assets/logos/<name-with-dashes>.* first, else our own wordmark (src/wordmarks.js). Never looked up
+// online: that brought wrong films, foreign editions (the Polish South Park game) and boxes behind the letters.
 function logoURL(source = 'ShambConkins') {
  if (source === 'ShambConkins') return ART.brand;
- const ref=mediaSource(source),pinned=pinnedFilmLogoURL(ref.name);if(pinned)return pinned;const priority=ART['priority:logo:'+slug(source)]||ART['priority:logo:'+slug(ref.name)];if(priority)return priority;
- const corrected=correctedLogoURL(ref.name);if(corrected)return corrected;
- if (logoCache.has(source)) return logoCache.get(source);
- let color = '#172033', font = 'Georgia,serif', lines = [source], decor = '';
- const key=slug(source),canonical=slug(mediaSource(source).name);if(ART['logo:'+key]||ART['logo:'+canonical])return ART['logo:'+key]||ART['logo:'+canonical];
- if(/kitchen-nightmares/.test(key)){lines=['KITCHEN','NIGHTMARES'];font='Arial,sans-serif';decor='<path d="M34 36v54m-9-54v21q9 20 18 0V36m-9 54v42" stroke="#b94531" stroke-width="5" fill="none"/><path d="M606 36v98m0-98q-21 44 0 50" stroke="#b94531" stroke-width="5" fill="none"/>';}
- else if(/men-in-black/.test(key)){lines=['MIB','MEN IN BLACK'];font='Arial,sans-serif';color='#111827';decor='<path d="M125 23v127m390-127v127" stroke="#6b7280" stroke-width="3"/>';}
- else if(/mighty-ducks/.test(key)){lines=['THE MIGHTY','DUCKS'];font='Arial,sans-serif';color='#17685e';decor='<path d="M55 40l32 78 38-12m460-66l-32 78-38-12" stroke="#82547d" stroke-width="10" fill="none"/><circle cx="320" cy="162" r="7" fill="#e6a852"/>';}
- else if(/black-sabbath/.test(key)){lines=['BLACK SABBATH'];font='Georgia,serif';color='#392a48';decor='<path d="M34 100l12-42 12 42m-12-60v88M590 100l12-42 12 42m-12-60v88" stroke="#392a48" stroke-width="4" fill="none"/>';}
- else if(/jackass/.test(key)){lines=['jackass'];font='Arial,sans-serif';color='#172033';decor='<circle cx="78" cy="79" r="26" fill="#172033"/><circle cx="70" cy="75" r="6" fill="white"/><circle cx="86" cy="75" r="6" fill="white"/><path d="M48 110l60 35m-60 0l60-35" stroke="#172033" stroke-width="9"/>';}
- else if(/stranger-things/.test(key)){lines=['STRANGER','THINGS'];color='#c94941';decor='<path d="M50 14h540M90 166h460" stroke="#c94941" stroke-width="3"/>';}
- else if(/starship-troopers/.test(key)){lines=['STARSHIP','TROOPERS'];font='Arial,sans-serif';decor='<path d="M34 90l18-42 18 42-18 42zm536 0l18-42 18 42-18 42z" fill="#a9a8a0"/>';}
- else if(/taskmaster/.test(key)){lines=['TASKMASTER'];font='Arial,sans-serif';color='#a83d32';decor='<circle cx="320" cy="156" r="11" fill="#a83d32"/>';}
- else if(/nickelodeon|rugrats|hey-arnold|rocko|ren-and-stimpy|kenan/.test(key)){color='#d46b1c';font='Arial,sans-serif';}
- else if(/dragon-ball/.test(key)){lines=['DRAGON BALL','Z'];color='#b58608';font='Arial,sans-serif';}
- else if(/hunter/.test(key)){lines=['HUNTER × HUNTER'];color='#32724c';font='Arial,sans-serif';}
- else if(/the-matrix/.test(key)){lines=['THE MATRIX'];color='#32724c';font='monospace';}
- else if(/star-wars/.test(key)){lines=['STAR','WARS'];font='Arial,sans-serif';color='#ae7f0a';}
- else if(/star-trek/.test(key)){lines=['STAR TREK'];font='Arial,sans-serif';decor='<path d="M315 145l6-22 8 22-8-5z" fill="#b5a26c"/>';}
- else if(/always-sunny/.test(key)){lines=["It's Always Sunny",'in Philadelphia'];}
- else if(/back-to-the-future/.test(key)){lines=['BACK TO THE','FUTURE'];color='#d99d4a';font='Arial,sans-serif';}
- if(lines[0].length>26 && lines.length===1){const words=lines[0].split(' ');const middle=Math.ceil(words.length/2);lines=[words.slice(0,middle).join(' '),words.slice(middle).join(' ')];}
- const sticker=font==='Georgia,serif'&&color==='#172033'&&!decor;if(sticker){const h=hash(source)%360;color=`hsl(${h} 70% 62%)`;font='Arial Black,Impact,Arial,sans-serif';}
- const rows=lines.map((line,i)=>{const size=Math.min(lines.length===1?62:55,560/(line.length*.64));return sticker?`<text x="320" y="${lines.length===1?108:72+i*61}" text-anchor="middle" font-family="${font}" font-size="${size}" font-weight="900" letter-spacing="1" fill="${color}" stroke="#161d25" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${escapeHTML(line)}</text>`:`<text x="320" y="${lines.length===1?108:72+i*61}" text-anchor="middle" font-family="${font}" font-size="${size}" font-weight="800" letter-spacing="1" fill="${color}">${escapeHTML(line)}</text>`;}).join('');
- const url=svgURL(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180">${decor}${rows}</svg>`);logoCache.set(source,url);return url;
+ const name=mediaSource(source).name;
+ return USER_PORTRAITS['logo:'+slug(source)]||USER_PORTRAITS['logo:'+slug(name)]||wordmarkURL(name);
 }
-function brandHTML(source, cls='property-logo') {const fallback=logoURL(source),ref=mediaSource(source),original=ref.original,priority=ART['priority:logo:'+slug(source)]||ART['priority:logo:'+slug(ref.name)],offline=pinnedFilmLogoURL(ref.name)||priority||(!logoCorrection(ref.name)&&(ART['logo:'+slug(source)]||ART['logo:'+slug(ref.name)])),online=!offline&&store.profile?.settings.originalLogos&&original?.startsWith('https:');return `<img class="${cls}" src="${escapeHTML(online?original:fallback)}" data-reference-media="${escapeHTML(ref.name)}" data-media-kind="logo" ${offline?'data-media-queued="true"':''} data-fallback="${escapeHTML(fallback)}" data-original-logo="${escapeHTML(original||'')}" alt="${escapeHTML(ref.logoName||source)} logo" loading="lazy" ${online?`onerror="this.onerror=null;this.src=${escapeHTML(JSON.stringify(fallback))}"`:''}>`; }
+function brandHTML(source, cls='property-logo') {return `<img class="${cls}" src="${escapeHTML(logoURL(source))}" alt="${escapeHTML(mediaSource(source).name)} logo" loading="lazy">`; }
 function portraitURL(id, mood='normal') {id=mergedCharacterId(id);if(FACE_OF[id]&&!USER_PORTRAITS[`char:${id}`]&&!ART['photo:char:'+id])id=FACE_OF[id];const drawn=!ART['photo:char:'+id]&&sunnyArt(id,mood);if(drawn)return drawn;const face=suppliedPortraitURL(id,mood);if(face)return face;if(id==='mars-attacker')return martianPortrait();const supplied=ART['photo:char:'+id];if(supplied){const moodKey={idle:'normal',happy:'win',walking:'walk',thinking:'think',lose:'sad',losing:'sad',mad:'angry'}[mood]||mood;return USER_PORTRAITS[`char:${id}:${moodKey}`]||supplied;}if(id==='sean')return ['think','thinking','sad','lose'].includes(mood)?ART['char:sean:lose']||ART['char:sean:normal']:ART['char:sean:win'];const cached=store.profile?.settings.originalLogos&&cachedEntityURL('character',id);if(cached)return cached;const aliases={idle:'normal',happy:'win',walking:'walk',thinking:'think',lose:'sad',mad:'angry'};const direct=ART[`char:${id}:${mood}`];if(direct)return direct;const mapped=aliases[mood]||mood;if(id==='amber'){const amber={walk:'silly',think:'angry',lose:'sad',happy:'win'};return ART[`char:amber:${amber[mapped]||mapped}`]||ART['char:amber:normal'];}const local=ART[`char:${id}:${mapped}`]||ART[`char:${id}:normal`]||ART[`char:${id}`];if(local)return local;const remote=ORIGINAL_REMOTE_PORTRAITS[`char:${id}:normal`];if(remote)return store.profile?.settings.originalLogos?remote:portraitFallbackURL(id);return id==='emilio-estevez'?emilioPortrait():null; }
 // Moods with the owner's own art: drop-in files, supplied faces, or built-in raster photos (Sean, Amber, ...); never generated
 // SVG placeholders or remote photos. A mood is listed when its picture differs from the normal one (two moods may share a picture).

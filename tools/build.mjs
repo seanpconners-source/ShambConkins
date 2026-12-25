@@ -42,7 +42,13 @@ const js = `(()=>{'use strict';const modules={${modules}${tail}`;
 
 // Drop-in files -> USER_PORTRAITS[key]: {mime, ext (file name in the app folder), buf (the file's bytes)}.
 const drops = new Map();
-const drop = (key, mime, ext, file) => drops.set(key, {mime, ext, buf: fs.readFileSync(file)});
+// The bytes are read only when needed: a file whose name, size and time match the last build keeps its known fingerprint
+// (local-test-reports/build-hashes.json, never committed), so a rebuild doesn't read 3.5 GB of pictures again.
+const HASHES = path.join(root, 'local-test-reports/build-hashes.json');let known = {};try {known = JSON.parse(fs.readFileSync(HASHES, 'utf8'));} catch {}
+const seen = {}, fresh = process.argv.includes('--fresh');
+const drop = (key, mime, ext, file) => {const st = fs.statSync(file), id = path.relative(root, file), sig = st.size + ':' + Math.round(st.mtimeMs), old = !fresh && known[id];
+  const d = {mime, ext, file, size: st.size, id, sig, hash: old && old[0] === sig ? old[1] : ''}; let buf;
+  Object.defineProperty(d, 'buf', {get: () => buf || (buf = fs.readFileSync(file)), enumerable: false}); drops.set(key, d);};
 // Optional drop-in portraits: assets/portraits/<id>.webp -> ART['photo:char:<id>'], <id>.<mood>.webp -> ART['char:<id>:<mood>'].
 const portraitDir = path.join(root, 'assets/portraits');
 if (fs.existsSync(portraitDir)) for (const f of fs.readdirSync(portraitDir)) {
@@ -59,7 +65,7 @@ if (fs.existsSync(portraitDir)) for (const f of fs.readdirSync(portraitDir)) {
 // Drop-in item/location art: assets/items/<id>.(svg|webp|png|jpg) -> photo:item:<id>; assets/locations/<id>.* -> photo:location:<id>.
 // Arcade art (src/arcadeConsole.js, list: node tools/arcade-art-slots.mjs): assets/tiles/<game id or family key>.* -> tile:<id>
 // (the square icon on the tile row), assets/keyart/<id>.* -> keyart:<id> (the big picture behind the selected game).
-for (const [dir, prefix] of [['items', 'photo:item:'], ['locations', 'photo:location:'], ['tiles', 'tile:'], ['keyart', 'keyart:']]) {
+for (const [dir, prefix] of [['items', 'photo:item:'], ['locations', 'photo:location:'], ['tiles', 'tile:'], ['keyart', 'keyart:'], ['logos', 'logo:']]) {
   const d = path.join(root, 'assets', dir);
   if (!fs.existsSync(d)) continue;
   for (const f of fs.readdirSync(d)) {
@@ -360,7 +366,11 @@ if (pwaDir) {
   // a/<hash>.js, that runs before the game.
   const files = new Map();   // a/ file name -> bytes
   const keep = (buf, ext) => {const name = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16) + '.' + ext; files.set(name, buf); return 'a/' + name;};
-  const appPortraits = Object.fromEntries([...drops].map(([k, d]) => [k, keep(d.buf, d.ext)]));   // items/locations too (inlined, 300+ items pushed index.html past Cloudflare's 25 MiB)
+  const keepDrop = d => {if (!d.file) return keep(d.buf, d.ext);
+    if (!d.hash) d.hash = crypto.createHash('sha256').update(d.buf).digest('hex').slice(0, 16);
+    seen[d.id] = [d.sig, d.hash]; const name = d.hash + '.' + d.ext; if (!files.has(name)) files.set(name, {length: d.size, file: d.file}); return 'a/' + name;};
+  const appPortraits = Object.fromEntries([...drops].map(([k, d]) => [k, keepDrop(d)]));
+  fs.mkdirSync(path.dirname(HASHES), {recursive: true}); fs.writeFileSync(HASHES, JSON.stringify(seen));   // items/locations too (inlined, 300+ items pushed index.html past Cloudflare's 25 MiB)
   const art = [], artAt = new Map();
   const appJs = js.replace(/"@@asset:(assets\/(?!pwa\/)[A-Za-z0-9_./-]+\.(?:webp|png|jpg))@@"/g, (_, file) => {
     if (!artAt.has(file)) {artAt.set(file, art.length); art.push(dataURI(MIME[file.split('.').pop()], fs.readFileSync(path.join(root, file))));}
@@ -487,7 +497,7 @@ self.addEventListener('message',e=>{const d=e.data||{};
   if (fs.existsSync(pwaDir)) for (const f of fs.readdirSync(pwaDir)) if (f !== 'a') fs.rmSync(path.join(pwaDir, f), {recursive: true, force: true});
   fs.mkdirSync(path.join(pwaDir, 'icons'), {recursive: true});
   fs.mkdirSync(aDir, {recursive: true});
-  for (const [name, buf] of files) if (!have.has(name)) fs.writeFileSync(path.join(aDir, name), buf);
+  for (const [name, buf] of files) if (!have.has(name)) {if (buf.file) fs.copyFileSync(buf.file, path.join(aDir, name)); else fs.writeFileSync(path.join(aDir, name), buf);}
   fs.writeFileSync(path.join(pwaDir, 'index.html'), app);
   fs.writeFileSync(path.join(pwaDir, 'manifest.webmanifest'), JSON.stringify(PWA_MANIFEST, null, 1));
   fs.writeFileSync(path.join(pwaDir, 'sw.js'), sw);
