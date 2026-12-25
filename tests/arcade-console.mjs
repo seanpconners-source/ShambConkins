@@ -46,7 +46,7 @@ for(const vp of sizes){
  const focusTile=async re=>{const i=await page.evaluate(src=>[...document.querySelectorAll('.arc-row .arc-tile:not(.arc-tile-all)')].findIndex(t=>new RegExp(src).test(t.getAttribute('aria-label'))),re.source);if(i<0)return false;await page.click(`.arc-row .arc-tile >> nth=${i}`);await page.waitForTimeout(450);return true;};
  if(!await focusTile(/^Pinball$/))fail(tag+' no Pinball tile on All games');else{
   const hero=await page.evaluate(()=>({title:document.querySelector('.arc-info .arc-title')?.textContent,chips:document.querySelector('.arc-info .arc-chips')?.textContent,group:!!document.querySelector('.arcade-console.in-group')}));
-  if(hero.group||!/3 MODES/.test(hero.chips||''))fail(tag+' pinball tile '+JSON.stringify(hero));
+  if(hero.group||!/4 MODES/.test(hero.chips||''))fail(tag+' pinball tile '+JSON.stringify(hero));
   await page.screenshot({path:screenshotPath(`ac-family-${tag}.png`)});
  }
  // nested: Console Classics › Seanic the Hedgehog › the three acts; ← twice comes back to All games

@@ -28,8 +28,10 @@ await p.waitForFunction(()=>navigator.serviceWorker?.controller||null,null,{time
 check(await p.waitForFunction(async()=>{const c=await caches.open('shambconkins-app');return !!await c.match('index.html');},null,{timeout:120000,polling:500}).then(()=>true,()=>false),'first visit is saved for offline play');
 await p.reload();await p.waitForSelector('.title-screen');
 let info=await cdpInfo(p);
+// the loading screen can be gone before the page's load event: write down what it says as it says it
+await p.addInitScript(()=>{window.__bootSaid=[];new MutationObserver(()=>{const x=document.getElementById('boot-text')?.textContent;if(x&&window.__bootSaid.at(-1)!==x)window.__bootSaid.push(x);}).observe(document,{childList:true,subtree:true,characterData:true});});
 await p.goto('about:blank');await p.goto('http://localhost:8791/');
-check(/Starting ShambConkins/.test(await p.evaluate(()=>document.getElementById('boot-text')?.textContent||'gone')),'loading screen says "Starting" on a normal launch');
+check(await p.evaluate(()=>window.__bootSaid.some(x=>/^Starting ShambConkins/.test(x))&&!window.__bootSaid.some(x=>/Setting up|Updating/.test(x))),'loading screen says "Starting" on a normal launch');
 await p.waitForSelector('.title-screen');
 check(/manifest\.webmanifest$/.test(info.url)&&!info.errs.length,'folder manifest linked and parsed: '+info.url);
 check(info.parsed?.display==='fullscreen'&&info.parsed?.icons?.length===3,'full-screen display, 3 icons');
