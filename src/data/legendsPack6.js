@@ -20,6 +20,16 @@ const ROWS6=[
  ['tugg-speedman','Tugg Speedman','Tropic Thunder','🐼','Ben Stiller','competitor','Action star of six identical sequels. Adopted a panda for about an hour.'],
  ['jerry-gerber','Jerry','Be Kind Rewind','🧲','Jack Black','scavenger','Got a bit magnetised at the power station and wiped every tape in the shop. Will re-film them himself. All of them.'],
  ['mike-coolwell','Mike','Be Kind Rewind','📼','Yasiin Bey','explorer','Minds the last video shop in Passaic. Camera, cardboard and a very short deadline.'],
+ // ---- the people of Shamb Golf Story
+ ['shooter-mcgavin','Shooter McGavin','Happy Gilmore','🧥','Christopher McDonald','competitor','Gold jackets, finger pistols, and a tour he considers personal property.'],
+ ['al-czervik','Al Czervik','Caddyshack','🎉','Rodney Dangerfield','scavenger','Condo king with a golf bag that has a radio, a tap and a telephone in it. Tips everybody. Insults everybody.'],
+ ['ty-webb','Ty Webb','Caddyshack','🧘','Chevy Chase','explorer','Best golfer at the club. Has never kept score and is not sure why you would.'],
+ ['judge-smails','Judge Smails','Caddyshack','⚓','Ted Knight','competitor','Runs the club, the court and, for eleven seconds, a boat.'],
+ ['danny-noonan','Danny Noonan','Caddyshack','🏌️','Michael O\'Keefe','survivor','Caddie with a scholarship problem and one very important putt.'],
+ ['john-hammond','John Hammond','Jurassic Park','🦟','Richard Attenborough','explorer','Spared no expense, except on the computers.'],
+ ['dennis-nedry','Dennis Nedry','Jurassic Park','💾','Wayne Knight','scavenger','Systems man, underpaid by his own calculations. Always says the magic word last.'],
+ ['ellie-sattler','Dr. Ellie Sattler','Jurassic Park','🌿','Laura Dern','survivor','Paleobotanist. Will put her whole arm into the problem.'],
+ ['sam-bell','Sam Bell','Moon','🌕','Sam Rockwell','survivor','Three years alone on the far side of the Moon, a model village and a very polite computer.'],
  // ---- Workaholics
  ['adam-demamp','Adam DeMamp','Workaholics','💪','Adam DeVine','competitor','Self-appointed alpha of the cubicle. Sells nothing, flexes at everything.'],
  ['blake-henderson','Blake Henderson','Workaholics','🐻','Blake Anderson','survivor','Hair like a lion, coat like a bear, no meetings before noon.'],
@@ -36,5 +46,5 @@ const NEW_CHARACTERS6=ROWS6.map(([id,name,source,icon,actor,perk,line,extra={}])
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
 // the board landmarks for the sources that had none (src/data/iconicPlaces.js names them)
-const NEW_SOURCES6=['I Love Lucy','Workaholics','Tropic Thunder','Be Kind Rewind'];
+const NEW_SOURCES6=['I Love Lucy','Workaholics','Tropic Thunder','Be Kind Rewind','Moon'];
 Object.assign(exports,{NEW_CHARACTERS6,ROWS6,NEW_SOURCES6});

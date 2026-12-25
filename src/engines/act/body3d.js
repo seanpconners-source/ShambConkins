@@ -101,6 +101,6 @@ function createStage(G){
     const k=char+'|'+md+'|'+d+'|'+facts;if(k!==last||(!facts&&(tries++%20===0))){const FM=HF.headFacts(char,md)?md:'normal';g.clearRect(0,0,PIC,PIC);if(HF.headFacts(char,FM)&&HE.headAt(g,char,FM,CX,CY,FW,d,{skull:true}))facts=1;else{const hd=G.V.head(char,md);if(hd)g.drawImage(hd,CX-FW*1.05,CY-FW*1.95,FW*2.1,FW*2.1);}R.retexture(tex,cv);last=char+'|'+md+'|'+d+'|'+facts;}
     const w=.158*headK*sc*PIC/FW,to=[St.eye[0]-jn[0],St.eye[1]-jn[1],St.eye[2]-jn[2]],tl=Math.hypot(...to)||1,q=.13*sc*headK,at=e=>jn[e]+up[e]*CHIN[0]*sc+fw[e]*CHIN[1]*sc+to[e]/tl*q,X=at(0),Y=at(1),Z=at(2);
     St.board(tex,X,Y,Z,w,w,{roll,anchor:1-CY/PIC,alpha:alpha*.999,unlit:.72,noDepthWrite:false,...(flash?{tint:[1+flash*2,1+flash*2,1+flash*2,1]}:{})});const hu=.105*headK*sc;A.headAt=[X+up[0]*hu,Y+up[1]*hu,Z+up[2]*hu];A.headR=.117*headK*sc;}};
-  rig.play('idle',{fade:0});rig.update(seed);A.last='idle';St.actors.push(A);return A;};
+  A.free=()=>{R.freeTexture(tex);const i=St.actors.indexOf(A);if(i>=0)St.actors.splice(i,1);};rig.play('idle',{fade:0});rig.update(seed);A.last='idle';St.actors.push(A);return A;};
  return St;}
 Object.assign(exports,{createStage});

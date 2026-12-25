@@ -9,7 +9,8 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  lastcall:lazy('src/engines/lastCall.js','lastCall'),
  movielink:lazy('src/engines/movieLink.js','movieLink'),
  boxoffice:lazy('src/engines/boxOffice.js','boxOffice'),
- redrumwords:lazy('src/engines/redrumWords.js','redrumWords')};
+ redrumwords:lazy('src/engines/redrumWords.js','redrumWords'),
+ golfstory:lazy('src/engines/golfStory.js','golfStory')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -31,5 +32,7 @@ const games=[
  {...N,id:'box-office-bomb',engine:'boxoffice',title:'Les Grossman’s Box Office Bomb',source:'Tropic Thunder',icon:'💣',category:'party',level:'body',duration:'about two minutes a meeting',soloKind:'levels',
   rules:'A furious studio boss asks what films really made, worldwide. More or less, hit or bomb, line four up, or drag the money to the number. Six right out of ten and you are hired; a streak makes him dance. Ten meetings alone; two players answer the same questions.'},
  {...N,id:'redrum-words',engine:'redrumwords',title:'The Shining: REDRUM',source:'The Shining',icon:'🪓',category:'puzzle',level:'body',duration:'about ninety seconds a night',soloKind:'levels',
-  rules:'Drag through neighbouring letters to type words while the hotel wakes up. Words that also read backwards count double. Letters go bad, hallways shift, the lamps die and the cold speeds up the clock. Ten nights alone; two players get the same letters.'}];
+  rules:'Drag through neighbouring letters to type words while the hotel wakes up. Words that also read backwards count double. Letters go bad, hallways shift, the lamps die and the cold speeds up the clock. Ten nights alone; two players get the same letters.'},
+ {...N,id:'shamb-golf-story',engine:'golfstory',title:'Shamb Golf Story',source:'Golf Story',icon:'⛳',category:'sports',level:'body',duration:'a long story, saved as you go',soloKind:'levels',
+  rules:'A letter meant for somebody else, eight lands full of people with problems, and one golf ball to solve them all. Walk, talk, do favours, win medals, buy strange clubs. Two players play the same holes for the fewest strokes.'}];
 Object.assign(exports,{engines,games,events:[]});

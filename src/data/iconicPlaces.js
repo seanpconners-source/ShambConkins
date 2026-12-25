@@ -611,6 +611,7 @@ Psycho Goreman|The Backyard Pit
 The Dirty Dozen|The Stockade
 Ernest Goes to Camp|Camp Kikakee
 Ernest Scared Stupid|Old Lady Hackmore’s House
+Moon|Sarang Base
 Bad Santa|The Mall Santa’s Workshop
 Be Kind Rewind|The Video Shop
 Problem Child|The Healy House

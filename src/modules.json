@@ -866,7 +866,12 @@
   "src/engines/redrum/art.js",
   "src/engines/movieLink.js",
   "src/engines/boxOffice.js",
-  "src/engines/redrumWords.js"
+  "src/engines/redrumWords.js",
+  "src/engines/story/sim.js",
+  "src/data/golfStory.js",
+  "src/engines/story/art.js",
+  "src/engines/story/world.js",
+  "src/engines/golfStory.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
