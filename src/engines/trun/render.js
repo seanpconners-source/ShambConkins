@@ -75,7 +75,10 @@ void main(){vec4 t=texture(uT,vU)*vC;if(t.a<uCut)discard;vec3 N=gl_FrontFacing?v
   float blind=fract(h*5.7)<.3?smoothstep(.02,.06,f.y-(.25+.35*fract(h*3.3))):1.;// some have the blinds half down (v runs down)
   float fall=.55+.45*smoothstep(.0,.9,f.y);// a room lamp lights the lower part of the window more
   float pic=.3+.9*smoothstep(.04,.5,dot(t.rgb,vec3(.3,.59,.11)));/* the picture's own frames and mullions stay dark, curtains glow */
-  em=c*m*on*blind*fall*uGlow*pic*(.6+.55*fract(h*13.1));}}
+  // glass curtain walls (win x with a fraction: mw/light.js) have no painted frames: a dark edge round each lit office so a
+  // lit floor reads as rooms, not one big glowing block
+  float fr=fract(uWin.x)>0.?smoothstep(.0,.09,f.x)*smoothstep(1.,.91,f.x)*smoothstep(.0,.14,f.y)*smoothstep(1.,.86,f.y):1.;
+  em=c*m*on*blind*fall*uGlow*pic*fr*(.6+.55*fract(h*13.1));}}
  vec4 c=shadeE(t.rgb,N,vW,em);c.a*=t.a;o=c;}`;
 // depth only (sun shadow map)
 const FS_DEPTH=HEAD+`out vec4 o;void main(){o=vec4(1.);}`;

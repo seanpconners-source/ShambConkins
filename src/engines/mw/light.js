@@ -103,7 +103,7 @@ function windowMask(src,kind,key){const H=Math.max(16,Math.round(MW*src.height/s
 function windowMasks(R,src,slots){const out={};
  for(const [k,s] of Object.entries(src)){const d=slots[k],kind=k==='chili'?'front':d?d.kind:/^(otr\d|mhbrick|findlay)$/.test(k)?'tile':null;/* Skyline's band of windows: one picture, not a 2x2 tile, for the mask */if(!kind||!['tile','front','band'].includes(kind)||NOWIN.has(k))continue;
   let m;try{m=windowMask(s,kind,k);}catch{continue;}if(m.share<.004)continue;
-  const win=GLASS.has(k)?[3,2]:kind==='tile'||k==='chili'?[2,2]:kind==='band'?[2,1]:[Math.max(1,Math.round(d.m[0]/3.2)),Math.max(1,Math.round(d.m[1]/3.4))];
+  const win=GLASS.has(k)?[4.001,3]:kind==='tile'||k==='chili'?[2,2]:kind==='band'?[2,1]:[Math.max(1,Math.round(d.m[0]/3.2)),Math.max(1,Math.round(d.m[1]/3.4))];
   out[k]={tex:R.texture(m.canvas,{repeat:true,mips:true}),win,share:m.share,canvas:m.canvas};}
  return out;}
 
