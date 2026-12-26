@@ -25,6 +25,14 @@ function makeMap(CITY,city){
   const seg=(s,wd,col)=>{const a=city.nodes[s.a],b=city.nodes[s.b];if(Math.max(a.x,b.x)<x0-50||Math.min(a.x,b.x)>x1+50||Math.max(a.z,b.z)<z0-50||Math.min(a.z,b.z)>z1+50)return;
    g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(X(a.x),Z(a.z));g.lineTo(X(b.x),Z(b.z));g.stroke();};
   g.lineCap='round';
+  // the countryside (mw/country.js): its rivers, its highways (thin, under the game's own roads) and its towns
+  {const CT=require("src/engines/mw/country.js"),line=(pts,wd,col)=>{g.strokeStyle=col;g.lineWidth=wd;g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke();};
+   g.lineCap='round';g.lineJoin='round';for(const [,wd,pts] of CT.RIVERS)line(CT.smooth(pts),Math.max(1.2,wd*k),'#2f6f9e');
+   for(const t of CT.TOWNS){const r=t[2]==='city'?620:t[2]==='town'?330:170;g.fillStyle='rgba(120,124,130,.55)';g.beginPath();g.arc(X(t[1][0]),Z(t[1][1]),Math.max(2,r*k),0,Math.PI*2);g.fill();}
+   for(const [,ln,pts] of CT.ROUTES)line(CT.smooth(pts),Math.max(ln>1?1.6:1,(ln>1?20:9)*k),ln>1?'#c8a24a':'#b9b4a8');
+   g.textAlign='center';g.textBaseline='middle';for(const t of CT.TOWNS){if(t[2]==='village'&&k<.09)continue;const [x,z]=t[1];if(x<x0-300||x>x1+300||z<z0-300||z>z1+300)continue;
+    const fs=t[2]==='city'?Math.max(12,Math.min(22,k*60)):Math.max(9,Math.min(15,k*40));g.font=`900 ${fs|0}px "Arial Black",Arial,sans-serif`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';g.fillStyle=t[2]==='city'?'#fff2c8':'#e8e8e0';
+    const nm=t[0].charAt(0)+t[0].slice(1).toLowerCase().replace(/ (\w)/g,(m,c)=>' '+c.toUpperCase()).replace(/\. (\w)/g,(m,c)=>'. '+c.toUpperCase());g.strokeText(nm,X(x),Z(z));g.fillText(nm,X(x),Z(z));}}
   for(const s of city.segs)if(!s.hwy)seg(s,Math.max(1.2,12*k),'#2d2f33');
   for(const s of city.segs)if(!s.hwy)seg(s,Math.max(.8,9*k),'#e8e6e0');
   for(const s of city.segs)if(s.hwy)seg(s,Math.max(3.4,18*k),'#3a2c10');

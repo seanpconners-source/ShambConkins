@@ -16,7 +16,7 @@ const STATES=[
  {id:'IN',name:'INDIANA',box:{x0:-6700,x1:-500,z0:-8650,z1:-450},col:'#d9a520'},
  {id:'IL',name:'ILLINOIS',box:{x0:-8562,x1:-6922,z0:-11650,z1:-8210},col:'#1e7a3c'}];
 const IL_LINE=-6942;// the WELCOME TO ILLINOIS sign on I-90
-function stateAt(x,z){if(x<IL_LINE&&z<-8030)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-2600)return 'KY';/* everything south of the river is Kentucky: Covington, Newport and out to CVG in Hebron (it said OHIO there) */if(z>-2000&&x>-1100)return 'OH';/* the Ohio-Indiana line runs north-south west of Cincinnati (indy.js OH_IN) */if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
+function stateAt(x,z){{const CT=require("src/engines/mw/country.js");if(!Object.values(CT.HALVES).some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1))return CT.stateOf(x,z);}if(x<IL_LINE&&z<-8030)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-2600)return 'KY';/* everything south of the river is Kentucky: Covington, Newport and out to CVG in Hebron (it said OHIO there) */if(z>-2000&&x>-1100)return 'OH';/* the Ohio-Indiana line runs north-south west of Cincinnati (indy.js OH_IN) */if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
 // [name, x, z, size] size 1 = city, 2 = neighbourhood, 3 = road
 const AREAS=[
  ['CINCINNATI',-20,-130,1],['Over-the-Rhine',30,-600,2],['West End',-330,-480,2],['Findlay Market',-108,-714,3],['Union Terminal',-420,-546,3],['Washington Park',-108,-546,3],['Downtown',0,40,2],['The Banks',60,300,2],['Ohio River',-180,480,3],

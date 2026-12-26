@@ -70,7 +70,7 @@ function earcut(P){const n=P.length,idx=[...Array(n).keys()],out=[];if(area(P)<0
 function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,T={}}=x,gray=v=>[v,v,v,255],W=[255,255,255,255];
  const ga=bk('asphalt'),gG=bk('grass');
  // ---- ground: grass everywhere north of Cincinnati's outskirts, asphalt under downtown Indy and every road out here
- grassAround(-6300,1600,-4430,-1000);flat(gG,-6300,-1000,-1500,1600,-.03,10,gray(225));
+ grassAround(-6300,600,-4430,-1000);/* (to the box's edge: mw/country.js grows the fields beyond) */flat(gG,-6300,-1000,-1500,1600,-.03,10,gray(225));
  flat(ga,IND.IX0-22,IND.IZ0-22,IND.IX1+22,-1680,0,8);
  const inDT=(x,z)=>x>IND.IX0-22&&x<IND.IX1+22&&z>IND.IZ0-22&&z<-1680;
  for(const s of city.segs){const a=city.nodes[s.a],b=city.nodes[s.b];if(s.dir==='d'||inDT((a.x+b.x)/2,(a.z+b.z)/2))continue;const hw=s.hwy?9:6.5;/* curves: world.js draws them */

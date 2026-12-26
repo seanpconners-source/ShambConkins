@@ -10,7 +10,7 @@ const FILL=require("src/engines/mw/fill.js");
 const RK=require("src/engines/mw/roadKit.js");
 const RP=require("src/engines/mw/ramps.js");
 const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const AIRW=require("src/engines/mw/airWorld.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
-const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");
+const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");const CTRY=require("src/engines/mw/country.js");/* the countryside between and round the halves */
 const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
 
@@ -258,7 +258,7 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const labels=[...streetNames.map(n=>['st:'+n,n.toUpperCase(),'#1d6b3a','#ffffff']),...PL.ALL_SHOPS.map((n,i)=>['shop:'+i,n,shopCols[i%shopCols.length],'#fff4d6']),
   ['poi:hospital','✚ HOSPITAL','#ffffff','#c8102e'],['poi:police','POLICE','#10204a','#ffffff'],['poi:guns','GUNS · AMMO · ARMOR','#141414','#f08a2c'],['poi:spray','PAINT & BODY · DRIVE IN','#3a1a5a','#ffffff'],['poi:food','OPEN · EAT IN','#3a1a10','#ffcf6a'],['poi:hotel','HOTEL · VACANCY','#1a1a2a','#e8d08a'],['poi:apt','APARTMENTS','#123a22','#ffffff'],['poi:motel','MOTEL · VACANCY','#2a0a14','#ff4a6a'],['poi:bank','BANK · ATM','#0e3a24','#ffffff'],['poi:pawn','PAWN · WE BUY GOLD','#2a1e0a','#ffcf6a'],['poi:casino','CASINO · OPEN 24 HOURS','#1a0610','#ffd23a'],['poi:club','NIGHTCLUB','#14041a','#ff4ad8'],['poi:cabaret','CABARET · COCKTAILS','#1a0414','#ff6fb8'],['poi:gym','GYM · OPEN 24/7','#0a1a0a','#7dff5a'],['poi:clothes','CLOTHING','#2a0a1e','#ffffff'],
   ...PL.POIS.map(p=>['poiname:'+p.id,p.name.toUpperCase(),'#1a1a1a','#ffffff']),
-  ...C.IND.KI.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
+  ...C.IND.KI.LABELS,...CTRY.LABELS,...C.IND.OTR.LABELS,...C.IND.EE.LABELS,...RP.LABELS,
   ['lm:carew','CAREW TOWER','#2a2018','#e8c878'],['lm:taft','TAFT THEATRE','#6a1010','#ffe9a8'],['lm:paycor','PAYCOR STADIUM','#fb4f14','#000000'],['lm:library','PUBLIC LIBRARY','#1b2b3b','#ffffff'],['lm:chili','EMPRESS CHILI','#1d4f9b','#f2b51d'],['lm:convention','DUKE ENERGY CONVENTION CENTER','#0a2a4a','#ffffff'],['lm:iccindy','INDIANA CONVENTION CENTER','#1a1a1a','#ffffff'],['lm:heritage','HERITAGE BANK CENTER','#0a2a4a','#ffffff'],['lm:tql','TQL STADIUM','#f05123','#13294b'],['lm:victory','VICTORY FIELD','#c8102e','#ffffff'],['lm:ratefield','RATE FIELD','#000000','#ffffff'],['lm:steelyard','U.S. STEEL YARD','#1b3a6b','#ffffff'],
   ['lm:ballpark','GREAT AMERICAN BALL PARK','#b01e24','#ffffff'],['lm:fountain','FOUNTAIN SQUARE','#22302a','#e8dcb8'],['lm:cityhall','CITY HALL','#3a2018','#f0e0c0'],['lm:home','HOME','#3a2a20','#ffd27a'],
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS,...AIRW.LABELS,...require("src/engines/mw/riverboats.js").LABELS];
@@ -586,6 +586,7 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
     for(const s2 of [-.85,.85]){const f=P(1.5,o+s2);boxP(Gp,f[0]-.05,0,f[1]-.05,f[0]+.05,1.1,f[1]+.05,gray(60));}}}}}
  if(zone==='n'){IW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,fill:FL,keep:keepOut});C.IND.KI.dress({bk,Gp,Gs,flat,boxP,cyl,blob,quad,sign,tree,rnd,addBoard,ads,fill:FL,keep:keepOut});SKI.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,rnd,mover,lampPos,lampHead,fill:FL});}
  else if(zone==='h'||zone==='k')CW.dress({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T,zone,spin,mover,fill:FL,keep:keepOut});
+ else if(zone==='r')CTRY.dress({bk,Gp,Gs,quad,tri,boxP,walls,cyl,sign,rnd,FACADE,C,I74:C.IND.PATHS[0]});
  else{IW.dressSites({snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,addBoard,tree,rnd,city,CURB,ads,FACADE,T});C.IND.OTR.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,T});EEW.dress({bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,quad,sign,tree,rnd,city,CURB,spin,mover,fill:FL});}
  AIRW.dress({bk,Gp,Gs,quad,walls,boxP,obox,cyl,sign,lampHead,fill:FL,atlasAt:k=>A.at[k]},zone);// the airports (mw/airWorld.js)
  RP.dress({bk,Gp,Gs,quad,boxP,sign},C.zoneOf,zone);// stunt jump ramps
@@ -625,11 +626,11 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
  if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);for(const [k,g] of Object.entries(B))TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
   for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
- const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[k]||R.white,key:k});}
+ const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const bm=/^(back|fwd)(\d):/.exec(k),tk=bm?k.slice(bm[0].length):k;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[tk]||R.white,key:tk,back:bm?(bm[1]==='fwd'?-1:1)*bm[2]:0});}/* 'back3:grass' = drawn pushed back in depth, 'fwd1:asphalt' = pulled forward (mw/country.js) */
  for(const c of bakeChunks(R,Gp))meshes.push({m:c.m,box:c.box,tex:R.white,key:'plain'});for(const c of bakeChunks(R,Gs))meshes.push({m:c.m,box:c.box,tex:atlasTex,key:'sign'});
  const lamps=bake(R,lampHead),ao=bakeChunks(R,gao);
  // what casts sun shadows (the ground buckets don't)
- const casters=meshes.filter(m=>!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
+ const casters=meshes.filter(m=>!m.back&&!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
  const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);

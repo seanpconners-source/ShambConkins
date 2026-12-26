@@ -248,7 +248,9 @@ function fillOld(c,L,blds,R,pick){// low old brick buildings (lofts, warehouses)
  let x=L.x0;while(x<L.x1-6){const w=Math.min(L.x1-x,12+R()*14);blds.push({x0:x,x1:x+w,z0:L.z0,z1:L.z1,h:12+R()*16,style:pick(['brick','brickTan','warehouse']),shop:R()<.5});x+=w;}}
 
 // ---------------------------------------------------------------- water: the Chicago River + branches, Lake Michigan, the Calumet River
-const LAKE=[[LAKE_X,-11830],[-5042,-11830],[-5042,-8630],[-7142,-8630],[-7342,-8930],[-7342,CZ.south],[LAKE_X,CZ.south],[LAKE_X,-9716],[-7328,-9716],[-7328,-9864],[LAKE_X,-9864],
+// Dec 26: the lake goes on east past the breakwater to its real Indiana dunes / Michigan shore (Michigan City, then north-east
+// toward St. Joseph); it used to end in a straight wall at x -5042
+const LAKE=[[LAKE_X,-11830],[-3700,-11830],[-3930,-11100],[-4240,-10400],[-4580,-9720],[-4860,-9180],[-4960,-8900],[-5042,-8630],[-7142,-8630],[-7342,-8930],[-7342,CZ.south],[LAKE_X,CZ.south],[LAKE_X,-9716],[-7328,-9716],[-7328,-9864],[LAKE_X,-9864],
  [LAKE_X,-10748],[-7062,-10748],[-7062,-10792],[LAKE_X,-10792],[LAKE_X,-10950],[-7408,-10950],[-7408,-11430],[LAKE_X,-11430]];
 const WATER=[
  {name:'Chicago River',pts:[[BR.x0,CZ.riverN],[LAKE_X,CZ.riverN],[LAKE_X,CZ.riverS],[BR.x1,CZ.riverS],[BR.x1,-9536],[BR.x0,-9536],[BR.x0,CZ.riverS]],river:true,y:-3},
