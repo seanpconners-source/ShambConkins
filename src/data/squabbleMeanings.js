@@ -1953,6 +1953,37 @@ detergent|laundry soap|tide|laundry detergent|soap
 tornado siren|siren
 lifeguard|baywatch
 bed|sleep|bedroom
+easy|easier|simple|convenient|convenience|no hassle
+cheap|cheaper|less expensive|save money|better price|lower price|low price|good price|inexpensive|good deal|better deal|cost less
+expensive|cost too much|too much money|high price|pricey|cost a lot|costly|overpriced
+rot|decay|get cavity|cavity|tooth decay
+under bed|beneath bed|underneath bed|below bed
+under mattress|beneath mattress|between mattress|underneath mattress
+makeup|face paint|cosmetic
+video arcade|arcade|video game place|game arcade
+watch tv|watch television|binge watch show|watch show|watch netflix|binge watch
+cornucopia|horn of plenty
+treadmill|running machine
+plumber|plumbing|plumbing work
+electrician|electrical work|electric work|electrical
+carpenter|carpentry|wood worker|woodworker|woodworking
+dmv|license bureau|driver license office|bmv|department of motor vehicle|motor vehicle department|secretary of state
+donkey|mule|burro|jackass
+math|addition|adding|calculate|do math|arithmetic|calculation
+wash dish|dishwashing|do dish|dish duty
+axe|ax|hatchet|tomahawk
+beautiful|pretty|gorgeous|lovely|attractive|good looking|stunning
+boxing|cage fighting|mma|ufc
+wrong order|wrong food|mess up order|get order wrong|messed up order|order wrong
+pick up phone|answer phone|answer
+be quiet|shut up|stop talking|hush|zip it
+leave me alone|get off me|put me down|go away
+entryway|doorway|door frame|entrance
+bandage|band aid|bandaid
+sheet|bedspread|bed spread|comforter|bedding|duvet
+paper work|paperwork
+speedometer|speed gauge
+picnic|eat lunch outside|picnic lunch
 `;
 const KINDS=`
 flower=rose|tulip|daisy|carnation|lily|orchid|sunflower|daffodil|petunia|violet
@@ -2188,6 +2219,22 @@ nature=tree|flower
 scary movie=saw|exorcist|scream
 tv show=american idol|friend|seinfeld|survivor|soap opera|sitcom|news
 musical instrument=guitar|piano|drum|violin|flute|trumpet|saxophone|clarinet|tuba|harp|trombone
+death=getting killed|being killed|murder|drowning|suicide
+face=forehead|chin
+cooking=recipe
+hunting=gun
+field=farmland|pasture|crop|corn field|meadow|farm land
+tree=woods|forest
+gymnastics=balance beam|uneven bar|floor exercise|vault
+magazine=national enquirer|people magazine|time magazine|vogue|cosmo
+piercing=nose ring|earring|belly ring|tongue ring|belly button ring
+convenience store=7 eleven|7eleven|711|circle k
+glasses=sunglasses
+fish=minnow|guppy
+decoration=christmas tree|balloon|streamer|ornament
+gift=prize|bonus
+sugar=candy
+knife=carving knife|steak knife|butter knife|pocket knife
 `;
 const LIGHT='thing stuff item access area place situation take use have has had having put give need want try keep let can could should would will must lot bunch whole own certain usually always often wear apply very too so much more many some any every another there here by from about over who what how when where if because as up'.split(' ');
 // what you do with a thing: may be left out ("blinds" for "close shades") or added

@@ -9,7 +9,7 @@ const undo=w=>w.replace(/([bdgmnprt])\1$/,'$1'),SHORT=/^[^aeiou]*[aeiou][^aeiouw
 const stem=w=>{w=NUM[w]||ODD[w]||w;if(w.length>4&&/(ch|sh|x|ss|z)es$/.test(w))w=w.slice(0,-2);else if(w.length>3&&w.endsWith('s')&&!/(ss|us|is)$/.test(w))w=w.slice(0,-1);
  if(AS_IS.has(w))return w;let cut='';if(w.length>5&&w.endsWith('ied'))w=w.slice(0,-3)+'y';else if(w.length>5&&w.endsWith('ing'))cut=w.slice(0,-3);else if(w.length>5&&/[^e]ed$/.test(w))cut=w.slice(0,-2);
  if(/[aeiouy]/.test(cut)){const u=undo(cut);w=u===cut&&SHORT.test(u)?u+'e':u;}if(w.length>3&&w.endsWith('ie'))return w.slice(0,-2)+'y';return w.length>3&&w.endsWith('e')&&!SHORT.test(w.slice(0,-1))?w.slice(0,-1):w;};
-const words=t=>{const l=String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean),k=l.filter(w=>!STOP.has(w));return (k.length?k:l).map(stem);};
+const said=new Map(),words=t=>{let r=said.get(t);if(!r){r=split(t);if(said.size>40000)said.clear();said.set(t,r);}return r;},split=t=>{const l=String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean),k=l.filter(w=>!STOP.has(w));return (k.length?k:l).map(stem);};
 function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=Array.from({length:b.length+1},(_,i)=>i),pp=null;
  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],pp[j-2]+1);}pp=p;p=c;}return p[b.length];}
 // same word, a typo allowed (one letter from four letters on, two from eight on); the first letter has to be right in short ones. Two real
@@ -49,13 +49,14 @@ function means(text,phrase){const A=read(text),B=read(phrase);let best=0;for(con
   if(!lk.length&&t[t.length-1]&&lt.every(x=>VERB.has(x)||!A.one&&PLAIN.has(x)))best=Math.max(best,.72-.06*lt.length);
   // less than the answer ("blinds" for "close shades"): only what you do with it may be missing
   if(k[k.length-1]&&lk.length&&lk.every(x=>VERB.has(x))&&(!lt.length||t[t.length-1]&&!A.one&&lt.every(x=>PLAIN.has(x))))best=Math.max(best,lt.length?.58:.62);}return best;}
+// a.own = the pool of acceptable answers written for this very answer (squabbleQuestions.js): what those mean counts too.
 // which answer is it? -> index in q.a or -1. Exact beats loose; the higher answer wins a tie
-function match(q,text){const T=words(text);let best=-1,top=.55;q.a.forEach((a,i)=>{let s=0;for(const p of [a.say,...a.syn])s=Math.max(s,fit(T,p));if(s<.9)for(const p of a.say.includes('/')?[a.say,...a.say.split('/')]:[a.say])s=Math.max(s,means(text,p));if(s>top+1e-9){top=s;best=i;}});return best;}
+function match(q,text){const T=words(text);let best=-1,top=.55;q.a.forEach((a,i)=>{let s=0;for(const p of [a.say,...a.syn])s=Math.max(s,fit(T,p));if(s<.9){for(const p of a.say.includes('/')?[a.say,...a.say.split('/')]:[a.say])s=Math.max(s,means(text,p));if(s<.85)for(const p of a.own||[])s=Math.max(s,.94*means(text,p));}if(s>top+1e-9){top=s;best=i;}});return best;}
 // open a survey question up for play: every answer with all the other words that count for it (its own, the halves of "purse/wallet", and
 // the shared table SAME, squabbleWords.js). A word that would land on another answer, or take a word away from one, is left out.
-function survey(raw,SAME){const q={...raw,a:raw.a.map(a=>({...a,syn:[]}))},ok=()=>q.a.every((a,i)=>match(q,a.say)===i),add=(i,w)=>{const a=q.a[i];if(!w||w===a.say||a.syn.includes(w)||match(q,w)===i&&fit(words(w),a.say)>=.9)return;
-  if(q.a.some((b,j)=>j!==i&&[b.say,...b.syn].some(p=>words(p).join('')===words(w).join(''))))return;a.syn.push(w);if(match(q,w)!==i||!ok())a.syn.pop();};
- raw.a.forEach((a,i)=>a.syn.forEach(w=>add(i,w)));raw.a.forEach((a,i)=>{if(a.say.includes('/'))a.say.split('/').forEach(w=>add(i,w.trim()));});
+function survey(raw,SAME){const q={...raw,a:raw.a.map(a=>({...a,syn:[]}))},add=(i,w)=>{const a=q.a[i];if(!w||w===a.say||a.syn.includes(w)||fit(words(w),a.say)>=.9&&match(q,w)===i)return;
+  const k=words(w).join('');if(!q.a.some((b,j)=>j!==i&&[b.say,...b.syn].some(p=>words(p).join('')===k)))a.syn.push(w);};
+ raw.a.forEach((a,i)=>a.syn.forEach(w=>add(i,w)));q.a.forEach(a=>a.own=[...a.syn]);raw.a.forEach((a,i)=>{if(a.say.includes('/'))a.say.split('/').forEach(w=>add(i,w.trim()));});
  raw.a.forEach((a,i)=>{for(const k of [a.say.toLowerCase(),...a.say.toLowerCase().split('/')])for(const w of SAME.get(k.trim())||[])add(i,w);});return q;}
 // what a computer family says: an answer still on the board (popular ones first) or a miss. known = how many are open already
 function cpuAnswer(q,open,skill,rand,used=new Set()){const left=q.a.map((a,i)=>i).filter(i=>!open.has(i)),p=Math.max(.12,.5+skill*.4-open.size*.075);
