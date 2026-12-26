@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.102.3
+**Five Price Is Right games get their real stages**
+- Cover Up, Golden Road, Any Number, Dice Game and Money Game each have their own studio now, with big petals, bulb-lit arches and a shiny floor, for phone, Fold and wide screens.
+- Each has its real board and lit-up sign too: the pink Cover Up board with its trays, the Golden Road with four gold stands, Any Number's piggy bank, the green felt Dice Game table with its leather cup, and the Money Game board with stacks of cash.
+
 ## v0.102.2
 **Family Squabble, all dressed up**
 - The show has its real 1970s set now: the lit arch, the orange and gold petals, the brown carpet, a bulb-lit answer board with blue tiles, the families' long desks, the face-off stand with its two red buttons, the big red X and the Quick Five board.

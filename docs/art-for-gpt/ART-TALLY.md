@@ -50,7 +50,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | Baseball round 2 | `kit-baseball-round2.zip` | 15 | Baseball Round 2 — Art |
 | Shooter McGavin's Pro Tour, round 2 | `kit-golf-round2.zip` | 41 | Golf Round 2 — Art |
 | Sitabout Mini Golf: trick courses | `kit-minigolf-trick-courses.zip` | 43 | Mini Golf Trick Courses — Art |
-| The Price Is Right: Cover Up, Golden Road, Any Number, Dice Game, Money Game (the last table in the brief) | `kit-price-is-right-5-games.zip` | 26 | The Price Is Right — 5 New Games |
+| The Price Is Right: Cover Up, Golden Road, Any Number, Dice Game, Money Game (the last table in the brief) | `kit-price-is-right-5-games.zip` | 26 | **DONE: all 26 in the game (v0.102.3)** |
 
 ## 3. Older ones still waiting
 
@@ -63,7 +63,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | City textures, batch 8 | `kit-city-textures-batch8-part1..4of4.zip` | 43 | City Textures — Batch 8 |
 | City cars (19 models) | `kit-city-cars.zip` | 19 | City Cars — Art |
 | City radio station logos | `kit-city-radio-logos.zip` | 9 | City Radio Logos — Art |
-| Family Squabble (told you about it on Dec 24) | `family-squabble-art-kit.zip` (in Art Tally itself) | 47 | Family Squabble — Art |
+| Family Squabble (told you about it on Dec 24) | `family-squabble-art-kit.zip` (in Art Tally itself) | 47 | **36 IN (v0.102.2)**; still wanted: `logo`; the ten `host-*` on hold |
 
 ## 4. Characters and items
 

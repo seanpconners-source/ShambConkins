@@ -15,7 +15,7 @@ const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|mwr)-/,/^music:tpir
 // The Price Is Right's games share one art folder: each takes its own part of it (stage-<part>, <part>-*) and what they all use
 const PART={'cliff-hangers':['cliff'],'clock-game':['clock'],'plinko-show':['plinko'],'big-wheel':['wheel','cr-spin','cr-body'],'contestants-row':['row','wheel','cr'],'range-game':['range'],'safe-crackers':['safe'],'race-game':['race'],'punch-a-bunch':['punch'],
  'hi-lo':['hilo'],'three-strikes':['strikes'],'hole-in-one':['hole'],'squeeze-play':['squeeze'],'switch-game':['switch'],bonkers:['bonkers'],'lucky-seven':['lucky'],'shell-game':['shell'],'grocery-game':['grocery'],'ten-chances':['ten'],pathfinder:['path'],
- 'cover-up':['clock'],'golden-road':['clock'],'any-number':['clock'],'dice-game':['clock'],'money-game':['clock'],'price-bid-off':['*-logo'],'game-show-guide':['tv-frame','guide'],'wheel-of-fortune':[],'mega-money-quiz':[]};
+ 'cover-up':['cover'],'golden-road':['golden'],'any-number':['anynum','any-board'],'dice-game':['dicegame'],'money-game':['moneygame'],'price-bid-off':['*-logo'],'game-show-guide':['tv-frame','guide'],'wheel-of-fortune':[],'mega-money-quiz':[]};
 const ALL_SHARE=/^(curtain|host|model|model-2|nametag|cr-body-\d)$/,WORLDS=['jungle','factory','city','desert','space','hell','dimension','games'];
 // files that belong to another part of a big shared folder: not needed to start this game
 function elsewhere(id,k){if(k.startsWith('show:')&&PART[id]){const n=k.slice(5),own=PART[id];if(!own.length)return true;if(id!=='game-show-guide'&&ALL_SHARE.test(n))return false;

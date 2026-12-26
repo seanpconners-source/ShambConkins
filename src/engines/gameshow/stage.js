@@ -19,14 +19,17 @@ const STAGE_BORROW={range:'wheel',race:'wheel',row:'wheel',punch:'plinko',safe:'
 const STAGE_FLOOR={safe:[.625,.644,.635],range:[.606,.659,.661],race:[.65,.654,.649],punch:[.658,.659,.658],row:[.626,.647,.626],
  plinko:[.66,.65,.66],wheel:[.66,.66,.67],clock:[.65,.66,.66],cliff:[.66,.66,.66],showcase:[.656,.575,.655],
  hilo:[.657,.659,.656],hole:[.656,.657,.657],strikes:[.657,.657,.656],shell:[.656,.658,.657],squeeze:[.656,.654,.657],lucky:[.651,.657,.657],
- grocery:[.657,.658,.657],path:[.657,.657,.656],ten:[.656,.658,.657],bonkers:[.656,.657,.654],switch:[.653,.656,.657]};
+ grocery:[.657,.658,.657],path:[.657,.657,.656],ten:[.656,.658,.657],bonkers:[.656,.657,.654],switch:[.653,.656,.657],
+ cover:[.66,.661,.66],golden:[.661,.659,.659],anynum:[.66,.66,.66],dicegame:[.657,.66,.661],moneygame:[.66,.66,.66]};
 // the stage picture for this screen + how it's laid on it. floorY = put the picture's floor line at that screen y (zooms in as far as
 // it has to so the picture still covers the screen, at most ZMAX x); without it = plain cover. Drawn stage (no picture): floor at .63 H
-const ZMAX=1.7;
+const ZMAX=1.7,WHOLE=new Set(['cover','golden','anynum','dicegame','moneygame']);
 function stageFit(W,H,kind,floorY){const pk=k=>require("src/bgShape.js").pick(W,H,{tall:`stage-${k}-tall`,wide:`stage-${k}`,fold:`stage-${k}-fold`},SS.picture);
  let pic=pk(kind),fk=kind;if(!pic&&STAGE_BORROW[kind]){pic=pk(STAGE_BORROW[kind]);fk=STAGE_BORROW[kind];}
  if(!pic)return {pic:null,floor:kind==='cliff'?H*.66:H*.63};
  const iw=pic.width,ih=pic.height,sh=iw>ih*1.3?0:ih>iw*1.3?1:2,f=(STAGE_FLOOR[fk]||[.65,.65,.65])[sh],k0=Math.max(W/iw,H/ih);let k=k0,oy=(H-ih*k)/2;
+ // the kit-3 sets keep their whole width on every screen (arch, petals): the wall ends at floorY and only the floor is drawn longer
+ if(floorY!=null&&WHOLE.has(fk)){k=Math.max(W/iw,floorY/(f*ih));return {pic,k,ox:(W-iw*k)/2,oy:floorY-f*ih*k,floor:floorY,cut:f*ih,long:Math.max(1,(H-floorY)/((1-f)*ih*k))};}
  if(floorY!=null){k=Math.min(k0*ZMAX,Math.max(k0,floorY/(f*ih),(H-floorY)/((1-f)*ih)));oy=Math.min(0,Math.max(H-ih*k,floorY-f*ih*k));}
  return {pic,k,ox:(W-iw*k)/2,oy,floor:oy+f*ih*k};}
 // the floor line on screen for this game's stage (o.floorY as passed to drawStage)
@@ -35,6 +38,7 @@ function floorAt(W,H,kind,floorY){return stageFit(W,H,kind,floorY).floor;}
 function floorShadow(g,x,y,w,a=.38){g.save();const r=g.createRadialGradient(x,y,0,x,y,w/2);r.addColorStop(0,`rgba(0,0,0,${a})`);r.addColorStop(.6,`rgba(0,0,0,${a*.45})`);r.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=r;g.translate(x,y);g.scale(1,.16);g.translate(-x,-y);g.beginPath();g.arc(x,y,w/2,0,TAU);g.fill();g.restore();}
 function drawStage(g,W,H,kind,t,o={}){const F=stageFit(W,H,kind,o.floorY);
+ if(F.cut){const p=F.pic,w=p.width*F.k;g.drawImage(p,0,F.cut,p.width,p.height-F.cut,F.ox,F.floor-.5,w,(p.height-F.cut)*F.k*F.long+1);g.drawImage(p,0,0,p.width,F.cut,F.ox,F.oy,w,F.cut*F.k);return;}
  if(F.pic){g.drawImage(F.pic,F.ox,F.oy,F.pic.width*F.k,F.pic.height*F.k);return;}
  if(kind==='cliff')return drawAlpine(g,W,H,t);
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,kind==='wheel'?'#1a0a3a':'#2a0a2e');bg.addColorStop(.62,kind==='wheel'?'#3a1666':'#5a1240');bg.addColorStop(.63,'#1a1410');bg.addColorStop(1,'#060504');g.fillStyle=bg;g.fillRect(0,0,W,H);
