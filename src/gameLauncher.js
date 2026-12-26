@@ -3,6 +3,7 @@ const {gameById, selectGame, selectBoardGame, PHONE_TASK}=require("src/gameRegis
 const {levelFit,levelInfo,humiliation}=require("src/levels.js");
 const {bossById,BOSS_TIERS}=require("src/data/bosses.js");
 const {ENGINES}=require("src/engines/index.js");
+const {filesReady,filesSoon}=require("src/gameFiles.js");
 const {GameSession}=require("src/engines/session.js");
 const {animateRoulette}=require("src/roulette.js");
 const {showDialog, closeDialog, unlockDialog, updateBoard, toast}=require("src/ui.js");
@@ -250,6 +251,7 @@ async function requestGame({id=null,filter='all',origin='board',resume=false,ret
  // straight on theirs (owner, Dec 20); their mode is picked on the Arcade hero (arcadeConsole modePickHTML).
  let titleChoice=null;const own=ownTitle(game),titleOK=origin==='arcade'&&solo&&!duel&&!restart&&!!soloKindNow&&!boardCpu&&!own&&!guide&&!game.noTitle;
  if(titleOK){const canPick=soloAloneOK(game)&&!game.guideOnly,base=soloKind(game);
+  filesSoon(game);/* the download starts while they look at the title */
   const ts=await titleScreen({game,players:soloPlayers(run,soloSet.who),mode:'pre',canPick,kind:base,alone:canPick?(alone!=null?!!alone:lastAlone!=='cpu'):null,modeOK:modeOK(true)});
   if(!valid())return false;
   if(ts.action==='mode'){rememberMode(ts.id);launching=false;store.busy=false;return requestGame({id:ts.id,origin,solo,quick,title:true});}
@@ -272,6 +274,8 @@ async function requestGame({id=null,filter='all',origin='board',resume=false,ret
  // Arcade play uses the latest new-game screen picks (names + characters); the draft starts from the saved run.
  let players=soloKindNow&&!boardCpu?(duel?.players?duel.players.map(p=>({...p})):soloPlayers(run,soloSet.who)):origin==='board'?run.players:run?structuredClone(run.players).map((p,i)=>({...p,name:store.setupNames?.[i]||p.name,character:store.setupSelected?.[i]||p.character})):[newPlayer(store.setupNames?.[0]??'Sean',store.setupSelected?.[0]||'sean',0),newPlayer(store.setupNames?.[1]??'Amber',store.setupSelected?.[1]||'amber',1)];
  if(alone&&soloKindNow==='game'&&!duel)players.length=1;
+ // its pictures, sounds and songs first (owner, Dec 25), so it runs the way it was meant to from the first second
+ if(!await filesReady(game,{back:origin!=='board'&&!duel,alive:valid})){launching=false;store.busy=false;if(valid()&&origin!=='board'&&!duel)hooks.arcade();return false;}
  if(duel&&netNative(game))return netGame(game,duel,valid);
  if(soloKindNow==='turns')return soloTurnRounds(game,players,soloSet,valid,duel);
  let delivered=false,getEvidence=()=>null;

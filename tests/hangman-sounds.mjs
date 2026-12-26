@@ -12,7 +12,7 @@ await page.goto(url,{waitUntil:'domcontentloaded',timeout:120000});await page.wa
 await page.evaluate(()=>{const P=window.ShambConkins.store.profile;P.settings.music=true;P.settings.sound=true;});
 const launch=id=>page.evaluate(id=>{window.ShambConkins.requestGame({id,origin:'arcade',quick:true});},id);
 const state=()=>page.evaluate(()=>{const m=window.ShambConkins.store.session?.debug?.sunset;return m?{song:m.song(),on:m.playing()}:null;});
-const wait=async(test,ms=30000)=>{const t=Date.now();let s;while(Date.now()-t<ms){s=await state();if(s&&test(s))return s;await page.evaluate(()=>document.querySelector('.pass-overlay [data-ready]')?.click());await page.waitForTimeout(150);}return s;};
+const wait=async(test,ms=30000)=>{const t=Date.now();let s;while(Date.now()-t<ms){s=await state();if(s&&test(s))return s;await page.evaluate(()=>{[...document.querySelectorAll('#dialog[open] button')].find(b=>/^Start game/.test(b.textContent.trim()))?.click();document.querySelector('.pass-overlay [data-ready]')?.click();});await page.waitForTimeout(150);}return s;};
 const leave=async()=>{await page.evaluate(()=>{window.ShambConkins.store.session?.finish([1,0],'test');});await page.waitForTimeout(500);await page.evaluate(()=>{document.querySelectorAll('#dialog[open] button.primary').forEach(b=>b.click());});await page.waitForTimeout(400);};
 const songs=[];
 for(const id of ['django-hangman','django-hangman-showdown','django-hangman-wanted']){
@@ -44,7 +44,7 @@ for(const id of ['django-hangman','django-hangman-showdown','django-hangman-want
 }
 check(new Set(songs).size===songs.length,'each game got a different song: '+songs.join(', '));
 // Music off: no jingle, no song, the game still runs
-await page.evaluate(()=>{window.ShambConkins.store.profile.settings.music=false;});await launch('django-hangman');await page.waitForTimeout(2500);
+await page.evaluate(()=>{window.ShambConkins.store.profile.settings.music=false;});await launch('django-hangman');await wait(()=>false,5000);
 const off=await state();check(off&&!off.song&&!off.on,'Music setting off: silence '+JSON.stringify(off));await leave();
 const errs=errors.filter(x=>!/favicon|net::|Failed to load resource/.test(x));check(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
 await browser.close();console.log(bad?`${bad} problem(s)`:'HANGMAN SOUNDS OK');process.exit(bad?1:0);

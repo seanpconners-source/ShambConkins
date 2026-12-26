@@ -45,5 +45,5 @@ function picture(name){const url=USER['golf:'+name];if(!url||typeof Image==='und
  let e=imgs.get(name);if(!e){e={img:new Image(),ok:false};e.img.decoding='async';e.img.onload=()=>{e.ok=true;ver++;};e.img.src=url;imgs.set(name,e);}return e.ok?e.img:null;}
 const has=name=>!!USER['golf:'+name];
 function preload(names=Object.keys(SLOTS)){for(const n of names)if(has(n))picture(n);}
-function ready(names=Object.keys(SLOTS),ms=6000){preload(names);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+function ready(names=Object.keys(SLOTS),ms=6000){names=require('src/bgShape.js').forShape([...names].filter(n=>has(n)));preload(names);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
 Object.assign(exports,{GOLFER,TREES,TREES2:Object.keys(TREES2),MARKS:Object.keys(MARKS),GROUND:[...Object.keys(TURF).slice(0,7).map(k=>'turf-'+k),'tuft-grass','tuft-fescue','tuft-dry'],SLOTS,picture,has,preload,ready,version:()=>ver});

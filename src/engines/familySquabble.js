@@ -7,6 +7,9 @@
 // three strikes, then the other family gets one STEAL. Rounds count single, single, double, triple; first to 300 plays the QUICK FIVE (two
 // of them, five questions each, 200 people = $10,000). You type the answers for your whole family (rules.js forgives typos).
 // One player = your family against a guest family. Two players on one phone = a family each. The board game plays two quick rounds.
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
+const {faceKeys}=require('src/gameFiles.js');
+const CM=require('src/engines/gameshow/commercials.js');
 const {escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
 const {isCpu,cpuSkill}=require('src/engines/cpuKit.js');
@@ -71,16 +74,19 @@ async function familySquabble(s){
  const boards=[],fives=[];{const old=new Set(seenIds()),l=QUESTIONS.filter(q=>!old.has(q.id));for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}
   const wrong=q=>{const w=[];for(let k=0;k<40&&w.length<8;k++){const t=k%3?JOKES[Math.floor(rnd()*JOKES.length)]:QUESTIONS[Math.floor(rnd()*QUESTIONS.length)].a[0].say;if(!w.includes(t)&&RU.match(q,t)<0)w.push(t);}return w;},open=q=>{const o=RU.survey(q,SAME);o.w=wrong(o);return o;};
   for(const q of l){if(fives.length<5&&q.a.length>=6&&q.q.length<=78&&/^(Name|Tell me|What)/.test(q.q))fives.push(open(q));else if(boards.length<8)boards.push(open(q));else if(fives.length>=5)break;}}
+ // on the phone before the show opens: those questions in his voice, the faces, the names, the commercial
+ const asked=[...boards.slice(0,quick?2:5),...(quick?[]:fives)],BREAK=quick?null:CM.pickBreak({airs:'fam',rand:R});
+ if(!await s.getReady([...asked.map(q=>CLIPS.get(q.id)).filter(Boolean).map(c=>'music:fam-qp-'+c[0]),...faceKeys(T.flatMap(t=>t.m.map(p=>p.id))),...T.flatMap(t=>t.m.map(p=>'music:ann-'+require('src/data/tpirVoice.js').nameKey(p.say||p.name))),...CM.breakKeys(BREAK)],{decode:false}))return;
  // Lucky reading them: 16 clips to a file, cut out here (a question without one is only the caption)
- const voices=Promise.all([...boards.slice(0,quick?2:5),...(quick?[]:fives)].map(async q=>{const c=CLIPS.get(q.id),u=c&&USERP['music:fam-qp-'+c[0]];if(!u)return;try{const b=await assetBytes(u);snd.add('q-'+q.id,b.slice(c[1],c[1]+c[2]));}catch{}}));
+ const voices=Promise.all(asked.map(async q=>{const c=CLIPS.get(q.id),u=c&&USERP['music:fam-qp-'+c[0]];if(!u)return;try{const b=await assetBytes(u);snd.add('q-'+q.id,b.slice(c[1],c[1]+c[2]));}catch{}}));
  // ---- what the shots draw
  const st={shot:'title',t0:0,f:0,k:0,q:null,open:new Set(),flip:new Map(),bank:0,mult:1,strikes:0,x:null,hp:'talk',hx:0,shout:null,banner:null,lt:null,lit:-1,buzz:-1,pair:[0,0],kiss:null,still:0,rows:[],total:0,talk:false,tags:false,walkT:0,mood:'win'};
- let time=0,hurry=false,waiting=0,calm=0,adDraw=null,held=false,buzzWait=null,asking=null,askNow=null,typeNow=null;
+ let time=0,calm=0,adDraw=null,held=false,buzzWait=null,asking=null,askNow=null,typeNow=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,kiss:null,tags:false,...o,shot,t0:time});};
- const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
+ const pace=createPacer(s,{snd,fast:()=>FAST()}),nap=pace.nap;
  const readMs=(t,min=1700)=>Math.max(min,900+String(t).length*55);
  const caption=h=>{cap.innerHTML=h||'';};
- async function hear(p){let done=false;p.then(()=>{done=true;});await new Promise(r=>{waiting++;const f=()=>{if(done||!s.alive||hurry||FAST()>2.5){hurry=false;waiting--;snd.skip();return r();}setTimeout(f,30);};f();});}
+ const hear=async p=>{if(FAST()>2.5)snd.skip();else await pace.hear(p);};
  async function say(key,o={}){if(!s.alive)return;const p=snd.say(key,o),ann=p.who==='ann';caption(`<b>${ann?'Announcer':'Lucky'}:</b> ${e(p.text)}`);st.talk=!ann;await hear(p);st.talk=false;if(!s.alive)return;if(FAST()>=2.5)await nap(1300);else if(!quick)await nap(260);}
  const shout=(text,x=.5)=>{st.shout={text,x};};
  const banner=(text,col='#ffd76a',secs=2.2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
@@ -88,7 +94,7 @@ async function familySquabble(s){
  const gone=()=>!s.alive,setScores=()=>s.setScores?.(s.players.map((_,i)=>T[i].score+T[i].cash));
  // ---- touch: the buzzer, else a tap hurries things along
  const buzzAt=(x)=>{if(!buzzWait)return;const both=T[0].human&&T[1].human,f=both?(x<s.W/2?0:1):T[0].human?0:1;buzzWait(f);};
- g.canvas.addEventListener('pointerdown',ev=>{if(s.paused)return;const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width;if(buzzWait)return buzzAt(x);if(waiting&&!asking&&!askNow&&time>calm)hurry=true;});
+ onShowTap(s,ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width;if(buzzWait)return buzzAt(x);if(!asking&&!askNow&&time>calm)pace.tap();});
  const onKey=ev=>{if(s.paused||!buzzWait||ev.repeat)return;const k=ev.key.toLowerCase();if(k===' '||k==='enter')buzzAt(0);else if(k==='a')buzzAt(0);else if(k==='l')buzzAt(s.W);};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
  function buttons(list){bar.innerHTML='';return new Promise(res=>{asking=v=>{asking=null;bar.innerHTML='';calm=time+.6;res(v);};for(const [label,val,cls] of list){const b=document.createElement('button');b.className='sq-btn '+(cls||'');b.textContent=label;b.onclick=()=>{vibrate(10);asking?.(val);};bar.append(b);}});}
  // the answer box sits at the TOP (a phone's keyboard covers the bottom half). Resolves with the text, '' = pass / out of time
@@ -106,7 +112,7 @@ async function familySquabble(s){
   const w=Math.min(maxW,Math.max(...lines.map(l=>g.measureText(l).width))+fs*1.4),h=lines.length*fs*1.15+fs*.8;x=clamp(x,w/2+6,s.W-w/2-6);if(tail){g.fillStyle='#fffaf0';g.beginPath();g.moveTo(clamp(tail[0],x-w*.3,x+w*.3)-fs*.5,y+h-3);g.lineTo(clamp(tail[0],x-w*.3,x+w*.3)+fs*.5,y+h-3);g.lineTo(tail[0],Math.max(y+h+4,Math.min(tail[1],y+h+fs*1.1)));g.fill();}
   g.fillStyle='#fffaf0';g.strokeStyle='#7a2c08';g.lineWidth=3;g.beginPath();g.roundRect(x-w/2,y,w,h,fs*.7);g.fill();g.stroke();lines.forEach((l,i)=>txt(g,l,x,y+fs*.98+i*fs*1.15,fs,'#3a1604'));g.restore();return h;}
  // five in a row behind their desk, feet hidden; (x0,x1) the space, base = the bottom edge of the desk, hh = people's height
- function lineup(f,x0,x1,base,hh,o={}){const t=T[f],w=x1-x0,dh=o.desk??hh*.47,gap=Math.min(w/5.15,hh*.36),cx=(x0+x1)/2,fy=base+hh*.02,xs=t.m.map((_,k)=>cx+(k-2)*gap);
+ function lineup(f,x0,x1,base,hh,o={}){const t=T[f],w=x1-x0,dh=o.desk??hh*.47,gap=Math.min(w/5.15,hh*.36),cx=(x0+x1)/2,own=SQ.has('desk-left'),fy=base-(own&&!o.noDesk?dh*.22:-hh*.02),xs=t.m.map((_,k)=>cx+(k-2)*gap);
   t.m.forEach((m,k)=>{const lit=st.lit===k&&st.f===f;if(lit&&st.tags){const y=fy-hh*.62,q=g.createRadialGradient(xs[k],y,4,xs[k],y,hh*.4);q.addColorStop(0,'rgba(255,240,180,.6)');q.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=q;g.fillRect(xs[k]-hh*.4,y-hh*.4,hh*.8,hh*.8);}D.person(g,s,m,xs[k],fy-(lit?hh*.02:0),hh*(k%2?.97:1),{t:time,dir:f?-1:1});});
   const dw=Math.min(w*1.02,gap*5.3);if(!o.noDesk)D.desk(g,cx-dw/2,base-dh,dw,dh+2,f,t.fam,t.score,time,o.lit);return {xs,fy,hh,dh,top:fy-hh};}
  function tag(name,sub,x,y,w){const h=clamp(w*.3,30,54);g.save();g.fillStyle='rgba(42,16,4,.94)';g.strokeStyle='#f4c65a';g.lineWidth=2;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,8);g.fill();g.stroke();txt(g,name,x,y-(sub?h*.17:0),h*.42,'#fff6e0',{max:w*.92});if(sub)txt(g,sub,x,y+h*.24,h*.3,'#ffd76a',{max:w*.92});g.restore();}
@@ -120,11 +126,11 @@ async function familySquabble(s){
   switch(st.shot){
   case 'title':D.backdrop(g,W,H,time,'title-bg');D.logo(g,W/2,F.top+room*.5,Math.min(W*.84,room*1.15,760)*(1+.015*Math.min(lt,5)),time);break;
   // THE FAMILY PORTRAIT: they hold still like a painting, then come alive
-  case 'portrait':{D.backdrop(g,W,H,time,'set-family');const w=Math.min(W*.84,room*1.3),h=Math.min(room*.72,w*.96),x=(W-w)/2,y=F.top+(room-h)*.34,hh=Math.min(h*1.6,w*1.06);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const q=g.createRadialGradient(x+w/2,y+h*.4,0,x+w/2,y+h*.4,w*.7);q.addColorStop(0,'#c98a4a');q.addColorStop(1,'#4a200a');g.fillStyle=q;g.fillRect(x,y,w,h);
+  case 'portrait':{D.backdrop(g,W,H,time,'set-family');const own=SQ.has('frame'),w=Math.min(W*(own?.77:.84),room*(own?1.12:1.3)),h=Math.min(own?(room-fs*2)/1.4:room*.72,w*.96),x=(W-w)/2,y=own?F.top+h*.2+(room-fs*2-h*1.4)*.4:F.top+(room-h)*.34,hh=Math.min(h*1.6,w*1.06);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const q=g.createRadialGradient(x+w/2,y+h*.4,0,x+w/2,y+h*.4,w*.7);q.addColorStop(0,'#c98a4a');q.addColorStop(1,'#4a200a');g.fillStyle=q;g.fillRect(x,y,w,h);
    const ord=[3,4,1,2,0],pos=[.5,.27,.73,.12,.88];for(const k of ord){const m=T[st.f].m[k];if(!m)continue;const back=k>2;D.person(g,s,m,x+w*pos[k],y+h+hh*(k===0?.47:back?.28:.36),hh*(k===0?1:.96),{t:st.still?0:time,pose:st.still?'stand':m.pose,mood:st.still?'normal':m.mood,dir:pos[k]<.5?1:-1});}
-   if(st.still){g.fillStyle='rgba(120,70,20,.28)';g.fillRect(x,y,w,h);}g.restore();D.frame(g,x,y,w,h);txt(g,T[st.f].fam,W/2,y+h+Math.min(w,h)*.085+fs*1.1,fs*1.35,'#ffd76a',{font:D.FAT,w:700,stroke:'#3a1604',max:W*.92});break;}
+   if(st.still){g.fillStyle='rgba(120,70,20,.28)';g.fillRect(x,y,w,h);}g.restore();D.frame(g,x,y,w,h);txt(g,T[st.f].fam,W/2,own?y+h*1.2+fs*.95:y+h+Math.min(w,h)*.085+fs*1.1,fs*1.35,'#ffd76a',{font:D.FAT,w:700,stroke:'#3a1604',max:W*.92});break;}
   case 'wide':{const bd=D.backdrop(g,W,H,time,'set-wide'),y0=split(F),base=F.bot;if(F.wide){const bw=W*.3,bh=Math.min(room*.62,bw*.9);if(st.q)boardAt((W-bw)/2,F.top,bw,bh);const hh=Math.min(room*.62,W*.2);lineup(0,W*.0,W*.36,base,hh,{lit:true});lineup(1,W*.64,W,base,hh,{lit:true});D.host(g,W*(st.hx?.5-.3*(1-D.ease(clamp(lt/2.4,0,1))):.5),base+hh*.02,hh*1.12,st.hx&&lt<2.4?(Math.floor(time*4)%2?'walk1':'walk2'):st.hp,time,st.talk);}
-   else{const avail=base-y0,hh=Math.min(avail*.44,W*.46);lineup(0,W*.02,W*.98,y0+avail*.46,hh,{lit:true});lineup(1,W*.02,W*.98,base,hh,{lit:true});D.host(g,W*(st.hx?.86+.2*(1-D.ease(clamp(lt/2.4,0,1))):.86),base+hh*.03,hh*1.16,st.hx&&lt<2.4?(Math.floor(time*4)%2?'walk1':'walk2'):st.hp,time,st.talk,-1);}break;}
+   else{const avail=base-y0,hh=Math.min(avail*.44,W*.46);lineup(0,W*.02,W*.98,bd.stage?clamp(bd.stage,y0+hh,Math.max(y0+hh,base-hh*1.02)):y0+avail*.46,hh,{lit:true});lineup(1,W*.02,W*.98,base,hh,{lit:true});D.host(g,W*(st.hx?.86+.2*(1-D.ease(clamp(lt/2.4,0,1))):.86),base+hh*.03,hh*1.16,st.hx&&lt<2.4?(Math.floor(time*4)%2?'walk1':'walk2'):st.hp,time,st.talk,-1);}break;}
   case 'host':{D.backdrop(g,W,H,time,'set-host',{zoom:1.04+.01*Math.min(lt,6)});const h=Math.min(room*1.5,W*1.75);D.host(g,W/2,F.top+h*1.04,h,st.hp,time,st.talk);if(st.kiss!=null)D.hearts(g,W/2+h*.06,F.top+h*.2,W*1.02,F.top+room*.12,time-st.kiss,clamp(W*.05,16,34));break;}
   // one family, Lucky beside them on wide screens
   case 'family':{D.backdrop(g,W,H,time,'set-family');const y0=split(F),avail=F.bot-y0,withHost=st.withHost,side=st.f?1:-1,hw=withHost?W*(F.wide?.2:.23):0,hh=Math.min(avail*(F.wide?.86:.8),(W-hw)*(F.wide?.34:.56)),x0=st.f===0?hw:0,L=lineup(st.f,x0,x0+W-hw,F.bot,hh,{lit:st.f===st.turn});
@@ -136,11 +142,11 @@ async function familySquabble(s){
    if(st.shout)bubble(st.shout.text,cx,Math.max(y0+2,F.bot+hh*.32-hh*1.04-fs*2.4),W*.82,fs*1.1,[cx,F.bot+hh*.32-hh*.98]);break;}
   // one of them and Lucky at the desk
   case 'member':{D.backdrop(g,W,H,time,'set-family');const y0=split(F),avail=F.bot-y0,h=Math.min(avail*(F.wide?1.5:1.34),W*(F.wide?.62:1.2)),m=T[st.f].m[st.k],mx=W*(st.f===0?.36:.64),hx=W*(st.f===0?.74:.26),top=F.bot-Math.min(avail*.92,h*.62);
-   g.save();g.beginPath();g.rect(0,0,W,F.bot);g.clip();D.host(g,hx,top+h*1.03,h*1.03,st.hp,time,st.talk,st.f===0?-1:1);D.person(g,s,m,mx,top+h*1.02,h,{t:time,dir:st.f===0?1:-1});g.restore();const dh=avail*.2;D.desk(g,-W*.06,F.bot-dh,W*1.12,dh+3,st.f,T[st.f].fam,T[st.f].score,time,true);
+   g.save();g.beginPath();g.rect(0,0,W,F.bot);g.clip();D.host(g,hx,top+h*1.03,h*1.03,st.hp,time,st.talk,st.f===0?-1:1);D.person(g,s,m,mx,top+h*1.02,h,{t:time,dir:st.f===0?1:-1});g.restore();const dh=SQ.has('desk-left')?Math.max(avail*.2,Math.min(avail*.38,W*.17)):avail*.2;D.desk(g,-W*.06,F.bot-dh,W*1.12,dh+3,st.f,T[st.f].fam,T[st.f].score,time,true);
    if(st.shout)bubble(st.shout.text,W/2,Math.max(y0+2,top-fs*1.2),W*.86,fs*1.15,[mx,top+h*.03]);if(st.strikes)strikes(st.f===0?W*.86:W*.14,F.bot-dh-room*.05,clamp(room*.075,24,54));break;}
   // the face-off
   case 'faceoff':{D.backdrop(g,W,H,time,'set-faceoff');const y0=split(F),avail=F.bot-y0,h=Math.min(avail*.9,W*(F.wide?.36:.62)),fy=F.bot-2,th=h*.5,dx=Math.min(W*.31,h*.52);D.host(g,W/2,fy-h*.05,h*1.04,st.hp,time,st.talk);
-   for(const f of [0,1]){const m=T[f].m[st.pair[f]];D.person(g,s,m,W/2+(f?1:-1)*dx,fy,h,{t:time,dir:f?-1:1,pose:st.buzz===f?'buzz':m.pose});if(st.names)tag(m.short,T[f].fam,clamp(W/2+(f?1:-1)*dx*1.12,W*.2,W*.8),fy-22,Math.min(W*.38,230));}
+   for(const f of [0,1]){const m=T[f].m[st.pair[f]];D.person(g,s,m,W/2+(f?1:-1)*dx,fy,h,{t:time,dir:f?-1:1,pose:st.buzz===f?'buzz':m.pose});if(st.names){const tw=Math.min(W*.38,230),off=Math.max(dx*1.12,tw/2+h*.27);tag(m.short,T[f].fam,clamp(W/2+(f?1:-1)*off,tw/2+4,W-tw/2-4),fy-22,tw);}}
    D.table(g,W/2,fy+h*.01,th,time,st.buzz);
    if(buzzWait){const both=T[0].human&&T[1].human,p=.6+.4*Math.sin(time*7),z=clamp(W*.055,20,38);if(both){for(const f of [0,1]){g.save();g.globalAlpha=.1+.1*p;g.fillStyle=D.SIDE[f].col;g.fillRect(f?W/2:0,y0,W/2,H-y0);g.restore();txt(g,'TAP!',W*(f?.86:.14),y0+z,z,`rgba(255,240,180,${p})`,{font:D.FAT,w:700,stroke:'#3a1604'});}}else txt(g,'TAP TO BUZZ IN!',W/2,y0+z*.8,z,`rgba(255,240,180,${p})`,{font:D.FAT,w:700,stroke:'#3a1604',max:W*.9});}
    if(st.shout)bubble(st.shout.text,W/2+(st.buzz===1?1:-1)*dx*.7,Math.max(y0+2,fy-h*1.08-fs*2),W*.6,fs,[W/2+(st.buzz===1?1:-1)*dx,fy-h*.98]);break;}
@@ -203,8 +209,8 @@ async function familySquabble(s){
   const left=[...Array(n).keys()].filter(i=>!st.open.has(i)).reverse();if(left.length){cut('board',{hp:'point'});if(!quick)await say('rest');for(const i of left){if(gone())return;st.open.add(i);st.flip.set(i,time);snd.sfx.ding();caption(`<b>${e(st.q.a[i].say.toUpperCase())}</b>: ${st.q.a[i].pts}`);await nap(quick?700:1250);}await nap(700);}
   poses(0,'stand');poses(1,'stand');if(gone())return;st.q=null;st.strikes=0;st.turn=-1;cut('wide',{hp:'talk'});caption(`<b>${e(T[0].fam)}</b> ${T[0].score} · <b>${e(T[1].fam)}</b> ${T[1].score}`);await nap(quick?1500:3000);}
  // ---- a commercial, like every show on the channel
- async function commercial(){cut('host',{hp:'talk'});await say('break');if(gone())return;snd.musicOff(.3);caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;const CM=require('src/engines/gameshow/commercials.js'),o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};snd.musicOff(.3);
-  const c=CM.pickSpot({airs:'fam',rand:R});if(c.spot)await CM.playSpot(c.spot,o);else await CM.playTpirAd(CM.nextTpirAd(R),o);adDraw=null;if(gone())return;caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;snd.musicOff(.5);cut('host',{hp:'talk'});await say('back');}
+ async function commercial(){cut('host',{hp:'talk'});await say('break');if(gone())return;snd.musicOff(.3);caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;const o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};snd.musicOff(.3);
+  await CM.playBreak(BREAK||CM.pickBreak({airs:'fam',rand:R}),o);adDraw=null;if(gone())return;caption('');cut('title');snd.cue('theme',{vol:.5});snd.crowd('applause',.4);await nap(2600);if(gone())return;snd.musicOff(.5);cut('host',{hp:'talk'});await say('back');}
  // ---- THE QUICK FIVE
  async function quickFive(f){fives.forEach(markSeen);const t=T[f];st.f=f;st.banner=null;st.rows=fives.map(()=>({}));st.total=0;st.q=null;poses(f,'stand');cut('host',{hp:'cheer'});snd.cue('sting',{vol:.6});await say('five-1');if(gone())return false;
   for(const turn of [0,1]){const k=turn?0:Math.min(1,t.m.length-1),m=t.m[k];st.k=k;cut('quick',{f,k,hp:'talk',lt:null});caption(`<b>${e(m.short)}</b>${turn?'':' goes first'}`);await nap(1500);if(turn)await say('five-2');if(gone())return false;await say('five-go');if(gone())return false;
@@ -216,9 +222,9 @@ async function familySquabble(s){
    for(let n=0;n<5;n++){const q=fives[n],text=said[n]||'',i=text?RU.match(q,text):-1,p=i>=0?q.a[i].pts:0,row=st.rows[n];caption(`${e(q.q)}`);row[turn?'b':'a']=text;snd.sfx.click();await nap(1500);if(gone())return false;row[turn?'pb':'pa']=p;st.total+=p;if(p){snd.sfx.ding();snd.crowd(p>=25?'cheer':'applause',.35);m.pose='clap';}else{snd.sfx.buzz();snd.crowd('aww',.35);m.pose='sad';}m.mood=p?'win':'sad';await nap(p>=25?1500:1200);if(gone())return false;if(st.total>=RU.FIVE_GOAL)break;}
    if(st.total>=RU.FIVE_GOAL)break;await nap(900);}
   const ok=st.total>=RU.FIVE_GOAL;t.cash=ok?RU.FIVE_PRIZE:st.total*RU.FIVE_POINT;setScores();st.mood=ok?'win':'good';poses(f,'cheer','win');snd.cue('win',{vol:.7});snd.crowd('cheer',.65);cut('win',{f,hp:ok?'cheer':'sorry'});banner(ok?'TEN THOUSAND DOLLARS!':`${money(t.cash)}!`,'#9dff8a',4);await say(ok?'five-win':'five-lose');if(gone())return false;await nap(2600);return ok;}
- s.debug={engine:'squabble',st,T,D,get waiting(){return buzzWait?'buzz':askNow?'type':asking?'ask':'';},buzz:f=>buzzWait?.(f),type:v=>typeNow?.(v),pass:()=>askNow?.(''),choose:v=>asking?.(v),skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},fives,boards};
+ s.debug={pace,engine:'squabble',st,T,D,get waiting(){return buzzWait?'buzz':askNow?'type':asking?'ask':'';},buzz:f=>buzzWait?.(f),type:v=>typeNow?.(v),pass:()=>askNow?.(''),choose:v=>asking?.(v),skip(){pace.tap();},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},fives,boards};
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...taken,...crowdIds.map(c=>c.id)],5000);
- await Promise.all([SQ.ready(SQ.SLOT_NAMES.filter(n=>SQ.tierOf(n)<3&&!n.startsWith('body-')),6000),D.readyBodies(6000),Promise.race([voices,new Promise(r=>setTimeout(r,8000))])]);await faces;if(gone())return;
+ await Promise.all([SQ.ready(SQ.SLOT_NAMES.filter(n=>!n.startsWith('body-')),6000),D.readyBodies(6000),Promise.race([voices,new Promise(r=>setTimeout(r,8000))])]);await faces;if(gone())return;
  // ---- the open
  cut('title');snd.cue('theme',{vol:.6,loop:true});snd.crowd('applause',.45);await nap(1200);await say('ann-open');if(gone())return;
  if(!quick){for(const f of [0,1]){cut('portrait',{f,still:1});await say(f?'ann-versus':'ann-meet');if(gone())return;caption(`<b>Announcer:</b> The ${e(T[f].sur)} family!`);await nap(900);poses(f,'wave','win');T[f].m[0].pose='cheer';st.still=0;snd.crowd('cheer',.45);await hear(snd.name(T[f].m[0].say));await nap(2600);poses(f,'stand');if(gone())return;}

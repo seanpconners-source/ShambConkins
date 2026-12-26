@@ -191,9 +191,12 @@ function moneyBanner(g,W,H,big,small,a=1,col='#ffe23a'){g.save();g.globalAlpha=a
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const TPIR_GAIN={'wheel-dollar':1.16,'showcase-win':.64,'range-game-full':.28,'ding-ding-ding':1.6,'safe-creak':2.24,'safe-slam':1.16,'applause':0.6,'first-chip':0.92,'gay-winner':4.0,'barkers-bargain-bar':0.41,'bell':0.58,'big-winner':0.33,'bumper':0.72,'buzzer-losing-horn-2':0.69,'buzzer-losing-horn':0.46,'buzzer-overbid-2':0.92,'buzzer-overbid':0.92,'buzzer-wrong':0.37,'buzzer':0.57,'check-game':0.38,'cliff-hangers-crash-2':0.52,'cliff-hangers-crash':0.50,'cliff-hangers':0.28,'come-on-down':0.35,'consolation-prize':0.46,'credit-card':0.52,'ding':0.53,'grand-game':0.29,'hurdles-gun-2':1.11,'hurdles-gun':1.02,'hurdles':0.51,'ineligible':0.45,'losing-horn':0.51,'main-street':0.50,'new-car':0.25,'one-away-horn-2':0.51,'one-away-horn':0.35,'pathfinder-bell':0.45,'pathfinder-wrong':0.72,'penny-ante':0.52,'perfect-bid':0.45,'phone-home-game':0.43,'plinko':0.51,'race-game':0.43,'range-game':0.18,'safe-crackers':0.62,'showcase-1':0.42,'showcase-2':0.38,'showcase-3':0.35,'showcase-4':0.23,'showcase-showdown':0.38,'siren':0.44,'super-ball':0.30,'switcharoo':0.46,'theme':0.34,'train-2':0.58,'train-3':0.54,'train':0.55,'tugboat-2':0.69,'tugboat-3':0.64,'tugboat':0.54,'wheel-beep':0.30,'winner':0.48};
 const HC=require('src/engines/gameshow/houseCrowd.js').HOUSE,HOUSE_AS={applause:HC.applause,'crowd-aww':HC.aww,'crowd-cheer':HC.cheer};// the crowd recordings every show shares
-const clipBufs={},clipLoading={};
-function loadClip(a,n){const url=USERP['music:'+(n.startsWith('deal-')?'':'tpir-')+n];if(!url||clipBufs[n]||clipLoading[n]||typeof fetch==='undefined')return;clipLoading[n]=1;
- fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{clipBufs[n]=buf;}).catch(()=>{clipLoading[n]=0;});}
+const clipBufs={},clipLoading={},clipWait={};
+function loadClip(a,n){const url=USERP['music:'+(n.startsWith('deal-')?'':'tpir-')+n];if(clipBufs[n]&&said.has(n)){const v=said.get(n);said.delete(n);said.set(n,v);}if(!url||clipBufs[n]||clipLoading[n]||typeof fetch==='undefined')return;clipLoading[n]=1;
+ return clipWait[n]=fetch(url).then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(buf=>{clipBufs[n]=buf;if(n.startsWith('v-'))spoken(n,buf);}).catch(()=>{clipLoading[n]=0;});}
+// the voice lines: unpacked when they're about to be said, only the last VOICE_MB of them kept (all 1,500 at once were 930 MB of memory:
+// an iPad drops the sound or closes the page)
+const VOICE_MB=48,said=new Map();function spoken(n,buf){said.set(n,buf.length*buf.numberOfChannels*4/1e6);let mb=0;for(const v of said.values())mb+=v;for(const [k,v] of said){if(mb<=VOICE_MB||k===n)break;mb-=v;said.delete(k);delete clipBufs[k];clipLoading[k]=0;}}
 // VOICES AND THE AUDIENCE YELLING (owner, Nov 25: speech soundbites + "more crowd sounds yelling prices and chatter and cheering";
 // he'll find recordings): drop-in recordings assets/music/tpir-<key>.mp3 (or several takes tpir-<key>-1, -2 ... picked at random).
 // Every key is optional: a game asks for one and nothing plays when it isn't in. Keys: say-come-on-down, say-lets-play,
@@ -267,7 +270,7 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
  const ac=()=>{if(!on())return null;A=audioContext();if(!A)return null;if(!out){out=A.createGain();out.gain.value=.55;out.connect(A.destination);}return A;};
  let clipOut=null,bed=null,bedTimer=null,holdTo=0;const playing=new Set();
  const want=[...SHOW_CLIPS,...HC.applause,...VOICE_KEYS.flatMap(takesOf),...TV.linesFor(opts.voice).filter(k=>!k.startsWith('ep-ad-')).flatMap(k=>takesOf('v-'+k)),...(opts.song?[opts.song]:[]),...(opts.clips||[])];
- if(on()){const a=audioContext();if(a)want.forEach(n=>loadClip(a,n));}
+ if(on()){const a=audioContext();if(a)want.forEach(n=>{if(!n.startsWith('v-'))loadClip(a,n);});}
  // play recording n now (or `at` s later); max = cut it short with a fade. Returns null if it isn't loaded (= use the synth)
  function clip(n,o={}){const a=ac(),b=clipBufs[n];if(!a||!b)return null;if(!clipOut){clipOut=a.createGain();clipOut.gain.value=1;clipOut.connect(a.destination);}
   const rate=o.rate||1,off=o.off||0,full=(b.duration-off)/rate,t0=a.currentTime+(o.at||0),src=a.createBufferSource(),g=a.createGain(),v=(TPIR_GAIN[n]??(n.startsWith('v-')?VGAIN:.5))*(o.vol??1),len=o.max?Math.min(o.max,full):full,fo=o.fout??.45;
@@ -367,13 +370,18 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
  // one of the takes of a voice/crowd recording (null = none in: the caller carries on without it); never the same take twice running
  // order: a real recording of the key, then o.alt (a generated line that fits better, e.g. with the player's name), then the generated
  // stand-in v-<key>. The host never talks over himself: a new line cuts the one still playing (o.host)
- const lastTake={};let hostClip=null,talkEnd=0;function take(key,o){const ns=takesOf(key).filter(n=>clipBufs[n]);if(!ns.length)return null;let n=ns[Math.floor(Math.random()*ns.length)];
+ const lastTake={};let hostClip=null,talkEnd=0,lateN=0;function take(key,o){const ns=takesOf(key).filter(n=>clipBufs[n]);if(!ns.length)return null;let n=ns[Math.floor(Math.random()*ns.length)];
   if(ns.length>1&&n===lastTake[key])n=ns[(ns.indexOf(n)+1)%ns.length];lastTake[key]=n;return clip(n,o);}
- function voice(key,o={}){const isSay=key.startsWith('say-')||key.startsWith('v-');if(isSay&&hostClip){try{hostClip.g.gain.setTargetAtTime(.0001,ac()?.currentTime||0,.03);hostClip.src.stop((ac()?.currentTime||0)+.15);}catch{}hostClip=null;}
+ function voice(key,o={}){
+  // still packed: unpack it (a blink, the file is on the device) and say it then
+  if(!o.late){const a=ac(),keys=[key,o.alt,key.startsWith('v-')?null:'v-'+key].filter(Boolean),k=keys.find(q=>takesOf(q).length);
+   if(a&&k&&!keys.some(q=>takesOf(q).some(n=>clipBufs[n]))){const ns=takesOf(k),n=ns[Math.floor(Math.random()*ns.length)],id=++lateN;talkEnd=Math.max(talkEnd,performance.now()+1500);loadClip(a,n);
+    void Promise.race([clipWait[n],new Promise(r=>setTimeout(r,2500))]).then(()=>{if(id===lateN){if(clipBufs[n])voice(key,{...o,late:true});else talkEnd=0;}});return {end:a.currentTime+1.5};}}
+  const isSay=key.startsWith('say-')||key.startsWith('v-');if(isSay&&hostClip){try{hostClip.g.gain.setTargetAtTime(.0001,ac()?.currentTime||0,.03);hostClip.src.stop((ac()?.currentTime||0)+.15);}catch{}hostClip=null;}
   const c=take(key,o)||(o.alt&&take(o.alt,o))||(!key.startsWith('v-')&&take('v-'+key,o));if(c&&isSay){hostClip=c;const a=ac();talkEnd=performance.now()+Math.max(0,c.end-(a?a.currentTime:0))*1000;}return c;}
  // ms the host has still got to say (games let him finish before they move on) / cut him off (a tap that hurries the show)
  const talking=()=>Math.max(0,talkEnd-performance.now());
- function hush(){talkEnd=0;for(const c of [hostClip,...seqClips]){if(!c)continue;try{const a=ac(),t0=a?a.currentTime:0;c.g.gain.setTargetAtTime(.0001,t0,.03);c.src.stop(t0+.15);}catch{}}hostClip=null;seqClips=[];}
+ function hush(){talkEnd=0;lateN++;for(const c of [hostClip,...seqClips]){if(!c)continue;try{const a=ac(),t0=a?a.currentTime:0;c.g.gain.setTargetAtTime(.0001,t0,.03);c.src.stop(t0+.15);}catch{}}hostClip=null;seqClips=[];}
  // the host says his bubble text out loud when there's a line for it (src/data/tpirVoice.js lineFor)
  // a name in front ("Larry David, what's your bid?", "Larry David?"): the name clip (nm-*) + the rest's own line
  function named(text){text=String(text);
@@ -382,7 +390,13 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   const m=text.match(/^([^,?!:]{1,32})(?:, (.+)|\?)$/);if(!m)return null;const nk=TV.nameKey(m[1]);if(!takesOf('v-'+nk).length)return null;
   if(!m[2])return [nk];const rest=m[2][0].toUpperCase()+m[2].slice(1),rk=TV.lineFor(rest);return rk&&!rk.startsWith('say-')?[nk,rk]:null;}
  function keysFor(text){const e=TV.lineFor(text),ex=e&&TV.norm(text)===TV.norm(TV.LINES.find(l=>l[0]===e)?.[3]||'');if(ex)return {one:e};const n=named(text);if(n)return {seq:n};if(e)return {one:e};const parts=TV.partsFor(text);return parts?{seq:parts}:null;}
- function speak(text,o={}){const k=keysFor(text);if(!k)return null;if(k.one)return voice(k.one.startsWith('say-')?k.one:'v-'+k.one,o);return seq(k.seq,o);}
+ // a line whose clip is on its way waits for it (it used to be skipped: "sometimes the voices don't play"), 2.5 s at most; games wait
+ // for talking(), which counts the wait and about as long as the line takes
+ function speak(text,o={}){const k=keysFor(text);if(!k)return null;const a=ac();
+  const wait=a&&!o.late?(k.one?[k.one.startsWith('say-')?k.one:'v-'+k.one]:k.seq.map(q=>'v-'+q)).flatMap(q=>{const ns=takesOf(q);return !ns.length||ns.some(n=>clipBufs[n])?[]:[ns[0]];}):[];
+  if(wait.length){const id=++lateN;talkEnd=performance.now()+900+String(text).length*62;wait.forEach(n=>loadClip(a,n));
+   void Promise.race([Promise.all(wait.map(n=>clipWait[n])),new Promise(r=>setTimeout(r,2500))]).then(()=>{if(id===lateN)speak(text,{...o,late:true});});return {end:a.currentTime+2};}
+if(k.one)return voice(k.one.startsWith('say-')?k.one:'v-'+k.one,o);return seq(k.seq,o);}
  // a sentence said in pieces (the host's words + a prize name, tpirVoice partsFor): the takes back to back, a hair apart; all of them
  // count as the host talking (hush cuts the lot). Pieces that haven't loaded are skipped.
  let seqClips=[];
@@ -390,9 +404,12 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   for(const key of keys){const c=take('v-'+key,{...o,at});if(!c)continue;seqClips.push(c);last=c;at=c.end-a.currentTime+.06;}
   if(last){hostClip=null;talkEnd=performance.now()+Math.max(0,last.end-a.currentTime)*1000;}return last;}
  // load the clips a bubble will need before it's said (a game calls this with its texts once it knows its prizes)
- function prepare(texts){const a=ac();if(!a)return;for(const t of texts){const kk=keysFor(t),keys=kk?(kk.one?[kk.one]:kk.seq):[];for(const key of keys)for(const n of takesOf(key.startsWith('say-')?key:'v-'+key))loadClip(a,n);}}
+ const dealt=new Set(),dealIn=(a,n)=>{dealt.add('music:'+(n.startsWith('deal-')?'':'tpir-')+n);if(a)loadClip(a,n);};
+ function prepare(texts){const a=ac();for(const t of texts){const kk=keysFor(t),keys=kk?(kk.one?[kk.one]:kk.seq):[];for(const key of keys)for(const n of takesOf(key.startsWith('say-')?key:'v-'+key))dealIn(a,n);}}
  function wantName(n){wantKeys(['v-'+TV.nameKey(n)]);}
- function wantKeys(keys){const a=ac();if(!a)return;for(const key of keys)for(const n of takesOf(key))loadClip(a,n);}
+ function wantKeys(keys){const a=ac();for(const key of keys)for(const n of takesOf(key))dealIn(a,n);}
+ // the asset keys of the lines asked for so far (names, prizes...): the game has them on the phone before it starts (session.getReady)
+ const files=()=>on()?[...new Set([...want.map(n=>'music:'+(n.startsWith('deal-')?'':'tpir-')+n),...dealt])]:[];
  // the audience murmuring under a game: the chatter recording looped if it's in, else the applause recording slowed and muffled
  // into a low rumble of voices
  let mur=null;function murmur(on){const a=ac();if(!on||!a){if(mur){try{const t=a?.currentTime||0;mur.g.gain.setTargetAtTime(.0001,t,.3);mur.src.stop(t+1.2);}catch{}mur=null;}return;}
@@ -400,7 +417,7 @@ function createShowSound(opts={}){const on=()=>!!store.profile?.settings?.sound;
   src.buffer=b;src.loop=true;if(!own){src.playbackRate.value=.5;lp.type='lowpass';lp.frequency.value=620;}else{lp.type='allpass';}
   g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(own?(TPIR_GAIN[own]??.5)*.6:.16,a.currentTime+1.2);
   if(!clipOut){clipOut=a.createGain();clipOut.connect(a.destination);}src.connect(lp);lp.connect(g);g.connect(clipOut);src.start(a.currentTime,Math.random()*b.duration*.5);mur={src,g};}
- return {sfx,music,title,clip,crowd,voice,speak,seq,prepare,want:wantKeys,wantName,talking,hush,murmur,loaded:n=>!!clipBufs[n],stop:()=>{murmur(false);musicOn=false;themeOn=false;clearInterval(timer);bedStop();for(const src of playing){try{src.stop();}catch{}}playing.clear();}};}
+ return {files,sfx,music,title,clip,crowd,voice,speak,seq,prepare,want:wantKeys,wantName,talking,hush,murmur,loaded:n=>!!clipBufs[n],stop:()=>{murmur(false);musicOn=false;themeOn=false;clearInterval(timer);bedStop();for(const src of playing){try{src.stop();}catch{}}playing.clear();}};}
 // should someone standing at x mirror to face fx? (the host/model photo sheets point and present to the picture's LEFT)
 const facing=(x,fx)=>fx>x;
 Object.assign(exports,{prizeSpot,personH,facing,drawPrizeOn,pedestal,STAGE_FLOOR,stageFit,floorAt,floorShadow,STAGE_BORROW,createCast,drawStage,drawCurtain,drawHost,drawModel,drawContestant,nameTag,drawLogo,bubble,moneyBanner,createShowSound,cover});

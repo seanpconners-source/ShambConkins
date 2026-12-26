@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.102.2
+**Family Squabble, all dressed up**
+- The show has its real 1970s set now: the lit arch, the orange and gold petals, the brown carpet, a bulb-lit answer board with blue tiles, the families' long desks, the face-off stand with its two red buttons, the big red X and the Quick Five board.
+- Both families wear 1978's best: leisure suits, wrap dresses, sweater vests, ruffled shirts, flared jeans. Their hands and necks match their faces, and nobody in a family wears the same outfit as somebody else.
+
+## v0.102.1
+**Sound and downloads, on every phone and iPad**
+- Every game now gets its pictures, voices and music onto your device before it starts, with a loading card that shows how far it is. It only happens the first time; after that a game opens right away. If the connection drops, it says so and you can try again or play anyway.
+- iPhone and iPad: voices, songs and crowds in the game shows play every time. The sound also comes back by itself after a call or after switching apps.
+- The Price Is Right waits a moment for a voice line that is still loading instead of skipping it, and needs about 400 MB less memory, which could make an iPad drop the sound or close the game.
+- The download bar no longer covers the captions while you play.
+
+**Taps in the game shows**
+- One tap moves the show on, anywhere on the screen, on every shot, in Millionaire, Wheel of Fortune, Mega Money Quiz, Deal or No Deal and Family Squabble.
+- Shots no longer hang when a voice doesn't come. Millionaire's family shot and the look at the ten contestants are shorter, too.
+
+**Older iPads**
+- The game runs on iPads and iPhones that are a few years behind on updates.
+
 ## v0.102.0
 **New games**
 - GUTS! The Aggro Crag: three contestants, six bungee events and one glowing mountain. Ten nights alone, or two of you climbing side by side.

@@ -14,7 +14,7 @@ function balanceItem(item){
  const cap=ITEM_CAPS[item.kind];
  if(!cap||typeof item.value!=='number'||item.value<=cap)return item;
  const old=item.value,next={...item,value:cap};
- if(typeof item.desc==='string')next.desc=item.desc.replace(new RegExp(`(?<![0-9])${old}(?![0-9])`),String(cap));
+ if(typeof item.desc==='string')next.desc=item.desc.replace(new RegExp(`(^|[^0-9])${old}(?![0-9])`),(m,a)=>a+cap);
  return next;
 }
 Object.assign(exports,{ITEM_CAPS,ITEM_REWORK,balanceItem});

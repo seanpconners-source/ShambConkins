@@ -7,6 +7,9 @@
 // eleven long scenes, megaquiz/chunkyTime.js; Dan isn't sure either, and he's furious: megaquiz/danRage.js). Halfway there's a break, then the MEGA MONEY
 // ROUND (what's left is worth double), then the final question with a wager. Questions = the Millionaire bank (2,692 checked
 // questions, by difficulty). What's said: src/data/dvLines.js (Dan = the sketch's real recordings only; the booth announcer = the rest).
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
+const {faceKeys}=require('src/gameFiles.js');
+const CM=require('src/engines/gameshow/commercials.js');
 const {store}=require('src/state.js');
 const {shuffle,escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
@@ -68,12 +71,12 @@ async function megaMoneyQuiz(s){
   /* the bank keeps the right answer first: deal the four in a random order (kept for a steal) */q.order=shuffle([0,1,2,3],s.random);return q;};
  // state the shots draw
  const st={shot:'logo',t0:0,cur:0,lit:-1,mega:false,lt:null,banner:null,danPose:'talk',chunky:'stand',focus:-1,ck:{x:0,dx:0,zoom:1},game:null};
- let time=0,hurry=false,adDraw=null,held=false;
+ let time=0,adDraw=null,held=false;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,zoom:0,...o,shot,t0:time});};
- const nap=ms=>new Promise(res=>{const end=performance.now()+ms/FAST;const f=()=>{if(!s.alive)return res(false);if(s.paused){setTimeout(f,80);return;}if(hurry||performance.now()>=end){hurry=false;return res(true);}setTimeout(f,40);};f();});
+ const pace=createPacer(s,{snd,fast:()=>FAST}),nap=pace.nap;
  const caption=html=>{cap.innerHTML=html||'';};
  // wait for whatever is being said; a tap hurries it along
- async function heard(p){let over=false;await Promise.race([p,new Promise(r=>{const f=()=>{if(over)return;if(!s.alive||hurry){hurry=false;snd.skip();return r();}setTimeout(f,40);};f();})]);over=true;}
+ const heard=p=>pace.hear(p);
  // (owner, Dec 24: the booth announcer is called Dan Vega in the captions too: two different men, one name)
  // o.acts = [[seconds into the line, fn], ...]: what Dan does on which word; they stop when the line does (or a tap skips it)
  async function say(key,o={}){const p=snd.say(key,o);caption(`<b>Dan Vega:</b> ${e(o.text??p.text)}`);const acts=(o.acts||[]).map(([at,f])=>setTimeout(()=>{if(s.alive)f();},at*1000));await heard(p);acts.forEach(clearTimeout);}
@@ -86,10 +89,10 @@ async function megaMoneyQuiz(s){
  const banner=(text,col,secs=1.8)=>{st.banner={text,col,t:time,until:time+secs};};
  // ---- input: tapping a square on the board (when it's a human's pick), else tapping hurries Dan along
  let pickWait=null,rects=[];
- g.canvas.addEventListener('pointerdown',ev=>{const cr=g.canvas.getBoundingClientRect(),x=(ev.clientX-cr.left)*s.W/cr.width,y=(ev.clientY-cr.top)*s.H/cr.height;
+ onShowTap(s,ev=>{const cr=g.canvas.getBoundingClientRect(),x=(ev.clientX-cr.left)*s.W/cr.width,y=(ev.clientY-cr.top)*s.H/cr.height;
   if(tapHook){tapHook(x,y);return;}
   if(pickWait&&st.shot==='board'){const hit=rects.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h&&!sq[r.k].gone);if(hit){vibrate(10);const f=pickWait;pickWait=null;f(hit.k);return;}}
-  if(snd.talking&&!qbox.childElementCount)hurry=true;});
+  if(!qbox.childElementCount&&!askDone)pace.tap();});
  // ---- bottom buttons
  let askDone=null;
  function clearPanel(){panel.innerHTML='';hint.textContent='';if(askDone){const d=askDone;askDone=null;d(null);}}
@@ -276,10 +279,10 @@ async function megaMoneyQuiz(s){
   async ask(human,btns,hintText){caption('');if(human)return await ask(btns,hintText);await nap(1600);return btns[Math.floor(R()*btns.length)][1];}});
  async function chunkyTime(caller,value){await CHUNKY.play(caller,value,globalThis.__dvChunky||null);return 1-caller;}
  async function commercial(){if(board)return;cut('logo');await say('break');snd.musicOff(.3);
-  const CM=require('src/engines/gameshow/commercials.js'),pick=CM.pickSpot({airs:'dv',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
-  if(pick.spot)await CM.playSpot(pick.spot,{setDraw,wait:nap,alive:()=>s.alive});else await CM.playTpirAd(CM.nextTpirAd(R),{setDraw,wait:nap,alive:()=>s.alive});
+  const pick=BREAK||CM.pickBreak({airs:'dv',rand:R});const setDraw=fn=>{cut('ad');adDraw=fn;};
+  await CM.playBreak(pick,{setDraw,wait:nap,alive:()=>s.alive});
   adDraw=null;if(busy())return;cut('logo');snd.cue('theme',{vol:.5});snd.crowd('applause',.35);await nap(1300);await say('back');}
- async function finalQuestion(){cut('host',{danPose:'hype'});snd.cue('sting',{vol:.6});await say('final');const q=pickQ(FINAL);const wag=[0,0];
+ async function finalQuestion(){cut('host',{danPose:'hype'});snd.cue('sting',{vol:.6});await say('final');const q=lastQ;const wag=[0,0];
   for(const c of C){const max=Math.max(500,c.score);if(c.human&&!AUTO()){cut('player',{focus:c.i});const v=await ask([['NOTHING',0],['HALF · '+money(Math.round(max/2)),Math.round(max/2)],['ALL · '+money(max),max,'gold']],`${c.short}: how much do you wager?`);wag[c.i]=v??0;}
    else{await nap(700);wag[c.i]=Math.round(max*(c.skill>.55?.8:.4)/100)*100;}caption(`<b>${e(c.short)}</b> wagers.`);}
   const answers=[];st.q=q;
@@ -289,10 +292,13 @@ async function megaMoneyQuiz(s){
   cut('podiums');caption(`The answer: <b>${e(q.answers[q.correct])}</b>`);await nap(1200);
   for(const c of C){const ok=answers[c.i]===q.correct;c.score+=ok?wag[c.i]:-wag[c.i];c.mood=ok?'win':'sad';c.pose=ok?'cheer':'sad';banner(`${c.short.toUpperCase()} ${ok?'+':'−'}${money(wag[c.i])}`,ok?'#7dff5a':'#ff8a8a',1.6);ok?snd.sfx.chime():snd.sfx.buzz();snd.crowd(ok?'cheer':'aww',.45);await nap(2300);}}
  const humansBoth=C.filter(c=>c.human).length>1;
- s.debug={get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),chunkyKeys:CHUNKY.KEYS,tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){hurry=true;},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
+ s.debug={pace,get st(){return st;},chunky:k=>CHUNKY.play(0,300,k),chunkyKeys:CHUNKY.KEYS,tapGame:()=>tapHook?.(st.ckBox?(st.ckBox[0]+st.ckBox[2])/2:0,st.ckBox?(st.ckBox[1]+st.ckBox[3])/2:0),C,sq,rect:k=>rects.find(r=>r.k===k)||null,cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},skip(){pace.tap();},answer(i){showQ.fin?.(i);},pick(k){if(pickWait){const f=pickWait;pickWait=null;f(k);}}};
  await DS.ready(['logo','title-bg','set-board','board-frame','square','chunky-sign','dan-talk','chunky-stand','chunky-wave','chunky-dance','chunky-point','dan-shrug','dan-wince','dan-card','dan-point','dan-laugh','chunky-sad','dan-hype','dan-mad','dan-yell','body-1','body-2','body-3','body-4'],6000);
  if(globalThis.__dvLab)return new Promise(()=>{});// tests: no show, only what debug.chunky(key) plays
+ // every square's question and the last one are dealt now, so Dan's booth has them ready to read
+ for(const q of sq)if(!q.chunky)q.q=pickQ(RUNGS[q.r]);const lastQ=pickQ(FINAL),BREAK=board?null:CM.pickBreak({airs:'dv',rand:R});
  // ---- the show
+ if(!await s.getReady([...[...sq.filter(q=>q.q).map(q=>q.q),lastQ].map(q=>'music:dv-q-'+q.id),...C.flatMap(c=>{const k=require('src/data/tpirVoice.js').nameKey(c.name);return ['music:dv-'+k,'music:ann-'+k];}),...faceKeys(C.map(c=>c.id||s.players[c.player]?.character)),...CM.breakKeys(BREAK)]))return;
  cut('logo');snd.cue('theme',{vol:.7});snd.crowd('applause',.4);await nap(1400);if(busy())return;await say('ann-open');
  // Dan explains the game: a new face or gesture on nearly every phrase (owner, Dec 24), timed to the words in his recordings
  const face=p=>()=>{if(!held)st.danPose=p;},ckDan=(dan,rage=0)=>()=>{if(!held)st.ck={...st.ck,dan,rage};};
@@ -311,7 +317,7 @@ async function megaMoneyQuiz(s){
   const k=await pickSquare(C[cur]);if(busy())return;const q=sq[k],value=q.v*(st.mega?2:1);st.lit=k;snd.sfx.ding();await nap(500);const knew=q.chunky&&await CHUNKY.before(cur);if(busy())return;if(knew){cut('board');st.lit=k;await nap(300);}else if(R()<.55)await say('r-flip');q.gone=true;st.lit=-1;turns++;
   caption(`<b>${e(C[cur].short)}:</b> ${money(value)}`);
   if(q.chunky){snd.sfx.buzz();if(!knew)await say('r-found');else await nap(700);cur=await chunkyTime(cur,value);if(busy())return;}
-  else{st.q=pickQ(RUNGS[q.r]);const w=await question(cur,value);if(w>=0)cur=w;else cur=1-cur;}
+  else{st.q=q.q;const w=await question(cur,value);if(w>=0)cur=w;else cur=1-cur;}
   s.setScores?.(s.players.map((_,i)=>C[i].score));}
  if(busy())return;
  await finalQuestion();if(busy())return;
