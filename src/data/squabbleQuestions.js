@@ -363,7 +363,7 @@ t336~Name a small creature who can be very noisy.~cricket=38;bird=28;chihuahua=1
 t338~Name something you might hook up to your TV.~dvd=49;cable=25;video game=9;antenna=6;satellite dish=4;entertainment center=2
 t339~Name something an office worker says they could use more of.~paper=28;time=16;money=16;pens/pencils=12;breaks/time off=11;assistance=7;coffee=6
 t341~Name a canned food that you'd never eat directly from the can.~tuna=25;soup=24;beans=18;corn=15;spam=8;pet food=4
-t342~Name a room in the house where people like to read.~bedroom=40;living room=22;den=14;family room=9;bathroom=9;library=4
+t342~Name a room in the house where people like to read.~bedroom=40;den/family room=23;living room=22;bathroom=9;library=4
 t345~Name a type of item that might be sold fake by a street vendor.~watch=52;purse=22;jewelry=11;fur/leather coat=7;dvd=4;perfume=3
 t346~Name something people keep near their favorite easy chair.~remote control=47;magazines=18;telephone=11;newspaper=10;books=9;drink=5
 t347~Name something people do to keep warm in the winter.~snuggle=28;drink hot cocoa=25;build a fire=25;turn up heat=7;wear a coat=7;exercise=4;blanket=3
@@ -403,7 +403,7 @@ t444~Name an activity people commonly take up after retirement.~golf=47;gardenin
 t447~Name something a bachelor might buy for his bedroom to make it more romantic.~candles=35;mirrors=25;colored lights=16;silk sheets=11;stereo system=6
 t448~Name something kids do over their summer vacation.~swim=32;play=24;go to camp=17;sleep in=12;travel=5;watch tv=3;read=3
 t451~Name a reason why someone might be able to retire at 40.~high paying job=33;military veteran=20;won the lottery=20;inheritance/family=10;pro athlete=9;started work early=7
-t454~Name something that you would buy at a bakery for Christmas.~cookies=40;cake=17;pie=16;fruit cake=10;bread=5;rolls=5
+t454~Name something that you would buy at a bakery for Christmas.~cookies=40;cake=17;pie=16;fruit cake=10;bread/rolls=10
 t455~Name something you need when you're moving.~moving truck=44;boxes=33;dolly=12;friends to help=6;movers=4
 t462~Name something that a circus performer's parents would cringe at seeing him perform.~tightrope=43;trapeze=28;taming lion=12;sword swallowing=9;eating fire=7
 t467~Name a movie that has become a cult classic.~rocky horror=31;pulp fiction=20;a clockwork orange=15;breakfast club=12;napoleon dynamite=11;blair witch project=6
@@ -770,14 +770,14 @@ t1899~Name something you do at home, but not while staying in a hotel.~cook=51;c
 t1901~Name a place where everyone seems to be in a good mood.~place of worship=25;bar=24;amusement park=22;party=15;beach=8
 t1906~Name a place where many people would feel uncomfortable going without a date.~movie theatre=32;dance=27;wedding=19;restaurant=17;bar=3
 t1907~Name something you should always keep secret even from your partner.~weight=35;affairs=25;dating history=12;spending=12;real age=5;passwords=4;diary=4
-t1908~Name a subject you count on your partner to give you advice on.~money=31;work=24;romance=24;fashion=7;parenting=5;relationships=3
+t1908~Name a subject you count on your partner to give you advice on.~money=31;romance/relationships=27;work=24;fashion=7;parenting=5
 t1909~Name something that gets knocked over when it's really windy.~trees=43;trash can=19;plants=16;swing set=5;umbrella=5;chairs=5
 t1911~Name something you do to a chicken before you cook it.~clean it=42;season it=19;cut it=11;kill it=9;pluck it=5;skin it=4;stuff it=4
 t1912~Name a comic strip you see in almost every newspaper.~peanuts=40;doonesbury=13;garfield=13;blondie=12;boondocks=9;beetle bailey=7
 t1915~Name something a cat would probably do if it felt threatened.~hiss=33;scratch=20;run=15;jump=14;attack=7;arch its back=6
 t1917~Name a punishment that a misbehaving kid might get at school.~detention=51;stand in corner=26;suspension=9;write lines=6;principal's office=4;no recess=3
 t1919~Name something in your kitchen that you'd use as a musical instrument.~pots and pans=44;spoons=25;glasses=11;wire whisk=6;broom=4;blender=3
-t1921~Name a term you'd use for someone who has a lot of money.~rich=43;wealthy=17;millionaire=12;loaded=8;filthy rich=5;high roller=4;billionaire=4
+t1921~Name a term you'd use for someone who has a lot of money.~rich=48;wealthy=17;millionaire=12;loaded=8;high roller=4;billionaire=4
 t1927~Name something you see a candidate doing in TV campaign commercials.~talking=35;making promises=19;shaking hands=18;smiling=14;kissing babies=6;insulting opponent=3;waving=3
 t2031~Name the first thing you think of doing on a rainy day.~sleep/nap=39;read=25;watch tv/movie=21;go to mall=3;make love=3;housework=2
 t2035~Name something you might put in a box marked fragile.~glasses=40;vases=27;jewelry=17;chinaware=10;bottles=6
@@ -909,7 +909,7 @@ t2538~Name something a parent might try to convince their child to try in the su
 t2544~Name something that people spread.~butter=46;rumors=15;germs=14;peanut butter=10;jam=5;cream cheese=2;lies=2;mayonnaise=2
 t2546~Name a quality you find desirable in people.~compassion=35;beauty=29;humor=19;educated=10;honesty=7
 t2554~Name a sea creature a pirate might make friends with.~octopus=25;whale=23;dolphin=23;shark=20;mermaid=9
-t2557~Name a type of vehicle that you'd hate to have to parallel park.~bus=33;semi=25;limo=16;van=8;suv=7;rv=5;tractor trailer=3
+t2557~Name a type of vehicle that you'd hate to have to parallel park.~bus=33;semi/tractor trailer=28;limo=16;van=8;suv=7;rv=5
 t2564~Name something you would see at a bullfight.~bull=47;matador=22;red cape=19;blood=5;crowd=3
 t2567~Name another way of saying "goodbye."~see ya=41;adios=22;so long=14;later=8;waving=7;bye bye=6
 t2571~Name something you'd hate to land on after skydiving.~water=44;manure=22;trees=9;mud=8;cactus=7;rocks=5;sand=3
@@ -1064,7 +1064,7 @@ t3148~Name an activity that you wear comfortable shoes for.~running=29;walking=2
 t3151~Name something an amusement park has a lot of.~rides=43;people=24;games/prizes=15;junk food=8;restrooms=4;lines=3
 t3155~Name something a baby does that would be considered flirting if an adult did it.~blow kisses=32;smile=29;bat eyelashes=17;giggle=13;coo=7
 t3159~Name something you might see at a crime scene.~blood=22;police=20;body=19;yellow tape=14;chalk outline=8;dog=6;police car=6
-t3161~Name something that gets in your eye and irritates it.~dust=37;dirt=29;eyelash=14;bug=6;soap=5;smoke=3
+t3161~Name something that gets in your eye and irritates it.~dust/dirt=66;eyelash=14;bug=6;soap=5;smoke=3
 t3162~Name something kids look forward to.~vacation=41;christmas=29;birthday=13;gifts=5;recess=5
 t3171~Name an occupation where the workdays are made worse by nasty weather.~construction=41;mail carrier=27;traffic cop=16;bus/truck driver=11;pilot=3
 t3172~Name something you have to do sometimes that a billionaire has probably never done.~low end job=30;clean/laundry=26;borrow money=17;fly economy=8;buy used=8;clip coupons=6
@@ -1282,7 +1282,7 @@ t4126~What do you see at the Olympics that you might also see at a spelling bee?
 t4127~When you have a headache, name something it hurts to do.~talk/yell=36;think=32;laugh=10;bend over=7;cough=5;look at light=5
 t4130~What was your worst nightmare about?~death=29;monster=26;falling=24;ghosts=9;spiders=4;clowns=4;witches=3
 t4137~What would you need if you wanted to dress as Rocky Balboa for Halloween?~boxing gloves=32;muscles=29;shorts=18;wig=9;black eye=4
-t4141~What might you find in a briefcase that would make you think it belonged to a spy?~weapon=44;camera=18;money=13;magnifying glass=8;binoculars=6;spy glasses=4;tape recorder=4
+t4141~What might you find in a briefcase that would make you think it belonged to a spy?~weapon=44;camera=18;money=13;binoculars=10;magnifying glass=8;tape recorder=4
 t4142~When you don't want to get out of bed in the morning, name something that gets you up anyway.~alarm=35;kids=31;work=16;pet=5;hunger=4;sunlight=4;phone=3
 t4145~Where in your house do you look for something that's been packed away for winter?~attic=41;closet=32;basement=15;garage=6;under bed=4
 t4148~Which Christmas movie is played most often over the holidays?~a christmas story=35;rudolph=19=red nosed reindeer;the grinch=16;home alone=11;white christmas=5;it's a wonderful life=5;frosty the snowman=4
@@ -2237,7 +2237,7 @@ t8028~Name a movie that contains the word "king."~the king & i=38;lion king=25;k
 t8032~Name something you put on pizza.~cheese=41;pepperoni=28;mushroom=11;sausage=9;sauce=6;garlic=5
 t8037~Name something in your house that's easy to break.~glasses=40;chinaware=22;windows=14;mirrors=10;vase=8;lamps=6
 t8042~Name a trait you would need to have if you wanted to be an NFL player.~super speed=49;strength=24;coordination=12;toughness=9;agility=6
-t8048~Name an outdated form of communication.~letters=27;pager=24;telegram=14;telegraph=11;mail=10;payphone=8;morse code=6
+t8048~Name an outdated form of communication.~letters/mail=37;pager=24;telegram=14;telegraph=11;payphone=8;morse code=6
 t8049~Name a place you go to hear music.~concerts=46;night club=22;bars=16;car=9;opera=7
 t8050~Name a reason why couples elope.~finances=40;family problems=32;love/want to=16;pregnant=3;they're dumb/nuts=2
 t8057~Name something you buy for a dog.~bone=33;collar=29;food=12;leash=8;ball=5;kennel=4;biscuits=3
@@ -2659,7 +2659,7 @@ t9844~Which part of holiday preparation do you always put off till the last minu
 t9848~What do people start having more of in their car once they have kids?~toys=38;trash=28;car seats=15;food/drink=13;spills=4
 t9852~When living in an apartment, name something you can often hear your neighbors doing.~fighting=51;talking=24;watching tv=12;partying=5;vacuuming=3
 t9854~What should a spy avoid wearing, if he doesn't want to be identified by his profession?~sunglasses=39;hat=19;trench coat=18;wig=9;badge=5;weapon=4
-t9864~When you stay in a hotel, name something you worry isn't really clean.~sheets=42;bathroom=30;bedspread=19;carpet=3;restaurant=2;pillow=2
+t9864~When you stay in a hotel, name something you worry isn't really clean.~sheets/bedspread=61;bathroom=30;carpet=3;restaurant=2;pillow=2
 t9878~What would you hate to learn that you did after a couple of drinks at the office party?~streaked=42;smooched co-worker=24;got sick=10;passed out=9;danced on tables=6;had an argument=4;fell asleep=4
 t9881~We surveyed 100 men. Name something women are always changing.~hair=45;clothes/shoes=31;mind/opinion=18;mood=3;nail polish=2
 t9882~We surveyed 100 married women. When your husband isn't home, name a place you can be sure to find him.~work=38;bar=29;friend's house=10;family's house=10;sports/event=7
@@ -2667,7 +2667,7 @@ t9884~What's something people arrive early for so they can get a good seat?~movi
 t9885~What might a pirate do if he pulled his boat ashore?~dig up treasure=31;party=16;sleep=15;bury treasure=15;swim=11;sunbathe=7;bathe=5
 t9886~What is the most common order a back-seat driver yells to the driver?~slow down=46;watch out=23;stop=16;turn here=7;speed up=6
 t9888~What do you do for your dog that makes him happiest?~petting=41;feed=22;play with=19;walk=14;brush=2
-t9889~When is the worst time to get sick?~vacation=25;christmas=21;holidays=18;wedding day=15;birthday=11;summer=10
+t9889~When is the worst time to get sick?~christmas/holidays=39;vacation=25;wedding day=15;birthday=11;summer=10
 t9892~What word would you use to describe the 4th of July?~freedom=42;patriotic=23;fun=13;fireworks=12;exciting=5;festive=5
 t9898~What's something that can turn an ordinary bath into a romantic one?~candles=39;bubbles=34;rose petals=9;another person=7;bath oil=3;alcohol=3;music=3
 t9899~Name a common rule babysitters break.~having boys over=45;curfew=35;snacks=12;smoke=5;phone=3

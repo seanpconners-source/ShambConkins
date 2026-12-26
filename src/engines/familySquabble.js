@@ -23,6 +23,7 @@ const {SQ_LINES,SHOUT,FAMILY_YELL,JOKES}=require('src/data/squabbleLines.js');
 const {QUESTIONS}=require('src/data/squabbleQuestions.js'),{SAME}=require('src/data/squabbleWords.js'),{CLIPS}=require('src/data/squabbleVoice.js');
 const {USER_PORTRAITS:USERP,assetBytes}=require('src/data/userPortraits.js');
 const RU=require('src/engines/squabble/rules.js');
+for(const q of QUESTIONS)for(const a of q.a)RU.learn(a.say);
 const D=require('src/engines/squabble/draw.js');
 const SQ=require('src/data/squabbleSprites.js');
 const {clamp,txt}=D,money=n=>'$'+Math.round(n).toLocaleString('en-US');
