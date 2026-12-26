@@ -249,6 +249,7 @@ GUTS! The Aggro Crag (R54) · REZN pinball (R67) · Road to the Elite Four (I10,
 - **R111** `[verify]` FAMILY SQUABBLE (owner, Dec 24: a Family Feud from the 80s with the kissing host). Released in v0.99.110 as our own show:
   own name, set, questions and host (Lucky Valentine). Told the owner why it isn't a straight copy. Waiting on GPT's 46 pictures
   (`docs/art-for-gpt/FAMILY-SQUABBLE-ART.md`). Not online yet (two phones).
+- **R114** `[verify]` SQUABBLE LISTENS + REAL SOUNDS (owner, Dec 26: "pull shades" = "close shades"; no doubles; myinstants Family Feud sounds). v0.102.3.
 - **R113** `[verify]` REAL SURVEYS for Family Squabble (owner, Dec 24: not our own survey, use ProtoQA's main part). v0.99.111: 2,666 real
   questions and numbers, all voiced. Not heard by ears.
 - **R112** `[waiting]` CHUNKY'S OWN VOICE (owner, Dec 24: "use the sound from the sketch where he talks right before dan gets pissed"): the
