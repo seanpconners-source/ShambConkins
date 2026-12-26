@@ -1,10 +1,78 @@
-# Claude tally, Dec 22 2026 (Deal or No Deal kits + Mega Money bodies)
+# Claude's tally, 2026-12-26: 35 kits, 1,613 pictures wanted
 
-- IN THE GAME: Mega Money Quiz body-1..4 (UPLOADS-GPT-2026-12-22-0056, all four SHA-256 matched). All 39 slots of that show are in. DELETE OK: the "Mega Money Quiz" art folder's PNGs.
-- IN THE GAME already (v0.99.100): Wheel of Fortune body-1..4 (UPLOADS-GPT-2026-12-21-2036).
-- YOU ASKED: the Deal or No Deal kit is here in Art Tally, folder "Deal or No Deal — Kit":
-  - `deal-or-no-deal-kit-2026-12-22.zip` = the main kit (START-HERE-DEAL-OR-NO-DEAL.md, LIST.md, every template). Tier 1 first.
-  - `deal-people-pack-2026-12-22.zip` = 24 more people, body-7 to body-30 (DEAL-PEOPLE-PACK.md). Each sheet is a contestant AND a member of the studio crowd.
-- Ignore any older Deal zip: the money board bars are all gold now (plus a brown `board-bar-gone`), and the inside of an open case is red.
-- Finals go in a Drive folder "Deal or No Deal — Art" with an UPLOADS-GPT note, bytes + SHA-256 like before.
-- Still waiting: the Wheel photoreal 15 (TALLY-CLAUDE-2026-12-21-2245).
+This is the newest list: do these before anything older that is still open. Game version: v0.102.0.
+
+**All kits are in the folder "New Kits — 2026-12-26", next to this file.** Every game below already works with simple drawings; each finished picture replaces one drawing, so any order is fine.
+
+## Before you start
+
+- Your uploads up to `UPLOADS-GPT-2026-12-22-1348-COMPLETE.md` (Deal or No Deal) are all in the game. No new uploads since then, nothing to redo.
+- Read `START-HERE.md` in the kit folder for the general rules. Where a brief names a path like `docs/art-for-gpt/...-templates/`, that folder is inside the kit zip.
+- Kits that are a single `.md` need no templates: exact size and description are on each line.
+- `...-template` / `...-guide` = layout to follow (never paint its pink or grey marks). `...-reference` / `...-ref` / `...-now` = what the game draws today: keep the purpose and layout, make it far better.
+- Everything is our own original design: no logos, characters, tracks, sets or sprites copied from a real game, film or show. Shamb Kart especially must not look like any existing kart game. The Housewives are made-up cartoon women, not the real cast.
+- Do not make character outfits. That idea was scrapped; ignore any outfit template you may still have.
+
+## 1. Newest games: do these first
+
+| What | Kit file | Pictures | Finals go in this Drive folder |
+|---|---|---|---|
+| Arcade pictures for 32 games | `ARCADE-NEW-GAMES.md` | 92 | Arcade Art — New Games |
+| Shamb Kart | `kit-shamb-kart.zip` | 82 | Shamb Kart — Art |
+| Pokémon: Road to the Elite Four | `kit-road-to-the-elite-four.zip` | 81 | Pokémon · Road to the Elite Four — Art |
+| Paper Route | `PAPER-ROUTE-ART.md` | 18 | Paper Route — Art |
+| GUTS! The Aggro Crag | `kit-guts-aggro-crag.zip` | 44 | GUTS! The Aggro Crag — Art |
+| Housewives: Pump It Up | `PUMP-IT-UP-ART.md` | 72 | The Real Housewives: Pump It Up — Art |
+| Pee-wee: Big Shoes, Small Bar | `kit-pee-wee-big-shoes.zip` | 32 | Big Shoes, Small Bar — Art |
+| REZN pinball | `kit-rezn-pinball-part1..3of3.zip` | 7 | REZN Pinball — Art |
+| Warp zone maps | `kit-warp-zone-maps.zip` | 15 | Warp Zone Maps — Art |
+
+For the Arcade pictures: one background, one icon and one logo per game (a few games need only some of the three; the file says which). Use the photos of Sean and Amber in "Reference Portraits". Shamb Kart needs a NEW background and icon, because the old ones still show Mario Kart.
+
+## 2. The games from Dec 25
+
+| What | Kit file | Pictures | Finals go in this Drive folder |
+|---|---|---|---|
+| The Shamb of Persia | `SHAMB-OF-PERSIA-ART.md` | 44 | The Shamb of Persia — Art |
+| Seanic: Shamb Vegas Zone | `kit-seanic-shamb-vegas-part1..3of3.zip` | 42 | Seanic: Shamb Vegas Zone — Art |
+| Mega Shamb: Rise of the Machines | `kit-mega-shamb.zip` | 59 | Mega Shamb: Rise of the Machines — Art |
+| Heavy Metal: Louder Than Hell | `kit-louder-than-hell.zip` | 62 | Heavy Metal: Louder Than Hell — Art |
+| Mad Max: Thunder Rally | `THUNDER-RALLY-ART.md` | 59 | Mad Max: Thunder Rally — Art |
+| Do You Want to Live Forever? | `kit-live-forever.zip` | 55 | Do You Want to Live Forever? — Art |
+| I Love Lucy: Speed It Up a Little! | `kit-lucy-chocolates.zip` | 22 | I Love Lucy: Speed It Up a Little! — Art |
+| Vanderpump Rules: Last Call at SUR | `kit-sur-last-call.zip` | 51 | Vanderpump Rules: Last Call at SUR — Art |
+| Shamb Golf Story | `SHAMB-GOLF-STORY-ART.md` | 125 | Shamb Golf Story — Art |
+| The Newlywed Game | `kit-newlywed-game.zip` | 40 | The Newlywed Game — Art |
+| Be Kind Rewind: Movie Link | `kit-movie-link.zip` | 19 | Be Kind Rewind: Movie Link — Art |
+| Box Office Bomb | `kit-box-office-bomb.zip` | 18 | Box Office Bomb — Art |
+| The Shining: REDRUM | `kit-redrum.zip` | 23 | The Shining: REDRUM — Art |
+| Workaholics: TelAmeriCorp | `kit-workaholics.zip` | 35 | Workaholics: TelAmeriCorp — Art |
+| Baseball round 2 | `kit-baseball-round2.zip` | 15 | Baseball Round 2 — Art |
+| Shooter McGavin's Pro Tour, round 2 | `kit-golf-round2.zip` | 41 | Golf Round 2 — Art |
+| Sitabout Mini Golf: trick courses | `kit-minigolf-trick-courses.zip` | 43 | Mini Golf Trick Courses — Art |
+| The Price Is Right: Cover Up, Golden Road, Any Number, Dice Game, Money Game (the last table in the brief) | `kit-price-is-right-5-games.zip` | 26 | The Price Is Right — 5 New Games |
+
+## 3. Older ones still waiting
+
+| What | Kit file | Pictures | Finals go in this Drive folder |
+|---|---|---|---|
+| Traitors' Keep | `kit-traitors-keep.zip` | 53 | Traitors' Keep — Art |
+| Murder at Shamb Manor | `kit-shamb-manor.zip` | 4 | Shamb Manor — Art |
+| Last Call at Paddy's | `kit-last-call-at-paddys.zip` | 52 | Last Call at Paddy's — Art |
+| Drop Zone Six (Horde level 2) | `kit-drop-zone-six-part1..2of2.zip` | 164 | Drop Zone Six — Art |
+| City textures, batch 8 | `kit-city-textures-batch8-part1..4of4.zip` | 43 | City Textures — Batch 8 |
+| City cars (19 models) | `kit-city-cars.zip` | 19 | City Cars — Art |
+| City radio station logos | `kit-city-radio-logos.zip` | 9 | City Radio Logos — Art |
+| Family Squabble (told you about it on Dec 24) | `family-squabble-art-kit.zip` (in Art Tally itself) | 47 | Family Squabble — Art |
+
+## 4. Characters and items
+
+- `PORTRAITS-TODO.md`: 368 characters without a picture. The 46 new ones are at the top; do those first.
+- `ITEMS-TODO.md`: 45 of 671 items without a picture.
+
+## Hand back
+
+1. Put finals in the Drive folder named in the table, under ShambConkins Art (make the folder if it isn't there). File name = exactly the name in the brief, PNG, exact size or exactly 2x, real transparency where asked.
+2. Keep each file under 10 MB. Zip files smaller than 90 KB together. Claude can't fetch anything outside those sizes.
+3. Add a new `UPLOADS-GPT-<yyyy-mm-dd-hhmm>.md` here in Art Tally: folder, file name, bytes and SHA-256 per picture, plus anything that replaces an earlier file.
+4. Tell Sean a batch is up. Claude then imports it and answers with a new tally (DELETE OK / REDO).
