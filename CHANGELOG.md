@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next release)
+## v0.102.2
 **Family Squabble, all dressed up**
 - The show has its real 1970s set now: the lit arch, the orange and gold petals, the brown carpet, a bulb-lit answer board with blue tiles, the families' long desks, the face-off stand with its two red buttons, the big red X and the Quick Five board.
 - Both families wear 1978's best: leisure suits, wrap dresses, sweater vests, ruffled shirts, flared jeans. Their hands and necks match their faces, and nobody in a family wears the same outfit as somebody else.
