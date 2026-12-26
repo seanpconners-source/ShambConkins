@@ -33,7 +33,7 @@ for (const slot of slots.filter(k => !only || only.test(k))) for (const mode of 
    'home-upper': HP.cabTex(false), 'home-granite': HP.graniteTex, 'home-backsplash': HP.backsplashTex, 'home-door': HP.doorTex, 'home-fireplace': HP.fireplaceTex, 'home-view': HP.viewTex}[slot];
   const RP = require('src/engines/mw/roomKit.js').PAINTERS;
   const swatch = col => {const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 256, 256); return c;};
-  const painted = d.tool ? swatch(d.col) : room ? room() : RP[slot] ? RP[slot]() : WB.TEX[slot]();
+  const painted = d.tool ? swatch(d.col) : room ? room() : RP[slot] ? RP[slot]() : WB.TEX[slot] ? WB.TEX[slot]() : swatch(Array.isArray(d.col) ? 'rgb(' + d.col.join(',') + ')' : d.col || '#5a5a5a');
   const [w, h] = d.px, c = document.getElementById('c'); c.width = w; c.height = h; const x = c.getContext('2d');
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.globalAlpha = mode === 'template' ? .32 : 1; x.drawImage(painted, 0, 0, w, h); x.globalAlpha = 1;
   if (mode === 'reference') return c.toDataURL('image/jpeg', .9);

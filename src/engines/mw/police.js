@@ -61,7 +61,9 @@ function makePolice(env){const {city,traffic,cops,ST}=env;const rand=Math.random
    // a stop sign: the slowest you went over the last 12 m before the line; over 2.5 m/s when you cross it = you rolled it
    const N=city.nodes[e.to];if(N.stopSegs&&N.stopSegs.has(e.seg.id)&&dot>.6){const d=e.stop-ea.s;if(d>0&&d<12){if(S.stopE!==e){S.stopE=e;S.stopMin=sp;}else S.stopMin=Math.min(S.stopMin,sp);}
     else if(d<=0&&d>-4&&S.stopE===e){if(S.stopMin>2.5)off=off||'stop';S.stopE=null;}}
-   const lim=e.seg.hwy?31:15.6;if(sp>lim*1.5)off=off||'speed';}
+   /* speeding (owner, Dec 26: pulled over at 55 on the airport road): highways, and any polyline road (I-74, CVG's), are
+    70 mph roads; a stop only for well over the limit: 25+ mph over in town (60 in a 35), 100+ on a highway */
+   const hwy=e.seg.hwy||C.IND.onPath(car.x,car.z,24),lim=hwy?31:15.6;if(sp>(hwy?lim*1.45:lim+11.2))off=off||'speed';}
   S.lastEdge=ea?{e:ea.e,s:ea.s}:null;
   if(!off&&C.surfaceAt(city,car.x,car.z)==='walk'&&sp>5)off='sidewalk';
   if(off)offence(off);}

@@ -56,8 +56,11 @@ void main(){
  mat4 S=bone(int(aJ.x))*aW.x+bone(int(aJ.y))*aW.y+bone(int(aJ.z))*aW.z+bone(int(aJ.w))*aW.w;
  vec4 w=uM*(S*vec4(aP,1.));vW=w.xyz;vN=mat3(uM)*mat3(S)*aN.xyz;vU=aU;gl_Position=uVP*w;}`;
 const FS_TEX=HEAD+LIGHT+`
-in vec3 vW,vN;in vec2 vU;uniform sampler2D uT;uniform float uCut;out vec4 o;
-void main(){vec4 t=texture(uT,vU);if(t.a<uCut)discard;o=shade(t.rgb,gl_FrontFacing?vN:-vN,vW);}`;
+in vec3 vW,vN;in vec2 vU;uniform sampler2D uT;uniform float uCut;uniform vec3 uSkinRef,uSkinTo;uniform float uSkinK;out vec4 o;
+// skinTo (city people, Dec 26): texels close to the body's own skin colour are recoloured to the face photo's skin, so the
+// neck, ears and arms match the painted face
+void main(){vec4 t=texture(uT,vU);if(t.a<uCut)discard;vec3 c=t.rgb;if(uSkinK>0.){float d=distance(c,uSkinRef);float k=uSkinK*(1.-smoothstep(.1,.24,d));c=mix(c,clamp(c*uSkinTo/max(uSkinRef,vec3(.03)),0.,1.),k);}
+ o=shade(c,gl_FrontFacing?vN:-vN,vW);}`;
 const VS_MESH=HEAD+`
 in vec3 aP;in vec3 aN;in vec2 aU;in vec4 aC;uniform mat4 uM,uVP;out vec3 vW,vN;out vec2 vU;out vec4 vC;
 uniform vec4 uDent[6];uniform vec4 uDentP[6];uniform float uDentN;
@@ -71,7 +74,8 @@ void main(){vec4 t=texture(uT,vU)*vC;if(t.a<uCut)discard;vec3 N=gl_FrontFacing?v
   vec3 c=h2<.6?vec3(1.,.62,.3):h2<.86?vec3(1.,.82,.58):vec3(.5,.64,1.);vec2 f=fract(vU*uWin);
   float blind=fract(h*5.7)<.3?smoothstep(.02,.06,f.y-(.25+.35*fract(h*3.3))):1.;// some have the blinds half down (v runs down)
   float fall=.55+.45*smoothstep(.0,.9,f.y);// a room lamp lights the lower part of the window more
-  em=c*m*on*blind*fall*uGlow*(.6+.55*fract(h*13.1));}}
+  float pic=.3+.9*smoothstep(.04,.5,dot(t.rgb,vec3(.3,.59,.11)));/* the picture's own frames and mullions stay dark, curtains glow */
+  em=c*m*on*blind*fall*uGlow*pic*(.6+.55*fract(h*13.1));}}
  vec4 c=shadeE(t.rgb,N,vW,em);c.a*=t.a;o=c;}`;
 // depth only (sun shadow map)
 const FS_DEPTH=HEAD+`out vec4 o;void main(){o=vec4(1.);}`;
@@ -171,7 +175,7 @@ function createRenderer(canvas){
    return true;},
   _common(p,o){const u=p.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,F.sun);gl.uniform3fv(u.uSunCol,F.sunCol||[1,.95,.85]);gl.uniform3fv(u.uSky,F.sky||[.5,.6,.7]);gl.uniform3fv(u.uGround,F.ground||[.25,.22,.18]);
    gl.uniform3fv(u.uFogCol,F.fog||[.6,.65,.7]);gl.uniform2f(u.uFog,o.nofog?1e6:F.fogNear??30,o.nofog?2e6:F.fogFar??90);gl.uniform1f(u.uHFog,F.hfog??0);gl.uniform3fv(u.uEye,F.eye);gl.uniform1f(u.uUnlit,o.unlit||0);
-   gl.uniform1f(u.uAlpha,o.alpha??1);gl.uniform4fv(u.uTint,o.tint||[1,1,1,1]);gl.uniform1f(u.uCut,o.cut??.02);if(u.uTone){gl.uniform1f(u.uTone,F.tone||0);gl.uniform1f(u.uExpo,F.expo||.72);gl.uniform1f(u.uWet,F.wet||0);gl.uniform1f(u.uSpec,F.spec||0);if(u.uGloss)gl.uniform1f(u.uGloss,o.gloss||0);}
+   if(u.uSkinK){gl.uniform1f(u.uSkinK,o.skinTo?1:0);if(o.skinTo){gl.uniform3fv(u.uSkinRef,o.skinRef);gl.uniform3fv(u.uSkinTo,o.skinTo);}}gl.uniform1f(u.uAlpha,o.alpha??1);gl.uniform4fv(u.uTint,o.tint||[1,1,1,1]);gl.uniform1f(u.uCut,o.cut??.02);if(u.uTone){gl.uniform1f(u.uTone,F.tone||0);gl.uniform1f(u.uExpo,F.expo||.72);gl.uniform1f(u.uWet,F.wet||0);gl.uniform1f(u.uSpec,F.spec||0);if(u.uGloss)gl.uniform1f(u.uGloss,o.gloss||0);}
    const shOn=F.shadowK>0&&SH&&SH.vp;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,shOn?SH.tex:noShadow);gl.uniform1i(u.uShadow,2);gl.uniform1f(u.uShadowK,shOn?F.shadowK*(o.shadow??1):0);
    if(shOn){gl.uniformMatrix4fv(u.uSVP,false,SH.vp);gl.uniform4f(u.uSBox,.75/SH.size,F.shadowBias??.0004,F.shadowEdge??14,0);}
    const Lt=F.lights;gl.uniform1i(u.uPLN,Lt&&!o.unlit?Lt.n:0);if(Lt&&Lt.n&&!o.unlit){gl.uniform4fv(u.uPL,Lt.pos);gl.uniform4fv(u.uPLC,Lt.col);gl.uniform4fv(u.uPLD,Lt.dir);}
@@ -186,7 +190,10 @@ function createRenderer(canvas){
    gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
   drawChar(c,rig,model,o={}){const p=P.skin;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);gl.uniform4fv(p.u.uB,rig.skin);
    gl.activeTexture(gl.TEXTURE0);gl.uniform1i(p.u.uT,0);gl.bindVertexArray(c.vao);
-   for(const g of c.groups){if(g.hide)continue;gl.bindTexture(gl.TEXTURE_2D,(o.texs&&o.texs[g.mat])||g.t);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_INT,g.first*4);}
+   // per-group extras (city people): gtint = a tint for one group (the hair, to the face photo's hair colour); the skin
+   // recolour (skinTo) only on the skin group
+   const gt=o.gtint,sk=o.skinTo&&p.u.uSkinK;
+   for(const g of c.groups){if(g.hide)continue;if(sk)gl.uniform1f(p.u.uSkinK,g.mat==='skin'?1:0);if(gt)gl.uniform4fv(p.u.uTint,gt[g.mat]||o.tint||[1,1,1,1]);gl.bindTexture(gl.TEXTURE_2D,(o.texs&&o.texs[g.mat])||g.t);gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_INT,g.first*4);}
    gl.bindVertexArray(null);},
   drawProp(pr,rig,model,o={}){const p=P.skin;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);gl.uniform4fv(p.u.uB,rig.skin);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||pr.t);gl.uniform1i(p.u.uT,0);

@@ -24,7 +24,8 @@ function vtx(g,p,n,u,c){g.P.push(p[0],p[1],p[2]);g.N.push(n[0],n[1],n[2]);g.U.pu
  if(RIG!==null||g.A){const A=g.A||(g.A=[]);while(A.length<v)A.push(NaN);A[v]=RIG===null?NaN:RIG;}return v;}
 // build something standing on the ground at x0..x1, z0..z1: on a slope it is lifted as one piece to the middle height of
 // the ground under it, and a stone foundation fills down to the lowest ground (the downhill side's basement wall)
-function stand(x0,z0,x1,z1,fn,fg){const f=TR.footprint(x0,z0,x1,z1);if(!(f.hi>.05)||RIG!==null){fn();return;}const base=(f.lo+f.hi)/2;RIG=base;
+const FOOT=[];/* every building footprint stand() raised (tests check none sits on a road) */
+function stand(x0,z0,x1,z1,fn,fg){FOOT.push([x0,z0,x1,z1]);const f=TR.footprint(x0,z0,x1,z1);if(!(f.hi>.05)||RIG!==null){fn();return;}const base=(f.lo+f.hi)/2;RIG=base;
  try{fn();if(base-f.lo>.1&&fg)walls(fg,x0+.04,z0+.04,x1-.04,z1-.04,f.lo-base-.8,.05,3,3,[176,170,160,255]);}finally{RIG=null;}}
 // a small thing (a tree, a parked car, a lamp) set down whole on the ground at (x,z): lifted as one piece instead of being
 // cut up to follow the slope under it (that cutting had quadrupled the triangles of the wooded hills)
@@ -263,7 +264,8 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
   ['lm:police','POLICE','#ffffff','#10204a'],['lm:taxi','TAXI','#f2c21d','#111111'],['lm:covington','WELCOME TO KENTUCKY','#1c3e7a','#ffffff'],['lm:newport','NEWPORT','#1c3e7a','#ffffff'],['lm:bellevue','BELLEVUE','#1c3e7a','#ffffff'],['lm:dayton','DAYTON','#1c3e7a','#ffffff'],['lm:marianne','MARIANNE','#1a1a1a','#ffd23a'],['lm:slowride','SLOW RIDE','#14232d','#f3b13b'],['lm:momdad',"MOM & DAD'S",'#3a2a20','#ffd27a'],['lm:riverpointe','RIVERPOINTE','#2a4a3a','#f4efe2'],['lm:roebling','JOHN A. ROEBLING BRIDGE','#203a6a','#ffffff'],...IW.LABELS,...CW.LABELS,...FILL.LABELS,...SKI.LABELS,...AIRW.LABELS,...require("src/engines/mw/riverboats.js").LABELS];
  const A=share?share.atlas:atlas(labels),atlasTex=share?share.atlasTex:R.texture(A.canvas,{mips:true});
  // the text reads left to right for someone facing the sign: the width runs along the viewer's right = (n.z, -n.x)
- const sign=(g,key,p,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
+ /* every sign sits 3 cm out along its own normal: back-to-back faces (street blades) used to share one plane and flicker, the back one showing mirrored */
+const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0[0]+n[0]*.03,p0[1]+(n[1]||0)*.03,p0[2]+n[2]*.03],dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
  const Gs=bk('sign'),Gp=bk('plain');
  // things that move: spinners turn round their local z axis (wind turbines, the Ferris wheel), movers run along a closed path (the L)
  const spinG={},spins=[],movG={},movers=[];
@@ -608,10 +610,13 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
     const tc=[230+rnd()*25|0,225+rnd()*30|0,220+rnd()*35|0,255];stand(a,L.z0,b2,L.z1,()=>walls(bk(style),a,L.z0,b2,L.z1,0,h,su,sv,tc,{top:true,topG:roofG}),bk('stone'));}
    flat(gk,x0+6,z0+6,x1-6,z1-6,.15,4);}
   // Kentucky: rows of small brick houses with roofs up the hill
-  for(let x=-600;x<600;x+=16)for(let z=640;z<1000;z+=20){if(x>-90&&x<1090&&z<800)continue;if(rnd()<.35)continue;const h=6+rnd()*5,hx=x+rnd()*3,hz=z+rnd()*3,w=8+rnd()*3,d2=9;
+  // (Dec 26, owner: "houses in the middle of where the road is supposed to be": these rows were laid before CVG's road
+  // ran up this hill; every house now keeps 30 m off any road path and out of every region)
+  const offRoad=(x0,z0,x1,z1)=>{const m=30;for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1],[(x0+x1)/2,(z0+z1)/2]])if(C.IND.onPath(px,pz,m))return false;return true;};
+  for(let x=-600;x<600;x+=16)for(let z=640;z<1000;z+=20){if(x>-90&&x<1090&&z<800)continue;if(rnd()<.35)continue;const h=6+rnd()*5,hx=x+rnd()*3,hz=z+rnd()*3,w=8+rnd()*3,d2=9;if(!offRoad(hx,hz,hx+w,hz+d2))continue;
    stand(hx,hz,hx+w,hz+d2,()=>{walls(bk('ky'),hx,hz,hx+w,hz+d2,0,h,8,6.8,W);quad(Gp,[hx-.3,h,hz+d2+.3],[hx+w+.3,h,hz+d2+.3],[hx+w+.3,h+3,hz+d2/2],[hx-.3,h+3,hz+d2/2],[0,.7,.7],undefined,[70,60,58,255]);
    quad(Gp,[hx+w+.3,h,hz-.3],[hx-.3,h,hz-.3],[hx-.3,h+3,hz+d2/2],[hx+w+.3,h+3,hz+d2/2],[0,.7,-.7],undefined,[70,60,58,255]);},bk('stone'));}
-  for(let x=-84;x<886;x+=14)for(const z of [800,820]){if(x>320&&x<370)continue;if(rnd()<.3)continue;const h=7+rnd()*8;stand(x,z+2,x+12,z+16,()=>walls(bk('ky'),x,z+2,x+12,z+16,0,h,8,6.8,W,{top:true,topG:roofG}),bk('stone'));}
+  for(let x=-84;x<886;x+=14)for(const z of [800,820]){if(x>320&&x<370)continue;if(rnd()<.3)continue;if(!offRoad(x,z+2,x+12,z+16))continue;const h=7+rnd()*8;stand(x,z+2,x+12,z+16,()=>walls(bk('ky'),x,z+2,x+12,z+16,0,h,8,6.8,W,{top:true,topG:roofG}),bk('stone'));}
   // (the old ring of cone hills round the valley is gone: mw/terrain.js carries the real ground out to the fog)
  }
  }
@@ -629,6 +634,6 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);
  for(const b of breaks)if(b.y==null)b.y=0;
- return {breaks,meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
+ return {foot:FOOT.splice(0),breaks,meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
 
 Object.assign(exports,{bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,bakeChunks,boxOf,canvas,SHOPS});

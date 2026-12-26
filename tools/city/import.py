@@ -26,6 +26,8 @@ def slots():
             # car sheets (docs/art-for-gpt/city-cars, file <Model>.png or car-<Model>.png) and radio logos (radio-<id>.png)
             "for(const n of K.CAR_ART)S['car-'+n]={kind:'car',px:[1024,1024],m:[1,1]};"
             "for(const r of RL.SLOTS)S[r.slot]={kind:'logo',px:[1024,1024],m:[1,1]};"
+            # map blips (docs/art-for-gpt/city-map-icons, file map-<kind>.png): 256 square, transparent
+            "const MI=req('src/engines/mw/mapIcons.js');for(const k of Object.keys(MI.KINDS))S['map-'+k]={kind:'logo',px:[256,256],m:[1,1]};"
             "console.log(JSON.stringify(S))") % ROOT
     out = subprocess.run(['node', '--input-type=module', '-e', code], capture_output=True, text=True, check=True).stdout
     return json.loads(out)

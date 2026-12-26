@@ -310,6 +310,20 @@ const SLOTS={
   what:'Brown pegboard wall behind a gun store counter, straight on, regular holes, a few empty metal hooks. NO guns or logos in the picture (the game hangs its own). Seamless both ways.'},
  'shop-view':{kind:'room',m:[8,4],game:1024,batch:8,name:'Shop: street outside the windows',
   what:'The view out of a downtown Cincinnati shop window at street level: across a two-lane street to a row of brick storefronts with awnings, a parked car or two, a tree, soft daylight, slightly out of focus. No readable signs. One picture (not tiled).'},
+ // ---------------------------------------------------------------- batch 9: car interiors (mw/carInside.js; Dec 26)
+ // every car's inside is built from boxes: these cover them. Seamless both ways unless it says otherwise; no logos, no text.
+ 'car-seat':{kind:'room',col:[42,42,44],m:[.5,.5],game:512,batch:9,name:'Car seat: cloth',
+  what:'Close-up of a car seat\'s woven cloth upholstery, straight on, dark charcoal grey with a fine tweed weave and faint stitched seams running top to bottom every 12 cm. Even soft light, no shadows. Seamless both ways.'},
+ 'car-seat-leather':{kind:'room',col:[40,30,24],m:[.5,.5],game:512,batch:9,name:'Car seat: leather',
+  what:'Close-up of a car seat\'s leather, straight on, dark brown/black with fine grain, perforated centre panel strip and neat double stitching. Even soft light, no shadows, slight sheen. Seamless both ways.'},
+ 'car-dash':{kind:'room',col:[18,18,20],m:[1,.5],game:512,batch:9,name:'Car dashboard top',
+  what:'The top surface of a modern car dashboard seen from straight above: soft-touch black plastic with a fine leather-like grain, a thin silver trim line across the middle, two air vent slots. Even light. Seamless left to right.'},
+ 'car-carpet':{kind:'room',col:[24,24,26],m:[.6,.6],game:512,batch:9,name:'Car floor carpet',
+  what:'Car floor carpet from straight above: short black/dark grey loop pile, a little worn, a few specks. Even light. Seamless both ways.'},
+ 'car-headliner':{kind:'room',col:[150,145,138],m:[.6,.6],game:512,batch:9,name:'Car roof lining (headliner)',
+  what:'The fabric roof lining of a car seen from below: light warm grey brushed felt, very fine texture, no seams. Even light. Seamless both ways.'},
+ 'car-doorcard':{kind:'room',col:[38,38,40],m:[1,.6],game:512,batch:9,name:'Car door: inside panel',
+  what:'The inside panel of a car\'s front door, straight on, one picture (not tiled): black plastic with a grey cloth insert in the middle, an armrest along the lower middle, a chrome door handle at the front (left), a speaker grille low at the front, window switches on the armrest. Even light.'},
 };
 // template / delivery size: 1024 wide, height from the real proportions (rounded to 16 px)
 for(const d of Object.values(SLOTS))d.px=[1024,Math.round(1024*d.m[1]/d.m[0]/16)*16];

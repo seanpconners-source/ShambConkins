@@ -682,3 +682,35 @@ Made by `node tools/city-templates.mjs` from `src/data/cityTextures.js`. Rules f
 **1024 x 512 px** = 8 m wide x 4 m tall. Flat and straight on, seamless left-right AND top-bottom.
 
 > Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: The view out of a downtown Cincinnati shop window at street level: across a two-lane street to a row of brick storefronts with awnings, a parked car or two, a tree, soft daylight, slightly out of focus. No readable signs. One picture (not tiled). Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+## Batch 9
+
+### `car-seat`  Car seat: cloth
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of a car seat's woven cloth upholstery, straight on, dark charcoal grey with a fine tweed weave and faint stitched seams running top to bottom every 12 cm. Even soft light, no shadows. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `car-seat-leather`  Car seat: leather
+**1024 x 1024 px** = 0.5 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Close-up of a car seat's leather, straight on, dark brown/black with fine grain, perforated centre panel strip and neat double stitching. Even soft light, no shadows, slight sheen. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `car-dash`  Car dashboard top
+**1024 x 512 px** = 1 m wide x 0.5 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 512 px, of: The top surface of a modern car dashboard seen from straight above: soft-touch black plastic with a fine leather-like grain, a thin silver trim line across the middle, two air vent slots. Even light. Seamless left to right. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `car-carpet`  Car floor carpet
+**1024 x 1024 px** = 0.6 m wide x 0.6 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: Car floor carpet from straight above: short black/dark grey loop pile, a little worn, a few specks. Even light. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `car-headliner`  Car roof lining (headliner)
+**1024 x 1024 px** = 0.6 m wide x 0.6 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 1024 px, of: The fabric roof lining of a car seen from below: light warm grey brushed felt, very fine texture, no seams. Even light. Seamless both ways. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.
+
+### `car-doorcard`  Car door: inside panel
+**1024 x 608 px** = 1 m wide x 0.6 m tall. Flat and straight on, seamless left-right AND top-bottom.
+
+> Make a photo-real game texture for a modern open-world game, 1024 x 608 px, of: The inside panel of a car's front door, straight on, one picture (not tiled): black plastic with a grey cloth insert in the middle, an armrest along the lower middle, a chrome door handle at the front (left), a speaker grille low at the front, window switches on the armrest. Even light. Flat and square-on, no perspective, soft even daylight with no cast shadows, soft painted depth in recesses (window reveals, under ledges). Nothing in front of the surface, no sky, no text, no logos. Follow the layout of the attached template (where windows, doors and floor lines are) and remove all pink guides.

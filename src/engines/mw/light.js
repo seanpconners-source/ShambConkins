@@ -41,37 +41,69 @@ function clock(h){h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.floor((h-hh)*6
 // ---------------------------------------------------------------- window masks
 const MW=256;
 // curtain-wall towers: every floor is glass, lit as whole office floors (the reflections painted on them aren't windows)
-const GLASS=new Set(['glass','glassGreen']);
-function zones(kind,key){if(GLASS.has(key))return [[0,.035,1,.465],[0,.535,1,.965]];
- if(kind==='tile'){const r=[];for(let b=0;b<2;b++)for(let f=0;f<2;f++)r.push([(b+.14)/2,f*.5+.06,(b+.86)/2,f*.5+.43]);return r;}
+const GLASS=new Set(['glass','glassGreen','glassBlue']);
+// walls with no lit windows: plain siding and metal, the plastered side wall, garages, Gary's burnt-out and boarded-up blocks
+const NOWIN=new Set(['siding','ussmetal','whitewall','garage','lcgarage','burnt','garystone','garyunion','warehouse']);
+function zones(kind,key){if(key==='chili')return [[.03,.2,.97,.8]];if(GLASS.has(key))return [[0,.035,1,.465],[0,.535,1,.965]];
+ if(kind==='tile'){const r=[];for(let b=0;b<2;b++)for(let f=0;f<2;f++)r.push([(b+.14)/2,f*.5+.03,(b+.86)/2,f*.5+.45]);return r;}
  if(kind==='band')return [[.03,.16,.97,.93]];return [[.03,.05,.97,.95]];}
+// Window masks, round 2 (Dec 26, owner: "weird light spots all over the walls"): the photo walls' frames are darker than the
+// wall and the curtains lighter, so 'darker than the wall = glass' lit the frames and left the curtains as dark blobs. Now
+// each window is found as a whole (pixels unlike the wall, in its zone), its frame colour is read off the edge of that
+// window, and the PANE is what differs from the frame inside it (glass, curtains, blinds), one connected piece round the
+// window's middle, filled row by row (arches stay arched, sills and lintels stay dark). The shader keeps the photo's
+// mullions and curtains (lit by the picture's own brightness).
+// d = RGBA bytes (W x H), returns a Uint8Array W*H of 0/1
+function maskFromPixels(d,W,H,kind,key){const N=W*H,Z=zones(kind,key),all=GLASS.has(key),out=new Uint8Array(N);
+ const inZ=new Int16Array(N).fill(-1);Z.forEach(([x0,y0,x1,y1],zi)=>{for(let y=Math.floor(y0*H);y<Math.ceil(y1*H);y++)for(let x=Math.floor(x0*W);x<Math.ceil(x1*W);x++)if(x>=0&&x<W&&y>=0&&y<H)inZ[y*W+x]=zi;});
+ if(all){for(let i=0;i<N;i++)if(inZ[i]>=0)out[i]=1;return out;}
+ // the wall colour = the most common colour (tiles: outside the window zones), not the median: on a busy front the median
+ // landed between the wall and the windows
+ const bins=new Map();for(let i=0;i<N;i+=2){if(kind==='tile'&&inZ[i]>=0)continue;const q=(d[i*4]>>4)<<8|(d[i*4+1]>>4)<<4|(d[i*4+2]>>4);const e=bins.get(q);if(e){e[0]++;e[1]+=d[i*4];e[2]+=d[i*4+1];e[3]+=d[i*4+2];}else bins.set(q,[1,d[i*4],d[i*4+1],d[i*4+2]]);}
+ let top=[1,128,128,128];for(const e of bins.values())if(e[0]>top[0])top=e;
+ // grow the winning bin by its neighbours (photo walls spread over a few bins)
+ const near=[0,0,0,0];for(const e of bins.values()){if(Math.abs(e[1]/e[0]-top[1]/top[0])+Math.abs(e[2]/e[0]-top[2]/top[0])+Math.abs(e[3]/e[0]-top[3]/top[0])<36)for(let k=0;k<4;k++)near[k]+=e[k];}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]||0;};let wr=near[1]/near[0],wg=near[2]/near[0],wb=near[3]/near[0];
+ if(kind==='tile'){const rs=[],gs=[],bs=[];for(let i=0;i<N;i+=3){if(inZ[i]>=0)continue;rs.push(d[i*4]);gs.push(d[i*4+1]);bs.push(d[i*4+2]);}wr=med(rs);wg=med(gs);wb=med(bs);}/* tiles: the wall outside the zones is all wall */
+ const dist=(i,r,g,b)=>Math.abs(d[i*4]-r)+Math.abs(d[i*4+1]-g)+Math.abs(d[i*4+2]-b);
+ const TH=kind==='tile'?54:62,far=new Uint8Array(N);for(let i=0;i<N;i++)if(inZ[i]>=0&&dist(i,wr,wg,wb)>TH)far[i]=1;
+ // connected pieces of a mask (8-neighbours), after growing it by g pixels (bridges mullions); returns [{px:[...],x0,x1,y0,y1}]
+ const pieces=(m,g,lim)=>{let mm=m;if(g){mm=new Uint8Array(N);for(let i=0;i<N;i++)if(m[i]){const x=i%W,y=(i/W)|0;for(let dy=-g;dy<=g;dy++)for(let dx=-g;dx<=g;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<W&&Y>=0&&Y<H&&(!lim||lim(Y*W+X)))mm[Y*W+X]=1;}}}
+  const seen=new Uint8Array(N),res=[],st=[];for(let i=0;i<N;i++){if(!mm[i]||seen[i])continue;const px=[];let x0=W,x1=0,y0=H,y1=0;st.push(i);seen[i]=1;
+   while(st.length){const j=st.pop();if(m[j])px.push(j);const x=j%W,y=(j/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||X>=W||Y<0||Y>=H)continue;const q=Y*W+X;if(mm[q]&&!seen[q]){seen[q]=1;st.push(q);}}}
+   res.push({px,x0,x1,y0,y1});}return res;};
+ // fronts and bands: windows are darker or bluer than the wall (light stone trim round them would join a whole front into one piece)
+ let src0=far;if(kind!=='tile'){const wl=.3*wr+.59*wg+.11*wb;src0=new Uint8Array(N);for(let i=0;i<N;i++)if(far[i]){const l=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];if(l<wl*.86||d[i*4+2]>d[i*4]+14)src0[i]=1;}}
+ let wins=pieces(src0,1).filter(p=>p.px.length>=N*.0012&&p.x1-p.x0>=3&&p.y1-p.y0>=3);
+ if(kind==='tile'){// a tile zone holds one window: its biggest piece (and any about as big: stacked panes), not shutters or stains
+  const big={};for(const p of wins){const z=inZ[p.px[0]];big[z]=Math.max(big[z]||0,p.px.length);}wins=wins.filter(p=>p.px.length>=big[inZ[p.px[0]]]*.45);}
+ else wins=wins.filter(p=>{const bw=p.x1-p.x0+1,bh=p.y1-p.y0+1,a=bw/bh;return p.px.length>=N*.0025&&a<4.2&&a>.12&&bw<W*.9&&p.y1<H*.97;});/* not doors (they reach the ground) */
+ for(const p of wins){const {x0,x1,y0,y1}=p,bw=x1-x0+1,bh=y1-y0+1,rim=Math.max(1,Math.round(Math.min(bw,bh)*.1));
+  // the frame colour: the window's own pixels along its edge
+  const fr=[],fg=[],fb=[];for(const j of p.px){const x=j%W,y=(j/W)|0;if(x-x0<rim||x1-x<rim||y-y0<rim||y1-y<rim){fr.push(d[j*4]);fg.push(d[j*4+1]);fb.push(d[j*4+2]);}}
+  const R=med(fr),G=med(fg),B=med(fb),inB=j=>{const x=j%W,y=(j/W)|0;return x>=x0&&x<=x1&&y>=y0&&y<=y1;};
+  const inner=new Uint8Array(N);let nIn=0;for(let y=y0+rim;y<=y1-rim;y++)for(let x=x0+rim;x<=x1-rim;x++){const j=y*W+x;if(far[j]&&dist(j,R,G,B)>58){inner[j]=1;nIn++;}}
+  let pane=null;if(nIn>=bw*bh*.08){const cx=(x0+x1)/2,cy=(y0+y1)/2;let best=1e9;
+   for(const q of pieces(inner,1,inB)){if(q.px.length<bw*bh*.06)continue;const qx=(q.x0+q.x1)/2,qy=(q.y0+q.y1)/2,s=Math.hypot((qx-cx)/bw,(qy-cy)/bh)-q.px.length/(bw*bh);if(s<best){best=s;pane=q;}}}
+  if(pane){// fill each row between the pane's outermost pixels
+   // only the columns and rows the pane really fills (a stray mortar line or brick edge mustn't stretch a row sideways)
+   const cc=new Int32Array(W),rc=new Int32Array(H);for(const j of pane.px){cc[j%W]++;rc[(j/W)|0]++;}
+   const ph=pane.y1-pane.y0+1,pw=pane.x1-pane.x0+1;let cx0=pane.x0,cx1=pane.x1,ry0=pane.y0,ry1=pane.y1;
+   while(cx0<cx1&&cc[cx0]<ph*.22)cx0++;while(cx1>cx0&&cc[cx1]<ph*.22)cx1--;while(ry0<ry1&&rc[ry0]<pw*.12)ry0++;while(ry1>ry0&&rc[ry1]<pw*.22)ry1--;
+   const lo=new Int16Array(H).fill(W),hi=new Int16Array(H).fill(-1);for(const j of pane.px){const x=j%W,y=(j/W)|0;if(x<cx0||x>cx1)continue;if(x<lo[y])lo[y]=x;if(x>hi[y])hi[y]=x;}
+   for(let y=ry0;y<=ry1;y++)if(hi[y]>=lo[y])for(let x=lo[y];x<=hi[y];x++)out[y*W+x]=1;}
+  else for(let y=y0+rim;y<=y1-rim;y++)for(let x=x0+rim;x<=x1-rim;x++)out[y*W+x]=1;}
+ return out;}
 function windowMask(src,kind,key){const H=Math.max(16,Math.round(MW*src.height/src.width)),c=document.createElement('canvas');c.width=MW;c.height=H;
- const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,MW,H);const im=g.getImageData(0,0,MW,H),d=im.data,Z=zones(kind,key),all=GLASS.has(key);
- const inZ=new Uint8Array(MW*H);for(const [x0,y0,x1,y1] of Z)for(let y=Math.floor(y0*H);y<Math.ceil(y1*H);y++)for(let x=Math.floor(x0*MW);x<Math.ceil(x1*MW);x++)inZ[y*MW+x]=1;
- // the wall colour = median of the pixels outside the window zones (fronts and bands: of the whole picture)
- const rs=[],gs=[],bs=[];for(let i=0;i<MW*H;i+=3){if(kind==='tile'&&inZ[i])continue;rs.push(d[i*4]);gs.push(d[i*4+1]);bs.push(d[i*4+2]);}
- const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]||0;},wr=med(rs),wg=med(gs),wb=med(bs),wl=.3*wr+.59*wg+.11*wb;
- for(let i=0;i<MW*H;i++){let v=0;if(inZ[i]){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],l=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);
-   const far=Math.abs(r-wr)+Math.abs(gg-wg)+Math.abs(b-wb)>70,frame=l>185&&mx-mn<28,leafy=gg>r+12&&gg>b+8;
-   // glass: darker than the wall, or bluish (sky in it), or a warm pane (curtains, a lamp inside); not white frames, not green shutters
-   const glassy=l<wl*(kind==='tile'?.92:.8)||b>r+14||(kind==='tile'&&r>=gg&&gg>=b&&l>wl&&mx-mn>30);/* photo fronts: no 'warm pane' rule (peach brick lit up at night, Dec 24) */if(all||(far&&glassy&&!frame&&!leafy))v=1;}
-  d[i*4+3]=v;}
- // drop specks (stains, mortar): keep only blobs bigger than a small window
- const seen=new Uint8Array(MW*H),minA=MW*H*.0025,st=[];
- for(let i=0;i<MW*H;i++){if(!d[i*4+3]||seen[i])continue;const blobI=[];st.push(i);seen[i]=1;
-  while(st.length){const j=st.pop();blobI.push(j);const x=j%MW,y=(j/MW)|0;for(const q of [x>0?j-1:-1,x<MW-1?j+1:-1,y>0?j-MW:-1,y<H-1?j+MW:-1])if(q>=0&&d[q*4+3]&&!seen[q]){seen[q]=1;st.push(q);}}
-  let bx0=MW,bx1=0,by0=H,by1=0;for(const j of blobI){const x=j%MW,y=(j/MW)|0;if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;}
-  const fill=blobI.length/((bx1-bx0+1)*(by1-by0+1)),asp=(bx1-bx0+1)/(by1-by0+1);
-  // a window is a filled rectangle; stains, shadows and brick patterns aren't
-  if(blobI.length<minA||(!all&&kind!=='tile'&&(fill<.55||asp>4||asp<.18)))for(const j of blobI)d[j*4+3]=0;}
- let on=0;for(let i=0;i<MW*H;i++){const v=d[i*4+3]?255:0;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;if(v)on++;}
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,MW,H);const im=g.getImageData(0,0,MW,H),d=im.data,m=maskFromPixels(d,MW,H,kind,key);
+ let on=0;for(let i=0;i<MW*H;i++){const v=m[i]?255:0;d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255;if(v)on++;}
  g.putImageData(im,0,0);const o=document.createElement('canvas');o.width=MW;o.height=H;const og=o.getContext('2d');og.filter='blur(1px)';og.drawImage(c,0,0);
  return {canvas:o,share:on/(MW*H)};}
-// slots: SLOTS of src/data/cityTextures.js ; src: {key: canvas|image} (what each building texture was made from)
 function windowMasks(R,src,slots){const out={};
- for(const [k,s] of Object.entries(src)){const d=slots[k],kind=d?d.kind:k==='chili'||/^(otr\d|mhbrick|findlay)$/.test(k)?'tile':null;if(!kind||!['tile','front','band'].includes(kind)||k==='garage')continue;
+ for(const [k,s] of Object.entries(src)){const d=slots[k],kind=k==='chili'?'front':d?d.kind:/^(otr\d|mhbrick|findlay)$/.test(k)?'tile':null;/* Skyline's band of windows: one picture, not a 2x2 tile, for the mask */if(!kind||!['tile','front','band'].includes(kind)||NOWIN.has(k))continue;
   let m;try{m=windowMask(s,kind,k);}catch{continue;}if(m.share<.004)continue;
-  const win=GLASS.has(k)?[3,2]:kind==='tile'?[2,2]:kind==='band'?[2,1]:[Math.max(1,Math.round(d.m[0]/3.2)),Math.max(1,Math.round(d.m[1]/3.4))];
+  const win=GLASS.has(k)?[3,2]:kind==='tile'||k==='chili'?[2,2]:kind==='band'?[2,1]:[Math.max(1,Math.round(d.m[0]/3.2)),Math.max(1,Math.round(d.m[1]/3.4))];
   out[k]={tex:R.texture(m.canvas,{repeat:true,mips:true}),win,share:m.share,canvas:m.canvas};}
  return out;}
 
@@ -89,4 +121,4 @@ function pickLights(lamps,cx,cz,on,extra=[],max=12){const pos=new Float32Array(4
   for(const [,l] of near){if(n>=max)break;put(l,[1.9*on,1.45*on,.9*on],17,null,0);}}
  return {n,pos,col,dir};}
 
-Object.assign(exports,{DAY_SECS,dayState,sunAt,clock,windowMasks,windowMask,shadowView,SH_SIZE,SH_HALF,pickLights,MOON});
+Object.assign(exports,{DAY_SECS,dayState,sunAt,clock,windowMasks,windowMask,maskFromPixels,shadowView,SH_SIZE,SH_HALF,pickLights,MOON});

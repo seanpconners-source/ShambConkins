@@ -6,7 +6,7 @@
 // corners, stop to chat, and run screaming from gunfire and from a car on the sidewalk.
 const S=require("src/engines/trun/skel.js");
 const PR=require("src/engines/trun/props.js");
-const {drawFaceById,faceHeight}=require("src/headFacts.js");
+const {drawFaceById,faceHeight,skinOf,skinReady}=require("src/headFacts.js");
 const C=require("src/engines/mw/city.js");
 
 // a head frame for faces made before a body is loaded (both city bodies have about this head)
@@ -32,33 +32,86 @@ function facePatch(R,F){const j=F.jointIndex('Head'),{h,rx,ry,rz,cyy,Xr,Yt,Yb}=h
   const n=[dx,dy,sz],nl=Math.hypot(...n);P.push(h.c[0]+x,y,h.c[2]+rz*sz*bump);N.push(n[0]/nl,n[1]/nl,n[2]/nl);U.push(u,v);J.push(j);}
  for(let yi=0;yi<NY;yi++)for(let xi=0;xi<NX;xi++){const a=yi*(NX+1)+xi,b=a+NX+1;I.push(a,b,a+1,a+1,b,b+1);}
  const pr=R.skinnedProp({pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),joint:new Uint8Array(J),idx:new Uint32Array(I)});pr.frame={rx,ry,Xr,Yt,Yb,cyy};return pr;}
+// FACES ON THE REAL HEAD (Dec 26, owner: "they are just floating above the 3d face... look like the person"): no separate
+// mask any more. The photo is projected straight on (front view) onto the body's OWN head triangles (the skin of the face,
+// brow to chin, cheek to cheek), lifted 1.5 mm off it, so it has the model's nose, cheeks and jaw and sits on the head from
+// every side. It is lined up by the model's eyes (the hidden 'eyes' mesh): the photo's eye line on theirs and its eye
+// distance on theirs (headFacts: face box = 2.39 x eye distance, its middle .48 eye distances under the eyes). The frame is
+// in eye distances, so one painted texture fits both bodies. No eyes mesh = the old patch.
+const EYE_FRAME={x:1.75,up:1.45,down:2.05};
+function eyesOf(M){const eg=M.groups.find(g=>g.mat==='eyes');if(!eg)return null;const f=new Float32Array(M.blob,M.vb,M.verts*7),ib=new Uint32Array(M.blob,M.ib,M.indices),V=new Set();
+ for(let k=eg.first;k<eg.first+eg.count;k++)V.add(ib[k]);const L=[0,0,0,0],Rr=[0,0,0,0];for(const v of V){const q=f[v*7]>0?L:Rr;q[0]+=f[v*7];q[1]+=f[v*7+1];q[2]+=f[v*7+2];q[3]++;}
+ if(!L[3]||!Rr[3])return null;const l=L.map(t=>t/L[3]),r=Rr.map(t=>t/Rr[3]);return {x:(l[0]+r[0])/2,y:(l[1]+r[1])/2,z:(l[2]+r[2])/2,ed:Math.hypot(l[0]-r[0],l[1]-r[1])};}
+function faceMesh(R,M,F){const e=eyesOf(M),skin=M.groups.find(g=>g.mat==='skin');if(!e||!skin)return null;const j=F.jointIndex('Head'),h=F.head;
+ const f=new Float32Array(M.blob,M.vb,M.verts*7),i8=new Int8Array(M.blob,M.vb,M.verts*28),u8=new Uint8Array(M.blob,M.vb,M.verts*28),ib=new Uint32Array(M.blob,M.ib,M.indices);
+ const Xr=EYE_FRAME.x*e.ed,Yt=e.y+EYE_FRAME.up*e.ed,Yb=e.y-EYE_FRAME.down*e.ed;
+ const hw=v=>{let w=0;for(let k=0;k<4;k++)if(u8[v*28+20+k]===j)w+=u8[v*28+24+k];return w;};
+ const map=new Map(),P=[],N=[],U=[],J=[],I=[];
+ const add=v=>{let n=map.get(v);if(n!=null)return n;n=map.size;map.set(v,n);const nx=i8[v*28+12]/127,ny=i8[v*28+13]/127,nz=i8[v*28+14]/127,x=f[v*7],y=f[v*7+1],z=f[v*7+2];
+  P.push(x+nx*.0015,y+ny*.0015,z+nz*.0015);N.push(nx,ny,nz);U.push(.5+(x-e.x)/(2*Xr),(Yt-y)/(Yt-Yb));J.push(j);return n;};
+ for(let k=skin.first;k<skin.first+skin.count;k+=3){const a=ib[k],b=ib[k+1],c=ib[k+2];let ok=true;
+  for(const v of [a,b,c]){const x=f[v*7],y=f[v*7+1],z=f[v*7+2];if(hw(v)<170||y>Yt+.004||y<Yb-.004||Math.abs(x-e.x)>Xr||z<h.c[2]-.01){ok=false;break;}}if(!ok)continue;
+  const ax=f[a*7],ay=f[a*7+1],az=f[a*7+2],e1=[f[b*7]-ax,f[b*7+1]-ay,f[b*7+2]-az],e2=[f[c*7]-ax,f[c*7+1]-ay,f[c*7+2]-az],nz=e1[0]*e2[1]-e1[1]*e2[0],nl=Math.hypot(e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],nz)||1;
+  if(nz/nl<.08)continue;I.push(add(a),add(b),add(c));}
+ if(I.length<60)return null;
+ const pr=R.skinnedProp({pos:new Float32Array(P),nrm:new Float32Array(N),uv:new Float32Array(U),joint:new Uint8Array(J),idx:new Uint32Array(I)});
+ pr.frame={eyes:true,ed:e.ed,eyeY:e.y,Xr,Yt,Yb,rx:h.r[0],ry:h.r[1],cyy:e.y};return pr;}
 // where the face goes in the 256 texture, for a patch frame: centre (px), face width (px), vertical squash
-function faceSpot(fr){const M=FACE_MAP,pxh=256/(2*fr.Xr),pxv=256/(fr.Yt-fr.Yb);return {cx:128,cy:(fr.Yt-(fr.cyy+M.fc*fr.ry))*pxv,fw:M.fw*2*fr.rx*pxh,k:pxv/pxh};}
+function faceSpot(fr){if(fr&&fr.eyes){const pxh=256/(2*fr.Xr),pxv=256/(fr.Yt-fr.Yb);return {cx:128,cy:(fr.Yt-(fr.eyeY-.48*fr.ed))*pxv,fw:2.39*fr.ed*pxh,k:pxv/pxh};}const M=FACE_MAP,pxh=256/(2*fr.Xr),pxv=256/(fr.Yt-fr.Yb);return {cx:128,cy:(fr.Yt-(fr.cyy+M.fc*fr.ry))*pxv,fw:M.fw*2*fr.rx*pxh,k:pxv/pxh};}
 // cut the painted picture to the face oval with a soft edge (headFacts' face box); without facts: a centred oval
-function ovalCut(g,fr,id){const M=FACE_MAP,sp=faceSpot(fr);let fw=sp.fw,fh=fw*1.25;try{fh=faceHeight(id,'normal',sp.fw);}catch{}
+function ovalCut(g,fr,id){const M=fr&&fr.eyes?{...FACE_MAP,side:.46,edge:.3}:FACE_MAP,sp=faceSpot(fr);/* painted on the head mesh: no ears (they landed on the temples), a longer fade into the skin */let fw=sp.fw,fh=fw*1.25;try{fh=faceHeight(id,'normal',sp.fw);}catch{}
  const cx=sp.cx,cy=Math.round(sp.cy),rxm=fw*M.side,ryU=fh*M.up*sp.k,ryD=fh*M.down*sp.k;
  const c2=document.createElement('canvas');c2.width=c2.height=256;const m=c2.getContext('2d');
  // two half ellipses (more reach up to the hairline than down past the chin), each a radial fade
  for(const [ry,y0,y1] of [[ryU,0,cy+1],[ryD,cy,256]]){m.save();m.beginPath();m.rect(0,y0,256,y1-y0);m.clip();m.translate(cx,cy);m.scale(1,ry/rxm);
   const gr=m.createRadialGradient(0,0,0,0,0,rxm);gr.addColorStop(0,'#000');gr.addColorStop(1-M.edge,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;m.beginPath();m.arc(0,0,rxm,0,7);m.fill();m.restore();}
  g.globalCompositeOperation='destination-in';g.drawImage(c2,0,0);g.globalCompositeOperation='source-over';}
+// the photo's hair colour (Dec 26, "look like the person"): the band just above the face box in the painted picture, before
+// it is cut to the oval; the median of what's there (hair, or a hat, or the forehead when bald). People wear the nearest of
+// their body's four hair colours (hairIndex).
+function hairOfPainted(g,sp,id){let fh=sp.fw*1.15;try{fh=faceHeight(id,'normal',sp.fw)*sp.k;}catch{}const y1=Math.max(0,Math.round(sp.cy-fh*.5-sp.fw*.02)),y0=Math.max(0,Math.round(y1-sp.fw*.16)),x0=Math.round(sp.cx-sp.fw*.28),w=Math.round(sp.fw*.56);
+ if(y1-y0<3)return null;const d=g.getImageData(x0,y0,w,y1-y0).data,rs=[],gs=[],bs=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>200){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2]);}
+ if(rs.length<20)return null;const m=a=>{a.sort((p,q)=>p-q);return a[a.length>>1];};const h=[m(rs),m(gs),m(bs)];
+ // short or no hair: that band is mostly forehead, so the colour is the skin's; the stubble/short hair is a darker shade of it
+ try{const sk=skinReady(id)&&skinOf(id);if(sk&&Math.abs(h[0]-sk[0])+Math.abs(h[1]-sk[1])+Math.abs(h[2]-sk[2])<90)return h.map(v=>v*.45);}catch{}return h;}
+// the hair tinted to the photo's own hair colour (Dec 26, owner: "make the skin tone of the 3d model match the skin tone of
+// the face. Also the hair color"): the nearest of the body's hair pictures (hairIndex), multiplied toward the photo's colour
+function hairTint(kit,faceT){const h=faceT&&faceT.hairRGB,cols=kit.hairCols;if(!h||!cols)return null;faceT.hairT=faceT.hairT||{};if(faceT.hairT[kit.name]!==undefined)return faceT.hairT[kit.name];
+ const i=hairIndex(kit,faceT,0),c=cols[i];const t=c?[0,1,2].map(k=>Math.max(.22,Math.min(2.6,(h[k]+6)/(c[k]+6)))).concat(1):null;faceT.hairT[kit.name]=t;return t;}
+function hairIndex(kit,faceT,fallback){const h=faceT&&faceT.hairRGB,cols=kit.hairCols;if(!h||!cols)return fallback;const key=kit.name;faceT.hairK=faceT.hairK||{};if(faceT.hairK[key]!=null)return faceT.hairK[key];
+ let best=fallback,bd=1e9;cols.forEach((c,i)=>{if(!c)return;const d=Math.abs(c[0]-h[0])*1.1+Math.abs(c[1]-h[1])+Math.abs(c[2]-h[2])*.8;if(d<bd){bd=d;best=i;}});faceT.hairK[key]=best;return best;}
 // a face texture for character id (repaints until the portrait has loaded); returns {tex, ready()}
 // fr = the face patch's frame (kit.face.frame); the face is painted at the face spot, squashed to the patch's proportions
 function faceTexture(R,id,paintOverride,fr=DEF_FRAME){const cv=document.createElement('canvas');cv.width=cv.height=256;const t=R.texture(cv,{mips:true});let done=false,tries=0;
  const paint=()=>{const g=cv.getContext('2d'),sp=faceSpot(fr);g.clearRect(0,0,256,256);g.save();g.translate(sp.cx,sp.cy);g.scale(1,sp.k);let ok=false;
-  try{ok=paintOverride?paintOverride(g,sp.fw):drawFaceById(g,id,'normal',0,0,sp.fw,1);}catch{}g.restore();if(ok){try{ovalCut(g,fr,id);}catch{}}R.retexture(t,cv);return ok;};
- const F={tex:t,cv,id,tick(){if(done||tries>40)return;tries++;done=paint();}};F.tick();return F;}
+  try{ok=paintOverride?paintOverride(g,sp.fw):drawFaceById(g,id,'normal',0,0,sp.fw,1);}catch{}g.restore();if(ok){try{F.hairRGB=hairOfPainted(g,sp,id);}catch{}try{ovalCut(g,fr,id);}catch{}
+   // on the head mesh the rest of the patch is the photo's own skin colour, so the photo fades into skin, not into a cut edge
+   // (the body's skin is recoloured to the same colour: skinFor)
+   if(fr&&fr.eyes&&!paintOverride&&skinReady(id)){const c=skinOf(id);if(c&&c[0]+c[1]+c[2]>30){F.skinTo=c.map(v=>v/255);g.globalCompositeOperation='destination-over';g.fillStyle=`rgb(${c.map(v=>Math.round(v)).join(',')})`;g.fillRect(0,0,256,256);g.globalCompositeOperation='source-over';}}}
+  R.retexture(t,cv);return ok;};
+ const F={tex:t,cv,id,hairRGB:null,tick(){if(done||tries>40)return;tries++;done=paint();}};F.tick();return F;}
 
 // ---------------------------------------------------------------- body kit (loaded once per body)
-async function loadBody(R,name,skm,pic){const M=await skm(name);const F=PR.bindFacts(M);tuckFace(M,F);
+// the body's own skin colour (0..1): its skin picture under the face's vertices (the recolour key for skinTo)
+function skinRefOf(M,F,im){try{if(!im||typeof document==='undefined')return null;const j=F.jointIndex('Head'),h=F.head,u8=new Uint8Array(M.blob,M.vb,M.verts*28),u16=new Uint16Array(M.blob,M.vb,M.verts*14),f=new Float32Array(M.blob,M.vb,M.verts*7);
+ const c=document.createElement('canvas'),S=256;c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,S,S);const d=g.getImageData(0,0,S,S).data,rs=[],gs=[],bs=[];
+ for(let v=0;v<M.verts;v++){let w=0;for(let k=0;k<4;k++)if(u8[v*28+20+k]===j)w+=u8[v*28+24+k];if(w<200||f[v*7+2]<h.c[2]+.02)continue;const x=Math.min(S-1,Math.floor(u16[v*14+8]/65535*S)),y=Math.min(S-1,Math.floor(u16[v*14+9]/65535*S)),o=(y*S+x)*4;if(d[o+3]<200)continue;rs.push(d[o]);gs.push(d[o+1]);bs.push(d[o+2]);}
+ if(rs.length<10)return null;const m=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]/255;};return [m(rs),m(gs),m(bs)];}catch{return null;}}
+// what to recolour the body's skin to for a face texture (the photo's cheeks, headFacts.skinOf), once it's known
+function skinFor(kit,faceT){if(!faceT||!kit.skinRef)return null;if(faceT.skinTo!==undefined)return faceT.skinTo;if(!faceT.id||!skinReady(faceT.id))return null;
+ const c=skinOf(faceT.id);faceT.skinTo=c&&c[0]+c[1]+c[2]>30?c.map(v=>v/255):null;return faceT.skinTo;}
+function meanCol(im){try{if(!im||typeof document==='undefined')return null;const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,32,32);const d=g.getImageData(0,0,32,32).data,rs=[],gs=[],bs=[];
+ for(let i=0;i<d.length;i+=4)if(d[i+3]>128){rs.push(d[i]);gs.push(d[i+1]);bs.push(d[i+2]);}if(!rs.length)return null;const m=a=>{a.sort((p,q)=>p-q);return a[a.length>>1];};return [m(rs),m(gs),m(bs)];}catch{return null;}}
+async function loadBody(R,name,skm,pic){const M=await skm(name);const F=PR.bindFacts(M);const fm0=eyesOf(M)?null:(tuckFace(M,F),true);/* the old patch needed the model's nose tucked in; the painted face doesn't */
  const tex={};await Promise.all(M.groups.map(async g=>{tex[g.tex]=await pic(g.tex);}));const ch=R.character(M,n=>tex[n]);ch.hide('eyes');
  const skin=M.groups.find(g=>g.mat==='skin'),hair=M.groups.find(g=>g.mat==='hair');
  const outfits=[skin?ch.groups.find(g=>g.mat==='skin').t:null],hairs=[hair?ch.groups.find(g=>g.mat==='hair').t:null];
  for(let k=1;k<6;k++){const im=await pic(`trun:${name}-skin-${k}`);outfits.push(im?R.texture(im,{mips:true}):outfits[0]);}
- for(let k=1;k<4;k++){const im=await pic(`trun:${name}-hair-${k}`);hairs.push(im?R.texture(im,{mips:true}):hairs[0]);}
+ const hairCols=[meanCol(tex[hair&&hair.tex])];for(let k=1;k<4;k++){const im=await pic(`trun:${name}-hair-${k}`);hairs.push(im?R.texture(im,{mips:true}):hairs[0]);hairCols.push(im?meanCol(im):null);}
  // the store outfits (6-11) come in the first time somebody wears one (the player buys it, a club's crowd)
  const want=k=>{if(!(k>5&&k<12)||outfits[k]!==undefined)return;outfits[k]=null;pic(`trun:${name}-skin-${k}`).then(im=>{outfits[k]=im?R.texture(im,{mips:true}):outfits[0];}).catch(()=>{outfits[k]=outfits[0];});};
- return {name,M,F,ch,outfits,hairs,want,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:(()=>{const fp=facePatch(R,F);DEF_FRAME=fp.frame;return fp;})(),hand:'hand_r'};}
+ const skinRef=skinRefOf(M,F,tex[skin&&skin.tex]);
+ return {name,M,F,ch,outfits,hairs,hairCols,skinRef,want,skinTex:skin&&skin.tex,hairTex:hair&&hair.tex,face:(()=>{const fp=faceMesh(R,M,F)||facePatch(R,F);DEF_FRAME=fp.frame;return fp;})(),hand:'hand_r'};}
 
 // ---------------------------------------------------------------- people
 let PID=1;
@@ -115,4 +168,4 @@ function fly(p,dt,env){p.ragdoll-=dt;p.vy-=22*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=
  if(p.y<g){p.y=g;if(p.vy<-3){p.vy*=-.25;p.vx*=.5;p.vz*=.5;}else{p.vy=0;p.vx*=.8;p.vz*=.8;}}[p.x,p.z]=pushOut(env.city,p.x,p.z,.3);}
 function knock(p,vx,vz,up){p.ragdoll=1.2;p.vx=vx;p.vz=vz;p.vy=up;p.hitT=1.2;play(p,'hit',{fade:.05,restart:true});}
 
-Object.assign(exports,{loadBody,faceTexture,makePerson,play,stepPed,ringOf,ringLen,ringPos,turnTo,move,pushOut,curbAt,knock,nearestT,FACE_MAP,faceSpot});
+Object.assign(exports,{loadBody,faceTexture,hairIndex,hairTint,skinFor,makePerson,play,stepPed,ringOf,ringLen,ringPos,turnTo,move,pushOut,curbAt,knock,nearestT,FACE_MAP,faceSpot});

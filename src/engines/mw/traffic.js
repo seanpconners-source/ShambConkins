@@ -116,7 +116,7 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
   for(const o of T.cars){if(o===c)continue;if(o.ai&&(a.turn&&o.ai.turn||Math.cos(o.yaw-c.yaw)<.35&&(o.ai.turn||o.ai.v>1)))continue;if(c.emergency&&c.siren&&o.ai&&o.ai.yk>.5)continue;check(o.x,o.z,o.M.L/2,hw+o.M.Wd/2,o);}
   for(const o of T.parked)check(o.x,o.z,o.M.L/2,hw+o.M.Wd/2);for(const o of ctx.obstacles)check(o.x,o.z,o.r,hw+o.r);
   let want=a.want;if(a.turn)want=a.turn.turn==='s'?a.want:6.5;
-  const lit=c.emergency&&c.siren;
+  const lit=c.emergency&&c.siren||c.flee;/* a fleeing suspect (vigilante) runs lights and ignores sirens */
   // a siren behind you or coming at you: slow down and pull over to the curb until it has gone by
   if(!lit&&!a.turn){let y=false;for(const o of T.cars){if(!o.siren||o===c)continue;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz);if(d>48)continue;const ah=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx),cs=Math.cos(o.yaw-c.yaw);
     if((ah<0&&cs>.5&&side<6.5)||(ah>0&&cs<-.5&&side<9&&d<30)){y=true;break;}}
@@ -129,7 +129,7 @@ function makeTraffic(city,rand){const E=buildLanes(city),signal=new Set(city.nod
   if(a.yieldT<=0&&!(a.dwell>0)&&!a.arrived&&a.yk>0)a.yk=Math.max(0,a.yk-dt*.7);
   // red light: stop at the line (an ambulance with its siren on slows and goes through)
   if(!a.turn&&signal.has(e.to)){const st=T.lightAt(e.to,e.dir);const toLine=e.stop-a.s;if(st!=='g'&&toLine>-.5&&toLine<look+12){
-    if(lit){if(toLine<14)want=Math.min(want,7);}else if(!(st==='y'&&toLine<a.v*.6)&&toLine+2.5<gap){gap=toLine+2.5;c.why='light';}}}
+    if(lit){if(!c.flee&&toLine<14)want=Math.min(want,7);}else if(!(st==='y'&&toLine<a.v*.6)&&toLine+2.5<gap){gap=toLine+2.5;c.why='light';}}}
   // a stop sign (city.js n.stopSegs): come to a full stop at the line, wait a beat, then go when nobody with the right of way
   // is coming (a two-way stop) and the junction is empty; an ambulance with its siren on rolls through
   if(!a.turn&&!lit){const N=city.nodes[e.to];if(N.stopSegs&&N.stopSegs.has(e.seg.id)&&a.stopE!==a.e){const toLine=e.stop-a.s;

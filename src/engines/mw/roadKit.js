@@ -77,7 +77,7 @@ function dressRoads(ctx){const {city,rs,Gp,quad,obox,cyl,breaks,lampPos,rnd}=ctx
  // one sign face: centre (x,y,z), facing (fx,fz) (towards whoever reads it), size w x h; back = the grey metal cell
  const face=(key,back,x,y,z,fx,fz,w,h,flip)=>{const t=uv(key);if(!t)return;const rx=fz,rz=-fx;// right, seen from in front
   const P=[[x-rx*w/2,y-h/2,z-rz*w/2],[x+rx*w/2,y-h/2,z+rz*w/2],[x+rx*w/2,y+h/2,z+rz*w/2],[x-rx*w/2,y+h/2,z-rz*w/2]];const T=flip?[t[1],t[0],t[3],t[2]]:t;
-  quad(rs,P[0],P[1],P[2],P[3],[fx,0,fz],T);const b=uv(back);if(b){const o=.012;const Q=P.map(p=>[p[0]-fx*o,p[1],p[2]-fz*o]);quad(rs,Q[1],Q[0],Q[3],Q[2],[-fx,0,-fz],[b[1],b[0],b[3],b[2]]);}};
+  quad(rs,P[0],P[1],P[2],P[3],[fx,0,fz],T);const b=uv(back);if(b){const o=.025;const Q=P.map(p=>[p[0]-fx*o,p[1],p[2]-fz*o]);quad(rs,Q[1],Q[0],Q[3],Q[2],[-fx,0,-fz],[b[1],b[0],b[3],b[2]]);}};
  const post=(x,z,top)=>cyl(Gp,x,0,z,.035,.035,top,5,grey(150),{cap:true});
  const onWalk=(x,z)=>C.surfaceAt(city,x,z)==='walk';
  const nodes=city.nodes,segs=city.allSegs||city.segs,mine=city.segs;/* ids index allSegs; a map part lists only its own blocks */

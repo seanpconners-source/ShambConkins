@@ -151,8 +151,17 @@ function sheetMesh(R,lib,[first,count],meta,white){if(!count)return null;const P
 // give the models that have a picture their textured meshes (arts: {Model: canvas|image})
 function texModels(R,lib,models,arts){for(const [name,img] of Object.entries(arts||{})){const mm=models[name];if(!mm||!img)continue;const m=mm.meta;
  mm.tex=R.texture(img,{mips:true});if(m.livery)mm.trimT=sheetMesh(R,lib,m.trim,m,true);else mm.paintT=sheetMesh(R,lib,m.paint,m,true);}}
+// THE CABIN of a model, read off its glass (Dec 26, owner: drivers sat in the back seat or with their head through the roof):
+// beltline (lowest side glass), roof (highest glass), windshield top + bottom (the front-most glass high and low), the
+// glass's width. The driver sits from these (seatOf), so every model puts its driver behind its own windshield.
+function cabinOf(lib,m){if(!m.glass||!m.glass[1])return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;const V=[];
+ for(let k=0;k<m.glass[1];k++){const v=lib.ib[m.glass[0]+k],o=v*7,x=lib.f[o],y=lib.f[o+1],z=lib.f[o+2];V.push([x,y,z]);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
+ const hy=y1-(y1-y0)*.18,ly=y0+(y1-y0)*.25;let zt=-1e9,zw=-1e9;for(const [x,y,z] of V){if(y>=hy&&z>zt)zt=z;if(y<=ly&&z>zw)zw=z;}
+ // side glass's bottom at the driver's spot (a windshield or a tall front can reach lower than the side windows)
+ let yb=1e9;for(const [x,y,z] of V)if(z<zt-.1&&z>zt-1.6&&Math.abs(x)>(x1-x0)*.3&&y<yb)yb=y;if(yb>1e8)yb=y0;
+ return {x0,x1,y0:yb,y1,z0,z1,zt:zt>-1e8?zt:z1,zw:zw>-1e8?zw:z1};}
 function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
- for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
+ for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;m.cab=cabinOf(lib,m);out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
 // which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
 function carModel(c,models){if(!models)return null;const v=VARIANTS[c.kind];if(!v)return null;const mm=models[v[c.id%v.length]];if(!mm)return null;
  const m=mm.meta,sz=c.M.L/m.L;return {mm,sx:(c.M.Wd+.22)/m.W,sy:sz,sz};}
@@ -187,9 +196,10 @@ function stepCar(c,dt,inp){if(c.M.plane&&exports.planeStep)return exports.planeS
  // model +X is the car's LEFT (it faces +Z, Y up), so a turn to the right lowers yaw: steer input + = right
  // the wheel angle the input asks for shrinks with speed (a real driver needs little lock on the highway), more on two
  // wheels (a bike steers by leaning); the wheel follows the hand quickly at low speed, more calmly at speed
- const vk=Math.abs(vf),lock=M.steer/(1+vk/(M.two?18:30)+(M.two?(vk/40)**2:0));const target=-(inp.steer||0)*lock;c.steer+=(target-c.steer)*Math.min(1,dt*(vk<8?10:6));
+ const vk=Math.abs(vf),lock=M.steer/(1+vk/(M.two?18:30)+(M.two?(vk/40)**2:0));const target=-(inp.steer||0)*lock;const back=Math.abs(target)<Math.abs(c.steer)-.002||target*c.steer<0;/* letting go / turning the other way: the wheel snaps back like a real one's caster (owner, Dec 26: cars kept turning after the finger lifted) */
+ c.steer+=(target-c.steer)*Math.min(1,dt*(back?18:vk<8?10:6));
  const sp=Math.abs(vf),maxW=sp<1?9:(hb?34:20)/sp;let wT=vf*Math.tan(c.steer)/M.wb;wT=Math.max(-maxW,Math.min(maxW,wT));if(hb&&sp>6)wT*=1.6;
- c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:10));c.yaw+=c.w*dt;
+ c.w+=(wT-c.w)*Math.min(1,dt*(hb?4:Math.abs(wT)<Math.abs(c.w)?16:10));c.yaw+=c.w*dt;
  c.vx=fx*vf+rx*vs;c.vz=fz*vf+rz*vs;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vf=vf;c.vs=vs;c.skid=Math.abs(vs)+(hb&&sp>3?3:0);
  c.spin+=vf/M.wr*dt;stepAir(c,dt,vf);
  if(M.two){const lean=-Math.atan2(c.w*vf,9.8)*.85;c.roll+=(lean-c.roll)*Math.min(1,dt*5);c.roll=Math.max(-.6,Math.min(.6,c.roll));}/* two wheels lean into the turn */

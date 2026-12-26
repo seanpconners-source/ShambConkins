@@ -13,7 +13,8 @@ const LOGOS={
  house:{call:'WAREHOUSE',freq:'107.1',tag:'HOUSE · ELECTRONIC',shape:'square',bg:['#000000','#00a3a3'],ink:'#ff3df2',edge:'#000',font:'900'},
  soul:{call:'IND AVE',freq:'99.5',tag:'SOUL · FUNK · R&B',shape:'star',bg:['#2a0a1c','#c2410c'],ink:'#ffe9b0',edge:'#1a0610',font:'900 italic'},
  classical:{call:'MUSIC HALL',freq:'90.9',tag:'CLASSICAL',shape:'oval',bg:['#1b1406','#6b5014'],ink:'#fff4d6',edge:'#0e0a03',font:'italic 700'},
- lofi:{call:'LATE NIGHT',freq:'103.9',tag:'LO-FI · CHILL',shape:'moon',bg:['#0a0f24','#3b2c7a'],ink:'#bfe3ff',edge:'#050816',font:'700'}};
+ lofi:{call:'LATE NIGHT',freq:'103.9',tag:'LO-FI · CHILL',shape:'moon',bg:['#0a0f24','#3b2c7a'],ink:'#bfe3ff',edge:'#050816',font:'700'},
+ phone:{call:'MY PHONE',freq:'▶ SHUFFLE',tag:'BUCKETHEAD · SABBATH · GIZZARD',shape:'square',bg:['#101418','#3a4450'],ink:'#7dffb0',edge:'#000',font:'900'}};
 // the outline of a badge shape round (cx,cy) radius r
 function shapePath(g,shape,cx,cy,r){g.beginPath();
  if(shape==='circle'){g.arc(cx,cy,r,0,Math.PI*2);}

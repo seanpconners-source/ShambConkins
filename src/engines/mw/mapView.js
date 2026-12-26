@@ -45,7 +45,8 @@ function makeMap(CITY,city){
  function baseLayer(v,w,h,dpr){const key=[v.cx|0,v.cz|0,v.k.toFixed(4),w,h,dpr].join(',');if(base.key===key)return base.cv;
   if(!base.cv)base.cv=document.createElement('canvas');const cv=base.cv;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);drawBase(g,v,w,h);base.key=key;return cv;}
  // one service/landmark icon
- function icon(g,x,y,kind,r=9){const st=PL.POI_STYLE[kind]||PL.POI_STYLE.landmark;g.fillStyle='#000c';g.beginPath();g.arc(x,y,r+2,0,7);g.fill();g.fillStyle=st.col;g.beginPath();g.arc(x,y,r,0,7);g.fill();
-  g.fillStyle=kind==='landmark'||kind==='mission'?'#111':'#fff';g.font=`bold ${r*1.3|0}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(st.glyph,x,y+1);}
- return {drawBase,baseLayer,icon};}
+ // blips (mw/mapIcons.js: drawn pictograms, or the map-<kind> pictures once they're in)
+ const MI=require("src/engines/mw/mapIcons.js"),pics={};
+ function icon(g,x,y,kind,r=9,opt){MI.drawBlip(g,x,y,kind,r,pics,opt);}
+ return {drawBase,baseLayer,icon,pics};}
 Object.assign(exports,{makeMap});

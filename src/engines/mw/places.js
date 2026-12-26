@@ -16,7 +16,7 @@ const STATES=[
  {id:'IN',name:'INDIANA',box:{x0:-6700,x1:-500,z0:-8650,z1:-450},col:'#d9a520'},
  {id:'IL',name:'ILLINOIS',box:{x0:-8562,x1:-6922,z0:-11650,z1:-8210},col:'#1e7a3c'}];
 const IL_LINE=-6942;// the WELCOME TO ILLINOIS sign on I-90
-function stateAt(x,z){if(x<IL_LINE&&z<-8030)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-330)return 'KY';if(z>-2000&&x>-1100)return 'OH';/* the Ohio-Indiana line runs north-south west of Cincinnati (indy.js OH_IN) */if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
+function stateAt(x,z){if(x<IL_LINE&&z<-8030)return 'IL';if(x>3460&&z<700&&z>-900)return 'OH';/* the East End: the river bends south past the Little Miami */if(z>352&&x>-2600)return 'KY';/* everything south of the river is Kentucky: Covington, Newport and out to CVG in Hebron (it said OHIO there) */if(z>-2000&&x>-1100)return 'OH';/* the Ohio-Indiana line runs north-south west of Cincinnati (indy.js OH_IN) */if(x>-490&&z>-2700&&z<-300)return 'OH';return 'IN';}// (the second OH box: I-71 + Kings Island)
 // [name, x, z, size] size 1 = city, 2 = neighbourhood, 3 = road
 const AREAS=[
  ['CINCINNATI',-20,-130,1],['Over-the-Rhine',30,-600,2],['West End',-330,-480,2],['Findlay Market',-108,-714,3],['Union Terminal',-420,-546,3],['Washington Park',-108,-546,3],['Downtown',0,40,2],['The Banks',60,300,2],['Ohio River',-180,480,3],
@@ -106,6 +106,21 @@ const POIS=[
  {id:'otr-holtmans',kind:'food',name:"Holtman's Donuts",at:[-9,-560],room:'rest-sweets',menu:'donut'},// Vine St in OTR
  {id:'otr-musichall',kind:'show',name:'Music Hall',lm:'musichall',side:'e',room:'concert',menu:'concert'},
  {id:'ut',kind:'station',name:'Union Terminal',door:[-403.4,-546,1,0],room:'station',menu:'ut'},
+ // round 8 (Dec 26): the airport terminals (tickets to the other airports), Greyhound stations, a grocery store and a
+ // dispensary in each city where it's legal (Ohio, Illinois)
+ {id:'cvg-term',kind:'air',name:'CVG Airport · Terminal',door:[-780,1109.6,0,-1],room:'terminal',menu:'checkin',ap:'cvg'},
+ {id:'ind-term',kind:'air',name:'IND Airport · Terminal',door:[-5095.3,-1476.8,.707,-.707],room:'terminal',menu:'checkin',ap:'ind'},
+ {id:'gyy-term',kind:'air',name:'Gary/Chicago Airport · Terminal',door:[-7400.4,-8448,-1,0],room:'terminal',menu:'checkin',ap:'gyy'},
+ {id:'cin-bus',kind:'bus',name:'Greyhound · Cincinnati',at:[300,-300],room:'busdepot',menu:'bus',city:'cin'},
+ {id:'ind-bus',kind:'bus',name:'Greyhound · Indianapolis',lm:'union',side:'s',room:'busdepot',menu:'bus',city:'ind'},
+ {id:'chi-bus',kind:'bus',name:'Greyhound · Chicago',lm:'unionchi',side:'s',room:'busdepot',menu:'bus',city:'chi'},
+ {id:'gary-bus',kind:'bus',name:'Greyhound · Gary Metro Center',at:[-6342,-8040],room:'busdepot',menu:'bus',city:'gary'},
+ {id:'cin-kroger',kind:'grocery',name:'Kroger · Court St',at:[20,-372],room:'grocery',menu:'grocer'},
+ {id:'ky-kroger',kind:'grocery',name:'Kroger · Newport',at:[420,690],room:'grocery',menu:'grocer'},
+ {id:'ind-kroger',kind:'grocery',name:'Kroger · Downtown Indy',at:[-4062,-2250],room:'grocery',menu:'grocer'},
+ {id:'chi-jewel',kind:'grocery',name:'Jewel-Osco · State St',at:[-7790,-10433],room:'grocery',menu:'grocer'},
+ {id:'cin-weed',kind:'dispensary',name:'Zen Leaf · Cincinnati',at:[-238,-604],room:'dispensary',menu:'weed'},
+ {id:'chi-weed',kind:'dispensary',name:'Sunnyside · River North',at:[-7958,-10832],room:'dispensary',menu:'weed'},
  {id:'ind-union',kind:'station',name:'Union Station · Indianapolis',lm:'union',side:'n',room:'station',menu:'indyu'},
  {id:'chi-union',kind:'station',name:'Union Station · Chicago',lm:'unionchi',side:'e',out:2.4,room:'station',menu:'chiu'},
  // round 4 (Dec 24, owner: banks, pawn shops, casinos, night clubs, strip clubs, gyms, clothes, houses; "base off of real
@@ -174,6 +189,22 @@ const MENUS={
  brew:[['ipa','TRUTH IPA',7,8,'drunk'],['cider','CIDER',7,8,'drunk'],['pretzel','PRETZEL + BEER CHEESE',9,30]],
  donut:[['dozen','A DOZEN DONUTS',14,45],['maple','MAPLE BACON DONUT',3,14],['coffee','COFFEE',2,6]],
  concert:[['cso','SYMPHONY TICKET',45,0,'show'],['pops','POPS TICKET',35,0,'show'],['wine','GLASS OF WINE',9,6,'drunk']],
+ // round 8: airports (per airport: checkin-<ap>, gate-<ap>; the room's stations say 'checkin'/'gatedesk' and the game picks
+ // the airport's), package drop-off, the food court, Greyhound (bus-<city>), the grocery, the deli, the dispensary
+ 'checkin-cvg':[['fly-ind','FLY · IND INDIANAPOLIS',129,0,'fly'],['fly-gyy','FLY · GYY GARY/CHICAGO',159,0,'fly'],['bag','CHECK A BAG',35,0]],
+ 'checkin-ind':[['fly-cvg','FLY · CVG CINCINNATI',129,0,'fly'],['fly-gyy','FLY · GYY GARY/CHICAGO',109,0,'fly'],['bag','CHECK A BAG',35,0]],
+ 'checkin-gyy':[['fly-cvg','FLY · CVG CINCINNATI',159,0,'fly'],['fly-ind','FLY · IND INDIANAPOLIS',109,0,'fly'],['bag','CHECK A BAG',35,0]],
+ 'gate-cvg':[['fly-ind','LAST SEAT · IND',169,0,'fly'],['fly-gyy','LAST SEAT · GYY',199,0,'fly']],'gate-ind':[['fly-cvg','LAST SEAT · CVG',169,0,'fly'],['fly-gyy','LAST SEAT · GYY',149,0,'fly']],
+ 'gate-gyy':[['fly-cvg','LAST SEAT · CVG',199,0,'fly'],['fly-ind','LAST SEAT · IND',149,0,'fly']],
+ ship:[['shiploot','SHIP YOUR LOOT TO A BUYER (80%)',0,0,'ship'],['gift','MAIL A GIFT HOME',15,0]],
+ airfood:[['3way','SKYLINE 3-WAY',12,40],['coney','CHEESE CONEY',6,22],['slice','LAROSA\'S SLICE',7,25],['cone','GRAETER\'S CONE',7,20],['coffee','COFFEE',4,6]],
+ 'bus-cin':[['bus-ind','BUS · INDIANAPOLIS (2.5 H)',29,0,'bus'],['bus-chi','BUS · CHICAGO (6 H)',49,0,'bus'],['bus-gary','BUS · GARY (5.5 H)',45,0,'bus']],
+ 'bus-ind':[['bus-cin','BUS · CINCINNATI (2.5 H)',29,0,'bus'],['bus-chi','BUS · CHICAGO (3.5 H)',35,0,'bus'],['bus-gary','BUS · GARY (3 H)',32,0,'bus']],
+ 'bus-chi':[['bus-cin','BUS · CINCINNATI (6 H)',49,0,'bus'],['bus-ind','BUS · INDIANAPOLIS (3.5 H)',35,0,'bus'],['bus-gary','BUS · GARY (1 H)',15,0,'bus']],
+ 'bus-gary':[['bus-chi','BUS · CHICAGO (1 H)',15,0,'bus'],['bus-ind','BUS · INDIANAPOLIS (3 H)',32,0,'bus'],['bus-cin','BUS · CINCINNATI (5.5 H)',45,0,'bus']],
+ grocer:[['groceries','A WEEK OF GROCERIES',38,60],['snack','SNACKS',5,15],['water','WATER',2,5],['beer6','A SIX-PACK',11,10,'drunk'],['flowers','FLOWERS',9,0]],
+ deli:[['sub','DELI SUB',9,40],['chicken','FRIED CHICKEN',8,38],['cake','BAKERY CAKE SLICE',5,22]],
+ weed:[['preroll','PRE-ROLL',12,8,'high'],['gummy','GUMMIES',20,10,'high'],['eighth','AN EIGHTH',35,14,'high'],['cbd','CBD SODA',6,6]],
  ut:[['museum','MUSEUM CENTER',15,0,'museum'],['train-ind','TRAIN · INDIANAPOLIS',40,0,'train'],['train-chi','TRAIN · CHICAGO',70,0,'train']],
  indyu:[['train-cin','TRAIN · CINCINNATI',40,0,'train'],['train-chi','TRAIN · CHICAGO',45,0,'train']],
  chiu:[['train-cin','TRAIN · CINCINNATI',70,0,'train'],['train-ind','TRAIN · INDIANAPOLIS',45,0,'train']],
@@ -206,6 +237,7 @@ const POI_STYLE={hospital:{col:'#e8263a',glyph:'+',label:'HOSPITAL'},police:{col
  spray:{col:'#b14be8',glyph:'✎',label:'PAINT SHOP'},safe:{col:'#2fbf5a',glyph:'⌂',label:'SAFEHOUSE'},shop:{col:'#e8d02f',glyph:'$',label:'SHOP'},
  food:{col:'#f2a03a',glyph:'☕',label:'FOOD'},conv:{col:'#4ad8a0',glyph:'▣',label:'CONVENTION'},bar:{col:'#c47a2f',glyph:'♪',label:'BAR'},clothes:{col:'#e86fb8',glyph:'♦',label:'CLOTHES'},
  landmark:{col:'#ffffff',glyph:'◆',label:'LANDMARK'},mission:{col:'#ffd23a',glyph:'!',label:'MISSION'},
+ event:{col:'#ffffff',glyph:'?',label:'HAPPENING NOW'},stranger:{col:'#ffd23a',glyph:'?',label:'STRANGER'},atm:{col:'#3a8a5a',glyph:'$',label:'ATM'},grocery:{col:'#7cc04a',glyph:'$',label:'GROCERY'},dispensary:{col:'#3fae5a',glyph:'♣',label:'DISPENSARY'},bus:{col:'#3a7bd5',glyph:'B',label:'BUS STATION'},
  hotel:{col:'#e8d08a',glyph:'H',label:'HOTEL'},apt:{col:'#2fbf5a',glyph:'⌂',label:'APARTMENT'},motel:{col:'#ff4a6a',glyph:'M',label:'MOTEL'},ride:{col:'#4ad8ff',glyph:'☊',label:'RIDE'},show:{col:'#e86f6f',glyph:'♫',label:'CONCERT HALL'},station:{col:'#9ad0ff',glyph:'🚆',label:'TRAIN STATION'},vendor:{col:'#ffcf6a',glyph:'•',label:'FOOD STAND'},marina:{col:'#3aa8ff',glyph:'⚓',label:'MARINA'},ski:{col:'#7ad8ff',glyph:'❄',label:'SKIING'},air:{col:'#e8eef8',glyph:'✈',label:'AIRPORT'},cruise:{col:'#ffd27a',glyph:'⛴',label:'RIVERBOAT CRUISE'},fest:{col:'#ffcf3a',glyph:'☺',label:'FESTIVAL'},bank:{col:'#4ad88a',glyph:'$',label:'BANK'},pawn:{col:'#ffcf6a',glyph:'¤',label:'PAWN'},casino:{col:'#ff4a6a',glyph:'♠',label:'CASINO'},club:{col:'#ff4ad8',glyph:'♪',label:'NIGHTCLUB'},cabaret:{col:'#ff6fb8',glyph:'♥',label:'CABARET'},gym:{col:'#7dff5a',glyph:'▲',label:'GYM'}};
 
 // shop signs: [name, room type] per area. room types: mart (store, robbable), diner (food = health), bar (drinks, pool, fights),
