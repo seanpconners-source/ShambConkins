@@ -74,7 +74,10 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   whoosh(){noise(.35,.08,600);},
   rip(){for(let i=0;i<7;i++)noise(.05,.12,1500+i*300,i*.035);},
   crash(){noise(.5,.2,900);blip(140,.3,.16,'square',0,.4);for(let i=0;i<6;i++)blip(1800+Math.random()*2400,.12,.05,'triangle',.05+i*.06);},
-  thud(){blip(70,.25,.18,'sine',0,.5);}};
+  thud(){blip(70,.25,.18,'sine',0,.5);},
+  // Family Squabble's own moments: the number one answer, points on the Quick Five board, a zero there, the clock running out,
+  // an answer that was already said, an answer appearing, nobody said a word
+  top(){sfx.ding();},points(){sfx.ding();},zero(){sfx.buzz();},timeup(){sfx.buzz();},dup(){blip(140,.16,.12,'sawtooth');blip(140,.16,.12,'sawtooth',.2);},said(){sfx.click();},nobody(){sfx.buzz();}};
  // the real recordings win: <prefix>-sfx-<name>(-2...) when the build has them (random take), else the synth blip
  const takesOf=n=>{const out=[];for(const k of [`${prefix}-sfx-${n}`,`${prefix}-sfx-${n}-2`,`${prefix}-sfx-${n}-3`])if(url(k))out.push(k);return out;};
  const fileSfx={};for(const n of Object.keys(sfx)){const takes=takesOf(n);if(!takes.length)continue;const synth=sfx[n];
