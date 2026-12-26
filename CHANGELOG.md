@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (next release)
+**Family Squabble, all dressed up**
+- The show has its real 1970s set now: the lit arch, the orange and gold petals, the brown carpet, a bulb-lit answer board with blue tiles, the families' long desks, the face-off stand with its two red buttons, the big red X and the Quick Five board.
+- Both families wear 1978's best: leisure suits, wrap dresses, sweater vests, ruffled shirts, flared jeans. Their hands and necks match their faces, and nobody in a family wears the same outfit as somebody else.
+
 ## v0.102.1
 **Sound and downloads, on every phone and iPad**
 - Every game now gets its pictures, voices and music onto your device before it starts, with a loading card that shows how far it is. It only happens the first time; after that a game opens right away. If the connection drops, it says so and you can try again or play anyway.

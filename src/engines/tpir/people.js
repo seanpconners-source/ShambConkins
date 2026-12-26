@@ -34,7 +34,7 @@ function contestant(g,s,who,fx,fy,h,{body=0,pose='stand',mood='normal',dir=1,t=0
  if(img){const nf=Math.max(1,Math.round(img.width/D.w)),fi=Math.max(0,D.frames.slice(0,nf).indexOf(pose)),fw=img.width/nf,k=h/D.unit,sp=(D.spots&&D.spots[fi])||D.spot;
   const id=who&&(who.id||(who.p!=null&&s.players[who.p]?.character));
   // a show's own sheets with a skin mask (art.mask): hands and neck in the colour of the face (src/engines/gameshow/heads.js)
-  const tone=art&&art.mask&&id?bodyFor(art.key+'/'+fi,img,art.mask,[fi*fw,0,fw,img.height],fw*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),img.height*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),{id}).cv:null;
+  const tone=art&&art.mask&&id?bodyFor(art.key+'/'+fi,img,art.mask,[fi*fw,0,fw,img.height],fw*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),img.height*Math.min(1,Math.ceil(k*devicePixelRatio*8)/8),{id,hue:art.hue||0,jeans:!!art.jeans}).cv:null;
   // flip = mirrored, sy = leaning over (shorter, the head keeps its size)
   if(flip||sy!==1){g.save();g.globalAlpha*=alpha;g.translate(fx,fy);g.scale(flip?-k:k,k*sy);g.translate(-D.feet[0],-D.feet[1]);
    if(tone)g.drawImage(tone,0,0,fw,img.height);else g.drawImage(img,fi*fw,0,fw,img.height,0,0,fw,img.height);g.restore();}
