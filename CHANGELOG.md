@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.105.1
+- Louder Than Hell: the announcer who calls out the headliners is easier to understand, and several wingmate lines have better takes.
+
 ## v0.105.0
 **Heavy Metal: Louder Than Hell is a new game now**
 - **A tour with a story.** Something green ate every song on Earth. Comic pages and flight scenes before and after every show, a map with ten shows, two roads out of nearly every one, and five different endings. The road you take and the friends you keep decide which one you see.
