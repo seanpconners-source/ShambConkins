@@ -235,6 +235,12 @@ From Freesound.org, all CC0 1.0 (public domain); trimmed, loudness-matched and r
 - Movie Link's films and casts are plain facts, written by hand (`src/data/movieCasts.js`).
 - REDRUM uses the same word list as Words n' Shit (ENABLE, public domain).
 
+## Louder Than Hell cutscene music
+All 14 pieces by **Kevin MacLeod** (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, faded, level adjusted. Two of them (Hall of the Mountain King, Egmont Overture) are his mixes of public-domain recordings by the Musopen Symphony. Titles, sources and cuts: docs/SOUND-SOURCES-METAL-SCENES.md. The same credit is on the game's About card. A song that is swapped out can leave both lists.
+
+## Louder Than Hell voices
+Made with fish.audio (model s3-pro-free) from stock voices of fish.audio's own library; no real person's voice was copied. Our own lines. Cast: src/data/metalVoice.js.
+
 ## Louder Than Hell sound effects
 From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packed into assets/music/metal-sfx.mp3 by tools/metal/sounds.py. Nothing is taken from the film. Credited anyway, with thanks:
 
