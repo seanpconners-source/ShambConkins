@@ -20,6 +20,7 @@ async function phone(tag){
  // engine crashes are caught by the launcher (console.error 'Game engine failure'): count them as errors too
  p.on('console',m=>{if(m.type()==='error'&&/engine failure|TypeError|ReferenceError|RangeError/.test(m.text()))errors.push('console: '+m.text().slice(0,300));});
  await p.addInitScript(h=>{try{localStorage.setItem('sc-net-host',h);}catch{}},HOST);
+ if(process.env.PRE_JS)await p.addInitScript(js=>{window.__preJs=js;},process.env.PRE_JS);
  // NETCOUNT=1: count what this phone sends to the room (messages and bytes), printed per game
  await p.addInitScript(()=>{const W=WebSocket.prototype,o=W.send;window.__wsc={n:0,b:0};W.send=function(d){window.__wsc.n++;window.__wsc.b+=d?.length||0;return o.call(this,d);};});
  await p.goto(url,{timeout:+process.env.NAV_MS||180000});await p.waitForSelector('.title-screen',{timeout:Math.max(60000,+process.env.NAV_MS||0)});await p.waitForFunction(()=>!document.getElementById('boot'));
@@ -41,6 +42,8 @@ const step=ph=>ph.p.evaluate(()=>{
  if(s.debug?.net)window.__net=JSON.stringify(s.debug.net);
  const ready=document.querySelector('.pass-overlay [data-ready]');if(ready){ready.click();return 'ready';}
  if(s.debug?.engine==='pinball'&&s.debug.drainAfter==null)s.debug.drainAfter=15; // a good autopilot keeps a ball up for minutes
+ // PRE_JS: run once per game on both phones before the bot takes over (s = the session), e.g. PRE_JS='s.debug.st.tour=1' = Louder Than Hell's co-op tour
+ if(window.__preJs&&s.debug&&!s.__pre){s.__pre=1;new Function('s',window.__preJs)(s);}
  if(typeof s.debug?.bot==='function'){const r=s.debug.bot();if(r)return 'bot:'+r;}
  const ans=[...document.querySelectorAll('[data-answer]:not([disabled]),[data-wager]:not([disabled])')];if(ans.length){ans[Math.floor(Math.random()*ans.length)].click();return 'answer';}
  const next=[...document.querySelectorAll('#trivia-next button,#mode-next button,.game-controls button.primary')].find(b=>!b.disabled&&b.offsetParent);if(next){next.click();return 'next';}
