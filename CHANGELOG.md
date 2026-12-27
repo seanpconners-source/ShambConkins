@@ -6,7 +6,7 @@
 - **You two are one team.** Pick your colour: Red Jaguars, Blue Barracudas, Green Monkeys, Orange Iguanas, Purple Parrots or Silver Snakes. Alone, a partner from the ShambConkins cast comes along. The other teams are characters too, in helmets and team shirts. It also plays on two phones.
 - **The Moat:** four ways across (rope swing, stepping stones, a raft, a slippery log). Only the first four teams go on.
 - **The Steps of Knowledge:** Olmec tells tonight's legend and asks about it. Stomp when you know the answer. There are twelve legends, and most of them really happened: Tycho Brahe's golden nose, Napoleon and the rabbits, the Great Emu War, the dancing plague.
-- **Three Temple Games** for the Pendants of Life, out of eight kinds (wall climb, stone puzzle, throwing, boulder hill, barrels, bungee, crane, catapult, tug of war), and a tie-breaker on the steps.
+- **Three Temple Games** for the Pendants of Life, out of nine kinds (wall climb, stone puzzle, throwing, boulder hill, barrels, bungee, crane, catapult, tug of war), and a tie-breaker on the steps.
 - **The Temple Run:** three minutes, twelve rooms out of eighteen, laid out differently in every episode. Put the silver monkey together, hand your pendant to a temple guard before he drags you out, find the artifact and get out again. The camera runs along with you.
 - Prizes, goodbyes and credits at the end, commercials in between. Win it and Olmec himself can join your characters.
 - The other shows have a commercial for it now.
