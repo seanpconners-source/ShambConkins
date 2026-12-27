@@ -8,6 +8,7 @@
 const WB=require("src/engines/mw/world.js");
 const IN=require("src/engines/mw/interiors.js");
 const {geo,quad,boxP,walls,cyl,bake,canvas}=WB;
+const BS=require("src/engines/mw/bizSigns.js");
 
 // ---------------------------------------------------------------- painted stand-ins (what GPT's pictures replace)
 const noise=(g,w,h,n,a,sz=2)=>{for(let i=0;i<n;i++){const v=(Math.random()-.5)*a;g.fillStyle=v>0?`rgba(255,255,255,${v})`:`rgba(0,0,0,${-v})`;g.fillRect(Math.random()*w,Math.random()*h,sz,sz);}};
@@ -65,7 +66,7 @@ const PAINTERS={
 
 // ---------------------------------------------------------------- build
 function buildRoom(R,r,art={}){
- const SL=require("src/data/cityTextures.js").SLOTS,per=k=>(SL[k]&&SL[k].m)||[2,2];
+ const SL=require("src/data/cityTextures.js").SLOTS,per=k=>k.startsWith('wains:')?[2.4,r.H]:(SL[k]&&SL[k].m)||[2,2];
  const W=r.W,D=r.D,H=r.H,T=r.tex||{},MIR=!!r.mirror,X=lx=>r.x0+(MIR?W-lx:lx),Z=lz=>r.z0+D-lz,mn=n=>MIR?[-n[0],n[1],n[2]]:n,lo=(a,b)=>Math.min(X(a),X(b)),hi=(a,b)=>Math.max(X(a),X(b));
  const G={};const g=k=>G[k]||(G[k]=geo());const col=(a,b,c,d=255)=>[a,b,c,d];
  const wallK=T.wall||'home-wall',floorK=T.floor||'home-floor',ceilK=T.ceil||'home-ceil',viewK=r.view||'home-view';
@@ -139,9 +140,9 @@ function buildRoom(R,r,art={}){
  for(const it of r.items||[]){const f=F[it[0]];if(f)f(it[1],it[2],it[3],it[4],it[6]||{});}
  // ---- textures
  const tex={},need=new Set([...Object.keys(G)]);for(const k of need){if(k==='plain'||k==='glow')continue;
-  const key=k==='view'?viewK:k,src=art[key]||(PAINTERS[key]?PAINTERS[key]():k.startsWith('txt:')||k.startsWith('neon:')?textTex(k):null);tex[k]=src?R.texture(src,{repeat:k!=='view'&&key!=='home-door',mips:true}):R.white;}
+  const key=k==='view'?viewK:k,src=art[key]||(PAINTERS[key]?PAINTERS[key]():k.startsWith('txt:')||k.startsWith('neon:')?textTex(k):k.startsWith('biz:')?BS.signCanvas(k.slice(4)):k.startsWith('paint:')||k.startsWith('wains:')?BS.wallTex(k):null);tex[k]=src?R.texture(src,{repeat:k!=='view'&&key!=='home-door',mips:true}):R.white;}
  const meshes=[],glow=[];for(const [k,gg] of Object.entries(G)){const m=bake(R,gg);if(!m)continue;
-  if(k==='view')glow.push({m,tex:tex.view,unlit:.9});else if(k==='glow')glow.push({m,tex:R.white,unlit:1});else if(k.startsWith('neon:')||k.startsWith('txt:'))glow.push({m,tex:tex[k],unlit:k.startsWith('neon:')?1:.6,cut:.02});else meshes.push({m,tex:tex[k]||R.white,key:k});}
+  if(k==='view')glow.push({m,tex:tex.view,unlit:.9});else if(k==='glow')glow.push({m,tex:R.white,unlit:1});else if(k.startsWith('biz:')&&BS.lit(k.slice(4).replace(/^blade:/,'')))glow.push({m,tex:tex[k],unlit:.85,cut:.02});else if(k.startsWith('biz:'))meshes.push({m,tex:tex[k],key:k,cut:.02});else if(k.startsWith('neon:')||k.startsWith('txt:'))glow.push({m,tex:tex[k],unlit:k.startsWith('neon:')?1:.6,cut:.02});else meshes.push({m,tex:tex[k]||R.white,key:k});}
  return {meshes,glow,room:r};}
 
 // a board's words: 'txt:<words>' = chalk/menu board, 'neon:<words>' = glowing tubes on black
@@ -262,6 +263,12 @@ function FURN(K){const {box,cyl0,face,glowC,col,wh}=K,D=K.D,W=K.W,H=K.H;
   rack(x0,z0,x1,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2;cyl0(cx,0,cz,.05,.05,1.6,6,col(160,160,160));for(let y=.4;y<1.6;y+=.35)for(let k=0;k<4;k++){const a=k*Math.PI/2,dx=Math.cos(a)*.22,dz=Math.sin(a)*.22;box(cx+dx-.1,y,cz+dz-.1,cx+dx+.1,y+.28,cz+dz+.1,col(80+Math.random()*170|0,60+Math.random()*150|0,40+Math.random()*120|0));}},
   menuBoard(x0,z0,x1,z1,o){const y=o.y||2.3,w=Math.max(x1-x0,z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=z0<.2?[0,0,-1]:x0<.2?[1,0,0]:x1>W-.2?[-1,0,0]:[0,0,1];box(x0,y-.32,z0,x1,y+.32,z1,col(24,24,26));
    const off=Math.min(x1-x0,z1-z0)/2+.012,px=cx+n[0]*off,pz=cz-n[2]*off;/* the words sit just in front of the board, not inside it */face('txt:'+(o.text||'OPEN'),px,y,pz,w-.1,.55,n);},
+  // beer hall tables: a long scrubbed wood top on trestles, plain benches either side
+  longTable(x0,z0,x1,z1){const top=col(150,112,74);box(x0,.72,z0,x1,.78,z1,top);for(const x of [x0+.3,x1-.38])box(x,0,z0+.15,x+.08,.72,z1-.15,col(96,70,46));box(x0+.3,.25,(z0+z1)/2-.04,x1-.3,.31,(z0+z1)/2+.04,col(96,70,46));},
+  plainBench(x0,z0,x1,z1){box(x0,.4,z0,x1,.45,z1,col(140,104,68));for(const x of [x0+.25,x1-.33])box(x,0,z0+.05,x+.08,.4,z1-.05,col(96,70,46));},
+  // a place's own sign on the wall (mw/bizSigns.js skinRoom), and a band of its colour round the room at chair-rail height
+  bizSign(x0,z0,x1,z1,o){const w=Math.max(x1-x0,z1-z0),h=o.h||w/4,cx=(x0+x1)/2,cz=(z0+z1)/2,n=z0>D-.2?[0,0,1]:x0<.2?[1,0,0]:x1>W-.2?[-1,0,0]:[0,0,-1];face('biz:'+o.key,cx+n[0]*.035,o.y||2.4,cz-n[2]*.035,w,h,n);},
+  stripe(x0,z0,x1,z1,o){const c=parseInt(o.col.slice(1),16),cc=col(c>>16,(c>>8)&255,c&255),y=o.y||.8,t=.025;box(0,y,t,t,y+.12,D-t,cc);box(W-t,y,t,W,y+.12,D-t,cc);box(t,y,D-t,W-t,y+.12,D,cc);},
   neonSign(x0,z0,x1,z1,o){const y=o.y||2.3,w=Math.max(x1-x0,z1-z0),cx=(x0+x1)/2,cz=(z0+z1)/2,n=z0<.2?[0,0,-1]:x0<.2?[1,0,0]:x1>W-.2?[-1,0,0]:[0,0,1];face('neon:'+(o.text||'OPEN'),cx+n[0]*.03,y,cz-n[2]*.03,w,w/5,n);},
   dinerCounter(x0,z0,x1,z1){box(x0,0,z0,x1,.95,z1,col(196,38,40));box(x0,.95,z0,x1,1.0,z1,col(232,232,226));box(x0,.86,z0-.01,x1,.9,z1+.01,col(210,212,216));for(let x=x0+.6;x<x1-.6;x+=1.6){cyl0(x,1.0,(z0+z1)/2,.12,.12,.02,10,col(230,230,230));cyl0(x,1.02,(z0+z1)/2,.05,.06,.3,8,col(200,200,210,150));}},
   booth(x0,z0,x1,z1){const red=col(176,30,36),c0=z0,c1=z1;box(x0,0,c0,x1,.45,c0+.5,red);box(x0,.45,c0,x1,1.1,c0+.15,red);box(x0,0,c1-.5,x1,.45,c1,red);box(x0,.45,c1-.15,x1,1.1,c1,red);

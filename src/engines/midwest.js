@@ -21,7 +21,7 @@ const S=require("src/engines/trun/skel.js");
 const G=require("src/engines/trun/render.js");
 const CITY=require("src/engines/mw/city.js");
 const WB=require("src/engines/mw/world.js");
-const IN=require("src/engines/mw/interiors.js");
+const IN=require("src/engines/mw/interiors.js");const BZ=require("src/engines/mw/bizSigns.js");const BIZDB=require("src/data/cityBiz.js");
 const SI=require("src/engines/mw/shopInterior.js");
 const HI=require("src/engines/mw/houseInterior.js");
 const RK=require("src/engines/mw/roomKit.js");
@@ -901,8 +901,15 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
  const HOME_LINES=['Hey! You\'re home early.','The dogs already ate, don\'t let them tell you otherwise.','Want to order pizza tonight?','Did you see the Colts score?','Shoes off, I just vacuumed.'];
  const FOLKS_LINES={dad:['Dad: Hey bud! Grab a pop from the fridge.','Dad: Bengals are on later. You staying?','Dad: Wipe your feet, your mother just did the floors.','Dad: Did you see the river today? Barge traffic all morning.','Dad: You hungry? There\'s Skyline in the freezer.'],
   mom:['Mom: Hi honey! Are you hungry?','Mom: Take your shoes off, the floors are new.','Mom: Call your grandma back, she asked about you.','Mom: There\'s goetta in the fridge if you want breakfast.','Mom: Did you bring the dogs? Bring the dogs next time.']};
- const roomOf=id=>IN.ROOMS[id];
- function meshOf(id){if(!roomMesh[id])roomMesh[id]=RK.buildRoom(R,roomOf(id),cityArt);return roomMesh[id];}
+ // a shop room dressed as the place you walked into (mw/bizSigns.js skinRoom; W.skin = its POI id / 'shop:<NAME>'): same
+ // furniture where it blocks you, its own sign, colours, menu board and staff clothes. Built when you first walk in, the
+ // last few kept.
+ const skinned={},skinMesh=[];
+ function menuFor(skin){if(skin.startsWith('shop:')){const t=Object.values(PL.SHOP_LISTS).flat().find(q=>q[0]===skin.slice(5));return t?ITEMS[PL.ROOM_TYPES[t[1]]]||[]:[];}const p=PL.POIS.find(q=>q.id===skin);return p&&p.menu&&PL.MENUS[p.menu]||[];}
+ function roomOf(id,skin=(id===W.inside?W.skin:null)){const b=IN.ROOMS[id];if(!b||!skin)return b;const k=id+'#'+skin;return skinned[k]||(skinned[k]=BZ.skinRoom(b,skin,menuFor(skin)));}
+ function meshOf(id){const sk=id===W.inside&&W.skin?W.skin:null,k=sk?id+'#'+sk:id;if(!roomMesh[k]){roomMesh[k]=RK.buildRoom(R,roomOf(id,sk),cityArt);
+   if(sk){skinMesh.push(k);while(skinMesh.length>4){const old=skinMesh.shift();if(old===k)continue;const om=roomMesh[old];if(om)for(const q of [...om.meshes,...om.glow])if(q.m&&q.m.bufs)R.freeMesh(q.m);delete roomMesh[old];}}}return roomMesh[k];}
+ const skinFor=key=>BIZDB.BIZ[key]||key.startsWith('shop:')?key:null;
  function doors(dt){ST.doorCD=(ST.doorCD||0)-dt;if(ST.mode!=='foot'||ST.enter||ST.down>0||ST.deadT>0||ST.doorCD>0)return;
   if(!W.inside){if(ST.noEnter){const q0=ST.noEnterDoor;if(IN.ENTRANCES.every(e=>{const d=entSpot(e.id);return !d||Math.hypot(player.x-d.x,player.z-d.z)>2.2;})&&(!q0||Math.hypot(player.x-q0.x,player.z-q0.z)>2.2)){ST.noEnter=false;ST.noEnterDoor=null;}else return;}
    // a shop door: walk into it (moving at the wall) to go in
@@ -1042,7 +1049,7 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
   if(Rd.kind==='river'){const F=Rd.F||KI.SC.frame(KI.SC.RIVER_T,Rd.s),bx=F.x-F.fx*4.6,bz=F.z-F.fz*4.6,k=Math.min(1,dt*2.5);cam.x+=(bx-cam.x)*k;cam.z+=(bz-cam.z)*k;cam.y+=(2.3-cam.y)*k;cam.tx=F.x+F.fx*3;cam.ty=.5;cam.tz=F.z+F.fz*3;return;}
   if(Rd.kind==='tower'){const T=KI.TOWER,a=Rd.a,dx=Math.cos(a),dz=-Math.sin(a);cam.x=T.x+dx*3.2;cam.y=Rd.y+1.6;cam.z=T.z+dz*3.2;cam.tx=cam.x+dx*20;cam.ty=cam.y-5;cam.tz=cam.z+dz*20;return;}
   {const D=KI.DROP,d=kiR.drop,ax=160,az=70,l=Math.hypot(ax,az),dx=ax/l,dz=az/l;cam.x=D.x+dx*3.2;cam.y=d.y+1.3;cam.z=D.z+dz*3.2;const down=d.phase==='fall'||d.phase==='brake'?.9:.3;cam.tx=cam.x+dx*10;cam.ty=cam.y-10*down;cam.tz=cam.z+dz*10;}}
- function enterVenue(q){const v=q.venue;if(v.cover&&!ST.paidCover?.[q.id]){if(ST.money<v.cover){say(`Bouncer: Cover is $${v.cover}. Come back with cash.`,2.4);ST.doorCD=2;return;}cash(-v.cover,'');(ST.paidCover||(ST.paidCover={}))[q.id]=true;say(`Cover charge -$${v.cover}`,1.6);}W.door=q;if(v.kind==='conv'){ST.conv=PL.CONVENTIONS[Math.floor(rand()*PL.CONVENTIONS.length)];IN.setConvention(ST.conv);const om=roomMesh.convention;if(om){for(const q of [...om.meshes,...om.glow])if(q.m&&q.m.bufs)R.freeMesh(q.m);delete roomMesh.convention;}ST.convT=1.8;setTimeout(()=>say('This weekend: '+ST.conv[0],3),900);}if(!q.clerk){const g2=deal&&deal();q.clerk=g2?g2.id:null;const g3=deal&&deal();q.regular=g3?g3.id:null;}delete folks[v.room];enterRoom(v.room,null,null,false,q);
+ function enterVenue(q){const v=q.venue;if(v.cover&&!ST.paidCover?.[q.id]){if(ST.money<v.cover){say(`Bouncer: Cover is $${v.cover}. Come back with cash.`,2.4);ST.doorCD=2;return;}cash(-v.cover,'');(ST.paidCover||(ST.paidCover={}))[q.id]=true;say(`Cover charge -$${v.cover}`,1.6);}W.door=q;if(v.kind==='conv'){ST.conv=PL.CONVENTIONS[Math.floor(rand()*PL.CONVENTIONS.length)];IN.setConvention(ST.conv);const om=roomMesh.convention;if(om){for(const q of [...om.meshes,...om.glow])if(q.m&&q.m.bufs)R.freeMesh(q.m);delete roomMesh.convention;}ST.convT=1.8;setTimeout(()=>say('This weekend: '+ST.conv[0],3),900);}if(!q.clerk){const g2=deal&&deal();q.clerk=g2?g2.id:null;const g3=deal&&deal();q.regular=g3?g3.id:null;}q.skin=skinFor(q.id);delete folks[v.room];enterRoom(v.room,null,null,false,q);
   const hello={food:['Welcome in! What can I get you?','Hi! Order at the counter.','Grab a seat, hon.'],hotel:['Welcome! Checking in?','Good evening. Do you have a reservation?'],apt:['Home sweet home.'],
    show:['The box office is straight ahead.','Tonight\'s concert starts soon.'],station:['Tickets at the window.','The Cardinal is boarding soon.'],bank:['Next in line, please.','Welcome. How can we help you today?'],pawn:['Whatcha got for me?','Everything\'s negotiable.'],
    casino:['Good luck tonight!','The tables are hot.'],club:['DJ\'s on till close.','Bar\'s to the left.'],cabaret:['Two drink minimum. Keep your hands to yourself.','Be cool and tip the dancers.'],gym:['Day pass or membership?','Leg day? Every day is leg day.'],clothes:['Let me know if you need a size.','Fitting rooms are in the back.'],air:['Check-in is to the left. Security\'s straight ahead.','Welcome! Have your ID ready.'],bus:['Tickets at the window. Buses leave on the hour, more or less.','Next window, please.'],grocery:['Carts are by the door.','Welcome! Deli\'s in the back.'],dispensary:['ID, please. 21 and over. ...Okay, you\'re good. Welcome in!','First time? Our budtender can help you out.']}[v.kind];if(hello)say(q.name+': '+hello[Math.floor(rand()*hello.length)],2.6);
@@ -1098,8 +1105,8 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
  // a room's generic counters ('checkin', 'gatedesk', 'bus') sell what THIS airport / station sells
  function menuKey(k){const v=W.door&&W.door.venue;if(!v)return k;if(k==='checkin')return 'checkin-'+v.ap;if(k==='gatedesk')return 'gate-'+v.ap;if(k==='bus')return 'bus-'+v.city;return k;}
  function itemsHere(){if(!W.inside&&ST.eeMenu&&ST.mode==='foot')return ST.eeMenu.items;if(ST.mode==='car'&&ST.car&&ST.modShop)return modItems();if(!W.inside&&ST.vendor)return PL.MENUS[ST.vendor[4]].map(([k,l,p])=>[k,l,p]);if(W.inside&&ST.station&&PL.MENUS[menuKey(ST.station.key)])return PL.MENUS[menuKey(ST.station.key)].map(([k,l,p])=>[k,l,p]);const v=W.door&&W.door.venue;if(v&&v.menu&&PL.MENUS[menuKey(v.menu)])return PL.MENUS[menuKey(v.menu)].map(([k,l,p])=>[k,l,p]);if(v&&v.kind==='hotel'&&W.inside==='hotel-lobby')return [['room','ROOM FOR THE NIGHT',v.price]];return ITEMS[W.inside]||[];}
- function enterShop(q){const id=PL.ROOM_TYPES[q.type];if(!id)return;W.door=q;if(!q.clerk){const g2=deal&&deal();q.clerk=g2?g2.id:null;const g3=deal&&deal();q.regular=g3?g3.id:null;}delete folks[id];enterRoom(id,null,null,false,q);}
- function enterRoom(id='slowride',at,face,within,shopDoor){if(ST.mode!=='foot')return;ST.enter=null;const r=roomOf(id);meshOf(id);W.inside=id;const [x,z]=IN.toWorld(r,...(at||r.spawn));const yaw=IN.yawOf(r,face||r.face||[0,1]);
+ function enterShop(q){const id=PL.ROOM_TYPES[q.type];if(!id)return;W.door=q;q.skin=skinFor('shop:'+q.name);if(!q.clerk){const g2=deal&&deal();q.clerk=g2?g2.id:null;const g3=deal&&deal();q.regular=g3?g3.id:null;}delete folks[id];enterRoom(id,null,null,false,q);}
+ function enterRoom(id='slowride',at,face,within,shopDoor){if(ST.mode!=='foot')return;ST.enter=null;W.skin=!within&&shopDoor&&shopDoor.skin||null;W.inside=id;const r=roomOf(id);meshOf(id);const [x,z]=IN.toWorld(r,...(at||r.spawn));const yaw=IN.yawOf(r,face||r.face||[0,1]);
   player.x=x;player.z=z;player.y=.15;player.yaw=yaw;cam.yaw=yaw;cam.pitch=.22;cam.tx=x;cam.tz=z;cam.cd=null;ST.doorCD=.9;ST.linkArm=false;ST.linkStill=0;
   if(id==='slowride'&&!carlos){const [cx,cz]=IN.toWorld(SR,...SR.carlos);carlos=P.makePerson(kits.m,clips,{x:cx,z:cz,yaw:Math.PI,face:'carlos-valle',outfit:3,hair:1,role:'shop'});carlos.faceT=faceFor('carlos-valle');carlos.y=.15;P.play(carlos,'idle');}
   // at Home, whoever you didn't pick is there (Sean or Amber)
@@ -1107,7 +1114,7 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
   if(people&&!folks[id]){folks[id]=Object.entries(people).map(([who,[face0,lx,lz,o={}]])=>{const face=r.generic&&shopDoor?(who==='clerk'?shopDoor.clerk:who==='regular'?shopDoor.regular:(face0||((deal&&deal())||{}).id||null)):face0;const [px,pz]=IN.toWorld(r,lx,lz);const f=P.makePerson(o.kit==='f'?kits.f:kits.m,clips,{x:px,z:pz,yaw:o.yaw??0,face,outfit:o.outfit??2,hair:o.hair??1,role:'home'});
     f.faceT=faceFor(face);f.y=o.y??.15;f.who=who;P.play(f,o.anim||'idle');if(o.anim)f.anim0=o.anim;const kk=o.kit==='f'?kits.f:kits.m;if(kk.want)kk.want(o.outfit);return f;});if(id==='momdad')homeFolks=folks[id];}
   SFX.pick();if(!within)big(r.generic&&shopDoor?shopDoor.name:r.hud[0],r.hud[2],2);
-  if(r.generic&&folks[id]){const ck=folks[id].find(f=>f.who==='clerk');const L2={'shop-mart':LN.LINES.clerk,'shop-diner':LN.LINES.waiter,'shop-bar':LN.LINES.bartender,'shop-pawn':LN.LINES.gunclerk,'shop-clothes':LN.LINES.tailor}[id];if(ck&&L2)setTimeout(()=>bubble(ck,LN.pick(L2),3),500);}}
+  if(r.generic&&folks[id]){const ck=folks[id].find(f=>f.who==='clerk');const L2={'shop-mart':LN.LINES.clerk,'shop-diner':LN.LINES.waiter,'shop-bar':LN.LINES.bartender,beerhall:LN.LINES.bartender,jazzclub:LN.LINES.bartender,deli:LN.LINES.waiter,'shop-pawn':LN.LINES.gunclerk,'shop-clothes':LN.LINES.tailor}[id];if(ck&&L2)setTimeout(()=>bubble(ck,LN.pick(L2),3),500);}}
  function leaveRoom(exit){if(W.door){const q=W.door;W.door=null;W.inside=null;ST.rob=0;ST.robbing=null;player.x=q.x+q.nx*.5;player.z=q.z+q.nz*.5;player.yaw=Math.atan2(q.nx,q.nz);cam.yaw=player.yaw;cam.cd=null;cam.tx=player.x;cam.tz=player.z;ST.doorCD=1.2;ST.noEnter=true;ST.noEnterDoor=q;return;}
   const d=entSpot(exit||IN.ENTRANCES.find(e=>e.room===W.inside)?.id);W.inside=null;if(!d)return;player.x=d.x+d.n[0]*.6;player.z=d.z+d.n[1]*.6;player.yaw=d.yaw;cam.yaw=d.yaw;cam.cd=null;cam.tx=player.x;cam.tz=player.z;ST.doorCD=1.2;ST.noEnter=true;ST.carlosHi=false;ST.nearCarlos=false;for(const k in folks)for(const f of folks[k])f.hi=false;}
  // ---- inside a shop: stand at the counter to buy; hold a gun on the clerk to rob the place (once every few minutes)
@@ -1173,6 +1180,22 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
  function convBuy(k){const c=ST.conv||PL.CONVENTIONS[0];store.stats.convos=(store.stats.convos||0)+1;if(k==='merch'){say(`You bought ${c[4]}. Worth it.`,2.6);saveStore(store);return;}
   W.fade={t:2.4,max:2.4};ST.busy=2;setTimeout(()=>{W.hour=(W.hour+1.5)%24;if(rand()<.3){cash(c[5],'raffle prize');big('YOU WON THE RAFFLE!','#4cff6a',2.4);}
    else say(`You walked the whole floor and came home with ${c[4]}.`,3.4);saveStore(store);},1400);}
+ // eat in (Dec 27): a meal bought inside takes you to a free seat (a stool at the counter, a booth, a bench at a long
+ // table), you sit and eat a few seconds, then you're up again. Seats come from the room's own furniture.
+ const SEAT_K=new Set(['stool','plainBench']),TABLE_K=new Set(['bar','dinerCounter','counter','steelTable','table','longTable','patioTable','glassCase']);
+ function seatsOf(r){if(r._seats)return r._seats;const T=r.items.filter(it=>TABLE_K.has(it[0])),out=[];
+  for(const it of r.items){if(!SEAT_K.has(it[0]))continue;const cx=(it[1]+it[3])/2,cz=(it[2]+it[4])/2;let best=null,bd=4;
+   for(const t of T){const qx=Math.max(t[1],Math.min(t[3],cx)),qz=Math.max(t[2],Math.min(t[4],cz)),d=Math.hypot(qx-cx,qz-cz);if(d<bd){bd=d;best=[qx,qz];}}
+   out.push([cx,cz,best?best[0]-cx:(r.W/2-cx),best?best[1]-cz:(r.D/2-cz)]);}
+  // chairs round the small tables: a spot beside each side that no furniture blocks
+  const solid=r.items.filter(it=>it[5]),free=(x,z)=>x>.4&&z>.6&&x<r.W-.4&&z<r.D-.4&&!solid.some(it=>x>it[1]-.25&&x<it[3]+.25&&z>it[2]-.25&&z<it[4]+.25);
+  for(const t of r.items){if(t[0]!=='table'&&t[0]!=='patioTable')continue;const cx=(t[1]+t[3])/2,cz=(t[2]+t[4])/2;
+   for(const [x,z] of [[cx,t[2]-.5],[cx,t[4]+.5],[t[1]-.5,cz],[t[3]+.5,cz]])if(free(x,z))out.push([x,z,cx-x,cz-z]);}
+  return r._seats=out;}
+ function sitToEat(what){const r=roomOf(W.inside);if(!r||!r.items||ST.mode!=='foot'||ST.deadT>0)return;const S=seatsOf(r);if(!S.length)return;
+  const fk=folks[W.inside]||[];let best=null,bd=1e9;for(const st of S){const [x,z]=IN.toWorld(r,st[0],st[1]);if(fk.some(f=>Math.hypot(f.x-x,f.z-z)<.7))continue;const d=Math.hypot(player.x-x,player.z-z);if(d<bd){bd=d;best=[x,z,st];}}
+  if(!best)return;const [x,z,st]=best,[fx,fz]=IN.toWorld(r,st[0]+st[2],st[1]+st[3]);player.x=x;player.z=z;player.yaw=Math.atan2(fx-x,fz-z);cam.yaw=player.yaw;cam.tx=x;cam.tz=z;cam.cd=null;
+  P.play(player,'sit',{fade:.2});ST.busy=3.4;ST.eating=3.4;say(`You grab a seat. ${what[0]+what.slice(1).toLowerCase()} hits the spot.`,2.6);setTimeout(()=>{if(ST.eating){ST.eating=0;P.play(player,'idle',{fade:.25});}},3400);}
  function buyItem(k){const it=itemsHere().find(q=>q[0]===k);if(!it)return;const [,label,price]=it;if(ST.money<price){say(`${label} is $${price}. Come back with cash.`,2);return;}if(!W.inside&&ST.eeMenu&&ST.mode==='foot'){ST.eeMenu.buy(k,price);return;}if(ST.mode==='car'&&ST.modShop){buyMod(k,price);return;}
   const heal=n=>{ST.hp=Math.min(100,ST.hp+n);};let ok=true,msg=label;
   const v=W.door&&W.door.venue;
@@ -1180,7 +1203,7 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
   const mk=!W.inside&&ST.vendor?ST.vendor[4]:W.inside&&ST.station&&PL.MENUS[menuKey(ST.station.key)]?menuKey(ST.station.key):v&&v.menu&&menuKey(v.menu);
   if(mk){const m=PL.MENUS[mk].find(q=>q[0]===k);if(m){if(m[4]==='life'){if(life)life.act(k,v,price);return;}if(m[4]==='train'){trainTo(k.slice(6),price);return;}if(m[4]==='fly'){flyTo(k.slice(4),price);return;}if(m[4]==='bus'){busTo(k.slice(4),price);return;}if(m[4]==='ship'){shipLoot();return;}if(m[4]==='job'){startPizza(v);return;}
     cash(-price,'');SFX.cash();if(k==='pool'){poolGame();return;}if(m[4]==='live'){liveSet();return;}if(mk==='conv'&&k!=='snack'){convBuy(k);return;}if(m[4]==='show'){showNight(m);return;}if(m[4]==='museum'){museumVisit();return;}
-    heal(m[3]);if(m[4]==='drunk')ST.drunk+=12;if(m[4]==='high'){ST.drunk+=7;setTimeout(()=>say(LN.pick(['Whoa. The colours.','Everything is fine. Everything is great.','You suddenly REALLY want a 3-way.','Was the radio always this good?']),3),2500);}store.stats.meals++;if(mk==='bhbeer'&&ST.vendor)stampBeer(ST.vendor[0]);if(W.inside)W.fade={t:1.2,max:1.2};P.play(player,'interact',{speed:1.2});
+    heal(m[3]);if(m[4]==='drunk')ST.drunk+=12;if(m[4]==='high'){ST.drunk+=7;setTimeout(()=>say(LN.pick(['Whoa. The colours.','Everything is fine. Everything is great.','You suddenly REALLY want a 3-way.','Was the radio always this good?']),3),2500);}store.stats.meals++;if(mk==='bhbeer'&&ST.vendor)stampBeer(ST.vendor[0]);if(W.inside)W.fade={t:1.2,max:1.2};P.play(player,'interact',{speed:1.2});if(W.inside&&m[3]>=20&&m[4]!=='drunk'&&m[4]!=='high')setTimeout(()=>sitToEat(m[1]),650);
     say(`${m[1]}${m[3]>=40?' — that hits the spot':''}.${m[3]?' +'+m[3]+' health':''}  -$${price}`,2.4);saveStore(store);return;}}
   if(k==='snack')heal(20);else if(k==='soda')heal(10);else if(k==='meal')heal(45);else if(k==='pie')heal(25);else if(k==='coffee'){heal(12);ST.drunk=Math.max(0,ST.drunk-10);}else if(k==='water'){heal(5);ST.drunk=Math.max(0,ST.drunk-15);}
   else if(k==='beer'){heal(12);ST.drunk+=14;msg='Cheers!';}else if(k==='shot'){heal(8);ST.drunk+=24;msg='Woo!';}
@@ -1396,7 +1419,7 @@ function seatMatrix(c2){K.carMatrix(c2,seatM);const M=c2.M,o=seatO;o.fill(0);o[0
    if(W.inside==='slowride'&&carlos){carlos.rig.update(dt);if(carlos.faceT)carlos.faceT.tick();drawPerson(carlos,3);}
    for(const f of folks[W.inside]||[]){f.rig.update(dt);if(f.faceT)f.faceT.tick();drawPerson(f,3);}if(W.phase==='play'&&ST.mode==='foot')drawPerson(player,2);drawHUD(t);return;}
   for(const wd of nearWorlds(cam.tx,cam.tz,Math.max(1000,W.farM||0))){
-  for(const m of wd.meshes){if(m.box&&!inView(m.box,W.vp))continue;if(m.box&&(m.key==='sign'||m.key==='rsign')){const b=m.box,dx=Math.max(b.x0-eye[0],0,eye[0]-b.x1),dz=Math.max(b.z0-eye[2],0,eye[2]-b.z1);if(dx*dx+dz*dz>380*380)continue;}const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:0,back:m.back});}
+  for(const m of wd.meshes){if(m.box&&!inView(m.box,W.vp))continue;if(m.box&&(m.key==='sign'||m.key==='rsign'||m.key==='biz'||m.key==='bizd')){const b=m.box,dx=Math.max(b.x0-eye[0],0,eye[0]-b.x1),dz=Math.max(b.z0-eye[2],0,eye[2]-b.z1);if(dx*dx+dz*dz>380*380)continue;}const mk=masks[m.key];R.draw(m.m,I,{tex:m.tex,cut:.02,emis:mk&&day.glow>0?mk.tex:null,glow:day.glow,lit:day.lit,win:mk?mk.win:null,unlit:m.key==='sign'?day.night*.45:m.key==='biz'?day.night*.9:m.key==='bizd'?day.night*.15:0,back:m.back});}
   if(wd.ao)for(const a of wd.ao)if(inView(a.box,W.vp))R.draw(a.m,I,{tint:[0,0,0,1],unlit:1,blend:true,noDepthWrite:true});
   for(const b of wd.boards)R.draw(b.m,I,{tex:adTex[b.ad]||R.white,unlit:.55+day.night*.35});
   // turning things (wind turbines, the Ferris wheel) and the L trains going round the Loop

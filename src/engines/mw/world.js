@@ -11,7 +11,7 @@ const RK=require("src/engines/mw/roadKit.js");
 const RP=require("src/engines/mw/ramps.js");
 const TR=require("src/engines/mw/terrain.js");const SKI=require("src/engines/mw/ski.js");const AIRW=require("src/engines/mw/airWorld.js");const EEW=require("src/engines/mw/eeWorld.js");/* the hills, the East End */
 const IW=require("src/engines/mw/indyWorld.js");const CW=require("src/engines/mw/chiWorld.js");const CTRY=require("src/engines/mw/country.js");/* the countryside between and round the halves */
-const PL=require("src/engines/mw/places.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
+const PL=require("src/engines/mw/places.js");const BZ=require("src/engines/mw/bizSigns.js");// shop names per area, the services (hospitals, police, gun + paint shops)// Gary + Chicago + the road north
 const {seededRandom}=require("src/utils.js");
 
 // ---------------------------------------------------------------- geometry buckets
@@ -267,6 +267,19 @@ function buildWorld(R,city,{ads=[],art={},zone='c',share=null}={}){
  /* every sign sits 3 cm out along its own normal: back-to-back faces (street blades) used to share one plane and flicker, the back one showing mirrored */
 const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0[0]+n[0]*.03,p0[1]+(n[1]||0)*.03,p0[2]+n[2]*.03],dx=n[2],dz=-n[0];const [u0,v0,u1,v1]=r;quad(g,[p[0]-dx*w/2,p[1],p[2]-dz*w/2],[p[0]+dx*w/2,p[1],p[2]+dz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dz*w/2],n,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]]);};
  const Gs=bk('sign'),Gp=bk('plain');
+ // ---- the businesses' own signs (mw/bizSigns.js): quads in two buckets ('biz' lit at night, 'bizd' painted), each one
+ // remembered with its sign key; after the dressing one atlas of just this zone's signs is painted and the UVs mapped into it
+ const Gb=bk('biz'),Gd=bk('bizd'),BREC=[];const hexC=h=>{const v=parseInt((h||'#888888').slice(1),16);return [v>>16,(v>>8)&255,v&255,255];};
+ const bq=(key,p0,w,h,n,dz=.04)=>{const g=BZ.lit(key.replace(/^blade:/,''))?Gb:Gd,p=[p0[0]+n[0]*dz,p0[1],p0[2]+n[2]*dz],dx=n[2],dzz=-n[0],st=g.U.length;
+  quad(g,[p[0]-dx*w/2,p[1],p[2]-dzz*w/2],[p[0]+dx*w/2,p[1],p[2]+dzz*w/2],[p[0]+dx*w/2,p[1]+h,p[2]+dzz*w/2],[p[0]-dx*w/2,p[1]+h,p[2]-dzz*w/2],n,[[0,1],[1,1],[1,0],[0,0]]);BREC.push([g,key,st,g.U.length]);};
+ // a whole sign on a wall: c = the spot on the wall face (its foot), n = out of the wall, a = along the wall, w = width
+ function bizSignAt(key,c,n,w,y){const S=BZ.specOf(key),h=w/4,t=S.s==='box'?.22:S.s==='marquee'?.3:S.s==='neon'?.06:0;
+  if(t){const a=[Math.abs(n[2]),Math.abs(n[0])],x0=c[0]-a[0]*w/2+Math.min(0,n[0]*t),x1=c[0]+a[0]*w/2+Math.max(0,n[0]*t),z0=c[2]-a[1]*w/2+Math.min(0,n[2]*t),z1=c[2]+a[1]*w/2+Math.max(0,n[2]*t);
+   boxP(Gp,x0,y-.04,z0,x1,y+h+.04,z1,S.s==='neon'?[18,16,20,255]:hexC(S.ac&&S.s!=='box'?S.ac:S.bg));}
+  bq(key,[c[0],y,c[2]],w,h,n,t+.03);}
+ // a blade: hangs off the wall over the sidewalk, readable from both ways along the street
+ function bizBlade(key,c,n,y){const t=[n[2],0,-n[0]],o=[c[0]+n[0]*.95,y,c[2]+n[2]*.95];boxP(Gp,Math.min(c[0],c[0]+n[0]*1.5)-.03,y+2.75,Math.min(c[2],c[2]+n[2]*1.5)-.03,Math.max(c[0],c[0]+n[0]*1.5)+.03,y+2.82,Math.max(c[2],c[2]+n[2]*1.5)+.03,[40,40,40,255]);
+  bq('blade:'+key,[o[0],y,o[2]],.9,2.7,t,.03);bq('blade:'+key,[o[0],y,o[2]],.9,2.7,[-t[0],0,-t[2]],.03);}
  // things that move: spinners turn round their local z axis (wind turbines, the Ferris wheel), movers run along a closed path (the L)
  const spinG={},spins=[],movG={},movers=[];
  const spin=(key,build,inst)=>{if(!spinG[key]){spinG[key]=geo();build(spinG[key]);}spins.push({key,...inst});};
@@ -411,11 +424,12 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
    const len=side==='n'||side==='s'?b.x1-b.x0:b.z1-b.z0;if(len<7||rnd()<.35)continue;if(b.poiSide&&b.poiSide[side])continue;
    const list=PL.SHOP_LISTS[PL.shopListAt((b.x0+b.x1)/2,(b.z0+b.z1)/2)],pick=list[Math.floor(rnd()*list.length)],i=PL.ALL_SHOPS.indexOf(pick[0]),w=Math.min(len-1.5,8),h=w/4;
    const p=side==='n'?[(b.x0+b.x1)/2,3.4,b.z0-.06]:side==='s'?[(b.x0+b.x1)/2,3.4,b.z1+.06]:side==='e'?[b.x1+.06,3.4,(b.z0+b.z1)/2]:[b.x0-.06,3.4,(b.z0+b.z1)/2];
-   const d=side==='n'?[-1,0]:side==='s'?[1,0]:side==='e'?[0,-1]:[0,1];sign(Gs,'shop:'+i,p,d[0],d[1],w,h,n);
+   const bkey='shop:'+pick[0],BS0=BZ.specOf(bkey);bizSignAt(bkey,[p[0],0,p[2]],n,w,3.25);
+   if(BS0.win&&pick[1]!=='none'&&len>7){const a=[Math.abs(n[2]),Math.abs(n[0])];bq('win:'+BS0.win,[p[0]+a[0]*2.3,1.35,p[2]+a[1]*2.3],1.5,.56,n,.07);}
    // a door you can walk into (the room type behind the sign: mart, diner, bar, pawn, clothes)
    if(pick[1]!=='none'&&!b.rot)shopDoors.push({name:pick[0],type:pick[1],x:p[0]+n[0]*1.45,z:p[2]+n[2]*1.45,nx:n[0],nz:n[2],fx:p[0],fz:p[2]});
    // awning
-   const aw=[[120,30,30],[30,60,120],[30,100,50],[120,90,30],[60,60,60]][i%5];const o=1.6;
+   const aw=BS0.awn?hexC(BS0.awn).slice(0,3):[[120,30,30],[30,60,120],[30,100,50],[120,90,30],[60,60,60]][i%5];const o=1.6;
    if(side==='n')quad(Gp,[b.x0+.5,4.3,b.z0],[b.x1-.5,4.3,b.z0],[b.x1-.5,3.7,b.z0-o],[b.x0+.5,3.7,b.z0-o],[0,.9,-.4],undefined,[...aw,255]);
    if(side==='s')quad(Gp,[b.x1-.5,4.3,b.z1],[b.x0+.5,4.3,b.z1],[b.x0+.5,3.7,b.z1+o],[b.x1-.5,3.7,b.z1+o],[0,.9,.4],undefined,[...aw,255]);}}
  function tiara(b,y1){// the Great American Tower's crown: open steel ribs round the top, highest at the middle of each side
@@ -438,9 +452,14 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
   const c0=al?d.fx:d.fz,big=d.kind==='spray';
   span(c0-(big?2.6:1.1),c0+(big?2.6:1.1),.01,.06,0,big?3.6:2.4,big?[70,72,76,255]:[40,52,60,255]);// the door
   if(big)for(let y=.4;y<3.5;y+=.45)span(c0-2.6,c0+2.6,.06,.08,y,y+.05,[110,112,116,255]);
-  span(c0-2.6,c0+2.6,0,1.7,2.75,2.9,cn);// canopy
-  sign(Gs,'poiname:'+d.id,[d.fx+d.nx*.09,3.05,d.fz+d.nz*.09],0,0,Math.min(9,6.5),1.05,n);
-  sign(Gs,'poi:'+d.kind,[d.fx+d.nx*1.72,2.92,d.fz+d.nz*1.72],0,0,4.2,.7,n);
+  // the place's own front (src/data/cityBiz.js): its sign, its colour canopy, the window neon, a blade over the sidewalk
+  const P0=PL.POIS.find(q=>q.id===d.id),house=P0&&(P0.home||/^house-/.test(P0.room||'')),S0=BZ.specOf(d.id);
+  const ca=S0.awn?hexC(S0.awn):cn;span(c0-2.6,c0+2.6,0,1.7,2.75,2.9,ca);span(c0-2.6,c0+2.6,1.68,1.72,2.62,2.9,hexC(S0.ac||'#ffffff'));// canopy + its edge
+  if(!house){const a=al?[1,0]:[0,1];let lo=-1e9,hi=1e9;if(d.b){lo=al?d.b.x0:d.b.z0;hi=al?d.b.x1:d.b.z1;}
+   let w={channel:6.8,box:5.6,marquee:6.4,neon:5.2,panel:6}[S0.s]||5.6;w=Math.max(2.4,Math.min(w,hi-lo-.8));const ca2=Math.max(lo+w/2+.4,Math.min(hi-w/2-.4,c0));
+   const wc=[al?ca2:d.fx,0,al?d.fz:ca2];bizSignAt(d.id,wc,n,w,3.05);
+   if(S0.win){const sx=c0-2.1;if(sx-.8>lo)bq('win:'+S0.win,[al?sx:d.fx,1.3,al?d.fz:sx],1.5,.56,n,.07);}
+   if(S0.blade){const bx=c0+3.4;if(bx+.3<hi)bizBlade(d.id,[al?bx:d.fx,0,al?d.fz:bx],n,3.2);}void a;}
   if(d.kind==='hospital'){span(c0-.6,c0+.6,.05,.12,5.0,6.2,[200,20,30,255]);span(c0-.2,c0+.2,.06,.14,4.6,6.6,[200,20,30,255]);}}
  // ---- Fountain Square: plaza, the Tyler Davidson Fountain, trees, and the big screen on the hotel across the square
  const bronze=[70,120,100,255],granite=[150,140,130,255];
@@ -623,14 +642,17 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
  }
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground
+ // ---- paint this zone's sign atlas and map the sign quads into it (before the drape splits any of them)
+ const BA=BZ.makeAtlas(BREC.map(r=>r[1])),bizTex=R.texture(BA.canvas,{mips:true});
+ for(const [g,key,a,b] of BREC){const r=BA.at[key];if(!r)continue;for(let i=a;i<b;i+=2){g.U[i]=r[0]+g.U[i]*(r[2]-r[0]);g.U[i+1]=r[1]+g.U[i+1]*(r[3]-r[1]);}}
  if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);for(const [k,g] of Object.entries(B))TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
   for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
- const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain')continue;const bm=/^(back|fwd)(\d):/.exec(k),tk=bm?k.slice(bm[0].length):k;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[tk]||R.white,key:tk,back:bm?(bm[1]==='fwd'?-1:1)*bm[2]:0});}/* 'back3:grass' = drawn pushed back in depth, 'fwd1:asphalt' = pulled forward (mw/country.js) */
- for(const c of bakeChunks(R,Gp))meshes.push({m:c.m,box:c.box,tex:R.white,key:'plain'});for(const c of bakeChunks(R,Gs))meshes.push({m:c.m,box:c.box,tex:atlasTex,key:'sign'});
+ const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain'||k==='biz'||k==='bizd')continue;const bm=/^(back|fwd)(\d):/.exec(k),tk=bm?k.slice(bm[0].length):k;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[tk]||R.white,key:tk,back:bm?(bm[1]==='fwd'?-1:1)*bm[2]:0});}/* 'back3:grass' = drawn pushed back in depth, 'fwd1:asphalt' = pulled forward (mw/country.js) */
+ for(const c of bakeChunks(R,Gp))meshes.push({m:c.m,box:c.box,tex:R.white,key:'plain'});for(const c of bakeChunks(R,Gs))meshes.push({m:c.m,box:c.box,tex:atlasTex,key:'sign'});for(const k of ['biz','bizd'])for(const c of bakeChunks(R,B[k]))meshes.push({m:c.m,box:c.box,tex:bizTex,key:k});
  const lamps=bake(R,lampHead),ao=bakeChunks(R,gao);
  // what casts sun shadows (the ground buckets don't)
- const casters=meshes.filter(m=>!m.back&&!['asphalt','walk','grass','water','plaza','dirt','roof','sign'].includes(m.key));
+ const casters=meshes.filter(m=>!m.back&&!['asphalt','walk','grass','water','plaza','dirt','roof','sign','biz','bizd'].includes(m.key));
  const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
  const boardList=[...boardMeshes].map(([ad,g])=>({ad,m:bake(R,g),tex:null}));
  const spinM={},movM={};for(const k in spinG)spinM[k]=bake(R,spinG[k]);for(const k in movG)movM[k]=bake(R,movG[k]);
