@@ -975,7 +975,24 @@
   "src/engines/act/songPage.js",
   "src/data/metalSongs.js",
   "src/data/newlySets.js",
-  "src/engines/newly/photo.js"
+  "src/engines/newly/photo.js",
+  "src/data/templeLegends.js",
+  "src/data/templeLines.js",
+  "src/data/templeVoice.js",
+  "src/engines/temple/temple.js",
+  "src/engines/temple/people.js",
+  "src/engines/temple/set.js",
+  "src/engines/temple/input.js",
+  "src/engines/temple/moat.js",
+  "src/engines/temple/games.js",
+  "src/engines/temple/steps.js",
+  "src/data/kits/temple.js",
+  "src/engines/temple/rooms.js",
+  "src/engines/temple/views.js",
+  "src/engines/temple/shots.js",
+  "src/engines/hiddenTemple.js",
+  "src/engines/temple/sound.js",
+  "src/engines/temple/world.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
