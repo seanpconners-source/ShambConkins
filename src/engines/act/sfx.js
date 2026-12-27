@@ -3,7 +3,7 @@
 //  ['o',type,f0,f1,dur,vol,delay?] a tone sliding f0 -> f1;  ['n',filter,f0,f1,dur,vol,delay?,q?] filtered noise.
 // A drop-in recording (key music:<prefix>-<name>) wins over the recipe when the game passes `prefix`. Many recordings in ONE file (the app
 // may only have so many files): bank('metal-sfx',TABLE), TABLE = {name:[[byte,length],...takes]} from a tool like tools/metal/sounds.py;
-// ambience(name,v) = one of them round and round, very low. has(name) = there is a recording or a recipe.
+// ambience(name,v) = one of them round and round, very low. duck(k) = everything k times as loud while somebody talks. has(name) = there is a recording or a recipe.
 const {audioContext}=require('src/audio.js');
 const {store}=require('src/state.js');
 let USER={};try{USER=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
@@ -67,5 +67,5 @@ function createSfx(s,{prefix='',vol=1}={}){let a=null,out=null,nb=null;const las
   const L={set({f:nf=cur.f,v:nv=cur.v,cut}={}){cur={f:nf,v:nv};if(dead)return;start();if(!g)return;const t=a.currentTime;g.gain.setTargetAtTime(on()&&!s.paused?Math.max(.0001,nv):.0001,t,.04);for(const o of osc)o.frequency.setTargetAtTime(nf*o.m,t,.03);if(cut)flt.frequency.setTargetAtTime(cut,t,.05);else if(kind==='wind'||kind==='fire')flt.frequency.setTargetAtTime(nf,t,.08);},
    stop(){if(dead)return;dead=true;loops.delete(L);if(g){g.gain.setTargetAtTime(.0001,a.currentTime,.06);const q=nodes;setTimeout(()=>{for(const n of q)try{n.stop();}catch{}},400);}},hush(){if(g)g.gain.setTargetAtTime(.0001,a.currentTime,.03);}};loops.add(L);return L;}
  s.cleanup(()=>{for(const l of [...loops])l.stop();});
- return {play,loop,load,bank,has,ambience,hush(){for(const l of loops)l.hush();},get ctx(){return a;}};}
+ return {play,loop,load,bank,has,ambience,duck(k){if(out&&a)out.gain.setTargetAtTime(vol*k,a.currentTime,.09);},hush(){for(const l of loops)l.hush();},get ctx(){return a;}};}
 Object.assign(exports,{createSfx,RECIPES:R});

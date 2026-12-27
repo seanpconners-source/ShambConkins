@@ -11,7 +11,7 @@ const hash=o=>{let h=2166136261;const f=v=>{if(typeof v==='number')v=Math.round(
 // next random number of a state: rnd(state) in 0..1
 const rnd=st=>{let t=st.rng=(st.rng+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
 function createDriver(s,{sim,seed,opts={},read,onEvent=()=>{},hz=60,delay=2,window:win=24}){
- const net=s.online||null,me=net?net.me:0,them=1-me,D={state:sim.init(seed,opts),tick:0,hz,gone:false,stalls:0,rolls:0,resyncs:0,over:false};
+ const copy=sim.clone||clone;/* a game with a big state brings its own quick copy */const net=s.online||null,me=net?net.me:0,them=1-me,D={state:sim.init(seed,opts),tick:0,hz,gone:false,stalls:0,rolls:0,resyncs:0,over:false};
  const h=1/hz;let acc=0;const emitted=new Map();
  const emit=(evs,t,again)=>{for(const e of evs){const k=e[0]+'|'+(e[1]??'')+'|'+(typeof e[2]==='number'?Math.round(e[2]/40):e[2]??''),l=emitted.get(k);if(again&&l!==undefined&&Math.abs(l-t)<=9)continue;emitted.set(k,t);
   try{onEvent(e,t);}catch(x){console.error('effect '+e[0],x);}}}; // a sound or a splash that fails must not cost this phone a step of the match
@@ -21,14 +21,14 @@ function createDriver(s,{sim,seed,opts={},read,onEvent=()=>{},hz=60,delay=2,wind
  const mine=new Map(),theirs=new Map(),used=new Map(),snaps=new Map(),settled=new Map();for(let i=0;i<delay;i++){mine.set(i,IDLE);theirs.set(i,IDLE);}
  let got=delay-1,sent=delay-1,theirTick=0,lead=0,theirLead=0,stopped=false,need=0,overAt=-1; // overAt = the tick this phone's game ended on (-1 = still going)
  const guess=t=>theirs.get(t)??theirs.get(got)??IDLE;
- const step1=again=>{const t=D.tick;snaps.set(t,clone(D.state));if(snaps.size>win*2+140)snaps.delete(snaps.keys().next().value);const g=guess(t);used.set(t,g);run(t,mine.get(t)??IDLE,g,again);D.tick++;if(overAt<0&&D.state.over)overAt=D.tick;};
- const rewind=t0=>{const sn=snaps.get(t0);if(!sn)return;const T=D.tick;D.rolls++;D.state=clone(sn);D.tick=t0;if(overAt>t0)overAt=-1;while(D.tick<T)step1(true);};
+ const step1=again=>{const t=D.tick;snaps.set(t,copy(D.state));if(snaps.size>win*2+140)snaps.delete(snaps.keys().next().value);const g=guess(t);used.set(t,g);run(t,mine.get(t)??IDLE,g,again);D.tick++;if(overAt<0&&D.state.over)overAt=D.tick;};
+ const rewind=t0=>{const sn=snaps.get(t0);if(!sn)return;const T=D.tick;D.rolls++;D.state=copy(sn);D.tick=t0;if(overAt>t0)overAt=-1;while(D.tick<T)step1(true);};
  const settle=()=>{// ticks both phones know for sure
   const t=Math.min(got,D.tick-1);if(t%30===0&&!settled.has(t)&&snaps.has(t)){settled.set(t,hash(snaps.get(t)));if(settled.size>24)settled.delete(settled.keys().next().value);if(me===0)net.send({h:[t,settled.get(t)]});}};
  const recv=m=>{if(m.i){const [t0,a,tk,ld]=m.i;theirTick=tk;theirLead=ld;let bad=-1;a.forEach((v,k)=>{const t=t0+k;if(t<=got)return;theirs.set(t,v);got=t;if(t<D.tick&&used.get(t)!==v&&bad<0)bad=t;});if(bad>=0)rewind(bad);for(let t=Math.max(0,got-29);t<=got;t++)if(t%30===0&&!settled.has(t)&&snaps.has(t)&&t<=got){settled.set(t,hash(snaps.get(t)));if(me===0)net.send({h:[t,settled.get(t)]});}}
   else if(m.h&&me===1){const [t,v]=m.h,mineH=settled.get(t);if(mineH!==undefined&&mineH!==v&&!need){need=t;net.send({rq:t});}}
-  else if(m.rq!==undefined&&me===0){const t=Math.min(got,D.tick-1),sn=snaps.get(t);if(sn)net.send({S:[t,{...clone(sn),ev:[]}]});}
-  else if(m.S&&me===1){const [t,st]=m.S;need=0;D.resyncs++;if(t<D.tick&&snaps.has(t)){snaps.set(t,clone(st));settled.delete(t);rewind(t);}}
+  else if(m.rq!==undefined&&me===0){const t=Math.min(got,D.tick-1),sn=snaps.get(t);if(sn)net.send({S:[t,{...copy(sn),ev:[]}]});}
+  else if(m.S&&me===1){const [t,st]=m.S;need=0;D.resyncs++;if(t<D.tick&&snaps.has(t)){snaps.set(t,copy(st));settled.delete(t);rewind(t);}}
   else D.onMessage?.(m);};
  void (async()=>{for(;;){const m=await net.next();if(!m||!s.alive){D.gone=true;return;}if(stopped){D.late?.(m);if(D.passOn)return;continue;}recv(m);}})();
  let sendT=0;

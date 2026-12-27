@@ -12,7 +12,9 @@ L=lambda s,a=None,d=9,g=0,at=0,sp=1:(s,a,d,g,at,sp)
 rng=np.random.default_rng(7)
 ROWS={
  # the rider: a ray gun that grows with its power, the lock-on lightning, the winged mount
- 'shot-0':([[L('351000')],[L('351000',sp=1.07)]],-15,.05),'shot-1':([[L('878328')],[L('878328',sp=.93)]],-15,.05),'shot-2':([[L('523205',d=.34)],[L('523205',d=.32,sp=1.08)]],-15,.12),
+ # shot-0 (owner, Dec 27: "the og green ones sound bad"): the old one was a thin beep, all of it round 2 kHz. Now a small brother of the blue one:
+ # a snap, a tone that falls from 2 kHz to 260 Hz, a little punch below, a trace of the blue recording on top; four takes, because it is heard so often
+ 'shot-0':([[L('synth:ray1',0,.24),L('878328',g=-7,sp=1.22)],[L('synth:ray2',0,.24),L('878328',g=-8,sp=1.3)],[L('synth:ray3',0,.24),L('878328',g=-7,sp=1.15)],[L('synth:ray4',0,.24),L('878328',g=-9,sp=1.26)]],-15,.07),'shot-1':([[L('878328')],[L('878328',sp=.93)]],-15,.05),'shot-2':([[L('523205',d=.34)],[L('523205',d=.32,sp=1.08)]],-15,.12),
  'zap':([[L('136542',d=.75),L('512471',g=-3)],[L('853286',d=1.0)],[L('512471'),L('881279',d=.6,g=-3)]],-14,.2),
  'flap':([[L('389633',d=.9)],[L('389633',d=.9,sp=.84)],[L('389633',d=.8,sp=1.12)]],-15,.25),'mount':([[L('413826',d=1.3,sp=.72),L('389633',at=.7,g=-4)],[L('640636',d=1.3,sp=.8),L('389633',at=.7,g=-4)]],-15,.3),
  'hurt':([[L('475221',d=.8),L('616492',g=-6)],[L('733887',d=.8),L('475221',d=.6,g=-3,sp=.85)]],-13,.25),
@@ -61,6 +63,12 @@ def synth(n,d):
         N=1024;y=rng.normal(size=len(t)+N);o=np.zeros(len(t)+N);w=np.hanning(N);f=np.fft.rfftfreq(N,1/R)
         for i in range(0,len(t),N//4):k=i/len(t);c=500+2600*np.sin(np.pi*k**.8);o[i:i+N]+=np.fft.irfft(np.fft.rfft(y[i:i+N]*w)*np.exp(-(np.log2((f+1)/c)/.55)**2))*w*np.sin(np.pi*k)**2.2
         return o[:len(t)]
+    if n.startswith('ray'):# the first ray gun; its own dice, so every other sound stays as it was
+        q=np.random.default_rng(100+int(n[3:]));k=q.uniform(.95,1.06);sw=(260+1750*np.exp(-t/.034))*k;w=2*np.pi*np.cumsum(sw)/R;w2=2*np.pi*np.cumsum(sw*1.011)/R
+        tone=(np.tanh(1.7*np.sin(w+1.3*np.exp(-t/.03)*np.sin(w*1.5)))+.7*np.tanh(1.5*np.sin(w2)))*np.exp(-t/.052)*np.minimum(1,t/.0012)
+        N=np.fft.rfft(q.normal(size=len(t)));f=np.fft.rfftfreq(len(t),1/R);snap=np.fft.irfft(N*np.exp(-(np.log2((f+1)/4800)/1.0)**2),len(t));snap=snap/np.abs(snap).max()*np.exp(-t/.007)
+        punch=np.sin(2*np.pi*np.cumsum(75+190*np.exp(-t/.018))/R)*np.exp(-t/.045)*np.minimum(1,t/.002)
+        y=1.25*tone+2.1*snap+.62*punch;e=int(.071*R);y[e:]+=.2*y[:-e].copy();return y
     if n=='orb':# the green ball: a wavering pair of tones and their beating
         w=2*np.pi*np.cumsum(92+14*np.sin(2*np.pi*5.5*t)+6*np.sin(2*np.pi*.9*t))/R;return (np.sin(w)+.6*np.sin(w*1.51+1)+.35*np.sin(w*2.98)+.2*np.sin(w*5.03))*(.65+.35*np.sin(2*np.pi*7*t))*np.minimum(1,t*12)
     w=2*np.pi*60*t;return np.sign(np.sin(w))*.3+np.sin(w*2)*.5+np.sin(w*4)*.25

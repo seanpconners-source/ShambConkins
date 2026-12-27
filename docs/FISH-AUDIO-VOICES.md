@@ -1,6 +1,14 @@
 # Making voice lines for free with fish.audio
 
 How every generated voice line in The Price Is Right games was made (Nov 25, 2026): 127 clips, `assets/music/tpir-v-<key>-<n>.mp3`.
+
+> **Dec 27, 2026: the free model is now called `s3-pro-free`** ("the same model as s3-pro at $0", it replaces `s2.1-pro-free`; prices:
+> https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits.md). Spell it exactly: a name fish.audio doesn't know is
+> billed as `s3-pro`. New things it can do: directions in square brackets that are not read out (`[dry]`, `[shouting]`, any words you like) and
+> `<emphasis>word</emphasis>`. The newest and best tool here is `tools/metal/voices.mjs` (Louder Than Hell): several takes per line, each one
+> checked by a speech recogniser and a sound-quality judge, effects, one loudness, packed into one file per voice. Copy that one for the next
+> game. Good stock voices nobody has to be asked for: fish.audio's own library, author id `d8b0991f96b44e489422ca2ddf0bd31d`.
+
 They cost nothing because they use fish.audio's **free model**, `s2.1-pro-free`. This page has everything a new Claude account,
 session or person needs to make more.
 

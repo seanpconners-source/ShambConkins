@@ -1,16 +1,23 @@
-// Louder Than Hell's pictures (src/data/kits/metal.js -> assets/art/metal): every slot is really used by the game, every slot the code asks for
-// exists, the sheets have the poses the game plays, and every stage's obstacles have a picture slot. Node only.
-import {readFileSync} from 'node:fs';import {req} from './load.mjs';
-const {SLOTS,KIT,WORLDS,FOES,PADS,SCENES,RIDE,ofStage,COMMON}=req('src/data/kits/metal.js'),{STAGES}=req('src/data/metalStages.js'),{K}=req('src/engines/metal/sim.js'),{D}=req('src/engines/metal/bosses.js');
-const code=['src/engines/louderThanHell.js','src/engines/metal/scene.js'].map(f=>readFileSync(new URL('../'+f,import.meta.url),'utf8')).join('\n'),bad=[];
-const ok=(v,t)=>{if(!v)bad.push(t);};
-for(const n of Object.keys(SLOTS)){const base=n.replace(/-(tall|fold)$/,''),w=Object.keys(WORLDS).find(k=>new RegExp(`-${k}(-\\d)?$`).test(base)&&!/^foe-/.test(base)),stem=w?base.replace(new RegExp(`${w}(-\\d)?$`),''):/^foe-/.test(base)?'foe-':/^rider-/.test(base)?'rider-p':/^beam-/.test(base)?'beam-':base;ok(code.includes(`'${stem}`)||code.includes('`'+stem),`${n}: the game never draws it (looked for '${stem})`);
+// Louder Than Hell's pictures (src/data/kits/metal.js -> assets/art/metal): every slot is really asked for by the game, every slot the game asks
+// for exists, the sheets have the poses it plays, every show has its pictures, and nothing big holds up the start. Node only.
+import {readFileSync,readdirSync} from 'node:fs';import {req} from './load.mjs';
+const {SLOTS,KIT,WORLDS,EXTRA,HELM,PAGES,FOES,PADS,SCENES,RIDE,ofStage,COMMON}=req('src/data/kits/metal.js'),{STAGES}=req('src/data/metalStages.js'),{D}=req('src/engines/metal/bosses.js'),{HELMS}=req('src/engines/metal/rider.js'),ST=req('src/data/metalStory.js'),{SIGNS}=req('src/engines/metal/paint.js');
+const dir=new URL('../src/engines/metal/',import.meta.url),code=[...readdirSync(dir).map(f=>readFileSync(new URL(f,dir),'utf8')),readFileSync(new URL('../src/engines/louderThanHell.js',import.meta.url),'utf8'),readFileSync(new URL('../src/data/metalStory.js',import.meta.url),'utf8')].join('\n'),bad=[];
+const ok=(v,t)=>{if(!v)bad.push(t);},names=Object.keys(SLOTS),shape=n=>n.replace(/-(tall|fold)$/,'');
+// asked for: the whole name in quotes, or the part in front of a name the game puts together ('boss-'+k, `prop-${P}-1`)
+for(const n of names){const b=shape(n),parts=b.split('-');let hit=[`'${b}'`,`"${b}"`,`'${b}:`].some(q=>code.includes(q));for(let i=1;i<parts.length&&!hit;i++){const s=parts.slice(0,i).join('-')+'-';hit=code.includes(`'${s}'`)||code.includes('`'+s+'${');}if(/^rider-p\d/.test(b))hit=code.includes("'rider-p'");ok(hit,`${n}: the game never asks for it`);
  const d=SLOTS[n];ok(d.what&&d.w&&d.h,`${n}: no size or text`);if(d.poses)ok(d.w===d.cell[0]*(d.cols||d.poses.length)&&d.h===d.cell[1]*Math.ceil(d.poses.length/(d.cols||d.poses.length)),`${n}: cells don't fill the picture`);if(d.fit?.win){const [x,y,ww,h]=d.fit.win;ok(x+ww<=d.w&&y+h<=d.h,`${n}: window outside`);}}
-for(const m of code.matchAll(/A\.(?:mid\(x,|pic\(|bg\(x,|frame\(x,)'([a-z-]+)'/g))ok(SLOTS[m[1]]||Object.keys(SLOTS).some(n=>n.startsWith(m[1])),`the game asks for '${m[1]}', no such slot`);
-for(const k of Object.keys(K))ok(FOES[k]&&SLOTS['foe-'+k],`foe ${k} has no slot`);for(const k of Object.keys(D))ok(['idle','attack1','attack2','hurt'].every(p=>SLOTS['boss-'+k].poses.includes(p)),`boss ${k}: poses`);
-for(const p of [1,2])ok(RIDE.every(q=>SLOTS['rider-p'+p].poses.includes(q)),`rider ${p}: poses`);for(const id of ['fire','roll','drop'])ok(PADS.includes(id)&&PADS.includes(id+'-down'),`pad ${id}`);
-const NEED={tower:'pillar',arch:'arch',wall:'wall',teeth:'teeth'};for(const L of STAGES)for(const e of L.events)if(NEED[e[1]])ok(SLOTS[`${NEED[e[1]]}-${L.k}`],`${L.name} has a ${e[1]} but no picture slot`);
-for(const n of SCENES)ok(SLOTS[n]&&SLOTS[n+'-tall']&&SLOTS[n+'-fold'],`${n}: three shapes`);
-const all=new Set([...COMMON,...Object.keys(WORLDS).flatMap(ofStage),...SCENES.flatMap(n=>[n,n+'-tall',n+'-fold']),...Object.keys(WORLDS).map(k=>'cover-'+k)]);for(const n of Object.keys(SLOTS))ok(all.has(n),`${n} is never loaded`);
-const {filesOf,PILES}=req('src/gameFiles.js');void filesOf;for(const n of Object.keys(SLOTS)){const pile=PILES.some(r=>r.test('art:metal:'+n)),later=Object.keys(WORLDS).some(k=>k!=='skull'&&ofStage(k).includes(n));ok(pile===later,`${n}: ${pile?'waits for its stage, but isn’t asked for there':'a later stage’s picture would hold up the start'}`);}
-console.log(bad.length?bad.join('\n'):`METAL ART OK: ${Object.keys(SLOTS).length} slots (${KIT.doc})`);process.exit(bad.length?1:0);
+for(const m of code.matchAll(/A\.(?:mid\((?:x|g),|pic\(|bg\((?:x|g),|frame\((?:x|g),|cell\(|has\()'([a-z0-9-]+)'/g))ok(SLOTS[m[1]]||names.some(n=>n.startsWith(m[1])),`the game asks for '${m[1]}', no such slot`);
+for(const m of (code.match(/FOE=\[([^\]]*)\]/)?.[1]||'').matchAll(/'(\w+)'/g))ok(FOES[m[1]],`foe ${m[1]} has no slot`);
+// the shows
+for(const L of STAGES){if(L.extra)continue;const k=L.k;ok(SLOTS['cover-'+k]&&SLOTS['name-'+k],`${k}: cover or name`);const said=/exactly these words: (.*?)\./.exec(SLOTS['name-'+k]?.what)?.[1];ok(said===L.name.toUpperCase(),`${k}: the lettering says "${said}", the game "${L.name}"`);ok(WORLDS[L.place]&&(!L.sky||WORLDS[L.sky]),`${k}: place ${L.place} / sky ${L.sky}`);if(L.skin)ok(SLOTS['side-'+k],`${k}: walls`);if(L.floor)ok(SLOTS['ground-'+k],`${k}: ground`);ok(SLOTS['boss-name-'+L.boss],`${k}: no lettering for ${L.boss}`);
+ const pic=D[L.boss].pic,own=SLOTS['boss-'+L.boss],b=own||SLOTS['boss-'+pic];if(L.boss!=='rivals')ok(b&&['idle','attack1','attack2','hurt'].every(p=>b.poses.includes(p)),`${L.boss}: poses`);if(own?.fit?.spots)ok(JSON.stringify(own.fit.spots)===JSON.stringify(D[L.boss].idle),`${L.boss}: the guide's rings are not where the game shoots`);}
+for(const p of [1,2]){ok(RIDE.every(q=>SLOTS['rider-p'+p].poses.includes(q)),`rider ${p}: poses`);ok(SLOTS[`rider-p${p}-front`],`rider ${p}: front`);}for(const id of ['fire','roll','drop'])ok(PADS.includes(id)&&PADS.includes(id+'-down'),`pad ${id}`);for(const h in HELMS)ok(HELM[h]&&SLOTS['helm-'+h].poses.length===5,`helmet ${h}`);SIGNS.forEach(([t],i)=>ok(SLOTS['sign-'+(i+1)]?.what.includes(t+'.'),`sign ${i+1}: ${t}`));
+for(const n of [...SCENES,'map'])ok(SLOTS[n]&&SLOTS[n+'-tall']&&SLOTS[n+'-fold'],`${n}: three shapes`);
+// the story pages: a painting slot for every panel without a player's face, and no slot without a panel
+const pages=new Set(),add=L=>{for(const P of L)if(!(P.in||[]).some(a=>a[0]==='head'||a[0]==='fly'))pages.add(P.id);};add(ST.PROLOGUE);for(const T of [ST.PRE,ST.POST])for(const k in T)add(T[k]({}).page);for(const e in ST.ENDINGS)add(ST.ENDINGS[e].page({}));
+for(const id of pages)ok(PAGES[id],`panel ${id} has no slot`);for(const id in PAGES)ok(pages.has(id),`page-${id}: no such panel`);
+// who loads it, and when
+const all=new Set([...COMMON,...[...Object.keys(WORLDS),...Object.keys(EXTRA)].flatMap(ofStage),...[...SCENES,'map'].flatMap(n=>[n,n+'-tall',n+'-fold'])]);for(const n of names)ok(all.has(n)||/^(cover|page)-/.test(n),`${n} is never loaded`);
+const {PILES}=req('src/gameFiles.js');for(const n of names){const pile=PILES.some(r=>r.test('art:metal:'+n)),later=/^page-/.test(n)||[...Object.keys(WORLDS),...Object.keys(EXTRA)].some(k=>k!=='skull'&&ofStage(k).includes(n));ok(pile===later,`${n}: ${pile?'waits for its stage, but isn’t asked for there':'a later stage’s picture would hold up the start'}`);}
+console.log(bad.length?bad.join('\n'):`METAL ART OK: ${names.length} slots (${KIT.doc})`);process.exit(bad.length?1:0);

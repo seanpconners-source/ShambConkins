@@ -1,6 +1,6 @@
 # Heavy Metal: Louder Than Hell: art kit
 
-Made by `node tools/art-kit.mjs metal` from `src/data/kits/metal.js`: don't edit by hand. ✅ = already in the game (149 of 149).
+Made by `node tools/art-kit.mjs metal` from `src/data/kits/metal.js`: don't edit by hand. ✅ = already in the game (149 of 249).
 
 ## Paste this first
 
@@ -12,10 +12,11 @@ I will give you one line at a time: a file name, an exact size in pixels and wha
 
 ## In which order
 
-- Round 1, what you look at all the time: `rider-p1`, `rider-p2`, `logo`, `title` (3 shapes), then everything ending in `-skull` (the first stage) and `foe-bat`, `foe-skullbird`, `foe-serpent`, `foe-gargoyle`, `foe-roller`, `foe-turret`.
-- Round 2, the fireworks: `boom`, `spark`, `shots`, `flash`, `orbs`, `pickups`, `sights`, `lock`, `weak`, `roll-ring`, `bomb-wave`, `air`, `gate`, `lane`, `warn` and the `beam-...` pictures.
-- Round 3, one stage after the other: everything ending in `-chrome`, then `-swamp`, `-ice`, `-forge`, `-void`, and the other `foe-...` sheets.
-- Round 4, the frame round the game: `hud-...`, `icons`, `pads`, `btn-...`, `panel`, `banner`, `combo`, `cover-locked`, and the scenes `soundcheck`, `setlist`, `fork`, `won`, `lost`, `encore`.
+- The first 149 pictures are done and stay (✅): they are the look. Everything new must sit next to them without a seam: same ink, same colours, same hand.
+- Round 1, what you look at all the time: the eight `helm-...` sheets (the riders look ahead now and wear these), `rider-p1-front`, `rider-p2-front` (the cutscenes film them from the front), `pads2`, `smoke`, `foe-coil`.
+- Round 2, the four new places: `name-...`, `cover-...` and `boss-name-...` of belt, bomber, rivals and core, the sheets `boss-cab`, `boss-bomber`, `boss-core`, `ground-core`, `side-core`, `ground-clouds`, `cloud-1..3`.
+- Round 3, the story: `page-prologue-...`, then `page-pre-...` and `page-post-...` stage by stage, then `page-end-...`. One picture = one panel of a comic page.
+- Round 4, the busy world: `map` (3 shapes), `crowd`, `sign-1..6`, `fall-...`, `drop-...`.
 
 The `ingame-...` pictures are screenshots of the game as it is now: look at them first, they show where everything goes and how big it is.
 
@@ -30,7 +31,7 @@ Transparent background. Only the words given.
 - ✅ **`logo.png`** · 1600x800  
   The game logo as spiky chrome heavy-metal lettering with lightning edges, exactly these words: LOUDER THAN HELL.
 
-## 2. Backdrops, each in three shapes (21)
+## 2. Backdrops, each in three shapes (24)
 
 Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright, `name-fold` = nearly square. Same scene and light, composed anew for each shape (not cropped).
 
@@ -76,8 +77,14 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
   The end of the album: an empty throne made of guitars and swords on top of a mountain of amplifiers, purple nebula, thousands of tiny lighters below; the middle darker (a panel with text goes there) (phone upright: same scene, composed tall)
 - ✅ **`encore-fold.png`** · 1504x1670  
   The end of the album: an empty throne made of guitars and swords on top of a mountain of amplifiers, purple nebula, thousands of tiny lighters below; the middle darker (a panel with text goes there) (nearly square, open Galaxy Fold)
+- ⬜ **`map.png`** · 1920x1080  
+  Behind the tour map: an old road map of a wild planet burned at the edges, painted on black leather, with drawn mountains, a volcano, clouds and stars; dark and calm all over (ten record covers and roads are drawn on it), no words (16:9)
+- ⬜ **`map-tall.png`** · 1080x1920  
+  Behind the tour map: an old road map of a wild planet burned at the edges, painted on black leather, with drawn mountains, a volcano, clouds and stars; dark and calm all over (ten record covers and roads are drawn on it), no words (phone upright: same scene, composed tall)
+- ⬜ **`map-fold.png`** · 1504x1670  
+  Behind the tour map: an old road map of a wild planet burned at the edges, painted on black leather, with drawn mountains, a volcano, clouds and stars; dark and calm all over (ten record covers and roads are drawn on it), no words (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (30)
+## 3. Figures and animation sheets (43)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
@@ -141,8 +148,34 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   A flying enemy coming at us, front view, centred: a cannon shaped like a screaming mouth on a tower top. Two animation steps and an attack pose.
 - ✅ **`foe-ship.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-ship-guide.png`  
   A flying enemy coming at us, front view, centred: a black pointed star fighter with flame decals. Two animation steps and an attack pose.
+- ⬜ **`boss-cab.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-cab-guide.png`  
+  A headliner, facing us, filling the cell: a battered yellow checker taxi flying straight at us, giant, headlights blazing, a grinning chrome grille like a mouth, a burning meter on the roof, a skeleton driver behind the glass; the same car as in our finished picture foe-biker (see ingame-cab), now big and rich in detail. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the two headlights and the meter on the roof) must sit exactly on the pink rings.
+- ⬜ **`boss-bomber.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-bomber-guide.png`  
+  A headliner, facing us, filling the cell: a giant black WWII bomber flying straight at us, seen from the front: glass nose with a skeleton gunner in green light, four propeller engines, patched wings, bat nose art, no real insignia; the same plane as in our finished picture foe-ship (see ingame-bomber), now big and rich in detail. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the four engines and the glass nose) must sit exactly on the pink rings.
+- ⬜ **`boss-core.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-core-guide.png`  
+  A headliner, facing us, filling the cell: the Loc-Nar with its shell torn open: a boiling green ball with one huge eye of light, lightning, screaming faces pushing out of the surface, thorns of green glass all round. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the eye and three screaming mouths) must sit exactly on the pink rings.
+- ⬜ **`helm-horn.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-horn-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a steel viking helmet with two big bone horns, a nose guard and a studded brass band, long black hair under it. Thick ink outline like the riders.
+- ⬜ **`helm-wing.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-wing-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a polished golden helmet with two pairs of golden wings, long red hair under it. Thick ink outline like the riders.
+- ⬜ **`helm-mohawk.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-mohawk-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a black leather and iron helmet with a tall red and orange spiked mohawk. Thick ink outline like the riders.
+- ⬜ **`helm-aviator.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-aviator-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: an old brown leather flying cap with round blue goggles pushed up on the forehead and ear flaps. Thick ink outline like the riders.
+- ⬜ **`helm-skull.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-skull-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a helmet made of a horned beast skull, cracked old bone. Thick ink outline like the riders.
+- ⬜ **`helm-bucket.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-bucket-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a knight’s great helm, dented steel with glowing orange slits (at the front it has a wide open visor). Thick ink outline like the riders.
+- ⬜ **`helm-wizard.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-wizard-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a pointed purple sorcerer’s hood with golden stars and a golden seam. Thick ink outline like the riders.
+- ⬜ **`helm-astro.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-astro-guide.png`  
+  Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: a white space helmet with a round glass bowl (at the front the glass is open), a little antenna. Thick ink outline like the riders.
+- ⬜ **`pads2.png`** · 1280x320 · 4 cells of 320x320 · guide: `metal-templates/pads2-guide.png`  
+  Two more round touch buttons in the style of `pads`: BOOST (two arrows up, acid green flames), the same pressed and glowing, BRAKE (two arrows down, orange iron), pressed.
+- ⬜ **`smoke.png`** · 768x256 · 3 cells of 256x256 · guide: `metal-templates/smoke-guide.png`  
+  Three puffs of thick dark smoke, centred, round, painted with light and shadow edges, no flame.
 
-## 4. Single things (52)
+## 4. Single things (72)
 
 Transparent background (real alpha), one thing, filling the picture, no floor and no shadow box round it.
 
@@ -250,6 +283,46 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula), exactly these words: THE AMPLIFIER THRONE. One line, easy to read.
 - ✅ **`boss-name-void.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE LOC-NAR. One or two lines.
+- ⬜ **`name-belt.png`** · 1400x400  
+  The stage’s name as heavy metal band lettering in the colours of the place (a belt of red asteroids and dragon skeletons as big as islands in a purple nebula), exactly these words: THE BONE BELT. One line, easy to read.
+- ⬜ **`boss-name-cab.png`** · 1400x500  
+  The headliner’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE LAST CAB. One or two lines.
+- ⬜ **`name-bomber.png`** · 1400x400  
+  The stage’s name as heavy metal band lettering in the colours of the place (a sea of blue night clouds high over a dark city, searchlights, black bombers, distant explosions), exactly these words: THE LAST RAID. One line, easy to read.
+- ⬜ **`boss-name-bomber.png`** · 1400x500  
+  The headliner’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE LAST BOMBER. One or two lines.
+- ⬜ **`name-rivals.png`** · 1400x400  
+  The stage’s name as heavy metal band lettering in the colours of the place (the roofs of a neon city at night, a second gang on black winged beasts racing alongside), exactly these words: BATTLE OF THE BANDS. One line, easy to read.
+- ⬜ **`boss-name-rivals.png`** · 1400x500  
+  The headliner’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE NIGHT SHIFT. One or two lines.
+- ⬜ **`name-core.png`** · 1400x400  
+  The stage’s name as heavy metal band lettering in the colours of the place (the inside of a huge glowing green glass ball: dark green glass walls, veins of light, ghostly skulls trapped in the glass), exactly these words: INSIDE THE LOC-NAR. One line, easy to read.
+- ⬜ **`boss-name-core.png`** · 1400x500  
+  The headliner’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE SUM OF ALL EVILS. One or two lines.
+- ⬜ **`rider-p1-front.png`** · 520x660  
+  The head, neck and chest of the first rider’s beast (rider-p1: white leathery flying beast, pointed ears, long beak-like snout) seen straight from the FRONT, coming at us, fierce red eyes. No wings, no rider: it covers the rider’s lap. The chest ends softly at the bottom edge.
+- ⬜ **`rider-p2-front.png`** · 520x660  
+  The head, neck and chest of the second rider’s beast (rider-p2: black and gold armoured flying panther-bird) seen straight from the FRONT, coming at us. No wings, no rider: it covers the rider’s lap. The chest ends softly at the bottom edge.
+- ⬜ **`cloud-1.png`** · 1024x600  
+  One single blue night cloud (wide and flat), painted with hard shadows like the film, soft at the bottom.
+- ⬜ **`cloud-2.png`** · 1024x600  
+  One single blue night cloud (a tall pile), painted with hard shadows like the film, soft at the bottom.
+- ⬜ **`cloud-3.png`** · 1024x600  
+  One single blue night cloud (a torn one with holes), painted with hard shadows like the film, soft at the bottom.
+- ⬜ **`foe-coil.png`** · 384x384  
+  One segment of a long dragon’s body from the front: a ring of dark green scales with iron spikes on top, belly plates below. Round, fills the picture (many of them in a row make the body).
+- ⬜ **`sign-1.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing pink, exactly these words: LOUD. One or two lines.
+- ⬜ **`sign-2.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing light blue, exactly these words: NO REFUNDS. One or two lines.
+- ⬜ **`sign-3.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing yellow, exactly these words: EARPLUGS 1¢. One or two lines.
+- ⬜ **`sign-4.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing orange, exactly these words: HOTEL HADES. One or two lines.
+- ⬜ **`sign-5.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing green, exactly these words: GIRLS BOYS ORCS. One or two lines.
+- ⬜ **`sign-6.png`** · 768x300  
+  A neon sign on a black iron plate with bulbs, glowing purple, exactly these words: EAT AT GREG’S. One or two lines.
 
 ## 5. Icons (1)
 
@@ -258,7 +331,7 @@ Transparent background, one thing in the middle with a thin dark outline, readab
 - ✅ **`warn.png`** · 256x256  
   The danger sign in a warning lane: a spiky exclamation mark in red and orange chrome.
 
-## 6. Repeating textures (24)
+## 6. Repeating textures (25)
 
 No transparency. The left edge must continue at the right edge (textures also top to bottom). Even light, no big single feature that would show the repeat.
 
@@ -310,8 +383,10 @@ No transparency. The left edge must continue at the right edge (textures also to
   Seamless wall texture for the 3D blocks in "The Amplifier Throne": outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula. Straight front view, repeats both ways.
 - ✅ **`side-void.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "The Amplifier Throne": a wall of stacked guitar amplifiers: speaker cloth, round speakers, chrome corners, glowing purple valves. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
+- ⬜ **`crowd.png`** · 2048x512 · guide: `metal-templates/crowd-guide.png`  
+  A strip of a concert crowd from behind: monsters, skeletons, vikings, raised horns, fists and lighters, dark against the light. Transparent PNG above the heads. The bottom edge is full. Repeats left to right without a seam.
 
-## 7. Pictures (14)
+## 7. Pictures (72)
 
 Full pictures, no transparency, no text, no frame.
 
@@ -343,8 +418,124 @@ Full pictures, no transparency, no text, no frame.
   A wall right across the way in "The Amplifier Throne": a gigantic wall of speakers across everything, purple light in the cones, cables, chrome corners. Straight front view, edge to edge. The game cuts one hole into it, each time somewhere else, so no single big thing in the middle.
 - ✅ **`cover-void.png`** · 1024x1024  
   Album cover painting for the stage "The Amplifier Throne": outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula. Dramatic, square, no text.
+- ⬜ **`cover-belt.png`** · 1024x1024  
+  Album cover painting for the stage "The Bone Belt": a belt of red asteroids and dragon skeletons as big as islands in a purple nebula. Dramatic, square, no text. Same series as the six covers that are done.
+- ⬜ **`cover-bomber.png`** · 1024x1024  
+  Album cover painting for the stage "The Last Raid": a sea of blue night clouds high over a dark city, searchlights, black bombers, distant explosions. Dramatic, square, no text. Same series as the six covers that are done.
+- ⬜ **`cover-rivals.png`** · 1024x1024  
+  Album cover painting for the stage "Battle of the Bands": the roofs of a neon city at night, a second gang on black winged beasts racing alongside. Dramatic, square, no text. Same series as the six covers that are done.
+- ⬜ **`cover-core.png`** · 1024x1024  
+  Album cover painting for the stage "Inside the Loc-Nar": the inside of a huge glowing green glass ball: dark green glass walls, veins of light, ghostly skulls trapped in the glass. Dramatic, square, no text. Same series as the six covers that are done.
+- ⬜ **`ground-clouds.png`** · 1024x1024  
+  Seamless texture seen from straight above: a closed sea of blue night clouds. Repeats both ways, no big single shape.
+- ⬜ **`ground-core.png`** · 1024x1024  
+  Seamless texture: the floor inside a green glass ball: dark green glass, bright branching veins of light, ghostly skull faces deep inside, small bubbles. Repeats both ways.
+- ⬜ **`side-core.png`** · 1024x1024  
+  Seamless texture: the wall inside the green glass ball, like ground-core with longer upright veins. Repeats both ways.
+- ⬜ **`fall-lava.png`** · 512x512  
+  Seamless texture of a liquid seen from above: glowing orange lava with dark crust. Repeats both ways.
+- ⬜ **`fall-acid.png`** · 512x512  
+  Seamless texture of a liquid seen from above: bubbling yellow-green acid. Repeats both ways.
+- ⬜ **`fall-ice.png`** · 512x512  
+  Seamless texture of a liquid seen from above: pale blue slush with cracks. Repeats both ways.
+- ⬜ **`fall-sand.png`** · 512x512  
+  Seamless texture of a liquid seen from above: red sand with ripples. Repeats both ways.
+- ⬜ **`fall-chrome.png`** · 512x512  
+  Seamless texture of a liquid seen from above: liquid chrome with pink and blue neon reflections. Repeats both ways.
+- ⬜ **`fall-slime.png`** · 512x512  
+  Seamless texture of a liquid seen from above: dark green glowing slime. Repeats both ways.
+- ⬜ **`page-prologue-1.png`** · 1200x1200  
+  Story panel: A green glowing ball the size of a house comes down through a stormy sky over a volcano land, everything lit green from above, a tiny concert stage below. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-prologue-2.png`** · 1200x1200  
+  Story panel: A dark concert stage, amplifiers, a microphone; the huge green Loc-Nar hangs over it and lights up the smoke. Musicians only as small running shadows. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-prologue-3.png`** · 1200x1200  
+  Story panel: A dark sleeping town at night: a radio, a church bell and an ice cream van with musical notes being sucked out of them up into a green sky. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-skull-1.png`** · 1200x1200  
+  Story panel: Skull Canyon at sunset, wide: a road between giant horned skulls, red dust, a crooked gig poster on a rock (no readable words). Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-skull-2.png`** · 1200x1200  
+  Story panel: Hanover Fiste as a hulking giant bursts through a canyon wall, fist first, rocks flying at us, a tiny briefcase in his other hand. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-belt-2.png`** · 1200x1200  
+  Story panel: A dead dragon as big as an island floats among red asteroids in purple space, its ribs like an arch; far away two tiny winged riders. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-belt-3.png`** · 1200x1200  
+  Story panel: An old yellow checker taxi parked on an asteroid in space, headlights on, a skeleton driver leaning out, the meter glowing red. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-swamp-1.png`** · 1200x1200  
+  Story panel: A narrow path goes down into a glowing green swamp under a sick yellow moon, dead trees with faces, steam. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-swamp-2.png`** · 1200x1200  
+  Story panel: The barbarian leader on a throne of roots in the swamp, green tattoos glowing, playing cards in his hand, a sword across his knees. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-bomber-1.png`** · 1200x1200  
+  Story panel: A black WWII bomber flies into a towering night cloud that glows green from the inside. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-bomber-2.png`** · 1200x1200  
+  Story panel: Inside the cockpit: a crew of skeletons in leather flying caps at the controls, green light, tracers outside the window. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-chrome-1.png`** · 1200x1200  
+  Story panel: Chrome City at night from above: chrome towers, neon tubes, searchlights, police lights far below, rain. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-chrome-2.png`** · 1200x1200  
+  Story panel: Captain Lincoln F. Sternn on a giant election poster on a skyscraper, square jaw, big grin, a searchlight on him; police cars below. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-ice-1.png`** · 1200x1200  
+  Story panel: A frozen valley under northern lights, a gothic cathedral of blue ice far away, sound waves in the falling snow. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-ice-2.png`** · 1200x1200  
+  Story panel: The undead aviator from behind at a giant ice organ, pipes up to the ceiling, snow falling inside the cathedral, breath of green light. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-forge-1.png`** · 1200x1200  
+  Story panel: A volcano valley with an anvil as big as a mountain, a hammer coming down on it, the shock wave blowing the smoke apart. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-forge-2.png`** · 1200x1200  
+  Story panel: Den the muscular bald hero as a giant smith, hammer over his shoulder, hundreds of bells and cymbals hanging behind him, glowing iron. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-rivals-1.png`** · 1200x1200  
+  Story panel: A huge night crowd of monsters and skeletons with raised horns on the roofs of a neon city, seen from behind, fireworks. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-void-1.png`** · 1200x1200  
+  Story panel: The amplifier throne: a mountain of amplifiers in space with steps up to an empty throne made of guitars and swords. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-void-2.png`** · 1200x1200  
+  Story panel: The green Loc-Nar floats in front of us in purple space, huge, green lightning, faces moving inside it. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-pre-core-1.png`** · 1200x1200  
+  Story panel: The Loc-Nar splits open like an eye, blinding green light, a tunnel of green glass behind it. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-skull-1.png`** · 1200x1200  
+  Story panel: Hanover Fiste falls backward into the canyon in fire and dust, one hand feeling for his small round glasses in the air. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-skull-2.png`** · 1200x1200  
+  Story panel: A golden glowing musical note, big as a shield, floats over a smoking crater at dusk, light rays. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-belt-1.png`** · 1200x1200  
+  Story panel: The yellow taxi explodes in space, wheels, doors and coins flying, the driver’s skull laughing. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-belt-2.png`** · 1200x1200  
+  Story panel: An open glove box in the dark, a golden glowing note under a crumpled parking ticket and a toy skeleton. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-swamp-1.png`** · 1200x1200  
+  Story panel: Only one green tattooed hand still sticks out of the bubbling green swamp, one finger raised politely. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-swamp-2.png`** · 1200x1200  
+  Story panel: The swamp spits out a golden glowing note, a boot, a piano and half a tour bus. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-bomber-1.png`** · 1200x1200  
+  Story panel: The old bomber comes out of the cloud into a golden sunrise; the crew of skeletons turns to light and dust. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-bomber-2.png`** · 1200x1200  
+  Story panel: A golden glowing note painted on the side of an old black bomb in the clouds, next to a chalk scribble. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-chrome-1.png`** · 1200x1200  
+  Story panel: Captain Sternn on a balcony, uniform on fire, still waving and grinning at microphones, his tower exploding behind him. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-chrome-2.png`** · 1200x1200  
+  Story panel: An open wall safe with a golden glowing note at the back, behind stacks of money and two cheap fake notes. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-ice-1.png`** · 1200x1200  
+  Story panel: The undead aviator lets go of the organ keys and looks up at the northern lights, peaceful, turning into snow. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-ice-2.png`** · 1200x1200  
+  Story panel: A golden glowing note at the very top of an ice spire, three winged beasts with closed eyes listening below. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-forge-1.png`** · 1200x1200  
+  Story panel: Den lays down the giant hammer, steam rising, and looks at a tiny pair of glasses in his palm. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-forge-2.png`** · 1200x1200  
+  Story panel: A golden glowing note wrapped in a black tour shirt that starts to smoke and burn, sparks. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-rivals-1.png`** · 1200x1200  
+  Story panel: The monster crowd on the neon roofs goes wild, fire and smoke over the city, two gangs of winged riders high above. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-void-1.png`** · 1200x1200  
+  Story panel: The green ball, now small as a bowling ball, lies on the steps beside the empty guitar throne, a green glow on everything. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-post-core-1.png`** · 1200x1200  
+  Story panel: The Loc-Nar explodes from the inside: green glass, orange fire and thousands of freed ghosts with musical notes. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-throne-2.png`** · 1200x1200  
+  Story panel: An endless crowd of monsters and skeletons cheers with raised horns, all frozen like statues, dust and cobwebs on them. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-throne-4.png`** · 1200x1200  
+  Story panel: A green ball falls from the sky toward a small bright rock club at night; everything begins again. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-smash-1.png`** · 1200x1200  
+  Story panel: A giant guitar smashes a throne of guitars and swords, green lightning, strings flying, one big white flash. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-smash-2.png`** · 1200x1200  
+  Story panel: A sunrise over a town: musical notes rain back into radios, church bells and an ice cream van, people dance in the street. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-good-2.png`** · 1200x1200  
+  Story panel: One huge golden chord of light goes out over the crowd, the amplifier mountain and the planets. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-bitter-3.png`** · 1200x1200  
+  Story panel: The crowd turns round: far at the back, in the dark, one single small light and the shadow of somebody playing. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
+- ⬜ **`page-end-solo-3.png`** · 1200x1200  
+  Story panel: A black record with a golden glow on a pillow of dust, two empty stools beside it, a spotlight. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
 
-## 8. See-through bands that repeat upward (6)
+## 8. See-through bands that repeat upward (11)
 
 Transparent background (real alpha). The TOP edge must continue at the BOTTOM edge, so the band can run along without a seam. The game also uses them lying on their side.
 
@@ -360,3 +551,13 @@ Transparent background (real alpha). The TOP edge must continue at the BOTTOM ed
   A boss weapon that goes right across the screen, painted upright: a heavy glowing iron chain, big links. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ✅ **`beam-amp.png`** · 512x1024 · guide: `metal-templates/beam-amp-guide.png`  
   A boss weapon that goes right across the screen, painted upright: a blast of the Loc-Nar: jagged green lightning inside glowing green light. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
+- ⬜ **`drop-lava.png`** · 512x512 · guide: `metal-templates/drop-lava-guide.png`  
+  A waterfall of lava from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-acid.png`** · 512x512 · guide: `metal-templates/drop-acid-guide.png`  
+  A waterfall of green acid from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-ice.png`** · 512x512 · guide: `metal-templates/drop-ice-guide.png`  
+  A waterfall of ice water and snow from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-sand.png`** · 512x512 · guide: `metal-templates/drop-sand-guide.png`  
+  A waterfall of red sand and stones from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-slime.png`** · 512x512 · guide: `metal-templates/drop-slime-guide.png`  
+  A waterfall of glowing green slime from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.

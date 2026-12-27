@@ -235,6 +235,12 @@ From Freesound.org, all CC0 1.0 (public domain); trimmed, loudness-matched and r
 - Movie Link's films and casts are plain facts, written by hand (`src/data/movieCasts.js`).
 - REDRUM uses the same word list as Words n' Shit (ENABLE, public domain).
 
+## Louder Than Hell cutscene music
+All 14 pieces by **Kevin MacLeod** (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, faded, level adjusted. Two of them (Hall of the Mountain King, Egmont Overture) are his mixes of public-domain recordings by the Musopen Symphony. Titles, sources and cuts: docs/SOUND-SOURCES-METAL-SCENES.md. The same credit is on the game's About card. A song that is swapped out can leave both lists.
+
+## Louder Than Hell voices
+Made with fish.audio (model s3-pro-free) from stock voices of fish.audio's own library; no real person's voice was copied. Our own lines. Cast: src/data/metalVoice.js.
+
 ## Louder Than Hell sound effects
 From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packed into assets/music/metal-sfx.mp3 by tools/metal/sounds.py. Nothing is taken from the film. Credited anyway, with thanks:
 
@@ -248,7 +254,6 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - clash, beam-chain: "Sword_Clash (7).wav" by JohnBuhr, https://freesound.org/people/JohnBuhr/sounds/326868/
 - boom: "Explosion Test" by Apenguin73, https://freesound.org/people/Apenguin73/sounds/335152/
 - roar-chrome: "evil laugh2.wav" by Reitanna, https://freesound.org/people/Reitanna/sounds/343987/
-- shot-0: "Zap_C_03" by cabled_mess, https://freesound.org/people/cabled_mess/sounds/351000/
 - flap, mount: "Wing Flap 2.wav" by _stubb, https://freesound.org/people/_stubb/sounds/389633/
 - roar-forge: "thunder boomer_raw.wav" by parabolix, https://freesound.org/people/parabolix/sounds/394959/
 - orb: "BubbleBeam.wav" by deleted_user_4128231, https://freesound.org/people/deleted_user_4128231/sounds/406084/
@@ -305,7 +310,7 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - amb-chrome: "Atmosphere_SciFi_Bunker_Loop_Stereo" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/817225/
 - roar-forge: "Closeup Thunder Strike 01" by loganzsound, https://freesound.org/people/loganzsound/sounds/840628/
 - zap, melt, hum: "Tesla Tower Zap - Electric Zap Short - Game SFX" by el_boss, https://freesound.org/people/el_boss/sounds/853286/
-- shot-1: "8-Bit Laser Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/878328/
+- shot-0, shot-1: "8-Bit Laser Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/878328/
 - ring: "Cartoon Wink Sparkle" by Qvantor, https://freesound.org/people/Qvantor/sounds/880770/
 - beam-light: "Laser Beam Continuous" by Qvantor, https://freesound.org/people/Qvantor/sounds/881254/
 - beam-amp: "Tesla Coil Arc" by Qvantor, https://freesound.org/people/Qvantor/sounds/881275/

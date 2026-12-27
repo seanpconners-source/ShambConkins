@@ -3,7 +3,7 @@
 // (louderThanHell.js, metal/scene.js) relies on; the guides for GPT are drawn from them by tools/kits/metal-refs.js (node tools/art-kit.mjs metal).
 const {bg3,tex,obj,card,icon,sheet}=require('src/engines/act/art.js');
 const KIT={key:'metal',doc:'LOUDER-THAN-HELL-ART',dir:'metal-templates',refs:'tools/kits/metal-refs.js',title:'Heavy Metal: Louder Than Hell',look:'The hand-painted look of the 1981 animated film Heavy Metal, exactly like the finished pictures of this game (approved by Sean: open a few of them first): same painting style, colours, line and light in every new one.',
- first:['Round 1, what you look at all the time: `rider-p1`, `rider-p2`, `logo`, `title` (3 shapes), then everything ending in `-skull` (the first stage) and `foe-bat`, `foe-skullbird`, `foe-serpent`, `foe-gargoyle`, `foe-roller`, `foe-turret`.','Round 2, the fireworks: `boom`, `spark`, `shots`, `flash`, `orbs`, `pickups`, `sights`, `lock`, `weak`, `roll-ring`, `bomb-wave`, `air`, `gate`, `lane`, `warn` and the `beam-...` pictures.','Round 3, one stage after the other: everything ending in `-chrome`, then `-swamp`, `-ice`, `-forge`, `-void`, and the other `foe-...` sheets.','Round 4, the frame round the game: `hud-...`, `icons`, `pads`, `btn-...`, `panel`, `banner`, `combo`, `cover-locked`, and the scenes `soundcheck`, `setlist`, `fork`, `won`, `lost`, `encore`.']};
+ first:['The first 149 pictures are done and stay (✅): they are the look. Everything new must sit next to them without a seam: same ink, same colours, same hand.','Round 1, what you look at all the time: the eight `helm-...` sheets (the riders look ahead now and wear these), `rider-p1-front`, `rider-p2-front` (the cutscenes film them from the front), `pads2`, `smoke`, `foe-coil`.','Round 2, the four new places: `name-...`, `cover-...` and `boss-name-...` of belt, bomber, rivals and core, the sheets `boss-cab`, `boss-bomber`, `boss-core`, `ground-core`, `side-core`, `ground-clouds`, `cloud-1..3`.','Round 3, the story: `page-prologue-...`, then `page-pre-...` and `page-post-...` stage by stage, then `page-end-...`. One picture = one panel of a comic page.','Round 4, the busy world: `map` (3 shapes), `crowd`, `sign-1..6`, `fall-...`, `drop-...`.']};
 const RIDE=['glide','flap1','flap2','bank-l','bank-r','climb','dive','fire','roll','hurt'];
 const WORLDS={
  skull:['Skull Canyon','a desert canyon of giant horned skulls under a blood-red sky','cracked red desert rock and bone dust'],
@@ -84,6 +84,87 @@ for(const [k,[name,place,ground]] of Object.entries(WORLDS)){const [side,pillar,
  obj('boss-name-'+k,1400,500,`The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: ${BOSSES[k][0]}. One or two lines.`,{text:1}),
  sheet('boss-'+k,[1024,1024],['idle','attack1','attack2','hurt'],`The boss of "${name}", facing us, filling the cell: ${BOSSES[k][1]}. Four poses, same creature and size: menacing, attack 1, attack 2, hit.`,{cols:2,foot:[512,1000]}));}
 for(const [k,v] of Object.entries(FOES))Object.assign(SLOTS,sheet('foe-'+k,[384,384],['a1','a2','attack'],`A flying enemy coming at us, front view, centred: ${v}. Two animation steps and an attack pose.`));
+// ---- round 2 (Dec 27): the long tour. Four more places, helmets for heads that look ahead, the story pages
+const EXTRA={
+ belt:['The Bone Belt','a belt of red asteroids and dragon skeletons as big as islands in a purple nebula','THE LAST CAB'],
+ bomber:['The Last Raid','a sea of blue night clouds high over a dark city, searchlights, black bombers, distant explosions','THE LAST BOMBER'],
+ rivals:['Battle of the Bands','the roofs of a neon city at night, a second gang on black winged beasts racing alongside','THE NIGHT SHIFT'],
+ core:['Inside the Loc-Nar','the inside of a huge glowing green glass ball: dark green glass walls, veins of light, ghostly skulls trapped in the glass','THE SUM OF ALL EVILS']};
+// boss cells of 1024 px; spots = where the glowing marks sit in idle / attack1 / attack2 (metal/bosses.js D): the parts must be there
+const BOSS2={
+ cab:['a battered yellow checker taxi flying straight at us, giant, headlights blazing, a grinning chrome grille like a mouth, a burning meter on the roof, a skeleton driver behind the glass; the same car as in our finished picture foe-biker (see ingame-cab), now big and rich in detail',[[250,560],[774,560],[512,330]],'the two headlights and the meter on the roof'],
+ bomber:['a giant black WWII bomber flying straight at us, seen from the front: glass nose with a skeleton gunner in green light, four propeller engines, patched wings, bat nose art, no real insignia; the same plane as in our finished picture foe-ship (see ingame-bomber), now big and rich in detail',[[165,520],[330,525],[694,525],[859,520],[512,540]],'the four engines and the glass nose'],
+ core:['the Loc-Nar with its shell torn open: a boiling green ball with one huge eye of light, lightning, screaming faces pushing out of the surface, thorns of green glass all round',[[512,512],[360,400],[660,420],[520,690]],'the eye and three screaming mouths']};
+const HELM={horn:'a steel viking helmet with two big bone horns, a nose guard and a studded brass band, long black hair under it',wing:'a polished golden helmet with two pairs of golden wings, long red hair under it',mohawk:'a black leather and iron helmet with a tall red and orange spiked mohawk',aviator:'an old brown leather flying cap with round blue goggles pushed up on the forehead and ear flaps',skull:'a helmet made of a horned beast skull, cracked old bone',bucket:'a knight’s great helm, dented steel with glowing orange slits (at the front it has a wide open visor)',wizard:'a pointed purple sorcerer’s hood with golden stars and a golden seam',astro:'a white space helmet with a round glass bowl (at the front the glass is open), a little antenna'};
+const PAGES={
+ 'prologue-1':'A green glowing ball the size of a house comes down through a stormy sky over a volcano land, everything lit green from above, a tiny concert stage below.',
+ 'prologue-2':'A dark concert stage, amplifiers, a microphone; the huge green Loc-Nar hangs over it and lights up the smoke. Musicians only as small running shadows.',
+ 'prologue-3':'A dark sleeping town at night: a radio, a church bell and an ice cream van with musical notes being sucked out of them up into a green sky.',
+ 'pre-skull-1':'Skull Canyon at sunset, wide: a road between giant horned skulls, red dust, a crooked gig poster on a rock (no readable words).',
+ 'pre-skull-2':'Hanover Fiste as a hulking giant bursts through a canyon wall, fist first, rocks flying at us, a tiny briefcase in his other hand.',
+ 'pre-belt-2':'A dead dragon as big as an island floats among red asteroids in purple space, its ribs like an arch; far away two tiny winged riders.',
+ 'pre-belt-3':'An old yellow checker taxi parked on an asteroid in space, headlights on, a skeleton driver leaning out, the meter glowing red.',
+ 'pre-swamp-1':'A narrow path goes down into a glowing green swamp under a sick yellow moon, dead trees with faces, steam.',
+ 'pre-swamp-2':'The barbarian leader on a throne of roots in the swamp, green tattoos glowing, playing cards in his hand, a sword across his knees.',
+ 'pre-bomber-1':'A black WWII bomber flies into a towering night cloud that glows green from the inside.',
+ 'pre-bomber-2':'Inside the cockpit: a crew of skeletons in leather flying caps at the controls, green light, tracers outside the window.',
+ 'pre-chrome-1':'Chrome City at night from above: chrome towers, neon tubes, searchlights, police lights far below, rain.',
+ 'pre-chrome-2':'Captain Lincoln F. Sternn on a giant election poster on a skyscraper, square jaw, big grin, a searchlight on him; police cars below.',
+ 'pre-ice-1':'A frozen valley under northern lights, a gothic cathedral of blue ice far away, sound waves in the falling snow.',
+ 'pre-ice-2':'The undead aviator from behind at a giant ice organ, pipes up to the ceiling, snow falling inside the cathedral, breath of green light.',
+ 'pre-forge-1':'A volcano valley with an anvil as big as a mountain, a hammer coming down on it, the shock wave blowing the smoke apart.',
+ 'pre-forge-2':'Den the muscular bald hero as a giant smith, hammer over his shoulder, hundreds of bells and cymbals hanging behind him, glowing iron.',
+ 'pre-rivals-1':'A huge night crowd of monsters and skeletons with raised horns on the roofs of a neon city, seen from behind, fireworks.',
+ 'pre-void-1':'The amplifier throne: a mountain of amplifiers in space with steps up to an empty throne made of guitars and swords.',
+ 'pre-void-2':'The green Loc-Nar floats in front of us in purple space, huge, green lightning, faces moving inside it.',
+ 'pre-core-1':'The Loc-Nar splits open like an eye, blinding green light, a tunnel of green glass behind it.',
+ 'post-skull-1':'Hanover Fiste falls backward into the canyon in fire and dust, one hand feeling for his small round glasses in the air.',
+ 'post-skull-2':'A golden glowing musical note, big as a shield, floats over a smoking crater at dusk, light rays.',
+ 'post-belt-1':'The yellow taxi explodes in space, wheels, doors and coins flying, the driver’s skull laughing.',
+ 'post-belt-2':'An open glove box in the dark, a golden glowing note under a crumpled parking ticket and a toy skeleton.',
+ 'post-swamp-1':'Only one green tattooed hand still sticks out of the bubbling green swamp, one finger raised politely.',
+ 'post-swamp-2':'The swamp spits out a golden glowing note, a boot, a piano and half a tour bus.',
+ 'post-bomber-1':'The old bomber comes out of the cloud into a golden sunrise; the crew of skeletons turns to light and dust.',
+ 'post-bomber-2':'A golden glowing note painted on the side of an old black bomb in the clouds, next to a chalk scribble.',
+ 'post-chrome-1':'Captain Sternn on a balcony, uniform on fire, still waving and grinning at microphones, his tower exploding behind him.',
+ 'post-chrome-2':'An open wall safe with a golden glowing note at the back, behind stacks of money and two cheap fake notes.',
+ 'post-ice-1':'The undead aviator lets go of the organ keys and looks up at the northern lights, peaceful, turning into snow.',
+ 'post-ice-2':'A golden glowing note at the very top of an ice spire, three winged beasts with closed eyes listening below.',
+ 'post-forge-1':'Den lays down the giant hammer, steam rising, and looks at a tiny pair of glasses in his palm.',
+ 'post-forge-2':'A golden glowing note wrapped in a black tour shirt that starts to smoke and burn, sparks.',
+ 'post-rivals-1':'The monster crowd on the neon roofs goes wild, fire and smoke over the city, two gangs of winged riders high above.',
+ 'post-void-1':'The green ball, now small as a bowling ball, lies on the steps beside the empty guitar throne, a green glow on everything.',
+ 'post-core-1':'The Loc-Nar explodes from the inside: green glass, orange fire and thousands of freed ghosts with musical notes.',
+ 'end-throne-2':'An endless crowd of monsters and skeletons cheers with raised horns, all frozen like statues, dust and cobwebs on them.',
+ 'end-throne-4':'A green ball falls from the sky toward a small bright rock club at night; everything begins again.',
+ 'end-smash-1':'A giant guitar smashes a throne of guitars and swords, green lightning, strings flying, one big white flash.',
+ 'end-smash-2':'A sunrise over a town: musical notes rain back into radios, church bells and an ice cream van, people dance in the street.',
+ 'end-good-2':'One huge golden chord of light goes out over the crowd, the amplifier mountain and the planets.',
+ 'end-bitter-3':'The crowd turns round: far at the back, in the dark, one single small light and the shadow of somebody playing.',
+ 'end-solo-3':'A black record with a golden glow on a pillow of dust, two empty stools beside it, a spotlight.'};
+for(const [k,[name,place,boss]] of Object.entries(EXTRA))Object.assign(SLOTS,
+ card('cover-'+k,`Album cover painting for the stage "${name}": ${place}. Dramatic, square, no text. Same series as the six covers that are done.`,1024,1024),
+ obj('name-'+k,1400,400,`The stage’s name as heavy metal band lettering in the colours of the place (${place}), exactly these words: ${name.toUpperCase()}. One line, easy to read.`,{text:1}),
+ obj('boss-name-'+(k==='belt'?'cab':k),1400,500,`The headliner’s name as a spiky heavy metal logo, still easy to read, exactly these words: ${boss}. One or two lines.`,{text:1}));
+for(const [k,[what,spots,where]] of Object.entries(BOSS2))Object.assign(SLOTS,sheet('boss-'+k,[1024,1024],['idle','attack1','attack2','hurt'],`A headliner, facing us, filling the cell: ${what}. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (${where}) must sit exactly on the pink rings.`,{cols:2,fit:{spots}}));
+for(const [k,what] of Object.entries(HELM))Object.assign(SLOTS,sheet('helm-'+k,[256,256],['back','back34','side','front34','front'],`Only a helmet, no body, no neck, no face, five views of the same helmet, each centred on the ring: from behind; from behind turned a little so it looks to the RIGHT; exactly from the side looking RIGHT; from the front turned a little to the RIGHT; exactly from the front. In the last two the face opening is completely empty (transparent): the game puts the player’s face in. The helmet: ${what}. Thick ink outline like the riders.`,{fit:{helm:[128,128,88],face:[128,150,56,66]}}));
+Object.assign(SLOTS,
+ obj('rider-p1-front',520,660,'The head, neck and chest of the first rider’s beast (rider-p1: white leathery flying beast, pointed ears, long beak-like snout) seen straight from the FRONT, coming at us, fierce red eyes. No wings, no rider: it covers the rider’s lap. The chest ends softly at the bottom edge.'),
+ obj('rider-p2-front',520,660,'The head, neck and chest of the second rider’s beast (rider-p2: black and gold armoured flying panther-bird) seen straight from the FRONT, coming at us. No wings, no rider: it covers the rider’s lap. The chest ends softly at the bottom edge.'),
+ sheet('pads2',[320,320],['boost','boost-down','brake','brake-down'],'Two more round touch buttons in the style of `pads`: BOOST (two arrows up, acid green flames), the same pressed and glowing, BRAKE (two arrows down, orange iron), pressed.'),
+ bg3('map','Behind the tour map: an old road map of a wild planet burned at the edges, painted on black leather, with drawn mountains, a volcano, clouds and stars; dark and calm all over (ten record covers and roads are drawn on it), no words'),
+ card('ground-clouds','Seamless texture seen from straight above: a closed sea of blue night clouds. Repeats both ways, no big single shape.',1024,1024),
+ card('ground-core','Seamless texture: the floor inside a green glass ball: dark green glass, bright branching veins of light, ghostly skull faces deep inside, small bubbles. Repeats both ways.',1024,1024),
+ card('side-core','Seamless texture: the wall inside the green glass ball, like ground-core with longer upright veins. Repeats both ways.',1024,1024),
+ ...[1,2,3].map(i=>obj('cloud-'+i,1024,600,`One single blue night cloud (${['wide and flat','a tall pile','a torn one with holes'][i-1]}), painted with hard shadows like the film, soft at the bottom.`)),
+ sheet('smoke',[256,256],['s1','s2','s3'],'Three puffs of thick dark smoke, centred, round, painted with light and shadow edges, no flame.'),
+ obj('foe-coil',384,384,'One segment of a long dragon’s body from the front: a ring of dark green scales with iron spikes on top, belly plates below. Round, fills the picture (many of them in a row make the body).'),
+ {crowd:{w:2048,h:512,kind:'strip',what:'A strip of a concert crowd from behind: monsters, skeletons, vikings, raised horns, fists and lighters, dark against the light. Transparent PNG above the heads. The bottom edge is full. Repeats left to right without a seam.'}},
+ ...['LOUD','NO REFUNDS','EARPLUGS 1¢','HOTEL HADES','GIRLS BOYS ORCS','EAT AT GREG’S'].map((t,i)=>obj('sign-'+(i+1),768,300,`A neon sign on a black iron plate with bulbs, glowing ${['pink','light blue','yellow','orange','green','purple'][i]}, exactly these words: ${t}. One or two lines.`,{text:1})),
+ ...Object.entries({lava:'glowing orange lava with dark crust',acid:'bubbling yellow-green acid',ice:'pale blue slush with cracks',sand:'red sand with ripples',chrome:'liquid chrome with pink and blue neon reflections',slime:'dark green glowing slime'}).map(([n,w])=>card('fall-'+n,`Seamless texture of a liquid seen from above: ${w}. Repeats both ways.`,512,512)),
+ Object.fromEntries(Object.entries({lava:'lava',acid:'green acid',ice:'ice water and snow',sand:'red sand and stones',slime:'glowing green slime'}).map(([n,w])=>['drop-'+n,{w:512,h:512,kind:'strip',tall:1,what:`A waterfall of ${w} from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.`}])));
+for(const [k,what] of Object.entries(PAGES))Object.assign(SLOTS,card('page-'+k,`Story panel: ${what} Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.`,1200,1200));
 // the files of one stage, and what every stage uses
-const ofStage=k=>Object.keys(SLOTS).filter(n=>new RegExp(`-${k}(-\\d)?$`).test(n)&&!/^(foe|cover)-/.test(n)),COMMON=Object.keys(SLOTS).filter(n=>/^foe-/.test(n)||!Object.keys(WORLDS).some(k=>new RegExp(`-${k}(-\\d)?$`).test(n))&&!SCENES.some(q=>n===q||n===q+'-tall'||n===q+'-fold'));
-Object.assign(exports,{KIT,SLOTS,RIDE,WORLDS,FOES,BOSSES,PADS,SCENES,ofStage,COMMON});
+const STAGE_KEYS=[...Object.keys(WORLDS),...Object.keys(EXTRA)],mine=(n,k)=>new RegExp(`-${k}(-\\d)?$`).test(n)||k==='belt'&&/^boss-(name-)?cab$/.test(n)||k==='bomber'&&/^(ground-clouds|cloud-\d)$/.test(n);
+const ofStage=k=>Object.keys(SLOTS).filter(n=>mine(n,k)&&!/^(foe|cover|page)-/.test(n)),COMMON=Object.keys(SLOTS).filter(n=>/^foe-/.test(n)||!/^(page|map)\b/.test(n)&&!STAGE_KEYS.some(k=>mine(n,k))&&!SCENES.some(q=>n===q||n===q+'-tall'||n===q+'-fold'));
+Object.assign(exports,{KIT,SLOTS,RIDE,WORLDS,EXTRA,BOSS2,HELM,PAGES,FOES,BOSSES,PADS,SCENES,ofStage,COMMON});

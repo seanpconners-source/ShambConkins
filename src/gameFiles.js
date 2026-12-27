@@ -11,7 +11,7 @@ const {store}=require("src/state.js");
 const PWA=require("src/pwa.js");
 const {preloadAudio,unlockAudio}=require("src/gameAudio.js");
 const UP=()=>require("src/data/userPortraits.js").USER_PORTRAITS||{};
-const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|loht-vp|mwr)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^song:/,/^art:newly:(prize-|divider|podium)/,/^ww:(far|wall|floor|cut)-/,/^art:metal:(?!cover|foe).*-(chrome|swamp|ice|forge|void)(-\d)?$/];
+const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|loht-vp|mwr)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^song:/,/^art:newly:(prize-|divider|podium)/,/^ww:(far|wall|floor|cut)-/,/^art:metal:(?!cover|foe).*-(chrome|swamp|ice|forge|void|belt|bomber|rivals|core|cab)(-\d)?$/,/^art:metal:(page-|cloud-|ground-clouds)/];
 // The Price Is Right's games share one art folder: each takes its own part of it (stage-<part>, <part>-*) and what they all use
 const PART={'cliff-hangers':['cliff'],'clock-game':['clock'],'plinko-show':['plinko'],'big-wheel':['wheel','cr-spin','cr-body'],'contestants-row':['row','wheel','cr'],'range-game':['range'],'safe-crackers':['safe'],'race-game':['race'],'punch-a-bunch':['punch'],
  'hi-lo':['hilo'],'three-strikes':['strikes'],'hole-in-one':['hole'],'squeeze-play':['squeeze'],'switch-game':['switch'],bonkers:['bonkers'],'lucky-seven':['lucky'],'shell-game':['shell'],'grocery-game':['grocery'],'ten-chances':['ten'],pathfinder:['path'],
