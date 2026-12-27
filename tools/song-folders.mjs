@@ -11,7 +11,7 @@ for (const {SONGS: S} of [mod('src/data/metalSongs.js')]) {
   const dir = `assets/music/${S.key}`;
   out(`${dir}/README.md`, `# Songs for ${S.title}
 
-Put a song in the folder of the level or boss where it should play. Any file name works (mp3 is best; m4a, ogg, wav and flac work too).
+Put a song in the folder of the level, boss or cutscene where it should play. Any file name works (mp3 is best; m4a, ogg, wav and flac work too).
 The game looks here every time it opens, so a new song plays the next time you open the game: no build, no release.
 
 1. Open the folder's **add a song** link below (signed in to GitHub), choose the file, press **Commit changes**.
@@ -20,10 +20,15 @@ The game looks here every time it opens, so a new song plays the next time you o
 - **Swap a song:** add the new one and delete the old one (open the file on GitHub, the ··· menu, Delete file).
 - **Several songs in one folder** take turns. On the game's SONGS page you can tap one to hear only that one on your phone.
 - **An empty folder** plays the game's built-in tune. An empty boss folder plays what's in \`${S.anyBoss}\` first.
+- **An empty cutscene folder** plays what's in \`${S.anyScene}\`; without that, the music from before goes on.
+- **Where a song starts:** put the time at the end of the file's name: \`Mars - Holst @1-05.mp3\` starts at 1:05 for everybody. The slider on
+  the SONGS page does the same on your phone only, and tells you the name to use here.
 - The game evens out the volume, skips silence at the start and end, and loops by itself.
 - Keep files under 25 MB.
 - **These folders are public.** Only put in songs you may share. A song you own but may not share can be tried with **+ This phone** on the
   SONGS page: it stays on that phone and is never uploaded.
+
+From the film: levels and bosses = songs of the soundtrack album, cutscenes = tracks of Elmer Bernstein's orchestra score (its own album).
 
 | Folder | Plays | From the film I'd use | A sound-alike should be |
 |---|---|---|---|
@@ -33,7 +38,7 @@ ${S.slots.map(q => `| \`${q.f}\`<br>[add a song](${BASE}upload/main/${dir}/${q.f
 
 Songs in this folder play here in ${S.title}. [Add a song](${BASE}upload/main/${dir}/${q.f}), then reopen the game.
 
-- From the film I'd use: ${q.film}${q.why ? ` (${q.why})` : ''}
+- ${q.scene ? "From Elmer Bernstein's score I'd use" : "From the film I'd use"}: ${q.film}${q.why ? ` (${q.why})` : ''}
 - A sound-alike should be: ${q.like}
 `);
 }

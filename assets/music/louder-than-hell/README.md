@@ -1,6 +1,6 @@
 # Songs for Louder Than Hell
 
-Put a song in the folder of the level or boss where it should play. Any file name works (mp3 is best; m4a, ogg, wav and flac work too).
+Put a song in the folder of the level, boss or cutscene where it should play. Any file name works (mp3 is best; m4a, ogg, wav and flac work too).
 The game looks here every time it opens, so a new song plays the next time you open the game: no build, no release.
 
 1. Open the folder's **add a song** link below (signed in to GitHub), choose the file, press **Commit changes**.
@@ -9,10 +9,15 @@ The game looks here every time it opens, so a new song plays the next time you o
 - **Swap a song:** add the new one and delete the old one (open the file on GitHub, the ··· menu, Delete file).
 - **Several songs in one folder** take turns. On the game's SONGS page you can tap one to hear only that one on your phone.
 - **An empty folder** plays the game's built-in tune. An empty boss folder plays what's in `07-every-boss` first.
+- **An empty cutscene folder** plays what's in `34-every-cutscene`; without that, the music from before goes on.
+- **Where a song starts:** put the time at the end of the file's name: `Mars - Holst @1-05.mp3` starts at 1:05 for everybody. The slider on
+  the SONGS page does the same on your phone only, and tells you the name to use here.
 - The game evens out the volume, skips silence at the start and end, and loops by itself.
 - Keep files under 25 MB.
 - **These folders are public.** Only put in songs you may share. A song you own but may not share can be tried with **+ This phone** on the
   SONGS page: it stays on that phone and is never uploaded.
+
+From the film: levels and bosses = songs of the soundtrack album, cutscenes = tracks of Elmer Bernstein's orchestra score (its own album).
 
 | Folder | Plays | From the film I'd use | A sound-alike should be |
 |---|---|---|---|
@@ -39,3 +44,18 @@ The game looks here every time it opens, so a new song plays the next time you o
 | `11-battle-of-the-bands-boss`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/11-battle-of-the-bands-boss) | The Night Shift<br>(Headliner on the other road) | "Queen Bee" by Grand Funk Railroad | heavy mid-speed groove, funky riff, shouted vocals |
 | `12-inside-the-loc-nar`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/12-inside-the-loc-nar) | Inside the Loc-Nar<br>(Show on the other road) | "Veteran of the Psychic Wars" by Blue Öyster Cult | slow, dark and huge: marching drums, cold synths, a tired voice |
 | `12-inside-the-loc-nar-boss`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/12-inside-the-loc-nar-boss) | The Sum of All Evils<br>(Headliner on the other road) | "Heartbeat" by Riggs | hard-driving early-80s rock, pounding beat, big guitar riff |
+| `20-scene-prologue`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/20-scene-prologue) | How it all began<br>(Cutscene: the green ball comes down) | "Den and the Green Ball"<br>(the green ball turns up in it, and it opens the score album) | a mystery that grows: low strings, an eerie wailing electronic voice, choir, then the whole brass |
+| `21-scene-skull-canyon`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/21-scene-skull-canyon) | Before Skull Canyon<br>(Cutscene before show 1) | "Den's Heroics"<br>(the most heroic one, for setting off) | bold adventure: galloping strings, big heroic brass, no rest |
+| `22-scene-bone-belt`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/22-scene-bone-belt) | Before the Bone Belt<br>(Cutscene before show 2, upper road) | "Space Love"<br>(the love scene on the spaceship) | floating and tender: soft strings, harp, a little funny |
+| `23-scene-acid-swamp`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/23-scene-acid-swamp) | Before the Acid Swamp<br>(Cutscene before show 2, lower road) | "Barbarians"<br>(it is the barbarians' own music) | wild and heavy: pounding drums, low brass, a march of savages |
+| `24-scene-last-raid`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/24-scene-last-raid) | Before the Last Raid<br>(Cutscene before show 3, upper road) | "Bomber and the Green Ball"<br>(it is the bomber's own music) | a war march that turns into a horror film: snare drums, brass, then cold strings |
+| `25-scene-chrome-city`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/25-scene-chrome-city) | Before Chrome City<br>(Cutscene before show 3, lower road) | "Harry and the Girl"<br>(the taxi driver's own music) | smoky big-city night: slow saxophone or strings, a detective film |
+| `26-scene-frozen-cathedral`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/26-scene-frozen-cathedral) | Before the Frozen Cathedral<br>(Cutscene before show 4, upper road) | "Dem Bones" (only on the 2008 and 2024 CDs)<br>(the dead crew's music for the dead pilot) | the dead get up: creeping strings, rattling bones, sudden brass |
+| `27-scene-the-forge`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/27-scene-the-forge) | Before the Forge<br>(Cutscene before show 4, lower road) | "Den and the Queen"<br>(Den is the headliner here) | grand and exotic: heavy brass, big drums, a royal court |
+| `28-scene-battle-of-the-bands`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/28-scene-battle-of-the-bands) | Before the Battle of the Bands<br>(Cutscene before show 5, high road) | "Flight"<br>(riders in the air, on both sides) | soaring over mountains on wings: rushing strings, horns calling |
+| `29-scene-amplifier-throne`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/29-scene-amplifier-throne) | Before the Amplifier Throne<br>(Cutscene before the last show) | "Tarna Prepares"<br>(she gets ready for the last fight in it) | putting the armour on: solemn, noble, growing, choir and brass |
+| `30-scene-inside-the-loc-nar`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/30-scene-inside-the-loc-nar) | Before you go inside the Loc-Nar<br>(Cutscene before the hidden show) | "Tarna Summoned"<br>(an ancient call out of the dark) | holy and strange: women's choir without words, eerie electronic wail, slow strings |
+| `31-scene-after-a-show`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/31-scene-after-a-show) | After a show<br>(Cutscene after every headliner) | "Den Makes It"<br>(you made it) | a short, happy victory: bouncing brass and strings, a western wink |
+| `32-ending-happy`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/32-ending-happy) | Happy ending<br>(The Last Chord, Sold Out) | "Tarna Forever"<br>(it ends the film's story too) | the big finale: the main tune in full, brass, choir, everything |
+| `33-ending-dark`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/33-ending-dark) | Dark ending<br>(The Quiet King, One Seat Empty, Solo Album) | "Soft Landing" (only on the 2024 CD)<br>(the women's voices of the score, all alone) | quiet and lonely: soft women's voices over low strings |
+| `34-every-cutscene`<br>[add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/34-every-cutscene) | Every cutscene<br>(Any cutscene without music of its own) | "Den's Heroics"<br>(one file here covers every cutscene folder that is empty) | one adventurous orchestra piece that fits everywhere |

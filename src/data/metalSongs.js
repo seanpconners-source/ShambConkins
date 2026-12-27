@@ -1,12 +1,18 @@
 // Louder Than Hell's song slots: assets/music/louder-than-hell/<f>/<any name>.mp3 (src/songFiles.js). film = the song from the 1981
 // film's soundtrack ALBUM Claude would put there (owner, Dec 27: only songs that are on it. Not on it: E5150, the orchestra score, Vengeance; every
-// name below is one of its 16 tracks), like = what to look for in a sound-alike. After a change here run
+// name below is one of its 16 tracks), like = what to look for in a sound-alike. scene:true = plays under a cutscene; there film = the track of
+// the orchestra SCORE by Elmer Bernstein (owner, Dec 27: "use music similar to the actual score, just for the cutscenes"; titles as on the 1981 score
+// LP, a few cues are only on the 2008 / 2024 CDs) and the folder holds a free classical recording until the owner finds something closer
+// (docs/SOUND-SOURCES-METAL-SCENES.md). After a change here run
 // node tools/song-folders.mjs (writes the folders' README files, which also keep the empty folders on GitHub).
 const L=(k,n,name,boss,film,like,bfilm,blike,why='',bwhy='')=>[{f:`${String(n).padStart(2,'0')}-${k}`,name,tag:n>8?'Show on the other road':`Level ${n}`,film,like,why},{f:`${String(n).padStart(2,'0')}-${k}-boss`,name:boss,tag:n>8?'Headliner on the other road':`Boss ${n}`,boss:true,film:bfilm,like:blike,why:bwhy}];
 const STAGE={skull:'01-skull-canyon',chrome:'02-chrome-city',swamp:'03-acid-swamp',ice:'04-frozen-cathedral',forge:'05-the-forge',void:'06-amplifier-throne',belt:'09-bone-belt',bomber:'10-last-raid',rivals:'11-battle-of-the-bands',core:'12-inside-the-loc-nar'},
  // nothing in a new show's folder yet: it borrows the song of the place that is closest to it
  NEAR={belt:'06-amplifier-throne',bomber:'04-frozen-cathedral',rivals:'01-skull-canyon',core:'03-acid-swamp'};
-const SONGS={key:'louder-than-hell',title:'Louder Than Hell',stage:STAGE,near:NEAR,menu:'00-title-screen',anyBoss:'07-every-boss',win:'08-victory',slots:[
+// the cutscenes: which slot plays where (metal/tour.js X.scene)
+const SCENE={prologue:'20-scene-prologue',skull:'21-scene-skull-canyon',belt:'22-scene-bone-belt',swamp:'23-scene-acid-swamp',bomber:'24-scene-last-raid',chrome:'25-scene-chrome-city',ice:'26-scene-frozen-cathedral',forge:'27-scene-the-forge',rivals:'28-scene-battle-of-the-bands',void:'29-scene-amplifier-throne',core:'30-scene-inside-the-loc-nar',after:'31-scene-after-a-show',happy:'32-ending-happy',dark:'33-ending-dark'};
+const C=(k,name,tag,film,like,why='')=>({f:SCENE[k],name,tag,scene:true,film,like,why});
+const SONGS={key:'louder-than-hell',title:'Louder Than Hell',stage:STAGE,near:NEAR,menu:'00-title-screen',anyBoss:'07-every-boss',win:'08-victory',scene:SCENE,anyScene:'34-every-cutscene',slots:[
  {f:'00-title-screen',name:'Title screen',tag:'Menu',film:'"Radar Rider" by Riggs',like:'fast early-80s hard rock, one driving riff, high male voice',why:'the film opens with it'},
  ...L('skull-canyon',1,'Skull Canyon','Hanover Fiste','"Heavy Metal" by Sammy Hagar','swaggering mid-speed hard rock with a chorus a crowd can shout','"Crazy? (A Suitable Case for Treatment)" by Nazareth','gritty stomping hard rock, raspy voice, a bit unhinged','sets the tone for the whole game','Fiste goes crazy on the witness stand'),
  ...L('chrome-city',2,'Chrome City','Captain Sternn','"Veteran of the Psychic Wars" by Blue Öyster Cult','slow, dark and huge: marching drums, cold synths, a tired voice','"Reach Out" by Cheap Trick','upbeat 80s power pop with loud guitars and a catchy chorus','the taxi ride through future New York','it plays in his own scene'),
@@ -19,5 +25,20 @@ const SONGS={key:'louder-than-hell',title:'Louder Than Hell',stage:STAGE,near:NE
  ...L('bone-belt',9,'The Bone Belt','The Last Cab','"True Companion" by Donald Fagen','smooth, spacey, jazzy rock: soft keyboards, a long clean guitar solo','"Reach Out" by Cheap Trick','upbeat 80s power pop with loud guitars and a catchy chorus','the one song on the album that floats','the taxi\'s own song in the film'),
  ...L('last-raid',10,'The Last Raid','The Last Bomber','"Heavy Metal (Takin\' a Ride)" by Don Felder','melodic mid-speed hard rock, layers of guitars, smooth voice','"The Mob Rules" by Black Sabbath','very fast, heavy galloping riff, powerful high metal voice','it plays while the bomber flies in the film'),
  ...L('battle-of-the-bands',11,'Battle of the Bands','The Night Shift','"All of You" by Don Felder','slick, bright 80s rock with a big guitar hook','"Queen Bee" by Grand Funk Railroad','heavy mid-speed groove, funky riff, shouted vocals','a second band needs a band song'),
- ...L('inside-the-loc-nar',12,'Inside the Loc-Nar','The Sum of All Evils','"Veteran of the Psychic Wars" by Blue Öyster Cult','slow, dark and huge: marching drums, cold synths, a tired voice','"Heartbeat" by Riggs','hard-driving early-80s rock, pounding beat, big guitar riff')]};
+ ...L('inside-the-loc-nar',12,'Inside the Loc-Nar','The Sum of All Evils','"Veteran of the Psychic Wars" by Blue Öyster Cult','slow, dark and huge: marching drums, cold synths, a tired voice','"Heartbeat" by Riggs','hard-driving early-80s rock, pounding beat, big guitar riff'),
+ C('prologue','How it all began','Cutscene: the green ball comes down','"Den and the Green Ball"','a mystery that grows: low strings, an eerie wailing electronic voice, choir, then the whole brass','the green ball turns up in it, and it opens the score album'),
+ C('skull','Before Skull Canyon','Cutscene before show 1','"Den\'s Heroics"','bold adventure: galloping strings, big heroic brass, no rest','the most heroic one, for setting off'),
+ C('belt','Before the Bone Belt','Cutscene before show 2, upper road','"Space Love"','floating and tender: soft strings, harp, a little funny','the love scene on the spaceship'),
+ C('swamp','Before the Acid Swamp','Cutscene before show 2, lower road','"Barbarians"','wild and heavy: pounding drums, low brass, a march of savages','it is the barbarians\' own music'),
+ C('bomber','Before the Last Raid','Cutscene before show 3, upper road','"Bomber and the Green Ball"','a war march that turns into a horror film: snare drums, brass, then cold strings','it is the bomber\'s own music'),
+ C('chrome','Before Chrome City','Cutscene before show 3, lower road','"Harry and the Girl"','smoky big-city night: slow saxophone or strings, a detective film','the taxi driver\'s own music'),
+ C('ice','Before the Frozen Cathedral','Cutscene before show 4, upper road','"Dem Bones" (only on the 2008 and 2024 CDs)','the dead get up: creeping strings, rattling bones, sudden brass','the dead crew\'s music for the dead pilot'),
+ C('forge','Before the Forge','Cutscene before show 4, lower road','"Den and the Queen"','grand and exotic: heavy brass, big drums, a royal court','Den is the headliner here'),
+ C('rivals','Before the Battle of the Bands','Cutscene before show 5, high road','"Flight"','soaring over mountains on wings: rushing strings, horns calling','riders in the air, on both sides'),
+ C('void','Before the Amplifier Throne','Cutscene before the last show','"Tarna Prepares"','putting the armour on: solemn, noble, growing, choir and brass','she gets ready for the last fight in it'),
+ C('core','Before you go inside the Loc-Nar','Cutscene before the hidden show','"Tarna Summoned"','holy and strange: women\'s choir without words, eerie electronic wail, slow strings','an ancient call out of the dark'),
+ C('after','After a show','Cutscene after every headliner','"Den Makes It"','a short, happy victory: bouncing brass and strings, a western wink','you made it'),
+ C('happy','Happy ending','The Last Chord, Sold Out','"Tarna Forever"','the big finale: the main tune in full, brass, choir, everything','it ends the film\'s story too'),
+ C('dark','Dark ending','The Quiet King, One Seat Empty, Solo Album','"Soft Landing" (only on the 2024 CD)','quiet and lonely: soft women\'s voices over low strings','the women\'s voices of the score, all alone'),
+ {f:'34-every-cutscene',name:'Every cutscene',tag:'Any cutscene without music of its own',scene:true,film:'"Den\'s Heroics"',like:'one adventurous orchestra piece that fits everywhere',why:'one file here covers every cutscene folder that is empty'}]};
 Object.assign(exports,{SONGS});

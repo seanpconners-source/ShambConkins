@@ -113,7 +113,7 @@ const PIECE={
  chase:(w,_,i=0,k='bat',n=3)=>{let m=w.mates[i];if(m.st==='down')m=w.mates.find(q=>q.st!=='down');if(!m){PIECE.dive(w,null,k,n);return;}m.st='chased';m.t=0;m.z=8;m.x=m.x0;m.y=8;m.f=n;for(let j=0;j<n;j++)spawn(w,k,{p:'tail',m:m.i,i:j,x:m.x0+(j-1)*2,y:9,z:12+j*3});ev(w,'help',m.i);},
  squad:(w,_,secs=10)=>{for(const m of w.mates)if(m.st!=='down'&&m.st!=='chased'){m.st='squad';m.t=0;m.secs=secs;m.z=10;m.y=9;}ev(w,'squad');},
  // ---- the show
- say:(w,_,who,t)=>{ev(w,'say',who,t);},speed:(w,_,v)=>{w.vT=v;},cue:(w,_,n,secs=2,o=null)=>{ev(w,'cue',n,secs,o);if(o?.auto){w.au=secs;}},act:(w,_,k,o={})=>{w.acts.push({k,t:0,x:0,y:6,z:-120,...o});ev(w,'act',k);},
+ say:(w,_,who,t)=>{ev(w,'say',who,t);},chat:(w,_,L)=>{ev(w,'chat',L);},speed:(w,_,v)=>{w.vT=v;},cue:(w,_,n,secs=2,o=null)=>{ev(w,'cue',n,secs,o);if(o?.auto){w.au=secs;}},act:(w,_,k,o={})=>{w.acts.push({k,t:0,x:0,y:6,z:-120,...o});ev(w,'act',k);},
  flood:(w,_,secs=20,look='lava')=>{w.fl={g:46,t:0,secs,look};ev(w,'flood',look);},boss:(w,_,k)=>{require('src/engines/metal/bosses.js').begin(w,k);},end:w=>{w.over={won:true};},flag:(w,_,n)=>{w.flags[n]=1;}};
 PIECE.crates=PIECE.pods;
 // what a shut door at a fork wants: 'gates' = through every arch so far, 'mates' = nobody of yours lost, 'saved' = helped a wingmate, 'kills' = most of them shot down

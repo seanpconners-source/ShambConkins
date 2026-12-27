@@ -248,7 +248,6 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - clash, beam-chain: "Sword_Clash (7).wav" by JohnBuhr, https://freesound.org/people/JohnBuhr/sounds/326868/
 - boom: "Explosion Test" by Apenguin73, https://freesound.org/people/Apenguin73/sounds/335152/
 - roar-chrome: "evil laugh2.wav" by Reitanna, https://freesound.org/people/Reitanna/sounds/343987/
-- shot-0: "Zap_C_03" by cabled_mess, https://freesound.org/people/cabled_mess/sounds/351000/
 - flap, mount: "Wing Flap 2.wav" by _stubb, https://freesound.org/people/_stubb/sounds/389633/
 - roar-forge: "thunder boomer_raw.wav" by parabolix, https://freesound.org/people/parabolix/sounds/394959/
 - orb: "BubbleBeam.wav" by deleted_user_4128231, https://freesound.org/people/deleted_user_4128231/sounds/406084/
@@ -305,7 +304,7 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - amb-chrome: "Atmosphere_SciFi_Bunker_Loop_Stereo" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/817225/
 - roar-forge: "Closeup Thunder Strike 01" by loganzsound, https://freesound.org/people/loganzsound/sounds/840628/
 - zap, melt, hum: "Tesla Tower Zap - Electric Zap Short - Game SFX" by el_boss, https://freesound.org/people/el_boss/sounds/853286/
-- shot-1: "8-Bit Laser Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/878328/
+- shot-0, shot-1: "8-Bit Laser Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/878328/
 - ring: "Cartoon Wink Sparkle" by Qvantor, https://freesound.org/people/Qvantor/sounds/880770/
 - beam-light: "Laser Beam Continuous" by Qvantor, https://freesound.org/people/Qvantor/sounds/881254/
 - beam-amp: "Tesla Coil Arc" by Qvantor, https://freesound.org/people/Qvantor/sounds/881275/

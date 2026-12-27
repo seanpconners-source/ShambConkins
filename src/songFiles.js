@@ -5,12 +5,16 @@
 //  2. the app itself: tools/build.mjs packs the same folder ('song:<key>/<folder>/<file>'), for offline play and before GitHub answers.
 //  3. this phone: songs picked on the game's SONGS page; they are kept here only and never sent anywhere.
 // Every song is measured once (how loud, where it really starts and ends) so a quiet and a loud one play equally loud and loop without a hole.
+// WHERE A SONG STARTS: moved with the slider on the SONGS page (kept on this phone), else written in the file's name for everybody:
+// "Mars - Holst @1-05.mp3" starts at 1:05 (also @65s). It starts there every time it comes round.
 // Who plays them: engines/act/songTune.js; the page: engines/act/songPage.js; first game with it: louder-than-hell (data/metalSongs.js).
 const {USER_PORTRAITS:UP}=require("src/data/userPortraits.js");
 const {decode}=require("src/gameAudio.js");
 const REPO='seanpconners-source/ShambConkins',BRANCH='main',DIR='assets/music/';
 const KIND={mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',wav:'audio/wav',flac:'audio/flac'},extOf=f=>(/\.([a-z0-9]+)$/i.exec(f)||[])[1]?.toLowerCase(),isSong=f=>!!KIND[extOf(f)];
-const titleOf=f=>f.replace(/^.*\//,'').replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim();
+const AT=/\s*@\s*(?:(\d{1,2})[-.m:](\d{1,2})|(\d{1,4}))\s*s?\s*$/i,bare=f=>f.replace(/^.*\//,'').replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim(),titleOf=f=>bare(f).replace(AT,'').trim()||bare(f);
+// the start time in a file's name, in seconds; null without one
+const startIn=f=>{const m=AT.exec(bare(f));return m?m[3]!=null?+m[3]:+m[1]*60+ +m[2]:null;},clock=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;
 // The installed game (https) looks at GitHub; a copy built on the owner's laptop (http://localhost) plays the folder it was built from.
 const LIVE=()=>{try{return location.protocol==='https:'||localStorage.getItem('sc-songs-live')==='1';}catch{return false;}};
 const LOUD=-19;   // what every song is brought to (LUFS, roughly), so the shots and roars stay on top
@@ -40,13 +44,18 @@ const books=new Map();
 // the song book of one game: folders = its slots in the order they are needed
 function songBook(key,folders){if(books.has(key))return books.get(key);
  const LS='sc-songs-'+key,PRE=`song:${key}/`;let st={};try{st=JSON.parse(localStorage.getItem(LS)||'{}')||{};}catch{}
- st={at:0,list:null,pick:{},turn:{},...st};if(!Array.isArray(st.list))st.list=null;const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch{}};
+ st={at:0,list:null,pick:{},turn:{},from:{},...st};if(!st.from||typeof st.from!=='object')st.from={};const facts=new Map(),factId=q=>q.from==='phone'?q.id:q.sha||q.url;if(!Array.isArray(st.list))st.list=null;const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch{}};
  const app=()=>Object.keys(UP).filter(k=>k.startsWith(PRE)&&typeof UP[k]==='string').map(k=>({path:k.slice(PRE.length),url:UP[k]}));
  const bytesAt=u=>{try{return require("src/pwa.js").fileBytes(u);}catch{return 0;}};
  let phone=[],opened=null,asked=0,asking=null;const urls=new Map(),busy=new Map(),heard=new Set(),tell=()=>{for(const f of heard)try{f();}catch{}};
  const B={key,folders,get live(){return LIVE();},get asking(){return !!asking;},get at(){return st.at;},error:'',on(f){heard.add(f);return()=>heard.delete(f);},
   // the songs picked on this phone are known after open()
-  open(){return opened||(opened=(async()=>{for(const [id,v] of await all('files'))if(String(id).startsWith('phone:')&&v?.key===key)phone.push({id,folder:v.folder,name:v.name,from:'phone',size:v.blob?.size||0,n:v.n||0});phone.sort((a,b)=>a.n-b.n);tell();})().catch(()=>{}));},
+  open(){return opened||(opened=(async()=>{for(const [id,v] of await all('files'))if(String(id).startsWith('phone:')&&v?.key===key)phone.push({id,folder:v.folder,name:v.name,from:'phone',size:v.blob?.size||0,n:v.n||0});phone.sort((a,b)=>a.n-b.n);for(const [id,v] of await all('info'))if(v&&!facts.has(id))facts.set(id,v);tell();})().catch(()=>{}));},
+  // how long a song is (known once it has been heard or measured): {from: where it starts, a: first sound, b: last sound} or null
+  facts(q){const i=facts.get(factId(q));if(!i||!(i.b>i.a+3))return null;return {a:i.a,b:i.b,from:B.startOf(q,i)};},
+  startOf(q,i){const top=Math.max(i.a||0,(i.b||0)-4),v=st.from[q.id]??startIn(q.id.startsWith('phone:')?'':q.id);return v==null||!(i.b>0)?i.a||0:Math.max(i.a||0,Math.min(top,v));},
+  // secs = where it starts from now on; null = back to what its name says, or its first sound
+  setStart(q,secs){if(secs==null)delete st.from[q.id];else st.from[q.id]=Math.round(secs*10)/10;save();tell();},moved:q=>st.from[q.id]!=null,
   // every song in a slot: {id,name,folder,from:'github'|'app'|'phone',sha?,url?}
   songs(folder){const L=app(),here=(st.list||[]).filter(q=>q[0].startsWith(folder+'/')).map(([path,sha,size])=>{const own=L.find(o=>o.path===path&&bytesAt(o.url)===size);return {id:path,folder,name:titleOf(path),from:own?'app':'github',sha,size,url:own?.url};});
    return [...(st.list&&LIVE()?here:L.filter(o=>o.path.startsWith(folder+'/')).map(o=>({id:o.path,folder,name:titleOf(o.path),from:'app',size:bytesAt(o.url),url:o.url}))),...phone.filter(q=>q.folder===folder)];},
@@ -64,19 +73,20 @@ function songBook(key,folders){if(books.has(key))return books.get(key);
      return true;}
     catch(e){B.error=navigator.onLine===false?'no internet':e?.name==='AbortError'?'GitHub is slow right now':String(e?.message||e);return false;}finally{clearTimeout(t);asking=null;tell();}})();return asking;},
   // a song ready to play: {url,a,b,g}. Comes down from GitHub the first time
-  file(q){const id=q.from==='phone'?q.id:q.sha||q.url;if(!busy.has(id))busy.set(id,(async()=>{let buf=null,url=q.url,kept=url?null:await get('files',id);
+  async file(q){const r=await B.whole(q);return {...r,first:r.a,a:B.startOf(q,r)};},
+  whole(q){const id=factId(q);if(!busy.has(id))busy.set(id,(async()=>{let buf=null,url=q.url,kept=url?null:await get('files',id);
      if(!url&&!kept){buf=await down(q);kept={key,blob:new Blob([buf],{type:KIND[extOf(q.id)]||'audio/mpeg'})};await put('files',id,kept);}
      let info=await get('info',id);if(!info){buf=buf||(url?await(await fetch(url)).arrayBuffer():await kept.blob.arrayBuffer());info=await measure(buf);if(info)await put('info',id,info);else if(!url)info={g:.5,a:0,b:0,odd:true};}
-     if(!url){url=urls.get(id)||URL.createObjectURL(kept.blob);urls.set(id,url);}return {url,g:.4,a:0,b:0,...info};})().catch(e=>{busy.delete(id);throw e;}));return busy.get(id);},
+     if(!url){url=urls.get(id)||URL.createObjectURL(kept.blob);urls.set(id,url);}if(info)facts.set(id,info);return {url,g:.4,a:0,b:0,...info};})().catch(e=>{busy.delete(id);throw e;}));return busy.get(id);},
   // fetch ahead what these slots play next, one after the other
   async warm(list=folders){await B.open();for(const f of list){const q=B.next(f);if(q)await B.file(q).catch(()=>{});}},
   // a song from this phone: stays here. Throws when the browser can't play it
   async add(folder,file){await B.open();if(!/^audio\//.test(file.type||'')&&!isSong(file.name))throw new Error('that is not a song file');const buf=await file.arrayBuffer(),info=await measure(buf);if(!info)throw new Error('this browser can\'t play that file');
-   const n=Math.max(0,...phone.map(q=>q.n))+1,id=`phone:${key}:${Date.now().toString(36)}${n}`,name=titleOf(file.name);await put('files',id,{key,folder,name,n,blob:new Blob([buf],{type:file.type||KIND[extOf(file.name)]||'audio/mpeg'})});await put('info',id,info);phone.push({id,folder,name,from:'phone',size:buf.byteLength,n});B.setPick(folder,id);return id;},
-  async remove(id){phone=phone.filter(q=>q.id!==id);const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id);}busy.delete(id);await del('files',id);await del('info',id);tell();},
+   const at0=startIn(file.name),n=Math.max(0,...phone.map(q=>q.n))+1,id=`phone:${key}:${Date.now().toString(36)}${n}`,name=titleOf(file.name);await put('files',id,{key,folder,name,n,blob:new Blob([buf],{type:file.type||KIND[extOf(file.name)]||'audio/mpeg'})});await put('info',id,info);facts.set(id,info);phone.push({id,folder,name,from:'phone',size:buf.byteLength,n});if(at0!=null)st.from[id]=at0;B.setPick(folder,id);return id;},
+  async remove(id){phone=phone.filter(q=>q.id!==id);const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id);}busy.delete(id);await del('files',id);await del('info',id);delete st.from[id];facts.delete(id);save();tell();},
   uploadLink:f=>`https://github.com/${REPO}/upload/${BRANCH}/${DIR}${key}/${f}`};
  async function down(q){const path=DIR+key+'/'+q.id,ok=async b=>b.byteLength===q.size&&[q.sha,''].includes(await gitSha(b));
   try{const r=await fetch(`https://raw.githubusercontent.com/${REPO}/${BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`,{cache:'no-store'});if(r.ok){const b=await r.arrayBuffer();if(await ok(b))return b;}}catch{}
   const r=await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${q.sha}`,{headers:{Accept:'application/vnd.github.raw+json'}});if(!r.ok)throw new Error('GitHub answered '+r.status);const b=await r.arrayBuffer();if(b.byteLength!==q.size)throw new Error('the song came down broken');return b;}
  books.set(key,B);return B;}
-Object.assign(exports,{songBook,measureSamples,isSong,titleOf,LOUD});
+Object.assign(exports,{songBook,measureSamples,isSong,titleOf,startIn,clock,LOUD});
