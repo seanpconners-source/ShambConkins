@@ -233,6 +233,7 @@ async function warriorsDD(s){
  async function playArea(n,ai){areaNo=ai;A=SY_.buildArea(n,ai,seed);
   const want=['far-','wall-','floor-'].map(p=>p+A.kind).concat(SC.FALLBACK[A.kind]&&!DS.has('far-'+A.kind)?['far-','wall-','floor-'].map(p=>p+SC.FALLBACK[A.kind]):[]);
   want.push(...new Set(A.blocks.map(b=>'prop-'+b.kind)));if(A.events.some(e=>e.kind==='bus'))want.push('bus');want.push('run-p1','run-p2');
+  if(!await s.getReady(want.flatMap(k=>['ww:'+k,'ww:'+k.toLowerCase()]),{label:'On the way there'}))return 'quit';
   await DS.ready(want,2500);
   cam={x:0,lockA:-1e9,lockB:1e9};F=[];shots=[];fx=[];fires=[];wave=-1;waveQ=[];bossOn=false;bossF=null;target=null;bus=null;lurch=0;riffsIn=false;bossT=0;
   items=A.items.map((i,j)=>({...i,z:0,iid:-(j+1)}));props=A.props.map((p,j)=>({...p,hp:2,pid:j}));remoteFoes.clear();taken.clear();if(mate){mate.tx0=null;}if(run.lives<=0)run.lives=1;escapeT=A.escape||0;spawnT=4;

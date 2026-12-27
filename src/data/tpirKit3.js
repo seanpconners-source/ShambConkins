@@ -5,13 +5,14 @@ const GAMES={cover:{title:'COVER UP',name:'Cover Up'},golden:{title:'GOLDEN ROAD
 // COVER UP: the wrong price on top, under each digit its choices (2, 3, 4, 5, 6 of them)
 const COVER_GEOM={w:1800,h:1130,name:[260,34,1280,104],windows:row(5,83,336,156,290,250),cols:[2,3,4,5,6].map((n,c)=>Array.from({length:n},(_,i)=>[66+c*336+(i%2)*168,452+Math.floor(i/2)*208,156,194]))};
 // GOLDEN ROAD: four stops along a golden road, each bigger than the last: a grocery, a prize, a big prize, the car
-const GOLDEN_GEOM={w:2200,h:1000,stops:[{item:[60,470,260,250],price:[70,740,240,110]},{item:[380,370,400,350],price:[400,740,360,130]},{item:[850,250,520,470],price:[880,740,460,150]},{item:[1430,120,710,600],price:[1470,740,630,170]}]};
+// (price = the dark windows measured on the owner's picture, Dec 26)
+const GOLDEN_GEOM={w:2200,h:1000,stops:[{item:[60,470,260,250],price:[78,772,226,84]},{item:[380,370,400,350],price:[410,768,314,108]},{item:[850,250,520,470],price:[884,768,442,122]},{item:[1430,120,710,600],price:[1478,774,614,130]}]};
 // ANY NUMBER: the car (first digit given), a smaller prize, the piggy bank, and the digits 0-9 underneath
 const ANY_GEOM={w:1800,h:1300,car:{label:[60,60,400,210],win:row(5,500,248,60,226,210)},prize:{label:[60,310,400,210],win:row(3,996,248,310,226,210)},pig:{label:[60,560,660,250],win:row(3,996,248,570,226,210)},digits:Array.from({length:10},(_,i)=>[110+(i%5)*322,870+Math.floor(i/5)*196,292,176])};
 // DICE GAME: the car's price, the first digit given; a die lands under each of the other four; arrows above and below it
 const DICE_GEOM={w:2000,h:1200,name:[300,36,1400,110],windows:centred(5,1000,180,300,280,50),wells:centred(5,1000,680,300,300,50).slice(1),up:centred(5,1000,500,300,150,50).slice(1),down:centred(5,1000,1010,300,150,50).slice(1),cup:[60,560,330,520]};
 // MONEY GAME: two digits, one digit, two digits; nine numbers to pick from; the wrong ones go to the money column
-const MONEY_GEOM={w:1900,h:1300,name:[60,36,1280,110],front:[60,180,460,240],mid:[560,180,280,240],back:[880,180,460,240],grid:Array.from({length:9},(_,i)=>[60+(i%3)*436,470+Math.floor(i/3)*270,408,244]),column:[1400,36,440,1220],bills:Array.from({length:4},(_,i)=>[1430,250+i*220,380,190])};
+const MONEY_GEOM={w:1900,h:1300,name:[60,36,1280,110],front:[60,180,460,240],mid:[560,180,280,240],back:[880,180,460,240],grid:Array.from({length:9},(_,i)=>[60+(i%3)*436,470+Math.floor(i/3)*270,408,244]),column:[1400,36,440,1220],bills:[256,482,722,966].map(y=>[1438,y,368,194])};
 const SLOTS={};for(const [k,g] of Object.entries(GAMES)){SLOTS['stage-'+k]={w:1920,h:1080,kind:k,what:`the ${g.name} studio, wide, EMPTY: just the set (walls, lights, floor) with NO board, props or prize: the game draws those in the dashed box`};SLOTS[`stage-${k}-tall`]={w:1080,h:1920,kind:k,what:`the ${g.name} studio, upright (phone), EMPTY`};SLOTS[`stage-${k}-fold`]={w:1504,h:1670,kind:k,what:`the ${g.name} studio, near-square (open Fold), EMPTY`};SLOTS[k+'-logo']={w:1400,h:500,title:g.title,what:`${g.title} in big lit-up game-show letters`};}
 const M='src/engines/tpir/kit3Art.js',win=(r,t)=>({r,t});
 Object.assign(SLOTS,{

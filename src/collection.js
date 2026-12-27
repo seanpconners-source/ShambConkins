@@ -3,7 +3,6 @@
 // and buttons to make it Player 1 / Player 2's character. Items and landmarks keep their cards inside the same shell.
 // ui.js catalogHTML still builds the list and the endless feed (.catalog-grid + .catalog-more), so search/filters work.
 const {store}=require("src/state.js");
-const OF=require("src/outfits.js");
 const {CHARACTERS,character,characterIdentity,characterPerk}=require("src/characters.js");
 const {characterPhrase}=require("src/characterPhrases.js");
 const {portraitHTML,portraitMoods,brandHTML}=require("src/assets.js");
@@ -17,7 +16,7 @@ const MOOD_NAME={normal:'Normal',win:'Win',think:'Thinking',silly:'Silly',angry:
 function ownerLabel(id){const p=store.profile,ident=characterIdentity(id);if(p.shared.some(x=>characterIdentity(x)===ident))return 'SHARED';
  return Object.entries(p.rosters).filter(([,ids])=>ids.some(x=>characterIdentity(x)===ident)).map(([o])=>o.toUpperCase()).join(' + ');}
 function tileHTML(c){const own=ownerLabel(c.id);
- return `<button class="col-tile${own?'':' locked'}" data-col-char="${e(c.id)}" aria-label="${e(c.name)}${own?'':' (locked)'}"><span class="col-tile-art">${portraitHTML(c.id,'portrait col-face')}${own?'':'<span class="col-lock" aria-hidden="true">🔒</span>'}${(()=>{const g=OF.groupOf(c.id),f=OF.fitsOf(c.id);return g?`<span class="mx-vers">${g.ids.filter(v=>ownerLabel(v)).length}/${g.ids.length}</span>`:own&&f.length?`<span class="mx-vers">👕 ${f.filter(x=>x.open).length}/${f.length}</span>`:'';})()}</span><span class="col-tile-name">${e(own?(OF.groupOf(c.id)?.name||c.name):'???')}</span><span class="col-tile-sub">${e(own?c.source:c.source)}</span></button>`;}
+ return `<button class="col-tile${own?'':' locked'}" data-col-char="${e(c.id)}" aria-label="${e(c.name)}${own?'':' (locked)'}"><span class="col-tile-art">${portraitHTML(c.id,'portrait col-face')}${own?'':'<span class="col-lock" aria-hidden="true">🔒</span>'}</span><span class="col-tile-name">${e(own?c.name:'???')}</span><span class="col-tile-sub">${e(own?c.source:c.source)}</span></button>`;}
 
 function shellHTML({filter,filters,query,count,cards,more}){
  const pills=filters.map(([id,label])=>`<button class="arc-pill${id===filter?' on':''}" data-action="filter" data-id="${e(id)}">${e(label)}</button>`).join('');
@@ -34,14 +33,16 @@ function versionsOf(c){const base=c.name.split(' · ')[0];return CHARACTERS.filt
 function detailHTML(id){const c=character(id),own=ownerLabel(id),moods=['normal',...portraitMoods(id)],skills=characterTravelSkills(id),phrase=characterPhrase(id),boss=bossFor(id),p=store.profile;
  if(!moods.includes(det.mood))det.mood='normal';
  const tier=boss?(p.bossTiers?.[boss.id]??(p.bossesBeaten?.includes(boss.id)?0:-1)):-1;
+ const versions=versionsOf(c);
  const pickBtn=i=>{const owner=i?'Amber':'Sean',ok=availableCharacters(p,owner).includes(id)||own==='SHARED';return ok?`<button class="col-btn${store.setupSelected?.[i]===id?' on':''}" data-action="pick-face" data-player="${i}" data-id="${e(id)}">${store.setupSelected?.[i]===id?`Player ${i+1}'s character ✓`:`Play as ${e(store.setupNames?.[i]||owner)}`}</button>`:'';};
- const outfits=(()=>{const h=OF.stripHTML(id,{player:0,owned:v=>!!ownerLabel(v)}).replace(/data-action="choose-character" data-player="0" data-id=/g,'data-col-char=');if(!h||!own&&!OF.groupOf(id))return '';const n=OF.fitsOf(id),got=n.filter(f=>f.open).length;return `<section class="col-sec"><h3>${OF.groupOf(id)?'Versions':''}${OF.groupOf(id)&&n.length?' &amp; ':''}${n.length?`Outfits · ${got}/${n.length}`:''}</h3>${h}</section>`;})();
+ const medals=boss?`<section class="col-sec"><h3>Boss medals</h3><div class="col-strip">${BOSS_TIERS.map((t,i)=>{const got=i<=tier;return `<div class="col-fit${got?'':' locked'}" style="--tier:${i}"><span class="col-fit-art">${portraitHTML(id,'portrait col-face')}${got?'':'<span class="col-lock">🔒</span>'}</span><b>${e(t.name)}</b><small>${got?'Cleared':`Beat ${e(boss.name)} on ${e(t.name)}`}</small></div>`;}).join('')}</div></section>`:'';
  return `<header class="arc-fam-top"><button class="arc-icon mx-icon" data-col-close aria-label="Back to the Collection">←</button><div><div class="arc-src">${e(own||'NOT FOUND YET')}</div><h2 class="arc-title">${e(own?c.name:'???')}</h2></div></header>
   <div class="col-hero${own?'':' locked'}"><div class="col-hero-art">${portraitHTML(id,'portrait col-face col-big',det.mood)}</div>
    <div class="col-hero-info"><div class="mx-src">${brandHTML(c.source)}<span>${e(c.source)}</span></div>${own?`<p class="col-perk">${e(characterPerk(id))}</p>${phrase?`<blockquote class="col-phrase">“${e(phrase)}”</blockquote>`:''}${skills.length?`<div class="mx-skills">${skills.map(k=>`<span>${e(TRAVEL_SKILLS[k])}</span>`).join('')}</div>`:''}<div class="col-picks">${pickBtn(0)}${pickBtn(1)}</div>`:`<p class="col-perk">${e(c.unlockHint||'Visit related landmarks and encounters to meet them.')}</p>`}</div></div>
   ${own&&moods.length>1?`<section class="col-sec"><h3>Moods</h3><div class="col-strip">${moods.map(m=>`<button class="col-mood${m===det.mood?' on':''}" data-col-mood="${m}"><span class="col-mood-art">${portraitHTML(id,'portrait col-face',m)}</span>${MOOD_NAME[m]||m}</button>`).join('')}</div></section>`:''}
-  ${outfits}`;}
-function openDetail(id,{keepMood=false}={}){const s=document.querySelector('.col-shell .col-detail');if(!s)return;if(!keepMood&&det.id!==id)det.mood='normal';det.id=id;s.innerHTML=detailHTML(id);void OF.fillPics();if(s.hidden){s.hidden=false;s.classList.remove('arc-fam-out');s.classList.remove('arc-fam-in');void s.offsetWidth;s.classList.add('arc-fam-in');}s.scrollTop=0;}
+  ${medals}
+  ${versions.length?`<section class="col-sec"><h3>Other versions</h3><div class="col-strip">${versions.map(v=>{const vo=ownerLabel(v.id);return `<button class="col-ver${vo?'':' locked'}" data-col-char="${e(v.id)}"><span class="col-mood-art">${portraitHTML(v.id,'portrait col-face')}</span>${e(vo?v.name.replace(/^.* · /,''):'???')}</button>`;}).join('')}</div></section>`:''}`;}
+function openDetail(id,{keepMood=false}={}){const s=document.querySelector('.col-shell .col-detail');if(!s)return;if(!keepMood&&det.id!==id)det.mood='normal';det.id=id;s.innerHTML=detailHTML(id);if(s.hidden){s.hidden=false;s.classList.remove('arc-fam-out');s.classList.remove('arc-fam-in');void s.offsetWidth;s.classList.add('arc-fam-in');}s.scrollTop=0;}
 function closeDetail(){det.id=null;const s=document.querySelector('.col-shell .col-detail');if(!s)return;s.classList.add('arc-fam-out');setTimeout(()=>{if(det.id)return;s.hidden=true;s.innerHTML='';s.classList.remove('arc-fam-out');},240);}
 // After a rebuild (e.g. Play as… changed the picks), reopen the page that was open.
 function installCollection(){if(det.id&&document.querySelector('.col-shell'))openDetail(det.id,{keepMood:true});}
@@ -49,7 +50,7 @@ if(typeof document!=='undefined'){
  document.addEventListener('click',ev=>{
   const t=ev.target.closest?.('[data-col-char],[data-col-close],[data-col-mood]');if(!t||!t.closest('.col-shell'))return;
   if(t.dataset.colClose!==undefined)closeDetail();
-  else if(t.dataset.colMood){det.mood=t.dataset.colMood;const s=document.querySelector('.col-shell .col-detail');const y=s.scrollTop;s.innerHTML=detailHTML(det.id);s.scrollTop=y;void OF.fillPics();}
+  else if(t.dataset.colMood){det.mood=t.dataset.colMood;const s=document.querySelector('.col-shell .col-detail');const y=s.scrollTop;s.innerHTML=detailHTML(det.id);s.scrollTop=y;}
   else if(t.dataset.colChar)openDetail(t.dataset.colChar);
  });
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&det.id&&document.querySelector('.col-shell'))closeDetail();});

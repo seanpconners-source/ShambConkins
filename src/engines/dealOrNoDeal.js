@@ -6,6 +6,9 @@
 // a whole game of their own (the other one sits with their supporters); most money wins. Alone = one game for a best.
 // The board game and the computer's game go quicker (cases open on the steps, no meeting, no break).
 // Rules src/engines/deal/rules.js, drawing deal/draw.js, sounds deal/sfx.js, lines src/data/dealLines.js, art src/data/dealSprites.js.
+const {createPacer,onShowTap}=require('src/engines/gameshow/pacer.js');
+const {faceKeys}=require('src/gameFiles.js');
+const CM=require('src/engines/gameshow/commercials.js');
 const {escapeHTML:e}=require('src/utils.js');
 const {holdMusic,releaseMusic,vibrate}=require('src/audio.js');
 const {isCpu,cpuSkill}=require('src/engines/cpuKit.js');
@@ -42,27 +45,26 @@ async function dealOrNoDeal(s){
  const crowdIds=(()=>{const l=facePool().slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return HOUSE.makeCrowd(l.slice(0,32),s.seed);})();
  // ---- what the shots draw
  const st={shot:'title',t0:0,turbo:1,c:P[0],bench:[],gone:new Set(),left:VALUES.slice(),own:0,at:null,board:false,hot:0,sel:0,reveal:null,enter:1,wave:false,hp:'talk',call:false,offer:0,round:0,lid:0,lidTo:0,press:0,flash:null,shout:null,lt:null,banner:null,offerK:1,label:'',two:null,walk:1,hypo:false};
- let time=0,hurry=false,waiting=0,calm=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,selAt=0,decWait=null,readyAt=0,asking=null;
+ let time=0,calm=0,adDraw=null,held=false,hits=[],btn=null,pickWait=null,lastPick=0,selAt=0,decWait=null,readyAt=0,asking=null;
  const cut=(shot,o={})=>{if(held&&!o.force)return;Object.assign(st,{lt:null,shout:null,...o,shot,t0:time});};
- const nap=ms=>new Promise(res=>{waiting++;let left=ms,last=performance.now();const f=()=>{const now=performance.now(),dt=now-last;last=now;if(!s.alive){waiting--;return res(false);}if(!s.paused)left-=dt*FAST();if(hurry||left<=0){hurry=false;waiting--;return res(true);}setTimeout(f,30);};f();});
+ const pace=createPacer(s,{snd,fast:()=>FAST()}),nap=pace.nap;
  // HOLDS (owner, Dec 24: "hold longer on the pacing so it flows a little better"): a line stays up long enough to read it, and a case's
  // sound is heard out before the camera leaves it. The fast games (board, CPU) keep shorter ones
  const readMs=(t,min=2100)=>Math.max(min,1100+String(t).length*62);
  const hearOut=async(min,max)=>{await nap(min);const more=Math.min(max-min,Math.max(fx.left(),snd.crowdLeft()-1.6)*1000);if(more>60&&s.alive)await nap(more);};
  const caption=h=>{cap.innerHTML=h||'';};
  const hostSays=(t,who='host')=>caption(`<b>${WHO[who]}:</b> ${e(t)}`);
- async function say(key,o={}){if(!s.alive)return;const p=snd.say(key,o);hostSays(o.text??p.text,p.who);st.talk=p.who==='host';let done=false;p.then(()=>{done=true;});
-  await new Promise(r=>{waiting++;const f=()=>{if(done||!s.alive||hurry||FAST()>2.5){hurry=false;waiting--;snd.skip();return r();}setTimeout(f,30);};f();});st.talk=false;if(FAST()>2.5)await nap(500);else if(!quick&&s.alive)await nap(280);/* a breath before the next cut */}
+ async function say(key,o={}){if(!s.alive)return;const p=snd.say(key,o);hostSays(o.text??p.text,p.who);st.talk=p.who==='host';if(FAST()>2.5)snd.skip();else await pace.hear(p);st.talk=false;if(FAST()>2.5)await nap(500);else if(!quick&&s.alive)await nap(280);/* a breath before the next cut */}
  const shout=(text,x=.5)=>{st.shout={text,x};};
  const banner=(text,col='#ffd76a',secs=2)=>{st.banner={text,col,t:time,until:time+secs/Math.min(4,FAST())};};
  // ---- touch: a case on the steps, the button or its lid; any other tap hurries things along
- g.canvas.addEventListener('pointerdown',ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width,y=(ev.clientY-r.top)*s.H/r.height,inB=b=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;if(s.paused)return;
+ onShowTap(s,ev=>{const r=g.canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*s.W/r.width,y=(ev.clientY-r.top)*s.H/r.height,inB=b=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;if(s.paused)return;
   if(pickWait){if(time<readyAt)return;const h=D.caseAt(hits,x,y);if(!h||st.picked?.has(h.n))return;
    // the first tap lights her up, a tap on another one moves the light, a second tap on the lit one picks her (owner, Dec 23)
    if(st.sel!==h.n){st.sel=h.n;selAt=time;vibrate(8);fx.lit();caption(`Case <b>${h.n}</b>? Tap it again to pick it.`);return;}
    if(time-selAt<.15)return;vibrate(12);fx.pick();const f=pickWait;pickWait=null;lastPick=h.n;st.sel=0;calm=time+1;f(h.n);return;}
   if(decWait){if(time<readyAt||!btn)return;const v=inB(btn.deal)?1:inB(btn.no)?0:null;if(v!=null){const f=decWait;decWait=null;calm=time+1;f(v);}return;}
-  /* a stray extra tap right after picking a case (or answering) must not skip what the contestant says */if(waiting&&!asking&&time>calm)hurry=true;});
+  /* a stray extra tap right after picking a case (or answering) must not skip what the contestant says */if(!asking&&time>calm)pace.tap();});
  const onKey=ev=>{if(!decWait||s.paused||time<readyAt)return;const k=ev.key.toLowerCase();if(k==='d'||k==='n'){const f=decWait;decWait=null;f(k==='d'?1:0);}};window.addEventListener('keydown',onKey);s.cleanup(()=>window.removeEventListener('keydown',onKey));
  function buttons(list){bar.innerHTML='';return new Promise(res=>{asking=v=>{asking=null;bar.innerHTML='';res(v);};for(const [label,val,cls] of list){const b=document.createElement('button');b.className='dl-btn '+(cls||'');b.textContent=label;b.onclick=()=>{vibrate(10);asking?.(val);};bar.append(b);}});}
  function skipButton(){bar.innerHTML='';const b=document.createElement('button');b.className='dl-btn small';b.textContent='SKIP AHEAD ▸▸';b.onclick=()=>{st.turbo=14;b.remove();};bar.append(b);}
@@ -123,11 +125,13 @@ async function dealOrNoDeal(s){
    if(v===1000000){cut('host',{hp:'wince'});await say('million');}else if(R()<.42||awful){cut('host',{hp:awful?'wince':good?'laugh':'talk'});await say(awful?pick(['high-1','high-2','high-3']):good?'low':pick(['mid-1','mid-2']));}
    c.pose='stand';c.mood='normal';poses(st.bench,'stand');}
   st.reveal=null;st.hot=0;}
+ function newBreak(){const {CM_PROMOS}=require('src/data/commercials.js'),k=R(),b=globalThis.__cmForce?CM.pickSpot({airs:'deal',rand:R}):null;
+  return b?.spot?{spot:b.spot}:k<.4?{spot:pick(CM_PROMOS.filter(p=>p.id!=='promo-deal'))}:k<.7?{spot:CM.pickSpot({airs:'deal',rand:R,adOK:false}).spot}:{ad:CM.nextTpirAd(R)};}
+ const BREAKS=quick?[]:P.map(newBreak);
  async function commercial(){st.board=false;cut('center',{call:true,hp:'arms'});await say('break');if(gone())return;snd.musicOff(.3);fx.heartOff();caption('');cut('title');snd.cue('bumper',{vol:.6});snd.crowd('applause',.4);await nap(2400);if(gone())return;
-  const CM=require('src/engines/gameshow/commercials.js'),{CM_PROMOS}=require('src/data/commercials.js'),o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};
+  const o={setDraw:f=>{cut('ad');adDraw=f;},wait:nap,alive:()=>s.alive};
   // a trailer, one of the goofy ads, or another show on the channel (any show's promo but our own)
-  const k=R(),others=CM_PROMOS.filter(p=>p.id!=='promo-deal'),b=globalThis.__cmForce?CM.pickSpot({airs:'deal',rand:R}):null;
-  if(b?.spot)await CM.playSpot(b.spot,o);else if(k<.4)await CM.playSpot(pick(others),o);else if(k<.7)await CM.playSpot(CM.pickSpot({airs:'deal',rand:R,adOK:false}).spot,o);else await CM.playTpirAd(CM.nextTpirAd(R),o);
+  await CM.playBreak(BREAKS.shift()||newBreak(),o);
   adDraw=null;if(gone())return;cut('title');snd.cue('bumper',{vol:.6});await nap(2400);if(gone())return;cut('host',{hp:'talk',call:true});await say('back');snd.bed('call',.4);}
  // the phone, the booth, the offer
  async function theCall(c,r,before,{fast=false}={}){const sw=RU.swing(before,st.left);st.offer=RU.offerFor(st.left,r,rnd);st.round=r;st.lid=st.lidTo=0;st.press=0;st.label=st.hypo?'THE OFFER WOULD HAVE BEEN':"THE BANKER'S OFFER";
@@ -195,7 +199,9 @@ async function dealOrNoDeal(s){
    if(swap){st.own=c.own=last;st.two=own;}c.won=c.had=await reveal(c,st.own);if(gone())return;const big=c.won>=100000;
    if(c.won===1000000)snd.cue('win',{vol:.8});else if(big)snd.cue('win',{vol:.6});snd.crowd(big?'cheer':'aww',.6);cut('host',{hp:big?'clap':'wince',reveal:null});await say(c.won===1000000?'won-million':big?'won-big':'won-small');}
   if(gone())return;const nice=c.won>=10000;c.pose=nice?'cheer':'wave';c.mood=nice?'win':'sad';if(snd.musicName!=='win')snd.cue(nice?'win':'theme',{vol:nice?.6:.4});cut('win',{mood:nice?'win':'sad',board:false,reveal:null,lt:[c.name,'wins '+money(c.won)]});caption(`<b>${e(c.name)}</b> goes home with <b>${money(c.won)}</b>`);await nap(fast?2200:5200);bar.innerHTML='';st.turbo=1;}
- s.debug={st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get lastPick(){return lastPick;},caseAt:(x,y)=>D.caseAt(hits,x,y)?.n||0,get btn(){return btn;},get ready(){return time>=readyAt;},skip(){hurry=true;},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
+ s.debug={pace,st,P,rules:RU,get waiting(){return pickWait?'pick':decWait?'decide':asking?'ask':'';},get hits(){return hits;},get lastPick(){return lastPick;},caseAt:(x,y)=>D.caseAt(hits,x,y)?.n||0,get btn(){return btn;},get ready(){return time>=readyAt;},skip(){pace.tap();},cut:(n,o={})=>cut(n,{...o,force:true}),hold(v=true){held=v;},draw:D};
+ // on the phone before the show opens: the faces in the seats, the names, the commercials
+ if(!await s.getReady([...faceKeys([...P.map(c=>c.id),...crowdIds.map(c=>c.id)]),...P.map(c=>'music:ann-'+require('src/data/tpirVoice.js').nameKey(c.name)),...BREAKS.flatMap(CM.breakKeys)]))return;
  const W0=require('src/data/wmSprites.js');void W0.ready(['set-audience','set-audience-tall','set-audience-fold'],3000);void HOUSE.readyCrowd(crowdIds);const faces=HOUSE.warmFaces([...P.map(c=>c.id),...crowdIds.map(c=>c.id)],5000);
  await DS.ready([...DS.SLOT_NAMES.filter(n=>DS.tierOf(n)<3&&!n.startsWith('body-')),...P.map(c=>'body-'+c.body)],6000);await faces;if(gone())return;
  // ---- the open

@@ -16,6 +16,7 @@ const {NEW_CHARACTERS3}=require("src/data/legendsPack3.js");
 const {NEW_CHARACTERS4}=require("src/data/legendsPack4.js");
 const {NEW_CHARACTERS5}=require("src/data/legendsPack5.js");
 const {NEW_CHARACTERS6}=require("src/data/legendsPack6.js");
+const {NEW_CHARACTERS7}=require("src/data/legendsPack7.js");
 const {LEGENDS_TRIVIA}=require("src/data/legendsTrivia.js");
 const {TRIVIA3}=require("src/data/trivia3.js");
 const {WARP_TRIVIA}=require("src/data/warpTrivia.js");
@@ -57,6 +58,7 @@ ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS3.filter(c=>!ACTIVE_CATALOG.char
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS4.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS5.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS6.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
+ACTIVE_CATALOG.characters.push(...NEW_CHARACTERS7.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
 ACTIVE_CATALOG.characters.push(...LAIR_VILLAIN_CHARACTERS);
 ACTIVE_CATALOG.characters.push(...SOUTH_PARK_CHARACTERS);
 ACTIVE_CATALOG.characters.push(...DEALER_CHARACTERS.filter(c=>!ACTIVE_CATALOG.characters.some(o=>o.id===c.id)));
@@ -70,11 +72,7 @@ ACTIVE_CATALOG.characters=ACTIVE_CATALOG.characters.map(c=>c.id==='batman89'?{..
 // The horror icons only appear in the Level IV horror route.
 ACTIVE_CATALOG.characters=ACTIVE_CATALOG.characters.map(c=>HORROR_IDS.includes(c.id)?{...c,unlockBy:'horror',unlockHint:c.id==='satan'?c.unlockHint:'Only found in the Level IV horror route. Look for their landmark deep in the dark.'}:c);
 
-// Retired (owner, Nov 20): the REZN band members leave the lineup until they come back with their own pinball table
-// (ROADMAP). Saves that had them keep loading; the ids are only dropped from rosters. Their unlock card goes too.
-const RETIRED_CHARACTERS=['rob-mcwilliams','spencer-ouellette','patrick-dunn','phil-cangelosi'];
-ACTIVE_CATALOG.characters=ACTIVE_CATALOG.characters.filter(c=>!RETIRED_CHARACTERS.includes(c.id));
-ACTIVE_CATALOG.cards=ACTIVE_CATALOG.cards.filter(c=>!(c.e?.[0]==='unlockChar'&&RETIRED_CHARACTERS.includes(c.e[1])));
+// The REZN band members were out of the lineup from Nov 20 until their pinball table came (Dec 25: rezn-pinball, ROADMAP R67).
 // Doubles (the same person under two ids): only the kept copy stays; cards that unlocked a double unlock the kept one.
 ACTIVE_CATALOG.characters=ACTIVE_CATALOG.characters.filter(c=>!Object.prototype.hasOwnProperty.call(MERGED_CHARACTERS,c.id));
 ACTIVE_CATALOG.cards=ACTIVE_CATALOG.cards.map(c=>c.e?.[0]==='unlockChar'&&MERGED_CHARACTERS[c.e[1]]?{...c,e:[c.e[0],mergedCharacterId(c.e[1]),...c.e.slice(2)],...(c.unlock?{unlock:mergedCharacterId(c.unlock)}:{})}:c);

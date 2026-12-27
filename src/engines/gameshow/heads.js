@@ -29,14 +29,17 @@ function clean(g,W,H){const im=g.getImageData(0,0,W,H),d=im.data,on=new Uint8Arr
  while(st.length){const i=st.pop(),x=i%W;for(const j of [i-W,i+W,x?i-1:-1,x<W-1?i+1:-1])if(j>=0&&j<W*H&&!on[j]&&d[j*4+3]>50){on[j]=1;st.push(j);}}
  for(let i=0;i<W*H;i++)if(!on[i])d[i*4+3]=0;return im;}
 // -> {cv, front} (front = the hand that covers the face, or null)
-function bodyFor(key,img,mask,cut,w,h,{id=null,dye=null,suit=0,fade=0,one=false}={}){
- const W=Math.max(6,Math.round(w)),H=Math.max(8,Math.round(h)),sk=id&&mask&&skinReady(id)?skinOf(id):null,k=[key,W,H,dye||'',sk||'',mask?1:0,fade].join('|');let e=cache.get(k);if(e)return e;
+function bodyFor(key,img,mask,cut,w,h,{id=null,dye=null,suit=0,fade=0,one=false,hue=0,jeans=false}={}){
+ const W=Math.max(6,Math.round(w)),H=Math.max(8,Math.round(h)),sk=id&&mask&&skinReady(id)?skinOf(id):null,k=[key,W,H,dye||'',sk||'',mask?1:0,fade,hue].join('|');let e=cache.get(k);if(e)return e;
  if(cache.size>SMAX){let n=100;for(const q of cache.keys()){cache.delete(q);if(!--n)break;}}
  let [cv,g,im]=read(img,cut,W,H);if(one)im=clean(g,W,H);const d=im.data;let front=null;
  if(mask){const q=mask.width/img.width,[,,mi]=read(mask,cut.map(v=>v*q),W,H),m=mi.data,mean=sk&&skinMean(key,d,m),r=mean?sk.map((c,i)=>Math.max(.2,Math.min(1.3,c*.96/mean[i]))):null;
+  // hue = the same clothes in another colour (degrees round the wheel, a little duller and darker, like real cloth); jeans = what's blue stays blue
+  const c=Math.cos(hue*Math.PI/180),z3=Math.sin(hue*Math.PI/180),HM=hue?[.213+c*.787-z3*.213,.715-c*.715-z3*.715,.072-c*.072+z3*.928,.213-c*.213+z3*.143,.715+c*.285+z3*.14,.072-c*.072-z3*.283,.213-c*.213-z3*.787,.715-c*.715+z3*.715,.072+c*.928+z3*.072]:null;
   let sum=0,n=0;if(dye)for(let i=0;i<d.length;i+=4)if(d[i+3]>120&&m[i]<60){sum+=.3*d[i]+.59*d[i+1]+.11*d[i+2];n++;}const lum=Math.max(14,sum/Math.max(1,n)),mix=suit?.6:.86;let any=0;
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const a=m[i]/255;let R=d[i],G=d[i+1],B=d[i+2];
    if(dye&&a<1){const l=.3*R+.59*G+.11*B;if(!(l>lum*3.2&&l>110)){const f=Math.min(1.45,.42+.5*l/lum)*.82,z=mix*(1-a);R+=(dye[0]*f-R)*z;G+=(dye[1]*f-G)*z;B+=(dye[2]*f-B)*z;}}
+   if(HM&&a<1&&!(jeans&&B>R*.95)){const q=1-a,l=(.213*R+.715*G+.072*B)*.36,x=l+.58*(HM[0]*R+HM[1]*G+HM[2]*B),y=l+.58*(HM[3]*R+HM[4]*G+HM[5]*B),w2=l+.58*(HM[6]*R+HM[7]*G+HM[8]*B);R+=(x-R)*q;G+=(y-G)*q;B+=(w2-B)*q;}
    if(r&&a>0){R*=1+(r[0]-1)*a;G*=1+(r[1]-1)*a;B*=1+(r[2]-1)*a;}
    d[i]=R;d[i+1]=G;d[i+2]=B;if(m[i+1]>8)any++;}
   g.putImageData(im,0,0);

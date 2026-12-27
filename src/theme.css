@@ -33,6 +33,8 @@ body[data-theme="warp-south-park"]{--t-bg0:#0b1424;--t-bg1:#16264a;--t-glow:#2f6
 
 body[data-theme="warp-rancho"]{--t-bg0:#1a1236;--t-bg1:#3a2460;--t-glow:#b84a8a;--t-glow2:#e08a3a;--t-s1:#43306a;--t-s2:#2c1f4c;--t-s3:#523c80;--t-well:#150e2c;--t-sub:#ffe6cc;--t-dim:#c0a6cc;--t-acc:#ffd23f;--t-acc2:#e8358a;--t-acc-ink:#2a1408;--t-hot:#ff7a4a}
 body[data-theme="warp-machine"]{--t-bg0:#070a12;--t-bg1:#131a2a;--t-glow:#8a2a14;--t-glow2:#2a4a6a;--t-s1:#222c42;--t-s2:#161d2e;--t-s3:#2e3a56;--t-well:#090d18;--t-sub:#d4e0f4;--t-dim:#8c9cba;--t-acc:#ff8a2a;--t-acc2:#ff3a2a;--t-acc-ink:#1c0a02;--t-hot:#ffb02a}
+body[data-theme="warp-scifi"]{--t-bg0:#060a1e;--t-bg1:#141c44;--t-glow:#6a3ad0;--t-glow2:#1a8ac0;--t-s1:#222e62;--t-s2:#161f48;--t-s3:#2e3d7a;--t-well:#080d26;--t-sub:#d0e4ff;--t-dim:#8fa2d0;--t-acc:#5ad4ff;--t-acc2:#8a6aff;--t-acc-ink:#04101e;--t-hot:#ffd23f}
+body[data-theme="warp-deadend"]{--t-bg0:#100c1a;--t-bg1:#241a34;--t-glow:#8a2a1a;--t-glow2:#3a4a7a;--t-s1:#32264a;--t-s2:#221a34;--t-s3:#413260;--t-well:#0c0914;--t-sub:#ecdcf4;--t-dim:#a896bc;--t-acc:#ff8a1c;--t-acc2:#e0302a;--t-acc-ink:#1c0802;--t-hot:#ffc24a}
 body[data-theme="warp-castlevania"]{--t-bg0:#050308;--t-bg1:#140a14;--t-glow:#5c1424;--t-glow2:#2c1c4c;--t-s1:#26182a;--t-s2:#170e1a;--t-s3:#322036;--t-well:#0a060c;--t-sub:#e8d6c8;--t-dim:#a89088;--t-acc:#f8b800;--t-acc2:#d82800;--t-acc-ink:#1a0c04;--t-hot:#fc7460}
 /* ---------- Page backdrop ---------- */
 html,body{background-color:var(--t-bg0)}
@@ -62,7 +64,7 @@ body select option{background:var(--t-s2);color:var(--t-text)}
 body .panel,body .player-setup,body .roster-card,body .arcade-card{color:var(--t-text);background:linear-gradient(180deg,var(--t-s1) 0%,var(--t-s2) 100%);border:2px solid var(--t-edge);border-radius:18px;box-shadow:inset 0 0 0 1px var(--t-hair),inset 0 2px 0 var(--t-shine),0 5px 0 var(--t-edge)}
 body .panel p,body .roster-card p,body .arcade-card p{color:var(--t-sub)}
 /* Property logos sit on a small light chip so dark logos stay legible on the dark theme. */
-body .property-logo:not(.roster-card .property-logo),body .player-source-logo,body .unlock-property-logo{background:#f6efe0e6;border-radius:8px}
+body .property-logo:not(.roster-card .property-logo),body .player-source-logo,body .unlock-property-logo{background:none}
 
 /* Top bars on setup / catalog screens */
 body .topbar{background:color-mix(in srgb,var(--t-well) 70%,transparent);border:2px solid var(--t-edge);border-radius:16px;box-shadow:inset 0 0 0 1px var(--t-hair),0 4px 14px #0007;padding:6px 10px}
@@ -788,7 +790,7 @@ body .mx-shell .mx-done{min-height:0;border:0;border-radius:999px;padding:9px 16
 .mx-slot-name{font:800 15px var(--c-text)}
 .mx-char{margin:2px 0 0;font:400 20px/1 var(--c-display)!important;letter-spacing:.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-src{display:flex;align-items:center;gap:6px;min-width:0;font:700 11px var(--c-text);color:#aebbe0}
-.mx-src img,.mx-src .brand-logo{max-height:16px;max-width:60px}.mx-src span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-src img,.mx-src .brand-logo{max-height:30px;max-width:96px;object-fit:contain}.mx-src span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-perk{margin:2px 0 0;font:600 11.5px/1.35 var(--c-text);color:#c9d6f5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mx-skills{display:flex;flex-wrap:wrap;gap:4px}.mx-skills span{font:800 9.5px var(--c-text);background:#ffffff17;border-radius:6px;padding:3px 6px}
 .mx-grid-head{grid-row:2;grid-column:1/-1;font:800 10.5px var(--c-text);letter-spacing:.14em;text-transform:uppercase;color:#aebbe0}
@@ -1590,20 +1592,3 @@ body #dialog.sct-on .sct-modes button:disabled{opacity:.35;cursor:default}
 .arcade-console .arc-modes button.on{background:#fff;color:#0a1022;border-color:transparent;box-shadow:0 0 16px -4px #4d8dffaa}
 @media (max-height:480px){.arcade-console .arc-modes small{display:none}.arcade-console .arc-modes{margin:0}.arcade-console .arc-modes>div{padding:1px 2px 2px;gap:5px}.arcade-console .arc-modes button{min-height:26px;padding:4px 10px;font-size:11.5px}.arcade-console .arc-info:has(.arc-modes) .arc-rules{display:none}}
 @media (max-height:480px){.arcade-console .arc-info:has(.arc-modes) .arc-src{display:none}.arcade-console .arc-info:has(.arc-modes) .arc-title-logo img{max-height:38px}}
-
-/* ---- wardrobe strip: versions of a person and outfits (src/outfits.js) ---- */
-.fit-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 6px;scrollbar-width:none;touch-action:pan-x;text-transform:none;letter-spacing:0;-webkit-overflow-scrolling:touch}
-.fit-strip::-webkit-scrollbar{display:none}
-.fit-strip .fit-b{flex:none;width:78px;min-height:92px;padding:4px;border-radius:14px;border:2px solid #ffffff22;background:linear-gradient(180deg,#22336a,#121c3c);color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:none;position:relative}
-.fit-strip .fit-b.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}
-.fit-strip .fit-b span{display:grid;place-items:center;width:66px;height:60px;overflow:visible}
-.fit-strip .fit-b img{max-width:66px!important;max-height:60px!important;width:auto!important;height:auto!important;object-fit:contain;border-radius:0;border:0;background:none;filter:drop-shadow(0 2px 3px #0008)}
-.fit-strip .fit-b .portrait{width:auto!important;height:60px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0;overflow:visible}
-.fit-strip .fit-b i{font:800 10px/1.1 "SC Nunito",system-ui,sans-serif;text-align:center;max-height:22px;overflow:hidden}
-.fit-strip .fit-b.locked img{filter:brightness(0) drop-shadow(0 0 2px #8ab0ff)}
-.fit-strip .fit-b.locked::after{content:"🔒";position:absolute;right:4px;top:2px;font-size:12px}
-.fit-gap{flex:none;width:3px;border-radius:2px;background:#ffffff33;margin:10px 2px}
-.mx-vers{position:absolute;left:5px;top:5px;z-index:2;font:900 10px/1 "SC Nunito",system-ui,sans-serif;font-style:normal;background:#ffd23f;color:#1a1206;border-radius:8px;padding:3px 6px}
-.col-tile{position:relative}.col-tile-art{position:relative}
-.fit-news{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0 10px}.fit-new{margin:0;width:min(150px,40%);text-align:center;font:800 13px "SC Nunito",system-ui,sans-serif}.fit-new img{width:100%;height:150px;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)}
-@media (max-height:480px){.fit-strip .fit-b{width:62px;min-height:66px}.fit-strip .fit-b span{width:52px;height:42px}.fit-strip .fit-b img{max-height:42px!important}.fit-strip .fit-b .portrait{height:42px!important}.fit-strip .fit-b i{max-height:11px;font-size:9px}.fit-new{width:22%}.fit-new img{height:92px}}

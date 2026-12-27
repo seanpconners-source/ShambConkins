@@ -61,5 +61,5 @@ const imgs=new Map();let ver=0;
 function picture(name){const url=USER['buff:'+name];if(!url||typeof Image==='undefined')return null;
  let e=imgs.get(name);if(!e){e={img:new Image(),ok:false};e.img.decoding='async';e.img.onload=()=>{e.ok=true;ver++;};e.img.src=url;imgs.set(name,e);}return e.ok?e.img:null;}
 const has=name=>!!USER['buff:'+name];
-function ready(names=SLOT_NAMES,ms=4000){for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
+function ready(names=SLOT_NAMES,ms=4000){names=require('src/bgShape.js').forShape([...names].filter(n=>has(n)));for(const n of names)if(has(n))picture(n);const t0=Date.now();return new Promise(r=>{const go=()=>{if(names.every(n=>!has(n)||imgs.get(n)?.ok)||Date.now()-t0>ms)return r();setTimeout(go,60);};go();});}
 Object.assign(exports,{KINDS,BOY_POSES,HOST_POSES,CAL_POSES,EXTRA,SLOTS,PICTURES,CARD_WINDOWS,SLOT_NAMES,picture,has,ready,version:()=>ver});

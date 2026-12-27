@@ -1,6 +1,6 @@
 # Arcade pictures for the new games
 
-Made by `node tools/arcade-new-kit.mjs`: don't edit by hand. 75 pictures still to make (⬜). Three per game: the big background, the tile icon, the logo.
+Made by `node tools/arcade-new-kit.mjs`: don't edit by hand. 92 pictures still to make (⬜). Three per game: the big background, the tile icon, the logo.
 Attach photos of Sean and Amber for every big picture (Drive: ShambConkins Art / Reference Portraits).
 
 **Paste this first, once per chat:**
@@ -18,6 +18,17 @@ I will name one slot at a time. Give me its three pictures one after the other.
 - ⬜ `shamb-of-persia-art.png` · 1600 x 900: a moonlit Arabian palace seen from its highest balcony, blue domes and lanterns; Sean in a white tunic leaps across a broken bridge over a spike pit, Amber holds a curved sword and a torch behind him, a huge glowing hourglass runs out in the sky.
 - ⬜ `shamb-of-persia-icon.png` · 512 x 512: a curved sword stuck through a golden hourglass.
 - ⬜ `shamb-of-persia-logo.png` · about 1100 wide: the words “THE SHAMB OF PERSIA”, gold leaf letters with an Arabian swing and a small crescent.
+
+### Shamb Kart
+The big picture and the icon in the game are still the old ones: these replace them.
+- ⬜ `kart-art.png` · 1600 x 900: the finish straight of our own kart race at sunset: Sean in a red open-face helmet and Amber in a blue one, faces clearly visible, side by side in chunky home-built karts with big black tyres, laughing; behind them the road splits, one lane climbing over a flyover past a stone clock tower, the other diving into neon city streets, a giant yellow rubber duck looming over the roofs, sparks and confetti everywhere. An ORIGINAL kart racer: no characters, karts, tracks or items from any existing racing game.
+- ⬜ `kart-icon.png` · 512 x 512: a chunky blue kart from the front with a white racing helmet behind the wheel.
+- ✅ `kart-logo.png` · about 1100 wide: the words “SHAMB KART”, slanted racing letters in yellow to orange with a chequered tail.
+
+### Paper Route
+- ✅ `paper-route-art.png` · 1600 x 900: a sunny 1980s suburban street in the morning: Sean and Amber ride red BMX bikes side by side with canvas newspaper bags, throwing rolled newspapers at the camera; a window shatters, an angry dog chases them, a runaway tyre and a breakdancer on the pavement.
+- ✅ `paper-route-icon.png` · 512 x 512: a rolled newspaper crashing through a window pane.
+- ✅ `paper-route-logo.png` · about 1100 wide: the words “PAPER ROUTE”, bold newspaper headline letters torn from a front page.
 
 ### Mega Shamb: Rise of the Machines
 - ⬜ `mega-shamb-art.png` · 1600 x 900: a dark factory floor where nine killer film machines step out of the smoke (a law-and-order droid, a chrome skeleton, a red computer eye, a runaway truck); Sean in chunky blue hero armour with an arm cannon and Amber in red armour stand back to back, charging a shot.
@@ -38,6 +49,26 @@ I will name one slot at a time. Give me its three pictures one after the other.
 - ⬜ `gate-army-art.png` · 1600 x 900: a long bridge full of hundreds of tiny space marines running through glowing blue x2 gates (no readable numbers), a giant brain bug at the far end; Sean and Amber in battered marine armour lead the crowd, screaming.
 - ⬜ `gate-army-icon.png` · 512 x 512: a marine helmet with a crowd of tiny marines on top.
 - ⬜ `gate-army-logo.png` · about 1100 wide: the words “DO YOU WANT TO LIVE FOREVER?”, stencilled army letters, scratched.
+
+### Pee-wee: Big Shoes, Small Bar
+- ⬜ `tequila-bar-art.png` · 1600 x 900: a smoky biker roadhouse at night full of neon: Sean in a tight light grey suit with a red bow tie and Amber in a powder-blue one, both in gigantic white platform shoes, dancing on top of the bar on tiptoe with silly arms while a crowd of huge bikers claps and a bottle flies past.
+- ⬜ `tequila-bar-icon.png` · 512 x 512: one enormous white platform shoe under a neon light.
+- ⬜ `tequila-bar-logo.png` · about 1100 wide: the words “BIG SHOES, SMALL BAR”, fat 1980s neon and chrome letters, a little crooked.
+
+### Housewives: Pump It Up
+- ⬜ `housewives-pump-art.png` · 1600 x 900: a pink glittering television reunion set: Sean in a white tuxedo pumps a huge golden bicycle pump and Amber in a sparkling evening gown holds a paparazzi camera, while a made-up cartoon socialite with enormous balloon lips and a gigantic balloon hairdo floats between them like a parade balloon.
+- ⬜ `housewives-pump-icon.png` · 512 x 512: a golden bicycle pump with a big glossy red balloon mouth.
+- ⬜ `housewives-pump-logo.png` · about 1100 wide: the words “PUMP IT UP”, glossy inflated pink balloon letters.
+
+### GUTS! The Aggro Crag
+- ⬜ `aggro-crag-art.png` · 1600 x 900: a dark 1990s sports arena with neon green and orange light: Sean in a shiny blue jersey and blue helmet and Amber in a shiny red jersey and red helmet race up a giant glowing fake mountain, boulders and glitter flying past them, lightning around the top.
+- ⬜ `aggro-crag-icon.png` · 512 x 512: a chunk of glowing green mountain rock on a small trophy base.
+- ⬜ `aggro-crag-logo.png` · about 1100 wide: the words “GUTS! THE AGGRO CRAG”, chunky cracked glowing rock letters, green and orange.
+
+### Pokémon · Road to the Elite Four
+- ⬜ `pokemon-elite-four-art.png` · 1600 x 900: a huge stadium battle floor at night under floodlights, seen from the side: Sean in a red jacket and Amber in a blue jacket stand together with fists up on the left, facing two shadowy masked champions on the right, fire and water effects swirling between them, a cheering crowd behind.
+- ⬜ `pokemon-elite-four-icon.png` · 512 x 512: a round gold trophy medal with four small stars around it.
+- ⬜ `pokemon-elite-four-logo.png` · about 1100 wide: the words “ROAD TO THE ELITE FOUR”, chunky golden stadium letters with a blue rim.
 
 ### I Love Lucy: Speed It Up a Little!
 - ⬜ `lucy-chocolates-art.png` · 1600 x 900: a 1950s candy factory in warm black-and-white-turning-colour light: Sean and Amber in white aprons and tall paper hats with cheeks stuffed full, a conveyor belt of chocolates going far too fast, a stern supervisor in the doorway.
@@ -84,7 +115,12 @@ I will name one slot at a time. Give me its three pictures one after the other.
 - ⬜ `shamb-fighter-icon.png` · 512 x 512: a cracked stone dragon-and-fist emblem of our own.
 - ⬜ `shamb-fighter-logo.png` · about 1100 wide: the words “SHAMBTAL KOMBAT”, chiselled stone and gold letters.
 
-### Traitors’ Keep
+### REZN · The Infinite Dream Pinball
+- ⬜ `rezn-pinball-art.png` · 1600 x 900: a black calm sea at night under a gigantic full moon, a flooded stone stairway leading down to a glowing monolith; Sean stands knee-deep and plays a huge brass saxophone, Amber floats cross-legged above the water holding a steel pinball that glows like a small moon.
+- ⬜ `rezn-pinball-icon.png` · 512 x 512: a full moon with a sleepy face reflected in black water, a steel ball in front of it.
+- ⬜ `rezn-pinball-logo.png` · about 1100 wide: the words “REZN · THE INFINITE DREAM”, soft melting 1970s letters in cream and violet, our own design, not the band’s logo.
+
+### The Traitors
 - ⬜ `traitors-keep-art.png` · 1600 x 900: a candle-lit Scottish castle hall with a round table, hooded cloaks and a wax-sealed letter; Sean in a green cloak whispers behind Amber’s back, Amber holds a lantern.
 - ⬜ `traitors-keep-icon.png` · 512 x 512: a black hooded cloak with a wax seal.
 - ⬜ `traitors-keep-logo.png` · about 1100 wide: the words “TRAITORS’ KEEP”, dark gothic letters with a dagger as the T.

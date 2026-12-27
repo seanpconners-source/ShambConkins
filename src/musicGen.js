@@ -61,6 +61,12 @@ const STYLES={
  // Original factory electro: minor stabs, pumping octaves, hammer beat.
  machine:{genre:'Factory Electro',bpm:138,swing:0,key:4,cs:16,gain:1.05,
   bright:{scale:'harmonic',A:'0.m 0.m 8.M 7.M',B:'5.m 8.M 3.M 7.7b9'},chordInst:'clav',comp:'arp16',bass:'octave',bassInst:'synthBass',pad:'choir',kit:'breakbeat',lead:'square',center:72,density:'busy',amb:'rumble'},
+ // Original space-western synth: open fifths, slow brass, a pulse underneath. No film melodies.
+ scifi:{genre:'Space Western Synth',bpm:104,swing:0,key:7,cs:16,gain:1.1,duck:true,
+  bright:{scale:'mixo',A:'0.M 10.M 5.M 0.M',B:'8.M 10.M 0.add9 7.sus'},chordInst:'brass',comp:'stabs',bass:'pulse8',bassInst:'synthBass',pad:'glass',kit:'synthwave',lead:'synth',center:74,density:'mid',amb:'shimmer'},
+ // Original night-drive horror synth: two-chord creep, arpeggio, slow drums. No film melodies.
+ deadend:{genre:'Drive-In Horror Synth',bpm:92,swing:0,key:1,cs:16,gain:1.25,
+  bright:{scale:'harmonic',A:'0.m 0.m 1.maj7 0.m',B:'8.M 7.7b9 5.m 7.7b9'},chordInst:'arpSaw',comp:'arp16',bass:'pulse8',bassInst:'synthBass',pad:'choir',kit:'synthwave',lead:'bell',center:72,density:'sparse',amb:'wind'},
  // Original gothic chip-baroque: harmonic minor, harpsichord arpeggios, pumping octave bass. No Konami melodies.
  castlevania:{genre:'Gothic Chip-Baroque',bpm:150,swing:0,key:2,cs:16,gain:1,
   bright:{scale:'harmonic',A:'0.m 8.M 5.m 7.M',B:'3.M 10.M 8.maj7 7.7b9'},chordInst:'harpsichord',comp:'arp16',bass:'octave',bassInst:'synthBass',pad:'choir',kit:'breakbeat',lead:'square',center:76,density:'busy',amb:'wind'}

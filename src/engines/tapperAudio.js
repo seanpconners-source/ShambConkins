@@ -7,6 +7,7 @@
 //     win (the game's winner) · end (closing time) · any (now and then during play)
 // While a clip plays the song ducks. Nothing here plays when the files aren't in: the game is silent apart from its synth
 // sounds. createTapperAudio({seed,musicOn}) → {level(id), narrate(moment,chance), tick(), stop()}.
+const {Audio}=require('src/gameAudio.js');
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 const url=k=>USER_PORTRAITS['music:'+k]||null;
 function pool(prefix){const out=[];if(url(prefix))out.push(prefix);for(let i=1;i<=40;i++)if(url(prefix+'-'+i))out.push(prefix+'-'+i);return out;}

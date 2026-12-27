@@ -39,4 +39,6 @@ const itemImg=id=>load('item:'+id,ART['photo:item:'+id]);
 function background(t,W,H){if(!t)return null;const shape=require("src/bgShape.js");
  if(t.kind==='crappy')return shape.pick(W,H,{tall:t.key,fold:t.key+'-fold',wide:t.key+'-wide'},n=>load('crappy:'+n,USER['crappy:'+n]));
  return shape.pick(W,H,{wide:'bg-'+t.key,tall:'bg-'+t.key+'-tall',fold:'bg-'+t.key+'-fold'},n=>FS.picture(n));}
-Object.assign(exports,{FLAPPY_FIT,themes,pickTheme,objectsOf,itemImg,background});
+// the background's key for this screen (it comes in before the game starts)
+function filesOf(t,W,H){const b=t.kind==='crappy'?'crappy:'+t.key:'flappy:bg-'+t.key;return require("src/gameFiles.js").forShape(Object.keys(USER).filter(k=>k===b||new RegExp('^'+b+'-(tall|fold|wide)$').test(k)));}
+Object.assign(exports,{filesOf,FLAPPY_FIT,themes,pickTheme,objectsOf,itemImg,background});

@@ -10,6 +10,7 @@
 // Pictures (all optional, drawn fallback): cr-audience(-tall/-fold) the bleachers, stage-row(-tall/-fold) the studio, cr-podium (one
 // podium, the game prints the bid in its BID window), cr-body-1..4 (headless contestant sheets, the face goes on the FACE spot),
 // the studio audience (gameshow/audience.js: cr-fan-1..8, cr-seat, cr-audience + cr-audience-front), cr-comeondown (the COME ON DOWN! lettering), cr-logo; the prize on clock-platform.
+const {prizeKeys}=require('src/gameFiles.js');
 const ST=require("src/engines/gameshow/stage.js");
 const SS=require("src/data/showSprites.js");
 const SP=require("src/data/showPrizes.js");
@@ -290,6 +291,7 @@ async function contestantsRow(s){
   bot:net?()=>{if(resolveBid){s.debug.autoBid();return 'bid';}K.hurry=true;return '';}:null,
   autoBid(){if(!resolveBid||!item)return;let v=Math.max(1,Math.round(item[2]*(globalThis.__tpirSharp?.985+Math.random()*.014:.7+Math.random()*.5)));if(limit)v=Math.min(v,limit-1);while(bad(v)&&v>1)v--;if(bad(v))v=limit?1:item[2];typed=String(v);press('BID');}};
  if(!s.fromMenu&&!await s.pass(0,'Contestants\' Row: four contestants, one bid each. Closest to the actual retail price without going over wins!','Come on down!'))return;
+ seats.forEach(o=>snd.wantName(o.name));snd.want(seats.map(o=>'v-dn-'+(o.p!=null?s.players[o.p]?.character:o.face)));if(!await s.getReady([...snd.files(),...prizeKeys(items)]))return;
  await SS.ready(['cr-audience','cr-audience-tall','cr-audience-fold','stage-row','stage-row-tall','stage-row-fold','stage-wheel','stage-wheel-tall','stage-wheel-fold','cr-podium','cr-body-1','cr-body-2','cr-body-3','cr-body-4',...[1,2,3,4,5,6,7,8].map(n=>'cr-fan-'+n),'cr-comeondown','clock-platform','curtain','host','model','model-2'],5000);if(!s.alive)return;
  cut('stage');const opening=ep&&ep.first;
  // the episode's first row: the curtain opens on the stage, the host comes out, says hello and banters with the announcer, THEN the

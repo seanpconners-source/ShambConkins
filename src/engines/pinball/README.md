@@ -81,13 +81,13 @@ Put pictures in `assets/pinball/<table id>/<slot>.webp|png|jpg|svg` and rebuild;
 Shrink big pictures with `python3 tools/optimize-art.py` first (the build embeds them in the HTML).
 Templates (the current painted art per slot, same size/framing, a parts overlay, IMAGE-SPECS.txt with sizes, safe areas
 and image prompts): `docs/pinball-art/<table>/`, remade by `node tools/pinball-art-templates.mjs --table <table>`
-(buckethead, black-sabbath, king-gizzard; a table without a toy sets `toy: null` in the tool). Write IMAGE-SPECS.txt by
+(buckethead, black-sabbath, king-gizzard, rezn; a table without a toy sets `toy: null` in the tool). Write IMAGE-SPECS.txt by
 hand for a new table (coordinates = mm × 2).
 
 ## Adding a table
 Tables so far: `buckethead` (Bucketheadland, game `bucketheadland-pinball`), `black-sabbath` (game
 `black-sabbath-pinball`) and `king-gizzard` (game `king-gizzard-pinball`: an enclosed upper playfield with its own mini
-flippers, a loop round it, the Rattlesnake carry rail), both in `src/packs/pinballPack.js`. Each is a different machine: layout, toys, rules, DMD, music.
+flippers, a loop round it, the Rattlesnake carry rail), and `rezn` (game `rezn-pinball`: the drifting MOON toy, a magnet under it, HIGH TIDE = `w.gk` (weight) + `w.drag` + `w.flow` set by the rules every frame, drops one behind the other, a horn drawn over a hidden carry rail), all in `src/packs/pinballPack.js`. Each is a different machine: layout, toys, rules, DMD, music.
 New file in `tables/` (plus its rules/art/DMD/music files), add it to `TABLES` in `src/engines/pinball.js`, add a game
 with `pinballTable:'<id>'` to `src/packs/pinballPack.js` (source = the band, so the roster's band members are the
 unlocks), list the new modules in `src/modules.json`, export `simChecks` (event keys the test bot must hit), and run

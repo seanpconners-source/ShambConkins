@@ -231,7 +231,9 @@ async function crappyCrush(s){
    else if(b.id==='next'){result=null;view='map';openStage(Math.min(cur+1,maxShown()));scrollTo(cur);}
    else if(b.id==='retry'){result=null;startStage();}
    else if(b.id==='map'){result=null;view='map';scrollTo(cur);}}
-  function startStage(){const seed=`${s.seed}:cc:${cur}:${Date.now()%100000}`;v=makeView(S.stageBoard(stg,seed),stg.world,{i:0,name:names[0]});
+  // the world's own background first (one of 72, too many to bring in before the map)
+  const worldArt=w=>s.getReady(require("src/gameFiles.js").forShape(Object.keys(USER).filter(k=>['',...['-tall','-fold','-wide']].some(e=>k==='crappy:'+w.key+e))),{decode:false,label:`Off to ${w.name}`});
+  async function startStage(){if(!await worldArt(stg.world))return;const seed=`${s.seed}:cc:${cur}:${Date.now()%100000}`;v=makeView(S.stageBoard(stg,seed),stg.world,{i:0,name:names[0]});
    v.onSwap=()=>{if(!finale)movesLeft=Math.max(0,movesLeft-1);};movesLeft=stg.moves;dripN=0;finale=null;result=null;view='play';T=0;v.banner={text:`STAGE ${cur}`,t:0,life:1.4,color:'#fff'};}
   function finishRun(){save();soloFinish(s,total,cleared,`Crappy Crush: ${cleared} stage${cleared===1?'':'s'} cleared, ${total.toLocaleString()} points.`,cleared>0);}
 

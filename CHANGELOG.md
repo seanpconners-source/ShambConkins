@@ -1,5 +1,58 @@
 # Changelog
 
+## v0.102.5
+- More work on an unfinished Test Game.
+
+## v0.102.4
+**Five Price Is Right games get their real stages**
+- Cover Up, Golden Road, Any Number, Dice Game and Money Game each have their own studio now, with big petals, bulb-lit arches and a shiny floor, for phone, Fold and wide screens.
+- Each has its real board and lit-up sign too: the pink Cover Up board with its trays, the Golden Road with four gold stands, Any Number's piggy bank, the green felt Dice Game table with its leather cup, and the Money Game board with stacks of cash.
+
+## v0.102.3
+**Family Squabble listens properly, and sounds like the real thing**
+- **It knows what you mean now.** "Pull the shades" counts for "close shades", "sleeping pill" for "sleep aid", "bug spray" for "insect repellent". Every one of the 2,666 questions has its own pool of accepted answers, read and written by hand, on top of an ear for typos, word order, plurals and everyday other words. Something that only shares a word still doesn't count.
+- **No more doubles.** Answers that are really the same thing (bedspread and sheets) are one answer on the board.
+- **Real show sounds and music:** the theme, "It's time to play Family Feud!", the face-off music, the button, "Survey said!", the ding, the strike buzzer, the drum roll before a steal, the round, game and $10,000 wins, the way into and out of a commercial, and everything on the Quick Five board.
+- The theme gets to play longer at the start, and again at the end.
+
+## v0.102.2
+**Family Squabble, all dressed up**
+- The show has its real 1970s set now: the lit arch, the orange and gold petals, the brown carpet, a bulb-lit answer board with blue tiles, the families' long desks, the face-off stand with its two red buttons, the big red X and the Quick Five board.
+- Both families wear 1978's best: leisure suits, wrap dresses, sweater vests, ruffled shirts, flared jeans. Their hands and necks match their faces, and nobody in a family wears the same outfit as somebody else.
+
+## v0.102.1
+**Sound and downloads, on every phone and iPad**
+- Every game now gets its pictures, voices and music onto your device before it starts, with a loading card that shows how far it is. It only happens the first time; after that a game opens right away. If the connection drops, it says so and you can try again or play anyway.
+- iPhone and iPad: voices, songs and crowds in the game shows play every time. The sound also comes back by itself after a call or after switching apps.
+- The Price Is Right waits a moment for a voice line that is still loading instead of skipping it, and needs about 400 MB less memory, which could make an iPad drop the sound or close the game.
+- The download bar no longer covers the captions while you play.
+
+**Taps in the game shows**
+- One tap moves the show on, anywhere on the screen, on every shot, in Millionaire, Wheel of Fortune, Mega Money Quiz, Deal or No Deal and Family Squabble.
+- Shots no longer hang when a voice doesn't come. Millionaire's family shot and the look at the ten contestants are shorter, too.
+
+**Older iPads**
+- The game runs on iPads and iPhones that are a few years behind on updates.
+
+## v0.102.0
+**New games**
+- GUTS! The Aggro Crag: three contestants, six bungee events and one glowing mountain. Ten nights alone, or two of you climbing side by side.
+- Pokémon: Road to the Elite Four: you two against the world, two on two. Eight gyms, the rival, the Elite Four and the Champion, on one phone or two. The road is saved.
+- REZN: The Infinite Dream Pinball: a fourth band table with a drifting moon, a tide that turns the table and a descent to the monolith. The band is back in the roster.
+- Pee-wee: Big Shoes, Small Bar: dance on a biker bar in giant shoes without falling off. Ten nights in six places.
+- Housewives: Pump It Up: ten made-up cartoon Housewives, one golden bicycle pump, and a photographer who needs to be quick.
+
+**Made again**
+- Shamb Kart: the kart game is now our own. 16 new courses with split roads, jumps, loops and trouble on the track, plus the four classics; five cups with trophies; three speeds; helmets, look-backs, slipstream and our own items.
+- Paper Route: a whole 3D street, ten mornings, houses that pay and houses that don't, dogs, weather, a training course and your own front page.
+
+**The board**
+- Two new warp worlds: The Wrong Side of Space, and Dead End, a Halloween town you can only reach from Level IV. Nine new bosses and 48 new characters live there.
+- Every show, film, game and band has its own clean logo now, built in. No more wrong, blurry or Polish ones.
+
+**Gone**
+- Outfits: no costumes, wardrobe or grouped versions. Everybody looks like themselves, and every Bond and Batman has their own tile again. Boss medals stay on the character page.
+
 ## v0.101.1
 - More work on an unfinished Test Game.
 

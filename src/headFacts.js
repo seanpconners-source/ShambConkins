@@ -3,7 +3,6 @@
 // head on a body use it to sit the FACE on the neck (hair, ears and hats stick out round it instead of pushing the face
 // off centre) and to mirror a head that looks against the way the body moves.
 // The picture is found exactly like the game draws it: portraitURL(id,mood), then that URL is matched back to its key.
-const {dressFacts,dressTag}=require("src/dress.js");
 const {HEAD_FACTS}=require("src/data/headFacts.js");
 const {portraitURL}=require("src/assets.js");
 const {ART}=require("src/data/art.js");
@@ -23,11 +22,7 @@ const memo=new Map();
 // when the picture has no facts (an online photo, a generated stand-in).
 function headFacts(id,mood='normal'){
  let url;try{url=portraitURL(id,mood);}catch{return null;}
- return factsOf(id,url);
-}
-// the same for a picture you already have the address of
-function factsOf(id,url){
- if(!url)return null;const dressed=dressFacts(url);if(dressed)return dressed;
+ if(!url)return null;
  if(memo.has(url))return memo.get(url);
  let a=HEAD_FACTS[keyOf(url)],f=a?{face:{x:a[0],y:a[1],w:a[2],h:a[3]},head:{x:a[4],y:a[5],w:a[6],h:a[7]},look:a[8],conf:a[9],found:!!a[10],aspect:a[11]||1}:null;
  if(!f)f=sunnyFacts(id,url);// the pub's drawn heads
@@ -102,7 +97,7 @@ function shrinkTo(img,w,h){let src=img,sw=img.naturalWidth||img.width,sh=img.nat
  return src;}
 function faceSprite(id,mood,faceW,dir){
  const fw=Math.max(4,Math.round(faceW)),im=picture(id,mood)||picture(id,'normal');if(!im)return null;const fit=faceFit(id,mood,fw),flip=!!(fit&&flipFor(id,mood,dir));
- const key=id+'|'+mood+'|'+fw+'|'+(flip?1:0)+'|'+im.src.length+dressTag(id);let e=SPR.get(key);if(e)return e;
+ const key=id+'|'+mood+'|'+fw+'|'+(flip?1:0)+'|'+im.src.length;let e=SPR.get(key);if(e)return e;
  const size=fit?fit.size-3:fw/.6,sc=size/Math.max(im.naturalWidth,im.naturalHeight),w=Math.max(1,Math.ceil(im.naturalWidth*sc)),h=Math.max(1,Math.ceil(im.naturalHeight*sc));
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.imageSmoothingQuality='high';
  if(flip){g.translate(w,0);g.scale(-1,1);}g.drawImage(shrinkTo(im,w,h),0,0,w,h);
@@ -122,4 +117,4 @@ function skinOf(id){if(TONES.has(id))return TONES.get(id);const sp=faceSprite(id
  TONES.set(id,c);return c;}
 function drawNeck(g,id,x,y,w){const c=skinOf(id),s=(a,b,d)=>`rgb(${[c[0]*a,c[1]*b,c[2]*d].map(Math.round).join(',')})`,gr=g.createLinearGradient(0,y-w*.1,0,y+w*.42);gr.addColorStop(0,s(.55,.45,.42));gr.addColorStop(1,s(.86,.77,.73));g.fillStyle=gr;
  /* narrow at the top: it must never look out beside a slim jaw */g.beginPath();g.moveTo(x-w*.16,y-w*.4);g.quadraticCurveTo(x-w*.33,y-w*.24,x-w*.34,y-w*.02);g.quadraticCurveTo(x-w*.35,y+w*.2,x-w*.47,y+w*.34);g.lineTo(x+w*.47,y+w*.34);g.quadraticCurveTo(x+w*.35,y+w*.2,x+w*.34,y-w*.02);g.quadraticCurveTo(x+w*.33,y-w*.24,x+w*.16,y-w*.4);g.fill();}
-Object.assign(exports,{factsOf,drawNeck,skinOf,skinReady,headFacts,lookDir,flipFor,faceFit,drawFace,faceGeom,faceHeight,drawFaceById,faceSprite,facesLoading});
+Object.assign(exports,{drawNeck,skinOf,skinReady,headFacts,lookDir,flipFor,faceFit,drawFace,faceGeom,faceHeight,drawFaceById,faceSprite,facesLoading});

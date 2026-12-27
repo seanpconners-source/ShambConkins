@@ -7,6 +7,7 @@
 //  CROWD  = applause / aww / cheer / ooh (<prefix>-applause ...), one at a time, under the rest.
 // Short effects (wheel clicks, dings, buzzers) are synth blips through WebAudio and never stop anything.
 // Used by Wheel of Fortune (prefix 'wof') and Dan Vega's Mega Money Quiz (prefix 'dv').
+const {Audio}=require('src/gameAudio.js');
 const {store}=require('src/state.js');
 const {audioContext}=require('src/audio.js');
 const {crowdTake}=require('src/engines/gameshow/houseCrowd.js');
@@ -55,9 +56,9 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   return m;}
  function stopMusic(s=.25){const old=music;music=null;if(old){fadeOut(old.a,s);old.syn?.stop(s);old.end?.();}}
  function stopVoice(){const v=voice;voice=null;if(v){try{v.a?.pause();}catch{}live.delete(v.a);v.done();}if(ducked){ducked=false;setLevel();}}
- function speak(clip,ms){stopVoice();const a=on()&&clip?make(clip,1,false):null;const v={a,done:null};
-  const p=new Promise(res=>{let fin=false;const t=setTimeout(()=>v.done(),a?ms:Math.max(200,ms));v.done=()=>{if(fin)return;fin=true;clearTimeout(t);if(voice===v){voice=null;if(ducked){ducked=false;setLevel();}}res();};
-   if(a){a.addEventListener('ended',()=>v.done(),{once:true});a.addEventListener('error',()=>v.done(),{once:true});}});
+ function speak(clip,ms,read=1500){stopVoice();const a=on()&&clip?make(clip,1,false):null;const v={a,done:null};
+  const p=new Promise(res=>{let fin=false,t=a?0:setTimeout(()=>v.done(),Math.max(200,ms));v.done=()=>{if(fin)return;fin=true;clearTimeout(t);if(voice===v){voice=null;if(ducked){ducked=false;setLevel();}}res();};
+   if(a){a.addEventListener('ended',()=>v.done(),{once:true});a.addEventListener('error',()=>{t=setTimeout(()=>v.done(),read);},{once:true});}});
   voice=v;if(a){ducked=true;setLevel();}return p;}
  const sfx={
   click(k=1){blip(1700+Math.random()*300,.022,.05*k,'square');noise(.03,.05*k,3000);},
@@ -73,7 +74,10 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   whoosh(){noise(.35,.08,600);},
   rip(){for(let i=0;i<7;i++)noise(.05,.12,1500+i*300,i*.035);},
   crash(){noise(.5,.2,900);blip(140,.3,.16,'square',0,.4);for(let i=0;i<6;i++)blip(1800+Math.random()*2400,.12,.05,'triangle',.05+i*.06);},
-  thud(){blip(70,.25,.18,'sine',0,.5);}};
+  thud(){blip(70,.25,.18,'sine',0,.5);},
+  // Family Squabble's own moments: the number one answer, points on the Quick Five board, a zero there, the clock running out,
+  // an answer that was already said, an answer appearing, nobody said a word
+  top(){sfx.ding();},points(){sfx.ding();},zero(){sfx.buzz();},timeup(){sfx.buzz();},dup(){blip(140,.16,.12,'sawtooth');blip(140,.16,.12,'sawtooth',.2);},said(){sfx.click();},nobody(){sfx.buzz();}};
  // the real recordings win: <prefix>-sfx-<name>(-2...) when the build has them (random take), else the synth blip
  const takesOf=n=>{const out=[];for(const k of [`${prefix}-sfx-${n}`,`${prefix}-sfx-${n}-2`,`${prefix}-sfx-${n}-3`])if(url(k))out.push(k);return out;};
  const fileSfx={};for(const n of Object.keys(sfx)){const takes=takesOf(n);if(!takes.length)continue;const synth=sfx[n];
@@ -101,12 +105,12 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   say(key,{extra=0,text=null}={}){const L=LINE[key];const real=text==null&&L&&L[4]?L[4].filter(r=>url(r[0])):[];
    const useReal=real.length&&(!(L[2]>0)||rand()<.65),r=useReal?real[Math.floor(rand()*real.length)]:null;
    const t=r?r[1]:text??(L?L[1]:'');const clip=r?r[0]:L&&L[2]>0?`${prefix}-v-${key}-${1+Math.floor(rand()*L[2])}`:null;
-   const has=on()&&clip&&url(clip);const p=speak(has?clip:null,(has?20000:Math.max(1100,t.length*60))+extra);p.text=t;p.who=L?L[3]:'host';return p;},
+   const has=on()&&clip&&url(clip);const p=speak(has?clip:null,Math.max(1100,t.length*60)+extra,Math.max(1100,t.length*60));p.text=t;p.who=L?L[3]:'host';return p;},
   // the announcer says a contestant's name: the show's own (<prefix>-nm-<slug>: Mega Money Quiz) or the game shows' shared one
   // (ann-nm-<slug>), both by tools/gameshow/announcer.mjs; an unknown name = a short beat
-  name(n){const nk=require('src/data/tpirVoice.js').nameKey(n),k=url(prefix+'-'+nk)?prefix+'-'+nk:'ann-'+nk,has=on()&&url(k);return speak(has?k:null,has?4000:700);},
+  name(n){const nk=require('src/data/tpirVoice.js').nameKey(n),k=url(prefix+'-'+nk)?prefix+'-'+nk:'ann-'+nk,has=on()&&url(k);return speak(has?k:null,700,700);},
   // a recording by its file name after the prefix (a question read out, Chunky's mumble); the caption's reading time when it isn't in
-  clip(k,text='',ms=null){const has=on()&&url(`${prefix}-${k}`),p=speak(has?`${prefix}-${k}`:null,has?20000:ms??Math.max(900,text.length*48));p.text=text;p.has=!!has;return p;},
+  clip(k,text='',ms=null){const has=on()&&url(`${prefix}-${k}`),p=speak(has?`${prefix}-${k}`:null,ms??Math.max(900,text.length*48),ms??Math.max(900,text.length*48));p.text=text;p.has=!!has;return p;},
   hasClip:k=>!!url(`${prefix}-${k}`),
   // a clip that isn't a file of its own (Family Squabble's questions come 16 to a file): its mp3 bytes
   add(k,bytes){if(!alive||typeof Blob==='undefined')return;added.set(`${prefix}-${k}`,URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})));},
@@ -116,5 +120,7 @@ function createShowSound(prefix,lines=[],rand=Math.random,cues=null){
   skip(){stopVoice();},
   get talking(){return !!voice;},
   sfx,
+  // the Pause card: everything that sounds waits, and goes on from there
+  hold(on){for(const a of live){if(on){if(!a.paused){a._held=true;a.pause();}}else if(a._held){a._held=false;a.play().catch(()=>{});}}},
   stop(){alive=false;stopVoice();stopMusic(0);crowdA=[];for(const a of live)try{a.pause();}catch{}live.clear();for(const u of added.values())URL.revokeObjectURL(u);added.clear();}};}
 Object.assign(exports,{createShowSound});

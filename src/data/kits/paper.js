@@ -1,0 +1,11 @@
+// Paper Route: drop-in pictures (assets/art/paper/<slot>). The street itself is 3D: the "tile" pictures are wrapped onto it.
+const {bg3,obj,card}=require('src/engines/act/art.js');
+const KIT={key:'paper',doc:'PAPER-ROUTE-ART',dir:'paper-templates',title:'Paper Route',look:'A bright, slightly silly American small town: toy-like colours, clean painted textures, soft daylight, a touch of 1980s arcade cabinet art. Tiles must be seamless on all four sides, seen straight on, evenly lit, no shadows and no perspective.'};
+const TILE={grass:'mown lawn grass from above, soft mowing stripes',asphalt:'grey street asphalt from above, fine grain, a few hairline cracks',walk:'pale concrete sidewalk from above, one joint across the middle',siding:'WHITE horizontal wooden house siding boards (the game colours it)',brick:'WHITE-to-light-grey brick wall (the game colours it)',shingle:'light grey roof shingles in rows (the game colours them)',stucco:'white plaster wall with a fine rough grain (the game colours it)',plank:'light wood planks, vertical',dirt:'brown packed dirt of a BMX track from above',snow:'fresh snow from above, very soft bumps'};
+const SLOTS={...bg3('title','Title picture without people: a sunny small-town street seen from behind the handlebars of a red bicycle, rolled newspapers flying at pastel houses, one broken window; the upper third calm for the logo'),
+ ...obj('logo',1600,700,'The game logo as bold newspaper headline lettering torn out of a front page, exactly these words: PAPER ROUTE',{text:1}),
+ ...Object.assign({},...Object.entries(TILE).map(([k,v])=>obj('tile-'+k,1024,1024,`Seamless square tile: ${v}.`))),
+ ...obj('front',1200,1600,'An empty old newspaper front page: masthead area empty, black rules, a big empty photo frame in the upper middle (100..1100 x 420..1000), grey blocks of tiny unreadable text around and under it. No readable words.'),
+ ...obj('paper',256,128,'One rolled-up newspaper with a rubber band, side view.'),...obj('bubble',256,256,'A round yellow badge with a rolled newspaper in it, bold outline (a map marker).'),
+ ...card('end','Ending picture without people: a red bicycle leaning on a white picket fence at sunrise, a mountain of trophies and unread newspapers beside it, a sleeping dog.')};
+Object.assign(exports,{KIT,SLOTS,TILE});

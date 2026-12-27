@@ -223,6 +223,73 @@ e|What does the robot in Short Circuit call himself?|Johnny 5|Wall-E|Bender|Rosi
 e|What is M3GAN?|A robot doll|A talking car|A shopping mall|A space station|She is very good at dancing.
 @The Matrix|movies|The_Matrix
 e|Which pill does Neo take?|The red one|The blue one|The green one|Both of them|The blue one would have sent him home to bed.
+@Star Wars|movies|Star_Wars
+e|What colour is the milk Luke Skywalker drinks at the farm?|Blue|Green|Pink|White|It is served at breakfast on Tatooine.
+e|Which droid is fluent in over six million forms of communication?|C-3PO|R2-D2|BB-8|K-2SO|He mentions it whether or not anyone asked.
+m|How many suns does Tatooine have?|Two|One|Three|Four|Luke watches both of them set.
+m|What does Han Solo say the Kessel Run took him?|Less than twelve parsecs|Less than one hour|Three days|Forty minutes|A parsec is a distance, which people have argued about since 1977.
+@Star Trek|tv|Star_Trek:_The_Original_Series
+e|What is the first name of Captain Kirk?|James|Jean-Luc|Leonard|Montgomery|His middle name is Tiberius.
+e|Which furry creatures fill the Enterprise in a 1967 episode?|Tribbles|Gremlins|Ewoks|Critters|They purr, and they multiply.
+m|What is the registry number of the USS Enterprise?|NCC-1701|NCC-2001|NX-1138|USS-1966|It has been painted on every Enterprise since.
+m|What is the name of the bar on the Enterprise-D?|Ten Forward|Quark’s|The Holodeck|Seven of Nine|It is at the front of deck ten.
+h|In which year did the first episode of Star Trek air in the United States?|1966|1959|1970|1972|The Man Trap aired on 8 September 1966.
+@Aliens|movies|Aliens_(film)
+e|Who directed Aliens?|James Cameron|Ridley Scott|David Fincher|John Carpenter|He made it between The Terminator and The Abyss.
+e|What machine does Ripley use to fight the Queen?|A power loader|A tank|A motorbike|A crane truck|It is really for moving cargo.
+m|What is the name of the girl the marines find in the colony?|Newt|Sarah|Annie|Jones|Her real name is Rebecca.
+m|What is the name of the marines’ ship?|Sulaco|Nostromo|Prometheus|Covenant|Both ship names come from Joseph Conrad’s Nostromo.
+h|In which year did Aliens come out?|1986|1979|1983|1992|Seven years after the first film.
+@Starship Troopers|movies|Starship_Troopers_(film)
+e|What are the troopers fighting in Starship Troopers?|Giant bugs|Robots|Vampires|Ghosts|They come from Klendathu.
+m|Who directed Starship Troopers?|Paul Verhoeven|James Cameron|Roland Emmerich|Tim Burton|He also made RoboCop and Total Recall.
+m|From which city does Johnny Rico come?|Buenos Aires|New York|Paris|Tokyo|A bug meteor destroys it.
+h|Who wrote the 1959 novel Starship Troopers?|Robert A. Heinlein|Isaac Asimov|Arthur C. Clarke|Philip K. Dick|It won the Hugo Award.
+@Men in Black|movies|Men_in_Black_(1997_film)
+e|What does the Men in Black’s flashing pen do?|Erases memories|Fires a laser|Opens doors|Calls a taxi|It is called a neuralyzer. Wear the sunglasses.
+e|Who plays Agent J?|Will Smith|Tommy Lee Jones|Eddie Murphy|Chris Rock|He sang the theme song too.
+m|What does Edgar ask for after the bug takes his body?|Sugar in water|Salt and pepper|A cold beer|Raw meat|More. More. More.
+m|Where is the galaxy hidden in Men in Black?|On a cat’s collar|In a suitcase|In a phone box|Under a taxi|The cat is called Orion.
+@Alien|movies|Alien_(film)
+e|What is the name of Ripley’s cat?|Jones|Orion|Church|Salem|He is an orange tabby, and he gets through it.
+m|What is the name of the spaceship in Alien?|Nostromo|Sulaco|Discovery|Serenity|It is a commercial towing vessel.
+h|Which artist designed the creature in Alien?|H. R. Giger|Syd Mead|Ralph McQuarrie|Moebius|The team won an Oscar for the visual effects.
+@Moon|movies|Moon_(2009_film)
+m|Who plays the only man at the base in Moon?|Sam Rockwell|Matt Damon|Clive Owen|Guy Pearce|Duncan Jones directed it.
+@Halloween|movies|Halloween_(1978_film)
+e|What is the name of the masked killer in Halloween?|Michael Myers|Jason Voorhees|Freddy Krueger|Norman Bates|The credits call him The Shape.
+e|Who plays Laurie Strode?|Jamie Lee Curtis|Neve Campbell|Sigourney Weaver|Sissy Spacek|It was her first film role.
+m|In which town does Halloween take place?|Haddonfield|Springwood|Woodsboro|Amity|Haddonfield, Illinois.
+h|Whose face was the mask in Halloween made from?|William Shatner|Leonard Nimoy|Clint Eastwood|Elvis Presley|It was a Captain Kirk mask painted white.
+@Friday the 13th|movies|Friday_the_13th_(franchise)
+e|What is the name of the camp in Friday the 13th?|Camp Crystal Lake|Camp Firewood|Camp Anawanna|Camp Redwood|The locals call it Camp Blood.
+m|Who is the killer in the first Friday the 13th?|Jason’s mother|Jason|The camp cook|The sheriff|Pamela Voorhees. Scream asks this one on the phone.
+m|In which film does Jason first wear the hockey mask?|Part III|The first film|Part II|Part IV|He takes it from a prankster.
+h|Where does Jason go in the eighth film?|Manhattan|Space|Hell|Las Vegas|Most of the trip is on the boat.
+@A Nightmare on Elm Street|movies|A_Nightmare_on_Elm_Street
+e|When does Freddy Krueger attack his victims?|In their dreams|At full moon|On Halloween|On the phone|Coffee helps for a while.
+m|Which later star made his film debut in A Nightmare on Elm Street?|Johnny Depp|Tom Cruise|Brad Pitt|Keanu Reeves|His character is swallowed by a bed.
+m|What colours are the stripes on Freddy’s sweater?|Red and green|Black and white|Red and blue|Orange and black|Wes Craven read that the pair is hard on the eyes.
+h|Who directed the first A Nightmare on Elm Street?|Wes Craven|John Carpenter|Sam Raimi|Tobe Hooper|He later made Scream.
+@Scream|movies|Scream_(1996_film)
+e|What does the voice on the phone ask in Scream?|What’s your favourite scary movie?|Are you alone in the house?|Do you want to play a game?|Have you checked the children?|She was making popcorn.
+m|What is the name of the town in Scream?|Woodsboro|Haddonfield|Springwood|Derry|Woodsboro, California.
+m|How many killers are there in the first Scream?|Two|One|Three|Four|That is the trick.
+@The Texas Chain Saw Massacre|movies|The_Texas_Chain_Saw_Massacre
+e|What is the masked man with the chain saw called?|Leatherface|Pinhead|Ghostface|Candyman|Gunnar Hansen played him.
+h|In which year did The Texas Chain Saw Massacre come out?|1974|1968|1980|1984|Tobe Hooper directed it.
+@The Shining|movies|The_Shining_(film)
+e|What is REDRUM spelled backwards?|Murder|Nothing|Danger|Mirror|Danny writes it on the door.
+m|Which room is Danny told to stay out of in the film?|237|217|101|1408|In the book it is 217.
+m|What is the name of the hotel in The Shining?|The Overlook|The Bates|The Great Northern|The Dolphin|It closes for the winter.
+@The Exorcist|movies|The_Exorcist
+e|What is the name of the girl in The Exorcist?|Regan|Carrie|Samara|Carol Anne|Linda Blair played her.
+@The Ring|movies|The_Ring_(2002_film)
+e|How long do you have after watching the tape in The Ring?|Seven days|One hour|A month|Until midnight|The phone rings to tell you.
+@Hellraiser|movies|Hellraiser
+m|What opens the door to the Cenobites in Hellraiser?|A puzzle box|A mirror|A spell book|A phone call|It is called the Lament Configuration.
+@Child's Play|movies|Child's_Play_(1988_film)
+e|What is the name of the killer doll in Child's Play?|Chucky|Annabelle|Slappy|M3GAN|He starts out as a Good Guy doll.
 `;
 function parseFacts(text){let source,category,page;return text.trim().split('\n').filter(Boolean).flatMap(line=>{
  if(line.startsWith('@')){[source,category,page]=line.slice(1).split('|');return [];}
@@ -238,6 +305,8 @@ const WARP_TRIVIA_THEMES=[
  {tag:'clue',title:'In the Library · Clue',icon:'🔎',source:'Clue',description:'Six suspects, six weapons, nine rooms and the 1985 movie.',sources:['Clue']},
  {tag:'workaholics',title:'TelAmeriCorp Orientation · Workaholics',icon:'🐻',source:'Workaholics',description:'Rancho Cucamonga, the cubicle, the roof chairs and the bear coat.',sources:['Workaholics']},
  {tag:'machines',title:'Please Comply · Evil Movie Machines',icon:'🤖',source:'RoboCop',description:'HAL, Skynet, ED-209, killer trucks, killer malls and one very good dancer.',sources:['RoboCop','The Terminator','2001: A Space Odyssey','Westworld','Maximum Overdrive','Chopping Mall','Tron','The Black Hole','WarGames','Ex Machina','Metropolis','Short Circuit','M3GAN','The Matrix']},
+ {tag:'scifi',title:'Would You Like to Know More? · Space Movies',icon:'🛸',source:'Star Wars',description:'Two suns, three boards of chess, one power loader and a very small galaxy.',sources:['Star Wars','Star Trek','Aliens','Alien','Starship Troopers','Men in Black','Moon']},
+ {tag:'slashers',title:'What’s Your Favourite Scary Movie? · Slashers',icon:'🔪',source:'Scream',description:'Camps, lakes, dreams, phone calls and one hotel that closes for the winter.',sources:['Halloween','Friday the 13th','A Nightmare on Elm Street','Scream','The Texas Chain Saw Massacre','The Shining','The Exorcist','The Ring','Hellraiser',"Child's Play"]},
  {tag:'castlevania',title:'Wall Meat & Whips · Castlevania',icon:'🦇',source:'Castlevania',description:'Belmonts, candles, Medusa Heads, sub-weapons and the NES trilogy.',sources:['Castlevania']}
 ];
 Object.assign(exports,{WARP_TRIVIA,WARP_TRIVIA_THEMES});

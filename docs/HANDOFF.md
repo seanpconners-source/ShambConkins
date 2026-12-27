@@ -1,6 +1,6 @@
 # Handoff: where we left off (read this first in a fresh session)
 
-Last updated Dec 25 2026: v0.101.1 released (city round 7: airports, planes, riverboats; see START HERE (the city game)). Before it v0.101.0 (the second everything round, below). Before it v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
+Last updated Dec 25 2026: v0.102.1 released (sound, taps and downloads on iPhone/iPad: first line of `docs/AI_STATE.md`; waiting for the owner to try it on the iPads). Before it v0.102.0 released (the third everything round, below). Before it v0.101.1 (city round 7: airports, planes, riverboats; see START HERE (the city game)). Before it v0.101.0 (the second everything round, below). Before it v0.100.3 released (Vito, same kind of 24-hour drop as Derrick), v0.100.2 released (Derrick + timed drops; see the top of AI_STATE.md); before it v0.100.1 (online head-to-head matches end) and v0.100.0 released (Millionaire: Regis reads the questions, heads + hands; Shambtal Kombat: a real CPU rival, heads; first
 line of `docs/AI_STATE.md`). Before it v0.99.116 (city round 4: map fast travel, boats + marinas + boat races, banks/ATMs, pawn,
 casinos, nightclubs, cabarets, gyms + skills, store outfits + wardrobe, 5 houses). Before it v0.99.115 (the everything round,
 see ALSO NEW) and v0.99.114 (city round 3: OTR, Union Terminal, Soak City, the East End with Coney Island, the owner's
@@ -9,10 +9,18 @@ Claude session, which may run on a different account with none of the earlier co
 in the repo: this file, `CLAUDE.md`, `docs/ROADMAP.md` (the owner's to-do list, phases, statuses) and `docs/AI_STATE.md`
 (technical state, newest at the top; the city game's paragraphs are the first ~12 lines).
 
+## ALSO NEW (Dec 25): the third everything round, v0.102.0
+
+The owner picked "2. 7-13. 16. 18." of the next roadmap list ("finish everything until perfect, then release all"). Built and released from
+`claude/laughing-carson-52ljnn`: Shamb Kart (our own kart racer in place of the old one), two warp worlds, five new games, Paper Route in 3D, the REZN
+table and clean logos for every show; outfits were taken out (details: first paragraph of `docs/AI_STATE.md`). Waiting for the owner: playing it all on a
+real phone; pictures (six new kits in START-HERE, plus a new Arcade background and icon for Shamb Kart: the old ones still show the old game); the song
+"Tequila" as `assets/music/tequila-song.mp3` and REZN songs if he has them; photos of Rob McWilliams and Spencer Ouellette of REZN.
+
 ## ALSO NEW (Dec 25): the second everything round, v0.101.0
 
 The owner picked options 6-25 of a roadmap list in one go ("absolutely all of them... templates for all"). All of it is built and
-released from `claude/laughing-carson-52ljnn`: 13 new games, baseball / Newlywed / pinball made again, Seanic Zone 2, outfits, five
+released from `claude/laughing-carson-52ljnn`: 13 new games, baseball / Newlywed / pinball made again, Seanic Zone 2, five
 pricing games, more golf and minigolf, Workaholics (first paragraph of `docs/AI_STATE.md`; roadmap R120-R139 `[verify]`). Waiting for the
 owner: playing them on a real phone, and his pictures (every kit is a row in `docs/art-for-gpt/START-HERE.md`; the shortest way to make the
 Arcade look finished is `ARCADE-NEW-GAMES.md`, 25 games x background, icon, logo). When pictures come in: `tools/art-kit.mjs` slots are
@@ -307,10 +315,8 @@ the morning. Everything below is on branch `claude/v0.75.0-release-roadmap-so2z5
    to lap forever with "no turn limit"). OK?
 5. **Boss music** (K22): the slots are ready; ask for songs: `boss-<boss id>.mp3` per boss, optional `-p2/-p3/-final`,
    a shared pool `boss-any-1.mp3`…, `boss-final.mp3`, `boss-win.mp3`, `boss-lose.mp3` (assets/music/README.md).
-6. **Outfits** (K8-K12) need answers before building: (a) the groups found by name are Batman (9 actors), Superman (9),
-   James Bond (7 incl. GoldenEye 64); any others to group (Doctors, Jokers, Links…)? (b) which outfit is the
-   character's default face on the board? (c) boss tier outfit names: Claude proposes names like "Turbo Kandy" per
-   boss for the owner to edit, or the owner names them? (d) art: styled stand-ins until the owner draws them, OK?
+6. **Outfits** (K8-K12): built in v0.101.0 and SCRAPPED right after (owner, Dec 25: "This was not what I intended. Let's revisit that one
+   later."). Ask what he had in mind and show one finished example before building anything (old code: commit 720fccb0).
 7. **Bomber look** (D5): controls are rebuilt; the arena still looks like before. Want the full SNES Super Bomberman
    look (stage themes, bomb-kick/punch power-ups, Louie mounts) or just the controls?
 8. **TowerFall** (D7, not started): what was confusing: the controls (drag run / flick jump / tap shoot), not knowing

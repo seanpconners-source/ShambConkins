@@ -163,9 +163,8 @@ function buildStage(seed,si){
 const HEADS=new Map();
 // size: the head canvas's side in px (72 for the bros; games that draw faces big, like Pro Mancala, ask for more)
 // face=true (Sean of a Gun's own heads): sized and placed by the FACE from src/headFacts.js, see renderHead
-const {dressTag}=require('src/dress.js');
 function headCanvas(id,mood='normal',size=72,face=false){
- const sk=(size!==72?':'+size:'')+(face?':f':'')+dressTag(id),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
+ const sk=(size!==72?':'+size:'')+(face?':f':''),key=id+':'+mood+sk,ready=()=>mood!=='normal'&&HEADS.get(id+':normal'+sk)?.c||placeholderHead(id);let h=HEADS.get(key);if(h)return h.c||ready();
  h={c:null};HEADS.set(key,h);
  try{
   const {portraitURL,portraitFallbackURL}=require('src/assets.js'),{headDisplayURL}=require('src/headCutouts.js');
@@ -338,12 +337,14 @@ async function broforce(s){
  const anyGun=()=>{const L=stageGuns();return L[Math.floor(Math.random()*L.length)];};
  let TH=theme,GK=1;   // TH = the theme with this stage's palette (new worlds change colours per stage), GK = gravity
  // drop-in pictures: only this world's (the full kit is ~1 GB decoded); others load if ever drawn
- const preloadArt=()=>{const wk=worldKey(),names=['bro-body','cage','cage-gold','flag','flag-up','pickup-gun','pickup-nade',...['tiles','top','sky','far','mid','vehicle','tree','ground','rock'].map(k=>k+'-'+wk)];
+ const artNames=()=>{const wk=worldKey(),names=['bro-body','cage','cage-gold','flag','flag-up','pickup-gun','pickup-nade',...['tiles','top','sky','far','mid','vehicle','tree','ground','rock'].map(k=>k+'-'+wk)];
   if(theme.ext){for(const f of theme.foes||[])for(const l of Object.values(f))for(const t of l)names.push('foe-'+t);for(const b of theme.bosses||[])names.push('boss-'+b);}
   else names.push('foe-mook','foe-bomber','foe-grenadier','foe-bruiser','foe-dog','boss-devil');
   for(const n of [...names])if(n.startsWith('foe-'))names.push('dead-'+n.slice(4));
   names.push('dead-bro',...Object.keys(BS.SHEETS).filter(k=>BS.SHEETS[k].fx),...Object.keys(BS.PICTURES).filter(k=>/^(gun-|shot-|bullet-|fx-|crack-|firebar-|ring-pickup|shell-casing|prop-)/.test(k)),'bro-torso',...Object.keys(BS.SHEETS).filter(k=>/^(arms-|prop-)/.test(k)));
-  BS.preload([...new Set(names)]);};
+  return [...new Set(names)];};
+ const preloadArt=()=>BS.preload(artNames());
+ if(!worldSelect&&!await s.getReady(artNames().map(n=>'bf:'+n),{label:'Flying in',decode:false}))return;
  preloadArt();
  let STAGES=mkStages(seed);
  // Solo: mission after mission (a fresh 3-stage map each time) until a mission fails or the player banks the run.
@@ -1442,7 +1443,8 @@ async function broforce(s){
    for(const b of box.querySelectorAll('.bf-world'))s.on(b,'click',()=>go(b.dataset.world));
   });
   if(!s.alive)return;
-  theme=THEMES[picked]||theme;TH=theme;preloadArt();TILEART=makeTileArt(theme);if(theme.ext){STAGES=mkStages(seed);s.debug.STAGES=STAGES;}box.remove();titleT=0;phase='title';
+  theme=THEMES[picked]||theme;box.style.visibility='hidden';if(!await s.getReady(artNames().map(n=>'bf:'+n),{label:'Flying in',decode:false}))return;
+  TH=theme;preloadArt();TILEART=makeTileArt(theme);if(theme.ext){STAGES=mkStages(seed);s.debug.STAGES=STAGES;}box.remove();titleT=0;phase='title';
  }
  if(worldSelect)void chooseWorld();
  computeZoom();

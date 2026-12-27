@@ -24,6 +24,10 @@
 The Doom engine in `src/engines/doom/` is a JS rebuild modelled closely on the original engine's published source
 (id Software, GPL-2.0), so treat that folder as GPL-2.0 if it is ever distributed. DOOM and DOOM II are id Software's; their WADs are never stored in this repo (see `src/engines/doom/README.md`).
 
+## Family Squabble show sounds (assets/music/fam-*, not fam-v-* or fam-qp-*)
+
+From myinstants.com, the search "family feud". Every sound with its link and where it plays: docs/SOUND-SOURCES-FEUD.md.
+
 ## The Price Is Right show sounds (assets/music/tpir-*)
 
 From two soundboards: realmofdarkness.net/sb/tpir and 101soundboards.com board 33350. Every sound on both, with links and what the game uses: docs/SOUND-SOURCES-TPIR.md.
@@ -100,6 +104,7 @@ Real product photos from Wikimedia Commons, resized to 512 px. File name on Comm
 ## Fonts (Wheel of Fortune lettering)
 - Alfa Slab One (assets/fonts/alfaslab-latin.woff2): JM Solé, SIL Open Font License 1.1, from Google Fonts.
 - Roboto Condensed Bold (assets/fonts/robotocond-latin.woff2): Christian Robertson / Google, SIL Open Font License 1.1, from Google Fonts.
+- The built-in show wordmarks (src/data/wordmarkFonts.js) use letter outlines from the 47 free fonts listed in tools/logos/fonts.txt (Anton, Bebas Neue, Bangers, Playfair Display SC, Righteous, Creepster and others; SIL Open Font License 1.1, a few Apache 2.0), from github.com/google/fonts.
 - Montserrat ExtraBold (assets/fonts/montserrat-latin.woff2): Julieta Ulanovsky and others, SIL Open Font License 1.1, from Google Fonts.
 
 ## City game radio (assets/music/mwr-*)

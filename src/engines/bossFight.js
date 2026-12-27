@@ -25,7 +25,7 @@ const TALK=require("src/data/bossTalk.js");
 const {KO_STYLE,chainPop,mainBlast,phaseBreak,spotOn,fireball,smoke,ember,head,debris,shockwave,stepBoom,drawBoom,BOOM_KINDS}=require("src/engines/bossBoom.js");
 const {PATTERNS,SIGNATURES,K,STEPS}=require("src/engines/bossAttacks.js");
 const STEP_NAME=new Map(Object.entries(STEPS).map(([n,f])=>[f,n]));
-const {BODIES,drawMinion}=require("src/engines/bossBodies.js");
+const {BODIES,drawMinion}=require("src/engines/bossBodies.js");Object.assign(BODIES,require("src/engines/bossBodies2.js"));
 const {makeScene}=require("src/engines/bossScenes.js");
 const TAU=Math.PI*2,H=640,PR=5.5,PARRY_R=44,PARRY_WIN=.22,PARRY_LOCK=.25,REVIVE_R=84,REVIVE_HOLD=.6,HUD_Y=596,PCOL=['#ffd36e','#ff8ec8'],PDARK=['#b8791a','#b0316d'];
 // 1P arcade: one plane alone, so the boss has less HP and fires a little less; the player gets a 4th heart (no partner revives)
@@ -172,7 +172,8 @@ async function bossfight(s){
   place(px,py){B.x=px;B.y=py;B.tw=null;},   // teleport (off screen, for ambush entrances)
   boom(px,py,r){fx.push(fireball(px,py,r*1.1,.7),smoke(px,py-6,r*.6,1.3,.2));},   // a cosmetic blast (both phones)
   vanish(sec){B.hidden=sec;},shake(m){shake(m);if(net&&host)netOp(['sh',m]);},sfx(n){sfx(n);if(net&&host)netOp(['sfx',n]);},
-  say(str){if(T-lastSay<7||mode!=='fight')return;lastSay=T;says.text=str;says.t=2.4;if(net&&host)netOp(['say',str]);},
+  bossId:boss.id,
+  say(str){if(T-lastSay<7||mode!=='fight')return;lastSay=T;str=boss.says?.[str]||str;says.text=str;says.t=2.4;if(net&&host)netOp(['say',str]);},
   clear(){bullets.length=0;hazards.length=0;warns.length=0;if(net&&host)netOp(['clr']);}};
  // ---- run scheduler
  function startRun(gen,isDirector){const r={g:gen,wait:0,dir:!!isDirector};runs.push(r);if(isDirector)directorRun=r;}
@@ -195,7 +196,7 @@ async function bossfight(s){
   for(;;){if(B.phase!==phase)return;if(!queue.length){queue=deck(phase);for(let i=queue.length-1;i>0;i--){const j=Math.floor(F.rand()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]];}
     if(phase>0){const si=queue.findIndex(e=>nameOf(e)===boss.sig);if(si>0){const [e]=queue.splice(si,1);queue.unshift(e);}}}
    const e=queue.shift(),[name,params]=Array.isArray(e)?e:[e,{}];const pat=PATTERNS[name];if(!pat){yield .5;continue;}
-   if(name===boss.sig&&!sigShown[phase]){sigShown[phase]=true;banner('SIGNATURE MOVE',SIGNATURES[name]||name.toUpperCase(),1.7,'#ff7a3a');if(net)netOp(['bn','SIGNATURE MOVE',SIGNATURES[name]||name.toUpperCase(),1.7,'#ff7a3a']);}
+   if(name===boss.sig&&!sigShown[phase]){sigShown[phase]=true;banner('SIGNATURE MOVE',boss.sigName||SIGNATURES[name]||name.toUpperCase(),1.7,'#ff7a3a');if(net)netOp(['bn','SIGNATURE MOVE',boss.sigName||SIGNATURES[name]||name.toUpperCase(),1.7,'#ff7a3a']);}
    if(cc&&F.rand()<cc)startRun(combo(phase));
    yield* pat(F,params||{});B.deadR=0;yield (.5+(phase===0?.3:0))*kTab.rest*(final?.8:1);}}
  // ---- phases / end states
@@ -437,9 +438,11 @@ async function bossfight(s){
      for(let k=0;k<4;k++){const fx=x1+18+((k*53+h.age*90*(k%2?1:-1))%(h.w-36)+(h.w-36))%(h.w-36),fy=y1+24+k*(h.h-40)/4;g.fillStyle='#c8d4d8';g.beginPath();g.ellipse(fx,fy,11,6,0,0,TAU);g.fill();g.beginPath();g.moveTo(fx+(k%2?-10:10),fy);g.lineTo(fx+(k%2?-18:18),fy-6);g.lineTo(fx+(k%2?-18:18),fy+6);g.fill();g.fillStyle='#c8161d';g.fillRect(fx+(k%2?3:-7),fy+1,4,2);}
      g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(x1,y1,h.w,h.h);g.fillStyle='#3a3d44';g.fillRect(x1,y1,h.w,7);g.fillRect(x1,py+h.h/2-7,h.w,7);}
     else if(h.kind==='wall'||h.kind==='wave'||h.kind==='tentacle'||h.kind==='door'){g.fillStyle=lgv(g,px,py-h.h/2,py+h.h/2,col);g.fillRect(px-h.w/2,py-h.h/2,h.w,h.h);g.lineWidth=3;g.strokeStyle=ink;g.strokeRect(px-h.w/2,py-h.h/2,h.w,h.h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(px-h.w/2,py-h.h/2,h.w,4);}
+    else if(h.kind==='chain'){g.lineWidth=5;for(let yy=py-h.h/2-10,i=0;yy<py+h.h/2;yy+=17,i++){const side=i%2;g.strokeStyle=ink;g.lineWidth=8;g.beginPath();g.ellipse(px,yy,side?2.5:h.w*.42,12,0,0,TAU);g.stroke();g.strokeStyle=side?'#6d7686':'#b8c2d2';g.lineWidth=4;g.stroke();}const hy=py+h.h/2-14;g.strokeStyle=ink;g.lineWidth=9;g.beginPath();g.arc(px-8,hy,12,0,Math.PI);g.stroke();g.strokeStyle='#d8e0ec';g.lineWidth=4.5;g.stroke();}
     else{g.fillStyle=gr;g.fillRect(px-h.w/2,py-h.h/2,h.w,h.h);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(px-3,py-h.h/2,6,h.h);g.strokeStyle='#fff';g.lineWidth=2;g.globalAlpha=fade*pulse;for(let yy=py-h.h/2;yy<py+h.h/2;yy+=36){g.beginPath();g.moveTo(px-h.w/2,yy);g.lineTo(px+h.w/2,yy+18);g.stroke();}}}}
   else if(h.shape==='circle'){const px=h.x,py=h.y;if(h.pend){g.strokeStyle=ink;g.lineWidth=4;g.beginPath();g.moveTo(x0,y0);g.lineTo(px,py);g.stroke();g.strokeStyle='#bbb';g.lineWidth=2;g.stroke();}
    if(!act2){g.globalAlpha=.3+.2*Math.sin(h.age*20);g.fillStyle=col;g.beginPath();g.arc(px,py,h.r,0,TAU);g.fill();if(h.pend){g.globalAlpha=.4;g.strokeStyle=col;g.setLineDash([6,6]);g.beginPath();g.arc(x0,y0,h.pend.len,Math.PI/2-h.pend.amp,Math.PI/2+h.pend.amp);g.stroke();}}
+   else if(h.kind==='saber'){g.translate(px,py);g.rotate(h.age*24);const L=h.r*1.5;g.lineCap='round';g.globalAlpha=.35;g.strokeStyle=col;g.lineWidth=26;g.beginPath();g.moveTo(-L*.5,0);g.lineTo(L,0);g.stroke();g.globalAlpha=1;g.lineWidth=12;g.beginPath();g.moveTo(-L*.42,0);g.lineTo(L,0);g.stroke();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.strokeStyle=ink;g.lineWidth=15;g.beginPath();g.moveTo(-L*.5,0);g.lineTo(-L,0);g.stroke();g.strokeStyle='#aeb6c4';g.lineWidth=9;g.stroke();g.globalAlpha=.22;g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.arc(0,0,L,-1.9,0);g.stroke();}
    else{const rr=h.r*(h.kind==='blast'?1+(h.age-h.tele)*.8:1);const gr=g.createRadialGradient(px,py,2,px,py,rr);gr.addColorStop(0,'#fff');gr.addColorStop(.5,col);gr.addColorStop(1,h.kind==='puddle'?'rgba(40,120,40,.6)':shadeC(col));g.globalAlpha=h.kind==='puddle'?(.55+.2*pulse)*Math.min(1,(h.tele+h.dur-h.age)*2):1;g.fillStyle=gr;g.beginPath();g.arc(px,py,rr,0,TAU);g.fill();if(h.kind!=='puddle'){g.lineWidth=3.5;g.strokeStyle=ink;g.stroke();}if(h.pend){spikesC(g,px,py,rr);}}}
   else if(h.shape==='beam'){const ex=x0+Math.cos(h.a)*h.len,ey=y0+Math.sin(h.a)*h.len;
    if(!act2){if(h.wedge){g.globalAlpha=.1+.05*Math.sin(h.age*14);g.fillStyle='#ff3b2f';g.beginPath();g.moveTo(x0,y0);g.arc(x0,y0,h.len,h.wedge[0],h.wedge[1]);g.fill();}g.globalAlpha=.5+.4*Math.sin(h.age*22);g.strokeStyle='#ff3b2f';g.lineWidth=2.5;g.setLineDash([14,10]);g.beginPath();g.moveTo(x0,y0);g.lineTo(ex,ey);g.stroke();}
@@ -630,7 +633,7 @@ async function bossfight(s){
   if(T-mapT>2){mapT=T;const keep=new Set([...bullets,...hazards,...warns,...minions]);for(const [id,v] of ids)if(!keep.has(v))ids.delete(id);}}
  // the other phone's minions: shown where player 1's phone has them, hit here, killed there ('mk'); a kill guessed here that
  // player 1's phone doesn't confirm within 1.5 s shows the minion again
- function updateNetMinions(dt){const k2=1-Math.exp(-dt*14);for(const m of minions){m.age+=dt;m.flash=Math.max(0,m.flash-dt);if(m.tx!=null){m.x+=(m.tx-m.x)*k2;m.y+=(m.ty-m.y)*k2;}
+ function updateNetMinions(dt){const k2=1-Math.exp(-dt*14);for(const m of minions){m.age+=dt;m.flash=Math.max(0,m.flash-dt);if(m.hatch&&m.kind==='egg'&&m.age>=m.hatch){m.kind='hugger';m.r=13;}if(m.tx!=null){m.x+=(m.tx-m.x)*k2;m.y+=(m.ty-m.y)*k2;}
    if(m.guess&&T-m.guess>1.5){m.guess=0;m.dead=false;m.hp=Math.max(1,m.shp||1);}
    if(!m.hidden&&!m.guess&&mode==='fight')for(const p of P)if(p.hp>0&&Math.hypot(p.x-m.x,p.y-m.y)<m.r+PR+2)hurt(p,'minion:'+m.kind);}}
  // the boss on the other phone glides to where player 1's phone has it

@@ -153,7 +153,7 @@ body{background:radial-gradient(circle at 15% 0%,#f6deac,transparent 40%),radial
 button,input,select{font-family:inherit}button{font-weight:800;color:#172033;background:#fffaf0;border-color:#c9d2d6;border-radius:12px;box-shadow:0 3px 9px #17203312}
 button.ghost{background:#fffaf0;color:#172033;border:1px solid #c9d2d6}button.primary{background:linear-gradient(180deg,#528edf,#2f68b7);color:white;border:1px solid #326cbd;box-shadow:0 7px 16px #2f73dc33}button.danger{background:#fff0ec;color:#a32439}
 button.small{min-height:34px}.panel,.player-setup,.roster-card,.arcade-card{background:#fffaf0;border-color:#c9d2d6;box-shadow:0 5px 20px #1720330a;color:#172033}.topbar{background:#fffbf1;border-color:#c9d2d6}.version,.overline,.char-name,.game-info{color:#6f7b8b}input,select{background:#fff;border:1px solid #c9d2d6;color:#172033}
-h1,h2,h3{font-family:inherit;color:#172033}.property-logo,.player-source-logo,.unlock-property-logo{object-fit:contain;background:#ffffffdc;border-radius:8px;padding:3px}
+h1,h2,h3{font-family:inherit;color:#172033}.property-logo,.player-source-logo,.unlock-property-logo{object-fit:contain;background:none}
 .original-home{width:100%;max-width:none;height:var(--viewport-height);padding:14px!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .home-center{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(620px,100%);gap:12px;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
 .home-center>*{flex-shrink:0}
@@ -184,7 +184,7 @@ h1,h2,h3{font-family:inherit;color:#172033}.property-logo,.player-source-logo,.u
 @media(prefers-reduced-motion:reduce){.mood-walking,.mood-thinking,.mood-win,.mood-happy,.landmark-sign,.scenery-star{animation:none!important}}
 .reduced-motion .mood-walking,.reduced-motion .mood-thinking,.reduced-motion .mood-win,.reduced-motion .mood-happy,.reduced-motion .landmark-sign,.reduced-motion .scenery-star{animation:none!important}
 
-.property-logo[alt*="Sunny"],.player-source-logo[alt*="Sunny"],.unlock-property-logo[alt*="Sunny"]{background:#26334a}
+
 .game-controls.letter-controls{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}.letter-controls .ctrl{min-height:30px;padding:5px 2px;font-weight:800;font-size:13px}.letter-controls .ctrl:disabled{opacity:.3}
 @media(max-width:520px){.game-controls.letter-controls{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.letter-controls .ctrl{min-height:27px;font-size:11px;padding:4px 1px}}
 
@@ -338,7 +338,7 @@ h1,h2,h3{font-family:inherit;color:#172033}.property-logo,.player-source-logo,.u
 .casino-center:has(.roulette-wheel-wrap){flex-direction:column;gap:2px}.roulette-wheel-wrap{position:relative;height:clamp(90px,20vh,170px);width:clamp(90px,20vh,170px);flex-shrink:0}.roulette-wheel-wrap>svg.roulette-wheel{display:block;width:100%;height:100%;min-height:0;max-height:none;margin:0;transform-origin:center}.casino-center>.roulette-result{position:static;display:block;font-size:13px;flex-shrink:0}.roulette-ball{position:absolute;top:10%;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#fffdf2;box-shadow:1px 1px 4px #001c17;pointer-events:none}.roulette-choices>label{grid-column:1/-1}.casino-table .baccarat-public .casino-card{flex-basis:48px}.casino-table .baccarat-public>div>strong{font-size:9px;letter-spacing:1px}.casino-center:has(.roulette-wheel-wrap)+.casino-seats{flex:1}.casino-seat:has(.roulette-choices) .casino-actions{display:none}
 @media(max-height:540px) and (min-width:601px){.roulette-wheel-wrap{height:85px;width:85px}.casino-center>.roulette-result{font-size:10px}.roulette-choices>label{display:flex;align-items:center;gap:6px}.roulette-choices>label>select{flex:1;width:auto;min-height:30px}.casino-table .baccarat-public .casino-card{max-width:36px;flex-basis:36px}}
 
-.casino-marquee>.property-logo{background:#fff4d8eb;border-radius:6px;padding:3px}
+
 .casino-card.card-arrive.motion-alt{animation-name:casino-deal-alt}.casino-card.card-flip.motion-alt{animation-name:casino-flip-alt}
 @keyframes casino-deal-alt{from{opacity:0;transform:translate(80px,-55px) rotate(18deg) scale(.75)}to{opacity:1;transform:none}}
 @keyframes casino-flip-alt{from{transform:rotateY(90deg) scale(.96)}to{transform:none}}

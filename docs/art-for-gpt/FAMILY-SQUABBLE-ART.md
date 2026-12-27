@@ -1,5 +1,9 @@
 # Family Squabble: art for GPT (Dec 24, 2026)
 
+> **Dec 26: 36 of the 37 pictures without the host are in the game.** The owner chose the look of the real 1970s set over the house below.
+> Still wanted: `logo` (1400 x 900, transparent; the game draws a sign until then). The ten `host-*` pictures are on hold: the owner
+> keeps the drawn host for now. Anything new must match the pictures that are in `assets/squabble/`.
+
 A family survey game show with the look and feel of American daytime TV from about 1978 to 1983. It's **our own show**: our own
 name, set, logo and host. Don't copy a real show's logo, board, set or host, and don't paint a real person.
 

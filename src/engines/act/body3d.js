@@ -64,7 +64,7 @@ function createStage(G){
  St.begin=({eye,look,up=[0,1,0],fov=1,...o})=>{const w=s.W,h=s.H,b=glc.style;const L=(c.offsetLeft||0)+'px',Tt=(c.offsetTop||0)+'px';if(b.left!==L)b.left=L;if(b.top!==Tt)b.top=Tt;const cw=c.clientWidth+'px',chh=c.clientHeight+'px';if(b.width!==cw)b.width=cw;if(b.height!==chh)b.height=chh;
   // too slow for this phone: fewer pixels, not fewer frames
   if(G.real>1/38)slow=Math.min(200,slow+1);else slow=Math.max(0,slow-.25);if(slow>50&&res>.62){res-=.13;slow=0;}
-  const kk=cap()*res,view=GR.lookAt(eye,look,up),proj=GR.perspective(fov,w/Math.max(1,h),.1,o.far||240);St.k=kk;St.eye=eye;St.view=view;St.proj=proj;St.right=[view[0],view[4],view[8]];St.up=[view[1],view[5],view[9]];St.time=G.T;St.vp=S.mul(proj,view,new Float32Array(16));if(St.props)WD.setProps(St.props);
+  const kk=cap()*res,view=GR.lookAt(eye,look,up),proj=GR.perspective(fov,w/Math.max(1,h),.1,o.far||240);if(o.off){proj[8]-=o.off[0];proj[9]-=o.off[1];}/* off = where the middle of the picture goes, in half screens (right, up) */St.k=kk;St.eye=eye;St.view=view;St.proj=proj;St.right=[view[0],view[4],view[8]];St.up=[view[1],view[5],view[9]];St.time=G.T;St.vp=S.mul(proj,view,new Float32Array(16));if(St.props)WD.setProps(St.props);
   return R.begin({w:Math.max(2,Math.round(w*kk)),h:Math.max(2,Math.round(h*kk)),view,proj,eye,sun:[.35,.8,.48],...o});};
  St.draw=(m,model,o)=>R.draw(m,model||ID,o);
  // world -> the 2D canvas (css px): [x,y,depth] or null behind the camera
@@ -98,7 +98,7 @@ function createStage(G){
     const R3=St.right,U3=St.up,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],side=dot(fw,R3),d=side>.3?1:side<-.3?-1:0,roll=Math.atan2(-dot(up,R3),dot(up,U3));void p;
     // the shows' head rule (gameshow/heads.js): everybody's face the same width (cartoons and big hair evened out), the chin sits down over the
     // top of the neck. The picture: chin at (CX,CY), the face FW wide
-    const k=char+'|'+md+'|'+d+'|'+facts;if(k!==last||(!facts&&(tries++%20===0))){const FM=HF.headFacts(char,md)?md:'normal';g.clearRect(0,0,PIC,PIC);if(HF.headFacts(char,FM)&&HE.headAt(g,char,FM,CX,CY,FW,d,{skull:true}))facts=1;else{const hd=G.V.head(char,md);if(hd)g.drawImage(hd,CX-FW*1.05,CY-FW*1.95,FW*2.1,FW*2.1);}R.retexture(tex,cv);last=char+'|'+md+'|'+d+'|'+facts;}
+    const k=char+'|'+md+'|'+d+'|'+facts;if(k!==last||(!facts&&(tries++%20===0))){const FM=HF.headFacts(char,md)?md:'normal';const known=!!HF.headFacts(char,FM);g.clearRect(0,0,PIC,PIC);if(known&&HE.headAt(g,char,FM,CX,CY,FW,d,{skull:true}))facts=1;else if(known&&tries<1200){/* its photo is still being decoded: the last good face, or none for a blink, never the round stand-in */facts=null;if(FM!=='normal')HE.headAt(g,char,'normal',CX,CY,FW,d,{skull:true});}else{const hd=G.V.head(char,md);if(hd)g.drawImage(hd,CX-FW*1.05,CY-FW*1.95,FW*2.1,FW*2.1);}R.retexture(tex,cv);last=char+'|'+md+'|'+d+'|'+facts;}
     const w=.158*headK*sc*PIC/FW,to=[St.eye[0]-jn[0],St.eye[1]-jn[1],St.eye[2]-jn[2]],tl=Math.hypot(...to)||1,q=.13*sc*headK,at=e=>jn[e]+up[e]*CHIN[0]*sc+fw[e]*CHIN[1]*sc+to[e]/tl*q,X=at(0),Y=at(1),Z=at(2);
     St.board(tex,X,Y,Z,w,w,{roll,anchor:1-CY/PIC,alpha:alpha*.999,unlit:.72,noDepthWrite:false,...(flash?{tint:[1+flash*2,1+flash*2,1+flash*2,1]}:{})});const hu=.105*headK*sc;A.headAt=[X+up[0]*hu,Y+up[1]*hu,Z+up[2]*hu];A.headR=.117*headK*sc;}};
   A.free=()=>{R.freeTexture(tex);const i=St.actors.indexOf(A);if(i>=0)St.actors.splice(i,1);};rig.play('idle',{fade:0});rig.update(seed);A.last='idle';St.actors.push(A);return A;};

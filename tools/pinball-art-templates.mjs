@@ -4,7 +4,7 @@
 // assets/pinball/<table>/. Also writes playfield-guide.png (the whole table with every part) and
 // playfield-parts.png (only what the game draws on top of a playfield picture, transparent elsewhere).
 // The written guide (IMAGE-SPECS.txt, README.md) is hand-written per table next to the pictures.
-// Usage: node tools/pinball-art-templates.mjs [--table buckethead|black-sabbath|king-gizzard] [--out docs/pinball-art/<table>]
+// Usage: node tools/pinball-art-templates.mjs [--table buckethead|black-sabbath|king-gizzard|rezn] [--out docs/pinball-art/<table>]
 // Needs Playwright (headless Chromium). Never write the output into assets/pinball/: the build would embed it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +20,8 @@ const TABLES = {
   // no toy: the Rattlesnake is drawn by code every frame (it carries the ball), like the ramps
   'king-gizzard': {table: 'src/engines/pinball/tables/gizzard.js', art: 'src/engines/pinball/tables/gizzardArt.js',
     bumper: 'pop1', toy: null, logo: {x: 236, y: 712, size: 22, mult: 12}, character: {x: 236, y: 830, frac: .45}},
+  rezn: {table: 'src/engines/pinball/tables/rezn.js', art: 'src/engines/pinball/tables/reznArt.js',
+    bumper: 'pop1', toy: 'moon', toyPx: [512, 512], logo: {x: 250, y: 112, size: 17, mult: 7}, character: {x: 236, y: 838, frac: .5}},
 };
 const arg = name => {const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null;};
 const tableId = arg('--table') || 'buckethead', cfg = TABLES[tableId];

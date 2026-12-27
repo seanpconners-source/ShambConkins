@@ -1,6 +1,6 @@
 # Characters that still need a portrait
 
-Made by `node tools/gpt-art-todo.mjs` (692 of 999 have one).
+Made by `node tools/gpt-art-todo.mjs` (696 of 1064 have one).
 Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, extra faces `<id>.<mood>.png`.
 
 
@@ -55,7 +55,7 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `bill-telamericorp` | Bill | Workaholics | played by Bill Stinchcomb. Sits near the printer. Has seen it all and filed a small part of it. |
 | `waymond-womano` | Waymond | Workaholics | played by Waymond Lee (actor). The quietest man at TelAmeriCorp until exactly the wrong moment. |
 
-## Everybody else (261)
+## Everybody else (322)
 
 | id (file name) | name | from | who |
 |---|---|---|---|
@@ -77,6 +77,8 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `dom-toretto` | Dominic Toretto | Fast & Furious |  |
 | `chris-parent` | Dad · Chris Conners | Home |  |
 | `angie-parent` | Mom · Angie Conners | Home |  |
+| `rob-mcwilliams` | Rob McWilliams | REZN |  |
+| `spencer-ouellette` | Spencer Ouellette | REZN |  |
 | `krumm` | Krumm | Aaahh!!! Real Monsters |  |
 | `ref-themidnightsociety` | The Midnight Society | Are You Afraid of the Dark? |  |
 | `ref-tarman` | Tarman | Return of the Living Dead |  |
@@ -318,6 +320,65 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `gin-baker` | Gin Baker | Entrapment | played by Catherine Zeta-Jones |
 | `robert-macdougal` | Robert "Mac" MacDougal | Entrapment | played by Sean Connery |
 | `catherine-zeta-jones` | Catherine Zeta-Jones | Entrapment |  |
+| `agent-j` | Agent J | Men in Black | played by Will Smith |
+| `agent-k` | Agent K | Men in Black | played by Tommy Lee Jones |
+| `frank-pug` | Frank the Pug | Men in Black | played by Mushu (dog) |
+| `dizzy-flores` | Dizzy Flores | Starship Troopers | played by Dina Meyer |
+| `carmen-ibanez` | Carmen Ibanez | Starship Troopers | played by Denise Richards |
+| `jean-rasczak` | Lt. Rasczak | Starship Troopers | played by Michael Ironside |
+| `career-zim` | Sgt. Zim | Starship Troopers | played by Clancy Brown |
+| `dwayne-hicks` | Corporal Hicks | Aliens | played by Michael Biehn |
+| `william-hudson` | Private Hudson | Aliens | played by Bill Paxton |
+| `jenette-vasquez` | Private Vasquez | Aliens | played by Jenette Goldstein |
+| `newt-jorden` | Newt | Aliens | played by Carrie Henn |
+| `bishop-android` | Bishop | Aliens | played by Lance Henriksen |
+| `obi-wan` | Obi-Wan Kenobi | Star Wars | played by Alec Guinness |
+| `r2-d2` | R2-D2 | Star Wars |  |
+| `c-3po` | C-3PO | Star Wars | played by Anthony Daniels |
+| `scotty` | Scotty | Star Trek | played by James Doohan |
+| `uhura` | Uhura | Star Trek | played by Nichelle Nichols |
+| `bones-mccoy` | Bones McCoy | Star Trek | played by DeForest Kelley |
+| `will-riker` | William Riker | Star Trek | played by Jonathan Frakes |
+| `laurie-strode` | Laurie Strode | Halloween | played by Jamie Lee Curtis |
+| `dr-loomis` | Dr. Loomis | Halloween | played by Donald Pleasence |
+| `nancy-thompson` | Nancy Thompson | A Nightmare on Elm Street | played by Heather Langenkamp |
+| `sidney-prescott` | Sidney Prescott | Scream | played by Neve Campbell |
+| `dewey-riley` | Deputy Dewey | Scream | played by David Arquette |
+| `gale-weathers` | Gale Weathers | Scream | played by Courteney Cox |
+| `tommy-jarvis` | Tommy Jarvis | Friday the 13th |  |
+| `sally-hardesty` | Sally Hardesty | The Texas Chain Saw Massacre | played by Marilyn Burns |
+| `danny-torrance` | Danny Torrance | The Shining | played by Danny Lloyd |
+| `kirsty-cotton` | Kirsty Cotton | Hellraiser | played by Ashley Laurence |
+| `andy-barclay` | Andy Barclay | Child's Play |  |
+| `samara-morgan` | Samara Morgan | The Ring | played by Daveigh Chase |
+| `regan-macneil` | Regan MacNeil | The Exorcist | played by Linda Blair |
+| `father-karras` | Father Karras | The Exorcist | played by Jason Miller |
+| `large-marge` | Large Marge | Pee-wee's Big Adventure | played by Alice Nunn |
+| `francis-buxton` | Francis Buxton | Pee-wee's Big Adventure | played by Mark Holton |
+| `amazing-larry` | Amazing Larry | Pee-wee's Big Adventure | played by Lou Cutell |
+| `simone-diner` | Simone | Pee-wee's Big Adventure | played by Diane Salinger |
+| `nene-leakes` | NeNe Leakes | The Real Housewives |  |
+| `sheree-whitfield` | Shereé Whitfield | The Real Housewives |  |
+| `kenya-moore` | Kenya Moore | The Real Housewives |  |
+| `dorinda-medley` | Dorinda Medley | The Real Housewives |  |
+| `luann-de-lesseps` | Countess Luann | The Real Housewives | played by Luann de Lesseps |
+| `bethenny-frankel` | Bethenny Frankel | The Real Housewives |  |
+| `karen-huger` | Karen Huger | The Real Housewives |  |
+| `heather-gay` | Heather Gay | The Real Housewives |  |
+| `mike-omalley` | Mike O’Malley | Nickelodeon GUTS | played by Mike O'Malley |
+| `mo-quirk` | Mo | Nickelodeon GUTS | played by Moira Quirk |
+| `lorelei` | Lorelei | Pokémon | played by Lorelei (Pokémon) |
+| `bruno-elite` | Bruno | Pokémon | played by Bruno (Pokémon) |
+| `agatha-elite` | Agatha | Pokémon | played by Agatha (Pokémon) |
+| `lance-dragon` | Lance | Pokémon | played by Lance (Pokémon) |
+| `giovanni` | Giovanni | Pokémon | played by Giovanni (Pokémon) |
+| `lt-surge` | Lt. Surge | Pokémon |  |
+| `sabrina-gym` | Sabrina | Pokémon | played by Sabrina (Pokémon) |
+| `erika-gym` | Erika | Pokémon | played by Erika (Pokémon) |
+| `koga-gym` | Koga | Pokémon | played by Koga (Pokémon) |
+| `blaine-gym` | Blaine | Pokémon | played by Blaine (Pokémon) |
 | `ml-harry-doyle` | Harry Doyle | Major League (film) | played by Bob Uecker |
+| `alien-queen` | The Alien Queen | Aliens | played by Xenomorph |
+| `tanker-bug` | The Klendathu Tanker | Starship Troopers | played by Starship Troopers (film) |
 | `ed-209` | ED-209 | RoboCop |  |
 

@@ -12,7 +12,11 @@ const engines={shambofpersia:lazy('src/engines/shambOfPersia.js','shambOfPersia'
  redrumwords:lazy('src/engines/redrumWords.js','redrumWords'),
  golfstory:lazy('src/engines/golfStory.js','golfStory'),
  linkbattle:lazy('src/engines/linkBattle.js','linkBattle'),
- getweird:lazy('src/engines/getWeird.js','getWeird')};
+ getweird:lazy('src/engines/getWeird.js','getWeird'),
+ elitefour:lazy('src/engines/eliteFour.js','eliteFour'),
+ aggrocrag:lazy('src/engines/aggroCrag.js','aggroCrag'),
+ pumpitup:lazy('src/engines/pumpItUp.js','pumpItUp'),
+ tequilabar:lazy('src/engines/tequilaBar.js','tequilaBar')};
 const N={noBleed:true};
 const games=[
  {...N,id:'shamb-of-persia',engine:'shambofpersia',title:'The Shamb of Persia',source:'Prince of Persia',icon:'🕌',category:'arcade',level:'body',duration:'ten floors, 45 minutes of sand',soloKind:'levels',
@@ -40,5 +44,13 @@ const games=[
  {...N,id:'redrum-words',engine:'redrumwords',title:'The Shining: REDRUM',source:'The Shining',icon:'🪓',category:'puzzle',level:'body',duration:'about ninety seconds a night',soloKind:'levels',
   rules:'Drag through neighbouring letters to type words while the hotel wakes up. Words that also read backwards count double. Letters go bad, hallways shift, the lamps die and the cold speeds up the clock. Ten nights alone; two players get the same letters.'},
  {...N,id:'shamb-golf-story',engine:'golfstory',title:'Shamb Golf Story',source:'Golf Story',icon:'⛳',category:'sports',level:'body',duration:'a long story, saved as you go',soloKind:'levels',
-  rules:'A letter meant for somebody else, eight lands full of people with problems, and one golf ball to solve them all. Walk, talk, do favours, win medals, buy strange clubs. Two players play the same holes for the fewest strokes.'}];
+  rules:'A letter meant for somebody else, eight lands full of people with problems, and one golf ball to solve them all. Walk, talk, do favours, win medals, buy strange clubs. Two players play the same holes for the fewest strokes.'},
+ {...N,id:'tequila-bar',engine:'tequilabar',title:'Pee-wee: Big Shoes, Small Bar',source:'Pee-wee\'s Big Adventure',icon:'👞',category:'party',level:'body',duration:'ten nights, about a minute each',soloKind:'levels',
+  rules:'You knocked over eleven motorcycles and there is one way out: put on the cook\'s giant shoes, climb on the bar and dance. Drag left and right to keep your balance. Tap when a shoe reaches the ring. Flick up to hop over what rolls, flick down to duck what flies, lean away from the pool cue. When the band stops, SAY IT. Fill the meter past the mark before the song ends; three falls and you are out. Ten nights in six places alone; two players dance on two bars at once.'},
+ {...N,id:'housewives-pump',engine:'pumpitup',title:'Housewives: Pump It Up',source:'The Real Housewives',icon:'🎈',category:'party',level:'body',duration:'ten episodes, about a minute and a half each',soloKind:'levels',
+  rules:'One golden bicycle pump, a chair, and ten made-up cartoon Housewives with balloon lips, balloon hair and balloon cheeks. Drag the handle down to pump, tap lips, hair or cheeks to choose where the air goes. Bigger sells more magazines, but she blushes, wobbles and squeaks before she BLOWS. Call the photographer in time. Ten episodes alone; two players pump the same guests side by side.'},
+ {...N,id:'aggro-crag',engine:'aggrocrag',title:'GUTS! The Aggro Crag',source:'Nickelodeon GUTS',icon:'⛰️',category:'sports',level:'body',duration:'ten nights, about five minutes each',soloKind:'levels',
+  rules:'Three contestants, four events, one glowing mountain. Bungee dunks, swinging throws, an obstacle course, a run against a bungee, a wave pool full of rubber sharks and a cannon that never stops: 300, 200 and 100 points. Then climb the AGGRO CRAG: tap or hold to climb, swipe to change lanes, hit all eight buttons, dodge boulders, lightning and glitter. Ten nights alone; two players climb at the same time on two halves of the screen.'},
+ {...N,id:'pokemon-elite-four',engine:'elitefour',title:'Pokémon · Road to the Elite Four',source:'Pokémon',icon:'🏅',category:'strategy',level:'body',duration:'fourteen halls, a few minutes each',soloKind:'levels',
+  rules:'Two against two, always together. You each lead a small team of characters and command one fighter; both pick at the same time. Eight gyms, the rival on Victory Road, then the Elite Four and the Champion in one go. Tap a foe to aim, tap a move to use it. Hit the same foe together to fill the TEAM meter, then let loose a DUO move. After every win you each take a card: levels, new moves, potions or a new friend. The road is saved. Alone you command both; online each player uses their own phone.'}];
 Object.assign(exports,{engines,games,events:[]});

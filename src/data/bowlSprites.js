@@ -40,7 +40,7 @@ function picture(name){const u=url(name);if(!u||typeof Image==='undefined')retur
  if(!e){e={img:new Image(),ok:false};e.img.onload=()=>{e.ok=true;ver++;};e.img.onerror=()=>{e.bad=true;};e.img.src=u;imgs.set(name,e);}return e.ok?e.img:null;}
 function preload(names){for(const n of names||[])if(has(n))picture(n);}
 // wait (up to ms) for the named pictures that exist, so the first frame isn't drawn with stand-ins
-function ready(names,ms=6000){preload(names);const t0=Date.now();return new Promise(res=>{const tick=()=>{const wait=names.some(n=>{const e=imgs.get(n);return e&&!e.ok&&!e.bad;});
+function ready(names,ms=6000){names=require('src/bgShape.js').forShape(names);preload(names);const t0=Date.now();return new Promise(res=>{const tick=()=>{const wait=names.some(n=>{const e=imgs.get(n);return e&&!e.ok&&!e.bad;});
  if(!wait||Date.now()-t0>ms)res();else setTimeout(tick,60);};tick();});}
 const version=()=>ver;
 Object.assign(exports,{SHEETS,PICTURES,has,url,picture,preload,ready,version});

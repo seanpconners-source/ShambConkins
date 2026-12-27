@@ -1,4 +1,5 @@
-// Original space-disco race loop for the 3D kart game (composed for ShambConkins, no borrowed melody): octave bass,
+// Every course has its own original song: the classic four share the space-disco loop below, the others are made from their theme's recipe
+// (act/songs.js, played by table/tunes.js). Original space-disco race loop for the 3D kart game (composed for ShambConkins, no borrowed melody): octave bass,
 // sparkling arpeggios, a square-wave lead and four-on-the-floor drums, scheduled ahead on the WebAudio clock.
 // The game calls tick() every frame; tempo rises on the final lap.
 const CH=[[62,66,69,73],[59,62,66,69],[55,59,62,66],[57,61,64,67],[62,66,69,73],[59,62,66,69],[55,59,62,66],[57,61,64,67]];
@@ -13,7 +14,7 @@ const LEAD=[[0,0,78,2],[0,2,81,2],[0,4,78,2],[0,6,76,2],[0,8,74,4],[0,12,76,2],[
  [6,0,79,4],[6,4,78,2],[6,6,76,2],[6,8,74,2],[6,10,71,2],[6,12,74,4],
  [7,0,76,4],[7,4,73,2],[7,6,76,2],[7,8,69,8]];
 const hz=m=>440*Math.pow(2,(m-69)/12);
-function createKartMusic(ac,{transpose=0,volume=.05}={}){
+function discoLoop(ac,{transpose=0,volume=.05}={}){
  if(!ac)return null;
  const master=ac.createGain();master.gain.value=volume;master.connect(ac.destination);
  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;lp.connect(master);
@@ -40,5 +41,14 @@ function createKartMusic(ac,{transpose=0,volume=.05}={}){
   victory(){const t=ac.currentTime+.05;[74,78,81,86,85,86].forEach((m,i)=>tone(hz(m+transpose),t+i*.13,i===5?.7:.14,'square',.13,{cut:3500}));stopped=true;},
   stop(){stopped=true;try{master.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{master.disconnect();}catch{}},400);}catch{}}
  };
+}
+// a course's song: {tick, setRate, victory, stop}; the final lap plays it faster
+function createKartMusic(s,ac,recipe,{transpose=0}={}){
+ if(!ac)return null;if(!recipe||recipe.old)return discoLoop(ac,{transpose:transpose+(recipe?.transpose||0)});
+ const {makeSong}=require("src/engines/act/songs.js"),{createTune}=require("src/engines/table/tunes.js");
+ const song=makeSong({id:'kart-'+recipe.style+recipe.seed,bpm:recipe.bpm,key:recipe.key,minor:recipe.minor,prog:recipe.prog,style:recipe.style,seed:recipe.seed}),fast=createTune(s,{...song,id:song.id+'-fast',bpm:Math.round(recipe.bpm*1.12)}),slow=createTune(s,song);
+ let cur=null,done=false,rate=1;const horn=()=>{const t0=ac.currentTime+.05;[67,71,74,79,78,79].forEach((m,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t0+i*.13);g.gain.linearRampToValueAtTime(.035,t0+i*.13+.01);g.gain.linearRampToValueAtTime(0,t0+i*.13+(i===5?.8:.13));o.connect(g).connect(ac.destination);o.start(t0+i*.13);o.stop(t0+i*.13+.9);});};
+ const want=()=>rate>1?fast:slow;
+ return {tick(){if(done)return;const w=want();if(cur!==w){cur?.stop();cur=w;w.start();}},setRate(r){rate=r;},victory(){done=true;cur?.stop();cur=null;try{horn();}catch{}},stop(){done=true;cur?.stop();cur=null;}};
 }
 Object.assign(exports,{createKartMusic});
