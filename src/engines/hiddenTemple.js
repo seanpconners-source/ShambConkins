@@ -227,5 +227,7 @@ async function hiddenTemple(s){
   cut('trio',{cheer:1,holdUp:won});SD.crowd('applause',.5);await say(won?'bye-win':'bye-lose',{cuts:[[.2,()=>cut('host')],[.76,()=>cut('trio',{cheer:1,holdUp:won,pose:'wave'})]]});
   cut('credits',{credT:G.T});G.music(SONGS.theme,1);SD.crowd('applause',.4);await T.step({frame(){if(S.credEnd&&this.t>3||st.fast||this.t>60)this.end();},tap(){if(this.t>.8)this.end();},auto(){this.end();}});G.music(null);
   const sc=S.pts.map(v=>Math.round(v)),text=`${S.names.join(' & ')}, the ${TEAM[S.teams[S.us].team].name}: ${won?'out of the temple!':label}${loot.length?' · won '+loot.join(', '):''}`;
+  // two of you are ONE team: the result is the team's (won = out of the temple with the artifact), each one's points stand beside it
+  if(!alone){s.cooperative=true;s.teamResult={kind:'survival',title:won?'OUT OF THE TEMPLE!':'The temple keeps it',text,won:!!won,tied:false,humanTotal:sc[0]+sc[1],cpuTotal:0,cpuScores:[0,0],duration:0};}
   if(alone){if(s.solo)soloFinish(s,sc[0],won?1:0,text,won);else s.finish([sc[0]],text);}else G.finish(sc,text);}}
 Object.assign(exports,{hiddenTemple});
