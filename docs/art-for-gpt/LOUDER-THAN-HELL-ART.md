@@ -149,9 +149,9 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
 - ✅ **`foe-ship.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-ship-guide.png`  
   A flying enemy coming at us, front view, centred: a black pointed star fighter with flame decals. Two animation steps and an attack pose.
 - ⬜ **`boss-cab.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-cab-guide.png`  
-  A headliner, facing us, filling the cell: a battered yellow checker taxi flying straight at us, giant, headlights blazing, a grinning chrome grille like a mouth, a burning meter on the roof, a skeleton driver behind the glass. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the two headlights and the meter on the roof) must sit exactly on the pink rings.
+  A headliner, facing us, filling the cell: a battered yellow checker taxi flying straight at us, giant, headlights blazing, a grinning chrome grille like a mouth, a burning meter on the roof, a skeleton driver behind the glass; the same car as in our finished picture foe-biker (see ingame-cab), now big and rich in detail. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the two headlights and the meter on the roof) must sit exactly on the pink rings.
 - ⬜ **`boss-bomber.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-bomber-guide.png`  
-  A headliner, facing us, filling the cell: a giant black WWII bomber flying straight at us, seen from the front: glass nose with a skeleton gunner in green light, four propeller engines, patched wings, bat nose art, no real insignia. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the four engines and the glass nose) must sit exactly on the pink rings.
+  A headliner, facing us, filling the cell: a giant black WWII bomber flying straight at us, seen from the front: glass nose with a skeleton gunner in green light, four propeller engines, patched wings, bat nose art, no real insignia; the same plane as in our finished picture foe-ship (see ingame-bomber), now big and rich in detail. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the four engines and the glass nose) must sit exactly on the pink rings.
 - ⬜ **`boss-core.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-core-guide.png`  
   A headliner, facing us, filling the cell: the Loc-Nar with its shell torn open: a boiling green ball with one huge eye of light, lightning, screaming faces pushing out of the surface, thorns of green glass all round. Four poses, same thing and size, always in the same place of the cell: waiting, attack 1, attack 2, hit and burning. The weak spots (the eye and three screaming mouths) must sit exactly on the pink rings.
 - ⬜ **`helm-horn.png`** · 1280x256 · 5 cells of 256x256 · guide: `metal-templates/helm-horn-guide.png`  
@@ -386,7 +386,7 @@ No transparency. The left edge must continue at the right edge (textures also to
 - ⬜ **`crowd.png`** · 2048x512 · guide: `metal-templates/crowd-guide.png`  
   A strip of a concert crowd from behind: monsters, skeletons, vikings, raised horns, fists and lighters, dark against the light. Transparent PNG above the heads. The bottom edge is full. Repeats left to right without a seam.
 
-## 7. Pictures (77)
+## 7. Pictures (72)
 
 Full pictures, no transparency, no text, no frame.
 
@@ -444,16 +444,6 @@ Full pictures, no transparency, no text, no frame.
   Seamless texture of a liquid seen from above: liquid chrome with pink and blue neon reflections. Repeats both ways.
 - ⬜ **`fall-slime.png`** · 512x512  
   Seamless texture of a liquid seen from above: dark green glowing slime. Repeats both ways.
-- ⬜ **`drop-lava.png`** · 512x512  
-  Seamless texture of a waterfall of lava, seen from the front, streaks running straight down. Repeats both ways.
-- ⬜ **`drop-acid.png`** · 512x512  
-  Seamless texture of a waterfall of green acid, seen from the front, streaks running straight down. Repeats both ways.
-- ⬜ **`drop-ice.png`** · 512x512  
-  Seamless texture of a waterfall of ice water and snow, seen from the front, streaks running straight down. Repeats both ways.
-- ⬜ **`drop-sand.png`** · 512x512  
-  Seamless texture of a waterfall of red sand and stones, seen from the front, streaks running straight down. Repeats both ways.
-- ⬜ **`drop-slime.png`** · 512x512  
-  Seamless texture of a waterfall of glowing green slime, seen from the front, streaks running straight down. Repeats both ways.
 - ⬜ **`page-prologue-1.png`** · 1200x1200  
   Story panel: A green glowing ball the size of a house comes down through a stormy sky over a volcano land, everything lit green from above, a tiny concert stage below. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
 - ⬜ **`page-prologue-2.png`** · 1200x1200  
@@ -545,7 +535,7 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`page-end-solo-3.png`** · 1200x1200  
   Story panel: A black record with a golden glow on a pillow of dust, two empty stools beside it, a spotlight. Painted like a frame of the 1981 film. The important thing in the MIDDLE (the sides or the top and bottom third get cut off, it depends on the phone); the top fifth calm (the caption lies on it). No words, no speech bubbles.
 
-## 8. See-through bands that repeat upward (6)
+## 8. See-through bands that repeat upward (11)
 
 Transparent background (real alpha). The TOP edge must continue at the BOTTOM edge, so the band can run along without a seam. The game also uses them lying on their side.
 
@@ -561,3 +551,13 @@ Transparent background (real alpha). The TOP edge must continue at the BOTTOM ed
   A boss weapon that goes right across the screen, painted upright: a heavy glowing iron chain, big links. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ✅ **`beam-amp.png`** · 512x1024 · guide: `metal-templates/beam-amp-guide.png`  
   A boss weapon that goes right across the screen, painted upright: a blast of the Loc-Nar: jagged green lightning inside glowing green light. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
+- ⬜ **`drop-lava.png`** · 512x512 · guide: `metal-templates/drop-lava-guide.png`  
+  A waterfall of lava from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-acid.png`** · 512x512 · guide: `metal-templates/drop-acid-guide.png`  
+  A waterfall of green acid from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-ice.png`** · 512x512 · guide: `metal-templates/drop-ice-guide.png`  
+  A waterfall of ice water and snow from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-sand.png`** · 512x512 · guide: `metal-templates/drop-sand-guide.png`  
+  A waterfall of red sand and stones from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.
+- ⬜ **`drop-slime.png`** · 512x512 · guide: `metal-templates/drop-slime-guide.png`  
+  A waterfall of glowing green slime from the front, streaks running straight down, bold ink shapes. It fills the width; the left and right edge are ragged, see-through outside them.

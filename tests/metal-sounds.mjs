@@ -4,10 +4,10 @@ const mod=(f,deps={})=>{const m={exports:{}};new Function('require','exports','m
 const {SOUNDS}=mod('src/data/metalSounds.js'),pack=fs.readFileSync('assets/music/metal-sfx.mp3');let bad=0,n=0,end=0;const no=t=>{bad++;console.log('BAD',t);};
 for(const [k,v] of Object.entries(SOUNDS)){if(!v.length)no(k+' has no take');for(const [at,len] of v){n++;if(at!==end)no(`${k} doesn't follow the clip before it`);end=at+len;if(len<600||pack[at]!==0xff||(pack[at+1]&0xe0)!==0xe0)no(`${k} is not an mp3 at byte ${at}`);}}
 if(end!==pack.length)no(`table ends at ${end}, the file at ${pack.length}`);
-const src=fs.readFileSync('src/engines/louderThanHell.js','utf8'),boss=fs.readFileSync('src/engines/metal/bosses.js','utf8'),{STAGES}=mod('src/data/metalStages.js');
+const src=['src/engines/louderThanHell.js',...fs.readdirSync('src/engines/metal').map(f=>'src/engines/metal/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n'),boss=fs.readFileSync('src/engines/metal/bosses.js','utf8'),{STAGES}=mod('src/data/metalStages.js');
 const {RECIPES}=mod('src/engines/act/sfx.js',{'src/audio.js':{audioContext:()=>null},'src/state.js':{store:{}}});
-const want=new Set([0,1,2].map(i=>'shot-'+i));for(const q of STAGES)want.add('amb-'+q.k).add('roar-'+q.k);for(const m of boss.matchAll(/look:'(stick|light|tongue|note|hammer|chain|amp)'/g))want.add('beam-'+m[1]);
-for(const m of src.matchAll(/snd\('([a-z-]+[a-z])'/g))want.add(m[1]);for(const m of src.match(/const CRY=[^\n]*/)[0].matchAll(/:'([a-z-]+)'/g))want.add(m[1]);
+const want=new Set([0,1,2].map(i=>'shot-'+i));for(const q of STAGES)want.add('amb-'+q.place).add('roar-'+(q.roar||q.place));for(const m of boss.matchAll(/'(stick|light|tongue|note|hammer|chain|amp)'/g))want.add('beam-'+m[1]);
+for(const m of src.matchAll(/snd\('([a-z-]+[a-z])'/g))want.add(m[1]);{const c=src.match(/const CRY=\{([^}]*)\},DIE=\{([^}]*)\}/);for(const m of (c[1]+c[2]).matchAll(/:'([a-z-]+)'/g))want.add(m[1]);}
 for(const k of want)if(!SOUNDS[k])no('no recording for '+k);
 for(const m of src.matchAll(/sfx\.play\('([a-z-]+)'/g))if(!SOUNDS[m[1]]&&!RECIPES[m[1]])no('nothing plays for '+m[1]);
 for(const k in SOUNDS)if(!want.has(k)&&!src.includes(`'${k}'`))no('never played: '+k);

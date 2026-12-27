@@ -25,7 +25,7 @@ async function louderThanHell(s){
  let view=null;const need=k=>[...COMMON,...ofStage(STAGES.find(q=>q.k===k).place),...ofStage(k),'sky-'+(STAGES.find(q=>q.k===k).sky||'')].filter((n,i,a)=>SLOTS[n]&&a.indexOf(n)===i);
  X.view=(k,fresh=false)=>{if(view&&(view.k!==k||fresh)){const old=STAGES.find(q=>q.k===view.k).place;view.free();view=null;if(old!==STAGES.find(q=>q.k===k).place)A.drop(ofStage(old));}if(!view)view=makeView(St,G,A,k,{who:[X.who(0),X.who(1)],mates:X.mates.map(m=>m?.id),helms:X.helms()});return view;};X.need=need;X.STAGES=STAGES;
  X.helms=()=>[sv.v.helm[0]||'horn',sv.v.helm[1]||'wing'];
- X.prep=async k=>{const L=STAGES.find(q=>q.k===k),files=[...ofStage(L.place),...ofStage(k),'sky-'+(L.sky||'')].filter(n=>SLOTS[n]);await s.getReady?.(files.map(n=>`art:${KIT.key}:${n}`),{label:'Unloading the truck',decode:false});await A.ready(need(k),9000);};
+ X.prep=async k=>{const L=STAGES.find(q=>q.k===k),dirs=[SONGS.stage[k],SONGS.stage[k]&&SONGS.stage[k]+'-boss',SONGS.anyBoss,SONGS.near[k]].filter(Boolean);void book.warm(dirs);const files=[...ofStage(L.place),...ofStage(k),'sky-'+(L.sky||'')].filter(n=>SLOTS[n]);await s.getReady?.(files.map(n=>`art:${KIT.key}:${n}`),{label:'Unloading the truck',decode:false});await A.ready(need(k),9000);};
  await G.run(()=>require('src/engines/metal/tour.js').tour(X));}
 const duelScore=(skill,r,short)=>Math.round((short?.45:1)*(7000+21000*skill+7000*r));
 Object.assign(exports,{louderThanHell,duelScore});

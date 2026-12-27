@@ -34,8 +34,9 @@ const start = async () => {await page.goto(URL_); await page.waitForFunction(() 
   await until(() => {const d = ShambConkins.store.session?.debug; if (d?.book && d.G) return true; const q = [...document.querySelectorAll('#dialog button')].find(e => /start|play/i.test(e.textContent)); q?.click(); return false;}, 40000);
   await until(() => ShambConkins.store.session.debug.hits().some(h => h.id === 'songs'), 40000);};
 const hit = async id => {await until(`ShambConkins.store.session.debug.hits().some(h=>h.id===${JSON.stringify(id)})`); const p = await D(`(()=>{const G=ShambConkins.store.session.debug.G,h=G.hits.find(h=>h.id===${JSON.stringify(id)}),r=G.c.getBoundingClientRect();return [r.left+(h.X+h.w/2)*r.width/G.W,r.top+(h.Y+h.h/2)*r.height/G.H];})()`); await page.mouse.click(...p);};
-const level = () => D(() => {const d = ShambConkins.store.session.debug; void d.level('skull').catch(() => {}); return true;}), song = () => D(() => {const t = ShambConkins.store.session.debug.G.tune; return t && {name: t.song?.name, at: t.at, from: t.song?.from};});
+const level = () => D(() => {const d = ShambConkins.store.session.debug; void d.level('skull'); return true;}), song = () => D(() => {const t = ShambConkins.store.session.debug.G.tune; return t && {name: t.song?.name, at: t.at, from: t.song?.from};});
 await start();
+for (let i = 0; i < 50 && !asked; i++) await page.waitForTimeout(100);
 ok(asked >= 1, 'the game looks at the GitHub folder when it opens');
 ok(await until(() => ShambConkins.store.session.debug.book.songs('01-skull-canyon').length === 1), 'the song on GitHub is in its slot');
 const f1 = await D(async () => {const B = ShambConkins.store.session.debug.book; return B.file(B.next('01-skull-canyon'));});
