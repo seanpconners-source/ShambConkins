@@ -3,6 +3,7 @@
 ## Unreleased
 - Louder Than Hell: every single thing on screen can be a picture now (the drawn version stays until its picture arrives). Fixed: the full-screen button covered BACK on the setlist with the phone sideways, and the How to Play button covered its text on short screens.
 - Louder Than Hell sounds like a film now: real recorded effects instead of synth beeps. Ray guns that grow with your power, wing beats and screeches, steel on steel, a taxi horn behind you, bomber engines overhead, a gong for every headliner, and each boss has its own voice and weapons. Every world has its own quiet background.
+- Louder Than Hell plays real songs: every level, every boss, the title screen and the victory have their own song folder on GitHub. Put an mp3 in one and it plays the next time the game opens, no update needed. The new SONGS page on its menu lets you hear them, pick one, or try a song from your own phone (it stays on that phone). The built-in tunes play where there is no song yet.
 - Two of its bosses are now called the Barbarian Leader and the Undead Aviator, as on their name signs.
 
 ## v0.102.6

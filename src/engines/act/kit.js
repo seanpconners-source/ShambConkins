@@ -115,8 +115,10 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  // pad(id,X,Y,r,on,alpha) for the touch buttons by id and 'stick' / 'knob'
  G.skin=null;G.btn=o=>{const hot=G.pressId===o.id&&G.T-G.pressT<.16;G.hits.push(V.button(x,{...o,hot,bare:!!G.skin?.btn?.(o,hot)}));};G.hit=(id,X,Y,w,h,on=true)=>{G.hits.push({id,X,Y,w,h,on});};
  G.dim=(a=.6)=>{x.fillStyle=`rgba(5,4,8,${a})`;x.fillRect(0,0,s.W,s.H);};
- // ---- song: a name in table/tunes.js, a song object (songs.js) or null
- G.music=(t,level=1)=>{const n=typeof t==='string'?t:t?.id||'';if(tune&&n===tuneName){tune.level(level);return;}tune?.stop();tune=null;tuneName=n;if(!t)return;tune=createTune(s,t);tune.level(level);tune.start();};
+ // ---- song: a name in table/tunes.js, a song object (songs.js) or null. G.book = a song book (src/songFiles.js): a song object with
+ //      folder:'slot' (or a list to try in order) plays the owner's recording from that folder, and itself when there is none
+ G.book=null;Object.defineProperty(G,'tune',{get:()=>tune});
+ G.music=(t,level=1)=>{const n=typeof t==='string'?t:t?.id||'';if(tune&&n===tuneName){tune.level(level);return;}tune?.stop();tune=null;tuneName=n;if(!t)return;tune=t.folder&&G.book?require('src/engines/act/songTune.js').songTune(s,G.book,t.folder,t.voices?()=>createTune(s,t):null):createTune(s,t);tune.level(level);tune.start();};
  G.musicLevel=v=>tune?.level(v);G.songPos=()=>tune?.pos?.()??null;if(song)G.music(song);
  // ---- input
  const ptr=new Map();G.ptr=ptr;let pad=null;G.pad=o=>{pad=makePad(s,c,G,{np:G.np,...o});return pad.on(true);};G.padOff=()=>{pad?.on(false);};

@@ -968,7 +968,11 @@
   "src/engines/mw/carInside.js",
   "src/engines/mw/travelRooms.js",
   "src/engines/mw/country.js",
-  "src/data/metalSounds.js"
+  "src/data/metalSounds.js",
+  "src/songFiles.js",
+  "src/engines/act/songTune.js",
+  "src/engines/act/songPage.js",
+  "src/data/metalSongs.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

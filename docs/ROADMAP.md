@@ -139,7 +139,7 @@ movie or show, golf settles everything) · Newlywed = 70s SET, you two against f
 NEON CASINO CITY · baseball = fix ALL of batting, pitching, fielding + running, looks + atmosphere · off-road racer = MAD MAX wasteland.
 Order of work: art kits first (owner makes pictures meanwhile), then the games. All built (Dec 25, v0.101.0), waiting for the owner to play them on a real phone and for his pictures (kits: docs/art-for-gpt/START-HERE.md):
 - **R120** `[verify]` platformer (H27) · **R121** `[verify]` golf RPG (R102) · **R122** `[verify]` Mega Man-style + its warp world (H21) ·
-  **R123** `[verify]` Heavy Metal rail shooter (H20) · **R124** `[verify]` wasteland off-road racer (H7) · **R125** `[verify]` army gate runner (H5) ·
+  **R123** `[verify]` Heavy Metal rail shooter (H20; Dec 27: its songs are the owner's to swap on GitHub, assets/music/louder-than-hell) · **R124** `[verify]` wasteland off-road racer (H7) · **R125** `[verify]` army gate runner (H5) ·
   **R126** `[verify]` Lucy's chocolate factory (H2) · **R127** `[verify]` SUR bartending (H33) · **R128** `[verify]` movie link + box office + Boggle
   (H31, H32, H29) · **R129** `[verify]` Seanic Zone 2 (R96) · **R130** `[verify]` more pricing games (R68) · **R131** `[verify]` Newlywed Game (R109) ·
   **R132** `[verify]` more Sitabout courses (R99) · **R133** `[verify]` more Pro Tour courses + modes (R100) · **R134** `[verify]` Workaholics (R91) ·
