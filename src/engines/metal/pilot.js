@@ -9,5 +9,5 @@ function pilot(w,skill=.7){const p=w.p,look=.55+.75*skill;let best=null,bv=1e9;c
   if(c<bv){bv=c;best=[x,y];}}
  const dx=best[0]-p.x,dy=best[1]-p.y,danger=w.orbs.some(o=>o.z>-9&&Math.hypot(o.x-p.x,o.y-p.y)<2);
  return {x:S.clamp(dx*.9,-1,1),y:S.clamp(dy*.9,-1,1),fire:(w.t%1.9)<1.75,rollP:danger&&w.t%.4<.05&&skill>.4,bombP:p.hp<30&&p.bombs>0&&(w.orbs.length>10||!!w.boss)&&w.t%1<.02};}
-function target(w){const it=w.items.filter(q=>q.z<-4&&q.z>-60)[0];if(it)return {x:it.x,y:it.y,k:1.2};if(w.boss){const s=w.boss.q.spots[Math.floor(w.t/2.4)%w.boss.q.spots.length];return {x:S.clamp(w.boss.x+s[0],-9,9),y:S.clamp(w.boss.y+s[1],1.5,11),k:.8};}let f=null,b=1e9;for(const q of w.foes){if(q.z>-12||q.z<-100)continue;const d=Math.hypot(q.x-w.p.x,q.y-w.p.y)-q.z*.05;if(d<b){b=d;f=q;}}return f?{x:f.x,y:f.y,k:.7}:{x:0,y:5,k:.2};}
+function target(w){const it=w.items.filter(q=>q.z<-4&&q.z>-60)[0];if(it)return {x:it.x,y:it.y,k:1.2};if(w.boss){const s=w.boss.sp[Math.floor(w.t/2.4)%w.boss.sp.length];return {x:S.clamp(w.boss.x+s.dx,-9,9),y:S.clamp(w.boss.y+s.dy,1.5,11),k:.8};}let f=null,b=1e9;for(const q of w.foes){if(q.z>-12||q.z<-100)continue;const d=Math.hypot(q.x-w.p.x,q.y-w.p.y)-q.z*.05;if(d<b){b=d;f=q;}}return f?{x:f.x,y:f.y,k:.7}:{x:0,y:5,k:.2};}
 Object.assign(exports,{pilot});

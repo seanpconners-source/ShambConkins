@@ -36,7 +36,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | The Shamb of Persia | `SHAMB-OF-PERSIA-ART.md` | 44 | The Shamb of Persia — Art |
 | Seanic: Shamb Vegas Zone | `kit-seanic-shamb-vegas-part1..3of3.zip` | 42 | Seanic: Shamb Vegas Zone — Art |
 | Mega Shamb: Rise of the Machines | `kit-mega-shamb.zip` | 59 | Mega Shamb: Rise of the Machines — Art |
-| Heavy Metal: Louder Than Hell | `kit-louder-than-hell.zip` | 62 | Heavy Metal: Louder Than Hell — Art |
+| Heavy Metal: Louder Than Hell (first 62 ALL IN, v0.102.6; the bigger list is in TALLY-CLAUDE-2026-12-27-0525-HEAVY-METAL) | `kit-louder-than-hell.zip` | 62 | Heavy Metal: Louder Than Hell — Art |
 | Mad Max: Thunder Rally | `THUNDER-RALLY-ART.md` | 59 | Mad Max: Thunder Rally — Art |
 | Do You Want to Live Forever? | `kit-live-forever.zip` | 55 | Do You Want to Live Forever? — Art |
 | I Love Lucy: Speed It Up a Little! | `kit-lucy-chocolates.zip` | 22 | I Love Lucy: Speed It Up a Little! — Art |
