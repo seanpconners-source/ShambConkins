@@ -63,6 +63,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | City textures, batch 8 | `kit-city-textures-batch8-part1..4of4.zip` | 43 | City Textures — Batch 8 |
 | City cars (19 models) | `kit-city-cars.zip` | 19 | City Cars — Art |
 | City radio station logos | `kit-city-radio-logos.zip` | 9 | City Radio Logos — Art |
+| Legends of the Hidden Temple (Dec 27) | `kit-hidden-temple-part1..2of2.zip` | 233 | Legends of the Hidden Temple — Art |
 | Family Squabble (told you about it on Dec 24) | `family-squabble-art-kit.zip` (in Art Tally itself) | 47 | **36 IN (v0.102.2)**; still wanted: `logo`; the ten `host-*` on hold |
 
 ## 4. Characters and items

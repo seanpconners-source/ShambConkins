@@ -17,6 +17,8 @@ I will give you one line at a time: a file name, an exact size in pixels and wha
 - Then the `body-...` sheets, `host` and `guard`, the four backdrops, the artifacts (`relic-...`).
 - The `item-...`, `puzzle-...` and `legend-...` pictures last.
 
+The `ingame-...` pictures are screenshots of the game as it is now: look at them first, they show where everything goes and how big it is.
+
 
 The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/temple/` on GitHub or to the Drive folder "Legends of the Hidden Temple — Art" and tell Claude **"import the new art"**.
 
@@ -480,7 +482,7 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`room-throne.png`** · 1320x900  
   The Throne of the Pretender, one room of the temple seen straight from the front like a doll's house: a red carpet with gold edges and a golden sun hanging in the middle of the wall. Free: the throne. The floor line is at 86% of the height, the doorways at the left and right edge stay plain wall. No people, no doors. The game puts its own things in front of it, see the right half of the in-game picture: do NOT paint those.
 - ⬜ **`room-pots.png`** · 1320x900  
-  The King's Storeroom, one room of the temple seen straight from the front like a doll's house: the storeroom of a king, plain sand-coloured wall, a wooden shelf board at 48% of the height. Free: the pots and a gold lock on the wall. The floor line is at 86% of the height, the doorways at the left and right edge stay plain wall. No people, no doors. The game puts its own things in front of it, see the right half of the in-game picture: do NOT paint those.
+  The King's Storeroom, one room of the temple seen straight from the front like a doll's house: the storeroom of a king, plain sand-coloured wall. Free: two rows of pots, the shelves under them and a gold lock on the wall. The floor line is at 86% of the height, the doorways at the left and right edge stay plain wall. No people, no doors. The game puts its own things in front of it, see the right half of the in-game picture: do NOT paint those.
 - ⬜ **`room-monkey.png`** · 1320x900  
   The Shrine of the Silver Monkey, one room of the temple seen straight from the front like a doll's house: cold blue-gray stone, a soft light from above in the middle. Free: a stone plinth in the middle and three pieces of a silver statue. The floor line is at 86% of the height, the doorways at the left and right edge stay plain wall. No people, no doors. The game puts its own things in front of it, see the right half of the in-game picture: do NOT paint those.
 - ⬜ **`room-observatory.png`** · 1320x900  

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (next: v0.105.0)
+**New game show: Legends of the Hidden Temple**
+- **A whole episode, from the opening to the credits.** Channel 52 in the game show guide. Olmec talks, Kirk Fogg swings in on a rope, and six teams line up. It is cut like the real broadcast: Olmec in close-up, the crowd, the brown storybook pages, the stone clock, captions, and the long side view of the temple.
+- **You two are one team.** Pick your colour: Red Jaguars, Blue Barracudas, Green Monkeys, Orange Iguanas, Purple Parrots or Silver Snakes. Alone, a partner from the ShambConkins cast comes along. The other teams are characters too, in helmets and team shirts. It also plays on two phones.
+- **The Moat:** four ways across (rope swing, stepping stones, a raft, a slippery log). Only the first four teams go on.
+- **The Steps of Knowledge:** Olmec tells tonight's legend and asks about it. Stomp when you know the answer. There are twelve legends, and most of them really happened: Tycho Brahe's golden nose, Napoleon and the rabbits, the Great Emu War, the dancing plague.
+- **Three Temple Games** for the Pendants of Life, two different ones every time from eight kinds, and a tie-breaker on the steps.
+- **The Temple Run:** three minutes, twelve rooms out of eighteen, laid out differently in every episode. Put the silver monkey together, hide from three temple guards, find the artifact and get out again. The camera runs along with you.
+- Prizes, goodbyes and credits at the end, commercials in between. Win it and Olmec himself can join your characters.
+- The other shows have a commercial for it now.
+
 ## v0.104.1
 - More work on an unfinished Test Game.
 

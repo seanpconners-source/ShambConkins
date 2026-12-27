@@ -19,6 +19,8 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner, Dec 27 2026: Legends of the Hidden Temple
+- **R142** `[verify]` "The entire thing. Formatted exactly like the show with all games and everything... from the intro to the credits... look like a real broadcast": built (id `hidden-temple`, guide CH 52), unreleased. Open: GPT's pictures (233, `docs/art-for-gpt/HIDDEN-TEMPLE-ART.md`); real clips of Olmec or the show's theme only if the owner finds them (drop-in names in `src/engines/temple/sound.js`).
 ### Owner's notes, Dec 24 2026 (the everything round: "DO ALL OF THIS... dont stop until all of this is completed", then release with all unreleased work)
 All built and `[verify]`: released together Dec 24; the owner plays them next.
 - **D1 D2 D3 D10** rebuild the bad games: Paint Can, Cone Chaos, Death Proof, South Park Dodgeball (Super Dodge Ball).
