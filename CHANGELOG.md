@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.105.0
 **Heavy Metal: Louder Than Hell is a new game now**
 - **A tour with a story.** Something green ate every song on Earth. Comic pages and flight scenes before and after every show, a map with ten shows, two roads out of nearly every one, and five different endings. The road you take and the friends you keep decide which one you see.
 - **You really fly through places.** Canyons, gorges, caves, a dragon's throat, asteroid belts, a cloud sea full of bombers, neon streets, a frozen cathedral, a foundry and the inside of the Loc-Nar, all winding, climbing and diving. Collapsing walls, doors, hammers, floods you have to outrun, things that jump out at you.
@@ -11,9 +11,9 @@
 - **Two riders together**, on one phone or on two, through the whole tour, or against each other for the better score.
 - New moves: boost, brake, somersault. New ways to play: setlist, boss rush, practice.
 - Checkpoints, three difficulties, medals and stars, a tour that waits for you, auto fire, turned-round steering, stick speed, camera distance, story on or off, calmer shaking and flashes.
-- **Everybody talks.** More than 600 spoken lines: a storyteller for the comic pages, your three wingmates (each part exists as a man and as a woman, whoever is flying with you), the Loc-Nar, the rival band, the man who calls out the headliners, and every headliner with a voice of his own. The music steps back while somebody speaks. OPTIONS > TALKING turns it to blips or text only.
+- **Everybody talks.** More than 600 voice clips: a storyteller for the comic pages, your three wingmates (each part exists as a man and as a woman, whoever is flying with you), the Loc-Nar, the rival band, the man who calls out the headliners, and every headliner with a voice of his own. The music steps back while somebody speaks. OPTIONS > TALKING turns it to blips or text only.
 - The whole script was rewritten to be spoken. Watch for two round hills in Skull Canyon and a kid in an orange hood.
-- **Music for the cutscenes:** 15 new song folders with orchestra music in them, each naming the track of the film's score it stands in for. Swap them on GitHub or try your own from your phone, like the other songs.
+- **Music for the cutscenes:** 15 new song folders, each naming the track of the film's score that fits it, with free orchestra pieces by Kevin MacLeod (incompetech.com, CC BY 4.0) in them until then. Swap them on GitHub or try your own from your phone, like the other songs.
 - **Pick where a song starts:** every song on the SONGS page has a slider. For everybody: put the time at the end of the file's name ("Song @1-05.mp3").
 - SONGS has three tabs now: levels, bosses, cutscenes.
 - **New sound for the first (green) laser:** a snap and a falling tone with some body, a small brother of the blue one.
