@@ -5,7 +5,8 @@
 // API: createRenderer(canvas) -> R | null
 //   R.texture(src,{repeat,mips}) ; R.mesh(arrays,{dynamic}) ; R.update(mesh,arrays) ; R.character(skm, texLookup)
 //   R.begin({w,h,view,proj,eye,sun,sky,ground,fog,fogNear,fogFar,clear}) ; R.draw(mesh,model,{tex,tint,alpha,unlit,dents})
-//   City extras (all off unless given): begin({shadowK,lights:{n,pos,col,dir},stars,moon}), draw(...,{emis,glow,lit,win}) = lit windows, shadowBegin/Draw/End
+//   City extras (all off unless given): begin({shadowK,lights:{n,pos,col,dir},stars,moon}), draw(...,{emis,glow,lit,win}) = lit windows, shadowBegin/Draw/End,
+//   draw(...,{gloss,ga:1}) = the gloss scaled per vertex by its colour's alpha (cars: paint, chrome, plastic, rubber in one mesh)
 //   R.drawChar(char,rig,model,{tint,texs:{mat:texture} per-draw texture swap}) ; R.drawSkinned(geo,rig,model,{tex}) ; R.lost ; R.destroy()
 const {mul}=require("src/engines/trun/skel.js");
 
@@ -23,6 +24,7 @@ float sunShadow(vec3 wp,vec3 N){if(uShadowK<=0.)return 1.;
  float t=uSBox.x;float s=texture(uShadow,vec3(c.xy+vec2(-t,-t),c.z-uSBox.y))+texture(uShadow,vec3(c.xy+vec2(t,-t),c.z-uSBox.y))
   +texture(uShadow,vec3(c.xy+vec2(-t,t),c.z-uSBox.y))+texture(uShadow,vec3(c.xy+vec2(t,t),c.z-uSBox.y));s*=.25;
  vec2 e=min(c.xy,1.-c.xy);float edge=clamp(min(e.x,e.y)*uSBox.z,0.,1.);return mix(1.,s,uShadowK*edge);}
+float gMul=1.;// per-vertex gloss (the city's cars: vertex alpha, draw {ga:1})
 vec4 shadeE(vec3 base,vec3 n,vec3 wp,vec3 emis){
  vec3 N=normalize(n),V=normalize(uEye-wp);
  vec3 lin=toLin(base)*uTint.rgb;
@@ -34,8 +36,8 @@ vec4 shadeE(vec3 base,vec3 n,vec3 wp,vec3 emis){
   float cone=uPLD[i].w>0.?smoothstep(uPLD[i].w,mix(uPLD[i].w,1.,.5),dot(-L,uPLD[i].xyz)):1.;
   col+=lin*uPLC[i].rgb*(a*a)*cone*(max(dot(N,L),0.)*.8+.2);}
  float rim=pow(1.-max(dot(N,V),0.),3.);col+=lin*uSky*rim*.6;
- if(uGloss>0.){vec3 Rf=reflect(-V,N);float up=clamp(Rf.y,-1.,1.);vec3 env=up>0.?mix(uSky*1.25,uSky*.55+uSunCol*.05,pow(1.-up,3.)):uGround*.45;float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);
-  col=mix(col,env,clamp(fr*uGloss*1.2+.06*uGloss,0.,1.));vec3 Hs=normalize(uSun+V);col+=uSunCol*pow(max(dot(N,Hs),0.),180.)*uGloss*2.2*sh*step(0.,dot(N,uSun));}
+ float gl=uGloss*gMul;if(gl>0.){vec3 Rf=reflect(-V,N);float up=clamp(Rf.y,-1.,1.);vec3 env=up>0.?mix(uSky*1.25,uSky*.55+uSunCol*.05,pow(1.-up,3.)):uGround*.45;float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);
+  col=mix(col,env,clamp(fr*gl*1.2+.06*gl,0.,1.));vec3 Hs=normalize(uSun+V);col+=uSunCol*pow(max(dot(N,Hs),0.),180.)*gl*2.2*sh*step(0.,dot(N,uSun));}
  // sun glints (Fresnel) and, in the rain, ground that is darker, glossy and mirrors the sky
  float wk=uWet*smoothstep(.8,.97,N.y);if(uSpec>0.||wk>0.){vec3 H=normalize(uSun+V);float nh=max(dot(N,H),0.),fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);
   col*=1.-wk*.38;col+=uSunCol*pow(nh,mix(40.,260.,wk))*(uSpec+wk*2.5)*fr*sh*step(0.,dot(N,uSun))*4.;col=mix(col,toLin(uSky)*.9,fr*wk*.6);}
@@ -66,9 +68,9 @@ in vec3 aP;in vec3 aN;in vec2 aU;in vec4 aC;uniform mat4 uM,uVP;out vec3 vW,vN;o
 uniform vec4 uDent[6];uniform vec4 uDentP[6];uniform float uDentN;
 void main(){vec3 p=aP;for(int i=0;i<6;i++){if(float(i)>=uDentN)break;float k=1.-length(p-uDent[i].xyz)/uDent[i].w;if(k>0.)p+=uDentP[i].xyz*k*k;}vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vC=aC;gl_Position=uVP*w;}`;
 const FS_MESH=HEAD+LIGHT+`
-in vec3 vW,vN;in vec2 vU;in vec4 vC;uniform sampler2D uT,uE;uniform float uCut,uGlow,uLit;uniform vec2 uWin;out vec4 o;
+in vec3 vW,vN;in vec2 vU;in vec4 vC;uniform sampler2D uT,uE;uniform float uCut,uGlow,uLit,uGA;uniform vec2 uWin;out vec4 o;
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-void main(){vec4 t=texture(uT,vU)*vC;if(t.a<uCut)discard;vec3 N=gl_FrontFacing?vN:-vN;vec3 em=vec3(0.);
+void main(){vec4 t=texture(uT,vU)*vC;if(uGA>0.){gMul=vC.a;t.a=texture(uT,vU).a;}if(t.a<uCut)discard;vec3 N=gl_FrontFacing?vN:-vN;vec3 em=vec3(0.);
  if(uGlow>0.){float m=texture(uE,vU).r;if(m>.01){vec3 nn=normalize(N);vec2 cell=floor(vU*uWin);float pl=floor(dot(vW,nn)*.5+.5)+floor(nn.x*3.+nn.z*7.)*97.;
   float h=h13(vec3(cell,pl));float on=step(h,uLit);float h2=fract(h*91.7);
   vec3 c=h2<.6?vec3(1.,.62,.3):h2<.86?vec3(1.,.82,.58):vec3(.5,.64,1.);vec2 f=fract(vU*uWin);
@@ -189,7 +191,7 @@ function createRenderer(canvas){
    if(o.cull){gl.enable(gl.CULL_FACE);}else gl.disable(gl.CULL_FACE);},
   draw(m,model,o={}){if(!m)return;const p=P.mesh;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);
    if(p.u.uDentN){if(o.dents&&o.dents.n){gl.uniform4fv(p.u.uDent,o.dents.c);gl.uniform4fv(p.u.uDentP,o.dents.p);gl.uniform1f(p.u.uDentN,o.dents.n);}else gl.uniform1f(p.u.uDentN,0);}// dents (the city game's crashed cars): up to 6 spheres in model space pushing the surface in
-   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.emis||white);gl.uniform1i(p.u.uE,1);gl.uniform1f(p.u.uGlow,o.emis?o.glow||0:0);gl.uniform1f(p.u.uLit,o.lit??.5);gl.uniform2fv(p.u.uWin,o.win||[2,2]);
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.emis||white);gl.uniform1i(p.u.uE,1);gl.uniform1f(p.u.uGlow,o.emis?o.glow||0:0);if(p.u.uGA)gl.uniform1f(p.u.uGA,o.ga||0);gl.uniform1f(p.u.uLit,o.lit??.5);gl.uniform2fv(p.u.uWin,o.win||[2,2]);
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||white);gl.uniform1i(p.u.uT,0);
    // o.back = 1..3: drawn pushed back in depth (the city game's countryside ground loses to any other ground on the same spot, at any distance);
    // negative = pulled forward (its town streets win over the grass they lie on)

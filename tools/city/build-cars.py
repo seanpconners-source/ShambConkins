@@ -4,7 +4,8 @@
   1. FBX -> GLB:  npm i fbx2gltf ; for each <Name>/<Name>.fbx: FBX2glTF -b -i <fbx> -o <glbdir>/<Name with _>
   2. python3 -I tools/city/build-cars.py <glbdir>
 
-Writes assets/trun/citycars.bin.gz (-> USER_PORTRAITS['trun:citycars'], downloaded with the city game).
+Writes assets/originals/city/cars/citycars.bin.gz (NOT in the game since Dec 27: the cars are built in code now, src/engines/mw/carGen.js;
+the file stays as a reference).
 FORMAT (little endian): 'CAR1' u32 jsonLen, JSON, pad to 4, blob. JSON:
   models {Name: {L, W, H, paint:[first,count], trim:[first,count], wheel:[first,count], wheels:[[x,y,z],..], wr, ww, livery}}
   verts, vb (offset; verts * 28 bytes = pos f32x3, nrm f32x3, colour u8x4), ib (offset; u32 indices)
@@ -17,7 +18,7 @@ import os, sys, json, gzip, struct, glob
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-OUT = os.path.join(ROOT, 'assets/trun/citycars.bin.gz')
+OUT = os.path.join(ROOT, 'assets/originals/city/cars/citycars.bin.gz')
 LIVERY = {'Police_Sedan', 'Police_SUV', 'Police_Muscle', 'Police_Sports', 'Taxi', 'Ambulance', 'Firetruck', 'Bus'}
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}

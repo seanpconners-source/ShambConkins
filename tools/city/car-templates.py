@@ -3,7 +3,9 @@
 
     python3 -I tools/city/car-templates.py [outDir]      (default docs/art-for-gpt/city-cars)
 
-Reads assets/trun/citycars.bin.gz (CAR1 format, see tools/city/build-cars.py) and draws, for every model the game uses,
+Reads the car models (CAR1 format, see tools/city/build-cars.py): the ones the game makes in code (Dec 27), written by
+    node tools/city/export-cars.mjs  -> local-test-reports/citycars-gen.bin.gz (or CARS=<file>),
+and draws, for every model the game uses,
 the four straight-on views the game maps the picture onto (src/engines/mw/cars.js CAR_SHEET / sheetUV):
 
     SIDE   x 0..1    y 0..0.40   the car from the side, FRONT TO THE RIGHT (both sides of the car use it)
@@ -48,7 +50,7 @@ MODELS = {
 
 
 def load():
-    raw = gzip.open(os.path.join(ROOT, 'assets/trun/citycars.bin.gz'), 'rb').read()
+    raw = gzip.open(os.environ.get('CARS') or os.path.join(ROOT, 'local-test-reports/citycars-gen.bin.gz'), 'rb').read()
     assert raw[:4] == b'CAR1'
     jl = struct.unpack_from('<I', raw, 4)[0]
     meta = json.loads(raw[8:8 + jl])
@@ -110,20 +112,22 @@ def draw(meta_m, T, faint):
             R = SHEET[r]
             pts.append(((R[0] + (R[2] - R[0]) * u) * S, (R[1] + (R[3] - R[1]) * v) * S))
         # depth so nearer faces paint last
+        if reg == 'side' and sum(v[0][0] for v in vs) < 0:
+            continue  # both sides share the side view: draw the car's left only (the right would interleave with it)
         dep = {'side': sum(abs(v[0][0]) for v in vs), 'top': sum(v[0][1] for v in vs), 'front': sum(v[0][2] for v in vs), 'rear': -sum(v[0][2] for v in vs)}[reg]
         col = vs[0][2]
         if key == 'paint' and not meta_m.get('livery'):
             col = (240, 240, 240)
         if key == 'glass':
             col = (70, 90, 110)
-        k = .55 + .45 * max(0, fn[0] * light[0] + abs(fn[1]) * light[1] + fn[2] * light[2])
+        k = .55 + .45 * max(0, abs(fn[0]) * light[0] + abs(fn[1]) * light[1] + abs(fn[2]) * light[2])
         c = tuple(int(q * k) for q in col)
         if faint:
             c = tuple(int(255 - (255 - q) * .32) for q in c)
         polys.append((dep, pts, c))
     polys.sort(key=lambda q: q[0])
     for _, pts, c in polys:
-        d.polygon(pts, fill=c, outline=tuple(max(0, q - (25 if faint else 40)) for q in c))
+        d.polygon(pts, fill=c, outline=c)  # the models made in code are finely divided: no edge lines
     return im
 
 

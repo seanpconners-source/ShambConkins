@@ -17,7 +17,7 @@
   Animation Library 1 + 2 (free Standard editions). Bodies, clothes and animations of the Boulder Run (Temple Run) runners;
   sources in `assets/originals/trun/` (licences there), game files made by `tools/trun/build-chars.py`. The Lost Valley T-Rex is from his Animated Lowpoly Dinosaurs pack (CC0), converted with FBX2glTF.
 - **Quaternius** (quaternius.com, CC0 1.0): Stylized Nature MegaKit and Fantasy Props MegaKit (Standard) for the Boulder Run scenery: trees, pines, bushes, ferns, rocks, barrels, crates, vases, torches, banners and the rock/bark textures (tools/trun/build-props.py).
-- **Rgsdev** (Raphael Gonçalves; Free Low Poly Vehicles Pack, opengameart.org/content/free-low-poly-vehicles-pack, CC0 1.0): the city game's cars (sedan, SUV, hatchback, muscle cars, sports car, roadster, pickup, van, police cars, taxi; tools/city/build-cars.py, originals assets/originals/city/cars).
+- **Rgsdev** (Raphael Gonçalves; Free Low Poly Vehicles Pack, opengameart.org/content/free-low-poly-vehicles-pack, CC0 1.0): the city game's first cars (sedan, SUV, hatchback, muscle cars, sports car, roadster, pickup, van, police cars, taxi; tools/city/build-cars.py, originals assets/originals/city/cars). Since Dec 27 the game builds its own car models in code (src/engines/mw/carGen.js) and no longer ships this pack; the pack's proportions were the starting point.
 - **YuNet** face detector (OpenCV model zoo, MIT): `tools/models/face_detection_yunet_2023mar.onnx`, used offline by
   `tools/head-check.py`.
 

@@ -14,8 +14,8 @@ const COLS=[[.16,.16,.17],[.42,.36,.29],[.12,.1,.09],[.5,.47,.42],[.32,.08,.07],
 // the cabin in metres in the car's own frame (x = left, y = up from the ground, z = forward)
 function cabin(c2,fit,seat){if(c2._cab&&c2._cabK===c2.kind)return c2._cab;const M=c2.M;let o;
  if(fit&&fit.mm.meta.cab){const cab=fit.mm.meta.cab,{sx,sy,sz}=fit,belt=cab.y0*sy,roof=cab.y1*sy,zt=cab.zt*sz,zw=(cab.zw<cab.zt?cab.zt+.3:cab.zw)*sz,hw=Math.max(.45,(cab.x1-cab.x0)*sx/2-.06),cx=(cab.x0+cab.x1)/2*sx;
-  o={belt,roof,zt,zw,hw,cx,body:M.Wd/2};}
- else o={belt:M.H*.55,roof:M.H*.95,zt:M.L*.1,zw:M.L*.28,hw:M.Wd/2-.12,cx:0,body:M.Wd/2};
+  o={belt,roof,zt,zw,hw,cx,body:M.Wd/2,zh:(cab.zh??cab.z0)*sz};}
+ else o={belt:M.H*.55,roof:M.H*.95,zt:M.L*.1,zw:M.L*.28,hw:M.Wd/2-.12,cx:0,body:M.Wd/2,zh:-M.L*.3};
  const pelY=seat[1]+.56,pelZ=seat[2]-.32;Object.assign(o,{pelY,pelZ,seatX:seat[0],L:M.L,bus:M.L>8,long:M.L>4.1&&!M.two,truck:['semi','firetruck'].includes(c2.kind)});
  o.dashZ=Math.min(o.zw-.18,pelZ+.95);o.doorZ0=pelZ+.62;o.doorZ1=pelZ-.42;c2._cab=o;c2._cabK=c2.kind;return o;}
 function makeInside(env){const {R,unitBox,mulM,boxM,art}=env;const texs={};
@@ -38,8 +38,9 @@ function makeInside(env){const {R,unitBox,mulM,boxM,art}=env;const texs={};
   const dy=C.belt-.1;B(base,C.cx,dy,C.dashZ,C.hw,.11,.2,dash,{tex:tD});B(base,C.seatX,dy+.12,C.dashZ-.12,.17,.05,.08,dash);
   const wy=dy+.02,wz=C.dashZ-.38,a0=.45;for(let i=0;i<8;i++){const a=i/8*Math.PI*2,px=Math.cos(a)*.17,py=Math.sin(a)*.17;tilt(base,C.seatX+px,wy+py*Math.cos(a0),wz+py*Math.sin(a0),.07,.025,.025,a0,[.05,.05,.05]);}
   tilt(base,C.seatX,wy-.06,wz+.1,.03,.03,.14,a0,[.08,.08,.08]);
-  B(base,C.cx,C.pelY-.3,C.pelZ-.2,C.hw-.02,.02,Math.max(.9,C.L*.3),[.09,.09,.1],{tex:tC});
-  B(base,C.cx,C.roof-.05,C.pelZ-.3,C.hw-.04,.015,Math.max(.8,C.L*.28),[.55,.53,.5],{tex:tH});}
+  // floor and roof lining only as long as the cabin (between the rear window's top and the windshield's top)
+  {const f1=C.dashZ,f0=Math.max(C.zh-.35,f1-3.4),r1=C.zt-.06,r0=Math.min(r1-.3,Math.max(C.zh+.06,r1-3.2));
+   B(base,C.cx,C.pelY-.3,(f0+f1)/2,C.hw-.02,.02,(f1-f0)/2,[.09,.09,.1],{tex:tC});B(base,C.cx,C.roof-.05,(r0+r1)/2,C.hw-.04,.015,(r1-r0)/2,[.55,.53,.5],{tex:tH});}}
  // the driver's door (the car's left, +x) swung open by a 0..1 (70 deg at 1): the dark doorway, then the door
  function door(c2,base,fit,seatPos,a,paint){if(a<.01)return;const C=cabin(c2,fit,seatPos),x=C.body+.01,z0=C.doorZ0,z1=C.doorZ1,len=z0-z1,y0=.32,y1=C.belt,y2=Math.min(C.roof-.05,C.belt+(C.roof-C.belt)*.95);
   B(base,x+.005,(y0+y1)/2,(z0+z1)/2,.012,(y1-y0)/2,len/2,[.03,.03,.035]);

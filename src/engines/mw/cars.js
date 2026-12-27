@@ -128,9 +128,9 @@ function parseCarLib(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLe
  const jl=dv.getUint32(4,true),meta=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+jl))),base=8+jl,buf=u8.buffer.slice(u8.byteOffset+base,u8.byteOffset+u8.byteLength);
  return {meta,f:new Float32Array(buf,0,meta.verts*7),c:new Uint8Array(buf,0,meta.verts*28),ib:new Uint32Array(buf,meta.ib,meta.indices)};}
 // one index range of the file -> its own compact mesh
-function rangeMesh(R,lib,[first,count]){if(!count)return null;const map=new Map(),P=[],N=[],C=[],I=new Uint32Array(count);
- for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);}I[k]=j;}
- return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),idx:map.size>65535?I:new Uint16Array(I)});}
+function rangeMesh(R,lib,rg){if(!rg||!rg[1])return null;const [first,count]=rg,map=new Map(),P=[],N=[],C=[],U=lib.uv?[]:null,I=new Uint32Array(count);
+ for(let k=0;k<count;k++){const v=lib.ib[first+k];let j=map.get(v);if(j==null){j=map.size;map.set(v,j);const o=v*7;P.push(lib.f[o],lib.f[o+1],lib.f[o+2]);N.push(lib.f[o+3],lib.f[o+4],lib.f[o+5]);const q=v*28+24;C.push(lib.c[q],lib.c[q+1],lib.c[q+2],lib.c[q+3]);if(U)U.push(lib.uv[v*2],lib.uv[v*2+1]);}I[k]=j;}
+ return R.mesh({pos:new Float32Array(P),nrm:new Float32Array(N),col:new Uint8Array(C),...(U?{uv:new Float32Array(U)}:{}),idx:map.size>65535?I:new Uint16Array(I)});}
 // CAR PICTURES (Dec 24, owner: "great car models... custom textures for all"): one picture per model, 1024 x 1024, laid out
 // as four straight-on views of that model (CAR_SHEET): the SIDE (front of the car to the RIGHT; both sides use it), the
 // TOP (front to the right, the car's left side up), the FRONT and the REAR. Each face of the model takes the view it faces
@@ -156,12 +156,21 @@ function texModels(R,lib,models,arts){for(const [name,img] of Object.entries(art
 // glass's width. The driver sits from these (seatOf), so every model puts its driver behind its own windshield.
 function cabinOf(lib,m){if(!m.glass||!m.glass[1])return null;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;const V=[];
  for(let k=0;k<m.glass[1];k++){const v=lib.ib[m.glass[0]+k],o=v*7,x=lib.f[o],y=lib.f[o+1],z=lib.f[o+2];V.push([x,y,z]);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
- const hy=y1-(y1-y0)*.18,ly=y0+(y1-y0)*.25;let zt=-1e9,zw=-1e9;for(const [x,y,z] of V){if(y>=hy&&z>zt)zt=z;if(y<=ly&&z>zw)zw=z;}
+ const hy=y1-(y1-y0)*.18,ly=y0+(y1-y0)*.25;let zt=-1e9,zw=-1e9,zh=1e9;for(const [x,y,z] of V){if(y>=hy&&z>zt)zt=z;if(y>=hy&&z<zh)zh=z;if(y<=ly&&z>zw)zw=z;}
  // side glass's bottom at the driver's spot (a windshield or a tall front can reach lower than the side windows)
- let yb=1e9;for(const [x,y,z] of V)if(z<zt-.1&&z>zt-1.6&&Math.abs(x)>(x1-x0)*.3&&y<yb)yb=y;if(yb>1e8)yb=y0;
- return {x0,x1,y0:yb,y1,z0,z1,zt:zt>-1e8?zt:z1,zw:zw>-1e8?zw:z1};}
-function buildModelMeshes(R,lib){const out={};const want=new Set(Object.values(VARIANTS).flat());
- for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;m.cab=cabinOf(lib,m);out[name]={meta:m,paint:rangeMesh(R,lib,m.paint),trim:rangeMesh(R,lib,m.trim),glass:m.glass?rangeMesh(R,lib,m.glass):null,wheel:rangeMesh(R,lib,m.wheel)};}return out;}
+ // (the driver's side only: a bus's door glass on the other side reaches near the floor)
+ let yb=1e9;for(const [x,y,z] of V)if(z<zt-.1&&z>zt-1.6&&x>(x0+x1)/2+(x1-x0)*.3&&y<yb)yb=y;if(yb>1e8)yb=y0;
+ return {x0,x1,y0:yb,y1,z0,z1,zt:zt>-1e8?zt:z1,zw:zw>-1e8?zw:z1,zh:zh<1e8?zh:z0};}
+// the panel gaps of a model made in code (carGen seamsOf): a 512 x 128 picture laid over its paint (white = no change);
+// mipmaps fade the lines out with distance
+function detailTex(R,m){if(!m.seams||typeof document==='undefined')return null;const W=512,H=128,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.lineCap='round';for(const [u0,v0,u1,v1,k=1] of m.seams.lines){g.beginPath();g.moveTo(u0*W,v0*H);g.lineTo(u1*W,v1*H);g.strokeStyle=`rgba(0,0,0,${.14*k})`;g.lineWidth=3.4;g.stroke();g.strokeStyle=`rgba(0,0,0,${.66*k})`;g.lineWidth=1.3;g.stroke();}
+ return R.texture(cv,{mips:true});}
+// lo / lo2 = the same models made simpler (mw/carGen.js lod 1 / 2): drawn for cars further away
+function buildModelMeshes(R,lib,lo,lo2){const out={};const want=new Set(Object.values(VARIANTS).flat());
+ const parts=(L,m)=>({paint:rangeMesh(R,L,m.paint),trim:rangeMesh(R,L,m.trim),glass:m.glass?rangeMesh(R,L,m.glass):null,wheel:rangeMesh(R,L,m.wheel),head:rangeMesh(R,L,m.head),tail:rangeMesh(R,L,m.tail)});
+ for(const [name,m] of Object.entries(lib.meta.models)){if(!want.has(name))continue;m.cab=cabinOf(lib,m);out[name]={meta:m,...parts(lib,m),detail:detailTex(R,m)};const lm=lo&&lo.meta.models[name];if(lm)out[name].lo=parts(lo,lm);const l2=lo2&&lo2.meta.models[name];if(l2)out[name].lo2=parts(lo2,l2);}return out;}
 // which model a car wears, and the scale that fits it to the car's physics size (mirrors stick out ~.11 m a side)
 function carModel(c,models){if(!models)return null;const v=VARIANTS[c.kind];if(!v)return null;const mm=models[v[c.id%v.length]];if(!mm)return null;
  const m=mm.meta,sz=c.M.L/m.L;return {mm,sx:(c.M.Wd+.22)/m.W,sy:sz,sz};}
