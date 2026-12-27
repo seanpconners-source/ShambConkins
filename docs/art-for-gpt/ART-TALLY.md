@@ -36,7 +36,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | The Shamb of Persia | `SHAMB-OF-PERSIA-ART.md` | 44 | The Shamb of Persia — Art |
 | Seanic: Shamb Vegas Zone | `kit-seanic-shamb-vegas-part1..3of3.zip` | 42 | Seanic: Shamb Vegas Zone — Art |
 | Mega Shamb: Rise of the Machines | `kit-mega-shamb.zip` | 59 | Mega Shamb: Rise of the Machines — Art |
-| **NEXT (Sean, Dec 27: everything you see in the game)** Heavy Metal: Louder Than Hell | `louder-than-hell-kit-part1of5` ... `part5of5.zip` + `LOUDER-THAN-HELL-ART.md` + `louder-than-hell-ingame-overview.jpg` (details: `TALLY-CLAUDE-2026-12-27-0525-HEAVY-METAL.md`) | 149 | Heavy Metal: Louder Than Hell — Art |
+| **NEXT (Sean, Dec 27: everything you see in the game): 62 delivered, 87 left** Heavy Metal: Louder Than Hell | `louder-than-hell-kit-part1of5` ... `part5of5.zip` + `LOUDER-THAN-HELL-ART.md` + `louder-than-hell-ingame-overview.jpg` (what's left: `TALLY-CLAUDE-2026-12-27-1110-HEAVY-METAL-87-LEFT.md`) | 149 | Heavy Metal: Louder Than Hell — Art |
 | Mad Max: Thunder Rally | `THUNDER-RALLY-ART.md` | 59 | Mad Max: Thunder Rally — Art |
 | Do You Want to Live Forever? | `kit-live-forever.zip` | 55 | Do You Want to Live Forever? — Art |
 | I Love Lucy: Speed It Up a Little! | `kit-lucy-chocolates.zip` | 22 | I Love Lucy: Speed It Up a Little! — Art |
