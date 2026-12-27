@@ -48,7 +48,7 @@ async function play(X,o){const {G,St,snd,sv,mates}=X,{sfx,fx,s}=G,k=o.k,L=S.stag
   case'turn':pop(L.ways?.[a]||(a==='l'?'THE LEFT WAY':'THE RIGHT WAY'),30,'#ffb02a',.32);flash('#000',.35);snd('pass','whoosh');break;}}
  const hint=t=>{ui.hint={t:0,secs:6,s:t};};
  // ---- who steers
- const pad=X.pad;pad.on(true);const inv=()=>opt.inv?-1:1;
+ const pad=X.pad;pad.on(true);const inv=()=>opt.inv?1:-1;/* the pad counts downward, the sky upward */
  const read=(i,w)=>{if(G.st.auto||i>=np||(np>1&&G.np<2&&!G.net&&i===1))return i<np?pilot(w,i,G.st.botSkill??.85):{x:0,y:0,b:0};const r=pad.read(G.np>1?i:0),h=r.held;let b=0;const p=w.ps[i];if(h.fire||r.pressed.fire)b|=S.FIRE;if(opt.auto&&!h.fire&&p&&!p.lk.length&&Math.floor(w.t*1.2)%8&&(w.foes.some(f=>f.z<-10&&f.z>-95&&Math.abs(f.x-p.x)<5&&Math.abs(f.y-p.y)<5)||w.boss))b|=S.FIRE;if(r.pressed.roll)b|=S.ROLL;if(r.pressed.bomb)b|=S.DROP;if(h.boost)b|=S.BOOST;if(h.brake)b|=S.BRAKE;const m=opt.sens;return {x:clamp(r.x*m,-1,1),y:clamp(inv()*r.y*m,-1,1),b};};
  const mn=G.net?X.matches=(X.matches||0)+1:0;D=createDriver(G.net?X.bus.match(mn):s,{sim,seed:o.seed??((G.net?s.random():Math.random())*1e9|0),opts:{k,np,at:o.at||0,hard:o.hard||1,lives:o.lives??3,power:o.power,bombs:o.bombs,mates:o.mates,hp:o.hp,from:o.from,cut:o.cut,flags:o.flags},read,onEvent:onEv});G.driver=D;s.debug.driver=D;ui.w=D.state;
  if(G.net)await X.bus.ready('go'+mn);
