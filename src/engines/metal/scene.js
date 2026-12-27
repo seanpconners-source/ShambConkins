@@ -2,7 +2,7 @@
 // billboard from metal/art.js or assets/art/metal. makePlace(St,G,A,k) -> {draw(w,cam,t,dt), anim(slot,x,y,z,size,secs), free}. A picture
 // that comes later replaces the drawn one by itself. Pillars, arches, walls and hanging things are 3D blocks until they have one.
 const AR=require('src/engines/metal/art.js');const {W:LOOK,rng}=AR;const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const LEN=96;
+const LEN=96,HZ={skull:.77,chrome:.766,swamp:.763,ice:.757,forge:.757,void:.775};
 function makePlace(St,G,A,k){const {R}=St,q=LOOK[k],own=[],T={},tx=(n,f,o)=>T[n]||(T[n]=(own.push(null),R.texture(f(),{mips:true,...o})));
  const cap=(im,m)=>{const w=im.naturalWidth,h=im.naturalHeight,q=m/Math.max(w,h);return q>=1?im:AR.cv(Math.round(w*q),Math.round(h*q),(g,a,b)=>{g.imageSmoothingQuality='high';g.drawImage(im,0,0,a,b);});},SL=A.SLOTS;
  // a picture that is still on its way: the drawn one stands in and is swapped the moment the picture is there
@@ -39,8 +39,8 @@ function makePlace(St,G,A,k){const {R}=St,q=LOOK[k],own=[],T={},tx=(n,f,o)=>T[n]
  const bolt=(x,y,z,l,w,c,a=1,tex=white)=>R.draw(streak,St.mat(x,y,z,0,0,0,w,w,l),{tex,unlit:1,...(tex===white?{}:{nofog:1}),tint:[...c,1],blend:1,alpha:a*.98,noDepthWrite:true});
  return {F,anim,free(){for(const n in T)R.freeTexture(T[n]);for(const m of own)if(m)R.freeMesh(m);},glowCol:q.glow,itemT,
   draw(w,cam,t,dt){pan+=dt*(4+w.p.vx*.25);const f=St.begin({...F,...cam,far:460});if(!f)return;const D=w.dist,ey=cam.eye;places();
-   // the sky moves with us; no fog on it
-   const SW=640,SH=320;R.draw(skyM,St.mat(ey[0]-((pan*1.4+ey[0]*2)%SW),ey[1]-SH*.225,-400,0,0,0,SW,SH,1),{tex:skyT,unlit:1,nofog:1,noDepthWrite:true,blend:1,alpha:.999});
+   // the sky moves with us; no fog on it. The land painted in it ends (HZ = how far down the picture) exactly where our ground ends, however high we fly
+   const SW=704,SH=352,hz=A.pic('sky-'+k)?HZ[k]:.775;R.draw(skyM,St.mat(ey[0]-((pan*1.4+ey[0]*2)%SW),ey[1]-SH*(1-hz)-ey[1]*(400+ey[2])/(256+ey[2]),-400,0,0,0,SW,SH,1),{tex:skyT,unlit:1,nofog:1,noDepthWrite:true,blend:1,alpha:.999});
    R.draw(gnd,St.mat(0,0,D%16),{tex:gT,unlit:.35});for(let i=0;i<3;i++)R.draw(side,St.mat(0,-.05,D%LEN-i*LEN+LEN*.12),{tex:sideT,unlit:town?.45:.18});
    const L=[],add=(z,fn)=>L.push([z,fn]);
    for(let i=0;i<9;i++){const n=Math.floor(D/24)+i,z=-(n*24-D)-4;if(z>6)continue;const a=h1(n,3),s=h1(n,5)<.5?-1:1,w2=h1(n,9)<.5?0:1,x=s*(12.5+a*9),sz=w2?6+a*4:9+a*9;add(z,()=>St.board(propT(w2),x,-.3,z,w2?sz*2:sz*.75,sz,{flat:true,unlit:.8}));}
