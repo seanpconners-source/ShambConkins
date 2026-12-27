@@ -753,6 +753,7 @@ Reuse engines with new skins wherever possible.
   game. Note: new worlds get our own level designs in the NES style (same physics, enemies, look), not copies of
   Nintendo's maps.
 - **H20** `[verify]` (Dec 25, v0.101.0: louder-than-hell) Star Fox 64-style rail shooter with a badass theme (later).
+  Dec 27 (owner: "I want to put images in that game. Everything!!"): every thing on screen has a picture slot (149), kit + tally on Drive, waiting for GPT's pictures.
 - **H21** `[verify]` (Dec 25, v0.101.0: mega-shamb + The Machine Works) Mega Man warp world + a Mega Man-style game: stage select, robot-master stages, weapons, music and
   sound effects in that style (original tunes and our own stages: no copied melodies or maps).
 - **H19** `[idea]` Sonic: more levels and zones, look and feel much closer to the Mega Drive games (the way SMB got
