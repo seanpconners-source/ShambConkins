@@ -7,7 +7,7 @@ const {store}=require('src/state.js');
 const {keyOf}=require('src/data/metalVoice.js'),{CLIPS}=require('src/data/metalVoiceClips.js');
 const {USER_PORTRAITS:UP}=require('src/data/userPortraits.js');
 const DUCK=.36,QUIET=.6;
-function makeVoice(X){const {G,sv,sfx}=X,s=G.s,raw=new Map(),bufs=new Map();let a=null,air=null,radio=null,cur=null,timer=0,shaped=false;
+function makeVoice(X){const {G,sv,sfx}=X,s=G.s,raw=new Map(),bufs=new Map();let a=null,air=null,radio=null,cur=null,timer=0,shaped=false;const log=[];
  const on=()=>sv.v.opt.talk===2&&store.profile?.settings?.sound!==false&&!G.st.auto;
  const {lookOf}=require('src/data/castLooks.js'),sex=id=>{const l=id?lookOf(id).build:'any';if(l!=='any')return l==='f'?'w':'m';let n=0;for(const c of String(id||''))n+=c.charCodeAt(0);return n%2?'w':'m';};
  // whose voice: 0 1 2 a b gang g0..g3 orb kid n mc b:<show>
@@ -26,10 +26,10 @@ function makeVoice(X){const {G,sv,sfx}=X,s=G.s,raw=new Map(),bufs=new Map();let 
  function hush(){const H=cur;cur=null;if(H){H.dead=true;halt(H);}}
  function speak(who,text,{radio:r=false,v=1}={}){hush();if(!on())return null;const vc=voice(who),c=CLIPS[vc]?.[keyOf(text)];if(!c||!UP['music:metal-vo-'+vc]||!wire())return null;const H=cur={d:c[2],who,radio:r,v:r?.95:v,at:0,src:null,buf:null,dead:false,over:false},t0=performance.now();
   // a voice that needs too long to come down is left out: the words are on the screen
-  void clip(vc,c).then(b=>{if(H.dead)return;if(!b||performance.now()-t0>1500){H.over=true;return;}H.buf=b;if(!s.paused)start(H);},()=>{H.over=true;});shape(true);if(!timer)timer=setInterval(tick,60);return H;}
+  void clip(vc,c).then(b=>{if(H.dead)return;if(!b||performance.now()-t0>1500){H.over=true;return;}H.buf=b;if(!s.paused)start(H);},()=>{H.over=true;});shape(true);if(!timer)timer=setInterval(tick,60);log.push({who:vc,text,t:t0/1000,d:H.d,H});if(log.length>120)log.shift();return H;}
  // fetch ahead what the next minutes need
  const warm=(...who)=>{if(on())for(const w of who)void file(voice(w));};
  const has=(who,text)=>!!CLIPS[voice(who)]?.[keyOf(text)];
  s.cleanup(()=>{hush();clearInterval(timer);});
- return {speak,hush,warm,has,voice,get talking(){return !!cur&&!cur.over;},get on(){return on();}};}
+ return {speak,hush,warm,has,voice,log,get talking(){return !!cur&&!cur.over;},get on(){return on();}};}
 Object.assign(exports,{makeVoice});

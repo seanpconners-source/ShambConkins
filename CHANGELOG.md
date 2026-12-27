@@ -11,6 +11,12 @@
 - **Two riders together**, on one phone or on two, through the whole tour, or against each other for the better score.
 - New moves: boost, brake, somersault. New ways to play: setlist, boss rush, practice.
 - Checkpoints, three difficulties, medals and stars, a tour that waits for you, auto fire, turned-round steering, stick speed, camera distance, story on or off, calmer shaking and flashes.
+- **Everybody talks.** More than 600 spoken lines: a storyteller for the comic pages, your three wingmates (each part exists as a man and as a woman, whoever is flying with you), the Loc-Nar, the rival band, the man who calls out the headliners, and every headliner with a voice of his own. The music steps back while somebody speaks. OPTIONS > TALKING turns it to blips or text only.
+- The whole script was rewritten to be spoken. Watch for two round hills in Skull Canyon and a kid in an orange hood.
+- **Music for the cutscenes:** 15 new song folders with orchestra music in them, each naming the track of the film's score it stands in for. Swap them on GitHub or try your own from your phone, like the other songs.
+- **Pick where a song starts:** every song on the SONGS page has a slider. For everybody: put the time at the end of the file's name ("Song @1-05.mp3").
+- SONGS has three tabs now: levels, bosses, cutscenes.
+- **New sound for the first (green) laser:** a snap and a falling tone with some body, a small brother of the blue one.
 - Four new song folders for the four new shows.
 
 ## v0.104.1
