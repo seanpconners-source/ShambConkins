@@ -2,5 +2,5 @@
 
 Songs in this folder play here in Louder Than Hell. [Add a song](https://github.com/seanpconners-source/ShambConkins/upload/main/assets/music/louder-than-hell/03-acid-swamp), then reopen the game.
 
-- From the film I'd use: "E5150" by Black Sabbath (it leads into The Mob Rules, in the film and here)
-- A sound-alike should be: no singing and hardly a beat: droning bass, evil synths, noise
+- From the film I'd use: "Blue Lamp" by Stevie Nicks (the murkiest song on the album for the murkiest level)
+- A sound-alike should be: dark, moody mid-speed rock, smoky female voice, eerie keyboards

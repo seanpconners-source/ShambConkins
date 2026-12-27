@@ -241,7 +241,7 @@ GUTS! The Aggro Crag (R54) · REZN pinball (R67) · Road to the Elite Four (I10,
   - **R107e** WALK-ON: the contestant comes onto the stage from the side entrance (Fastest Finger winner walks down), like
     the real show; Fastest Finger First round before it.
   - **R107f** GPT art templates for everything (set, hot seats, host poses, audience, family seats, logo, screens).
-- **R109** `[verify]` (Dec 25, v0.101.0: rebuilt as a whole show) THE NEWLYWED GAME, FINISHED (owner, Dec 22: "isnt even finished... lets at least finish it if its going to be here").
+- **R109** `[verify]` (Dec 25, v0.101.0: rebuilt as a whole show) THE NEWLYWED GAME, FINISHED (owner, Dec 22: "isnt even finished... lets at least finish it if its going to be here"). Dec 27, v0.104.0: GPT's 40 pictures in, every shot rebuilt on the painted sets.
   Off the TV guide until then (it plays from Party Games, 2 players: src/engines/partyNewlywed.js = plain question cards). To
   finish it like the other shows: the 70s set, the host at his podium, couples side by side, the "wives leave the stage" round and
   the swap, answer cards held up on the match, banter, the bonus question, theme + crowd, GPT art kit, guide card + promo;

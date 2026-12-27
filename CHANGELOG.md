@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.104.0
+**The Newlywed Game has its real set**
+- **All 40 pictures are in.** The red and orange 1985 stage with the golden rings, the bulb arches and the kissing silhouettes, the bulb signs, twelve outfits, the host in his grey suit, the backstage room and six prizes, from the station wagon to the heart-shaped tub.
+- The show opens on the whole stage: close on the four couples, then the camera pulls back and the big gold logo comes up. Couples sit in their leather chairs behind their desk, with their names and score on it.
+- Everybody's head sits on their neck like on The Price Is Right, and hands, arms and legs have the colour of the face.
+- They really hold their cards up now, and the card comes toward you so you can read it.
+- When you write the cards, the monitor shows your husband or wife sitting on the set.
+- On a phone held upright and on an open Fold the four couples show two by two, big enough to see their faces. The prizes stand on a stage made for each screen.
+- Couples without a picture of their own (Ricky and Lucy, Fred and Ethel) sit out until they have one.
+- Every full-screen game now keeps its words clear of Pause and Exit on phones with a camera strip at the top, like a closed Fold.
+- Louder Than Hell: the songs suggested for each level are all from the film's own soundtrack album now.
+
 ## v0.103.1
 **The SONGS page in Louder Than Hell works with real song names**
 - Fixed: a long song name pushed the remove button (✕) and "+ This phone" off the screen, so a wrong song could not be taken out or swapped. Everything stays inside its card now, on a closed phone, an open one and sideways. Long names wrap instead of being cut off.

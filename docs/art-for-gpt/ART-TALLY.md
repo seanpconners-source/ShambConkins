@@ -42,7 +42,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | I Love Lucy: Speed It Up a Little! | `kit-lucy-chocolates.zip` | 22 | I Love Lucy: Speed It Up a Little! — Art |
 | Vanderpump Rules: Last Call at SUR | `kit-sur-last-call.zip` | 51 | Vanderpump Rules: Last Call at SUR — Art |
 | Shamb Golf Story | `SHAMB-GOLF-STORY-ART.md` | 125 | Shamb Golf Story — Art |
-| The Newlywed Game: **all 40 delivered Dec 27, Claude still has to import them** | `kit-newlywed-game.zip` | 40 | The Newlywed Game — Art |
+| The Newlywed Game: **all 40 delivered and in the game (Dec 27)** | `kit-newlywed-game.zip` | 40 | The Newlywed Game — Art |
 | Be Kind Rewind: Movie Link | `kit-movie-link.zip` | 19 | Be Kind Rewind: Movie Link — Art |
 | Box Office Bomb | `kit-box-office-bomb.zip` | 18 | Box Office Bomb — Art |
 | The Shining: REDRUM | `kit-redrum.zip` | 23 | The Shining: REDRUM — Art |

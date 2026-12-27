@@ -972,7 +972,9 @@
   "src/songFiles.js",
   "src/engines/act/songTune.js",
   "src/engines/act/songPage.js",
-  "src/data/metalSongs.js"
+  "src/data/metalSongs.js",
+  "src/data/newlySets.js",
+  "src/engines/newly/photo.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
