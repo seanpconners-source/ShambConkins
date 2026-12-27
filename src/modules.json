@@ -975,7 +975,16 @@
   "src/engines/act/songPage.js",
   "src/data/metalSongs.js",
   "src/data/newlySets.js",
-  "src/engines/newly/photo.js"
+  "src/engines/newly/photo.js",
+  "src/engines/metal/rail.js",
+  "src/engines/metal/batch.js",
+  "src/engines/metal/world.js",
+  "src/engines/metal/rider.js",
+  "src/engines/metal/paint.js",
+  "src/engines/metal/hud.js",
+  "src/engines/metal/play.js",
+  "src/data/metalStory.js",
+  "src/engines/metal/tour.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
