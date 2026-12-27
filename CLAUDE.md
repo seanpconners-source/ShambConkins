@@ -19,7 +19,7 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   one-file `dist/ShambConkins.html` for odd jobs; never release it. A game's own big art/sounds get a `LATER` line in
   `src/pwa.js` (not at install: `src/gameFiles.js` gets them in behind a loading card before that game starts; big piles a game only takes a few from
   (its `PILES`) come in behind it, and the game asks for the ones it dealt with `await s.getReady(keys)`). Drop-in art: `assets/portraits/<characterId>[.<mood>].webp|png`,
-  `assets/items/<id>.*`, `assets/locations/<id>.*`, Photo Hunt pairs `assets/photohunt/` (`tools/photohunt.py`, see its README), pinball table art `assets/pinball/<table>/<slot>.*` (slots in `src/engines/pinball/README.md`); shrink big images with `python3 tools/optimize-art.py`.
+  `assets/items/<id>.*`, `assets/locations/<id>.*`, Photo Hunt pairs `assets/photohunt/` (`tools/photohunt.py`, see its README), pinball table art `assets/pinball/<table>/<slot>.*` (slots in `src/engines/pinball/README.md`), songs the owner swaps himself `assets/music/<game>/<slot folder>/<any name>.mp3` (`src/songFiles.js`: the installed game reads the folder on GitHub's main branch when it opens, so no release per song; slots of Louder Than Hell in `src/data/metalSongs.js`, folder READMEs by `tools/song-folders.mjs`); shrink big images with `python3 tools/optimize-art.py`.
 - Key systems: `ui.js` (screens, board SVG, HUD), `multiPathBoard.js` + `boardZones.js` + `biomes.js`
   (generation-7 journey map), `boardCamera.js` (camera/zoom), `gameRegistry.js` + `gameLauncher.js`
   (minigame pool, selection, results/rewards/unlocks), `engines/` (minigame engines, `session.js` = the `s` API),
@@ -39,7 +39,7 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   fuzz of every minigame). Must end `EXIT 0` / "N/N games ran clean".
 - Focused tests (Playwright, headless Chromium at /opt/pw-browsers/chromium-1194/chrome-linux/chrome,
   module at /node-tools/node_modules): `tests/bossgate.mjs`, `tests/warpflow.mjs`, `tests/warp.mjs`,
-  `tests/levels.mjs`, `tests/boss.mjs`, `tests/photohunt.mjs`, `tests/sotn-music.mjs`, `tests/sonic3-music.mjs`, `tests/controls-audit.mjs`, `tests/tetris.mjs`, `tests/crappy-stages.mjs` (Node), `tests/music.mjs`, `tests/pwa.mjs`, `tests/online.mjs` + `tests/online-board.mjs` + `tests/drops.mjs` (need `wrangler dev`, see cloudflare/README.md), `node tests/games.mjs 5 3 <id-regex>`.
+  `tests/levels.mjs`, `tests/boss.mjs`, `tests/photohunt.mjs`, `tests/sotn-music.mjs`, `tests/sonic3-music.mjs`, `tests/controls-audit.mjs`, `tests/tetris.mjs`, `tests/crappy-stages.mjs` (Node), `tests/music.mjs`, `tests/songs.mjs` [WxH] (songs from GitHub), `tests/pwa.mjs`, `tests/online.mjs` + `tests/online-board.mjs` + `tests/drops.mjs` (need `wrangler dev`, see cloudflare/README.md), `node tests/games.mjs 5 3 <id-regex>`.
   Tests open the game through `appURL()` (tests/lib.mjs): they serve dist/pwa on a free port themselves; `SHAMB_URL` = an
   already served copy (e.g. a private `--pwa` build behind serve-static), `SHAMB_FILE` = a `--single` file.
 - Release: bump `src/version.js` (VERSION + the RELEASED month shown in About) + `package.json` (`version` AND the folder

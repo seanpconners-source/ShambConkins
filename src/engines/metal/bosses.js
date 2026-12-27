@@ -1,16 +1,19 @@
-// Louder Than Hell: the six headliners. Each hangs at z -46 or so, has weak spots (offsets from its middle, open now and then) and a set list of attacks.
+// Louder Than Hell: the six headliners (named after the pictures: characters of the 1981 film Heavy Metal, owner, Dec 27). Each stands at z -42 or so and has a set list of attacks. s = how tall its picture (1024 px cell) is in metres,
+// w = half its body; idle/attack1/attack2 = the weak spots, [x,y] on that pose of the picture (assets/art/metal/boss-*), rr = how big they are.
 const S=require('src/engines/metal/sim.js');const {ev,clamp}=S;const PI=Math.PI,TAU=PI*2;
 const D={
- skull:{name:'THE BONE DRUMMER',hp:120,r:9,y:8,spots:[[0,2.6,2.6],[-6,-2,2.2],[6,-2,2.2]],set:['roll','sticks','skulls','roll']},
- chrome:{name:'THE CHROME SERPENT',hp:130,r:8,y:7,spots:[[0,1,2.8]],set:['lights','lunge','rings','lights']},
- swamp:{name:'THE TOAD KING',hp:140,r:10,y:6,spots:[[0,-2.6,3],[-3.4,4,1.7],[3.4,4,1.7]],set:['spit','tongue','flies','spit']},
- ice:{name:'THE FROZEN CHOIR',hp:140,r:9,y:8,spots:[[0,2.4,2.4],[-6.4,3,2],[6.4,3,2]],set:['chord','hail','choir','chord']},
- forge:{name:'THE HAMMER LORD',hp:160,r:10,y:7.5,spots:[[0,4,2.6],[0,-1.4,2.4]],set:['hammer','sparks','hammer','chain']},
- void:{name:'THE HEADBANGER',hp:220,r:11,y:8,spots:[[0,4.4,2.8],[-7,-1,2.2],[7,-1,2.2]],set:['solo','amps','lights','roll','meteor','solo']}};
-function begin(w,k){const q=D[k];w.boss={k,name:q.name,hp:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),max:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),r:q.r*1.2,x:0,y:q.y+22,z:-42,y0:q.y,t:0,st:'enter',tt:0,flash:0,pose:'idle',i:0,q:{...q,spots:q.spots.map(s=>s.map(v=>v*1.2))}};w.foes.length=0;w.vTo=Math.max(20,w.v*.75);ev(w,'boss',k,q.name);}
+ skull:{name:'HANOVER FISTE',hp:120,r:9,y:8.4,s:24.8,w:6,rr:[2.6,2.2,2.2],idle:[[530,300],[244,560],[779,570]],attack1:[[476,315],[842,435],[330,640]],attack2:[[510,340],[330,650],[690,650]],set:['roll','sticks','skulls','roll']},
+ chrome:{name:'CAPTAIN STERNN',hp:130,r:8,y:8.4,s:23.5,w:5,rr:[2.8],idle:[[525,300]],attack1:[[439,350]],attack2:[[424,350]],set:['lights','lunge','rings','lights']},
+ swamp:{name:'THE BARBARIAN LEADER',hp:140,r:10,y:7,s:27.6,w:6,rr:[3,1.7,1.7],idle:[[608,456],[595,300],[372,575]],attack1:[[471,588],[440,400],[668,395]],attack2:[[588,500],[545,330],[400,690]],set:['spit','tongue','flies','spit']},
+ ice:{name:'THE UNDEAD AVIATOR',hp:140,r:9,y:8.4,s:25,w:6,rr:[2.4,2,2],idle:[[600,350],[482,700],[747,625]],attack1:[[555,370],[300,270],[842,488]],attack2:[[555,360],[212,300],[827,300]],set:['chord','hail','choir','chord']},
+ forge:{name:'DEN',hp:160,r:10,y:8.8,s:27,w:6,rr:[2.6,2.4],idle:[[525,330],[535,560]],attack1:[[430,370],[455,590]],attack2:[[500,340],[510,540]],set:['hammer','sparks','hammer','chain']},
+ void:{name:'THE LOC-NAR',hp:220,r:11,y:8.2,s:25,w:7.6,rr:[2.8,2.2,2.2],idle:[[500,430],[360,590],[650,600]],attack1:[[640,500],[400,430],[470,640]],attack2:[[510,520],[370,640],[650,420]],set:['solo','amps','lights','roll','meteor','solo']}};
+// a mark on the picture -> metres from the middle of the boss
+const off=(q,pose,i)=>{const [x,y]=(q[pose]||q.idle)[i];return {dx:(x-512)/1024*q.s,dy:(512-y)/1024*q.s};};
+function begin(w,k){const q=D[k];w.boss={k,name:q.name,hp:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),max:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),r:q.r*1.2,x:0,y:q.y+22,z:-42,y0:q.y,t:0,st:'enter',tt:0,flash:0,pose:'idle',i:0,q};w.boss.sp=q.rr.map((r,i)=>({k:'bosspot',i,r:r*1.2,...off(q,'idle',i)}));w.foes.length=0;w.vTo=Math.max(20,w.v*.75);ev(w,'boss',k,q.name);}
 // weak spots as things a sight can mark
-const spots=b=>b.st==='enter'||b.st==='dying'?[]:(b.sp=b.sp||b.q.spots.map(([dx,dy,r],i)=>({k:'bosspot',dx,dy,r,i})),b.sp.map(s=>{s.x=b.x+s.dx;s.y=b.y+s.dy;s.z=b.z;return s;}));
-function touch(w,b,s){if(b.st==='enter'||b.st==='dying')return false;if(Math.abs(s.z-b.z)>3.4)return false;for(const q of spots(b))if(Math.hypot(s.x-q.x,s.y-q.y)<q.r+.5){wound(w,b,s.d,q);return true;}if(Math.hypot(s.x-b.x,(s.y-b.y)*.9)<b.r){ev(w,'spark',s.x,s.y,s.z);b.hp-=.12;return true;}return false;}
+const spots=b=>b.st==='enter'||b.st==='dying'?[]:b.sp.map(s=>{s.x=b.x+s.dx;s.y=b.y+s.dy;s.z=b.z;return s;});
+function touch(w,b,s){if(b.st==='enter'||b.st==='dying')return false;if(Math.abs(s.z-b.z)>3.4)return false;for(const q of spots(b))if(Math.hypot(s.x-q.x,s.y-q.y)<q.r+.5){wound(w,b,s.d,q);return true;}if(Math.hypot((s.x-b.x)/b.q.w,(s.y-b.y)/(b.k==='void'?b.q.w:b.q.s*.44))<1){ev(w,'spark',s.x,s.y,s.z);b.hp-=.12;return true;}return false;}
 function wound(w,b,d,q){if(!b||b.st==='enter'||b.st==='dying')return;b.hp-=d;b.flash=.08;w.score+=10*d|0;ev(w,'bosshit',q?.x??b.x,q?.y??b.y,b.z);if(b.hp<=0){b.hp=0;b.st='dying';b.tt=0;b.pose='hurt';w.orbs.length=0;w.beams.length=0;w.foes.length=0;w.score+=5000;ev(w,'down',b.k);}}
 const lineV=(w,x,o={})=>w.beams.push({x:1,at:x,t:0,warn:1,on:.7,w:1.5,...o}),lineH=(w,y,o={})=>w.beams.push({hz:1,at:y,t:0,warn:1,on:.7,w:1.25,...o});
 const A={
@@ -35,7 +38,8 @@ const A={
  meteor(w,b,t,orb,n){if(n(.42)){b.pose='attack2';w.orbs.push({x:clamp(w.p.x+(w.rand()-.5)*9,-9,9),y:22,z:-46,vx:0,vy:-9.6,vz:27,r:1.4,d:15,t:0,look:'rock'});}return t>4.6;}};
 function stepBoss(w,b,dt,orb){b.t+=dt;b.tt+=dt;if(b.flash>0)b.flash-=dt;b.mad=b.hp<b.max*.5?1:0;if(b.st==='enter'){b.y+=(b.y0-b.y)*2*dt;if(b.tt>3){b.st='rest';b.tt=0;ev(w,'fight');}return;}
  if(b.st==='dying'){b.pose='hurt';b.y-=2.2*dt*Math.min(3,b.tt);if(Math.floor(b.tt*8)!==Math.floor((b.tt-dt)*8)&&b.tt<2.6)ev(w,'boom',b.x+(w.rand()-.5)*b.r*2,b.y+(w.rand()-.5)*b.r*1.4,b.z,1.6);if(b.tt>2.6&&!b.big){b.big=1;ev(w,'boom',b.x,b.y,b.z,6);b.gone=1;}if(b.tt>4.4)w.over={won:true};return;}
- b.x+=((b.st==='lunge'?b.tx:Math.sin(b.t*.55)*5)-b.x)*(b.st==='lunge'?3:1.2)*dt;b.y+=(b.y0+Math.sin(b.t*1.1)*.9-b.y)*2*dt;b.z=b.st==='lunge'?(b.zz??-42):-42;
+ b.x+=((b.st==='lunge'?b.tx??b.x:Math.sin(b.t*.55)*5)-b.x)*(b.st==='lunge'?3:1.2)*dt;b.y+=(b.y0+Math.sin(b.t*1.1)*.9-b.y)*2*dt;b.z=b.st==='lunge'?(b.zz??-42):-42;
+ for(const s of b.sp){const o=off(b.q,b.pose,s.i),k=Math.min(1,dt*9);s.dx+=(o.dx-s.dx)*k;s.dy+=(o.dy-s.dy)*k;}
  if(b.st==='rest'){b.pose='idle';if(b.tt>(b.mad?.9:1.4)){b.st=b.q.set[b.i++%b.q.set.length];b.tt=0;b.c=-1;b.did=0;b.nx=0;b.zz=null;}return;}
  const n=per=>{if(b.tt>=b.nx){b.nx=b.nx+per;b.c++;return true;}return false;};if(w.p.dead)return;if(A[b.st](w,b,b.tt,orb,n)){b.st='rest';b.tt=0;}}
 Object.assign(exports,{D,begin,spots,touch,wound,stepBoss});

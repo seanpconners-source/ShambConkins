@@ -61,8 +61,8 @@ function unlockAudio(){const a=audioContext();if(!a)return;
  for(const p of POOL)if(!p.blessed&&!p.owner){p.el.src=SILENT;const q=p.el.play();p.blessed=true;q?.then?.(()=>{if(!p.owner)p.el.pause();},()=>{p.blessed=false;});}}
 
 class GameAudio{
- constructor(url=''){this._url=url;this._vol=1;this._loop=false;this._rate=1;this._at=0;this._t0=0;this._dur=NaN;this._ls={};this._play=0;this.paused=true;this.ended=false;this.error=null;this.preload='auto';this.preservesPitch=false;this.onended=null;this.onerror=null;this._big=!!url&&isBig(url);if(url&&!this._big)this._ready().catch(()=>{});}
- get src(){return this._url;}set src(u){this.pause();this._url=u;this._p=null;this._dur=NaN;this._at=0;this._big=!!u&&isBig(u);}
+ constructor(url='',{stream=false}={}){/* stream = play it through an <audio> element however small or local it is (a picked song) */this._stream=stream;this._url=url;this._vol=1;this._loop=false;this._rate=1;this._at=0;this._t0=0;this._dur=NaN;this._ls={};this._play=0;this.paused=true;this.ended=false;this.error=null;this.preload='auto';this.preservesPitch=false;this.onended=null;this.onerror=null;this._big=!!url&&(stream||isBig(url));if(url&&!this._big)this._ready().catch(()=>{});}
+ get src(){return this._url;}set src(u){this.pause();this._url=u;this._p=null;this._dur=NaN;this._at=0;this._big=!!u&&(this._stream||isBig(u));}
  removeAttribute(n){if(n==='src'){this.pause();this._url='';this._free();}}load(){}
  addEventListener(ev,fn,o){(this._ls[ev]=this._ls[ev]||[]).push([fn,!!o?.once]);}
  removeEventListener(ev,fn){this._ls[ev]=(this._ls[ev]||[]).filter(l=>l[0]!==fn);}

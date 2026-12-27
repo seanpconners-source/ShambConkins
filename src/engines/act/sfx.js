@@ -1,7 +1,9 @@
 // Sound effects for the action games (engines/act/kit.js): a small WebAudio synth, no files. createSfx(s) -> play(name,{v,p,pan}),
 // loop(name) -> {set({f,v}),stop} for engines and sirens. A recipe = a list of layers:
 //  ['o',type,f0,f1,dur,vol,delay?] a tone sliding f0 -> f1;  ['n',filter,f0,f1,dur,vol,delay?,q?] filtered noise.
-// A drop-in recording (key music:<prefix>-<name>) wins over the recipe when the game passes `prefix`.
+// A drop-in recording (key music:<prefix>-<name>) wins over the recipe when the game passes `prefix`. Many recordings in ONE file (the app
+// may only have so many files): bank('metal-sfx',TABLE), TABLE = {name:[[byte,length],...takes]} from a tool like tools/metal/sounds.py;
+// ambience(name,v) = one of them round and round, very low. has(name) = there is a recording or a recipe.
 const {audioContext}=require('src/audio.js');
 const {store}=require('src/state.js');
 let USER={};try{USER=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
@@ -37,10 +39,23 @@ function createSfx(s,{prefix='',vol=1}={}){let a=null,out=null,nb=null;const las
  const noise=()=>nb||=(()=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;})();
  const file=k=>prefix&&USER[`music:${prefix}-${k}`];
  async function load(k){const u=file(k);if(!u||bufs.has(k)||!ready())return;bufs.set(k,null);try{bufs.set(k,await a.decodeAudioData(await (await fetch(u)).arrayBuffer()));}catch{bufs.delete(k);}}
+ // ---- the bank: decoded once at the start; until then (or without the file) the recipes play. An mp3 starts with a breath of silence: t0 skips it
+ let raw=null,table={};const takes=new Map(),was=new Map();
+ const cutIn=b=>{const d=b.getChannelData(0);let m=0;for(let i=0;i<d.length;i+=3)m=Math.max(m,Math.abs(d[i]));let i=0;while(i<d.length&&Math.abs(d[i])<m*.02)i++;return Math.max(0,i/b.sampleRate-.002);};
+ const piece=async([at,n])=>{const buf=await a.decodeAudioData(raw.slice(at,at+n));return {buf,t0:cutIn(buf)};};
+ async function bank(key,T){const u=USER['music:'+key];if(!u||raw)return;try{raw=await (await fetch(u)).arrayBuffer();}catch{return;}table=T;if(!ready())return;for(const n in T)if(!n.startsWith('amb-')){if(!s.alive)return;const L=[];for(const q of T[n])try{L.push(await piece(q));}catch{}if(L.length)takes.set(n,L);}}
+ const has=n=>takes.has(n)||!!R[n]||!!file(n);
+ function take(n){const L=takes.get(n);let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===was.get(n))i=(i+1)%L.length;was.set(n,i);return L[i];}
+ // the end of a loop is laid over its beginning, so it has no seam
+ function round(b,t0){const r=b.sampleRate,x=Math.floor(r*.8),i0=Math.floor((t0+.05)*r),d=b.getChannelData(0),n=d.length-i0-Math.floor(r*.06)-x;if(n<r)return b;const o=a.createBuffer(1,n,r),q=o.getChannelData(0);for(let i=0;i<n;i++){const k=i<x?i/x*Math.PI/2:Math.PI/2;q[i]=d[i0+i]*Math.sin(k)+(i<x?d[i0+n+i]*Math.cos(k):0);}return o;}
+ let amb=null;async function ambience(name,v=.2){if(amb&&amb.name===name){amb.v=v;return;}if(amb){const o=amb;amb=null;o.off();}if(!name)return;const me=amb={name,v,off(){me.dead=true;loops.delete(me);if(me.g){me.g.gain.setTargetAtTime(.0001,a.currentTime,.25);setTimeout(()=>{try{me.n.stop();}catch{}},1500);}},stop(){me.off();},hush(){if(me.g)me.g.gain.setTargetAtTime(.0001,a.currentTime,.05);}};loops.add(me);
+  const tick=()=>{if(me.dead)return;if(me.g)me.g.gain.setTargetAtTime(on()&&!s.paused?me.v:.0001,a.currentTime,.3);setTimeout(tick,250);};
+  for(let i=0;i<40&&!me.dead&&!(raw&&table[name]);i++)await new Promise(r=>setTimeout(r,250));if(me.dead||!raw||!table[name]||!ready())return;let q;try{q=await piece(table[name][0]);}catch{return;}if(me.dead)return;me.n=a.createBufferSource();me.n.buffer=round(q.buf,q.t0);me.n.loop=true;me.g=a.createGain();me.g.gain.value=.0001;me.n.connect(me.g).connect(out);me.n.start();tick();}
  // v = volume, p = pitch factor, pan -1..1, gap = shortest time between two of the same sound
- function play(name,{v=1,p=1,pan=0,gap=.028}={}){if(!on()||!R[name]&&!file(name)||!ready())return;const now=a.currentTime;if(now-(last.get(name)??-9)<gap)return;last.set(name,now);
+ function play(name,{v=1,p=1,pan=0,gap=.028}={}){if(!on()||!has(name)||!ready())return;const now=a.currentTime;if(now-(last.get(name)??-9)<gap)return;last.set(name,now);
   let to=out;if(pan&&a.createStereoPanner){const q=a.createStereoPanner();q.pan.value=Math.max(-1,Math.min(1,pan));q.connect(out);to=q;}
   if(file(name)){const b=bufs.get(name);if(b){const n=a.createBufferSource(),g=a.createGain();n.buffer=b;n.playbackRate.value=p;g.gain.value=v;n.connect(g).connect(to);n.start();return;}void load(name);}
+  else if(takes.has(name)){const q=take(name),n=a.createBufferSource(),g=a.createGain();n.buffer=q.buf;n.playbackRate.value=p;g.gain.value=v*.72;n.connect(g).connect(to);n.start(now,q.t0);return;}
   if(!R[name])return;
   for(const l of R[name]){const t=now+(l[6]||0),g=a.createGain();if(l[0]==='o'){const o=a.createOscillator();o.type=l[1];o.frequency.setValueAtTime(Math.max(18,l[2]*p),t);o.frequency.exponentialRampToValueAtTime(Math.max(18,l[3]*p),t+l[4]);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(l[5]*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+l[4]);o.connect(g).connect(to);o.start(t);o.stop(t+l[4]+.02);}
    else{const n=a.createBufferSource(),f=a.createBiquadFilter();n.buffer=noise();f.type=l[1];f.Q.value=l[7]??.9;f.frequency.setValueAtTime(Math.max(30,l[2]*p),t);f.frequency.exponentialRampToValueAtTime(Math.max(30,l[3]*p),t+l[4]);g.gain.setValueAtTime(l[5]*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l[4]);n.connect(f).connect(g).connect(to);n.start(t,Math.random());n.stop(t+l[4]+.02);}}}
@@ -52,5 +67,5 @@ function createSfx(s,{prefix='',vol=1}={}){let a=null,out=null,nb=null;const las
   const L={set({f:nf=cur.f,v:nv=cur.v,cut}={}){cur={f:nf,v:nv};if(dead)return;start();if(!g)return;const t=a.currentTime;g.gain.setTargetAtTime(on()&&!s.paused?Math.max(.0001,nv):.0001,t,.04);for(const o of osc)o.frequency.setTargetAtTime(nf*o.m,t,.03);if(cut)flt.frequency.setTargetAtTime(cut,t,.05);else if(kind==='wind'||kind==='fire')flt.frequency.setTargetAtTime(nf,t,.08);},
    stop(){if(dead)return;dead=true;loops.delete(L);if(g){g.gain.setTargetAtTime(.0001,a.currentTime,.06);const q=nodes;setTimeout(()=>{for(const n of q)try{n.stop();}catch{}},400);}},hush(){if(g)g.gain.setTargetAtTime(.0001,a.currentTime,.03);}};loops.add(L);return L;}
  s.cleanup(()=>{for(const l of [...loops])l.stop();});
- return {play,loop,load,hush(){for(const l of loops)l.hush();},get ctx(){return a;}};}
+ return {play,loop,load,bank,has,ambience,hush(){for(const l of loops)l.hush();},get ctx(){return a;}};}
 Object.assign(exports,{createSfx,RECIPES:R});

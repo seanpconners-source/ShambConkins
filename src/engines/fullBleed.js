@@ -27,12 +27,15 @@ const CSS=`#game-layer.fb-layer{padding:0;height:var(--app-h);max-height:none}
  .fb-shell .game-actions .fs-mini{display:none}
  .fb-fs:hover,.fb-fs:focus-visible{opacity:1}`;
 
+// how far down the pills reach right now: 44 px, more under a camera strip (a closed Fold: they sit below it). Looked up again when the screen
+// changes, at most once a second, so a game may ask every frame
+function under(shell){let v=44,key='',t=0;return ()=>{const now=performance.now(),k=innerWidth+'x'+innerHeight;if(k!==key||now-t>1000){const h=shell.querySelector('.game-header');if(h&&shell.isConnected){v=Math.max(44,Math.round(h.getBoundingClientRect().top-shell.getBoundingClientRect().top)+40);key=k;}t=now;}return v;};}
 function fullBleed(s,{bg='#000',hint=false}={}){
  // This look replaces the generic session.bleed() layout that s.canvas() switches on by default.
  s.bleed?.(false);
  const shell=s.body.closest('.game-shell'),layer=shell?.parentElement;if(!shell)return {top:0};
  // a second call in the same session (a menu handing over to the game it picked) just changes the colour
- if(shell.classList.contains('fb-shell')){shell.style.setProperty('--fb-bg',bg);s.queueCanvasFit?.();return {top:44};}
+ if(shell.classList.contains('fb-shell')){shell.style.setProperty('--fb-bg',bg);s.queueCanvasFit?.();const y=under(shell);return {get top(){return y();}};}
  shell.classList.add('fb-shell');if(hint)shell.classList.add('fb-hint');shell.style.setProperty('--fb-bg',bg);layer?.classList.add('fb-layer');
  const css=document.createElement('style');css.textContent=CSS;shell.appendChild(css);
  let fs=null;
@@ -40,7 +43,7 @@ function fullBleed(s,{bg='#000',hint=false}={}){
   s.on(fs,'pointerdown',e=>e.stopPropagation());s.on(fs,'click',e=>{e.preventDefault();e.stopPropagation();toggleFullscreen();});
   const sync=()=>{fs.textContent=fullscreenLabel('icon');};s.on(document,'fullscreenchange',sync);s.on(document,'webkitfullscreenchange',sync);}
  s.cleanup(()=>{css.remove();fs?.remove();shell.classList.remove('fb-shell','fb-hint');shell.style.removeProperty('--fb-bg');layer?.classList.remove('fb-layer');});
- s.queueCanvasFit?.();
- return {top:44};
+ s.queueCanvasFit?.();const y=under(shell);
+ return {get top(){return y();}};
 }
 Object.assign(exports,{fullBleed});

@@ -11,7 +11,7 @@ const {store}=require("src/state.js");
 const PWA=require("src/pwa.js");
 const {preloadAudio,unlockAudio}=require("src/gameAudio.js");
 const UP=()=>require("src/data/userPortraits.js").USER_PORTRAITS||{};
-const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|mwr)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^ww:(far|wall|floor|cut)-/];
+const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|mwr)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^song:/,/^art:newly:(prize-|divider|podium)/,/^ww:(far|wall|floor|cut)-/,/^art:metal:(?!cover|foe).*-(chrome|swamp|ice|forge|void)(-\d)?$/];
 // The Price Is Right's games share one art folder: each takes its own part of it (stage-<part>, <part>-*) and what they all use
 const PART={'cliff-hangers':['cliff'],'clock-game':['clock'],'plinko-show':['plinko'],'big-wheel':['wheel','cr-spin','cr-body'],'contestants-row':['row','wheel','cr'],'range-game':['range'],'safe-crackers':['safe'],'race-game':['race'],'punch-a-bunch':['punch'],
  'hi-lo':['hilo'],'three-strikes':['strikes'],'hole-in-one':['hole'],'squeeze-play':['squeeze'],'switch-game':['switch'],bonkers:['bonkers'],'lucky-seven':['lucky'],'shell-game':['shell'],'grocery-game':['grocery'],'ten-chances':['ten'],pathfinder:['path'],
@@ -20,7 +20,7 @@ const ALL_SHARE=/^(curtain|host|model|model-2|nametag|cr-body-\d)$/,WORLDS=['jun
 // files that belong to another part of a big shared folder: not needed to start this game
 function elsewhere(id,k){if(k.startsWith('show:')&&PART[id]){const n=k.slice(5),own=PART[id];if(!own.length)return true;if(id!=='game-show-guide'&&ALL_SHARE.test(n))return false;
   return !own.some(p=>p==='*-logo'?/-logo$/.test(n):n===p||n.startsWith(p+'-')||n.startsWith('stage-'+p));}
- if(id==='game-show-guide')return !/^(show|art:newly|music:nly)/.test(k);// the promos' own pictures come in behind it
+ if(id==='game-show-guide')return !/^(show|art:newly:promo|music:nly)/.test(k);// the promos' own pictures come in behind it
  if(k.startsWith('bf:'))return /^bf:(foe|dead|boss)-/.test(k)&&k!=='bf:dead-bro'||WORLDS.some(w=>k.endsWith('-'+w)&&id!=='broforce-'+w);
  return false;}
 const {forShape}=require("src/bgShape.js");

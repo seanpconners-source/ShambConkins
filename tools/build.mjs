@@ -301,6 +301,16 @@ if (fs.existsSync(musicDir)) for (const f of fs.readdirSync(musicDir)) {
   const m = f.match(/^([a-z0-9-]+)\.(mp3|ogg|m4a|wav|flac)$/i), ext = m && m[2].toLowerCase();
   if (m) drop('music:' + m[1].toLowerCase(), AUDIO[ext], ext, path.join(musicDir, f));
 }
+// Songs the owner swaps by himself: assets/music/<game>/<slot folder>/<any name>.mp3 -> song:<game>/<slot folder>/<file> (src/songFiles.js; the
+// running game also looks the folder up on GitHub). A song over Cloudflare's limit stays out of the app and only comes from GitHub.
+if (fs.existsSync(musicDir)) for (const g of fs.readdirSync(musicDir, {withFileTypes: true})) if (g.isDirectory())
+  for (const slot of fs.readdirSync(path.join(musicDir, g.name), {withFileTypes: true})) if (slot.isDirectory())
+    for (const f of fs.readdirSync(path.join(musicDir, g.name, slot.name))) {
+      const ext = (/\.([a-z0-9]+)$/i.exec(f) || [])[1]?.toLowerCase(), file = path.join(musicDir, g.name, slot.name, f);
+      if (!AUDIO[ext]) continue;
+      if (fs.statSync(file).size > 24 * 1048576) { console.log(`NOTE: ${f} is over 24 MB: not packed into the app, the game gets it from GitHub`); continue; }
+      drop(`song:${g.name}/${slot.name}/${f}`, AUDIO[ext], ext, file);
+    }
 // Gameplay clips for the game shows' trailers: assets/clips/<name>.webm (tools/gameshow/record-clips.mjs) -> USER_PORTRAITS['clip:<name>'].
 const clipDir = path.join(root, 'assets/clips');
 if (fs.existsSync(clipDir)) for (const f of fs.readdirSync(clipDir)) {

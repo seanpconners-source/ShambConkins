@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.104.1
+- More work on an unfinished Test Game.
+
+## v0.104.0
+**The Newlywed Game has its real set**
+- **All 40 pictures are in.** The red and orange 1985 stage with the golden rings, the bulb arches and the kissing silhouettes, the bulb signs, twelve outfits, the host in his grey suit, the backstage room and six prizes, from the station wagon to the heart-shaped tub.
+- The show opens on the whole stage: close on the four couples, then the camera pulls back and the big gold logo comes up. Couples sit in their leather chairs behind their desk, with their names and score on it.
+- Everybody's head sits on their neck like on The Price Is Right, and hands, arms and legs have the colour of the face.
+- They really hold their cards up now, and the card comes toward you so you can read it.
+- When you write the cards, the monitor shows your husband or wife sitting on the set.
+- On a phone held upright and on an open Fold the four couples show two by two, big enough to see their faces. The prizes stand on a stage made for each screen.
+- Couples without a picture of their own (Ricky and Lucy, Fred and Ethel) sit out until they have one.
+- Every full-screen game now keeps its words clear of Pause and Exit on phones with a camera strip at the top, like a closed Fold.
+- Louder Than Hell: the songs suggested for each level are all from the film's own soundtrack album now.
+
+## v0.103.1
+**The SONGS page in Louder Than Hell works with real song names**
+- Fixed: a long song name pushed the remove button (✕) and "+ This phone" off the screen, so a wrong song could not be taken out or swapped. Everything stays inside its card now, on a closed phone, an open one and sideways. Long names wrap instead of being cut off.
+- Fixed: a song picked while the page was looking for new ones could get lost.
+- Pause and Exit no longer sit on the edge of the page's header.
+
+## v0.103.0
+**Louder Than Hell: all painted, real sounds, and songs you can swap**
+- **Everything on screen is painted now.** The last 87 pictures are in: horned skull towers, gates of ivory, ice, chains and guitars, canyon and cathedral walls, a chrome name sign for every world, the boss weapons (a giant fist, a glowing hammer, slime, chains, gunfire, lightning), explosions, sights, health bars, touch buttons, menu buttons with spikes, and full scenes for the setlist, the forks, the win, the loss and the encore.
+- **It sounds like a film.** Real recorded effects instead of synth beeps: ray guns that grow with your power, wing beats and screeches, steel on steel, a taxi horn behind you, bomber engines overhead, a gong for every headliner. Each boss has its own voice and weapons, and every world its own quiet background.
+- **It plays real songs.** Every level, every boss, the title screen and the victory have their own song folder on GitHub. Put an mp3 in one and it plays the next time the game opens, no update needed. The new SONGS page on its menu lets you hear them, pick one, or try a song from your own phone (it stays on that phone). The built-in tunes play where there is no song yet.
+- Two bosses are now called the Barbarian Leader and the Undead Aviator, as on their name signs.
+- The land on the horizon joins up with the ground, and what you see of a boss weapon is exactly what hits you.
+- Fixed: the full-screen button covered BACK on the setlist with the phone sideways, and the How to Play button covered its text on short screens.
+
+## v0.102.6
+**Louder Than Hell looks like Heavy Metal**
+- The Heavy Metal rail shooter has its real artwork: 62 painted pictures in the style of the 1981 film. New title screen, logo and album covers, six worlds with their own skies, ground and towers, riders on winged mounts for both players, yellow cabs, bombers and gargoyles to shoot down, and props along the way.
+- New headliners: Hanover Fiste, Captain Sternn, the Green Barbarian, the Dead Aviator, Den and the Loc-Nar. Their weak spots glow on their bodies and move with them. Hanover Fiste slams his fist down, Den drops an anvil.
+- Fixed: the track could stay black after the title picture, mostly with two players or on the board.
+- Fixed: Chrome City's headliner could vanish on its first charge and take the picture with it.
+
 ## v0.102.5
 - More work on an unfinished Test Game.
 

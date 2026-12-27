@@ -59,7 +59,7 @@ function step(w,q,dt){w.ev.length=0;if(w.over)return;const p=w.p,B=require('src/
   let gone=b.z<-175;if(!gone)for(const f of w.foes)if(!f.dead&&Math.abs(f.z-b.z)<3.2&&Math.hypot(f.x-b.x,f.y-b.y)<f.r+.55){wound(w,f,b.d);gone=true;break;}
   if(!gone&&w.boss&&B.touch(w,w.boss,b))gone=true;if(!gone)for(const r of w.rocks)if(Math.abs(r.z-b.z)<3&&inRock(r,b.x,b.y,.1)){gone=true;ev(w,'spark',b.x,b.y,b.z);break;}if(gone)w.bolts.splice(i,1);}
  // ---- foes
- for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];f.t+=dt;if(f.flash>0)f.flash-=dt;if(!f.dead){(pathOf[f.path]||pathOf.v)(w,f,dt);const D=K[f.k];if(D.gun&&f.z<-14&&f.z>-95&&!p.dead){f.gun-=dt;if(f.gun<=0){f.gun=D.gun*(.8+w.rand()*.5)/w.hard;orb(w,f.x,f.y,f.z,30,1.5);f.att=.35;ev(w,'orb',f.x,f.y,f.z);}}if(f.att>0)f.att-=dt;
+ for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];f.t+=dt;if(f.flash>0)f.flash-=dt;if(!f.dead){(pathOf[f.path]||pathOf.v)(w,f,dt);const D=K[f.k];if(D.gun&&f.z<-14&&f.z>-95&&!p.dead){f.gun-=dt;if(f.gun<=0){f.gun=D.gun*(.8+w.rand()*.5)/w.hard;orb(w,f.x,f.y,f.z,30,1.5);f.att=.35;ev(w,'orb',f.x,f.y,f.z,f.k);}}if(f.att>0)f.att-=dt;
    if(f.z>-2.2&&f.z<2&&f.path!=='behind'&&Math.hypot(f.x-p.x,f.y-p.y)<f.r+.8){if(p.roll>0&&f.k!=='mine')wound(w,f,3);else if(hurt(w,D.body||14,f.k,f.x,f.y))f.dead=1;}}
   if(f.dead||f.gone||f.z>12&&f.path!=='behind'||f.x>60||f.x<-60||f.y>40){if(!f.dead)f.gone=1;w.foes.splice(i,1);}}
  // ---- their shots
@@ -70,7 +70,7 @@ function step(w,q,dt){w.ev.length=0;if(w.over)return;const p=w.p,B=require('src/
  // ---- things to pick up
  for(let i=w.items.length-1;i>=0;i--){const q2=w.items[i];q2.z+=w.v*(q2.k==='ring'||q2.k==='gold'?1:.7)*dt;const near=Math.hypot(q2.x-p.x,q2.y-p.y);if(q2.z>-14&&near<4&&!p.dead){q2.x+=(p.x-q2.x)*3.4*dt;q2.y+=(p.y-q2.y)*3.4*dt;}if(q2.z>-1.4&&near<1.9&&!p.dead){const k=q2.k;ev(w,'take',q2.x,q2.y,k);if(k==='ring'){w.rings++;w.score+=100;p.hp=Math.min(p.max,p.hp+6);}if(k==='gold'){w.gold++;w.score+=500;p.hp=Math.min(p.max,p.hp+20);if(w.gold%3===0){p.max+=25;p.hp=p.max;ev(w,'more');}}if(k==='pick'){p.power=Math.min(2,p.power+1);w.score+=200;}if(k==='bomb')p.bombs=Math.min(5,p.bombs+1);if(k==='amp')p.hp=Math.min(p.max,p.hp+35);if(k==='heart')p.lives++;w.items.splice(i,1);}else if(q2.z>6)w.items.splice(i,1);}
  // ---- beams: {hz|x/y, warn, on}: a line right across our plane
- for(let i=w.beams.length-1;i>=0;i--){const b=w.beams[i];b.t+=dt;if(b.move&&b.t>b.warn){b.at+=b.move*dt;}if(b.t>b.warn&&!b.snd){b.snd=1;ev(w,'beam');}if(b.t>b.warn&&b.t<b.warn+b.on&&!p.dead&&(b.hz?Math.abs(p.y-b.at)<b.w:Math.abs(p.x-b.at)<b.w))hurt(w,b.d||16,'beam');if(b.t>b.warn+b.on)w.beams.splice(i,1);}
+ for(let i=w.beams.length-1;i>=0;i--){const b=w.beams[i];b.t+=dt;if(b.move&&b.t>b.warn){b.at+=b.move*dt;}if(b.t>b.warn&&!b.snd){b.snd=1;ev(w,'beam',b.look);}if(b.t>b.warn&&b.t<b.warn+b.on&&!p.dead&&(b.hz?Math.abs(p.y-b.at)<b.w:Math.abs(p.x-b.at)<b.w))hurt(w,b.d||16,'beam');if(b.t>b.warn+b.on)w.beams.splice(i,1);}
  if(w.boss)B.stepBoss(w,w.boss,dt,orb);}
 const inRock=(r,x,y,m)=>r.k==='tower'?Math.abs(x-r.x)<r.w/2+m&&y<r.h+m:r.k==='teeth'?Math.abs(x-r.x)<r.w/2+m&&y>13-r.h-m:r.k==='arch'?(Math.abs(Math.abs(x-r.x)-r.w/2-.9)<.9+m&&y<r.y+5.2)||(Math.abs(x-r.x)<r.w/2+1.8&&Math.abs(y-(r.y+5.2))<1+m):r.k==='wall'?!(Math.abs(x-r.x)<r.w/2-m&&Math.abs(y-r.y)<r.hh/2-m):false;
 const nearRock=(r,x,y)=>r.k==='tower'?Math.max(Math.abs(x-r.x)-r.w/2,y-r.h):r.k==='teeth'?Math.max(Math.abs(x-r.x)-r.w/2,13-r.h-y):r.k==='arch'?Math.abs(x-r.x)<r.w/2?r.w/2-Math.abs(x-r.x):9:9;

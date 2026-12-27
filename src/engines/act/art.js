@@ -15,7 +15,16 @@ function artSet(key,SLOTS){const url=n=>USER[`art:${key}:${n}`];
  function bg(g,n,W,H,{ox=.5,oy=.5}={}){const im=pick(W,H,{wide:n,tall:n+'-tall',fold:n+'-fold'},pic);if(!im)return false;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;g.drawImage(im,(W-w)*ox,(H-h)*oy,w,h);return true;}
  // draw a sheet cell with its feet on (X,Y), k px per sheet px, dir -1 = mirrored; returns the face spot on screen
  function sprite(g,n,pose,X,Y,k,dir=1,{alpha=1,rot=0}={}){const c=cell(n,pose);if(!c)return null;g.save();g.globalAlpha*=alpha;g.translate(X,Y);if(rot)g.rotate(rot);g.scale(dir*k,k);g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.foot[0],-c.foot[1],c.w,c.h);g.restore();const f=c.face;return {face:f?{x:X+(f[0]-c.foot[0])*k*dir,y:Y+(f[1]-c.foot[1])*k,d:f[2]*k}:null};}
- return {key,SLOTS,has,pic,ready,cell,bg,sprite};}
+ // a single picture (o.h: its height, else its own shape) or a sheet cell with its MIDDLE on (X,Y), w wide; false = no such picture
+ function mid(g,n,X,Y,w,{pose=null,h=0,alpha=1,rot=0}={}){let im,sx=0,sy=0,sw,sh;if(pose){const c=cell(n,pose);if(!c)return false;({im,sx,sy,sw,sh}=c);}else{im=pic(n);if(!im)return false;sw=im.naturalWidth;sh=im.naturalHeight;}h=h||w*sh/sw;g.save();g.globalAlpha*=alpha;g.translate(X,Y);if(rot)g.rotate(rot);g.drawImage(im,sx,sy,sw,sh,-w/2,-h/2,w,h);g.restore();return true;}
+ // a frame or button stretched to any size: `cap` px at both ends (and, with box, at top and bottom) keep their shape. SLOTS[n].fit = {win:[x,y,w,h],cap}:
+ // win = its inside, which lands exactly on the given rectangle, the edge goes round it; `out` px = the whole picture on the rectangle grown by that much instead
+ function frame(g,n,X,Y,w,h,{box=false,out=null}={}){const im=pic(n),d=SLOTS[n];if(!im||!d.fit?.win)return false;const q=im.naturalWidth/d.w,[wx,wy,ww,wh]=d.fit.win,cap=d.fit.cap||wh,k=out!=null?(box?Math.min((w+out*2)/d.w,(h+out*2)/d.h,1/3.1):(h+out*2)/d.h):box?Math.min(w/ww,h/wh)*.75:h/wh;
+  const L=out??wx*k,R=out??(d.w-wx-ww)*k,T=out??wy*k,B=out??(d.h-wy-wh)*k,x0=X-L,y0=Y-T,W=w+L+R,H=h+T+B,cw=Math.min(cap*k,W/2),ch=box?Math.min(cap*k,H/2):0,sc=cw/k,sch=box?ch/k:0,xs=[[0,sc,x0,cw],[sc,d.w-2*sc,x0+cw,W-2*cw],[d.w-sc,sc,x0+W-cw,cw]],ys=box?[[0,sch,y0,ch],[sch,d.h-2*sch,y0+ch,H-2*ch],[d.h-sch,sch,y0+H-ch,ch]]:[[0,d.h,y0,H]];
+  for(const [sx,sw,dx,dw] of xs)for(const [sy,sh,dy,dh] of ys)if(sw>.5&&sh>.5&&dw>.2&&dh>.2)g.drawImage(im,sx*q,sy*q,sw*q,sh*q,dx-.3,dy-.3,dw+.6,dh+.6);return true;}
+ // forget pictures that aren't needed now (a big game's other stages): the browser may free them
+ function drop(names){for(const n of names)imgs.delete(key+':'+n);}
+ return {key,SLOTS,has,pic,ready,cell,bg,sprite,mid,frame,drop};}
 // every backdrop slot in the three screen shapes
 const bg3=(name,what)=>({[name]:{w:1920,h:1080,what:what+' (16:9)'},[name+'-tall']:{w:1080,h:1920,what:what+' (phone upright: same scene, composed tall)'},[name+'-fold']:{w:1504,h:1670,what:what+' (nearly square, open Galaxy Fold)'}});
 // short makers for the tables in src/data/kits/: tex = seamless texture, obj = one thing on a transparent background, card = a full picture,

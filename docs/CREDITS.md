@@ -234,3 +234,81 @@ From Freesound.org, all CC0 1.0 (public domain); trimmed, loudness-matched and r
 - Film grosses and budgets up to 2010: the movies table of [vega-datasets](https://github.com/vega/vega-datasets) (BSD-3-Clause), figures from The Numbers; later films added by hand (`tools/data/box-office.py`).
 - Movie Link's films and casts are plain facts, written by hand (`src/data/movieCasts.js`).
 - REDRUM uses the same word list as Words n' Shit (ENABLE, public domain).
+
+## Louder Than Hell sound effects
+From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packed into assets/music/metal-sfx.mp3 by tools/metal/sounds.py. Nothing is taken from the film. Credited anyway, with thanks:
+
+- radio: "End radio transmission" by ReadeOnly, https://freesound.org/people/ReadeOnly/sounds/47646/
+- zap, beam-amp: "ELECTRIC_ZAP_001.wav" by JoelAudio, https://freesound.org/people/JoelAudio/sounds/136542/
+- beam-note: "Machine Gun Shots Fast" by ShawnyBoy, https://freesound.org/people/ShawnyBoy/sounds/165393/
+- beam-note: "Machine Gun 002 - triple shot.ogg" by pgi, https://freesound.org/people/pgi/sounds/212606/
+- cry-ufo, amb-chrome: "Sci-fi alien UFO warble" by AlaskaRobotics, https://freesound.org/people/AlaskaRobotics/sounds/221517/
+- cry-bat: "pterodactyl.wav" by dinodilopho, https://freesound.org/people/dinodilopho/sounds/263530/
+- kill, boom, huge, wreck, fist: "small explosion" by bevibeldesign, https://freesound.org/people/bevibeldesign/sounds/315826/
+- clash, beam-chain: "Sword_Clash (7).wav" by JohnBuhr, https://freesound.org/people/JohnBuhr/sounds/326868/
+- boom: "Explosion Test" by Apenguin73, https://freesound.org/people/Apenguin73/sounds/335152/
+- roar-chrome: "evil laugh2.wav" by Reitanna, https://freesound.org/people/Reitanna/sounds/343987/
+- shot-0: "Zap_C_03" by cabled_mess, https://freesound.org/people/cabled_mess/sounds/351000/
+- flap, mount: "Wing Flap 2.wav" by _stubb, https://freesound.org/people/_stubb/sounds/389633/
+- roar-forge: "thunder boomer_raw.wav" by parabolix, https://freesound.org/people/parabolix/sounds/394959/
+- orb: "BubbleBeam.wav" by deleted_user_4128231, https://freesound.org/people/deleted_user_4128231/sounds/406084/
+- mount, fall, squeal: "Chicken Scream - Roar" by Henlord, https://freesound.org/people/Henlord/sounds/413826/
+- huge: "Thunder big" by s-light, https://freesound.org/people/s-light/sounds/414050/
+- cry-beast, roar-skull, roar-forge: "Beast Roar" by TheBuilder15, https://freesound.org/people/TheBuilder15/sounds/418394/
+- roar-ice: "Zombie Moan.wav" by mrh4hn, https://freesound.org/people/mrh4hn/sounds/426628/
+- clash, beam-chain: "Sword block combo.wav" by ethanchase7744, https://freesound.org/people/ethanchase7744/sounds/440069/
+- beam-tongue, spit: "Mud Splat" by Breviceps, https://freesound.org/people/Breviceps/sounds/445109/
+- spit: "Step on a slug (Splat!) 1" by Breviceps, https://freesound.org/people/Breviceps/sounds/447929/
+- amb-swamp, amb-forge: "Lava Loop 2" by Fission9, https://freesound.org/people/Fission9/sounds/474850/
+- amb-void: "Lava Loop 4" by Fission9, https://freesound.org/people/Fission9/sounds/474852/
+- hurt, fist, beam-stick, beam-hammer: "Impact: Metal 1" by Sheyvan, https://freesound.org/people/Sheyvan/sounds/475221/
+- amb-swamp: "R28-19-Swamp or Jungle Background.wav" by craigsmith, https://freesound.org/people/craigsmith/sounds/479575/
+- fall, boom, huge, gong, beam-hammer: "large explosion 1" by V-ktor, https://freesound.org/people/V-ktor/sounds/482993/
+- squeal: "Creature Throat Growl 1_3" by Joao_Janz, https://freesound.org/people/Joao_Janz/sounds/483823/
+- bomber: "Aeroplane Passing Close.wav" by paulprit, https://freesound.org/people/paulprit/sounds/507446/
+- zap, melt: "Electric zap.wav" by michael_grinnell, https://freesound.org/people/michael_grinnell/sounds/512471/
+- warn: "Generic Spaceship Alarm 01.wav" by Tim_Verberne, https://freesound.org/people/Tim_Verberne/sounds/514080/
+- amb-ice: "Propeller plane" by Breviceps, https://freesound.org/people/Breviceps/sounds/515293/
+- ping, beam-hammer: "Blacksmith Hammer" by Kastenfrosch, https://freesound.org/people/Kastenfrosch/sounds/521972/
+- radio: "Radio Buzz / Squelch 1" by magnuswaker, https://freesound.org/people/magnuswaker/sounds/522164/
+- shot-2: "Retro, Laser Gun Shot.wav" by LilMati, https://freesound.org/people/LilMati/sounds/523205/
+- roar-chrome: "Evil Laugh 3.mp3" by nicksta18, https://freesound.org/people/nicksta18/sounds/528692/
+- beam-tongue: "Whip Crack.m4a" by SciFiSounds, https://freesound.org/people/SciFiSounds/sounds/529925/
+- roar-swamp: "war horn.wav" by adharca, https://freesound.org/people/adharca/sounds/539956/
+- melt, orb: "Energy Hit 3" by magnuswaker, https://freesound.org/people/magnuswaker/sounds/540073/
+- clash: "Hit Impact Sword 3" by CogFireStudios, https://freesound.org/people/CogFireStudios/sounds/547042/
+- kill, wreck: "TráiNổ1" by SieuAmThanh, https://freesound.org/people/SieuAmThanh/sounds/552024/
+- squeal: "monster_sound_big_death.wav" by Leadstarson, https://freesound.org/people/Leadstarson/sounds/568000/
+- beam-light: "Big Laser Beam" by Rickplayer, https://freesound.org/people/Rickplayer/sounds/575804/
+- sword: "Sword draw unsheathe" by SamsterBirdies, https://freesound.org/people/SamsterBirdies/sounds/581594/
+- roar-void: "Demonic Voice" by colorsCrimsonTears, https://freesound.org/people/colorsCrimsonTears/sounds/585799/
+- parry: "Parry SFX Idea.mp3" by Sam300Productions, https://freesound.org/people/Sam300Productions/sounds/611767/
+- cry-beast: "Roar6.wav" by aarontheonly, https://freesound.org/people/aarontheonly/sounds/614012/
+- beam-tongue: "whip and crack sound" by JayRom01, https://freesound.org/people/JayRom01/sounds/615761/
+- hurt, kill, ping: "clank.wav" by Empiremonkey, https://freesound.org/people/Empiremonkey/sounds/616492/
+- cab: "motorcycle drag racer muscle car dune buggy pass by medium speed bumpy ground nice.flac" by kyles, https://freesound.org/people/kyles/sounds/637719/
+- gold: "Crystal Twinkle" by LaurenPonder, https://freesound.org/people/LaurenPonder/sounds/639429/
+- mount, squeal, cry-bat: "Khủng Long 32" by SieuAmThanh, https://freesound.org/people/SieuAmThanh/sounds/640636/
+- amb-skull, amb-forge: "desert_wind.wav" by DarkShroom, https://freesound.org/people/DarkShroom/sounds/645305/
+- gunner: "machine_gun.wav" by mikobuntu, https://freesound.org/people/mikobuntu/sounds/648733/
+- roar-forge: "Swing grunt.mp3" by DeqstersLab, https://freesound.org/people/DeqstersLab/sounds/661242/
+- roar-skull: "Roaring Beast" by rsmck, https://freesound.org/people/rsmck/sounds/687315/
+- amb-void: "Planetary 6" by Kronek9, https://freesound.org/people/Kronek9/sounds/702668/
+- select: "Unsheathing sword, slow, dramatic.wav" by mht23SD, https://freesound.org/people/mht23SD/sounds/707339/
+- roar-swamp: "Booga Booga War Horn Variant 4" by Palaniru, https://freesound.org/people/Palaniru/sounds/720204/
+- wreck, cry-wheel, fist: "Door Metal Slam 01" by jemaillard, https://freesound.org/people/jemaillard/sounds/724095/
+- hurt, wreck: "Sword Impact" by velcronator, https://freesound.org/people/velcronator/sounds/733887/
+- beam-tongue, spit: "Slime Attack 1" by qubodup, https://freesound.org/people/qubodup/sounds/751338/
+- radio: "Walkie-talkie end of transmission" by LukaCafuka, https://freesound.org/people/LukaCafuka/sounds/760245/
+- parry, cry-wheel: "Metal_Sword_Parry_Impact_Hit_4" by chungkury, https://freesound.org/people/chungkury/sounds/760636/
+- fall, boom, huge, beam-stick: "Retro Bit Explosion" by qubodup, https://freesound.org/people/qubodup/sounds/814052/
+- amb-chrome: "Atmosphere_SciFi_Bunker_Loop_Stereo" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/817225/
+- roar-forge: "Closeup Thunder Strike 01" by loganzsound, https://freesound.org/people/loganzsound/sounds/840628/
+- zap, melt, hum: "Tesla Tower Zap - Electric Zap Short - Game SFX" by el_boss, https://freesound.org/people/el_boss/sounds/853286/
+- shot-1: "8-Bit Laser Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/878328/
+- ring: "Cartoon Wink Sparkle" by Qvantor, https://freesound.org/people/Qvantor/sounds/880770/
+- beam-light: "Laser Beam Continuous" by Qvantor, https://freesound.org/people/Qvantor/sounds/881254/
+- beam-amp: "Tesla Coil Arc" by Qvantor, https://freesound.org/people/Qvantor/sounds/881275/
+- zap: "Lightning Gun Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/881279/
+- power: "Force Field Power Up" by Qvantor, https://freesound.org/people/Qvantor/sounds/886823/
+- horn, cheer: the city game's own mws-horn-1/-2 and mws-cheer-1/-2 (credited above). gong, orb, hum and the whoosh of a near miss are made from scratch.
