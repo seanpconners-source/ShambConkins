@@ -40,7 +40,7 @@ async function hiddenTemple(s){
   void(async()=>{for(;;){const m=await real.next();if(!m||!s.alive){gone=true;for(const r of talkW.splice(0))r(null);for(const o of rounds.values())for(const r of o.w.splice(0))r(null);return;}if(m.d){const o=roundOf(m.d[0]);wake(o.q,o.w,m.d[1]);}else wake(talkQ,talkW,m);}})();}
  // ---------- the show's state
  const S={shot:'title',t0:G.T,teams:[],us:0,them:1,four:[],usF:0,shotT:G.T,cc:null,names:[...G.names],legend:LEGENDS[0],jaw:0,talk:null,msgs:[],pend:[0,0],page:null,q:{text:'',opts:['','',''],shown:0,at:[]},pts:[0,0],split:false,fing:[{},{}],game:['climb','','⭐',''],T:null};
- const SET=makeSet(G,art),P=makePeople(G,art),RM=makeRooms(G,art,SET,P),WD=makeWorld(G,{SET,P,RM,S}),TV=makeTV(G,{SET,RM,S}),VW=makeViews(G,{SET,P,RM,art,S,TV}),SHOT=makeShots(G,{SET,P,RM,VW,S,art,WD,TV});
+ const SET=makeSet(G,art),P=makePeople(G,art),RM=makeRooms(G,art,SET,P),WD=makeWorld(G,{SET,P,RM,S,art}),TV=makeTV(G,{SET,RM,S,art}),VW=makeViews(G,{SET,P,RM,art,S,TV}),SHOT=makeShots(G,{SET,P,RM,VW,S,art,WD,TV});
  const SH=createShowSound('loht'),SD=makeSounds(G,SH);s.cleanup(()=>SH.stop());
  const T=makeTalk(G,{draw:(q,W,H)=>paint(q,W,H)});
  let live0=null;// the round being played: {st,draw}
@@ -102,7 +102,7 @@ async function hiddenTemple(s){
   D.stop();S.split=false;return D.state;}
  const wait1=m=>new Promise(r=>setTimeout(r,m));
  const s0={get alive(){return s.alive;},online:null};
- s.debug.S=S;s.debug.show=o=>{S.force=o;if(o&&!S.still){S.still=true;G.scene={t:0,pad:false,draw(q,W,H){paint(q,W,H);}};}};s.debug.skip=()=>{SH.skip();G.end();};s.debug.GT=()=>G.T;s.debug.live=live;s.debug.mods={MOAT,STEPS,GAMES,TEMPLE,LEGENDS,TEAMS,orderOf};s.debug.voices=voices;
+ s.debug.S=S;s.debug.show=o=>{S.force=o;if(o&&!S.still){S.still=true;G.scene={t:0,pad:false,draw(q,W,H){paint(q,W,H);}};}};s.debug.skip=()=>{SH.skip();G.end();};s.debug.GT=()=>G.T;s.debug.live=live;s.debug.mods={MOAT,STEPS,GAMES,TEMPLE,LEGENDS,TEAMS,orderOf};s.debug.draw={SET,P,RM,WD,TV,SLOTS,art};s.debug.voices=voices;
  if(LAB.auto)st.auto=st.fast=true;
  // ---------- who is on: your shirt, your partner, five other teams, tonight's legend
  const deck=guestDeck(s.seed,G.chars.filter(Boolean),'temple'),cast=[];for(let i=0;i<40;i++){const g=deck();if(g&&!['kirk-fogg','olmec'].includes(g.id)&&!cast.some(c=>c.id===g.id))cast.push(g);}
@@ -115,7 +115,7 @@ async function hiddenTemple(s){
  await G.run(async()=>{
   G.music(SONGS.jungle,.7);S.legend=legendFor();const lg=S.legend,adA=CM.pickBreak({airs:'loht',rand:Math.random}),adB=CM.pickBreak({airs:'loht',rand:Math.random});
   const lgKeys=[...CLIPS.keys()].filter(k=>new RegExp(`^[TLQAG]-${lg.id}(-|$)`).test(k)),common=LINES.map(l=>l[0]);
-  for(const m of ['silly','sad'])G.face('kirk-fogg',-999,-999,24,{mood:m});void art.ready(['logo','olmec','olmec-jaw','pendant','relic-'+lg.relic,'host','guard'],4000);
+  for(const m of ['silly','sad'])G.face('kirk-fogg',-999,-999,24,{mood:m});void art.ready(['logo','olmec','olmec-jaw','pendant','post','relic-'+lg.relic,'host','guard',...Object.keys(SLOTS).filter(k=>/^temple-|^set-/.test(k)||k.startsWith('legend-'+lg.id+'-'))],4000);
   // ---- your team
   const seedT=Math.floor(R()*1e9);S.T=TEMPLE.makeTemple(seedT,{pend:[1,0]});S.T.key=seedT;const relicRoom=S.T.rooms[S.T.relicAt].id;
   let shirt=[2,0,1,3,5,4][Math.floor(Math.random()*6)],pal=0;cut('black');

@@ -67,7 +67,8 @@ function makeSet(G,art){
  const CV=new Map(),keep=(k,f)=>{if(!CV.has(k))CV.set(k,f());return CV.get(k);};
  const px=()=>Math.min(2,Math.max(1,G.x.getTransform().a||1));
  const free=()=>{let n=0;for(const k of CV.keys())if(k.startsWith('bg:'))n++;if(n>7)for(const k of [...CV.keys()].filter(k=>k.startsWith('bg:')).slice(0,n-6))CV.delete(k);};
- function bg(g,name,W,H){if(art?.bg(g,'set-'+name,W,H))return true;const k=`bg:${name}:${Math.round(W)}x${Math.round(H)}`;if((back[name]||name==='host')&&!pieces()&&!art?.pic('olmec')&&G.T-(born??=G.T)<4){jungle(g,W,H,{seed:6,floor:.9});return false;}if(!CV.has(k))free();const c=keep(k,()=>{const q=px();return cv(Math.round(W*q),Math.round(H*q),g2=>{g2.scale(q,q);(back[name]||BG[name])(g2,W,H,olmec);});});g.drawImage(c,0,0,W,H);return false;}
+ function bg(g,name,W,H){if(art?.bg(g,'set-'+name,W,H))return true;const k=`bg:${name}:${Math.round(W)}x${Math.round(H)}:${art?loaded():0}`;if((back[name]||name==='host')&&!pieces()&&!art?.pic('olmec')&&G.T-(born??=G.T)<4){jungle(g,W,H,{seed:6,floor:.9});return false;}if(!CV.has(k))free();const c=keep(k,()=>{const q=px();return cv(Math.round(W*q),Math.round(H*q),g2=>{g2.scale(q,q);(back[name]||BG[name])(g2,W,H,olmec);});});g.drawImage(c,0,0,W,H);return false;}
+ const TP=Object.keys(art?.SLOTS||{}).filter(n=>/^(temple|room)-/.test(n)&&art.has(n)),loaded=()=>TP.filter(n=>art.pic(n)).length;// the backdrops made from the temple are painted again when its pictures come in
  let born=null;const back={};// pictures that need the temple itself (world.js) are put in here by shots.js
  let im=null,cut=null;const photo=()=>{if(!im&&typeof Image!=='undefined'){im=new Image();let u=null;try{u=require('src/assets.js').portraitURL('olmec','angry');}catch{}if(u)im.src=u;}return im&&im.complete&&im.naturalWidth?im:null;};photo();
  function pieces(){if(cut)return cut;const p=photo();if(!p)return null;const poly=(g,P)=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();};
@@ -119,5 +120,7 @@ function makeSet(G,art){
    bow('OF THE HIDDEN TEMPLE',88,560,1000,7,(l,z)=>{q.lineWidth=20;q.strokeStyle='#0c0804';q.strokeText(l,0,0);q.fillStyle='#f6f2e6';q.fillText(l,0,0);});
    const L=(l,z,a)=>{const k=1+.42*a;q.scale(1,k*1.24);for(let i=18;i>0;i--){q.fillStyle=`rgb(${34+i},${20+i*.6},${6})`;q.fillText(l,i*.5,i*1.1);}q.lineWidth=30;q.strokeStyle='#1a1006';q.strokeText(l,0,0);q.fillStyle=lin(q,0,-z*.8,0,z*.05,[[0,'#ffeeb0'],[.4,'#e0ac3c'],[.62,'#b27a1c'],[1,'#ecc460']]);q.fillText(l,0,0);q.save();q.globalCompositeOperation='source-atop';q.restore();q.lineWidth=4;q.strokeStyle='rgba(255,248,214,.65)';q.strokeText(l,0,-2);};bow('LEGENDS',285,900,1190,14,L);
    })),h=w*1330/1200;g.save();if(glow){g.shadowColor='#ffb03a';g.shadowBlur=w*.04*glow;}g.drawImage(c,cx-w/2,cy-h/2,w,h);g.restore();return h;}
- return {bg,back,olmec,torch,leaves,logo,keep,wideAt,ready:()=>!!pieces()||!!art?.pic('olmec'),free:()=>CV.clear()};}
+ // a thing from a picture (slot thing-<n>), its middle on (X,Y), w x h; false = no picture, draw it
+ const th=(g,n,X,Y,w,h,{rot=0,flip=false}={})=>{if(!art?.has('thing-'+n))return false;const p=art.pic('thing-'+n);if(!p)return false;g.save();g.translate(X,Y);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);g.drawImage(p,-w/2,-h/2,w,h);g.restore();return true;};
+ return {th,bg,back,olmec,torch,leaves,logo,keep,wideAt,ready:()=>!!pieces()||!!art?.pic('olmec'),free:()=>CV.clear()};}
 Object.assign(exports,{soft,bleachers,makeSet,frontAt,wideAt,block,wall,wall2,glyph,frond,leaf,jungle,templeFront,rough,pool,STONE,GREEN,rng,lin,rad,cv});
