@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.103.1
+**The SONGS page in Louder Than Hell works with real song names**
+- Fixed: a long song name pushed the remove button (✕) and "+ This phone" off the screen, so a wrong song could not be taken out or swapped. Everything stays inside its card now, on a closed phone, an open one and sideways. Long names wrap instead of being cut off.
+- Fixed: a song picked while the page was looking for new ones could get lost.
+- Pause and Exit no longer sit on the edge of the page's header.
+
 ## v0.103.0
 **Louder Than Hell: all painted, real sounds, and songs you can swap**
 - **Everything on screen is painted now.** The last 87 pictures are in: horned skull towers, gates of ivory, ice, chains and guitars, canyon and cathedral walls, a chrome name sign for every world, the boss weapons (a giant fist, a glowing hammer, slime, chains, gunfire, lightning), explosions, sights, health bars, touch buttons, menu buttons with spikes, and full scenes for the setlist, the forks, the win, the loss and the encore.
