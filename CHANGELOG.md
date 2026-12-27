@@ -2,7 +2,14 @@
 
 ## Unreleased
 - Louder Than Hell: every single thing on screen can be a picture now (the drawn version stays until its picture arrives). Fixed: the full-screen button covered BACK on the setlist with the phone sideways, and the How to Play button covered its text on short screens.
-- Its six bosses have new names, matching their new pictures: Hanover Fiste, Captain Sternn, the Barbarian Leader, the Undead Aviator, Den and the Loc-Nar.
+- Two of its bosses are now called the Barbarian Leader and the Undead Aviator, as on their name signs.
+
+## v0.102.6
+**Louder Than Hell looks like Heavy Metal**
+- The Heavy Metal rail shooter has its real artwork: 62 painted pictures in the style of the 1981 film. New title screen, logo and album covers, six worlds with their own skies, ground and towers, riders on winged mounts for both players, yellow cabs, bombers and gargoyles to shoot down, and props along the way.
+- New headliners: Hanover Fiste, Captain Sternn, the Green Barbarian, the Dead Aviator, Den and the Loc-Nar. Their weak spots glow on their bodies and move with them. Hanover Fiste slams his fist down, Den drops an anvil.
+- Fixed: the track could stay black after the title picture, mostly with two players or on the board.
+- Fixed: Chrome City's headliner could vanish on its first charge and take the picture with it.
 
 ## v0.102.5
 - More work on an unfinished Test Game.

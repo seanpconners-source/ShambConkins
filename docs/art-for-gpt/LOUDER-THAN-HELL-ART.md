@@ -1,6 +1,6 @@
 # Heavy Metal: Louder Than Hell: art kit
 
-Made by `node tools/art-kit.mjs metal` from `src/data/kits/metal.js`: don't edit by hand. ✅ = already in the game (0 of 149).
+Made by `node tools/art-kit.mjs metal` from `src/data/kits/metal.js`: don't edit by hand. ✅ = already in the game (62 of 149).
 
 ## Paste this first
 
@@ -27,18 +27,18 @@ The game already works without these: every picture that arrives replaces the on
 
 Transparent background. Only the words given.
 
-- ⬜ **`logo.png`** · 1600x800  
+- ✅ **`logo.png`** · 1600x800  
   The game logo as spiky chrome heavy-metal lettering with lightning edges, exactly these words: LOUDER THAN HELL.
 
 ## 2. Backdrops, each in three shapes (21)
 
 Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright, `name-fold` = nearly square. Same scene and light, composed anew for each shape (not cropped).
 
-- ⬜ **`title.png`** · 1920x1080  
+- ✅ **`title.png`** · 1920x1080  
   Title picture: a rider on a winged beast flies toward a volcano shaped like a horned skull, lightning, a huge moon; calm dark sky in the upper third for the logo (16:9)
-- ⬜ **`title-tall.png`** · 1080x1920  
+- ✅ **`title-tall.png`** · 1080x1920  
   Title picture: a rider on a winged beast flies toward a volcano shaped like a horned skull, lightning, a huge moon; calm dark sky in the upper third for the logo (phone upright: same scene, composed tall)
-- ⬜ **`title-fold.png`** · 1504x1670  
+- ✅ **`title-fold.png`** · 1504x1670  
   Title picture: a rider on a winged beast flies toward a volcano shaped like a horned skull, lightning, a huge moon; calm dark sky in the upper third for the logo (nearly square, open Galaxy Fold)
 - ⬜ **`soundcheck.png`** · 1920x1080  
   Loading screen: an empty dark stage before the show, a wall of amplifiers with glowing red lamps, one microphone in a cold spotlight, smoke; the middle calm and dark (words go there) (16:9)
@@ -81,11 +81,11 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
-- ⬜ **`rider-p1.png`** · 2560x1024 · 10 cells of 512x512, 5 per row · guide: `metal-templates/rider-p1-guide.png`  
+- ✅ **`rider-p1.png`** · 2560x1024 · 10 cells of 512x512, 5 per row · guide: `metal-templates/rider-p1-guide.png`  
   A headless rider on a big white leathery-winged flying beast, seen from BEHIND and slightly above, flying away from us. Studded black leather, a glowing sword-guitar on the back. NO HEAD on the rider (the game adds it); the face circle shows where it goes. The poses: gliding, wings up, wings down, leaning left, leaning right, nose up, nose down, firing, upside down in a barrel roll, hit.
-- ⬜ **`rider-p2.png`** · 2560x1024 · 10 cells of 512x512, 5 per row · guide: `metal-templates/rider-p2-guide.png`  
+- ✅ **`rider-p2.png`** · 2560x1024 · 10 cells of 512x512, 5 per row · guide: `metal-templates/rider-p2-guide.png`  
   The second rider: headless, on a black and gold armoured flying panther-bird, seen from behind and slightly above, same ten poses in the same places.
-- ⬜ **`boom.png`** · 2048x256 · 8 cells of 256x256 · guide: `metal-templates/boom-guide.png`  
+- ✅ **`boom.png`** · 2048x256 · 8 cells of 256x256 · guide: `metal-templates/boom-guide.png`  
   A fiery airbrushed explosion in eight steps, centred, with little skull shapes in the smoke.
 - ⬜ **`spark.png`** · 768x192 · 4 cells of 192x192 · guide: `metal-templates/spark-guide.png`  
   A laser hitting metal, four steps, centred: a white-hot star, a burst of yellow sparks, sparks flying apart, the last few glowing dots.
@@ -95,7 +95,7 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   Our shots, each a long upright streak of light filling its cell from bottom to top, the hot tip at the TOP, fading at the bottom, glow fading to nothing at the sides: a green laser, a stronger blue one, the strongest pink one, and a jagged white-blue lightning bolt.
 - ⬜ **`orbs.png`** · 1152x192 · 6 cells of 192x192 · guide: `metal-templates/orbs-guide.png`  
   Enemy shots, one per cell, round, centred, filling most of the cell, bright rim so they are easy to see: a red fireball, a blob of green acid, a ball of spiky ice, a burning ember, a ball of purple lightning, a burning meteor.
-- ⬜ **`pickups.png`** · 1152x192 · 6 cells of 192x192 · guide: `metal-templates/pickups-guide.png`  
+- ✅ **`pickups.png`** · 1152x192 · 6 cells of 192x192 · guide: `metal-templates/pickups-guide.png`  
   Pick-ups, one per cell, front view: a silver ring, a golden ring, a glowing guitar pick (stronger lasers), a skull bomb, a little amplifier (energy), a flaming heart (extra life).
 - ⬜ **`air.png`** · 768x128 · 6 cells of 128x128 · guide: `metal-templates/air-guide.png`  
   What floats in the air, one small thing per place, centred: a glowing ember with a bit of bone dust; a small neon spark with a short streak; a glowing green spore; a sharp snowflake; a burning orange spark; a little purple music note made of light.
@@ -105,41 +105,41 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   Four small signs, one per cell, centred, readable at 16 pixels: a red flaming heart (a life), a yellow skull (a bomb left), a gold spiky star, the same star empty and dark.
 - ⬜ **`pads.png`** · 1280x640 · 8 cells of 320x320, 4 per row · guide: `metal-templates/pads-guide.png`  
   The touch buttons, round, seen from the front, each filling its cell: FIRE (a flaming skull with an open mouth, orange), the same pressed and glowing, ROLL (a spiral wing, light blue), pressed, DROP (a skull bomb, yellow), pressed, then the empty ring the thumb stick sits in (dark iron, see-through middle) and the stick’s knob (studded black leather). Dark, a little see-through is fine.
-- ⬜ **`boss-skull.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-skull-guide.png`  
+- ✅ **`boss-skull.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-skull-guide.png`  
   The boss of "Skull Canyon", facing us, filling the cell: Hanover Fiste after he has turned into a hulking giant. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`boss-chrome.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-chrome-guide.png`  
+- ✅ **`boss-chrome.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-chrome-guide.png`  
   The boss of "Chrome City", facing us, filling the cell: Captain Lincoln F. Sternn, giant, square jaw and grin. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`boss-swamp.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-swamp-guide.png`  
+- ✅ **`boss-swamp.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-swamp-guide.png`  
   The boss of "Acid Swamp", facing us, filling the cell: the barbarian leader from Taarna, twisted by the green light of the Loc-Nar. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`boss-ice.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-ice-guide.png`  
+- ✅ **`boss-ice.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-ice-guide.png`  
   The boss of "Frozen Cathedral", facing us, filling the cell: the undead airman from the B-17, frozen and giant. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`boss-forge.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-forge-guide.png`  
+- ✅ **`boss-forge.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-forge-guide.png`  
   The boss of "The Forge", facing us, filling the cell: Den, the bald muscular hero, clothed for adventure. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`boss-void.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-void-guide.png`  
+- ✅ **`boss-void.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-void-guide.png`  
   The boss of "The Amplifier Throne", facing us, filling the cell: the Loc-Nar: the giant glowing green orb. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
-- ⬜ **`foe-bat.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-bat-guide.png`  
+- ✅ **`foe-bat.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-bat-guide.png`  
   A flying enemy coming at us, front view, centred: a metal-winged bat with a studded collar. Two animation steps and an attack pose.
-- ⬜ **`foe-skullbird.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-skullbird-guide.png`  
+- ✅ **`foe-skullbird.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-skullbird-guide.png`  
   A flying enemy coming at us, front view, centred: a flying horned skull with bone wings. Two animation steps and an attack pose.
-- ⬜ **`foe-drone.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-drone-guide.png`  
+- ✅ **`foe-drone.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-drone-guide.png`  
   A flying enemy coming at us, front view, centred: a chrome flying saucer with spikes and a red eye. Two animation steps and an attack pose.
-- ⬜ **`foe-serpent.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-serpent-guide.png`  
+- ✅ **`foe-serpent.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-serpent-guide.png`  
   A flying enemy coming at us, front view, centred: the head of a flying sea serpent with an iron jaw. Two animation steps and an attack pose.
-- ⬜ **`foe-mine.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-mine-guide.png`  
+- ✅ **`foe-mine.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-mine-guide.png`  
   A flying enemy coming at us, front view, centred: a spiked iron ball with a burning fuse. Two animation steps and an attack pose.
-- ⬜ **`foe-biker.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-biker-guide.png`  
+- ✅ **`foe-biker.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-biker-guide.png`  
   A flying enemy coming at us, front view, centred: a skeleton on a flying motorcycle, no real brand. Two animation steps and an attack pose.
-- ⬜ **`foe-witch.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-witch-guide.png`  
+- ✅ **`foe-witch.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-witch-guide.png`  
   A flying enemy coming at us, front view, centred: a hooded sorceress on a floating amplifier, face in shadow. Two animation steps and an attack pose.
-- ⬜ **`foe-gargoyle.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-gargoyle-guide.png`  
+- ✅ **`foe-gargoyle.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-gargoyle-guide.png`  
   A flying enemy coming at us, front view, centred: a stone gargoyle with glowing eyes. Two animation steps and an attack pose.
-- ⬜ **`foe-wasp.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-wasp-guide.png`  
+- ✅ **`foe-wasp.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-wasp-guide.png`  
   A flying enemy coming at us, front view, centred: a giant wasp in chrome armour. Two animation steps and an attack pose.
-- ⬜ **`foe-roller.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-roller-guide.png`  
+- ✅ **`foe-roller.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-roller-guide.png`  
   A flying enemy coming at us, front view, centred: a rolling spiked wheel with a face. Two animation steps and an attack pose.
-- ⬜ **`foe-turret.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-turret-guide.png`  
+- ✅ **`foe-turret.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-turret-guide.png`  
   A flying enemy coming at us, front view, centred: a cannon shaped like a screaming mouth on a tower top. Two animation steps and an attack pose.
-- ⬜ **`foe-ship.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-ship-guide.png`  
+- ✅ **`foe-ship.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-ship-guide.png`  
   A flying enemy coming at us, front view, centred: a black pointed star fighter with flame decals. Two animation steps and an attack pose.
 
 ## 4. Single things (52)
@@ -174,9 +174,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The board that messages are written on: black leather and iron with a chrome edge, horns at the top corners, studs along the sides. The whole inside flat, dark and calm (white letters go on it).
 - ⬜ **`gate.png`** · 1024x736 · guide: `metal-templates/gate-guide.png`  
   The frame round the hole in a wall that you fly through, front view: glowing orange chrome with spikes pointing outward. The hole in the middle is completely empty (transparent).
-- ⬜ **`prop-skull-1.png`** · 768x1024  
+- ✅ **`prop-skull-1.png`** · 768x1024  
   A tall landmark for "Skull Canyon" (a desert canyon of giant horned skulls under a blood-red sky), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-skull-2.png`** · 1024x512  
+- ✅ **`prop-skull-2.png`** · 1024x512  
   A wide low landmark for "Skull Canyon", standing on the bottom edge, front view.
 - ⬜ **`pillar-skull.png`** · 512x1536 · guide: `metal-templates/pillar-skull-guide.png`  
   Something tall to fly round in "Skull Canyon": a rock spire with vertebrae winding up it and a screaming horned skull as the top. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -186,9 +186,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (a desert canyon of giant horned skulls under a blood-red sky), exactly these words: SKULL CANYON. One line, easy to read.
 - ⬜ **`boss-name-skull.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: HANOVER FISTE. One or two lines.
-- ⬜ **`prop-chrome-1.png`** · 768x1024  
+- ✅ **`prop-chrome-1.png`** · 768x1024  
   A tall landmark for "Chrome City" (a night city of chrome towers, neon tubes and searchlights), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-chrome-2.png`** · 1024x512  
+- ✅ **`prop-chrome-2.png`** · 1024x512  
   A wide low landmark for "Chrome City", standing on the bottom edge, front view.
 - ⬜ **`pillar-chrome.png`** · 512x1536 · guide: `metal-templates/pillar-chrome-guide.png`  
   Something tall to fly round in "Chrome City": a slim chrome skyscraper, lit windows, neon tubes down the edges, a crown of antennas and spikes. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -198,9 +198,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (a night city of chrome towers, neon tubes and searchlights), exactly these words: CHROME CITY. One line, easy to read.
 - ⬜ **`boss-name-chrome.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: CAPTAIN STERNN. One or two lines.
-- ⬜ **`prop-swamp-1.png`** · 768x1024  
+- ✅ **`prop-swamp-1.png`** · 768x1024  
   A tall landmark for "Acid Swamp" (a green glowing swamp with dead trees, bubbling pools and a sick yellow moon), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-swamp-2.png`** · 1024x512  
+- ✅ **`prop-swamp-2.png`** · 1024x512  
   A wide low landmark for "Acid Swamp", standing on the bottom edge, front view.
 - ⬜ **`pillar-swamp.png`** · 512x1536 · guide: `metal-templates/pillar-swamp-guide.png`  
   Something tall to fly round in "Acid Swamp": a giant dead tree stump with a face in the bark, glowing green sap, mushrooms, broken branches as a crown. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -212,9 +212,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (a green glowing swamp with dead trees, bubbling pools and a sick yellow moon), exactly these words: ACID SWAMP. One line, easy to read.
 - ⬜ **`boss-name-swamp.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE BARBARIAN LEADER. One or two lines.
-- ⬜ **`prop-ice-1.png`** · 768x1024  
+- ✅ **`prop-ice-1.png`** · 768x1024  
   A tall landmark for "Frozen Cathedral" (a frozen gothic cathedral valley of blue ice with northern lights), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-ice-2.png`** · 1024x512  
+- ✅ **`prop-ice-2.png`** · 1024x512  
   A wide low landmark for "Frozen Cathedral", standing on the bottom edge, front view.
 - ⬜ **`pillar-ice.png`** · 512x1536 · guide: `metal-templates/pillar-ice-guide.png`  
   Something tall to fly round in "Frozen Cathedral": a gothic ice spire with narrow windows glowing blue, pinnacles and an ice gargoyle at the top. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -226,9 +226,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (a frozen gothic cathedral valley of blue ice with northern lights), exactly these words: FROZEN CATHEDRAL. One line, easy to read.
 - ⬜ **`boss-name-ice.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE UNDEAD AVIATOR. One or two lines.
-- ⬜ **`prop-forge-1.png`** · 768x1024  
+- ✅ **`prop-forge-1.png`** · 768x1024  
   A tall landmark for "The Forge" (an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-forge-2.png`** · 1024x512  
+- ✅ **`prop-forge-2.png`** · 1024x512  
   A wide low landmark for "The Forge", standing on the bottom edge, front view.
 - ⬜ **`pillar-forge.png`** · 512x1536 · guide: `metal-templates/pillar-forge-guide.png`  
   Something tall to fly round in "The Forge": a furnace chimney of black iron and brick, glowing vents, flames coming out of the top between iron spikes. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -238,9 +238,9 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   The stage’s name as heavy metal band lettering in the colours of the place (an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks), exactly these words: THE FORGE. One line, easy to read.
 - ⬜ **`boss-name-forge.png`** · 1400x500  
   The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: DEN. One or two lines.
-- ⬜ **`prop-void-1.png`** · 768x1024  
+- ✅ **`prop-void-1.png`** · 768x1024  
   A tall landmark for "The Amplifier Throne" (outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula), standing on the bottom edge, front view, for flying past.
-- ⬜ **`prop-void-2.png`** · 1024x512  
+- ✅ **`prop-void-2.png`** · 1024x512  
   A wide low landmark for "The Amplifier Throne", standing on the bottom edge, front view.
 - ⬜ **`pillar-void.png`** · 512x1536 · guide: `metal-templates/pillar-void-guide.png`  
   Something tall to fly round in "The Amplifier Throne": a tower of stacked amplifiers with purple light in the speakers and guitar necks as spikes on top. Straight front view, standing on the bottom edge. The body is exactly as wide as the marked middle (that is what you crash into); only spikes and small things may stick out. The TOP THIRD must look good on its own: short ones sink into the ground.
@@ -262,51 +262,51 @@ Transparent background, one thing in the middle with a thin dark outline, readab
 
 No transparency. The left edge must continue at the right edge (textures also top to bottom). Even light, no big single feature that would show the repeat.
 
-- ⬜ **`sky-skull.png`** · 2048x1024 · guide: `metal-templates/sky-skull-guide.png`  
+- ✅ **`sky-skull.png`** · 2048x1024 · guide: `metal-templates/sky-skull-guide.png`  
   Sky panorama for "Skull Canyon": a desert canyon of giant horned skulls under a blood-red sky. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-skull.png`** · 1024x1024  
+- ✅ **`ground-skull.png`** · 1024x1024  
   Seamless ground texture seen from straight above: cracked red desert rock and bone dust.
-- ⬜ **`tower-skull.png`** · 1024x1024  
+- ✅ **`tower-skull.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "Skull Canyon": a desert canyon of giant horned skulls under a blood-red sky. Straight front view, repeats both ways.
 - ⬜ **`side-skull.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "Skull Canyon": layered red canyon rock with giant bones and skulls half buried in it. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
-- ⬜ **`sky-chrome.png`** · 2048x1024 · guide: `metal-templates/sky-chrome-guide.png`  
+- ✅ **`sky-chrome.png`** · 2048x1024 · guide: `metal-templates/sky-chrome-guide.png`  
   Sky panorama for "Chrome City": a night city of chrome towers, neon tubes and searchlights. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-chrome.png`** · 1024x1024  
+- ✅ **`ground-chrome.png`** · 1024x1024  
   Seamless ground texture seen from straight above: wet black asphalt with chrome plates and neon reflections.
-- ⬜ **`tower-chrome.png`** · 1024x1024  
+- ✅ **`tower-chrome.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "Chrome City": a night city of chrome towers, neon tubes and searchlights. Straight front view, repeats both ways.
 - ⬜ **`side-chrome.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "Chrome City": the glass and chrome front of a skyscraper: rows of lit and dark windows, chrome ribs, a few neon tubes. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
-- ⬜ **`sky-swamp.png`** · 2048x1024 · guide: `metal-templates/sky-swamp-guide.png`  
+- ✅ **`sky-swamp.png`** · 2048x1024 · guide: `metal-templates/sky-swamp-guide.png`  
   Sky panorama for "Acid Swamp": a green glowing swamp with dead trees, bubbling pools and a sick yellow moon. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-swamp.png`** · 1024x1024  
+- ✅ **`ground-swamp.png`** · 1024x1024  
   Seamless ground texture seen from straight above: glowing green slime between black mud and roots.
-- ⬜ **`tower-swamp.png`** · 1024x1024  
+- ✅ **`tower-swamp.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "Acid Swamp": a green glowing swamp with dead trees, bubbling pools and a sick yellow moon. Straight front view, repeats both ways.
 - ⬜ **`side-swamp.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "Acid Swamp": a bank of black mud, tangled roots, hanging moss and glowing green slime running down. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
-- ⬜ **`sky-ice.png`** · 2048x1024 · guide: `metal-templates/sky-ice-guide.png`  
+- ✅ **`sky-ice.png`** · 2048x1024 · guide: `metal-templates/sky-ice-guide.png`  
   Sky panorama for "Frozen Cathedral": a frozen gothic cathedral valley of blue ice with northern lights. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-ice.png`** · 1024x1024  
+- ✅ **`ground-ice.png`** · 1024x1024  
   Seamless ground texture seen from straight above: blue cracked ice with frozen black swords inside.
-- ⬜ **`tower-ice.png`** · 1024x1024  
+- ✅ **`tower-ice.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "Frozen Cathedral": a frozen gothic cathedral valley of blue ice with northern lights. Straight front view, repeats both ways.
 - ⬜ **`side-ice.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "Frozen Cathedral": a cliff of blue ice with gothic windows, organ pipes and frozen knights inside it. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
-- ⬜ **`sky-forge.png`** · 2048x1024 · guide: `metal-templates/sky-forge-guide.png`  
+- ✅ **`sky-forge.png`** · 2048x1024 · guide: `metal-templates/sky-forge-guide.png`  
   Sky panorama for "The Forge": an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-forge.png`** · 1024x1024  
+- ✅ **`ground-forge.png`** · 1024x1024  
   Seamless ground texture seen from straight above: black cooled lava with glowing orange cracks.
-- ⬜ **`tower-forge.png`** · 1024x1024  
+- ✅ **`tower-forge.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "The Forge": an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks. Straight front view, repeats both ways.
 - ⬜ **`side-forge.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "The Forge": a volcano cliff of black rock with lava running down in thin streams and iron chains. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
-- ⬜ **`sky-void.png`** · 2048x1024 · guide: `metal-templates/sky-void-guide.png`  
+- ✅ **`sky-void.png`** · 2048x1024 · guide: `metal-templates/sky-void-guide.png`  
   Sky panorama for "The Amplifier Throne": outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula. Repeats left to right without a seam. The horizon is a level line 78% down from the top; below it only dark haze.
-- ⬜ **`ground-void.png`** · 1024x1024  
+- ✅ **`ground-void.png`** · 1024x1024  
   Seamless ground texture seen from straight above: black speaker-cloth panels with studs and purple cables.
-- ⬜ **`tower-void.png`** · 1024x1024  
+- ✅ **`tower-void.png`** · 1024x1024  
   Seamless wall texture for the 3D blocks in "The Amplifier Throne": outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula. Straight front view, repeats both ways.
 - ⬜ **`side-void.png`** · 1024x1024  
   Seamless texture for both sides of the valley in "The Amplifier Throne": a wall of stacked guitar amplifiers: speaker cloth, round speakers, chrome corners, glowing purple valves. Straight front view, repeats both ways. No words or signs (one side of the valley shows it mirrored).
@@ -323,25 +323,25 @@ Full pictures, no transparency, no text, no frame.
   The strip behind “TONIGHT ONLY” and the headliner’s name: torn black cloth with flames along its lower edge, darker in the middle. Edge to edge.
 - ⬜ **`cover-locked.png`** · 1024x1024  
   A record cover for a stage you have not reached yet: a black sleeve held shut with chains and a skull-shaped lock, no words.
-- ⬜ **`cover-skull.png`** · 1024x1024  
+- ✅ **`cover-skull.png`** · 1024x1024  
   Album cover painting for the stage "Skull Canyon": a desert canyon of giant horned skulls under a blood-red sky. Dramatic, square, no text.
 - ⬜ **`wall-chrome.png`** · 1920x1024  
   A wall right across the way in "Chrome City": a chrome dam across the whole street: riveted plates, pipes, red warning lamps, neon tubes. Straight front view, edge to edge. The game cuts one hole into it, each time somewhere else, so no single big thing in the middle.
-- ⬜ **`cover-chrome.png`** · 1024x1024  
+- ✅ **`cover-chrome.png`** · 1024x1024  
   Album cover painting for the stage "Chrome City": a night city of chrome towers, neon tubes and searchlights. Dramatic, square, no text.
-- ⬜ **`cover-swamp.png`** · 1024x1024  
+- ✅ **`cover-swamp.png`** · 1024x1024  
   Album cover painting for the stage "Acid Swamp": a green glowing swamp with dead trees, bubbling pools and a sick yellow moon. Dramatic, square, no text.
 - ⬜ **`wall-ice.png`** · 1920x1024  
   A wall right across the way in "Frozen Cathedral": a frozen organ front across the whole valley: rows of ice pipes, carved ice, blue light behind it. Straight front view, edge to edge. The game cuts one hole into it, each time somewhere else, so no single big thing in the middle.
-- ⬜ **`cover-ice.png`** · 1024x1024  
+- ✅ **`cover-ice.png`** · 1024x1024  
   Album cover painting for the stage "Frozen Cathedral": a frozen gothic cathedral valley of blue ice with northern lights. Dramatic, square, no text.
 - ⬜ **`wall-forge.png`** · 1920x1024  
   A wall right across the way in "The Forge": a wall of black iron plates and gears across the whole valley, rivets, lava glowing through the gaps. Straight front view, edge to edge. The game cuts one hole into it, each time somewhere else, so no single big thing in the middle.
-- ⬜ **`cover-forge.png`** · 1024x1024  
+- ✅ **`cover-forge.png`** · 1024x1024  
   Album cover painting for the stage "The Forge": an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks. Dramatic, square, no text.
 - ⬜ **`wall-void.png`** · 1920x1024  
   A wall right across the way in "The Amplifier Throne": a gigantic wall of speakers across everything, purple light in the cones, cables, chrome corners. Straight front view, edge to edge. The game cuts one hole into it, each time somewhere else, so no single big thing in the middle.
-- ⬜ **`cover-void.png`** · 1024x1024  
+- ✅ **`cover-void.png`** · 1024x1024  
   Album cover painting for the stage "The Amplifier Throne": outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula. Dramatic, square, no text.
 
 ## 8. See-through bands that repeat upward (6)
