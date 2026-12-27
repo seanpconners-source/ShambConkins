@@ -116,7 +116,22 @@ const LEGENDS=[
 // the three answers of a question in the order Olmec reads them out: the same every time (his clip says them in this order)
 const orderOf=(id,i)=>{let h=i*7+3;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;h=(h^h>>>13)*2654435761>>>0;const P=[[0,1,2],[0,2,1],[1,0,2],[2,0,1],[1,2,0],[2,1,0]];return P[(h>>>9)%6];};
 const TEAMS=[
- {id:'red',name:'Red Jaguars',col:'#d9222c',dk:'#8a0f16',lt:'#ff6a62',beast:'jaguar'},{id:'blue',name:'Blue Barracudas',col:'#1f6fe0',dk:'#0d3a86',lt:'#6fb0ff',beast:'fish'},
- {id:'green',name:'Green Monkeys',col:'#1fa045',dk:'#0c5a24',lt:'#6fe08a',beast:'monkey'},{id:'orange',name:'Orange Iguanas',col:'#f5821e',dk:'#a04a06',lt:'#ffbe6a',beast:'iguana'},
- {id:'purple',name:'Purple Parrots',col:'#7d3cc4',dk:'#45187a',lt:'#bd8cf5',beast:'parrot'},{id:'silver',name:'Silver Snakes',col:'#aab4c0',dk:'#5c6672',lt:'#e6edf5',beast:'snake'}];
+ {id:'red',name:'Red Jaguars',col:'#d3222a',dk:'#8a0f16',lt:'#ff6a62',beast:'jaguar'},{id:'blue',name:'Blue Barracudas',col:'#1b96cf',dk:'#0d4f7c',lt:'#7fd0f8',beast:'fish'},
+ {id:'green',name:'Green Monkeys',col:'#119a70',dk:'#07543c',lt:'#6fe6bb',beast:'monkey'},{id:'orange',name:'Orange Iguanas',col:'#e8661a',dk:'#8a3506',lt:'#ffb06a',beast:'iguana'},
+ {id:'purple',name:'Purple Parrots',col:'#5a2690',dk:'#30104f',lt:'#c39af2',beast:'parrot'},{id:'silver',name:'Silver Snakes',col:'#b4b6b2',dk:'#5f625f',lt:'#f0f0ea',beast:'snake'}];
+// what is drawn on the old paper while Olmec tells a page: [things, words on the map]; the last page always shows the artifact itself
+const DRAW={
+ nose:[[['🌌','🤓'],'Denmark, 1566'],[['⚔️','👃'],''],[['👃','🧴'],''],[['🏰','🫎'],'The island of Hven'],['relic','']],
+ rabbit:[[['👑','🎩'],'France, 1807'],[['🐇','🐇','🐇'],''],[['🧺','🐇'],''],[['🐇','🏃','🐇'],''],['relic','']],
+ mona:[[['🖼️'],'Paris, 1911'],[['👨‍🔧','🖼️'],''],[['👮','🎨'],''],[['🧳','🖼️'],''],['relic','']],
+ emu:[[['🌾','🐦'],'Western Australia, 1932'],[['🪖','🚚'],''],[['🐦','🐦','🐦'],''],[['🚚','🐦'],''],['relic','']],
+ cats:[[['👑','🏜️'],'Pelusium, Egypt'],[['🐈','🏺'],''],[['🛡️','🐈'],''],[['🏹','🐈'],''],['relic','']],
+ musa:[[['👑','💰'],'The empire of Mali'],[['🐪','🐪','🐪'],'The Sahara'],[['🪙','🕌'],'Cairo, 1324'],[['🗺️','🕌'],'Timbuktu'],['relic','']],
+ pirate:[[['👧','⛵'],'Ireland'],[['🏴‍☠️','⛵'],''],[['👑','⛵'],'London, 1593'],[['👸','🔥'],''],['relic','']],
+ dance:[[['💃'],'Strasbourg, 1518'],[['💃','🕺','💃'],''],[['🕺','🩺','💃'],''],[['🎺','🥁'],''],['relic','']],
+ anansi:[[['🌩️','📦'],'Ghana'],[['🕷️','🕸️'],''],[['🐍','🌿'],''],[['🐆','🐝'],''],['relic','']],
+ ice:[[['⛵','🐧'],'Antarctica, 1914'],[['🧊','⛵'],''],[['🪕','🐕'],''],[['🚣','🌊'],'Elephant Island'],['relic','']],
+ troy:[[['🏰','🏹'],'Troy'],[['🐴','🔨'],''],[['🐴','🏖️'],''],[['🎉','🍇'],''],['relic','']],
+ giraffe:[[['⛵','🧭'],'China, 1405'],[['🐘','⛵'],'Africa'],[['🦒'],'Peking, 1414'],[['👑','🦒'],''],['relic','']]};
+for(const l of LEGENDS)l.draw=DRAW[l.id];
 Object.assign(exports,{LEGENDS,TEAMS,orderOf});

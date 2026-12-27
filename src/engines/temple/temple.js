@@ -1,11 +1,11 @@
 // LEGENDS OF THE HIDDEN TEMPLE: the Temple Run as a pure simulation (no pictures, no clock of its own; tests/temple-rules.mjs plays it in Node).
-// The temple = 4 x 3 rooms behind two entrances on the left. Every room has a job that opens its doors; some doorways are walled up tonight.
+// The temple = two storeys of six rooms (like the set on TV), the two entrances one above the other at the end where Olmec sits. Every room has a job that opens its doors; some doorways are walled up tonight.
 // Three rooms hide a temple guard: he takes a full pendant, or he takes the runner. Then the partner goes in, through every door that's open already.
 // Whoever takes the artifact opens all the doors and sends the guards away: now get out before the three minutes are over.
 //   T=makeTemple(seed,{secs,pend:[1,.5],relic:room id}) · step(T,cmds) at 60 Hz, cmds = [{x,y}] taps in room units (RW x RH) or {give:1}
 //   T.ev = what happened this tick ([name,...]); T.over/T.won/T.gotRelic; botTap(T,skill,mem) = a computer runner
 const {rnd}=require('src/engines/act/rollback.js');
-const RW=440,RH=300,FL=258,HZ=60,DT=1/HZ,COLS=4,ROWS=3,RUN=222,AUTO_GIVE=3.2;
+const RW=440,RH=300,FL=258,HZ=60,DT=1/HZ,COLS=6,ROWS=2,INS=[0,6],RUN=222,AUTO_GIVE=3.2;
 const SYM=['sun','moon','star','snake','hand','eye'];
 // id -> [name, what to do]. The first two are always the ones behind the entrances
 const ROOMS={
@@ -19,28 +19,28 @@ const IDS=Object.keys(ROOMS),UPONLY=new Set(['wall','mine']),RELIC_OK=['throne',
 const SIDES={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]},OPP={L:'R',R:'L',U:'D',D:'U'};
 const EXIT={L:{x:14,y:FL-52,w:34,h:104,ax:26},R:{x:RW-14,y:FL-52,w:34,h:104,ax:RW-26},U:{x:372,y:46,w:58,h:92,ax:372},D:{x:68,y:FL+16,w:70,h:34,ax:68}};
 const pickN=(st,a,n)=>{const l=a.slice(),o=[];while(o.length<n&&l.length)o.push(l.splice(Math.floor(rnd(st)*l.length),1)[0]);return o;},shuf=(st,a)=>pickN(st,a,a.length);
-// the rooms of the middle storey stand the other way round (drawn mirrored), so a ladder comes up exactly through the hatch above it: their own
-// left is the temple's right
+// column 0 is at Olmec's end, on the RIGHT of the picture (world.js). The rooms downstairs are drawn as they are and those upstairs the other way
+// round, so a ladder comes up exactly through the hatch above it: upstairs a room's own left leads out, downstairs its own right
 const MIR=i=>Math.floor(i/COLS)===1,OUT=i=>MIR(i)?'R':'L',CROSS={L:.5,R:.5,U:.85,D:.6};
 const nb=(i,s)=>{const c=i%COLS+SIDES[s][0]*(MIR(i)?-1:1),r=Math.floor(i/COLS)+SIDES[s][1];return c<0||r<0||c>=COLS||r>=ROWS?-1:r*COLS+c;};
 
-function makeTemple(seed,{secs=180,pend=[1,0],relic=null,guards=3,far=[6,8],solo=false}={}){
- const T={rng:(seed|0)||1,t:0,left:secs*HZ,secs,ev:[],over:false,won:false,gotRelic:false,got2nd:false,rooms:[],who:0,pend:[1,pend[1]>=1?1:0],half:pend[1]>=.5&&pend[1]<1,solo,hasRelic:false,entered:[],caught:0,given:0,relicBy:-1};
+function makeTemple(seed,{secs=180,pend=[1,0],relic=null,guards=3,far=[5,8],solo=false}={}){
+ const T={rng:(seed|0)||1,t:0,left:secs*HZ,secs,ev:[],over:false,won:false,gotRelic:false,got2nd:false,rooms:[],who:0,pend:[1,pend[1]>=1?1:0],half:pend[1]>=.5&&pend[1]<1,solo,hasRelic:false,entered:[],track:[],caught:0,given:0,relicBy:-1};
  // ---- the rooms: which, where, which doorways are open tonight. Try layouts until the artifact is a proper walk away
  for(let tries=0;;tries++){
-  const st=T,mid=pickN(st,IDS.filter(i=>i!=='ledges'&&i!=='cave'&&i!=='monkey'),COLS*ROWS-3).concat('monkey'),spots=shuf(st,[...Array(COLS*ROWS).keys()].filter(i=>i!==COLS&&i!==COLS*2)),place=Array(COLS*ROWS).fill(null);place[COLS]='ledges';place[COLS*2]='cave';
+  const st=T,mid=pickN(st,IDS.filter(i=>i!=='ledges'&&i!=='cave'&&i!=='monkey'),COLS*ROWS-3).concat('monkey'),spots=shuf(st,[...Array(COLS*ROWS).keys()].filter(i=>!INS.includes(i))),place=Array(COLS*ROWS).fill(null);place[INS[0]]='ledges';place[INS[1]]='cave';
   const ups=mid.filter(i=>UPONLY.has(i)),rest=mid.filter(i=>!UPONLY.has(i));let ok=true;for(const u of ups){const k=spots.findIndex(i=>i>=COLS);if(k<0){ok=false;break;}place[spots.splice(k,1)[0]]=u;}for(const r of rest)place[spots.shift()]=r;if(!ok)continue;
   const edges=[];for(let i=0;i<COLS*ROWS;i++)for(const s of ['R','D']){const j=nb(i,s);if(j>=0)edges.push([i,s,j]);}
-  const shut=new Set(pickN(st,edges.map((_,i)=>i),6+Math.floor(rnd(st)*3)));for(const [k,e] of edges.entries())if(shut.has(k)&&(UPONLY.has(place[e[2]])&&e[1]==='D'))shut.delete(k);
+  const shut=new Set(pickN(st,edges.map((_,i)=>i),4+Math.floor(rnd(st)*3)));for(const [k,e] of edges.entries())if(shut.has(k)&&(UPONLY.has(place[e[2]])&&e[1]==='D'))shut.delete(k);
   const open=Array.from({length:COLS*ROWS},()=>({}));edges.forEach(([i,s,j],k)=>{open[i][s]=open[j][OPP[s]]=!shut.has(k);});
-  const D=dist(open,[COLS,COLS*2]),reach=D.filter(v=>v<99).length;if(reach<9||dist(open,[COLS])[COLS*2]>90)continue;// both ways in lead to the artifact
+  const D=dist(open,INS),reach=D.filter(v=>v<99).length;if(reach<9||dist(open,[INS[0]])[INS[1]]>90)continue;// both ways in lead to the artifact
   const cand=[...Array(COLS*ROWS).keys()].filter(i=>D[i]>=far[0]&&D[i]<=far[1]&&(relic?place[i]===relic:RELIC_OK.includes(place[i])));if(!cand.length&&tries<400)continue;
   const at=cand.length?cand[Math.floor(rnd(st)*cand.length)]:D.map((v,i)=>[v<99?v:-1,i]).sort((a,b)=>b[0]-a[0])[0][1];
-  T.relicAt=at;const way=path(open,[COLS,COLS*2],at);
+  T.relicAt=at;const way=path(open,INS,at);
   // guards: one early on the likely way, one later on it, one anywhere; never behind the entrances
-  const on=way.filter(i=>i!==at&&i!==COLS&&i!==COLS*2),off=[...Array(COLS*ROWS).keys()].filter(i=>D[i]<99&&i!==at&&i!==COLS&&i!==COLS*2&&!on.includes(i)),G=[];
+  const on=way.filter(i=>i!==at&&!INS.includes(i)),off=[...Array(COLS*ROWS).keys()].filter(i=>D[i]<99&&i!==at&&!INS.includes(i)&&!on.includes(i)),G=[];
   if(on.length)G.push(on[Math.floor(rnd(st)*Math.min(2,on.length))]);const later=on.filter(i=>!G.includes(i));if(later.length&&G.length<guards&&rnd(st)<.78)G.push(later[Math.floor(rnd(st)*later.length)]);const any=shuf(st,(rnd(st)<.36?on:off).concat(off,on).filter((v,i,a)=>!G.includes(v)&&a.indexOf(v)===i));while(G.length<guards&&any.length)G.push(any.shift());
-  T.rooms=place.map((id,i)=>{const R={id,i,n:0,solved:false,seen:false,guard:G.slice(0,guards).includes(i)?{on:true,when:rnd(st)<.55?'enter':'solve',side:rnd(st)<.5?-1:1}:null,ex:{},v:{},o:[]};for(const s in SIDES)if(nb(i,s)>=0)R.ex[s]={to:nb(i,s),open:false,wall:!open[i][s]};if(i===COLS||i===COLS*2)R.ex[OUT(i)]={to:-1,open:true,wall:false};furnish(st,R);return R;});
+  T.rooms=place.map((id,i)=>{const R={id,i,n:0,solved:false,seen:false,guard:G.slice(0,guards).includes(i)?{on:true,when:rnd(st)<.55?'enter':'solve',side:rnd(st)<.5?-1:1}:null,ex:{},v:{},o:[]};for(const s in SIDES)if(nb(i,s)>=0)R.ex[s]={to:nb(i,s),open:false,wall:!open[i][s]};if(INS.includes(i))R.ex[OUT(i)]={to:-1,open:true,wall:false};furnish(st,R);return R;});
   if(T.half){const h=way.filter(i=>i!==at).slice(0,4);T.halfAt=h[Math.floor(rnd(st)*h.length)];}
   T.way=way;break;}
  T.g={room:-1,who:0,x:60,y:FL,dir:1,act:'stand',at:0,goal:null,carry:null,mash:0,wait:0};T.state='gate';T.sT=0;return T;}
@@ -84,14 +84,14 @@ const relicBox=R=>{const [x,y]=RB[R.id]||[220,78];return {id:'relic',x,y,w:70,h:
 const halfBox=R=>({id:'half',x:R.i%2?96:344,y:92,w:46,h:46,ax:R.i%2?96:344,secs:.4});
 const slow=(T,R)=>R.id==='swamp'?.62:1;
 const inPit=x=>x>128&&x<312;
-function enter(T,i,from){const g=T.g;g.room=i;const R=T.rooms[i];R.seen=true;if(!T.entered.includes(i))T.entered.push(i);g.x=from?EXIT[from].ax+(from==='L'?18:from==='R'?-18:0):44;g.y=FL;g.dir=g.x<RW/2?1:-1;g.act='stand';g.at=0;g.goal=null;g.mash=0;T.state='run';T.sT=0;
+function enter(T,i,from){const g=T.g;g.room=i;const R=T.rooms[i];R.seen=true;if(!T.entered.includes(i))T.entered.push(i);T.track.push([T.who,i]);g.x=from?EXIT[from].ax+(from==='L'?18:from==='R'?-18:0):44;g.y=FL;g.dir=g.x<RW/2?1:-1;g.act='stand';g.at=0;g.goal=null;g.mash=0;T.state='run';T.sT=0;
  if(R.id==='pit'){const o=R.o[0];if(!o.x){o.x=g.x<RW/2?338:102;o.ax=o.x+(o.x>220?-22:22);}}
  T.ev.push(['enter',i,R.id]);}
 
 function step(T,cmds=[]){T.ev=[];if(T.over)return;T.t++;if(T.hold>0){T.hold--;return;}/* the artifact is off its stand: every door flies open, and the clock waits for that shot */T.sT+=DT;const g=T.g;g.at+=DT;
  if(T.state!=='gate'||T.t>1){if(T.state!=='gate')T.left--;if(T.left<=0){T.left=0;T.over=true;T.ev.push(['time']);return;}}
  // ---- outside: which way in?
- if(T.state==='gate'){for(const c of cmds)if(c.in!==undefined&&!g.to){g.to=c.in?COLS*2:COLS;g.inT=0;T.ev.push(['in',c.in]);}if(g.to){g.inT+=DT;if(g.inT>1.25){const i=g.to;g.to=0;enter(T,i,OUT(i));}}return;}
+ if(T.state==='gate'){for(const c of cmds)if(c.in!==undefined&&g.to==null){g.to=INS[c.in?1:0];g.inT=0;T.ev.push(['in',c.in]);}if(g.to!=null){g.inT+=DT;if(g.inT>1.25){const i=g.to;g.to=null;enter(T,i,OUT(i));}}return;}
  const R=cur(T);
  if(T.state==='cross'){if(T.sT>CROSS[T.cross.side]){const {to,side}=T.cross;if(to<0){T.over=true;T.won=T.hasRelic;T.ev.push(['out']);return;}enter(T,to,OPP[side]);}return;}
  // ---- a temple guard has you
@@ -161,7 +161,7 @@ function done(T,R,o,g){const v=R.v,q=()=>{if(g.next){g.goal=g.next;g.next=null;}
 
 // ---------- a computer runner: knows the map (Olmec told it), does each room's job, is as quick and as clumsy as `skill`
 function botTap(T,skill=.6,m={}){m.w=(m.w||0)-DT;if(m.w>0)return [];const rs=lo=>{m.w=lo*(1.5-skill*.75)*(.8+rnd2(m)*.5);},g=T.g;
- if(T.state==='gate'){if(g.to)return [];rs(.6);const open=T.rooms.map(r=>Object.fromEntries(Object.keys(SIDES).map(s=>[s,!!r.ex[s]&&!r.ex[s].wall&&r.ex[s].to>=0])));const w=path(open,[COLS,COLS*2],T.relicAt);return [{in:w[0]===COLS*2?1:0}];}
+ if(T.state==='gate'){if(g.to!=null)return [];rs(.6);const open=T.rooms.map(r=>Object.fromEntries(Object.keys(SIDES).map(s=>[s,!!r.ex[s]&&!r.ex[s].wall&&r.ex[s].to>=0])));const w=path(open,INS,T.relicAt);return [{in:w[0]===INS[1]?1:0}];}
  if(T.state==='guard'){if(T.sT<.6)return [];rs(.5);return [{give:1}];}if(T.state!=='run')return [];const R=T.rooms[g.room];
  const at=o=>{const j=(1-skill)*8;return [{x:o.x+(rnd2(m)-.5)*j,y:o.y+(rnd2(m)-.5)*j}];},find=id=>R.o.find(o=>o.id===id);
  if(g.goal&&!(R.id==='pit'&&inPit(g.x))&&!(g.goal.doing&&g.goal.o.id==='rope'))return [];
@@ -169,7 +169,7 @@ function botTap(T,skill=.6,m={}){m.w=(m.w||0)-DT;if(m.w>0)return [];const rs=lo=
  if(T.half&&T.halfAt===R.i&&T.who===1){rs(.4);return at(halfBox(R));}if(R.i===T.relicAt&&!T.hasRelic){rs(.4);return at(relicBox(R));}
  // where next?
  const open=T.rooms.map(r=>Object.fromEntries(Object.keys(SIDES).map(s=>[s,!!r.ex[s]&&!r.ex[s].wall&&r.ex[s].to>=0])));let side;
- if(T.hasRelic){if(R.ex[OUT(R.i)]?.to===-1)side=OUT(R.i);else{const w=path(open,[R.i],[COLS,COLS*2].sort((a,b)=>path(open,[R.i],a).length-path(open,[R.i],b).length)[0]);side=Object.keys(SIDES).find(s=>nb(R.i,s)===w[1]);}}
+ if(T.hasRelic){if(R.ex[OUT(R.i)]?.to===-1)side=OUT(R.i);else{const w=path(open,[R.i],[...INS].sort((a,b)=>path(open,[R.i],a).length-path(open,[R.i],b).length)[0]);side=Object.keys(SIDES).find(s=>nb(R.i,s)===w[1]);}}
  else{const w=path(open,[R.i],T.relicAt);side=Object.keys(SIDES).find(s=>nb(R.i,s)===w[1]);}
  if(R.ex[side].open||T.hasRelic){rs(.3);return at({...EXIT[side]});}
  rs(/wall|mine|jester/.test(R.id)?.2:/observatory|password/.test(R.id)?.26:.42);
@@ -188,4 +188,4 @@ const {hands,robot}=require('src/engines/temple/input.js');
 const sim={init(seed,o){const T=makeTemple(seed,o);T.n=[0,0];return T;},step(T,ins){const c=hands(T,ins)[T.who]||{};step(T,c.tap?[T.state==='gate'?{in:c.x>.5?1:0}:{x:c.x*511,y:c.y*511}]:[]);},
  bot(T,i,sk,m){if(T.who!==i&&!T.solo)return robot({},m);const c=botTap(T,sk,m)[0];if(!c)return robot({},m);if(c.in!==undefined)return robot({tap:true,x:c.in,y:.5},m);return robot({tap:true,x:(c.x??100)/511,y:(c.y??100)/511},m);}};
 const rnd2=m=>{m.s=((m.s??77)*1103515245+12345)&0x7fffffff;return m.s/0x7fffffff;};
-Object.assign(exports,{sim,MIR,OUT,CROSS,OPP,RW,RH,FL,COLS,ROWS,ROOMS,IDS,RELIC_OK,EXIT,SIDES,OPP,makeTemple,step,botTap,cur,under,relicBox,halfBox,nb,path,SYM,HZ});
+Object.assign(exports,{sim,INS,MIR,OUT,CROSS,OPP,RW,RH,FL,COLS,ROWS,ROOMS,IDS,RELIC_OK,EXIT,SIDES,OPP,makeTemple,step,botTap,cur,under,relicBox,halfBox,nb,path,SYM,HZ});
