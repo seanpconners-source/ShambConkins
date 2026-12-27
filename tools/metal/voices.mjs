@@ -39,7 +39,7 @@ const FX = {
   giant: 'rubberband=pitch=0.77,volume=1.6,asoftclip=type=tanh,bass=g=4:f=130,apad=pad_dur=0.6,aecho=0.9:0.6:70|130|210:0.22|0.15|0.09',
   robot: '[0]asplit=2[a][b];[a]afftfilt=real=\'hypot(re,im)*cos(0)\':imag=\'hypot(re,im)*sin(0)\':win_size=512:overlap=0.75,volume=1.1[a1];[b]volume=0.75[b1];[a1][b1]amix=2:normalize=0,highpass=f=170,lowpass=f=5200,acrusher=bits=9:mix=0.25,aecho=0.9:0.5:19:0.3',
   wireless: 'highpass=f=380,lowpass=f=3100,volume=2.2,asoftclip=type=atan,apad=pad_dur=0.5,aecho=0.9:0.5:140|290:0.22|0.12',
-  hall: 'apad=pad_dur=0.7,aecho=0.92:0.5:115|235|360:0.2|0.12|0.06', arena: 'bass=g=2:f=140,apad=pad_dur=1,aecho=0.92:0.6:95|185|310|470:0.3|0.22|0.15|0.09',
+  hall: 'apad=pad_dur=0.7,aecho=0.92:0.5:115|235|360:0.2|0.12|0.06', arena: 'bass=g=2:f=140,apad=pad_dur=1,aecho=0.92:0.6:95|185|310|470:0.18|0.13|0.09|0.05',
   church: 'rubberband=pitch=0.92,apad=pad_dur=1.4,aecho=0.9:0.7:83|139|211|317|467|683:0.34|0.28|0.23|0.18|0.13|0.08', hood: 'highpass=f=130,lowpass=f=820,lowpass=f=1100,volume=2'};
 const CUT = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.09,areverse';
 async function finish(q, p) {const out = `${DONE}/${q.voice}/${q.key}.mp3`, stamp = 'v2|' + p + '|' + (FX[CAST[q.voice].fx] || ''), sf = out + '.txt'; if (fs.existsSync(sf) && fs.readFileSync(sf, 'utf8') === stamp) return out; fs.mkdirSync(path.dirname(out), {recursive: true}); const w1 = out + '.1.wav', w2 = out + '.2.wav', fx = FX[CAST[q.voice].fx];
