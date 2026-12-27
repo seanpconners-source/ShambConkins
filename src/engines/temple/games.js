@@ -10,7 +10,7 @@ const KIND={climb:{duo:0},puzzle:{duo:0},throw:{duo:0},slope:{duo:0},barrel:{duo
 const R=m=>{m.s=(Math.imul(m.s||77,1103515245)+12345)&0x7fffffff;return m.s/0x7fffffff;};
 const SHELF=[[.5,.2],[.68,.12],[.86,.2],[.58,.46],[.76,.4],[.92,.5]],BOAT=[.03,.29],FAR=[.5,.72,.94];
 function init(seed,{kind='climb',who=0,skill=.5,solo=false,cat=false}={}){
- const st={rng:(seed|0)||1,n:[0,0],t:0,left:SECS,kind,who:KIND[kind].duo?2:who,solo,sk:skill,cat,pts:[0,0],ev:[],over:false,win:-1,endT:0,mem:{s:(seed*7+13)&0xffff},round:1};const r=()=>rnd(st);
+ const st={sd:(seed&0xffff)||1,rng:(seed|0)||1,n:[0,0],t:0,left:SECS,kind,who:KIND[kind].duo?2:who,solo,sk:skill,cat,pts:[0,0],ev:[],over:false,win:-1,endT:0,mem:{s:(seed*7+13)&0xffff},round:1};const r=()=>rnd(st);
  const mk=()=>({stun:0,at:0});st.S=[mk(),mk()];
  if(kind==='climb'){for(const s of st.S)Object.assign(s,{h:0,mode:'up',next:r()<.5?-1:1,last:0});}
  if(kind==='puzzle'){const rot=Array.from({length:COLS*ROWS},()=>1+Math.floor(r()*3));st.S.forEach(s=>{s.rot=rot.slice();s.turns=0;});}
@@ -19,7 +19,7 @@ function init(seed,{kind='climb',who=0,skill=.5,solo=false,cat=false}={}){
  if(kind==='barrel'){st.kick=[r()*7,r()*7,r()*7];reset(st);}
  if(kind==='bungee'){st.S.forEach(s=>{Object.assign(s,{x:0,v:0,idle:9,got:0,mode:'run'});});}
  if(kind==='hoist'){st.S.forEach(s=>{Object.assign(s,{x:.4,y:.5,vx:0,vy:0,tx:.4,ty:.5,item:-1,shelf:SHELF.map(()=>1),back:SHELF.map(()=>0)});});}
- if(kind==='catapult'){st.S.forEach(s=>{Object.assign(s,{x:.65,tx:.65,c:-1,cd:.4,fly:[],dir:1});});}
+ if(kind==='catapult'){st.S.forEach(s=>{Object.assign(s,{x:.65,tx:.65,c:-1,cd:.4,fly:[],dir:1,goal:solo?0:.7});});}
  if(kind==='tug'){st.pos=0;st.beat=0;st.bt=1.2;st.gap=.86;st.S.forEach(s=>{s.hit=[0,0];s.heave=0;s.q=0;});}
  return st;}
 function reset(st){st.S.forEach(s=>Object.assign(s,{a:(rnd(st)-.5)*.12,va:0,down:false,at:0}));st.rt=0;}
@@ -53,15 +53,16 @@ const PLAY={
   if(s.item<0){for(let k=0;k<SHELF.length;k++)if(s.shelf[k]&&Math.hypot(SHELF[k][0]-s.x,(SHELF[k][1]-s.y)*.9)<.07){s.shelf[k]=0;s.item=k;st.ev.push(['take',i,k]);break;}}
   else if(s.x>BOAT[0]&&s.x<BOAT[1]&&s.y>.6){s.back[s.item]=0;s.item=-1;st.ev.push(['drop',i]);point(st,i);}},
  catapult(st,i,s,[a,b]){const auto=st.solo;s.cd-=DT;const k=1-st.left/SECS;if(b.L||b.R)s.tx=b.x;const d=s.tx-s.x;s.x+=Math.sign(d)*Math.min(Math.abs(d),1.35*DT);
-  const shoot=p=>{s.cd=auto?(1.85-.7*k)*(.85+rnd(st)*.3):1.05;s.fly.push({p,t:0,T:1.3+.5*p,x:.3+.68*p});st.ev.push(['shoot',i]);};
+  // two people: a spot on the floor lights up, a throw onto it counts double, then it moves. A throw without a swing just drops down
+  const shoot=p=>{s.cd=auto?(1.85-.7*k)*(.85+rnd(st)*.3):1.05;const f={p,t:0,T:1.3+.5*p,x:.3+.68*p};if(!auto&&p<.12){f.x=.24;f.T=.7;f.low=1;}if(s.goal&&!f.low){f.g=Math.abs(f.x-s.goal)<.075?1:0;let q=.36+rnd(st)*.6;if(Math.abs(q-s.goal)<.16)q=q>.66?q-.24:q+.24;s.goal=q;}s.fly.push(f);st.ev.push(['shoot',i]);};
   if(auto){if(s.cd<=0)shoot(rnd(st));}else{const h=a.L||a.R;if(s.c<0){if(h&&s.cd<=0){s.c=0;s.dir=1;}}else if(h){s.c+=s.dir*DT*1.15;if(s.c>1){s.c=1;s.dir=-1;}if(s.c<0){s.c=.001;s.dir=1;}}else{shoot(s.c);s.c=-1;}}
-  for(const f of s.fly){f.t+=DT;if(f.t>=f.T){f.done=1;if(Math.abs(f.x-s.x)<.085){point(st,i);st.ev.push(['catch',i,f.x]);}else st.ev.push(['splat',i,f.x]);}}s.fly=s.fly.filter(f=>!f.done);},
+  for(const f of s.fly){f.t+=DT;if(f.t>=f.T){f.done=1;if(!f.low&&Math.abs(f.x-s.x)<.085){point(st,i,f.g?2:1);st.ev.push(['catch',i,f.x]);}else st.ev.push(['splat',i,f.x]);}}s.fly=s.fly.filter(f=>!f.done);},
  tug(st,i,s,cs){s.heave=Math.max(0,s.heave-DT*2.4);const one=st.solo||i===1;cs.forEach((c,p)=>{if(one&&p)return;if(!c.tap)return;const e=Math.min(st.bt,Math.abs(st.gap-st.bt)),q=e<.17?1-e/.21:0;const id=st.beat+(st.gap-st.bt<st.bt?0:1);if(q>0&&s.hit[p]!==id){s.hit[p]=id;const o=!one&&s.hit[1-p]===id?1.4:1;s.heave=1;s.q=q;const pull=(one?.058:.025)*q*o;st.pos+=(i?1:-1)*pull;st.ev.push(['heave',i,q>.7?2:1,p]);}else if(!q){st.pos-=(i?1:-1)*.014;st.ev.push(['off',i,p]);}});}};
 function step(st,ins){st.ev=[];const H=hands(st,ins);if(st.over)return;st.t+=DT;if(st.endT){st.endT+=DT;if(st.endT>1.5)st.over=true;return;}
  const duo=KIND[st.kind].duo,me=duo?H:H[st.who];
  if(st.kind==='barrel')st.rt+=DT;if(st.kind==='tug'){st.bt-=DT;if(st.bt<=0){st.beat++;st.gap=Math.max(.56,st.gap*.985);st.bt+=st.gap;st.ev.push(['beat']);}}
  if(st.kind!=='barrel'){const was=st.left;st.left=Math.max(0,st.left-DT);if(was>10&&st.left<=10)st.ev.push(['ten']);}
- PLAY[st.kind](st,0,st.S[0],me);const c=brain(st,1,st.sk,st.mem);PLAY[st.kind](st,1,st.S[1],duo?[c,c]:c);
+ PLAY[st.kind](st,0,st.S[0],me);const c=brain(st,1,st.sk,st.mem);PLAY[st.kind](st,1,st.S[1],duo?[c,st.kind==='catapult'?{...c,L:true}:c]:c);
  if(st.kind==='barrel'){const [a,b]=st.S;if((a.down||b.down)&&!st.pause){st.pause=1.7;if(!(a.down&&b.down)){const w=a.down?1:0;point(st,w);}}if(st.pause){st.pause-=DT;if(st.pause<=0){st.pause=0;if(Math.max(...st.pts)>=2)fin(st,st.pts[0]>st.pts[1]?0:1);else if(st.round>=5)fin(st,st.pts[0]===st.pts[1]?-1:st.pts[0]>st.pts[1]?0:1);else{st.round++;reset(st);st.ev.push(['round',st.round]);}}}return;}
  if(st.kind==='tug'){st.pos=Math.max(-1,Math.min(1,st.pos));if(st.pos<=-1)fin(st,0);else if(st.pos>=1)fin(st,1);else if(st.left<=0)fin(st,Math.abs(st.pos)<.03?-1:st.pos<0?0:1);return;}
  if(st.left<=0)fin(st,st.pts[0]===st.pts[1]?-1:st.pts[0]>st.pts[1]?0:1);}
@@ -74,8 +75,8 @@ function brain(st,i,sk,m){const s=st.S[i],c={L:false,R:false,tap:false,x:.5,y:.5
   case 'slope':{const near=l=>{let d=9;for(const q of s.rocks)if(q.l===l&&q.y>s.p-.06)d=Math.min(d,q.y-s.p);return d;};if(go){again(.22,.12);const here=near(s.lane);if(here<.12+.16*sk){const o=[s.lane-1,s.lane+1].filter(l=>l>=0&&l<3).sort((a,b)=>near(b)-near(a))[0];if(near(o)>here&&R(m)<.45+sk*.5){c.tap=true;c.x=o<s.lane?.2:.8;}}}return c;}
   case 'barrel':{if(go){m.w=.05+(1-sk)*.2*R(m)*2;const f=s.a+s.va*(.16+.18*sk);m.d=Math.abs(f)<.06?0:f>0?-1:1;if(R(m)<(1-sk)*.08)m.d=-m.d;}c.L=m.d<0;c.R=m.d>0;return c;}
   case 'bungee':if(s.mode==='run'){if(s.x<=0)m.aim=R(m)<.25+sk*.45?2:R(m)<.6?1:0;if(go&&s.x<FAR[m.aim??1]+.012){m.w=.17-sk*.06+R(m)*.05;c.tap=true;}}return c;
-  case 'hoist':{c.L=true;if(s.item>=0){c.x=.16;c.y=s.x>.34?.34:.82;if(s.x<.3)c.y=.82;}else{if(m.k==null||!s.shelf[m.k]){const L=SHELF.map((_,k)=>k).filter(k=>s.shelf[k]);m.k=L.length?L[(st.pts[i]*5+i*2)%L.length]:0;}[c.x,c.y]=SHELF[m.k];if(s.x<.3)c.y=Math.min(c.y,.4);}const l=.014+sk*.045;m.x=(m.x??.4)+(c.x-(m.x??.4))*l;m.y=(m.y??.5)+(c.y-(m.y??.5))*l*1.2;c.x=cl(m.x);c.y=cl(m.y);if(sk<1){m.z=(m.z||0)+DT;c.x=cl(c.x+Math.sin(m.z*1.7)*(1-sk)*.05);}return c;}
-  case 'catapult':{if(s.c<0&&s.cd<=0&&go)m.go=.15+R(m)*.7;if(s.c>=0&&s.c>=m.go){m.w=.25+(1-sk)*.7+R(m)*.3;m.go=9;}c.L=s.c<0?go:s.c<m.go&&m.go<9;const f=s.fly[0];if(f){if(m.f!==f.x){m.f=f.x;m.e=(R(m)-.5)*(1-sk)*.34;}c.x=cl(f.x+m.e);}else c.x=s.x;if(!c.L&&s.c<0){const o=c.x;c.x=o;}return c;}
+  case 'hoist':{c.L=true;if(s.item>=0){c.x=.16;c.y=s.x>.34?.34:.82;if(s.x<.3)c.y=.82;}else{if(m.k==null||!s.shelf[m.k]){const L=SHELF.map((_,k)=>k).filter(k=>s.shelf[k]);const z=Math.imul((st.pts[i]+1)*(st.sd+i*17),2654435761)>>>0;m.k=L.length?L[(z>>>9)%L.length]:0;m.rest=((z>>>14)%97)/97*(1.1-sk*.9);}m.rest=(m.rest||0)-DT;[c.x,c.y]=m.rest>0?[Math.max(.36,s.x),.42]:SHELF[m.k];if(s.x<.3)c.y=Math.min(c.y,.4);}const l=.014+sk*.045;m.x=(m.x??.4)+(c.x-(m.x??.4))*l;m.y=(m.y??.5)+(c.y-(m.y??.5))*l*1.2;c.x=cl(m.x);c.y=cl(m.y);if(sk<1){m.z=(m.z||0)+DT;c.x=cl(c.x+Math.sin(m.z*1.7)*(1-sk)*.05);}return c;}
+  case 'catapult':{if(s.c<0&&go&&!(m.go<9))m.go=s.goal?Math.max(.14,(s.goal-.3)/.68+(R(m)-.5)*(.1+(1-sk)*.5)):.15+R(m)*.7;if(s.c>=0&&s.c>=m.go){m.w=.25+(1-sk)*.7+R(m)*.3;m.go=9;}c.L=s.c<0?go:s.c<m.go&&m.go<9;const f=s.fly[0];if(f){if(m.f!==f.x){m.f=f.x;m.e=(R(m)-.5)*(.1+(1-sk)*.38);}c.x=cl(f.x+m.e);}else c.x=s.x;if(!c.L&&s.c<0){const o=c.x;c.x=o;}return c;}
   case 'tug':{const e=st.gap-st.bt;if(m.b!==st.beat){m.b=st.beat;m.at=(R(m)-.5)*(1-sk)*.32;m.skip=R(m)<(1-sk)*.24;m.done=false;}if(!m.done&&!m.skip&&e>=Math.max(0,.02+m.at)){m.done=true;c.tap=true;}return c;}}
  return c;}
 // the test player: seat i of side 0. In a game for two the first does a's job, the second b's (one person alone does both)

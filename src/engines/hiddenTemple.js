@@ -17,7 +17,7 @@ const {LEGENDS,TEAMS,orderOf}=require('src/data/templeLegends.js');
 const {LINES,ANSWERS}=require('src/data/templeLines.js');
 const {CLIPS}=require('src/data/templeVoice.js');
 const {makeSet}=require('src/engines/temple/set.js'),{makePeople,TEAM}=require('src/engines/temple/people.js'),{makeRooms}=require('src/engines/temple/rooms.js'),{makeViews}=require('src/engines/temple/views.js'),{makeShots}=require('src/engines/temple/shots.js'),{makeWorld}=require('src/engines/temple/world.js'),{makeTV}=require('src/engines/temple/tv.js');
-const {pack}=require('src/engines/temple/input.js');
+const {pack,open}=require('src/engines/temple/input.js');
 const MOAT=require('src/engines/temple/moat.js'),STEPS=require('src/engines/temple/steps.js'),GAMES=require('src/engines/temple/games.js'),TEMPLE=require('src/engines/temple/temple.js');
 const {makeSounds,SONGS}=require('src/engines/temple/sound.js');
 const {createShowSound}=require('src/engines/gameshow/showSound.js');
@@ -85,13 +85,15 @@ async function hiddenTemple(s){
   const read=i=>{if(st.auto)return o.sim.bot(state,i,botK,mem[i]);const f=F[split?i:0];let {L,R:r,x:fx,y:fy}=f;const kl=G.keys.has('arrowleft')||G.keys.has('a'),kr=G.keys.has('arrowright')||G.keys.has('d');if(kl)L=true;if(kr)r=true;if(G.keys.has(' '))L=true;if(state.kind==='hoist'||state.kind==='catapult'){const q=(G.real||.016)*.9;if(kl)f.x=clamp(f.x-q,0,1);if(kr)f.x=clamp(f.x+q,0,1);if(G.keys.has('arrowup')||G.keys.has('w')){f.y=clamp(f.y-q,0,1);L=true;}if(G.keys.has('arrowdown')||G.keys.has('s')){f.y=clamp(f.y+q,0,1);L=true;}fx=f.x;fy=f.y;}return {x:0,y:0,b:pack({L,R:r,n:f.n,x:fx,y:fy})};};
   const onEvent=e=>{if(!D||D.quiet)return;o.ev?.(e,D.state);};
   const chan=real?roundOf(n):null,box=real?{alive:true,get online(){return {me,remote:1-me,send:m=>real.send({d:[n,m]}),next:()=>chan.q.length?Promise.resolve(chan.q.shift()):gone?Promise.resolve(null):new Promise(r=>chan.w.push(r))};}}:s;
+  s.debug.round={n,key:o.key,get st(){return state;},field:()=>field(real?me:0),over:()=>!!over,bot:(m,sk=.85,i=0)=>open(o.sim.bot(state,i,sk,m))};// tests
   D=createDriver(box,{sim:o.sim,seed:sd,opts:o.opts,read:(i,q)=>{state=q;return read(i);},onEvent});state=D.state;S[o.key]=state;
   if(!S.force&&(S.shot!==o.shot||S.demo))cut(o.shot);
   if(real){let ok=false;D.onMessage=m=>{if(m.rdy)ok=true;};box.online.send({rdy:1});await T.step({frame(){if(ok||D.gone||gone){box.online.send({rdy:1});this.end();}},over(q,W,H){if(this.t>.5)G.text(`WAITING FOR ${G.NAMES[1-me]}`,W/2,H*.5,clamp(W*.07,20,36),{edge:'#000',max:W*.9});}});}
   if(o.before)await o.before(state);
   if(!st.fast&&!o.noCount)await G.count((q,W,H)=>paint(q,W,H),3);
   o.go?.();D.quiet=st.fast;
-  await G.play({hz:60,pad:false,down(p){if(st.auto||over)return;put(p,true);},move(p){if(F[seat(p)].ptr.has(p.id))put(p,false);},up(p){const f=F[seat(p)];f.ptr.delete(p.id);upd(f);},
+  if(!st.auto)for(const p of G.ptr.values())if(p.path)put(p,false);// a finger that went down during the 3-2-1 counts too
+  await G.play({hz:60,pad:false,down(p){if(st.auto||over)return;put(p,true);},move(p){if(!st.auto&&!over)put(p,false);},up(p){const f=F[seat(p)];f.ptr.delete(p.id);upd(f);},
    act(id){if(st.auto)return;const c=o.act?.(id,state);if(c)tapAt(c);},
    key(k){const v=KEYS[k];if(v===undefined)return;if(o.keyAct){const c=o.keyAct(k,state);if(c)tapAt(c);return 1;}if(v===0)tapAt({x:.5,y:.5});else if(v===-1||v===1)tapAt({x:v<0?.2:.8,y:F[0].y});return 1;},
    frame(d){if(real&&(D.gone||gone)&&!D.solo){// the other phone left: this one plays both from here on
@@ -177,7 +179,7 @@ async function hiddenTemple(s){
    cut('pend');await say('pend-rule',{cuts:[[.72,()=>cut('host')]]});}
   // ================= three Temple Games
   if(want('games')){S.pend=[0,0];
-   for(let g=0;g<3;g++){const gm=lg.games[g],val=g===2?1:.5,duo=!!GAMES.KIND[gm[0]].duo,go=take=>({kind:gm[0],who:duo?2:g%2,skill:clamp(.26+skill*.36-take*.1,.1,.8),solo:duo&&alone,cat:lg.id==='cats'});S.game=gm;S.gameSt=GAMES.init(1,go(0));S.pop=[0,0];S.rv=null;cut('host',{doors:true});G.music(SONGS.jungle,.5);await say('g'+(g+1));cut('olmec');await tell(`G-${lg.id}-${g}`,'o',gm[3],{secs:.4,cuts:[[.3,()=>cut('game',{label:gm[1],demo:true})]]});
+   for(let g=LAB.game||0;g<3;g++){const gm=lg.games[g],val=g===2?1:.5,duo=!!GAMES.KIND[gm[0]].duo,go=take=>({kind:gm[0],who:duo?2:g%2,skill:clamp(.26+skill*.36-take*.1,.1,.8),solo:duo&&alone,cat:lg.id==='cats'});S.game=gm;S.gameSt=GAMES.init(1,go(0));S.pop=[0,0];S.rv=null;cut('host',{doors:true});G.music(SONGS.jungle,.5);await say('g'+(g+1));cut('olmec');await tell(`G-${lg.id}-${g}`,'o',gm[3],{secs:.4,cuts:[[.3,()=>cut('game',{label:gm[1],demo:true})]]});
     for(let take=0;;take++){const who=duo?2:g%2;S.pop=[0,0];S.rv=null;const q=await live({sim:GAMES,shot:'game',key:'gameSt',duo,field:VW.gameField,over:.5,opts:go(take),before:async()=>{G.music(SONGS.game,1);if(!alone&&!duo)await flag(`${S.names[who].toUpperCase()}, YOU'RE UP!`,real&&real.me!==who?'your partner plays this one':'');else if(!alone&&duo&&G.np>1)await flag('BOTH OF YOU!',`${S.names[0]}: left side · ${S.names[1]}: right side`);},go(){SD.play('go');},
       ev:(e,q2)=>{VW.gameEv(e,G.W,G.H,q2);SD.game(e,q2);if(e[0]==='ten')call('time10',2);if(e[0]==='point'&&!e[1])G.vib(14);if(e[0]==='ouch'&&!e[1]){G.shake(8);G.vib(40);}if(e[0]==='fall'&&!e[1])G.shake(8);if(e[0]==='end')SD.play('horn');}});
      const w=q.win;if(w!==1){S.pend[0]+=val;giveTo(duo?null:who,duo?60:40);}if(w!==0)S.pend[1]+=val;cut('trio',{side:w===1?1:0,cheer:1,showPend:true,gave:[val,G.T+.4]});SD.crowd('cheer',.5);SD.play('pendant');await say(w<0?'tie':w===0?'win-us':'win-them',{secs:1.6});
