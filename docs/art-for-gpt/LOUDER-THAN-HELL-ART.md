@@ -5,7 +5,7 @@ Made by `node tools/art-kit.mjs metal` from `src/data/kits/metal.js`: don't edit
 ## Paste this first
 
 ```
-You are making the pictures for a game called "Heavy Metal: Louder Than Hell". The look of every picture: An 80s heavy metal album cover come to life: airbrush painting on black, chrome highlights, molten orange, acid green, electric purple, lightning, smoke, skulls and wings, dramatic rim light. Our own creatures and places: nothing copied from the film, the magazine or a real band’s cover.
+You are making the pictures for a game called "Heavy Metal: Louder Than Hell". The look of every picture: The hand-painted look of the 1981 animated film Heavy Metal, exactly like the finished pictures of this game (approved by Sean: open a few of them first): same painting style, colours, line and light in every new one.
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture when there is one, but never draw its pink or grey marks. No signature, no watermark, no border round the picture, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
@@ -106,17 +106,17 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
 - ⬜ **`pads.png`** · 1280x640 · 8 cells of 320x320, 4 per row · guide: `metal-templates/pads-guide.png`  
   The touch buttons, round, seen from the front, each filling its cell: FIRE (a flaming skull with an open mouth, orange), the same pressed and glowing, ROLL (a spiral wing, light blue), pressed, DROP (a skull bomb, yellow), pressed, then the empty ring the thumb stick sits in (dark iron, see-through middle) and the stick’s knob (studded black leather). Dark, a little see-through is fine.
 - ⬜ **`boss-skull.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-skull-guide.png`  
-  The boss of "Skull Canyon", facing us, filling the cell: The Bone Drummer: a colossal skeleton behind a drum kit of skulls, four arms with bone sticks. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "Skull Canyon", facing us, filling the cell: Hanover Fiste after he has turned into a hulking giant. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`boss-chrome.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-chrome-guide.png`  
-  The boss of "Chrome City", facing us, filling the cell: The Chrome Serpent: a giant robot snake with a mirror-ball head and searchlight eyes. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "Chrome City", facing us, filling the cell: Captain Lincoln F. Sternn, giant, square jaw and grin. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`boss-swamp.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-swamp-guide.png`  
-  The boss of "Acid Swamp", facing us, filling the cell: The Toad King: a mountain-sized warty toad with a crown of swords and a glowing throat. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "Acid Swamp", facing us, filling the cell: the barbarian leader from Taarna, twisted by the green light of the Loc-Nar. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`boss-ice.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-ice-guide.png`  
-  The boss of "Frozen Cathedral", facing us, filling the cell: The Frozen Choir: a giant ice queen torso rising from a pipe organ, three singing ice heads. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "Frozen Cathedral", facing us, filling the cell: the undead airman from the B-17, frozen and giant. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`boss-forge.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-forge-guide.png`  
-  The boss of "The Forge", facing us, filling the cell: The Hammer Lord: a giant armoured blacksmith demon with a burning beard and a hammer like a house. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "The Forge", facing us, filling the cell: Den, the bald muscular hero, clothed for adventure. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`boss-void.png`** · 2048x2048 · 4 cells of 1024x1024, 2 per row · guide: `metal-templates/boss-void-guide.png`  
-  The boss of "The Amplifier Throne", facing us, filling the cell: The Headbanger: an enormous demon with lightning hair playing a two-necked battle-axe guitar. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
+  The boss of "The Amplifier Throne", facing us, filling the cell: the Loc-Nar: the giant glowing green orb. Four poses, same creature and size: menacing, attack 1, attack 2, hit.
 - ⬜ **`foe-bat.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-bat-guide.png`  
   A flying enemy coming at us, front view, centred: a metal-winged bat with a studded collar. Two animation steps and an attack pose.
 - ⬜ **`foe-skullbird.png`** · 1152x384 · 3 cells of 384x384 · guide: `metal-templates/foe-skullbird-guide.png`  
@@ -155,7 +155,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`lock.png`** · 256x256 · guide: `metal-templates/lock-guide.png`  
   The mark on a target that lightning will hit: a red square of four spiky corners with a dark edge, empty in the middle. It turns.
 - ⬜ **`beam-stick.png`** · 384x1536 · guide: `metal-templates/beam-stick-guide.png`  
-  A giant drumstick made of bone coming down from above: the thick round tip at the BOTTOM fills the width, the handle goes straight up out of the picture.
+  The fist of Hanover Fiste punching down from above: a giant muscular arm, the clenched fist at the BOTTOM fills the width, the arm goes straight up out of the picture.
 - ⬜ **`beam-hammer.png`** · 768x1536 · guide: `metal-templates/beam-hammer-guide.png`  
   A giant glowing iron hammer coming down from above: the hammer head lies across the bottom and fills the whole width, the thick handle goes straight up out of the picture.
 - ⬜ **`hud-panel.png`** · 1024x224 · guide: `metal-templates/hud-panel-guide.png`  
@@ -185,7 +185,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-skull.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (a desert canyon of giant horned skulls under a blood-red sky), exactly these words: SKULL CANYON. One line, easy to read.
 - ⬜ **`boss-name-skull.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE BONE DRUMMER. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: HANOVER FISTE. One or two lines.
 - ⬜ **`prop-chrome-1.png`** · 768x1024  
   A tall landmark for "Chrome City" (a night city of chrome towers, neon tubes and searchlights), standing on the bottom edge, front view, for flying past.
 - ⬜ **`prop-chrome-2.png`** · 1024x512  
@@ -197,7 +197,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-chrome.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (a night city of chrome towers, neon tubes and searchlights), exactly these words: CHROME CITY. One line, easy to read.
 - ⬜ **`boss-name-chrome.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE CHROME SERPENT. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: CAPTAIN STERNN. One or two lines.
 - ⬜ **`prop-swamp-1.png`** · 768x1024  
   A tall landmark for "Acid Swamp" (a green glowing swamp with dead trees, bubbling pools and a sick yellow moon), standing on the bottom edge, front view, for flying past.
 - ⬜ **`prop-swamp-2.png`** · 1024x512  
@@ -211,7 +211,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-swamp.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (a green glowing swamp with dead trees, bubbling pools and a sick yellow moon), exactly these words: ACID SWAMP. One line, easy to read.
 - ⬜ **`boss-name-swamp.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE TOAD KING. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE BARBARIAN LEADER. One or two lines.
 - ⬜ **`prop-ice-1.png`** · 768x1024  
   A tall landmark for "Frozen Cathedral" (a frozen gothic cathedral valley of blue ice with northern lights), standing on the bottom edge, front view, for flying past.
 - ⬜ **`prop-ice-2.png`** · 1024x512  
@@ -225,7 +225,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-ice.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (a frozen gothic cathedral valley of blue ice with northern lights), exactly these words: FROZEN CATHEDRAL. One line, easy to read.
 - ⬜ **`boss-name-ice.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE FROZEN CHOIR. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE UNDEAD AVIATOR. One or two lines.
 - ⬜ **`prop-forge-1.png`** · 768x1024  
   A tall landmark for "The Forge" (an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks), standing on the bottom edge, front view, for flying past.
 - ⬜ **`prop-forge-2.png`** · 1024x512  
@@ -237,7 +237,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-forge.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (an endless volcano forge with rivers of lava, anvils as big as houses and falling sparks), exactly these words: THE FORGE. One line, easy to read.
 - ⬜ **`boss-name-forge.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE HAMMER LORD. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: DEN. One or two lines.
 - ⬜ **`prop-void-1.png`** · 768x1024  
   A tall landmark for "The Amplifier Throne" (outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula), standing on the bottom edge, front view, for flying past.
 - ⬜ **`prop-void-2.png`** · 1024x512  
@@ -249,7 +249,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`name-void.png`** · 1400x400  
   The stage’s name as heavy metal band lettering in the colours of the place (outer space around a gigantic wall of amplifiers and a throne of guitars, purple nebula), exactly these words: THE AMPLIFIER THRONE. One line, easy to read.
 - ⬜ **`boss-name-void.png`** · 1400x500  
-  The name of a monster band as a spiky heavy metal logo, still easy to read, exactly these words: THE HEADBANGER. One or two lines.
+  The boss’s name as a spiky heavy metal logo, still easy to read, exactly these words: THE LOC-NAR. One or two lines.
 
 ## 5. Icons (1)
 
@@ -353,10 +353,10 @@ Transparent background (real alpha). The TOP edge must continue at the BOTTOM ed
 - ⬜ **`beam-light.png`** · 512x1024 · guide: `metal-templates/beam-light-guide.png`  
   A boss weapon that goes right across the screen, painted upright: a white-blue searchlight beam, brightest in the middle, fading to nothing at the left and right edge. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ⬜ **`beam-tongue.png`** · 512x1024 · guide: `metal-templates/beam-tongue-guide.png`  
-  A boss weapon that goes right across the screen, painted upright: a wet pink toad tongue with bumps and slime, round like a pipe. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
+  A boss weapon that goes right across the screen, painted upright: a whip of glowing green Loc-Nar slime and light, twisted like a rope, round like a pipe. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ⬜ **`beam-note.png`** · 512x1024 · guide: `metal-templates/beam-note-guide.png`  
-  A boss weapon that goes right across the screen, painted upright: a band of ice-blue sound: glowing staff lines, music notes and sound waves rushing along it. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
+  A boss weapon that goes right across the screen, painted upright: a burst of ice-blue tracer fire from the guns of the B-17: bright streaks and cold smoke rushing along. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ⬜ **`beam-chain.png`** · 512x1024 · guide: `metal-templates/beam-chain-guide.png`  
   A boss weapon that goes right across the screen, painted upright: a heavy glowing iron chain, big links. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
 - ⬜ **`beam-amp.png`** · 512x1024 · guide: `metal-templates/beam-amp-guide.png`  
-  A boss weapon that goes right across the screen, painted upright: a blast of purple sound out of a speaker: a jagged bright waveform inside purple light. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).
+  A boss weapon that goes right across the screen, painted upright: a blast of the Loc-Nar: jagged green lightning inside glowing green light. It fills the width. Transparent PNG. The TOP edge must continue at the BOTTOM edge (it repeats and rushes along).

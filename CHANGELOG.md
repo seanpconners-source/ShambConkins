@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Louder Than Hell: every single thing on screen can be a picture now (the drawn version stays until its picture arrives). Fixed: the full-screen button covered BACK on the setlist with the phone sideways, and the How to Play button covered its text on short screens.
+- Its six bosses have new names, matching their new pictures: Hanover Fiste, Captain Sternn, the Barbarian Leader, the Undead Aviator, Den and the Loc-Nar.
 
 ## v0.102.5
 - More work on an unfinished Test Game.

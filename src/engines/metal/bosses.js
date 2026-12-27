@@ -1,12 +1,12 @@
-// Louder Than Hell: the six headliners. Each hangs at z -46 or so, has weak spots (offsets from its middle, open now and then) and a set list of attacks.
+// Louder Than Hell: the six headliners (named after the pictures: characters of the 1981 film Heavy Metal, owner, Dec 27). Each hangs at z -46 or so, has weak spots (offsets from its middle, open now and then) and a set list of attacks.
 const S=require('src/engines/metal/sim.js');const {ev,clamp}=S;const PI=Math.PI,TAU=PI*2;
 const D={
- skull:{name:'THE BONE DRUMMER',hp:120,r:9,y:8,spots:[[0,2.6,2.6],[-6,-2,2.2],[6,-2,2.2]],set:['roll','sticks','skulls','roll']},
- chrome:{name:'THE CHROME SERPENT',hp:130,r:8,y:7,spots:[[0,1,2.8]],set:['lights','lunge','rings','lights']},
- swamp:{name:'THE TOAD KING',hp:140,r:10,y:6,spots:[[0,-2.6,3],[-3.4,4,1.7],[3.4,4,1.7]],set:['spit','tongue','flies','spit']},
- ice:{name:'THE FROZEN CHOIR',hp:140,r:9,y:8,spots:[[0,2.4,2.4],[-6.4,3,2],[6.4,3,2]],set:['chord','hail','choir','chord']},
- forge:{name:'THE HAMMER LORD',hp:160,r:10,y:7.5,spots:[[0,4,2.6],[0,-1.4,2.4]],set:['hammer','sparks','hammer','chain']},
- void:{name:'THE HEADBANGER',hp:220,r:11,y:8,spots:[[0,4.4,2.8],[-7,-1,2.2],[7,-1,2.2]],set:['solo','amps','lights','roll','meteor','solo']}};
+ skull:{name:'HANOVER FISTE',hp:120,r:9,y:8,spots:[[0,2.6,2.6],[-6,-2,2.2],[6,-2,2.2]],set:['roll','sticks','skulls','roll']},
+ chrome:{name:'CAPTAIN STERNN',hp:130,r:8,y:7,spots:[[0,1,2.8]],set:['lights','lunge','rings','lights']},
+ swamp:{name:'THE BARBARIAN LEADER',hp:140,r:10,y:6,spots:[[0,-2.6,3],[-3.4,4,1.7],[3.4,4,1.7]],set:['spit','tongue','flies','spit']},
+ ice:{name:'THE UNDEAD AVIATOR',hp:140,r:9,y:8,spots:[[0,2.4,2.4],[-6.4,3,2],[6.4,3,2]],set:['chord','hail','choir','chord']},
+ forge:{name:'DEN',hp:160,r:10,y:7.5,spots:[[0,4,2.6],[0,-1.4,2.4]],set:['hammer','sparks','hammer','chain']},
+ void:{name:'THE LOC-NAR',hp:220,r:11,y:8,spots:[[0,4.4,2.8],[-7,-1,2.2],[7,-1,2.2]],set:['solo','amps','lights','roll','meteor','solo']}};
 function begin(w,k){const q=D[k];w.boss={k,name:q.name,hp:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),max:Math.round(q.hp*(w.hard>1?1.15:w.hard<1?.85:1)),r:q.r*1.2,x:0,y:q.y+22,z:-42,y0:q.y,t:0,st:'enter',tt:0,flash:0,pose:'idle',i:0,q:{...q,spots:q.spots.map(s=>s.map(v=>v*1.2))}};w.foes.length=0;w.vTo=Math.max(20,w.v*.75);ev(w,'boss',k,q.name);}
 // weak spots as things a sight can mark
 const spots=b=>b.st==='enter'||b.st==='dying'?[]:(b.sp=b.sp||b.q.spots.map(([dx,dy,r],i)=>({k:'bosspot',dx,dy,r,i})),b.sp.map(s=>{s.x=b.x+s.dx;s.y=b.y+s.dy;s.z=b.z;return s;}));
