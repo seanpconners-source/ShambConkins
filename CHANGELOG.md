@@ -19,6 +19,9 @@
 - **New sound for the first (green) laser:** a snap and a falling tone with some body, a small brother of the blue one.
 - Four new song folders for the four new shows.
 
+## v0.104.2
+- More work on an unfinished Test Game.
+
 ## v0.104.1
 - More work on an unfinished Test Game.
 

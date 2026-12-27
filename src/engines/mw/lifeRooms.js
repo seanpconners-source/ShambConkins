@@ -70,5 +70,36 @@ const HOUSE_BIG={id:'house-grand',name:'House',generic:true,hud:['YOUR HOUSE','B
   ['plant',12.3,4.4,12.9,5,1],['lamp',3.8,.5,4.3,1,1]],
  bed:[6.3,11],closet:[1,10.9],fridge:[12,7.6],links:[{box:[W2(13)-.1,0,W2(13)+1.3,.5],to:'out'}],spawn:[W2(13)+.6,1.2],face:[0,1]};
 function W2(w){return w/2-.6;}
-const ROOMS={'bank-hall':BANK,'pawn-shop':PAWN,casino:CASINO,nightclub:CLUB,cabaret:CABARET,gym:GYM,'house-row':HOUSE_ROW,'house-grand':HOUSE_BIG};
+// ---- three more kinds of place (Dec 27, real businesses round): a German beer hall (Hofbräuhaus Newport, the Berghoff,
+// Moerlein Lager House: long tables, the band stage, the bar along the back), a blues / jazz club (the Slippery Noodle,
+// the Green Mill: the stage at the back, little tables, booths) and a deli with a cafeteria line (Shapiro's, Portillo's,
+// the Billy Goat). mw/bizSigns.js dresses each one as the place you walked into.
+const LT=[];for(const z of [3.2,6.6,10]){for(const [a,b] of [[7,14],[15.5,22.5]]){LT.push(['longTable',a,z,b,z+1,1],['plainBench',a,z-.75,b,z-.3,0],['plainBench',a,z+1.3,b,z+1.75,0]);}}
+const BEERHALL={id:'beerhall',name:'Beer hall',generic:true,hud:['BEER HALL','A liter of bier · pretzels · the band','#e8c86a'],x0:2530,z0:Z,W:26,D:18,H:6,view:'shop-view',
+ tex:{floor:'ih-darkwood',wall:'shop-panel',ceil:'shop-tin'},openings:front(26),
+ items:[...LT,['bar',6,14.2,20,15,1],...[7,8.6,10.2,11.8,13.4,15,16.6,18.2].map(x=>['stool',x,13.3,x+.45,13.75,0]),['backBar',6,17.3,20,17.95,1],['tank',.6,14.2,2.8,16.6,1],['tank',23.2,14.2,25.4,16.6,1],
+  ['stage',.3,4,4.6,11,1,{h:.5}],['speaker',.4,2.6,1.2,3.4,1],['speaker',.4,11.6,1.2,12.4,1],['menuBoard',7,17.9,19,17.95,0,{y:3.6,text:'BIER · PRETZELS · BRATWURST'}],
+  ['neonSign',3,.0,10,.05,0,{y:3.2,text:'BIER'}],['plant',25,1,25.6,1.6,1]],
+ people:{clerk:[null,13,16.3,{kit:'m',outfit:5,hair:1,yaw:0}],regular:[null,9,13.9,{kit:'m',outfit:3,hair:2,yaw:Math.PI,anim:'sitTalk'}],
+  m1:[null,1.6,6,{kit:'m',outfit:5,hair:0,yaw:Math.PI/2,anim:'dance',y:.62}],m2:[null,1.6,8,{kit:'m',outfit:5,hair:3,yaw:Math.PI/2,anim:'dance',y:.62}],m3:[null,2.6,9.6,{kit:'f',outfit:9,hair:1,yaw:Math.PI/2,anim:'talk',y:.62}],
+  p1:[null,9,7.9,{kit:'f',outfit:2,hair:2,yaw:Math.PI,anim:'sitTalk'}],p2:[null,12,5.85,{kit:'m',outfit:4,hair:1,yaw:0,anim:'sitTalk'}],p3:[null,18,9.25,{kit:'m',outfit:2,hair:3,yaw:0,anim:'sit'}],p4:[null,20,11.35,{kit:'f',outfit:0,hair:0,yaw:Math.PI,anim:'sitTalk'}]},
+ links:out(26),spawn:[13,1.2],face:[0,1],clerkAt:[13,12.6]};
+const JAZZ={id:'jazzclub',name:'Club',generic:true,hud:['LIVE MUSIC','The band · bourbon · the booths','#5ad0ff'],x0:2570,z0:Z,W:18,D:14,H:4.2,view:'shop-view',dark:true,
+ tex:{floor:'ih-darkwood',wall:'shop-brick',ceil:'shop-tin'},openings:[['f',8.4,9.6,0,2.25,'door']],
+ items:[['stage',4,10.4,13,13.95,1,{h:.6}],['speaker',3,12.4,3.9,13.4,1],['speaker',13.1,12.4,14,13.4,1],['table',5,5,5.9,5.9,1],['table',8.4,5.6,9.3,6.5,1],['table',11.6,5,12.5,5.9,1],['table',6.6,7.8,7.5,8.7,1],['table',10.2,7.8,11.1,8.7,1],
+  ['bar',15.6,1.8,16.4,8.6,1],...[2.4,3.8,5.2,6.6].map(z=>['stool',14.7,z,15.15,z+.45,0]),['backBar',17.4,1.8,17.95,8.6,1],['booth',.2,2,2.2,3.8,1],['booth',.2,5.4,2.2,7.2,1],['booth',.2,8.8,2.2,10.6,1],
+  ['neonSign',5,13.9,12,13.95,0,{y:3.3,text:'LIVE MUSIC'}],['art',.0,11.4,.06,12.6,0,{y:1.9}]],
+ people:{clerk:[null,16.9,5,{kit:'m',outfit:3,hair:3,yaw:-Math.PI/2}],regular:[null,14.9,3.9,{kit:'m',outfit:4,hair:0,yaw:Math.PI/2,anim:'sitTalk'}],
+  b1:[null,6.4,12.2,{kit:'m',outfit:1,hair:1,yaw:0,anim:'dance',y:.72}],b2:[null,8.6,12.6,{kit:'f',outfit:6,hair:2,yaw:0,anim:'talk',y:.72}],b3:[null,10.8,12.2,{kit:'m',outfit:9,hair:3,yaw:0,anim:'dance',y:.72}],
+  g1:[null,5.4,4.4,{kit:'f',outfit:2,hair:0,yaw:0,anim:'sit'}],g2:[null,12,4.4,{kit:'m',outfit:5,hair:2,yaw:0,anim:'sitTalk'}],g3:[null,1.2,6.3,{kit:'m',outfit:2,hair:1,yaw:Math.PI/2,anim:'sitTalk'}]},
+ links:[{box:[8.1,0,9.9,.5],to:'out'}],spawn:[9,1.2],face:[0,1],clerkAt:[14.4,5]};
+const DELI={id:'deli',name:'Deli',generic:true,hud:['DELI','Take a tray · the line · pay at the end','#ffcf6a'],x0:2600,z0:Z,W:16,D:12,H:3.4,view:'shop-view',
+ tex:{floor:'shop-checker',wall:'shop-wallW',ceil:'uss-ceil'},openings:front(16),
+ items:[['glassCase',3,7.4,13,8.2,1],['counter',3,9.6,13,10.4,1],['kitchen',3,10.9,15.9,11.95,1],['register',13.4,7.4,15.4,8.2,1],['tote',1.2,7.6,2.6,8.4,1],
+  ['table',4.2,2,5.4,3.2,1],['table',7.4,2,8.6,3.2,1],['table',10.6,2,11.8,3.2,1],['table',4.2,4.6,5.4,5.8,1],['table',7.4,4.6,8.6,5.8,1],['table',10.6,4.6,11.8,5.8,1],
+  ['booth',.2,1.2,2.2,2.9,1],['booth',.2,3.8,2.2,5.5,1],['menuBoard',3.5,11.85,12.5,11.95,0,{y:2.55,text:'SANDWICHES · SOUP · PIE'}],['neonSign',3,.0,13,.05,0,{y:2.95,text:'DELI'}],['plant',15.2,.5,15.7,1,1]],
+ people:{clerk:[null,8,8.9,{kit:'m',outfit:2,hair:1,yaw:0}],c2:[null,11,8.9,{kit:'f',outfit:2,hair:2,yaw:0}],regular:[null,4.8,3.9,{kit:'m',outfit:4,hair:3,yaw:Math.PI,anim:'sit'}],
+  q1:[null,5,6.6,{kit:'f',outfit:0,hair:1,yaw:Math.PI}],q2:[null,6.3,6.6,{kit:'m',outfit:5,hair:0,yaw:Math.PI}]},
+ links:out(16),spawn:[8,1.2],face:[0,1],clerkAt:[9,6.6]};
+const ROOMS={beerhall:BEERHALL,jazzclub:JAZZ,deli:DELI,'bank-hall':BANK,'pawn-shop':PAWN,casino:CASINO,nightclub:CLUB,cabaret:CABARET,gym:GYM,'house-row':HOUSE_ROW,'house-grand':HOUSE_BIG};
 Object.assign(exports,{ROOMS});

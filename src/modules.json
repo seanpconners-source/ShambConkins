@@ -989,7 +989,9 @@
   "src/engines/act/bus.js",
   "src/data/metalVoice.js",
   "src/data/metalVoiceClips.js",
-  "src/engines/metal/voice.js"
+  "src/engines/metal/voice.js",
+  "src/engines/mw/bizSigns.js",
+  "src/data/cityBiz.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

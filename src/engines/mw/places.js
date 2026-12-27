@@ -62,13 +62,13 @@ const POIS=[
  // Cincinnati
  {id:'cin-japps',kind:'bar',name:"Japp's",at:[150,-468],room:'shop-bar',menu:'bar'},// OTR, Main St
  {id:'cin-tafts',kind:'bar',name:"Taft's Ale House",at:[-66,-560],room:'shop-bar',menu:'bar'},// OTR, Race St
- {id:'cin-moerlein',kind:'bar',name:'Moerlein Lager House',at:[60,326],room:'shop-bar',menu:'bar'},// the riverfront by the ballpark
- {id:'ky-hofbrau',kind:'bar',name:'Hofbräuhaus Newport',at:[378,644],room:'shop-bar',menu:'bier'},// Newport on the Levee
- {id:'ind-noodle',kind:'bar',name:'Slippery Noodle Inn',at:[-4136,-1950],room:'shop-bar',menu:'blues'},// S Meridian St: Indiana's oldest bar
+ {id:'cin-moerlein',kind:'bar',name:'Moerlein Lager House',at:[60,326],room:'beerhall',menu:'bier'},// the riverfront by the ballpark
+ {id:'ky-hofbrau',kind:'bar',name:'Hofbräuhaus Newport',at:[378,644],room:'beerhall',menu:'bier'},// Newport on the Levee
+ {id:'ind-noodle',kind:'bar',name:'Slippery Noodle Inn',at:[-4136,-1950],room:'jazzclub',menu:'blues'},// S Meridian St: Indiana's oldest bar
  {id:'ind-sunking',kind:'bar',name:'Sun King Brewing',at:[-3860,-2130],room:'shop-bar',menu:'bar'},// College Ave
  {id:'ind-bazbeaux',kind:'food',name:'Bazbeaux Pizza',at:[-3932,-2230],room:'rest-pizza',menu:'pizza'},// Mass Ave
- {id:'chi-berghoff',kind:'bar',name:'The Berghoff',at:[-7858,-10180],room:'shop-bar',menu:'bier'},// W Adams St
- {id:'chi-greenmill',kind:'bar',name:'Green Mill Cocktail Lounge',at:[-7842,-11520],room:'shop-bar',menu:'blues'},// Uptown jazz
+ {id:'chi-berghoff',kind:'bar',name:'The Berghoff',at:[-7858,-10180],room:'beerhall',menu:'bier'},// W Adams St
+ {id:'chi-greenmill',kind:'bar',name:'Green Mill Cocktail Lounge',at:[-7842,-11520],room:'jazzclub',menu:'blues'},// Uptown jazz
  {id:'chi-giordanos',kind:'food',name:"Giordano's",at:[-7712,-10830],room:'rest-pizza',menu:'pizza'},// Rush St
  // the convention centers (a different show every visit)
  {id:'cin-conv',kind:'conv',name:'Duke Energy Convention Center',lm:'convention',side:'s',room:'convention',menu:'conv'},
@@ -85,14 +85,14 @@ const POIS=[
  {id:'ky-goldstar',kind:'food',name:'Dixie Chili',at:[392,700],room:'rest-chili',menu:'chili'},// Monmouth St, Newport
  // Indianapolis
  {id:'ind-stelmo',kind:'food',name:'St. Elmo Steak House',at:[-4206,-2040],room:'rest-steak',menu:'steak'},// S Illinois St
- {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-4134,-1870],room:'rest-pizza',menu:'deli'},
+ {id:'ind-shapiro',kind:'food',name:"Shapiro's Deli",at:[-4134,-1870],room:'deli',menu:'deli'},
  {id:'ind-hotel',kind:'hotel',name:'The Alexander Hotel',at:[-3990,-1870],room:'hotel-lobby',price:130},// S Delaware St
  {id:'ind-apt',kind:'apt',name:'Mass Ave Flats',at:[-4021,-2287],room:'apt-loft',price:5000},
  // Chicago
- {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-7958,-10842],room:'rest-pizza',menu:'beef'},// Clark & Ontario
+ {id:'chi-portillos',kind:'food',name:"Portillo's",at:[-7958,-10842],room:'deli',menu:'beef'},// Clark & Ontario
  {id:'chi-malnatis',kind:'food',name:"Lou Malnati's",at:[-8102,-10730],room:'rest-pizza',menu:'pizza'},// N Wells St
  {id:'chi-uno',kind:'food',name:'Pizzeria Uno',at:[-7742,-10810],room:'rest-pizza',menu:'pizza'},// Wabash & Ohio
- {id:'chi-billygoat',kind:'food',name:'Billy Goat Tavern',at:[-7686,-10720],room:'rest-steak',menu:'goat'},// lower Michigan Ave
+ {id:'chi-billygoat',kind:'food',name:'Billy Goat Tavern',at:[-7686,-10720],room:'deli',menu:'goat'},// lower Michigan Ave
  {id:'chi-palmer',kind:'hotel',name:'Palmer House',at:[-7786,-10242],room:'hotel-lobby',price:180},// E Monroe St
  {id:'chi-drake',kind:'hotel',name:'The Drake',at:[-7670,-11012],room:'hotel-lobby',price:220},// Michigan & Oak
  {id:'chi-apt',kind:'apt',name:'River North Condo',at:[-8030,-10710],room:'apt-loft',price:9000},
@@ -203,7 +203,9 @@ const MENUS={
  'bus-chi':[['bus-cin','BUS · CINCINNATI (6 H)',49,0,'bus'],['bus-ind','BUS · INDIANAPOLIS (3.5 H)',35,0,'bus'],['bus-gary','BUS · GARY (1 H)',15,0,'bus']],
  'bus-gary':[['bus-chi','BUS · CHICAGO (1 H)',15,0,'bus'],['bus-ind','BUS · INDIANAPOLIS (3 H)',32,0,'bus'],['bus-cin','BUS · CINCINNATI (5.5 H)',45,0,'bus']],
  grocer:[['groceries','A WEEK OF GROCERIES',38,60],['snack','SNACKS',5,15],['water','WATER',2,5],['beer6','A SIX-PACK',11,10,'drunk'],['flowers','FLOWERS',9,0]],
- deli:[['sub','DELI SUB',9,40],['chicken','FRIED CHICKEN',8,38],['cake','BAKERY CAKE SLICE',5,22]],
+ gprod:[['apples','A BAG OF APPLES',4,10],['bananas','BANANAS',2,8],['salad','SALAD KIT',5,18]],dairy:[['milk','A GALLON OF MILK',4,8],['eggs','A DOZEN EGGS',4,6],['icecream','A PINT OF ICE CREAM',6,14],['pizza','FROZEN PIZZA',7,30]],
+ gbeer:[['beer6','A SIX-PACK',11,10,'drunk'],['wine','A BOTTLE OF WINE',14,6,'drunk'],['bourbon','KENTUCKY BOURBON',32,6,'drunk']],
+ gdeli:[['sub','DELI SUB',9,40],['chicken','FRIED CHICKEN',8,38],['cake','BAKERY CAKE SLICE',5,22]],
  weed:[['preroll','PRE-ROLL',12,8,'high'],['gummy','GUMMIES',20,10,'high'],['eighth','AN EIGHTH',35,14,'high'],['cbd','CBD SODA',6,6]],
  ut:[['museum','MUSEUM CENTER',15,0,'museum'],['train-ind','TRAIN · INDIANAPOLIS',40,0,'train'],['train-chi','TRAIN · CHICAGO',70,0,'train']],
  indyu:[['train-cin','TRAIN · CINCINNATI',40,0,'train'],['train-chi','TRAIN · CHICAGO',45,0,'train']],

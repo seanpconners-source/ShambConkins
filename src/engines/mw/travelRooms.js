@@ -63,7 +63,7 @@ const GROCERY={id:'grocery',name:'Grocery',generic:true,hud:['GROCERY','Produce 
   ['menuBoard',8,25.95,30,26,0,{y:3.4,text:'DAIRY · FROZEN · BEER & WINE'}],['menuBoard',30,18.2,33.9,18.3,0,{y:3,text:'DELI · BAKERY'}],['menuBoard',2.5,12.2,5.5,12.3,0,{y:2.6,text:'PRODUCE'}]],
  people:{clerk:[null,23,4.2,{kit:'f',outfit:7,hair:1,yaw:Math.PI}],c2:[null,27,4.2,{kit:'m',outfit:7,hair:0,yaw:Math.PI}],deli:[null,32,13,{kit:'m',outfit:4,hair:2,yaw:-Math.PI/2}],
   s1:[null,11.2,12,{kit:'f',outfit:3,hair:3,yaw:0}],s2:[null,19.7,16,{kit:'m',outfit:2,hair:1,yaw:Math.PI}],s3:[null,6.5,10,{kit:'f',outfit:0,hair:0,yaw:-Math.PI/2}]},
- stations:[[27,5.6,'grocer','CHECKOUT'],[29,13,'deli','DELI COUNTER']],links:out(34),spawn:[17,1.4],face:[0,1],clerkAt:[27,5.6]};
+ stations:[[27,5.6,'grocer','CHECKOUT'],[29,13,'gdeli','DELI COUNTER'],[6.4,13,'gprod','PRODUCE'],[19,24.1,'dairy','DAIRY & FROZEN'],[1.9,20,'gbeer','BEER & WINE']],links:out(34),spawn:[17,1.4],face:[0,1],clerkAt:[27,5.6]};
 // a dispensary: 14 x 12 m
 const DISPENSARY={id:'dispensary',name:'Dispensary',generic:true,hud:['DISPENSARY','21+ · ID at the door · cash only','#3fae5a'],x0:2500,z0:Z,W:14,D:12,H:3.6,view:'shop-view',
  tex:{floor:'md-lvp',wall:'shop-wallD',ceil:'shop-tin'},openings:front(14),
