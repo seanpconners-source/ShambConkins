@@ -36,7 +36,7 @@ const BOSS={
  void:["[booming] YOU ARE STANDING ON MY STAGE.","[furious] NOW I AM AWAKE.","[shocked] THAT IS NOT IN THE SCRIPT."],
  core:["[whispering] YOU CANNOT TURN ME OFF. I AM THE OFF.","[alarmed] STOP. STOP TOUCHING THAT.","[quiet] OH. THAT IS LOUD."]};
 // the storyteller on stage: the title, and every headliner by name like at a boxing match
-const HAIL={title:"[epic][shouting] LOUDER... THAN... HELL!",skull:'[ring announcer][shouting] Hanover FISTE!',belt:'[ring announcer][shouting] The LAST CAB!',swamp:'[ring announcer][shouting] The BARBARIAN LEADER!',bomber:'[ring announcer][shouting] The LAST BOMBER!',chrome:'[ring announcer][shouting] Captain STERNN!',ice:'[ring announcer][shouting] The UNDEAD AVIATOR!',forge:'[ring announcer][shouting] DEN!',rivals:'[ring announcer][shouting] The NIGHT SHIFT!',void:'[ring announcer][shouting] The LOC-NAR!',core:'[ring announcer][shouting] The SUM of ALL EVILS!'};
+const HAIL={title:"[epic][shouting] LOUDER... THAN... HELL!",skull:'[ring announcer][shouting] Hanover FISTE!',belt:'[ring announcer][shouting] The LAST CAB!',swamp:'[ring announcer][shouting] The BARBARIAN LEADER!',bomber:'[ring announcer][shouting] The LAST BOMBER!',chrome:'[ring announcer][shouting] Captain STERNN!',ice:'[ring announcer][shouting] The UNDEAD AVIATOR!',forge:"[ring announcer][shouting] It's... DEN!",rivals:'[ring announcer][shouting] The NIGHT SHIFT!',void:'[ring announcer][shouting] The LOC-NAR!',core:'[ring announcer][shouting] The SUM of ALL EVILS!'};
 
 // ---- the story, told as comic pages (metal/cine.js comic) and as shots in the flight itself (cine.flight).
 // who: a b = the riders, 0 1 2 = the wingmates (0 hothead, 1 old hand, 2 builder), orb = the green thing, b:<stage> = that stage's headliner,
