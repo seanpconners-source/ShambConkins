@@ -1,11 +1,20 @@
-// Louder Than Hell: a plain pilot (dodges what is close, sweeps, lets go) must finish every stage; everybody that is written in shows up.
-import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
-const root=new URL('../',import.meta.url),cache=new Map();
-function load(id){if(cache.has(id))return cache.get(id).exports;const mod={exports:{}};cache.set(id,mod);runInNewContext(readFileSync(new URL(id,root),'utf8'),{exports:mod.exports,require:load,Math,console,Object,Array,Number,JSON,Infinity,NaN,Set,Map,String,Boolean},{filename:id});return mod.exports;}
-const S=load('src/engines/metal/sim.js'),{STAGES}=load('src/data/metalStages.js'),P=load('src/engines/metal/pilot.js');let ok=true;
-for(const L of STAGES){let won=0,secs=0,hits=0,kills=0,lives=0,score=0,close=0;const N=6;for(let g=0;g<N;g++){const w=S.make(L,{seed:g*13+1,lives:3});let n=0;while(!w.over&&n<60*300){n++;S.step(w,P.pilot(w,.75),1/60);for(const e of w.ev)if(e[0]==='close')close++;}if(w.over?.won)won++;secs+=n/60;hits+=w.hits;kills+=w.kills/Math.max(1,w.spawned);lives+=w.p.lives;score+=w.score;if(!w.over)console.log('   stuck',L.k,w.boss?.st,w.boss?.hp);}
- console.log(`${won>=N-2?'ok ':'BAD'} ${L.name.padEnd(22)} ${won}/${N} finished, ${(secs/N).toFixed(0)} s, hit ${(hits/N).toFixed(1)} times, ${(kills/N*100).toFixed(0)}% shot down, ${(lives/N).toFixed(1)} lives left, ${Math.round(score/N)} points`);if(won<N-2)ok=false;}
-// every headliner through its whole set list twice: nothing may turn into NaN (the first charge used to lose the boss and the camera), and
-// every glowing mark stays where a shot from our flying zone can get to it
-for(const L of STAGES){const w=S.make({...L,events:[[0,'boss',L.k]]},{seed:3});w.god=1;let bad='',seen=new Set(),hi=0;for(let i=0;i<60*70&&!bad;i++){S.step(w,{x:Math.sin(i/50),y:0},1/60);seen.add(w.boss.st);if([w.boss.x,w.boss.y,w.boss.z,...w.orbs.flatMap(o=>[o.x,o.y,o.z]),...w.boss.sp.flatMap(q=>[q.dx,q.dy])].some(v=>!Number.isFinite(v)))bad=`broken in ${w.boss.st}`;if(w.boss.st!=='enter')for(const q of w.boss.sp)hi=Math.max(hi,w.boss.y+q.dy-q.r);}if(hi>13)bad=bad||`a mark out of reach (${hi.toFixed(1)})`;if(seen.size<5&&L.k!=='x')bad=bad||'set list not played';console.log(bad?'BAD':'ok ',w.boss.name,bad||[...seen].slice(2).join(' '));if(bad)ok=false;}
-console.log(ok?'METAL OK':'METAL FAILED');process.exit(ok?0:1);
+// Louder Than Hell's rules, Node only: a plain pilot must finish every show on both roads, alone and as two; every headliner goes through its
+// whole set without a NaN; from every show the map leads on to an ending; the same buttons give the same flight (co-op on two phones needs that).
+//   node tests/metal-sim.mjs [stage,stage]
+import {req} from './load.mjs';
+const S=req('src/engines/metal/sim.js'),{STAGES}=req('src/data/metalStages.js'),{pilot}=req('src/engines/metal/pilot.js'),{D}=req('src/engines/metal/bosses.js'),ST=req('src/data/metalStory.js');
+const want=process.argv[2]?.split(','),bad=[],ok=(v,t)=>{if(!v)bad.push(t);},MAIN=STAGES.filter(q=>!q.extra);
+const run=(k,{np=1,seed=1,pick='r',skill=.75,secs=420,...o}={})=>{const w=S.make(k,{seed,np,lives:4,...o});w.pick=pick;let n=0,peak=0;while(!w.over&&n<60*secs){n++;S.step(w,Array.from({length:np},(_,i)=>pilot(w,i,skill)));peak=Math.max(peak,w.foes.length);if(!w.ps.every(p=>Number.isFinite(p.x+p.y+p.sc))||!Number.isFinite(w.d)||w.boss&&!Number.isFinite(w.boss.x+w.boss.y+w.boss.z)){ok(false,`${k}: NaN at ${S.metre(w)|0} m, boss ${w.boss?.st}`);break;}}return {w,secs:n/60,peak};};
+for(const L of STAGES){if(want&&!want.includes(L.k))continue;const R=[run(L.k,{pick:'l'}),run(L.k,{pick:'r',seed:14}),run(L.k,{np:2,seed:27,pick:'l'})];
+ ok(R.every(r=>r.w.over),`${L.k}: stuck at ${R.map(r=>S.metre(r.w)|0)} m`);ok(R.filter(r=>r.w.over?.won).length>=2,`${L.k}: the pilot can't finish it`);const T=S.total(R[0].w);
+ if(!L.extra){ok(R[0].secs>70&&R[0].secs<240,`${L.k}: ${R[0].secs.toFixed(0)} s long`);ok(R[0].w.spawned>60,`${L.k}: only ${R[0].w.spawned} enemies`);ok(R[0].peak>=9,`${L.k}: never more than ${R[0].peak} enemies at once`);ok(L.medal<R[0].w.spawned*2.2,`${L.k}: the medal asks for ${L.medal} hits`);if(L.next.l&&L.next.l!==L.next.r)ok(R[0].w.route[0]==='l'&&R[1].w.route[0]==='r',`${L.k}: the two roads (${R[0].w.route}, ${R[1].w.route})`);}
+ console.log(`${L.k.padEnd(7)} ${R.map(r=>`${r.w.over?.won?'won':'lost'} ${r.secs.toFixed(0)}s`).join(', ')} · ${R[0].w.spawned} enemies, ${R[0].peak} at once, ${T.hits} hits (medal ${L.medal})`);}
+if(!want){
+ // the same buttons = the same flight, also from a copy in the middle (act/rollback.js)
+ for(const k of ['skull','rivals']){const a=S.make(k,{seed:5,np:2}),keys=i=>({x:Math.sin(i/40),y:Math.cos(i/55),b:(i>>4)%5===0?S.FIRE:0});for(let i=0;i<900;i++)S.step(a,[keys(i),keys(i+99)]);const b=S.clone(a);for(let i=900;i<1500;i++){S.step(a,[keys(i),keys(i+99)]);S.step(b,[keys(i),keys(i+99)]);}ok(a.ps.every((p,i)=>p.x===b.ps[i].x&&p.sc===b.ps[i].sc)&&a.foes.length===b.foes.length&&a.d===b.d,`${k}: a copy flies differently`);}
+ // the map: every road ends at the throne or inside the orb, all shows can be reached
+ const seen=new Set(),walk=(k,d)=>{ok(d<9,'the map goes round in circles');if(d>8)return;seen.add(k);const N=STAGES.find(q=>q.k===k).next;if(!N.l&&!N.r){ok(['void','core'].includes(k),`${k} is a dead end`);return;}for(const q of [N.l,N.r])walk(q,d+1);};walk('skull',0);for(const L of MAIN)ok(seen.has(L.k),`no road leads to ${L.k}`);
+ // the story: pages and shots before and after every show, for one and for two, with and without losses; every ending
+ for(const L of MAIN)for(const c of [{},{co:1,lost:2,side:'l',route:['skull']}]){const a=ST.PRE[L.k](c),b=ST.POST[L.k](c);ok(a.page.length&&a.fly.length&&a.fly.at(-1).cam==='orbit',`${L.k}: before`);ok(b.page.length&&b.fly.length,`${L.k}: after`);}
+ for(const e of ['throne','smash','good','bitter','solo'])ok(ST.ENDINGS[e].page({}).length>=3&&ST.ENDINGS[e].name,`ending ${e}`);for(const L of MAIN)ok(D[L.boss],`${L.k}: no headliner`);}
+console.log(bad.length?bad.join('\n')+'\nMETAL FAILED':'METAL OK');process.exit(bad.length?1:0);

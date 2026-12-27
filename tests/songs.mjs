@@ -43,7 +43,7 @@ ok(f1.a > 2.7 && f1.a < 3.05 && f1.b > 32.8 && f1.b < 33.5, `silence skipped: st
 await page.screenshot({path: screenshotPath(`songs-menu-${W}x${H}.png`)});
 await hit('songs'); await page.waitForSelector('.sg-page'); await page.waitForTimeout(500);
 await page.screenshot({path: screenshotPath(`songs-page-${W}x${H}.png`)});
-ok(await D(() => document.querySelectorAll('.sg-slot').length) === 15, '15 slots on the SONGS page');
+ok(await D(() => document.querySelectorAll('.sg-slot').length) === 23, '23 slots on the SONGS page');
 ok(await D(() => {const p = document.querySelector('.sg-page').getBoundingClientRect(); return [...document.querySelectorAll('.sg-page button,.sg-git')].every(e => {const r = e.getBoundingClientRect(); return r.left >= p.left && r.right <= p.right + 1;}) && document.querySelector('.sg-list').scrollWidth <= document.querySelector('.sg-list').clientWidth + 1;}), 'nothing hangs over the side');
 // a phone song: added, chosen, heard, never sent
 await put('02-chrome-city', path.join(dir, 'My Own Song.mp3'));

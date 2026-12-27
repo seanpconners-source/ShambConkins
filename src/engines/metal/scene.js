@@ -106,7 +106,7 @@ function makeView(St,G,A,k,{who=[],mates=[],helms=[],mhelms=['aviator','skull','
   case'sign':{const T1=pic('sign-'+(d.n+1),()=>AR.cv(384,150,PT.sign(d.n))),f=fr(zz,FF),fl=Math.sin(t*13+s)>.96?.4:1,p=at(d.x,d.y,zz);B.use(T1,{fog:true});B.board(p[0],p[1],p[2],d.w*2.4,d.w,FULL,{right:RT,up:UP,r:fl,g:fl,b:fl});void f;break;}
   case'neon':{const cc=[[1,.25,.6],[.3,.85,1],[1,.75,.25]][d.c],a=at(d.x,d.y,zz),b=at(d.x,d.y+d.h,zz);B.use(fxA.tex,{add:true,fog:false});B.streak(a,b,1.8,U.soft,{r:cc[0],g:cc[1],b:cc[2],a:.55});B.streak(a,b,.2,U.white,{r:1,g:1,b:1,a:.9});break;}
   case'valve':fxb('glow',d.x,d.y,zz,4,{add:1,r:.75,g:.3,b:1,a:.6+.3*Math.sin(t*7+s)});break;}}
- const bossT=(n,p)=>{const pc=BS.D[n].pic;if(pc?.startsWith('foe:'))return cell('foe-'+pc.slice(4),({idle:'a1',attack1:'a2',attack2:'attack',hurt:'a2'})[p],()=>AR.foe(pc.slice(4),p==='attack2'?2:0));const m=pc||n;return cell('boss-'+m,p,()=>AR.boss(m,p));};
+ const bossT=(n,p)=>{const pc=A.pic('boss-'+n)?null:BS.D[n].pic;if(pc?.startsWith('foe:'))return cell('foe-'+pc.slice(4),({idle:'a1',attack1:'a2',attack2:'attack',hurt:'a2'})[p],()=>AR.foe(pc.slice(4),p==='attack2'?2:0));const m=pc||n;return cell('boss-'+m,p,()=>AR.boss(m,p));};
  const bigT=(n,f)=>cell('foe-'+n,['a1','a2','attack'][f],()=>AR.foe(n,f));
  function foe(f,w,t){const D1=S.K[f.k],n=D1.pic||f.k,fr2=f.att>0?2:Math.floor(t*(n==='wasp'?16:n==='mine'?3:7)+f.i)%2,s=f.r*(n==='ship'?4.6:n==='coil'?2.5:3.5),fl=f.flash>0?1:0,tn=D1.tn,o={flash:fl,anchor:.5,...(tn?{r:tn[0],g:tn[1],b:tn[2],a:.85}:{})};
   if(n==='rival'){const r=rival(f.who||0);r.drawn=t;const p=at(f.x,f.y,f.z);r.draw(B,fr(f.z,FF),p[0],p[1],p[2],{flash:fl});if(f.att>0)fxb('f'+(1+Math.floor(t*20)%3),f.x,f.y,f.z+.5,2.6,{r:1,g:.5,b:.7});return;}

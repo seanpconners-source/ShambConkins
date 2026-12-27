@@ -98,4 +98,4 @@ const beast=i=>AR0().cv(260,330,(g,w)=>{const c=w/2,C=i?['#4a3f3a','#2c2523','#6
  P(q=>{q.moveTo(c-24,92);q.quadraticCurveTo(c,74,c+24,92);q.quadraticCurveTo(c+18,150,c,186);q.quadraticCurveTo(c-18,150,c-24,92);},C[3]);P(q=>{q.moveTo(c-20,128);q.quadraticCurveTo(c,146,c+20,128);q.quadraticCurveTo(c+12,156,c,164);q.quadraticCurveTo(c-12,156,c-20,128);},C[4],4);g.fillStyle=INK;for(const s of [-1,1]){g.beginPath();g.ellipse(c+s*8,106,3,5,0,0,7);g.fill();}});
 const AR0=()=>require('src/engines/metal/art.js'),BT=new Map();
 function freeParts(){for(const e of PARTS.values()){try{e.R.freeTexture(e.tex);}catch{}}PARTS.clear();}
-Object.assign(exports,{makeRider,drawHelm,HELMS,RIG,freeParts});
+Object.assign(exports,{makeRider,drawHelm,HELMS,RIG,freeParts,beast});

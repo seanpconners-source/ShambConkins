@@ -1,12 +1,21 @@
 // Louder Than Hell: what GPT gets beside the brief (node tools/art-kit.mjs metal). Runs in a page, never shipped with the game.
 //   pic(slot) = how the game draws it today, as a canvas · guide(slot,d) = the layout with pink marks · standin(slot,d) = a loud test
 //   picture in the exact layout (node tools/art-kit.mjs metal --standin <dir>), to see that every slot lands where it should.
-const AR=require('src/engines/metal/art.js'),{SLOTS,WORLDS,FOES,BOSSES,PADS}=require('src/data/kits/metal.js');
+const AR=require('src/engines/metal/art.js'),PT=require('src/engines/metal/paint.js'),{drawHelm,beast}=require('src/engines/metal/rider.js'),{SLOTS,WORLDS,FOES,BOSSES,PADS}=require('src/data/kits/metal.js');
 const PI=Math.PI,PINK='#ff2a7a',mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c;};
 const jpg=true;
 const world=s=>{const m=/-(skull|chrome|swamp|ice|forge|void)(?:-(\d))?$/.exec(s);return m?[m[1],m[2]]:[null];};
 const tile=(g,im,W,H,z)=>{for(let y=0;y<H;y+=z)for(let x=0;x<W;x+=z)g.drawImage(im,x,y,z,z);};
-function pic(s){const d=SLOTS[s],[k,n]=world(s);
+// round 2: what the game paints itself for now (metal/paint.js, metal/rider.js)
+function pic2(s){const d=SLOTS[s],full=c=>mk(d.w,d.h,(g,w,h)=>g.drawImage(c,0,0,w,h)),rep=(c,z)=>mk(d.w,d.h,(g,w,h)=>tile(g,c,w,h,z)),n=+s.slice(-1);
+ if(/^helm-/.test(s))return mk(d.w,d.h,g=>d.poses.forEach((p,i)=>{g.save();g.translate(i*256+128,128);drawHelm(g,88,s.slice(5),i*PI/4,{});g.restore();}));
+ if(/^rider-p\d-front/.test(s))return full(beast(+s[7]-1));if(/^cloud-/.test(s))return full(PT.cloud(n-1));if(s==='ground-clouds')return full(PT.cloudsea());if(/^(ground|side)-core/.test(s))return full(PT.orbskin());
+ if(s==='smoke')return mk(d.w,d.h,g=>{for(let i=0;i<3;i++){g.save();g.translate(i*256,0);PT.smoke(i)(g,256,256);g.restore();}});if(s==='foe-coil')return mk(d.w,d.h,PT.coil);if(s==='crowd')return full(PT.crowd());if(/^sign-/.test(s))return mk(d.w,d.h,PT.sign(n-1));
+ if(/^fall-/.test(s))return full(PT.liquid(s.slice(5)));if(/^drop-/.test(s))return full(PT.fall(s.slice(5)));
+ const b={cab:['biker'],bomber:['ship']}[s.slice(5)];if(/^boss-(cab|bomber)$/.test(s))return mk(d.w,d.h,g=>d.poses.forEach((p,i)=>g.drawImage(AR.foe(b[0],i===2?2:i?1:0),(i%2)*1024,Math.floor(i/2)*1024,1024,1024)));
+ void rep;return null;}
+const ROUND2=/^(helm-|rider-p\d-front|cloud-|ground-(clouds|core)|side-core|smoke$|foe-coil|crowd|sign-|fall-|drop-|page-|map|pads2|(cover|name|boss-name)-(belt|cab|bomber|rivals|core)|boss-(cab|bomber|core))/;
+function pic(s){if(ROUND2.test(s))return pic2(s);const d=SLOTS[s],[k,n]=world(s);
  if(/^sky-/.test(s))return AR.sky(k);if(/^ground-/.test(s))return AR.ground(k);if(/^(tower|side)-/.test(s))return AR.tower(k);if(/^prop-/.test(s))return AR.prop(k,n-1);
  if(/^foe-/.test(s))return mk(d.w,d.h,g=>d.poses.forEach((p,i)=>g.drawImage(AR.foe(s.slice(4),i),i*384,0)));
  if(/^boss-(?!name)/.test(s))return mk(d.w,d.h,g=>d.poses.forEach((p,i)=>g.drawImage(AR.boss(k,p),(i%2)*1024,Math.floor(i/2)*1024,1024,1024)));
@@ -18,7 +27,10 @@ function pic(s){const d=SLOTS[s],[k,n]=world(s);
  if(/^wall-/.test(s))return mk(1920,1024,g=>tile(g,AR.tower(k),1920,1024,384));
  return null;}
 // ---- the marks
-function guide(s,d){const f=d.fit||{};if(!f.ring&&!f.hole&&!f.body&&!f.head&&!f.win&&!d.tall&&d.kind!=='strip')return null;
+function guide(s,d){const f=d.fit||{};if(f.spots||f.helm){const [cw,ch]=d.cell,c=d.cols||d.poses.length;return mk(d.w,d.h,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);d.poses.forEach((p,i)=>{g.save();g.translate((i%c)*cw,Math.floor(i/c)*ch);g.fillStyle=i%2?'#eef0f6':'#e2e4ee';g.fillRect(0,0,cw,ch);g.strokeStyle=PINK;g.lineWidth=cw*.012;g.fillStyle=PINK;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${cw*.07}px Arial`;
+   if(f.spots){g.setLineDash([24,16]);g.strokeRect(cw*.05,ch*.05,cw*.9,ch*.9);g.setLineDash([]);for(const [x,y] of f.spots){g.beginPath();g.arc(x,y,cw*.055,0,7);g.stroke();}g.fillText(p,cw/2,ch*.9);g.font=`700 ${cw*.03}px Arial`;g.fillText('weak spots under the rings, everything inside the dashed box',cw/2,ch*.96);}
+   else{const [x,y,r]=f.helm;g.beginPath();g.arc(x,y,r,0,7);g.stroke();if(/^front/.test(p)){const [a,b,q,w]=f.face;g.fillStyle='#fff';g.beginPath();g.ellipse(a+(p==='front34'?r*.3:0),b,q*(p==='front34'?.8:1),w,0,0,7);g.fill();g.stroke();g.fillStyle=PINK;g.font='700 15px Arial';g.fillText('empty',a+(p==='front34'?r*.3:0),b);}else if(p!=='back'){g.beginPath();g.moveTo(x+r*.9,y);g.lineTo(x+r*1.3,y);g.lineTo(x+r*1.15,y-9);g.moveTo(x+r*1.3,y);g.lineTo(x+r*1.15,y+9);g.stroke();}g.font='700 17px Arial';g.fillStyle='#334';g.fillText(p,cw/2,14);}g.restore();});});}
+ if(!f.ring&&!f.hole&&!f.body&&!f.head&&!f.win&&!d.tall&&d.kind!=='strip')return null;
  return mk(d.w,d.h,(g,W,H)=>{const lw=Math.max(3,Math.min(W,H)*.012),T=(t,x,y,z,c=PINK)=>{g.save();g.setLineDash([]);g.font=`700 ${z}px Arial`;g.textAlign='center';g.textBaseline='middle';const m=g.measureText(t).width;if(m>W*.92){z*=W*.92/m;g.font=`700 ${z}px Arial`;}g.lineWidth=z*.25;g.strokeStyle='#fff';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y);g.restore();},fs=Math.max(12,Math.min(W,H)*(H>W*2?.1:.06));
   g.fillStyle='#fff';g.fillRect(0,0,W,H);/* the solid part, plainly: how it looks today is in the -ref picture */g.fillStyle='#d9dbe6';if(f.body){if(/^teeth/.test(s)){g.beginPath();g.moveTo(f.body[0],0);g.lineTo(f.body[0]+f.body[2],0);g.lineTo(W/2,H);g.fill();}else g.fillRect(...f.body);}if(/^arch/.test(s))g.fillRect(136,192,1008,832);g.lineWidth=lw;g.strokeStyle=PINK;g.fillStyle='rgba(255,42,122,.12)';
   if(f.hole){const [x,y,w,h]=f.hole;g.fillStyle='#fff';g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h);T('OPENING: completely empty',x+w/2,y+h/2,fs);if(/^arch/.test(s)){T('fly through here',x+w/2,y+h/2+fs*1.3,fs*.7);g.setLineDash([20,14]);g.strokeRect(136,192,1008,832);g.setLineDash([]);T('solid part: posts and top beam inside the dashed line, ornaments may go outside',W/2,100,fs*.62);}else T('spikes and frame out here',W/2,y*.45,fs*.6);}
@@ -43,4 +55,4 @@ function standin(s,d){const im=pic(s);const hue=[...s].reduce((a,c)=>a*31+c.char
   if(s==='logo'||d.text){g.fillStyle=col(30,.6);g.fillRect(0,0,W,H);T((/: (.*?)\./.exec(d.what)||[0,s])[1],W/2,H/2,H*.5,col(75),W*.94);return;}
   if(d.kind==='obj'||d.kind==='icon'){g.fillStyle=col();g.beginPath();g.ellipse(W/2,H/2,W*.46,H*.46,0,0,7);g.fill();T(s,W/2,H/2,H*.2);return;}
   const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,col(35));q.addColorStop(1,col(12));g.fillStyle=q;g.fillRect(0,0,W,H);g.strokeStyle=col(60);g.lineWidth=H*.02;g.strokeRect(0,0,W,H);T(s,W/2,H*(d.kind==='card'&&H<100?.5:.3),Math.min(H*.6,W*.08));});}
-Object.assign(exports,{jpg,pic,guide,standin});
+Object.assign(exports,{jpg,pic,guide,standin,ROUND2});

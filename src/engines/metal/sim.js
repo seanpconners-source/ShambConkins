@@ -97,7 +97,7 @@ const PIECE={
  piston:(w,z,x=0,h0=2,h1=11,wd=4.4,sp=1.8,ph=0)=>{G2(w,{k:'piston',x,h0,h1,h:h0,w:wd,sp,z,ph});},
  punch:(w,z,side=1,y=6,reach=1)=>{G2(w,{k:'punch',x:side*17,side,y,reach,z,h:3.2,e:0});},
  stone:(w,z,n=6,wd=26,hh=18)=>{for(let i=0;i<n;i++){const r=1.6+rnd(w)*rnd(w)*3.6;G2(w,{k:'stone',x:(rnd(w)-.5)*wd,y:-1+rnd(w)*hh,r,z:z-i*13-rnd(w)*8,vx:(rnd(w)-.5)*3,vy:(rnd(w)-.5)*2,hp:Math.ceil(r*2.2),w:r*2});}},
- fork:(w,z,o={})=>{G2(w,{k:'fork',x:0,z,lx:-6.6,rx:6.6,y:6,w:8.4,hh:7.6,shut:o.need&&!need(w,o.need)?1:0,o:o.open||0});},
+ fork:(w,z,o={})=>{G2(w,{k:'fork',x:0,z,lx:-6.6,rx:6.6,y:6,w:8.4,hh:7.6,need:o.need||'',shut:o.need&&!need(w,o.need)?1:0,o:o.open||0});},
  // ---- to pick up
  ring:(w,z,x=0,y=5,k='ring')=>IT(w,k,x,y,z),gold:(w,z,x=0,y=5)=>IT(w,'gold',x,y,z),heart:(w,z,x=0,y=5)=>IT(w,'heart',x,y,z),
  rings:(w,z,n=5,x0=-6,x1=6,y0=3,y1=8)=>{for(let i=0;i<n;i++){const u=n>1?i/(n-1):0;IT(w,'ring',x0+(x1-x0)*u,y0+(y1-y0)*u,z-i*13);}},
@@ -175,6 +175,7 @@ function step(w,ins){w.ev=[];if(w.over)return;const B=require('src/engines/metal
   if(o.back&&!gone){for(const f of w.foes)if(!K[f.k].hard&&Math.abs(f.z-o.z)<2&&Math.hypot(o.x-f.x,o.y-f.y)<f.r+1){wound(w,f,2,'',0);gone=true;break;}if(w.boss&&!gone&&o.z<w.boss.z+2&&Math.hypot(o.x-w.boss.x,o.y-w.boss.y)<w.boss.r*1.3){B.wound(w,w.boss,2);gone=true;}}if(gone)w.orbs.splice(i,1);}
  // ---- things in the way
  for(let i=w.rocks.length-1;i>=0;i--){const r=w.rocks[i],z0=r.z;r.z+=w.v*dt;r.t+=dt;if(r.k==='piston')r.h=ph(r,r.t);if(r.k==='fall'&&r.z>-r.at){if(!r.a)ev(w,'crack',r.x,6,r.z);r.a=Math.min(1.42,r.a+(.12+r.a*1.5)*dt*1.5);if(r.a>=1.42&&!r.dn){r.dn=1;ev(w,'slam',r.x+r.dir*r.h*.5,1,r.z);}}if(r.k==='punch'&&r.z>-78){if(!r.e)ev(w,'crack',r.x,r.y,r.z);r.e=Math.min(1,r.e+dt*(r.z>-52?3.4:.12));if(r.e>=1&&!r.dn){r.dn=1;ev(w,'slam',r.x-r.side*14,r.y,r.z);}}if(r.k==='stone'){r.x+=r.vx*dt;r.y+=r.vy*dt;if(r.hp<=0){ev(w,'shatter',r.x,r.y,r.z,r.r);w.ps[0].sc+=30;w.rocks.splice(i,1);continue;}}
+  /* a secret door makes up its mind late: the last arch before it still counts */if(r.k==='fork'&&r.need&&r.z<-34){const q=need(w,r.need)?0:1;if(q!==r.shut){r.shut=q;ev(w,q?'doorshut':'door',r.lx,r.y,r.z);}}
   if(z0<1.2&&r.z>-1.2)for(let j=0;j<w.np;j++){const p=w.ps[j];if(p.dead||p.out||r['h'+j]||!inRock(r,p.x,p.y,.62))continue;r['h'+j]=1;if(hurt(w,p,18,'rock')){const c=r.k==='fork'?0:r.x;if(r.k==='fork'||r.k==='wall'){p.x+=(clamp(p.x,r.k==='fork'?(p.x<0&&!r.shut?r.lx:r.rx)-1:r.x-1,r.k==='fork'?(p.x<0&&!r.shut?r.lx:r.rx)+1:r.x+1)-p.x)*.7;p.y+=(r.y-p.y)*.7;p.vx=p.vy=0;}else p.vx=-Math.sign(c-p.x||1)*14;}}
   if(z0<-.5&&r.z>=-.5){if(r.k==='arch'){let in1=0;for(const p of w.ps)if(!p.dead&&!p.out&&Math.abs(p.x-r.x)<r.w/2&&p.y<r.y+5)in1=1;if(in1){w.gates++;ev(w,'gate',r.x,r.y,w.gates,w.gatesN);}else ev(w,'gatemiss',w.gates,w.gatesN);}for(let j=0;j<w.np;j++){const p=w.ps[j];if(p.dead||p.out||r['h'+j]||r.k==='wall'||r.k==='fork')continue;if(inRock(r,p.x,p.y,1.7)&&!inRock(r,p.x,p.y,.62)){p.sc+=60;ev(w,'close',p.x,p.y,j);}}if(r.k==='fork'){turn(w,r);w.rocks.splice(i,1);continue;}}if(r.z>16)w.rocks.splice(i,1);}
  // ---- things to pick up

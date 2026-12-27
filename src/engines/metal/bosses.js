@@ -70,4 +70,6 @@ function stepBoss(w,b,dt,orb){const q=D[b.k];b.t+=dt;b.tt+=dt;if(b.flash>0)b.fla
  for(const s of b.sp){const o=off(q,b.pose,s.i),k=Math.min(1,dt*9);s.dx+=(o.dx-s.dx)*k;s.dy+=(o.dy-s.dy)*k;}
  if(b.st==='rest'){b.pose='idle';if(b.tt>[1.4,.9,.35][b.mad]){b.st=q.set[b.i++%q.set.length];b.tt=0;b.c=-1;b.did=0;b.nx=0;b.zz=-42;}return;}
  const n=per=>{if(b.tt>=b.nx){b.nx=b.nx+per;b.c++;return true;}return false;};if(!S.alive(w).length)return;if(A[b.st](w,b,b.tt,orb,n)){b.st='rest';b.tt=0;}}
-Object.assign(exports,{D,begin,spots,touch,wound,stepBoss});
+// which picture shows a headliner: its own sheet when it is painted, else what stands in for it
+const picOf=(A,n,p='idle')=>{const pc=D[n]?.pic;if(A.pic('boss-'+n)||!pc)return ['boss-'+n,p];return pc.startsWith('foe:')?['foe-'+pc.slice(4),({idle:'a1',attack1:'a2',attack2:'attack',hurt:'a2'})[p]||'a1']:['boss-'+pc,p];};
+Object.assign(exports,{picOf,D,begin,spots,touch,wound,stepBoss});
