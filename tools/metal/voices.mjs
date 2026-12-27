@@ -3,7 +3,7 @@
 // listened to by a speech recogniser and a sound-quality judge (voice-judge.py), the best one is cut, treated (the Loc-Nar's cave, the cab's
 // robot throat...), brought to one loudness and packed: assets/music/metal-vo-<voice>.mp3 + src/data/metalVoiceClips.js.
 //   NODE_USE_ENV_PROXY=1 node tools/metal/voices.mjs make [--only=<regex on voice:text>] [--takes=3] [--again]   takes that are missing
-//   node tools/metal/voices.mjs judge | pack [--dry] | report [--worst=30]
+//   node tools/metal/voices.mjs judge | pack [--dry] | report [--worst=30] | add (only new lines, behind what's in the packs)
 //   node tools/metal/voices.mjs check [--only=] [--jobs=4]   listens to the FINISHED clips (after effects and loudness, cut out of the packs): do this
 //   after every pack; an effect that eats the words or a wrong gain shows up here and nowhere else
 // In the cloud (environment USS Suite) the proxy puts the saved key in; elsewhere set FISH_API_KEY. Takes stay in local-test-reports/metal-voices.
@@ -60,4 +60,8 @@ async function check() {const {CLIPS} = req('src/data/metalVoiceClips.js'), D = 
   const by = {}; for (const x of L) (by[x.q.voice] ||= []).push(x); const avg = (A, k) => A.reduce((v, x) => v + x[k], 0) / A.length;
   for (const v in by) {const A = by[v], lo = Math.min(...A.map(x => x.M)), hi = Math.max(...A.map(x => x.M)); console.log(v.padEnd(9), String(A.length).padStart(3), 'clips | wrong letters', (100 * avg(A, 'bad')).toFixed(1).padStart(5) + '%', '| quality', avg(A, 'ovr').toFixed(2), '| loudest moment', lo.toFixed(1), '..', hi.toFixed(1), 'LUFS', hi > -12 || lo < -18 ? '  <- LOUDNESS OFF' : '', avg(A, 'bad') > .15 ? '  <- HARD TO UNDERSTAND' : '');}
   for (const x of L.sort((a, b) => b.bad - a.bad).slice(0, +arg('worst') || 25)) console.log((100 * x.bad).toFixed(0).padStart(3) + '%', x.q.voice, '|', x.q.text, '|', x.said);}
-await ({make, judge, report, pack, check})[cmd]();
+// new lines only: their clips go to the end of the voice files, everything already there stays byte for byte (no old takes needed)
+async function add() {const {CLIPS} = req('src/data/metalVoiceClips.js'), B = best(judged()).filter(b => !CLIPS[b.q.voice]?.[b.q.key]), no = B.filter(b => !b.t); if (no.length) {console.error('no take yet for', no.map(b => b.q.voice + ': ' + b.q.text).join('\n')); process.exit(1);}
+  for (const b of B) {const buf = fs.readFileSync(await finish(b.q, b.t.p)), f = `assets/music/metal-vo-${b.q.voice}.mp3`, old = fs.existsSync(f) ? fs.readFileSync(f) : Buffer.alloc(0), T = CLIPS[b.q.voice] ||= {}; const d = +(await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `${DONE}/${b.q.voice}/${b.q.key}.mp3`])).stdout; T[b.q.key] = [old.length, buf.length, Math.round(d * 100) / 100]; fs.writeFileSync(f, Buffer.concat([old, buf]));}
+  const head = fs.readFileSync('src/data/metalVoiceClips.js', 'utf8').split('const CLIPS=')[0]; fs.writeFileSync('src/data/metalVoiceClips.js', `${head}const CLIPS={\n${Object.entries(CLIPS).map(([v, o]) => ` '${v}':{${Object.entries(o).map(([k, a]) => `'${k}':[${a}]`).join(',')}}`).join(',\n')}};\nObject.assign(exports,{CLIPS});\n`); console.log('added', B.length);}
+await ({make, judge, report, pack, check, add})[cmd]();

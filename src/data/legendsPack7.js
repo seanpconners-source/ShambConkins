@@ -69,10 +69,12 @@ const ROWS7=[
  ['erika-gym','Erika','Pokémon','🌸','Erika (Pokémon)','explorer','Teaches flower arranging. Falls asleep during it.'],
  ['koga-gym','Koga','Pokémon','🥷','Koga (Pokémon)','survivor','Built invisible walls in his own gym. Walks into them too.'],
  ['blaine-gym','Blaine','Pokémon','🌋','Blaine (Pokémon)','scavenger','A quiz, a volcano and no hair. In that order.'],
+ // ---- Heavy Metal: Louder Than Hell (the owner's own character sheet; no photo page)
+ ['kings-daughter','The King’s Daughter','Heavy Metal','🤠','','survivor','Heir to nine kingdoms, very large hat, awesome boobage. Keeps score.',{hint:'Play Heavy Metal: Louder Than Hell, or visit Harry Canyon’s Cab, to recruit the King’s daughter and her major boobage.'}],
 ];
 const NEW_CHARACTERS7=ROWS7.map(([id,name,source,icon,actor,perk,line,extra={}])=>({
  id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS7[perk]||PERKS7.competitor,unlockPhrase:line,
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
-const NEW_SOURCES7=['The Ring','The Exorcist','The Real Housewives'];// new names on the map (src/data/iconicPlaces.js)
+const NEW_SOURCES7=['The Ring','The Exorcist','The Real Housewives','Heavy Metal'];// new names on the map (src/data/iconicPlaces.js)
 Object.assign(exports,{NEW_CHARACTERS7,ROWS7,NEW_SOURCES7});

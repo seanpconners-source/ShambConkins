@@ -633,6 +633,7 @@ Lost|The Hatch
 The Shining|The Overlook Hotel
 The Real Housewives|The Reunion Couch
 The Ring|The Well
+Heavy Metal|Harry Canyon’s Cab
 The Exorcist|The Stairs in Georgetown
 WarioWare (Nintendo)|WarioWare HQ
 WarioWare: Smooth Moves|The Smooth Moves Studio

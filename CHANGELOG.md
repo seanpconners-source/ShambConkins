@@ -15,6 +15,7 @@
 - **100 paintings:** every page of the story and all the endings, the tour map in three shapes, the taxi, the bomber and the last boss, eight helmets, the clouds, neon signs, lava and slime falls and the crowd.
 - Comic panels always show what matters: no more heads cut off or hidden behind a sound word, on any screen shape.
 - The last boss's weak spots sit exactly on its screaming faces, also while it attacks.
+- **The King's daughter** is on tour too: big hat, red boots, awesome boobage. She stands by the road in most of the shows, talks to you on the radio, turns up in the story after six of them, and can join your characters.
 
 ## v0.105.1
 - Louder Than Hell: the announcer who calls out the headliners is easier to understand, and several wingmate lines have better takes.

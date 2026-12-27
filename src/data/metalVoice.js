@@ -17,6 +17,7 @@ const CAST={
  am:{name:'the rider',ref:'08693107bb894885b0db51c242c73664',lib:'Mike',say:'shouting'},aw:{name:'the rider',ref:'e7de86b388864b8cbd50d0d70a3494e5',lib:'Mia',say:'shouting'},
  gm:{name:'the rival band',ref:'bd45448dd6f84f9ebd06f369f93f4410',lib:'Troy',say:'smug'},gw:{name:'the rival band',ref:'f3d6e6b7c36048429a49cbd8ede9d5c8',lib:'Gianna',say:'smug'},
  orb:{name:'the Loc-Nar',ref:'2d090a8535794b70bc1a237d2d249b98',lib:'Demon',fx:'orb',say:'slow, menacing'},
+ princess:{name:'the King’s daughter',ref:'119dfd067c35409dbcac0fb154b58b15',lib:'My cowgirl',say:'calm, dry'},
  kid:{name:'the kid in the orange hood',ref:'13c8817b96094b229832897ce6432f86',lib:'Nolan',fx:'hood',say:'excited'},
  'b-skull':{name:'Hanover Fiste',ref:'2680da81de8348a68e1f4dbaa79272f1',lib:'Gregory',fx:'giant'},'b-belt':{name:'the Last Cab',ref:'ec9989569fe64051a09963b104dedb7f',lib:'Frank',fx:'robot'},
  'b-swamp':{name:'the Barbarian Leader',ref:'8fc159b6d6e7417d85d49033be1e81a4',lib:'Gordon',fx:'giant'},'b-bomber':{name:'the Last Bomber',ref:'db60df50820a45b6bcea9ee99f445d76',lib:'Zombie',fx:'wireless'},
