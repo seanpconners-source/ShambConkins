@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next: v0.105.0)
+## v0.106.0
 **New game show: Legends of the Hidden Temple**
 - **A whole episode, from the opening to the credits.** Channel 52 in the game show guide. Olmec talks, Kirk Fogg swings in on a rope, and six teams line up. It is cut like the real broadcast: Olmec in close-up, the crowd, the brown storybook pages, the stone clock, captions, and the long side view of the temple.
 - **You two are one team.** Pick your colour: Red Jaguars, Blue Barracudas, Green Monkeys, Orange Iguanas, Purple Parrots or Silver Snakes. Alone, a partner from the ShambConkins cast comes along. The other teams are characters too, in helmets and team shirts. It also plays on two phones.
@@ -10,6 +10,11 @@
 - **The Temple Run:** three minutes, twelve rooms out of eighteen, laid out differently in every episode. Put the silver monkey together, hand your pendant to a temple guard before he drags you out, find the artifact and get out again. The camera runs along with you.
 - Prizes, goodbyes and credits at the end, commercials in between. Win it and Olmec himself can join your characters.
 - The other shows have a commercial for it now.
+
+**Louder Than Hell: all the new pictures are in**
+- **100 paintings:** every page of the story and all the endings, the tour map in three shapes, the taxi, the bomber and the last boss, eight helmets, the clouds, neon signs, lava and slime falls and the crowd.
+- Comic panels always show what matters: no more heads cut off or hidden behind a sound word, on any screen shape.
+- The last boss's weak spots sit exactly on its screaming faces, also while it attacks.
 
 ## v0.105.0
 **Heavy Metal: Louder Than Hell is a new game now**

@@ -95,4 +95,14 @@ const ENDINGS={
 const clean=L=>{for(const p of L){if(p.cap)p.cap=line(p.cap);for(const q of p.say||[])q[1]=line(q[1]);}return L;},cleanFly=L=>{for(const q of L||[])if(q.say)q.say[1]=line(q.say[1]);return L;};for(const k in TALK)TALK[k]=TALK[k].map(L=>L.map(line));for(const T of [BOSS])for(const k in T)T[k]=T[k].map(line);for(const k in HAIL)HAIL[k]=line(HAIL[k]);clean(PROLOGUE);
 // every panel knows its number: a painting page-<id> (data/kits/metal.js PAGES) takes the place of what the game puts together itself
 const tag=(id,L)=>{L.forEach((P,i)=>{P.id=`${id}-${i+1}`;});return L;};tag('prologue',PROLOGUE);for(const [n,T] of [['pre',PRE],['post',POST]])for(const k in T){const f=T[k];T[k]=c=>{const r=f(c);cleanFly(r.fly);tag(`${n}-${k}`,clean(r.page));return r;};}for(const k in ENDINGS){const f=ENDINGS[k].page;ENDINGS[k].page=c=>tag('end-'+k,clean(f(c)));}
-Object.assign(exports,{TALK,BOSS,HAIL,PROLOGUE,PRE,POST,ENDINGS,LATER});
+// the painted panels: what has to stay in view whatever the panel's shape: [middle x, top, bottom of it (parts of the picture), and where the sound word goes]
+const VIEW={'prologue-1':[.52,.27,.9,.55,.66],'prologue-2':[.5,.18,.82],'prologue-3':[.5,.2,.92],'pre-skull-1':[.42,.2,.8],'pre-skull-2':[.5,.3,.85],
+ 'pre-belt-2':[.55,.28,.82],'pre-belt-3':[.5,.35,.84],'pre-swamp-1':[.5,.17,.78],'pre-swamp-2':[.53,.19,.66],'pre-bomber-1':[.5,.44,.76],
+ 'pre-bomber-2':[.45,.3,.85],'pre-chrome-1':[.5,.19,.8],'pre-chrome-2':[.57,.15,.72],'pre-ice-1':[.52,.3,.7],'pre-ice-2':[.5,.42,.85],
+ 'pre-forge-1':[.5,.18,.75,.78,.62],'pre-forge-2':[.5,.23,.7],'pre-rivals-1':[.5,.15,.75],'pre-void-1':[.5,.16,.72],'pre-void-2':[.5,.17,.86],
+ 'pre-core-1':[.5,.25,.76],'post-skull-1':[.5,.16,.72,.2,.27],'post-skull-2':[.54,.3,.72],'post-belt-1':[.5,.2,.85,.42,.27],'post-belt-2':[.55,.35,.74],
+ 'post-swamp-1':[.47,.23,.8,.22,.42],'post-swamp-2':[.52,.23,.76],'post-bomber-1':[.52,.35,.77],'post-bomber-2':[.55,.32,.78],'post-chrome-1':[.5,.15,.72,.8,.33],
+ 'post-chrome-2':[.5,.33,.74],'post-ice-1':[.42,.16,.8],'post-ice-2':[.5,.14,.62],'post-forge-1':[.55,.23,.76,.22,.66],'post-forge-2':[.5,.43,.88],
+ 'post-rivals-1':[.5,.18,.62,.5,.6],'post-void-1':[.52,.15,.82],'post-core-1':[.5,.14,.84,.46,.76],'end-throne-2':[.55,.34,.82],'end-throne-4':[.5,.37,.86],
+ 'end-smash-1':[.5,.23,.8,.47,.68],'end-smash-2':[.5,.42,.86],'end-good-2':[.5,.2,.82,.5,.27],'end-bitter-3':[.5,.45,.86],'end-solo-3':[.5,.38,.8]};
+Object.assign(exports,{VIEW,TALK,BOSS,HAIL,PROLOGUE,PRE,POST,ENDINGS,LATER});

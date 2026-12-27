@@ -6,6 +6,7 @@ Most pictures go in pixel for pixel. A few need a small repair first, listed in 
   slice3  a button or board with empty ends: the ends move out, the middle is made longer (mirrored copies, not stretched)
   gate    an arch whose opening was cut square: the painted icicles, chains and lamps come back
   mist    the flat upper end of something that hangs from the sky fades away
+  rim     a dark line left at a picture's edge: the pixels next to it, mirrored, take its place
   specks  loose dots of a few pixels, and slivers at the picture's edge, left over from cutting out
 python3 -I tools/metal/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os
@@ -74,6 +75,13 @@ def gate(im):  # the opening was cut out as a plain rectangle, but the painted i
     A[...,3]=np.where(n&m,np.maximum(a,A[...,3]),A[...,3]).clip(0,255).astype(np.uint8);return specks(Image.fromarray(A,'RGBA'),edge=24)
 def mist(im,h=300):  # hanging things come out of the haze: on a tall screen their upper end is in view
     A=np.asarray(im).copy();y=np.clip(np.arange(h)/h,0,1);A[:h,:,3]=(A[:h,:,3]*(y*y*(3-2*y))[:,None]).astype(np.uint8);return Image.fromarray(A,'RGBA')
+def rim(l=0,r=0,t=0,b=0):
+    def f(im):
+        A=np.asarray(im).copy()
+        for n,g in ((l,lambda A:A),(r,lambda A:A[:,::-1]),(t,lambda A:A.transpose(1,0,2)),(b,lambda A:A[::-1].transpose(1,0,2))):
+            if n:V=g(A);V[:,:n]=V[:,n:2*n][:,::-1].copy()
+        return Image.fromarray(A)
+    return f
 crop=lambda a,b:lambda im:im.crop((a,0,b,im.height))
 FIX={'pillar-skull':lambda i:specks(untear(i,505)),'pillar-swamp':lambda i:specks(thin(untear(i,420)),200),'pillar-ice':lambda i:specks(untear(i,424)),
  'side-ice':lambda i:retile(i,(0,967),150),'side-forge':lambda i:retile(i,(34,985),110),'side-chrome':facade,
@@ -83,6 +91,15 @@ for k in WORLDS:
     for p in ('name-','boss-name-','teeth-','pillar-'):FIX.setdefault(p+k,specks)
     FIX['arch-'+k]=gate;FIX['teeth-'+k]=lambda i:mist(specks(i))
 for n in ('gate','beam-stick','beam-hammer','hud-boss','warn','pads'):FIX.setdefault(n,specks)
+# round 2 (Dec 27)
+for k in ('belt','bomber','rivals','core','cab'):
+    for p in ('name-','boss-name-'):FIX[p+k]=lambda i:specks(i,600)
+    FIX['cover-'+k]=rim(3,3,3,3)
+for n in ('sign-1','sign-2','sign-3','sign-4','sign-5','sign-6','cloud-1','cloud-2','cloud-3','foe-coil','rider-p1-front','rider-p2-front'):FIX[n]=lambda i:specks(i,600)
+for n in ('pads2','smoke','boss-cab','boss-bomber','boss-core')+tuple('helm-'+h for h in 'horn wing mohawk aviator skull bucket wizard astro'.split()):FIX[n]=lambda i:specks(i,20)
+FIX.update({'page-pre-belt-3':rim(r=2),'page-pre-bomber-2':rim(r=3),'page-pre-skull-1':rim(l=2),'page-pre-swamp-1':rim(6,2,0,2),'page-prologue-2':rim(r=11),'page-prologue-3':rim(r=4)})
+for n,q in {'page-post-bomber-2':dict(r=2),'page-post-chrome-1':dict(l=2),'page-post-rivals-1':dict(l=2),'page-post-void-1':dict(r=2),'page-post-core-1':dict(l=2),'page-end-throne-2':dict(r=2),'page-end-good-2':dict(r=2,b=2),'page-end-bitter-3':dict(l=2,b=2)}.items():FIX[n]=rim(**q)
+for n in ('crowd','drop-lava','drop-acid','drop-ice','drop-sand','drop-slime'):FIX[n]=lambda i:specks(i,60)
 if __name__=='__main__':
     todo=sys.argv[1:] or sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.png'))
     for n in todo:
