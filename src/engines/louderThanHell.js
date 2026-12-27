@@ -10,9 +10,9 @@ const {makeSong}=require('src/engines/act/songs.js');
 const {KIT,SLOTS,ofStage,COMMON}=require('src/data/kits/metal.js');
 const {STAGES}=require('src/data/metalStages.js');
 const {SOUNDS}=require('src/data/metalSounds.js'),{SONGS}=require('src/data/metalSongs.js');
-const OPT={inv:0,auto:0,sens:1,shake:1,flash:1,blips:1,cam:1,hard:1};
+const OPT={inv:0,auto:0,sens:1,shake:1,flash:1,blips:1,cam:1,hard:1,story:1};
 async function louderThanHell(s){
- const G=createAct(s,{bg:'#050308',prefix:'metal'}),{sfx}=G,snd=(n,alt,o)=>sfx.play(sfx.has(n)?n:alt,o),A=artSet(KIT.key,SLOTS),sv=saver('sc-metal-v1',{open:['skull'],best:{},stars:{},at:'',done:0,inv:0,seen:0,opt:{...OPT},ends:{},medals:{},cp:{},run:null,co:null,helms:['horn','wing'],helm:['horn','wing'],runs:0,hits:0,scenes:{},train:0});void sfx.bank('metal-sfx',SOUNDS);
+ const G=createAct(s,{bg:'#050308',prefix:'metal'}),{sfx}=G,snd=(n,alt,o)=>sfx.play(sfx.has(n)?n:alt,o),A=artSet(KIT.key,SLOTS),sv=saver('sc-metal-v1',{open:['skull'],best:{},stars:{},at:'',done:0,inv:0,seen:0,opt:{...OPT},ends:{},medals:{},cp:{},run:null,co:null,helms:['horn','wing'],helm:['horn','wing'],runs:0,hits:0,scenes:{},train:0,rush:0,lastPick:''});void sfx.bank('metal-sfx',SOUNDS);
  for(const k in OPT)if(typeof sv.v.opt[k]!=='number')sv.v.opt[k]=k==='inv'?sv.v.inv||0:OPT[k];
  const {createStage}=require('src/engines/act/body3d.js'),{makeView}=require('src/engines/metal/scene.js'),HUD=require('src/engines/metal/hud.js');const St=createStage(G);if(!St){await G.card({title:'LOUDER THAN HELL',lines:['This one needs WebGL 2, and this browser does not have it.'],btn:'FINE'});return s.finish([0,0].slice(0,s.players.length));}
  // ---- songs: the owner's own, one folder per level and boss (data/metalSongs.js, src/songFiles.js); the composed ones play where a folder is empty

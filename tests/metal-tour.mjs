@@ -1,0 +1,18 @@
+// Louder Than Hell in a browser: a whole tour from the menu to an ending (pages, cutscenes, count-up, map), flying fast-forward with the autopilot.
+//   node tests/metal-tour.mjs [WxH] [l|r|lr...: which side at every fork] [2p] [shots folder]
+import {launchBrowser,appURL} from './lib.mjs';
+const [size='844x390',side='r',two='',dir='']=process.argv.slice(2),[W,H]=size.split('x').map(Number),errs=[];
+const url=await appURL(),b=await launchBrowser(),p=await (await b.newContext({viewport:{width:W,height:H},serviceWorkers:'block',hasTouch:true})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/frame error|effect /.test(m.text()))errs.push(m.text().slice(0,300));});
+await p.goto(url,{timeout:60000});await p.waitForSelector('.title-screen');await p.waitForFunction(()=>!document.getElementById('boot'));
+await p.evaluate(two=>{localStorage.removeItem('sc-metal-v1');const S=window.ShambConkins;S.store.profile.settings.solo={on:!two,who:0,level:'normal'};S.requestGame({id:'louder-than-hell',origin:'arcade',...(two?{}:{solo:true,alone:true}),quick:true});},!!two);
+await p.waitForFunction(()=>{document.querySelector('.pass-overlay [data-ready]')?.click();[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Start game|Play alone|START)/.test(b.textContent.trim()))?.click();return window.ShambConkins.store.session?.debug?.X&&window.ShambConkins.store.session.debug.G.scene;},null,{timeout:80000});
+let n=0;const seen=[],D='window.ShambConkins.store.session?.debug',t0=Date.now(),snap=async t=>{if(dir){await p.screenshot({path:`${dir}/tour-${String(n).padStart(2,'0')}-${t}.jpg`,type:'jpeg',quality:80});n++;}};
+// what is on the screen now, and one push forward
+const look=()=>p.evaluate(([side,np])=>{const d=window.ShambConkins.store.session?.debug;if(!d||document.querySelector('#dialog[open]'))return {k:'done'};const G=d.G,sc=G.scene,X=d.X;if(!sc)return {k:'none'};
+ if(sc.shown){sc.at[sc.shown-1]-=5;sc.next();return {k:'page'};}
+ if(sc.t0!=null){sc.t0-=60;sc.next();return {k:'shot'};}
+ const w=X.play?.w;if(sc.pad&&w&&!w.over){const M=window.ShambConkins.mod,S=M('src/engines/metal/sim.js'),P=M('src/engines/metal/pilot.js').pilot;w.pick=side[X.sv.v[np>1?'co':'run']?.route.length%side.length||0];w.god=1;let q=0;while(!w.over&&q++<2400)S.step(w,Array.from({length:np},(_,i)=>P(w,i,.8)));return {k:'fly',s:w.k,seg:w.seg,m:S.metre(w)|0};}
+ const id=typeof sc.autoId==='function'?sc.autoId()?.id:sc.autoId;const hit=['go','new','smash','ok','n','cp'].find(i=>G.hits.some(h=>h.id===i&&h.on!==false));if(sc.t>.35&&(hit||id||sc.enter)){sc.act?.(hit||id||sc.enter);return {k:'press',id:hit||id||sc.enter};}return {k:'wait'};},[side,two?2:1]);
+let last='';for(;;){if(Date.now()-t0>(two?170000:150000)){errs.push('stuck at '+last);break;}const r=await look().catch(e=>({k:'err '+e.message}));const s=r.k+(r.id?':'+r.id:'')+(r.s?':'+r.s:'');if(s!==last){seen.push(s);last=s;}const E=await p.evaluate(()=>Object.keys(window.ShambConkins.store.session?.debug?.X?.sv.v.ends||{}));if(E.length||r.k==='done'){console.log('ending:',E.join()||r.k);break;}if(dir&&['page','press','shot'].includes(r.k)&&Math.random()<.3)await snap(s.replace(/\W/g,'-'));await p.waitForTimeout(r.k==='fly'?120:160);}
+const st=await p.evaluate(()=>{const v=window.ShambConkins.store.session?.debug?.X?.sv.v;return v&&{open:v.open,best:Object.keys(v.best),stars:v.stars,medals:Object.keys(v.medals),helms:v.helms};});console.log(JSON.stringify(st));console.log(seen.filter(q=>/fly/.test(q)).join(' > '));
+await b.close();if(errs.length){console.log('ERRORS',errs.slice(0,6).join('\n'));process.exit(1);}console.log(`metal-tour ${size} ${side} ${two||'1p'}: OK in ${((Date.now()-t0)/1000).toFixed(0)}s`);
