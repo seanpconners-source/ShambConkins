@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased (next release: v0.109.2)
+## v0.109.2
+**Legends of the Hidden Temple looks like the show**
+- **The temple is painted.** 48 new pictures: Olmec with glowing eyes, the temple front with its stairs and gate, all 18 rooms, the jungle, the moat, the Steps of Knowledge with a full house, and the parchment of the legends.
+- The crowd fills the picture behind the teams, and the PARTNER button no longer covers a face.
+
+**Mega Mylo gets real pixel art**
+- **Mylo, Lord Suckulon, Bowlzo and New Bark City** are painted now. More is on its way.
+
 **Mega Mylo has its own soundtrack**
 - **The game opens with the SEANCON logo** and its jingle. Tap to skip it.
 - 25 songs played by Sean himself: one for every world, the title, the map, bosses, a new weapon, the story, and a special one for the moment Loki shows up. They go round without a gap.
