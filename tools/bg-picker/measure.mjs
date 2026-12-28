@@ -13,6 +13,8 @@ const SCREENS=JSON.parse(fs.readFileSync(new URL('./screens.json',import.meta.ur
 const only=process.argv.slice(2);
 // WALK=<regex>: only open groups whose tile label matches (e.g. WALK='Console|Super Mario' to measure just new Mario art); skips the Featured shelf
 const WALK=process.env.WALK?new RegExp(process.env.WALK):null;
+// GAMES=<regex>: only look at tiles whose label matches (e.g. GAMES='heavy metal|guts!'), with WALK = the groups they are in: seconds per screen, not minutes
+const GAMES=process.env.GAMES?new RegExp(process.env.GAMES,'i'):null;
 // slot of each picture: the key-art box written on the <img> (data-slot since v0.80.4)
 const out=fs.existsSync(OUT+'/measure.json')?JSON.parse(fs.readFileSync(OUT+'/measure.json','utf8')):{};
 for(const sc of SCREENS.filter(s=>!only.length||only.includes(s.id))){
@@ -29,6 +31,7 @@ for(const sc of SCREENS.filter(s=>!only.length||only.includes(s.id))){
  const walk=async(shelf,depth=0)=>{
   const n=await page.locator('.arc-row .arc-tile:not(.arc-tile-all)').count();
   for(let i=0;i<n;i++){
+   if(GAMES&&!GAMES.test(await page.evaluate(i=>document.querySelectorAll('.arc-row .arc-tile:not(.arc-tile-all)')[i]?.getAttribute('aria-label')||'',i)))continue;
    await page.evaluate(i=>{const t=document.querySelectorAll('.arc-row .arc-tile:not(.arc-tile-all)')[i];if(!t)return;t.scrollIntoView({inline:'center'});if(!t.classList.contains('on'))t.click();},i);await page.waitForTimeout(650);  // a tap on the focused group tile would open it
    let r=null;for(let k=0;k<6&&!r;k++){if(k)await page.waitForTimeout(400);r=await page.evaluate(()=>{const root=document.querySelector('.arcade-console');if(!root.classList.contains('has-key'))return null;
     const im=(document.querySelector('.arc-keyart .arc-key-front')||[...document.querySelectorAll('.arc-keyart .arc-layer')].pop())?.querySelector('img:not(.arc-keyfill)');if(!im||!im.classList.contains('placed'))return null;
