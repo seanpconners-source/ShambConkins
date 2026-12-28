@@ -38,7 +38,7 @@ const wetCells=()=>{const O={};for(const [n,c] of Object.entries(C)){for(let i=0
  O.wound=[170,170,(g,w,h)=>{const rn=dice(77);blob(g,85,85,76,rn,C.red);flesh(g,q=>{q.moveTo(46,60);q.lineTo(70,40);q.lineTo(98,50);q.lineTo(126,62);q.lineTo(116,94);q.lineTo(124,116);q.lineTo(86,122);q.lineTo(56,114);q.lineTo(60,88);},'#4a0208',4);g.fillStyle='#e2404a';g.beginPath();g.ellipse(82,72,22,10,.3,0,7);g.ellipse(96,100,18,8,-.3,0,7);g.fill();for(const y of [66,84,102]){g.beginPath();g.moveTo(62,y);g.quadraticCurveTo(88,y-12,112,y+2);g.lineWidth=9;g.strokeStyle=INK;g.stroke();g.lineWidth=5;g.strokeStyle='#f1e4c2';g.stroke();}}];
  O.slit=[170,170,(g,w,h)=>{const rn=dice(31);blob(g,85,85,70,rn,C.slime);g.fillStyle='#f2ffd0';g.beginPath();g.ellipse(85,85,30,16,.4,0,7);g.fill();}];for(const n in PIECES)O['x'+n]=PIECES[n];return O;};
 // ---------------------------------------------------------------- in the flight
-function makeGore(R,{part,at,fr,D0,light}){const {makeAtlas}=require('src/engines/metal/batch.js'),A=makeAtlas(R,wetCells(),2048),U=A.t,tears=[],wounds=[];let level=2,load=0;const J=k=>(rand()-.5)*k;
+function makeGore(R,{part,at,fr,D0,light}){const {makeAtlas}=require('src/engines/metal/batch.js'),A=makeAtlas(R,wetCells(),2048),U=A.t,tears=[],wounds=[];let level=2,load=0,ema=1/60;const J=k=>(rand()-.5)*k;
  const wet=(o)=>part({go:1,...o}),fwd=(z,k=.55)=>{const f=fr(z,{p:[0,0,0],r:[0,0,0],u:[0,0,0],f:[0,0,0]}).f,v=D0.v*k;return [f[0]*v,f[1]*v,f[2]*v];};
  const ground=(x,z)=>D0.air?null:at(x,.1,z)[1];
  // blood that shoots out: n jets, towards the side given or everywhere
@@ -53,7 +53,7 @@ function makeGore(R,{part,at,fr,D0,light}){const {makeAtlas}=require('src/engine
   for(let i=0;i<n;i++){const a=L[i],b=i<n-1?L[i+1]:L[0]+TAU,A1=E(a),B1=E(b);let m=null;for(const [u,w] of [[1,1],[0,1],[0,0],[1,0]]){let g=Math.atan2(w-cy,u-cx);while(g<a)g+=TAU;if(g<b)m=[u,w];}const mid=(a+b)/2,M1=m||[(A1[0]+B1[0])/2,(A1[1]+B1[1])/2],jag=.1+rand()*.1,pt=[[cx+Math.cos(mid)*jag*.4,cy+Math.sin(mid)*jag*.4],A1,M1,B1],gx=(pt[0][0]*1.6+pt[1][0]*.5+pt[2][0]*.4+pt[3][0]*.5)/3,gy=(pt[0][1]*1.6+pt[1][1]*.5+pt[2][1]*.4+pt[3][1]*.5)/3,q=sp*(.6+rand()*.7),cr=Math.cos(roll),sr=Math.sin(roll),ox=(gx-.5)*s,oy=(.5-gy)*s,X=ox*cr+oy*sr,Y=-ox*sr+oy*cr,l=Math.hypot(X,Y)||1;
    if(tears.length>70)tears.shift();tears.push({tex,s,kd,tint,life:life*(.8+rand()*.5),t:0,q:roll,w:J(9),o:[X,Y],p:[...p],vx:0,sx:X/l*q+J(3),sy:Y/l*q+3+rand()*4,v,gy:ground(x,z),cut:'s'+(i%4),P:pt.map(([u,w])=>[(u-gx)*s,(gy-w)*s,t[0]+(t[2]-t[0])*u,t[1]+(t[3]-t[1])*w])});}}
  // ---- somebody bursts
- function burst(x,y,z,r,k,{tex=null,t=null,s=3,big=0,roll=0}={}){if(!level)return;const kd=kindOf(k),q=clamp(r,.9,6)*clamp(-z/34,1,2.1),/* far away it has to be more, or nobody sees it */full=level>1?clamp(1.25-load/700,.3,1):.35;
+ function burst(x,y,z,r,k,{tex=null,t=null,s=3,big=0,roll=0}={}){if(!level)return;const kd=kindOf(k),q=clamp(r,.9,6)*clamp(-z/34,1,2.1),/* far away it has to be more, or nobody sees it */full=level>1?clamp(1.25-load/700,.3,1)*(ema>.03?.45:ema>.022?.7:1):.35;/* a phone that can't keep up gets less spray */
   splat(x,y,z,q*2.6,kd);if(level>1){splat(x+J(q),y+J(q),z,q*1.9,kd,.34);mist(x,y,z,q*2.8,kd);if(big||q>1.5)mist(x,y,z,q*3.4,kd);}
   jet(x,y,z,Math.round((8+q*3)*full),10+q*4,kd,{s:.8+q*.28});drops(x,y,z,Math.round((5+q*3)*full),7+q*3,kd,.8+q*.2);if(level>1||big)lumps(x,y,z,Math.round((big?14:2.4+q)*full),7+q*2.4,kd,.55+q*.36,rand()*12|0);if(CREW.has(k)&&level>1)lumps(x,y,z,big?6:2,9,'red',.7+q*.2,8);
   if(tex&&level>1)tear(tex,t,x,y,z,s,{n:big?9:5+(rand()*2|0),sp:6+q*2.4,kd,roll});else if(tex)tear(tex,t,x,y,z,s,{n:3,sp:7,kd,roll});}
@@ -71,7 +71,7 @@ function makeGore(R,{part,at,fr,D0,light}){const {makeAtlas}=require('src/engine
   // one of us is hit, falls, or is shot out of the saddle
   hurt(x,y,z=0,k=1){if(!level)return;jet(x,y+.8,z,Math.round(9*k),11,'red',{s:.8});splat(x,y+.8,z,2.2*k,'red',.3);drops(x,y+.8,z,5,8,'red');},
   // a frame: torn pieces fly; add(z,fn) = the drawing queue of metal/scene.js, cs / fw = the eye, B the batch, RT / UP how a picture faces us
-  step(dt,n,{add,B,C,cs,fw,cam}){load=n;if(fount){fount.t-=dt;if(fount.t<=0)fount=null;else if(rand()<dt*60)jet(fount.x+J(3),fount.y,fount.z,3,30,fount.kd,{dir:[J(.5),1],s:3});}
+  step(dt,n,{add,B,C,cs,fw,cam}){load=n;if(dt>0)ema+=(dt-ema)*.03;if(fount){fount.t-=dt;if(fount.t<=0)fount=null;else if(rand()<dt*60)jet(fount.x+J(3),fount.y,fount.z,3,30,fount.kd,{dir:[J(.5),1],s:3});}
    for(let i=tears.length-1;i>=0;i--){const e=tears[i];e.t+=dt;if(e.t>e.life){tears.splice(i,1);continue;}e.sy-=20*dt;e.p[0]+=(cam.right[0]*e.sx+e.v[0])*dt;e.p[1]+=(e.sy+e.v[1])*dt;e.p[2]+=(cam.right[2]*e.sx+e.v[2])*dt;e.q+=e.w*dt;if(e.gy!=null&&e.p[1]<e.gy+.2&&e.sy<0){e.sy*=-.32;e.sx*=.5;e.w*=.4;}
     if(level>1&&rand()<dt*9)wet({p:[...e.p],c:e.kd+'d',s:.2+e.s*.03,gv:18,life:.7,vx:e.v[0]*.8+J(2),vy:e.sy*.4,vz:e.v[2]*.8+J(2),kd:e.kd});
     const z=-((e.p[0]-cs[0])*fw[0]+(e.p[1]-cs[1])*fw[1]+(e.p[2]-cs[2])*fw[2])+C.c.ez;if(z>C.c.ez-1.2)continue;add(z,()=>{const a=clamp((e.life-e.t)*4,0,1)*clamp((C.c.ez-z)/5,.25,1),c=Math.cos(e.q),s=Math.sin(e.q),r=cam.right,u=cam.up,V=(X,Y)=>{const x=e.o[0]+X*c+Y*s,y=e.o[1]-X*s+Y*c;return [e.p[0]+r[0]*x+u[0]*y,e.p[1]+r[1]*x+u[1]*y,e.p[2]+r[2]*x+u[2]*y];},m=V(0,0);
