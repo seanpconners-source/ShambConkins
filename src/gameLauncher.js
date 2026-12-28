@@ -295,7 +295,7 @@ async function requestGame({id=null,filter='all',origin='board',resume=false,ret
  // Restart from the pause card (owner, Nov 3): the same game again from the start, same players and settings, no Start card.
  // Not online (both phones would have to agree) and not a board Broforce attempt (its result is guarded against retries).
  if(!duel&&!(origin==='board'&&(bfGame(game)||hooks.onlineGames())))session.restart=origin==='board'?{id:game.id,origin,resume:true,returnToRoll,difficulty}:{id:game.id,origin,solo,difficulty,filter,...(alone!=null?{alone}:{}),...(guide?{guide}:{})};
- session.practice=origin==='dev';session.origin=origin;if(origin==='arcade'&&!duel){const n=pickedLength(game.id);if(n)session.gameLen=n;}if(guide)session.guide=guide;session.switchTo=opts=>switchGame(session,opts);session.returnToRoll=returnToRoll;if(difficulty!=null)session.difficulty=difficulty;curDifficulty=difficulty|0;store.session=session;session.active=origin==='board'?run.current:0;session.updateScores();launching=false;
+ session.practice=origin==='dev';session.origin=origin;if(origin==='arcade'&&!duel){const n=pickedLength(game.id);if(n)session.gameLen=n;}if(guide)session.guide=guide;session.switchTo=opts=>switchGame(session,opts);session.relaunch=()=>relaunchGame(session);session.returnToRoll=returnToRoll;if(difficulty!=null)session.difficulty=difficulty;curDifficulty=difficulty|0;store.session=session;session.active=origin==='board'?run.current:0;session.updateScores();launching=false;
  try{await ENGINES[game.engine](session);}catch(error){console.error('Game engine failure',game.id,error);if(valid()&&session.alive){session.dispose();store.session=null;store.busy=false;await showDialog({title:'Let’s get you back to the board',body:'This challenge was interrupted. No rewards were applied.',choices:[{label:'Continue',value:'ok',primary:true}]});if(!valid())return false;if(origin==='board')returnToRoll?hooks.beforeRoll():hooks.endTurn();else hooks.arcade();}return false;}return valid();
 }
 // Games that hand out their own recruits (Broforce gold cages, the Sonic boss pilot) skip the random winner recruit.
@@ -428,6 +428,8 @@ async function restartGame(){const s=store.session;if(!s?.restart)return;s.pause
  if(store.session!==s||!s.alive)return;if(c!=='go'){if(!s.waiting)s.paused=false;return;}
  const args=s.restart;s.dispose();store.session=null;store.busy=false;launching=false;
  return requestGame({...args,restart:true});}
+// a game starts itself over without asking (the city game after the phone dropped its 3D graphics)
+function relaunchGame(s){if(store.session!==s||!s.alive||!s.restart)return false;const args=s.restart;s.dispose();store.session=null;store.busy=false;launching=false;return requestGame({...args,restart:true});}
 // The Game Show Channel (src/engines/gameShowGuide.js, tpir/guide.js): a show picked in the TV guide ends the guide's session
 // quietly and starts that show straight away (no title screen or start card), same players and 1P/2P settings.
 function switchGame(s,{id,alone=null,guide=null}){if(store.session!==s||!s.alive)return false;const solo=!!s.solo&&!s.solo.board;

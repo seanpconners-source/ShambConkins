@@ -65,26 +65,26 @@ function drape(g,kind){if(!g||!g.I.length)return;const base=kind==='base';const 
  const inBox=(x,z)=>{for(const f of FIELDS)if(x>=f.x0-1&&x<=f.x1+1&&z>=f.z0-1&&z<=f.z1+1)return f;return gridHot(x,z)?GRID_FIELD:null;};
  const A=g.A,rig=v=>A&&v<A.length&&A[v]===A[v];// rigid: a number (not NaN)
  const nv=()=>P.length/3;
- const mid=(a,b)=>{const i=nv();P.push((P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2);N.push((N[a*3]+N[b*3])/2,(N[a*3+1]+N[b*3+1])/2,(N[a*3+2]+N[b*3+2])/2);
-  U.push((U[a*2]+U[b*2])/2,(U[a*2+1]+U[b*2+1])/2);Cl.push((Cl[a*4]+Cl[b*4])/2,(Cl[a*4+1]+Cl[b*4+1])/2,(Cl[a*4+2]+Cl[b*4+2])/2,(Cl[a*4+3]+Cl[b*4+3])/2);if(A){while(A.length<i)A.push(NaN);A[i]=NaN;}return i;};
- const out=[],n0=nv();
- const len=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+2]-P[b*3+2]);
+ const mid=(a,b)=>{const i=nv();P.p3((P.a[a*3]+P.a[b*3])/2,(P.a[a*3+1]+P.a[b*3+1])/2,(P.a[a*3+2]+P.a[b*3+2])/2);N.p3((N.a[a*3]+N.a[b*3])/2,(N.a[a*3+1]+N.a[b*3+1])/2,(N.a[a*3+2]+N.a[b*3+2])/2);
+  U.p2((U.a[a*2]+U.a[b*2])/2,(U.a[a*2+1]+U.a[b*2+1])/2);Cl.p4((Cl.a[a*4]+Cl.a[b*4])/2,(Cl.a[a*4+1]+Cl.a[b*4+1])/2,(Cl.a[a*4+2]+Cl.a[b*4+2])/2,(Cl.a[a*4+3]+Cl.a[b*4+3])/2);if(A){while(A.length<i)A.push(NaN);A[i]=NaN;}return i;};
+ const out=new I.constructor(Int32Array),n0=nv();
+ const len=(a,b)=>Math.hypot(P.a[a*3]-P.a[b*3],P.a[a*3+2]-P.a[b*3+2]);
  // adaptive: a triangle is split only while the ground under it bends more than TOL (or it is very long); walls (steep faces)
  // are split only when they are long. Flat stretches stay big, so the hills cost far fewer triangles.
  // the streets you walk and drive follow the ground to 10 cm; the hills past them (scenery) to 60 cm in bigger pieces
  const PLAY=[[-330,1090,-378,800],[-480,262,-812,-340],[1090,4860,-560,700]],inPlay=(x,z)=>PLAY.some(b=>x>=b[0]&&x<=b[1]&&z>=b[2]&&z<=b[3]);
- const TH=[],th=v=>TH[v]!==undefined?TH[v]:(TH[v]=terrainAt(P[v*3],P[v*3+2]));let TOL=.1;const steep=(a,b,c)=>{const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2];
+ const TH=[],th=v=>TH[v]!==undefined?TH[v]:(TH[v]=terrainAt(P.a[v*3],P.a[v*3+2]));let TOL=.1;const steep=(a,b,c)=>{const ux=P.a[b*3]-P.a[a*3],uy=P.a[b*3+1]-P.a[a*3+1],uz=P.a[b*3+2]-P.a[a*3+2],vx=P.a[c*3]-P.a[a*3],vy=P.a[c*3+1]-P.a[a*3+1],vz=P.a[c*3+2]-P.a[a*3+2];
   const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;return Math.abs(ny/l)<.5;};
- const split=(a,b,c,res,depth)=>{const ab=len(a,b),bc=len(b,c),ca=len(c,a),m=Math.max(ab,bc,ca);if(m<=res||depth>14){out.push(a,b,c);return;}
-  if(steep(a,b,c)&&m<=res*4){out.push(a,b,c);return;}
-  if(m<=res*5){const em=(p,q)=>Math.abs(terrainAt((P[p*3]+P[q*3])/2,(P[p*3+2]+P[q*3+2])/2)-(th(p)+th(q))/2)<TOL,cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
-   if(em(a,b)&&em(b,c)&&em(c,a)&&Math.abs(terrainAt(cx,cz)-(th(a)+th(b)+th(c))/3)<TOL){out.push(a,b,c);return;}}
+ const split=(a,b,c,res,depth)=>{const ab=len(a,b),bc=len(b,c),ca=len(c,a),m=Math.max(ab,bc,ca);if(m<=res||depth>14){out.p3(a,b,c);return;}
+  if(steep(a,b,c)&&m<=res*4){out.p3(a,b,c);return;}
+  if(m<=res*5){const em=(p,q)=>Math.abs(terrainAt((P.a[p*3]+P.a[q*3])/2,(P.a[p*3+2]+P.a[q*3+2])/2)-(th(p)+th(q))/2)<TOL,cx=(P.a[a*3]+P.a[b*3]+P.a[c*3])/3,cz=(P.a[a*3+2]+P.a[b*3+2]+P.a[c*3+2])/3;
+   if(em(a,b)&&em(b,c)&&em(c,a)&&Math.abs(terrainAt(cx,cz)-(th(a)+th(b)+th(c))/3)<TOL){out.p3(a,b,c);return;}}
   if(m===ab){const d=mid(a,b);split(a,d,c,res,depth+1);split(d,b,c,res,depth+1);}else if(m===bc){const d=mid(b,c);split(a,b,d,res,depth+1);split(a,d,c,res,depth+1);}else{const d=mid(c,a);split(a,b,d,res,depth+1);split(d,b,c,res,depth+1);}};
- for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(rig(a)&&rig(b)&&rig(c)){out.push(a,b,c);continue;}let f=null;for(const v of [a,b,c]){f=inBox(P[v*3],P[v*3+2]);if(f)break;}
-  if(!f){const cx=(P[a*3]+P[b*3]+P[c*3])/3,cz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;f=inBox(cx,cz);}
-  if(f){const px=(P[a*3]+P[b*3]+P[c*3])/3,pz=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?(base?.1:.03):.6;split(a,b,c,pl?f.res:16,0);}else out.push(a,b,c);}
+ for(let t=0;t<I.length;t+=3){const a=I.a[t],b=I.a[t+1],c=I.a[t+2];if(rig(a)&&rig(b)&&rig(c)){out.p3(a,b,c);continue;}let f=null;for(const v of [a,b,c]){f=inBox(P.a[v*3],P.a[v*3+2]);if(f)break;}
+  if(!f){const cx=(P.a[a*3]+P.a[b*3]+P.a[c*3])/3,cz=(P.a[a*3+2]+P.a[b*3+2]+P.a[c*3+2])/3;f=inBox(cx,cz);}
+  if(f){const px=(P.a[a*3]+P.a[b*3]+P.a[c*3])/3,pz=(P.a[a*3+2]+P.a[b*3+2]+P.a[c*3+2])/3,pl=f!==GRID_FIELD||inPlay(px,pz);TOL=pl?(base?.1:.03):.6;split(a,b,c,pl?f.res:16,0);}else out.p3(a,b,c);}
  g.I=out;const n=nv();void n0;
- for(let i=0;i<n;i++){if(rig(i)){P[i*3+1]+=A[i];continue;}const x=P[i*3],z=P[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P[i*3+1]+=h+(h>.3?(base?-.08:.03):0);if(N[i*3+1]>.8){const nn=normalAt(x,z);N[i*3]=nn[0];N[i*3+1]=nn[1];N[i*3+2]=nn[2];}}}
+ for(let i=0;i<n;i++){if(rig(i)){P.a[i*3+1]+=A[i];continue;}const x=P.a[i*3],z=P.a[i*3+2],h=terrainAt(x,z);if(h<=0)continue;P.a[i*3+1]+=h+(h>.3?(base?-.08:.03):0);if(N.a[i*3+1]>.8){const nn=normalAt(x,z);N.a[i*3]=nn[0];N.a[i*3+1]=nn[1];N.a[i*3+2]=nn[2];}}}
 // the lowest and highest ground under a footprint (rigid things stand on it)
 function footprint(x0,z0,x1,z1){let lo=1e9,hi=-1e9;const nx=Math.max(1,Math.ceil((x1-x0)/6)),nz=Math.max(1,Math.ceil((z1-z0)/6));for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const h=terrainAt(x0+(x1-x0)*i/nx,z0+(z1-z0)*j/nz);if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};}
 Object.assign(exports,{addPathPad,gridAt0:(x,z)=>gridAt(x,z),FIELDS,terrainAt,normalAt,fieldAt,drape,HOME_KNOLL,gridAt,gridHot,footprint});

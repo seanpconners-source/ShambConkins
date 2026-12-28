@@ -332,14 +332,20 @@ let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}ca
 const has=slot=>!!USER['city:'+slot];
 // Load every city picture that is in the build (waits at most `ms`) and resample each ONCE to its game size.
 // Returns {slot: canvas}. `pic(key)` = the engine's loader (key -> Image or null).
-async function loadCityArt(pic,ms=8000){
+// one picture straight to its game size without the browser keeping the full-size one (it holds hundreds of MB of those);
+// null = this browser can't, or no such picture
+async function small(key,max,k=1){const u=USER[key];if(!u||typeof createImageBitmap!=='function')return null;try{const b=new Blob([await require("src/data/userPortraits.js").assetBytes(u)]),full=await createImageBitmap(b);
+  const W=full.width,H=full.height,w=Math.round(Math.min(W,max*k)),h=Math.round(w*H/W);let bm=full;if(w<W){bm=await createImageBitmap(full,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});full.close();if(bm.width!==w){bm.close();return null;}}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0);bm.close();return c;}catch{return null;}}
+async function loadCityArt(pic,ms=8000,light=false){
  const out={};const ids=SLOT_IDS.filter(k=>has(k)&&!SLOTS[k].tool);if(!ids.length||typeof document==='undefined')return out;
- const low=typeof navigator!=='undefined'&&navigator.deviceMemory&&navigator.deviceMemory<=3;
- const work=Promise.all(ids.map(async id=>{const im=await pic('city:'+id);if(!im)return;const d=SLOTS[id];
+ const low=light||typeof navigator!=='undefined'&&navigator.deviceMemory&&navigator.deviceMemory<=3;
+ // four at a time, each full-size picture let go once it is resampled (all at once = 350 MB of open pictures)
+ const queue=ids.slice(),work=Promise.all([0,1,2,3].map(async()=>{for(let id;id=queue.shift();){const sm=await small('city:'+id,SLOTS[id].game,low?.5:1);if(sm){out[id]=sm;continue;}const im=await pic('city:'+id);if(!im)continue;const d=SLOTS[id];
   let w=Math.min(im.naturalWidth||im.width,d.game*(low?.5:1)),h=Math.round(w*(im.naturalHeight||im.height)/(im.naturalWidth||im.width));
-  out[id]=resample(im,Math.round(w),h);}));
+  out[id]=resample(im,Math.round(w),h);try{im.src='';}catch{}}}));
  await Promise.race([work,new Promise(r=>setTimeout(r,ms))]);return out;}
 function resample(img,tw,th){let src=img,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
  while(w/2>=tw){const c=document.createElement('canvas');c.width=Math.round(w/2);c.height=Math.round(h/2);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);src=c;w=c.width;h=c.height;}
  const c=document.createElement('canvas');c.width=tw;c.height=th;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,tw,th);return c;}
-Object.assign(exports,{SLOTS,SLOT_IDS,has,loadCityArt});
+Object.assign(exports,{SLOTS,SLOT_IDS,has,loadCityArt,small});

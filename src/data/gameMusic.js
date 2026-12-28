@@ -278,11 +278,12 @@ const TUNES={
  "boss":["black-vortex","unholy-knight","killers","epic-day-of-reckoning","failing-defense","hardcore-orchestral-dubstep","predator","mass-mania"],
  "boss-final":["clash-defiant","five-armies"],
  "boss-win":["mc-boss-win"],
- "boss-lose":["mc-boss-lose"]
+ "boss-lose":["mc-boss-lose"],
+ "city-loading":["special-forces","griphop","first-funk"]
 };
 /*TUNES@@*/
 const GAME_TUNES={
- uno:['uno','unohot'],partyLiarsDice:['table-shanty'],yahtzee:['table-rag'],checkers:['table-mountain'],chess:['table-stars'],minichess:['table-stars'],rummy:['table-bossa'],ratscrew:['table-cairo'],
+ midwest:['city-loading'], uno:['uno','unohot'],partyLiarsDice:['table-shanty'],yahtzee:['table-rag'],checkers:['table-mountain'],chess:['table-stars'],minichess:['table-stars'],rummy:['table-bossa'],ratscrew:['table-cairo'],
  blackjack:['casino'],baccarat:['casino'],poker:['casino'],roulette:['casino'],pool:['jukebox'],
  insanetank:['zissou','jaguar'],shambofpersia:['pr-dun','pr-pal','pr-gar','pr-tow','pr-duel'],spDodgeball:['spdodge'],tarantinoChase:['dproof'],
  elitefour:['el-map','el-fight','el-leader','el-elite','el-win'],aggrocrag:['gut0','gut1','gut2','gut3'],traitorskeep:['keep','keepday','keeptable','keepgo','keeptower'],

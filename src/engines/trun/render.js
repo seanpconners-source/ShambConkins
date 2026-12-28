@@ -103,9 +103,9 @@ void main(){vec4 a=uInvVP*vec4(vP,-1.,1.),b=uInvVP*vec4(vP,1.,1.);vec3 d=normali
  if(uTone>0.){vec3 x=c*c*uExpo;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);float l=dot(x,vec3(.2126,.7152,.0722));x=mix(vec3(l),x,1.08)*vec3(1.015,1.,.975);c=sqrt(x);}
  o=vec4(c,1.);}`;
 
-function createRenderer(canvas){
+function createRenderer(canvas,{antialias=true}={}){
  let gl=null;
- try{gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});}catch{gl=null;}
+ try{gl=canvas.getContext('webgl2',{antialias,alpha:false,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});}catch{gl=null;}
  if(!gl)return null;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error('trun shader: '+gl.getShaderInfoLog(s));return s;};
  const prog=(vs,fs,attrs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));attrs.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);
@@ -122,8 +122,18 @@ function createRenderer(canvas){
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
  const skyBuf=gl.createBuffer(),skyVao=gl.createVertexArray();gl.bindVertexArray(skyVao);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
- let F=null,VP=new Float32Array(16),lost=false;
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;R.lost=true;});
+ let F=null,VP=new Float32Array(16),lost=false,frame=0;
+ const open=new Map(),pool={all:0,bytes:0,up:new Set()},POOL_MAX=160e6;
+ function seal(pg){if(pg.vb)return;const v=new Uint8Array(pg.v*28);let o=0;for(const p of pg.vs){v.set(p,o);o+=p.length;}const x=pg.big?new Uint32Array(pg.i):new Uint16Array(pg.i);o=0;for(const p of pg.is){x.set(p,o);o+=p.length;}pg.vb=v;pg.ib=x;pg.vs=pg.is=null;}
+ function bind(m){const pg=m.page;if(!pg){gl.bindVertexArray(m.vao);return;}pg.used=frame;if(pg.vao){gl.bindVertexArray(pg.vao);return;}
+  seal(pg);for(const [k,p] of open)if(p===pg)open.delete(k);
+  pg.vao=gl.createVertexArray();gl.bindVertexArray(pg.vao);const vb=gl.createBuffer(),ib=gl.createBuffer();pg.bufs=[vb,ib];
+  gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,pg.vb,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.INT_2_10_10_10_REV,true,28,12);
+  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,28,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,28,24);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,pg.ib,gl.STATIC_DRAW);pool.up.add(pg);pool.bytes+=pg.vb.byteLength+pg.ib.byteLength;}
+ function trimPool(){if(pool.bytes<POOL_MAX)return;for(const pg of [...pool.up].sort((a,b)=>a.used-b.used)){if(pool.bytes<POOL_MAX*.75||frame-pg.used<300)break;gl.deleteVertexArray(pg.vao);for(const b of pg.bufs)gl.deleteBuffer(b);pg.vao=pg.bufs=null;pool.up.delete(pg);pool.bytes-=pg.vb.byteLength+pg.ib.byteLength;}}
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;R.lost=true;if(R.onLost&&!R.dead)R.onLost();});
  const R={gl,lost:false,
   texture(src,{repeat=false,mips=true,flipY=false}={}){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flipY);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -131,6 +141,8 @@ function createRenderer(canvas){
    if(mips){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}
    else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;},
+  // a texture painted already but sent to the graphics chip only when it's first drawn; src = its picture (not a function: a closure would keep all of its maker's memory)
+  lazyTexture(src,opts){return {lazy(){const tx=R.texture(src,opts);src=null;return tx;},t:null};},
   retexture(t,src){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);},
   freeTexture(t){if(t&&t!==white)gl.deleteTexture(t);},
   // arrays: {pos:Float32Array(n*3), nrm(n*3), uv(n*2)?, col:Uint8Array(n*4)?, idx:Uint16Array|Uint32Array?}
@@ -142,7 +154,20 @@ function createRenderer(canvas){
    if(a.col)put(3,a.col,4,gl.UNSIGNED_BYTE,true);else{gl.disableVertexAttribArray(3);gl.vertexAttrib4f(3,1,1,1,1);}
    if(a.idx){let b=m.bufs[9];if(!b)b=m.bufs[9]=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.idx,usage);m.n=a.idx.length;m.it=a.idx instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;}else{m.n=n;m.it=0;}
    gl.bindVertexArray(null);m.col=!!a.col;},
-  freeMesh(m){for(const b of m.bufs)if(b)gl.deleteBuffer(b);gl.deleteVertexArray(m.vao);},
+  // pooled static meshes (the city game, Dec 28): thousands of small pieces share big pages (one vertex + one index buffer per
+  // ~65k corners, 28 bytes a corner) instead of 5 buffers each: 75,000 buffers at the start made phones drop the 3D context
+  // (black screen). A page is kept in plain memory and goes to the graphics chip when something in it is first drawn; pages not
+  // seen for a while leave again (trimPool). region = any key: pieces with the same key share pages (things near each other).
+  // a.vs = which corners of the big lists this piece uses (idx counts within vs); without it all of them
+  pooled(a,region=''){const vs=a.vs,n=vs?vs.length:a.pos.length/3,big=n>65535;let pg=big?null:open.get(region);if(!pg||pg.v+n>65535){if(pg)seal(pg);pg={v:0,i:0,vs:[],is:[],big,vb:null,ib:null,vao:null,bufs:null,used:0};if(!big)open.set(region,pg);pool.all++;}
+   const buf=new ArrayBuffer(n*28),F32=new Float32Array(buf),I32=new Int32Array(buf),U8=new Uint8Array(buf),q=v=>Math.max(-511,Math.min(511,Math.round(v*511)))&1023,P=a.pos,N=a.nrm,U=a.uv,C=a.col;
+   for(let j=0;j<n;j++){const o=j*7,i=vs?vs[j]:j;F32[o]=P[i*3];F32[o+1]=P[i*3+1];F32[o+2]=P[i*3+2];I32[o+3]=q(N[i*3])|q(N[i*3+1])<<10|q(N[i*3+2])<<20;if(U){F32[o+4]=U[i*2];F32[o+5]=U[i*2+1];}
+    if(C){U8[o*4+24]=C[i*4];U8[o*4+25]=C[i*4+1];U8[o*4+26]=C[i*4+2];U8[o*4+27]=C[i*4+3];}else I32[o+6]=-1;}
+   const L=a.idx.length,ix=big?new Uint32Array(L):new Uint16Array(L);for(let i=0;i<L;i++)ix[i]=a.idx[i]+pg.v;
+   const m={page:pg,vao:null,n:L,it:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,first:pg.i*ix.BYTES_PER_ELEMENT,col:!!C};pg.vs.push(U8);pg.is.push(ix);pg.v+=n;pg.i+=L;if(big)seal(pg);return m;},
+  sealPool(){for(const pg of open.values())seal(pg);open.clear();},
+  poolStats(){return {...pool,pages:pool.up.size,frame};},
+  freeMesh(m){if(m.page)return;for(const b of m.bufs)if(b)gl.deleteBuffer(b);gl.deleteVertexArray(m.vao);},
   // skm = parsed character; texLookup(name) -> image/canvas or null (white until it arrives)
   character(skm,texLookup){const c={skm,groups:[],vao:gl.createVertexArray()};gl.bindVertexArray(c.vao);
    const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(skm.blob,skm.vb,skm.verts*28),gl.STATIC_DRAW);
@@ -171,7 +196,7 @@ function createRenderer(canvas){
    const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a.idx instanceof Uint32Array?a.idx:new Uint32Array(a.idx),gl.STATIC_DRAW);
    gl.bindVertexArray(null);p.bufs=[vb,ib];p.t=a.tex||white;void skm;return p;},
   // vp = [x,y,w,h] in pixels from the top left: one of several views on the canvas (split screen); without it the whole canvas
-  begin(f){if(lost)return false;F=f;const w=f.w,h=f.h;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  begin(f){if(lost)return false;F=f;if(!(++frame%60))trimPool();const w=f.w,h=f.h;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
    if(f.vp){const [a,b,c,d]=f.vp;gl.viewport(a,h-b-d,c,d);gl.enable(gl.SCISSOR_TEST);gl.scissor(a,h-b-d,c,d);}else{gl.disable(gl.SCISSOR_TEST);gl.viewport(0,0,w,h);}mul(f.proj,f.view,VP);
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
    gl.clearColor(...(f.clear||[0,0,0]),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -192,11 +217,11 @@ function createRenderer(canvas){
   draw(m,model,o={}){if(!m)return;const p=P.mesh;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);
    if(p.u.uDentN){if(o.dents&&o.dents.n){gl.uniform4fv(p.u.uDent,o.dents.c);gl.uniform4fv(p.u.uDentP,o.dents.p);gl.uniform1f(p.u.uDentN,o.dents.n);}else gl.uniform1f(p.u.uDentN,0);}// dents (the city game's crashed cars): up to 6 spheres in model space pushing the surface in
    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.emis||white);gl.uniform1i(p.u.uE,1);gl.uniform1f(p.u.uGlow,o.emis?o.glow||0:0);if(p.u.uGA)gl.uniform1f(p.u.uGA,o.ga||0);gl.uniform1f(p.u.uLit,o.lit??.5);gl.uniform2fv(p.u.uWin,o.win||[2,2]);
-   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.tex||white);gl.uniform1i(p.u.uT,0);
+   let tx=o.tex||white;if(tx.lazy)tx=tx.t||(gl.activeTexture(gl.TEXTURE0),tx.t=tx.lazy());gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1i(p.u.uT,0);
    // o.back = 1..3: drawn pushed back in depth (the city game's countryside ground loses to any other ground on the same spot, at any distance);
    // negative = pulled forward (its town streets win over the grass they lie on)
    if(o.back){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(o.back*.8,o.back*2.5);}
-   gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,o.n??m.n,m.it,o.first||0);/* n, first (bytes) = only a part of the mesh (engines/metal/batch.js) */else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);if(o.back)gl.disable(gl.POLYGON_OFFSET_FILL);},
+   bind(m);if(m.it)gl.drawElements(gl.TRIANGLES,o.n??m.n,m.it,o.first??m.first??0);/* n, first (bytes) = only a part of the mesh (engines/metal/batch.js) */else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);if(o.back)gl.disable(gl.POLYGON_OFFSET_FILL);},
   drawChar(c,rig,model,o={}){const p=P.skin;gl.useProgram(p.p);R._common(p,o);gl.uniformMatrix4fv(p.u.uM,false,model);gl.uniform4fv(p.u.uB,rig.skin);
    gl.activeTexture(gl.TEXTURE0);gl.uniform1i(p.u.uT,0);gl.bindVertexArray(c.vao);
    // per-group extras (city people): gtint = a tint for one group (the hair, to the face photo's hair colour); the skin
@@ -213,10 +238,10 @@ function createRenderer(canvas){
     SH={tex,fb,size,vp:null};}
    SH.vp=vp;gl.bindFramebuffer(gl.FRAMEBUFFER,SH.fb);gl.viewport(0,0,size,size);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
    gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.useProgram(P.depth.p);gl.uniformMatrix4fv(P.depth.u.uVP,false,vp);return true;},
-  shadowDraw(m,model){gl.uniformMatrix4fv(P.depth.u.uM,false,model);gl.bindVertexArray(m.vao);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
+  shadowDraw(m,model){gl.uniformMatrix4fv(P.depth.u.uM,false,model);bind(m);if(m.it)gl.drawElements(gl.TRIANGLES,m.n,m.it,m.first||0);else gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);},
   shadowEnd(){gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);},
   white,
-  destroy(){try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}};
+  destroy(){R.dead=true;try{gl.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}};
  return R;}
 
 function invert(m){const o=new Float32Array(16),a=m;

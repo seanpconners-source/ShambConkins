@@ -6,7 +6,7 @@ public domain, CC0, CC BY or CC BY-SA (cut versions of CC BY-SA songs stay under
 | Song | Artist | Licence | Plays in | Source |
 |---|---|---|---|---|
 | Brass Railing | 1000 Handz | CC BY 4.0 | work-home | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-chillstudylounge-instrumentals/brass-railing/> |
-| First Funk | 1000 Handz | CC BY 4.0 | work-menu | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-chillstudylounge-instrumentals/first-funk/> |
+| First Funk | 1000 Handz | CC BY 4.0 | work-menu, city-loading | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-chillstudylounge-instrumentals/first-funk/> |
 | Fun House | 1000 Handz | CC BY 4.0 | horror | <https://freemusicarchive.org/music/1000-handz/ccby-free-to-use-halloweenspooky-instrumentals/fun-house/> |
 | Incursion | 1000 Handz | CC BY 4.0 | warp-machine, tchase-boss, ga3, dz6-4 | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/incursion/> |
 | Kyoto | 1000 Handz | CC BY 4.0 | sk-snow | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/kyoto-2/> |
@@ -14,7 +14,7 @@ public domain, CC0, CC BY or CC BY-SA (cut versions of CC BY-SA songs stay under
 | Nightcrawler | 1000 Handz | CC BY 4.0 | upside-down | <https://freemusicarchive.org/music/1000-handz/ccby-free-to-use-halloweenspooky-instrumentals/nightcrawler/> |
 | Rearview | 1000 Handz | CC BY 4.0 | upside-down | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-synthwave-instrumentals/rearview/> |
 | Shogun | 1000 Handz | CC BY 4.0 | sk-dojo | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/> |
-| Special Forces | 1000 Handz | CC BY 4.0 | mg0, ga4 | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/special-forces/> |
+| Special Forces | 1000 Handz | CC BY 4.0 | mg0, ga4, city-loading | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/special-forces/> |
 | Superwave | 1000 Handz | CC BY 4.0 | tchase, bro-dimension, mg8 | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/superwave/> |
 | The Alchemist | 1000 Handz | CC BY 4.0 | mgm | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-synthwave-instrumentals/the-alchemist/> |
 | Water Cooler | 1000 Handz | CC BY 4.0 | warp-rancho, work-desk | <https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-corporatead-instrumentals/water-cooler/> |
@@ -160,7 +160,7 @@ public domain, CC0, CC BY or CC BY-SA (cut versions of CC BY-SA songs stay under
 | Funkorama | Kevin MacLeod | CC BY 4.0 | home | <https://incompetech.com/music/royalty-free/> |
 | Glitter Blast | Kevin MacLeod | CC BY 4.0 | kart-vegas, suh | <https://incompetech.com/music/royalty-free/> |
 | Gloom Horizon | Kevin MacLeod | CC BY 4.0 | horror, rd2 | <https://incompetech.com/music/royalty-free/> |
-| Griphop | Kevin MacLeod | CC BY 4.0 | warp-rancho, work-ride | <https://incompetech.com/music/royalty-free/> |
+| Griphop | Kevin MacLeod | CC BY 4.0 | warp-rancho, work-ride, city-loading | <https://incompetech.com/music/royalty-free/> |
 | Hall of the Mountain King | Kevin MacLeod | CC BY 4.0 | table-mountain | <https://incompetech.com/music/royalty-free/> |
 | Happy Bee - Surf | Kevin MacLeod | CC BY 4.0 | kart-pier | <https://incompetech.com/music/royalty-free/> |
 | Heroic Reception | Kevin MacLeod | CC BY 4.0 | fanfare | <https://incompetech.com/music/royalty-free/> |

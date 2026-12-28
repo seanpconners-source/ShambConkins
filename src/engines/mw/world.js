@@ -16,11 +16,20 @@ const {seededRandom}=require("src/utils.js");
 
 // ---------------------------------------------------------------- geometry buckets
 function pivotOf(o){return o.rp||[(o.x0+o.x1)/2,(o.z0+o.z1)/2];}
-function geo(){return {P:[],N:[],U:[],Cl:[],I:[]};}
+// a growing list of plain numbers (.a = the typed array behind it, only the first .length are real): the map's ~4 million
+// corners as ordinary lists took close to a gigabyte while it was built (Dec 28)
+class NumList{constructor(T){this.T=T;this.a=new T(96);this.length=0;}
+ room(n){if(this.length+n>this.a.length){const b=new this.T(Math.max(this.length+n,Math.ceil(this.a.length*1.6)));b.set(this.a);this.a=b;}}
+ push(...v){this.room(v.length);for(const x of v)this.a[this.length++]=x;}
+ p2(a,b){this.room(2);const q=this.a;let i=this.length;q[i++]=a;q[i++]=b;this.length=i;}
+ p3(a,b,c){this.room(3);const q=this.a;let i=this.length;q[i++]=a;q[i++]=b;q[i++]=c;this.length=i;}
+ p4(a,b,c,d){this.room(4);const q=this.a;let i=this.length;q[i++]=a;q[i++]=b;q[i++]=c;q[i++]=d;this.length=i;}
+ full(){return this.a.subarray(0,this.length);}clear(){this.a=new this.T(0);this.length=0;}}
+function geo(){return {P:new NumList(Float32Array),N:new NumList(Float32Array),U:new NumList(Float32Array),Cl:new NumList(Uint8Array),I:new NumList(Int32Array)};}
 // RIG: while a number, new vertices are RIGID: terrain.js drape() lifts them all by that height (a building stands level
 // on a slope instead of bending over the hill); g.A[v] = that height, NaN = follows the ground
 let RIG=null;
-function vtx(g,p,n,u,c){g.P.push(p[0],p[1],p[2]);g.N.push(n[0],n[1],n[2]);g.U.push(u[0],u[1]);g.Cl.push(c[0],c[1],c[2],c[3]??255);const v=g.P.length/3-1;
+function vtx(g,p,n,u,c){g.P.p3(p[0],p[1],p[2]);g.N.p3(n[0],n[1],n[2]);g.U.p2(u[0],u[1]);g.Cl.p4(c[0],c[1],c[2],c[3]??255);const v=g.P.length/3-1;
  if(RIG!==null||g.A){const A=g.A||(g.A=[]);while(A.length<v)A.push(NaN);A[v]=RIG===null?NaN:RIG;}return v;}
 // build something standing on the ground at x0..x1, z0..z1: on a slope it is lifted as one piece to the middle height of
 // the ground under it, and a stone foundation fills down to the lowest ground (the downhill side's basement wall)
@@ -56,17 +65,23 @@ function cyl(g,cx,y0,cz,r0,r1,h,n,col,{cap=true}={}){for(let i=0;i<n;i++){const 
 function blob(g,cx,cy,cz,r,col,sy=1){// low-poly ball (tree crowns)
  const st=6,sl=4;const P=(i,j)=>{const t=i/st*Math.PI*2,p=j/sl*Math.PI-Math.PI/2;return [cx+Math.cos(t)*Math.cos(p)*r,cy+Math.sin(p)*r*sy,cz+Math.sin(t)*Math.cos(p)*r];};
  for(let i=0;i<st;i++)for(let j=0;j<sl;j++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),d=P(i,j+1);const n=norm(sub([(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2],[cx,cy,cz]));quad(g,a,d,c,b,n,undefined,col);}}
-function bake(R,g){if(!g.I.length)return null;globalThis.__mwTris=(globalThis.__mwTris||0)+g.I.length/3;/* triangle count (tests read it) */const n=g.P.length/3;return R.mesh({pos:new Float32Array(g.P),nrm:new Float32Array(g.N),uv:new Float32Array(g.U),col:new Uint8Array(g.Cl),idx:n>65535?new Uint32Array(g.I):new Uint16Array(g.I)});}
+function bake(R,g){if(!g.I.length)return null;globalThis.__mwTris=(globalThis.__mwTris||0)+g.I.length/3;/* triangle count (tests read it) */const n=g.P.length/3;return R.mesh({pos:g.P.full(),nrm:g.N.full(),uv:g.U.full(),col:g.Cl.full(),idx:n>65535?new Uint32Array(g.I.full()):new Uint16Array(g.I.full())});}
 /* bakeChunks (Dec 25): split one bucket into ~256 m squares (by triangle middle) so the game draws only the squares the
    camera can see (midwest.js inView) and the sun's shadow square (updateShadow). Each piece = {m, box:{x0,y0,z0,x1,y1,z1}}. */
 function boxOf(P){const b={x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9};for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;if(z<b.z0)b.z0=z;if(z>b.z1)b.z1=z;}return b;}
-function bakeChunks(R,g,CH=400){if(!g.I.length)return [];const P=g.P,I=g.I,cells=new Map();
- for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,k=Math.floor((P[a]+P[b]+P[c])/3/CH)+','+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/CH);let L=cells.get(k);if(!L)cells.set(k,L=[]);L.push(t);}
- if(cells.size===1){const m=bake(R,g);return m?[{m,box:boxOf(P)}]:[];}
- const out=[];for(const L of cells.values()){const n=geo(),map=new Map();
-  for(const t of L)for(let j=0;j<3;j++){const v=I[t+j];let w=map.get(v);if(w==null){w=n.P.length/3;map.set(v,w);n.P.push(P[v*3],P[v*3+1],P[v*3+2]);n.N.push(g.N[v*3],g.N[v*3+1],g.N[v*3+2]);n.U.push(g.U[v*2],g.U[v*2+1]);n.Cl.push(g.Cl[v*4],g.Cl[v*4+1],g.Cl[v*4+2],g.Cl[v*4+3]);}n.I.push(w);}
-  const m=bake(R,n);if(m)out.push({m,box:boxOf(n.P)});}
- return out;}
+/* Written straight into the renderer's packed pages (Dec 28), one shared scratch list instead of a Map and new lists per square, and
+   the bucket is emptied afterwards: building the map took ~3 GB of the phone's memory before. */
+let STAMP=new Int32Array(0);
+function bakeChunks(R,g,CH=400){const P=g.P.a,I=g.I.a,nt=g.I.length/3;if(!nt)return [];globalThis.__mwTris=(globalThis.__mwTris||0)+nt;/* triangle count (tests read it) */
+ const cells=new Map(),of=new Int32Array(nt),info=[];
+ for(let t=0;t<nt;t++){const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3,cx=Math.floor((P[a]+P[b]+P[c])/3/CH),cz=Math.floor((P[a+2]+P[b+2]+P[c+2])/3/CH),k=(cx+5000)*10000+cz+5000;let n=cells.get(k);if(n==null){n=info.length;cells.set(k,n);info.push({n:0,at:0,region:Math.floor(cx/3)+','+Math.floor(cz/3)});}of[t]=n;info[n].n++;}
+ let s=0;for(const c of info){c.at=s;s+=c.n;c.w=c.at;}const order=new Int32Array(nt);for(let t=0;t<nt;t++)order[info[of[t]].w++]=t;
+ const nv=g.P.length/3;if(STAMP.length<nv)STAMP=new Int32Array(nv+(nv>>2));STAMP.fill(-1,0,nv);
+ const out=[];for(const c of info){const idx=new Int32Array(c.n*3),vs=new Int32Array(Math.min(nv,c.n*3));let n=0;const b={x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9};
+  for(let q=0;q<c.n;q++){const t=order[c.at+q];for(let j=0;j<3;j++){const v=I[t*3+j];let w=STAMP[v];if(w<0){w=STAMP[v]=n;vs[n++]=v;const x=P[v*3],y=P[v*3+1],z=P[v*3+2];if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;if(z<b.z0)b.z0=z;if(z>b.z1)b.z1=z;}idx[q*3+j]=w;}}
+  for(let i=0;i<n;i++)STAMP[vs[i]]=-1;
+  out.push({m:R.pooled({pos:P,nrm:g.N.a,uv:g.U.a,col:g.Cl.a,idx,vs:n===vs.length?vs:vs.subarray(0,n)},c.region),box:b});}// 3x3 squares share pages (trun/render.js pooled)
+ for(const l of [g.P,g.N,g.U,g.Cl,g.I])l.clear();g.A=null;return out;}
 
 // ---------------------------------------------------------------- textures (painted once)
 function canvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')];}
@@ -298,7 +313,7 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
  // the buckets is turned round its pivot `rp` (default: its middle), so any drawing code works on rotated things
  const snapG=()=>{const m=new Map();for(const g of Object.values(B))m.set(g,g.P.length);m.set(gao,gao.P.length);return m;};
  const rotG=(s0,o)=>{const c=Math.cos(o.rot),sn=Math.sin(o.rot),[px,pz]=pivotOf(o);for(const g of [...Object.values(B),gao]){const i0=s0.get(g)??0;
-  for(let i=i0;i<g.P.length;i+=3){const x=g.P[i]-px,z=g.P[i+2]-pz;g.P[i]=px+x*c-z*sn;g.P[i+2]=pz+x*sn+z*c;const nx=g.N[i],nz=g.N[i+2];g.N[i]=nx*c-nz*sn;g.N[i+2]=nx*sn+nz*c;}}};
+  for(let i=i0;i<g.P.length;i+=3){const P=g.P.a,N=g.N.a,x=P[i]-px,z=P[i+2]-pz;P[i]=px+x*c-z*sn;P[i+2]=pz+x*sn+z*c;const nx=N[i],nz=N[i+2];N[i]=nx*c-nz*sn;N[i+2]=nx*sn+nz*c;}}};
  if(Zc){
  flat(ga,-330,-380,330,346,0,8);flat(ga,-90,610,330,800,0,8);flat(ga,360,610,900,800,0,8);
  // Riverpointe: grass hillside (its drives and lots are drawn on top)
@@ -643,14 +658,16 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
  // ---- Covington: a little Kentucky waterfront
  // ---- the hills (mw/terrain.js): drape the meshes over the ground
  // ---- paint this zone's sign atlas and map the sign quads into it (before the drape splits any of them)
- const BA=BZ.makeAtlas(BREC.map(r=>r[1])),bizTex=R.texture(BA.canvas,{mips:true});
- for(const [g,key,a,b] of BREC){const r=BA.at[key];if(!r)continue;for(let i=a;i<b;i+=2){g.U[i]=r[0]+g.U[i]*(r[2]-r[0]);g.U[i+1]=r[1]+g.U[i+1]*(r[3]-r[1]);}}
- if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);for(const [k,g] of Object.entries(B))TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
+ const BA=BZ.makeAtlas(BREC.map(r=>r[1])),bizTex=R.lazyTexture(BA.canvas,{mips:true});
+ for(const [g,key,a,b] of BREC){const r=BA.at[key];if(!r)continue;for(let i=a;i<b;i+=2){const U=g.U.a;U[i]=r[0]+U[i]*(r[2]-r[0]);U[i+1]=r[1]+U[i+1]*(r[3]-r[1]);}}
+ let dress1=()=>{};/* each bucket is draped just before it is baked, so only one of them is in memory twice */
+ if(Zc){const BASE=new Set(['grass','corn','beans','dirt','field','lawn','gravel','sand']);dress1=(k,g)=>TR.drape(g,BASE.has(k)?'base':'');for(const g of [gao,lampHead])TR.drape(g);for(let gi=0;gi<4;gi++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])TR.drape(bulbs[gi][d][k]);
   for(const g of boardMeshes.values())TR.drape(g);for(const p of lampPos)p[1]+=TR.terrainAt(p[0],p[2]);for(const b of breaks)b.y=TR.terrainAt(b.x,b.z);for(const sp of spins)sp.y+=TR.terrainAt(sp.x,sp.z);for(const mv of movers)mv.y+=TR.terrainAt(mv.path[0][0],mv.path[0][1]);}
  // ---- bake
- const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain'||k==='biz'||k==='bizd')continue;const bm=/^(back|fwd)(\d):/.exec(k),tk=bm?k.slice(bm[0].length):k;for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[tk]||R.white,key:tk,back:bm?(bm[1]==='fwd'?-1:1)*bm[2]:0});}/* 'back3:grass' = drawn pushed back in depth, 'fwd1:asphalt' = pulled forward (mw/country.js) */
+ const meshes=[];if(globalThis.__mwKeys){for(const [k,g] of Object.entries(B))globalThis.__mwKeys[k]=(globalThis.__mwKeys[k]||0)+g.I.length/3;globalThis.__mwKeys.plain=(globalThis.__mwKeys.plain||0)+Gp.I.length/3;}for(const [k,g] of Object.entries(B)){if(k==='sign'||k==='plain'||k==='biz'||k==='bizd')continue;const bm=/^(back|fwd)(\d):/.exec(k),tk=bm?k.slice(bm[0].length):k;dress1(k,g);for(const c of bakeChunks(R,g))meshes.push({m:c.m,box:c.box,tex:T[tk]||R.white,key:tk,back:bm?(bm[1]==='fwd'?-1:1)*bm[2]:0});}/* 'back3:grass' = drawn pushed back in depth, 'fwd1:asphalt' = pulled forward (mw/country.js) */
+ for(const k of ['plain','sign','biz','bizd'])if(B[k])dress1(k,B[k]);
  for(const c of bakeChunks(R,Gp))meshes.push({m:c.m,box:c.box,tex:R.white,key:'plain'});for(const c of bakeChunks(R,Gs))meshes.push({m:c.m,box:c.box,tex:atlasTex,key:'sign'});for(const k of ['biz','bizd'])for(const c of bakeChunks(R,B[k]))meshes.push({m:c.m,box:c.box,tex:bizTex,key:k});
- const lamps=bake(R,lampHead),ao=bakeChunks(R,gao);
+ const lamps=bake(R,lampHead),ao=bakeChunks(R,gao);R.sealPool();STAMP=new Int32Array(0);
  // what casts sun shadows (the ground buckets don't)
  const casters=meshes.filter(m=>!m.back&&!['asphalt','walk','grass','water','plaza','dirt','roof','sign','biz','bizd'].includes(m.key));
  const bulbMesh={};for(let g=0;g<4;g++)for(const d of ['ns','ew'])for(const k of ['r','y','g'])if(bulbs[g][d][k].I.length)bulbMesh[g+d+k]=bake(R,bulbs[g][d][k]);
@@ -659,4 +676,4 @@ const sign=(g,key,p0,_dx,_dz,w,h,n)=>{const r=A.at[key];if(!r)return;const p=[p0
  for(const b of breaks)if(b.y==null)b.y=0;
  return {foot:FOOT.splice(0),breaks,meshes,lamps,lampPos,ao,casters,src:SRC,bulbMesh,boards:boardList,tex:T,atlas:A,atlasTex,FACADE,spin:spins,spinM,movers,movM,poiDoors,shopDoors};}
 
-Object.assign(exports,{bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,bakeChunks,boxOf,canvas,SHOPS});
+Object.assign(exports,{NumList,bakeBreakables,TEX,FACADE,buildWorld,geo,quad,tri,walls,boxP,obox,cyl,blob,bake,bakeChunks,boxOf,canvas,SHOPS});

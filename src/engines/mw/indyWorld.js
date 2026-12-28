@@ -132,7 +132,7 @@ function dress(x){const {snapG,rotG,bk,Gp,Gs,flat,walls,boxP,obox,cyl,blob,tri,q
  const SK=require("src/engines/mw/skiHill.js"),PNR=IND.PATHS[1],pnD=(x,z)=>{const b=SK.BOX,dx=Math.max(b.x0-x,0,x-b.x1),dz=Math.max(b.z0-z,0,z-b.z1),r=PNR&&PNR.near(x,z);return Math.min(Math.hypot(dx,dz),r?r.d:1e9);};
  const pnK=(x,z)=>{const d=pnD(x,z);return d>160?1:Math.max(0,(d-30)/130);};
  const hillAt=(s,o,x,z)=>{const a=HA(s)*townK(s,o)*pnK(x,z);if(a<=0)return 0;const r=Math.max(0,Math.min(1,(Math.abs(o)-110)/220));return a*r*r*(3-2*r)*(.55+.45*nzz(x,z));};
- const lift=(m0,h)=>{if(!h)return;const m1=snapG();for(const [g,n1] of m1){const n0=m0.get(g)??0;for(let i=n0;i<n1;i+=3)g.P[i+1]+=h;}};
+ const lift=(m0,h)=>{if(!h)return;const m1=snapG();for(const [g,n1] of m1){const n0=m0.get(g)??0;for(let i=n0;i<n1;i+=3)g.P.a[i+1]+=h;}};
  {const HS0=Math.max(S0,PT.len*.22),HS1=PT.len*.68,DS=25,DO=40;
   for(const sx of [-1,1])for(let s=HS0;s<HS1;s+=DS)for(let o=100;o<900;o+=DO){
    const pa=PT.at(s),pb=PT.at(Math.min(HS1,s+DS)),sb=Math.min(HS1,s+DS),C=[[pa,s,o],[pa,s,o+DO],[pb,sb,o+DO],[pb,sb,o]].map(([p,ss,oo])=>{const q=off(p,oo*sx);return [q[0],hillAt(ss,oo,q[0],q[1]),q[1]];});
