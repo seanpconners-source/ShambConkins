@@ -38,7 +38,8 @@ for(const vp of [{width:390,height:780},{width:1100,height:700}]){
  const a=await p.evaluate(()=>({np:window.ShambConkins.nowPlaying(),scene:window.ShambConkins.musicScene(),osc:window.__osc,chip:document.querySelector('.music-chip')?.textContent}));
  console.log('board',JSON.stringify(a));
  check(a.np&&a.np.zone==='mind'&&a.np.id==='mind'&&a.np.name,'Mind level plays a Mind song: '+a.np?.name+' · '+a.np?.by);
- const ear=()=>p.evaluate(()=>window.__sounding());const e1=await ear();await p.waitForTimeout(1500);const e2=await ear();
+ const ear=()=>p.evaluate(()=>window.__sounding());let e1=[],e2=[];// the title cards hold the song: wait until it runs on
+ for(let i=0;i<20;i++){e1=await ear();await p.waitForTimeout(1000);e2=await ear();if(e1.length&&e2.length&&e2[0].t>e1[0].t+.5)break;}
  check(e2.length>=1&&e2[0].t>(e1[0]?.t||0),'a recording is really playing '+JSON.stringify(e2));
  {const o0=await p.evaluate(()=>window.__osc);await p.waitForTimeout(3000);const o1=await p.evaluate(()=>window.__osc);check(o1-o0<8,'the old generated band stays silent ('+(o1-o0)+' oscillators in 3 s)');}
  // move the current player next to a different-biome landmark in another level
