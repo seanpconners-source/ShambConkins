@@ -2,8 +2,8 @@
 
 ## v0.106.1
 **New pictures in the Arcade and on the TV guide**
-- Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag and Entrapment, placed by hand for every phone and screen.
-- Entrapment has its own logo and icon now, and Shooter McGavin's Pro Tour the gold jacket.
+- Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag, Entrapment and Shooter McGavin's Pro Tour, placed by hand for every phone and screen.
+- Entrapment has its own logo and icon now, and the Pro Tour has the gold jacket as its icon.
 - The commercials on the game show channel guide open with the two of you on the set: Millionaire, Wheel of Fortune, Family Squabble, the Little Buff Boys, and a new spot for Dan Vega's Mega Money Quiz.
 - New icons for Wheel of Fortune, Mega Money Quiz, Deal or No Deal, Family Squabble and the Little Buff Boys.
 
