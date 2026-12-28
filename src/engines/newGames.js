@@ -200,7 +200,10 @@ function shredChart(seed){
 // phone's song clock from snapshots {clk,score,combo}); every hit goes over as {e:{n: note, h: perfect|good}}.
 async function shred(s){
  const[c,x]=s.canvas(900,560,{fill:true});s.shared=true;s.updateScores();
- const chart=[shredChart(s.seed),shredChart(s.seed)].map(a=>a.map(n=>({...n}))),beat=60/SHRED.bpm;
+ // the band: a real song (src/data/rhythmSongs.js); its hard hits are the notes. Both phones deal the same one from the seed. Without it: the old generated riff
+ const BS=require("src/engines/beatSong.js"),rnd=seededRandom(s.seed+':shredsong'),tune=BS.pickSong('shred',rnd),band=tune?BS.beatSong(s,tune):null;
+ const riff=tune?BS.songChart(tune,rnd,{from:2,rate:[1.5,2.9]}).map(n=>({t:n.t,lane:n.lane,hit:null,y:0})):shredChart(s.seed);
+ const chart=[riff,riff].map(a=>a.map(n=>({...n}))),beat=tune?band.beat:60/SHRED.bpm;
  const st=[0,1].map(()=>({score:0,combo:0,best:0,perfect:0,good:0,miss:0,flash:[0,0,0,0],text:'',textT:0,held:[false,false,false,false]})),lastBeat={n:-1};let clock=-2.2,over=false,rclock=-2.2,waitFin=false;
  const nf=netField(s,{pack:i=>({clk:+clock.toFixed(2),score:st[i].score,combo:st[i].combo}),unpack:(i,d)=>{if(Number.isFinite(d.clk))rclock+=(d.clk-rclock)*.5;st[i].score=+d.score||0;st[i].combo=+d.combo||0;},
   onEvent:e=>{const n=chart[nf.remote][e?.n];if(n&&(e.h==='perfect'||e.h==='good')){n.hit=e.h;st[nf.remote].flash[n.lane]=.14;st[nf.remote].text=e.h==='perfect'?'PERFECT':'GOOD';st[nf.remote].textT=.45;}}});
@@ -210,7 +213,7 @@ async function shred(s){
   let best=null;for(const n of chart[i])if(n.hit===null&&n.lane===lane&&Math.abs(n.t-clock)<=SHRED.good&&(!best||Math.abs(n.t-clock)<Math.abs(best.t-clock)))best=n;
   if(!best){return;}
   const d=Math.abs(best.t-clock);best.hit=d<=SHRED.perfect?'perfect':'good';if(nf)nf.event({n:chart[i].indexOf(best),h:best.hit});me[best.hit]++;me.combo++;me.best=Math.max(me.best,me.combo);me.score+=(best.hit==='perfect'?100:60)*mult(me);me.text=best.hit==='perfect'?'PERFECT':'GOOD';me.textT=.45;
-  tone(220*2**(SCALE[(lane*2+Math.floor(best.t/beat))%SCALE.length]/12),.16,.05,i?'sawtooth':'square');
+  if(!band)tone(220*2**(SCALE[(lane*2+Math.floor(best.t/beat))%SCALE.length]/12),.16,.05,i?'sawtooth':'square');
  };
  const KEYS=[{a:0,s:1,d:2,f:3},{h:0,j:1,k:2,l:3}];
  s.on(document,'keydown',ev=>{if(ev.repeat)return;const k=ev.key.toLowerCase();for(let i=0;i<2;i++)if(KEYS[i][k]!==undefined){ev.preventDefault();hit(nf?nf.me:i,KEYS[i][k]);}});
@@ -222,9 +225,9 @@ async function shred(s){
  s.debug={engine:'shred',chart,state:st,clock:()=>clock,bot:nf?()=>{let n=0;for(const q of chart[nf.me])if(q.hit===null&&Math.abs(q.t-clock)<=SHRED.good&&Math.random()<.85){hit(nf.me,q.lane);n++;}return n?'hit':'';}:null};
  if(!await s.pass(0,'Shred Hero: the same riff plays for both of you. Hit every note on the beat. Perfect hits score double the multiplier.','Both ready — rock!'))return;
  s.frame(dt=>{
-  clock+=dt;rclock+=dt;if(cpuS)cpuShred();nf?.tick(dt);
-  // Backing track: kick, hat and a bass riff on the beat grid.
-  const sb=Math.floor(clock/(beat/2));if(clock>=0&&sb!==lastBeat.n){lastBeat.n=sb;const q=sb%8;if(q%2===0)tone(q%4===0?62:82,.09,.06,'sine');if(q===2||q===6)tone(180,.05,.03,'square');tone(q%2?7000:5200,.012,.006,'square');const riff=[0,0,7,0,10,7,3,5][q];if(clock>=beat*8)tone(55*2**(riff/12),.18,.045,'sawtooth');}
+  clock=band&&!over?band.clock(clock,dt):clock+dt;rclock+=dt;if(cpuS)cpuShred();nf?.tick(dt);
+  // Backing track without a song: kick, hat and a bass riff on the beat grid.
+  const sb=Math.floor(clock/(beat/2));if(!band&&clock>=0&&sb!==lastBeat.n){lastBeat.n=sb;const q=sb%8;if(q%2===0)tone(q%4===0?62:82,.09,.06,'sine');if(q===2||q===6)tone(180,.05,.03,'square');tone(q%2?7000:5200,.012,.006,'square');const riff=[0,0,7,0,10,7,3,5][q];if(clock>=beat*8)tone(55*2**(riff/12),.18,.045,'sawtooth');}
   for(let i=0;i<2;i++){const me=st[i];if(nf&&i===nf.remote){me.textT=Math.max(0,me.textT-dt);for(let l=0;l<4;l++)me.flash[l]=Math.max(0,me.flash[l]-dt);continue;}for(const n of chart[i])if(n.hit===null&&clock-n.t>SHRED.good){n.hit='miss';me.miss++;me.combo=0;me.text='MISS';me.textT=.35;}me.textT=Math.max(0,me.textT-dt);for(let l=0;l<4;l++)me.flash[l]=Math.max(0,me.flash[l]-dt);}
   const W=s.W,H=s.H;x.fillStyle='#0d0a18';x.fillRect(0,0,W,H);
   const half=W/2,hy=H*.8;

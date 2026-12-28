@@ -1,10 +1,12 @@
 // WHICH RECORDING PLAYS WHERE (owner, Dec 27: real songs instead of the generated tunes). Player: src/realMusic.js.
 //  TUNES       tune name -> songs that take turns there. The names are the ones the engines already used for their composed tunes.
 //  GAME_TUNES  engine (or game id) -> its tunes, so a game's songs come down behind it.
-//  TRACKS      song -> [title, artist, starts at, ends at (seconds), gain, length]. Written by tools/music/band.py from tools/music/songs.json,
+//  TRACKS      song -> [title, artist, starts at, ends at (seconds), gain, length]. Which file says so: tools/music/songs.json,
 //              which also says where each one comes from and under which licence (docs/SOUND-SOURCES-MUSIC.md, docs/CREDITS.md).
-// To change a song: put another one in tools/music/songs.json, run the tool, and name it here.
+// To change a song: tools/music/songs.json (tunes + songs), then python3 -I tools/music/band.py. TUNES and TRACKS below are written by it.
+/*@@TUNES*/
 const TUNES={};
+/*TUNES@@*/
 const GAME_TUNES={
  uno:['uno','unohot'],partyLiarsDice:['table-shanty'],yahtzee:['table-rag'],checkers:['table-mountain'],chess:['table-stars'],minichess:['table-stars'],rummy:['table-bossa'],ratscrew:['table-cairo'],
  blackjack:['casino'],baccarat:['casino'],poker:['casino'],roulette:['casino'],pool:['jukebox'],

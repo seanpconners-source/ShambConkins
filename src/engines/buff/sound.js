@@ -80,7 +80,21 @@ const SFX={
  water(){const a=ctx();if(!a)return;const t=a.currentTime;tone(a,t,880,.1,{vol:.06});tone(a,t+.1,880,.1,{vol:.06});}};
 // a beat loop for the rounds: kick on each beat, hats between (call with the beat times relative to now).
 // Returns {stop()} that cuts the band dead (STOP THE MUSIC, HARD!).
+// With the recording in (a real party band, src/data/rhythmSongs.js) that plays instead, sped up and slowed down so that its beat lands on every one of ours.
+const BAND=()=>{try{return require("src/engines/beatSong.js").songsFor('buff')[0]||null;}catch{return null;}};
+let bandBuf=null,bandLoad=null;
+function loadBand(){const q=BAND(),a=q&&ctx();if(!a||bandLoad||store.profile?.settings?.music===false)return;bandLoad=fetch(USERP['music:jb-'+q.slug]).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{bandBuf=b;},()=>{bandLoad=null;});}
+function realBand(a,gn,beats,again){const q=BAND();if(!q||!bandBuf||!beats.length)return false;const sb=60/q.bpm,bar=4*sb,len=Math.min(bandBuf.duration,q.bars*bar),t0=a.currentTime;
+ if(!again)bandBar=(bandBar+8)%Math.max(1,q.bars-14);
+ // so many of the song's beats per interval that the speed stays close to its own; the first call lands on a bar line
+ const R=[],P=[bandBar*bar+bar];for(let i=0;i<beats.length;i++){const d=i+1<beats.length?beats[i+1]-beats[i]:sb,n=Math.max(1,Math.round(d/sb));R.push(n*sb/d);P.push(P[i]+n*sb);}
+ let i=beats.findIndex(b=>b>0);i=i<0?beats.length-1:i-1;const r=R[Math.max(0,i)],at=i<0?P[0]-beats[0]*r:P[i]-beats[i]*r;
+ const s=a.createBufferSource(),g=a.createGain();s.buffer=bandBuf;g.gain.value=.5;s.connect(g);g.connect(gn);s.loop=true;s.loopStart=0;s.loopEnd=len;
+ s.playbackRate.setValueAtTime(r,t0);for(let k=Math.max(0,i+1);k<beats.length;k++)s.playbackRate.setValueAtTime(R[k],t0+beats[k]);
+ s.start(t0,((at%len)+len)%len);gn._src=s;return true;}
+let bandBar=-8;
 function band(beats,from=0){const a=ctx();if(!a)return {stop(){}};const t0=a.currentTime,gn=a.createGain();gn.connect(bus);dest=gn;bandGain=gn;
+ if(realBand(a,gn,from?beats.map(b=>b-from):beats,from>0)){dest=null;return {real:true,stop(){try{const n=a.currentTime;gn.gain.cancelScheduledValues(n);gn.gain.setValueAtTime(gn.gain.value,n);gn.gain.linearRampToValueAtTime(0,n+.015);setTimeout(()=>{try{gn._src.stop();gn.disconnect();}catch(e){}},80);}catch(e){}}};}
  try{beats.forEach((b,i)=>{const t=t0+b-from;if(t<t0)return;tone(a,t,100,.14,{type:'sine',vol:.1,to:40});
   tone(a,t,65.4*Math.pow(2,[0,0,3,5,7,5,3,0][i%8]/12),.22,{type:'triangle',vol:.05});if(i%2)tone(a,t,261.6*Math.pow(2,[7,9,7,4][(i>>1)%4]/12),.16,{type:'square',vol:.025});
   const nb=beats[i+1];if(nb)hiss(a,t+(nb-b)/2,.05,{vol:.04,freq:6000});});}finally{dest=null;}
@@ -96,7 +110,7 @@ const DUR={warm:4.45,presents:5.6,theme:28.7,runout:9.12,crop:7,year:9.28,bossup
 let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const bufs={},loading={},played=[];let voice=null;
 const clipURL=k=>USERP['music:lbb-'+k];
-function loadClips(){const a=ctx();if(!a||typeof fetch==='undefined')return;for(const k of Object.keys(DUR)){const u=clipURL(k);if(!u||bufs[k]||loading[k])continue;loading[k]=1;
+function loadClips(){const a=ctx();if(!a||typeof fetch==='undefined')return;loadBand();for(const k of Object.keys(DUR)){const u=clipURL(k);if(!u||bufs[k]||loading[k])continue;loading[k]=1;
  fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{bufs[k]=buf;}).catch(()=>{loading[k]=0;});}}
 // waits (up to ms) until every clip that exists is decoded
 async function clipsReady(ms=6000){loadClips();const end=Date.now()+ms;while(Date.now()<end){if(!on())return;const miss=Object.keys(DUR).filter(k=>clipURL(k)&&!bufs[k]&&loading[k]);if(!miss.length)return;await new Promise(r=>setTimeout(r,100));}}
@@ -107,4 +121,4 @@ function stopClip(fade=.08){if(!voice)return;const v=voice;voice=null;try{const 
 function clip(k,{vol=1}={}){const a=ctx();if(!a||!bufs[k])return false;stopClip(.05);try{const s=a.createBufferSource(),g=a.createGain();s.buffer=bufs[k];g.gain.value=vol;s.connect(g);g.connect(bus);s.start();voice={s,g};played.push(k);if(played.length>80)played.shift();s.onended=()=>{if(voice&&voice.s===s)voice=null;};return true;}catch(e){return false;}}
 // the band ducks under the sketch's voices
 function duck(on_,k=.25){if(!bandGain)return;try{const g=bandGain,a=g.context,t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(on_?k:1,t+.15);}catch(e){}}
-Object.assign(exports,{loadClips,clipsReady,hasClip,clipLen,clip,stopClip,duck,CLIP_DUR:DUR,played});
+Object.assign(exports,{bandReady:()=>!!bandBuf,loadClips,clipsReady,hasClip,clipLen,clip,stopClip,duck,CLIP_DUR:DUR,played});
