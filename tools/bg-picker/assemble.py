@@ -74,6 +74,9 @@ for f in sorted(os.listdir(kd)):
     slots[-1].update(info=info, infoAll=info_all)
 slots.sort(key=lambda s: s['title'].lower())
 html = open(os.path.join(T, 'picker.html')).read().replace('/*DATA*/null', json.dumps({'screens': screens, 'slots': slots}, separators=(',', ':')))
+# a whole page: the publishing tool takes files as they are (the page itself starts at <title>)
+html = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
+        'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>\n' + html + '\n</html>')
 open(os.path.join(OUT, 'index.html'), 'w').write(html)
 files = sorted(os.path.relpath(os.path.join(d, f), OUT) for d, _, fs in os.walk(OUT) for f in fs if f != 'index.html')
 json.dump(files, open(os.path.join(OUT, '..', 'picker-files.json'), 'w'))
