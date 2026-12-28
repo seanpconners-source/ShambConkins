@@ -53,6 +53,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 | Shooter McGavin's Pro Tour, round 2 | `kit-golf-round2.zip` | 41 | Golf Round 2 — Art |
 | Sitabout Mini Golf: trick courses | `kit-minigolf-trick-courses.zip` | 43 | Mini Golf Trick Courses — Art |
 | The Price Is Right: Cover Up, Golden Road, Any Number, Dice Game, Money Game (the last table in the brief) | `kit-price-is-right-5-games.zip` | 26 | **DONE: all 26 in the game (v0.102.4)** |
+| **City Loading Screen (Dec 28, do this one first; scene 1 = Sean at work, then wait for his OK)** | `kit-city-loading-part1..3of3.zip` (tally `TALLY-CLAUDE-2026-12-28-0850-CITY-LOADING`) | 24 | City Loading Screen — Art |
 
 ## 3. Older ones still waiting
 

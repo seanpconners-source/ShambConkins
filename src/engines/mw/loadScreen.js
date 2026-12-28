@@ -35,13 +35,13 @@ function skyline(W,H,k,m,seed){const mk=f=>{const c=document.createElement('canv
 
 function makeLoadScreen(frame,{title='',seed=Math.random()}={}){let alive=true,anims=[],t0=0;const slides=[];
  const root=el('position:absolute;inset:0;overflow:hidden;background:#14102a;z-index:3;pointer-events:none;');root.className='mw-load';frame.appendChild(root);
- const stage=el('position:absolute;inset:0;');root.appendChild(stage);
+ const stage=el('position:absolute;inset:0;z-index:0;isolation:isolate;');root.appendChild(stage);
  // a soft dark foot so the words read on any picture
- root.appendChild(el('position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(to top,rgba(16,8,34,.62),rgba(16,8,34,0));'));
- const foot=el('position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;color:#fff;font:800 15px/1.2 "SC Nunito",sans-serif;text-shadow:0 1px 5px #000a;text-align:right;');
+ root.appendChild(el('position:absolute;left:0;right:0;bottom:0;height:34%;z-index:1;background:linear-gradient(to top,rgba(16,8,34,.62),rgba(16,8,34,0));'));
+ const foot=el('z-index:1;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;color:#fff;font:800 15px/1.2 "SC Nunito",sans-serif;text-shadow:0 1px 5px #000a;text-align:right;');
  const words=el(''),ring=el('width:26px;height:26px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;box-sizing:border-box;flex:none;');foot.append(words,ring);root.appendChild(foot);
- const bar=el('position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd23a;transform-origin:left;transform:scaleX(0);transition:transform .5s;');root.appendChild(bar);
- if(title){const n=el('position:absolute;left:max(20px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));color:#ffd23a;font:400 clamp(24px,5.4vmin,46px)/1 "SC Bangers",Impact,sans-serif;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 14px #0008;');n.textContent=title;root.appendChild(n);}
+ const bar=el('z-index:1;position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd23a;transform-origin:left;transform:scaleX(0);transition:transform .5s;');root.appendChild(bar);
+ if(title){const n=el('z-index:1;position:absolute;left:max(20px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));color:#ffd23a;font:400 clamp(24px,5.4vmin,46px)/1 "SC Bangers",Impact,sans-serif;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 14px #0008;');n.textContent=title;root.appendChild(n);}
  const spin=ring.animate?.([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:900,iterations:Infinity});
  const W=()=>Math.max(1,frame.clientWidth),H=()=>Math.max(1,frame.clientHeight);
  // one layer: covers the stage (place) or stands on its bottom edge (figure), a little bigger than needed so it can drift

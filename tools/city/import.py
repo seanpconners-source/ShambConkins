@@ -28,6 +28,8 @@ def slots():
             "for(const r of RL.SLOTS)S[r.slot]={kind:'logo',px:[1024,1024],m:[1,1]};"
             # map blips (docs/art-for-gpt/city-map-icons, file map-<kind>.png): 256 square, transparent
             "const MI=req('src/engines/mw/mapIcons.js');for(const k of Object.keys(MI.KINDS))S['map-'+k]={kind:'logo',px:[256,256],m:[1,1]};"
+            # loading screen (docs/art-for-gpt/CITY-LOADING.md, files load-<name>-fig|bg|tall.png)
+            "const CL=req('src/data/cityLoading.js');for(const s of CL.SCENES)for(const k in CL.SIZE)S['load-'+s.id+'-'+k]={kind:k==='fig'?'logo':'front',px:CL.SIZE[k],m:[1,1]};"
             "console.log(JSON.stringify(S))") % ROOT
     out = subprocess.run(['node', '--input-type=module', '-e', code], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
@@ -76,6 +78,7 @@ def main():
         if not slot: print(f'?? {os.path.basename(f)}: no slot named {base!r}'); bad += 1; continue
         d = S[slot]; W, H = d['px']
         im = Image.open(f).convert('RGBA' if d['kind'] == 'logo' else 'RGB'); w, h = im.size
+        if d['kind'] == 'logo' and im.getextrema()[3][0] > 0: print(f'NO {slot}: no transparent background'); bad += 1; continue
         off = (w / h) / (W / H) - 1
         note = []
         if abs(off) > .08 and not (opt['--crop'] or opt['--stretch']):
@@ -99,7 +102,10 @@ def main():
             for ix in range(2 if wx else 1):
                 for iy in range(2 if wy else 1): t.paste(out, (ix * W, iy * H))
             t.thumbnail((1400, 1400)); t.save(os.path.join(prev, slot + '-tiled.jpg'), quality=88)
-        else: out.save(os.path.join(prev, slot + '.jpg'), quality=88)
+        else:
+            show = out
+            if out.mode == 'RGBA': show = Image.new('RGB', out.size, (255, 0, 255)); show.paste(out, (0, 0), out)  # on magenta: a halo shows at once
+            show.save(os.path.join(prev, slot + '.jpg'), quality=88)
         if not opt['--dry']:
             # tool slots (fabric swatches) are not shipped: they go with the originals for tools/trun/build-chars.py
             to = os.path.join(orig, 'fabrics') if d.get('tool') else dst; os.makedirs(to, exist_ok=True)
