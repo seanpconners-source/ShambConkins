@@ -24,6 +24,8 @@ const GAME_TUNES={
  boxoffice:['bo1','bo2','bo3'],bike:['bike1','bike2','bike3','bike4'],sonic3:['shambvegas1','shambvegas2'],
  kart:['town','pier','candy','oz','tower','jungle','canyon','mine','maze','boiler','gozer','camp','grid','space','tepui','vegas','rainbow','meadow','beach','castle'].map(k=>'kart-'+k),
  ballrun2p:['trun'],chase:['tchase','tchase-boss'],stickdot:['stickdot'],brawler:['warriors-0','warriors-1','warriors-2','warriors-3','warriors-boss'],boxing:['fight-night'],
+ louderthanhell:['mt-m','mt-win',...['skull','belt','chrome','swamp','bomber','ice','forge','rivals','void','core'].flatMap(k=>['mt-'+k,'mt-b-'+k])],
+ 'rezn-pinball':['burn','black','chaotic','solace','burden','cycles','main'].map(k=>'rezn-'+k),
  broforce:['jungle','factory','city','desert','space','hell','dimension','games','boss'].map(k=>'bro-'+k),showguide:['tv-guide'],
  ...Object.fromEntries(['hilo','threestrikes','holeinone','squeezeplay','switchgame','bonkers','luckyseven','shellgame','grocerygame','tenchances','pathfinder','coverup','goldenroad','anynumber','dicegame','moneygame','clockgame','cliffhangers','punchabunch'].map(k=>[k,['show-bed']]))};
 /*@@TRACKS*/

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The recorded music of the game (src/realMusic.js): download -> cut -> level -> assets/music/jb-<slug>.mp3.
+"""The recorded music of the game (src/realMusic.js): download -> cut -> level -> assets/music/jb-<slug>.mp3 (mc-<slug>.mp3 for the short
+clips of title cards and fanfares, which are part of the install).
 
 tools/music/songs.json is the one place to change something:
   tunes: {tune name: [slug, ...]}       which songs play where (they take turns); the names are the ones the engines ask for
@@ -64,7 +65,7 @@ def ends(f, dur):
 
 
 def path(slug, q):
-    return f'{OUT}{q.get("out") or "jb-" + slug}.mp3'
+    return f'{OUT}{q.get("out") or (slug if slug.startswith("mc-") else "jb-" + slug)}.mp3'
 
 
 def make(slug, q, rawdir, force):

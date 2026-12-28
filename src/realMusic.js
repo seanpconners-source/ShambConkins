@@ -9,7 +9,8 @@ const {TRACKS,TUNES,GAME_TUNES}=require("src/data/gameMusic.js");
 const {USER_PORTRAITS:UP}=require("src/data/userPortraits.js");
 const {store}=require("src/state.js");
 const VOL=.7;                       // the files are all levelled to -16 LUFS (tools/music/band.py); this puts them under the effects
-const keyOf=slug=>'music:jb-'+slug,urlOf=slug=>UP[keyOf(slug)];
+// songs are assets/music/jb-<slug>.mp3 (streamed, not part of the install), the short ones for cards and fanfares mc-*.mp3 (installed, so they are there at once)
+const keyOf=slug=>'music:'+(slug.startsWith('mc-')?'':'jb-')+slug,urlOf=slug=>UP[keyOf(slug)];
 const infoOf=slug=>{const t=TRACKS[slug];return t&&{id:slug,name:t[0],artist:t[1],a:t[2]||0,b:t[3]||0,g:(t[4]??1)*VOL,secs:t[5]||0,url:urlOf(slug)};};
 const songsOf=name=>(TUNES[name]||[]).map(infoOf).filter(q=>q&&q.url);
 const hasReal=name=>songsOf(name).length>0;
