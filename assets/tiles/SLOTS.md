@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 267 slots: 125 have key art, 129 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 267 slots: 125 have key art, 130 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -104,7 +104,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `traitors-keep` | Traitors’ Keep | game | · / · |
 | `drop-zone-six` | Drop Zone Six · Horde Level 2 | game | · / · |
 | `shamb-of-persia` | The Fresh Prince of Persia | game | · / · |
-| `mega-shamb` | Mega Mylo: Rise of the Machines | game | · / · |
+| `mega-shamb` | Mega Mylo: Rise of the Machines | game | · / ✅ |
 | `louder-than-hell` | Heavy Metal: Louder Than Hell | game | ✅ / ✅ |
 | `thunder-rally` | Mad Max: Thunder Rally | game | · / · |
 | `gate-army` | Do You Want to Live Forever? | game | · / · |

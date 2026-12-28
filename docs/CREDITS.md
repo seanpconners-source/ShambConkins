@@ -368,3 +368,47 @@ Real recordings by the artists below, each under the licence named (https://crea
 - **U.S. Army Blues** (freemusicarchive.org): PD: "Main Stem"
 - **Veslair music** (freemusicarchive.org): CC BY 4.0: "Elves on Roller Skates", "Snowball Skirmish", "Velvet Snowfall"
 <!-- /MUSIC -->
+
+## Mega Mylo: sound effects
+From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packed into assets/music/mega-sfx.mp3 by tools/mega/sounds.py. Nothing is taken from another game. Credited anyway, with thanks:
+- Qvantor: 8-Bit Explosion (878324), 8-Bit Hit (878322), Glitch Whoosh (881743)
+- JapanYoshiTheGamer: 8-bit Cymbal + Kick or Impact (361259)
+- plasterbrain: Enemy Destroyed (394466)
+- SomeGuy22: 8-Bit Cannon Fire (519005), 8-Bit Powerup (431329)
+- kutejnikov: Explosion (522209)
+- suntemple: Retro Bonus Pickup SFX  (253172), Retro "Accomplished" SFX (253177)
+- LilMati: Retro, Coin 03.wav (402767), Retro, Laser Shots.wav (453063), Retro, Laser Shot 03.wav (414885), Retro, Bubble Shot 02.wav (703887), Retro, Laser Shot 04.wav (414888), Retro, Laser Shot 02.wav (414886), Retro, Bomb Explosion (522572), Retro, Explosion 05.wav (441497), Retro, Space Explosion Or Death Sound Effect.wav (515005), Retro, Explosion 02.wav (403298)
+- n_audioman: Coin/Pickup01.wav (276347)
+- SignatureSoundsOrg: PS1 Pick up SFX 9 (869696)
+- CogFireStudios: pickup powerup arcade nes (676818)
+- Tissman: simple power up.wav (455857), gun9.wav (456169)
+- G.M_Isaac: 8-Bit Game Power Up (866019)
+- hotpin7: 8-bit "pli-pli-pli-plim" ARP (818671)
+- colorsCrimsonTears: Power Boost (585803), Slash - Rpg (580307)
+- mistertoenails: Laser charge and fire (671543)
+- Bachsambora: Bullet-scifi (752035)
+- KitsuneFaroe: Shooting Star (833971)
+- OwlStorm: Retro video game sfx - Whimper (404738), Retro video game sfx - Tiny Explosion (404760)
+- jeckkech: projectile.wav (391660)
+- Daleonfire: Laser2 (505235)
+- Jofae: Game - Style Shot (Noise) (363151), Retro Gun Shot (363698), Retro Explosion (368591)
+- SamsterBirdies: Electronic door locking (758567)
+- magnuswaker: Metal Scrape (530075)
+- Autobot8299: Industrial Lever (835550)
+- Joachim_Berger: Panel.ogg (660527)
+- rubberduck9999: hydraulic office chair moving effect 03 (678454)
+- stumpbutt: retro explosion 4 sfx (630060)
+- CAT-FOX_ALEX: Impact-Retro Explosion 1 (859026)
+- qubodup: Retro Bit Explosion (814052)
+- modusmogulus: Retro Small Bomb Explosion (792520)
+- runningmind: explosion_enemy.wav (387862)
+- EVRetro: 8-bit damage sound.wav (501104)
+- cabled_mess: Lose_C_04 (350988), Hurt_C_09 (350927)
+- GameAudio: Spacey Teleport Rip 2 (220165)
+- BrickDeveloper171: Charge up 2 (610562)
+- Iridiuss: Energy/magic shot (519414)
+- StavSounds: laser-charge.wav (701702)
+- newagesoup: power-down-01.wav (348249)
+
+## Mega Mylo: voices
+Made with fish.audio text-to-speech in its own library voices (no real person, no known character is imitated).

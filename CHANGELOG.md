@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.110.0
+**Mega Mylo, rebuilt**
+- **A new first level.** New Bark City now plays like the opening of a real 16-bit classic: enemies you can hit from the ground, room to land, blocks you can see, and set pieces. A giant hornet drops out of the sky and takes the street down with it, you kick your way back up the walls, and something with a very big hose comes after you.
+- **Every other stage was checked for fairness** and fixed: no more jumps into an enemy, no more hits you can't avoid.
+- **The shot leaves the cannon** and flies at the height of the things you shoot at. New charge effect.
+- **Bigger buttons, further apart, with pictures on them.** One thumb between two buttons presses both. The size is in the options.
+- **Boss rooms stay clear of the buttons** on a sideways phone.
+- **A real title screen:** pick an option and Mylo shoots it. The SEANCON logo is the size it should be.
+- **It is painted now.** 138 pictures: Mylo, KC and Loki, all the enemies and bosses, eleven worlds and the story.
+- **Everybody talks.** All 180 lines are spoken. (Voices can be turned off in the options.)
+- **68 new sound effects** for shots, hits, doors, machines and explosions.
+
+**Legends of the Hidden Temple**
+- **All the pictures are in:** the teams, the host, the temple guards, the moat, the games, the artifacts and all sixty legend drawings.
+
 ## v0.109.3
 - Room to grow: the game shows' nearly 10,000 little voice files now travel in packs of about a dozen, so the app is about half as many files as before and there is space for thousands more pictures and sounds. Every line sounds exactly the same.
 - The first time you open a game show after this update, its voices are downloaded once more.

@@ -52,7 +52,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - SONGS (Dec 28): the owner's covers are in, docs/SOUND-SOURCES-MEGA.md; the last world's songs are cut with one switch in tools/mega/songs.py.
 - [ ] 8 FINAL WORLD: Bowlzo, Suckulon 1 + 2, ending, credits.
 - [ ] 9 EASE + POLISH: auto-charge switch, difficulty, button size, weapon wheel, checkpoints before bosses, stage times + ranks.
-- [ ] 10 GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
+- [x] 10 (Dec 29, v0.110.0) GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
 
 ## Notes per batch
 **1 MOVES (Dec 28).** `sim.js` stepHero: PH.slide/slideT = dash, adT = air dash, wall/kick/kickT = walls. State: p.sl (dash, 12 units high), p.ads (air
@@ -94,3 +94,8 @@ once(id) in megaShamb.js = plays by itself one time (sv.sc); THE STORY in the me
 `bowl` after world 3, `trap` + Loki's level after 5, `mid` after 7; core+ ends on Mylo jumping INTO THE BAG = the cliffhanger for batch 8 (the card says "comes with the next update": change it then).
 The worlds open ONE BY ONE now: ORDER = ocp mall grid cygnus truckstop saloon ship mill core (old saves keep their wins). Loki's sword = a LASER SWORD (owner), in the game and in the kit's words.
 Check by hand: s.debug.story('open'), s.debug.sceneTalk.
+
+**REWORK (Dec 28-29, v0.110.0).** Owner played the first level: shots too low, a car blocking the way, enemies too short to hit, blocks you can't see, a chicken that never lets go. New rules, tested by
+tests/mega-fair.mjs: a plain shot from the ground hits every ground enemy; nothing waits where you land; flyers give up; vanishing blocks blink before they go and come in a rhythm; parked things leave half the platform free.
+Set pieces (sim.js `ambush`, `eater`, `gloom`; pieces in build.js): fight in a closed stretch, floor breaks, wall kicks out, run from the hose. Batch 6 can use the same three for the other worlds.
+Buttons: act/kit.js makePad size + chord (a thumb between two buttons presses both). Voices + sounds: see docs/AI_STATE.md. Boss rooms: camera keeps them left of the buttons.
