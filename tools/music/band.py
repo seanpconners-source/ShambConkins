@@ -10,7 +10,7 @@ tools/music/songs.json is the one place to change something:
          out = another file name under assets/music/ (drop-ins with a name of their own: boss-any-1, dv-theme, louder-than-hell/<slot>/<name>), use = where it plays
          fade_in / fade_out, kbps, mono, short (a title card or fanfare: exact cut, no fade-in), gain (dB on top of the level)
   python3 -I tools/music/band.py [--only slug,slug] [--force] [--raw DIR]     makes what is missing, then writes
-     src/data/gameMusic.js (TUNES + TRACKS), docs/SOUND-SOURCES-MUSIC.md and the list for docs/CREDITS.md
+     src/data/gameMusic.js (TUNES, TRACKS, CREDITS), docs/SOUND-SOURCES-MUSIC.md and the music part of docs/CREDITS.md
 Only licences that allow a game to ship them and cut them: public domain, CC0, CC BY, CC BY-SA. Never NC or ND.
 """
 import json, os, re, subprocess, sys, urllib.parse, urllib.request, hashlib, time
@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = ROOT + '/assets/music/'
 DATA = ROOT + '/src/data/gameMusic.js'
-LUFS, MAX, KBPS = -16.0, 200, 160
+LUFS, MAX, KBPS = -16.0, 170, 128
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36'}
 OKAY = re.compile(r'^(CC0|PD|CC BY( 2\.0| 3\.0| 4\.0| 2\.5)?|CC BY-SA( 2\.0| 2\.5| 3\.0| 4\.0)?|OGA-BY 3\.0)$')
 
@@ -138,6 +138,31 @@ def write(J):
         q = facts[k]
         doc.append(f'| {q["title"]} | {q["artist"]} | {q["licence"]} | {", ".join(use.get(k, [])) or q.get("use", "")} | <{q["page"]}> |')
     open(ROOT + '/docs/SOUND-SOURCES-MUSIC.md', 'w', encoding='utf8').write('\n'.join(doc) + '\n')
+    # by artist: the About card's list (CREDITS in gameMusic.js) and docs/CREDITS.md. Rows: [artist, site, [[licence, [titles]], ...]]
+    by = {}
+    for k in tr:
+        q = facts[k]
+        site = re.sub(r'^https?://(www\.)?', '', q['page']).split('/')[0]
+        d = by.setdefault(q['artist'], [site, {}])
+        t = d[1].setdefault(q['licence'], [])
+        if q['title'] not in t:
+            t.append(q['title'])
+    rows = [[a, by[a][0], [[l, sorted(by[a][1][l], key=str.lower)] for l in sorted(by[a][1])]] for a in sorted(by, key=str.lower)]
+    s = open(DATA, encoding='utf8').read()
+    s = re.sub(r'/\*@@CREDITS\*/.*?/\*CREDITS@@\*/', lambda m: '/*@@CREDITS*/\nconst CREDITS=[\n' + ',\n'.join(' ' + js(r) for r in rows) + '\n];\n/*CREDITS@@*/', s, flags=re.S)
+    open(DATA, 'w', encoding='utf8').write(s)
+    c = open(ROOT + '/docs/CREDITS.md', encoding='utf8').read()
+    m0, m1 = '<!-- MUSIC (written by tools/music/band.py) -->', '<!-- /MUSIC -->'
+    text = [m0, '## The music (assets/music/jb-*, mc-* and the drop-ins named in docs/SOUND-SOURCES-MUSIC.md)',
+            'Real recordings by the artists below, each under the licence named (https://creativecommons.org/licenses/by/4.0/ and its older versions, '
+            'https://creativecommons.org/licenses/by-sa/4.0/, https://creativecommons.org/publicdomain/zero/1.0/). Cut to length, faded and levelled by us. '
+            'Every song with its own link: docs/SOUND-SOURCES-MUSIC.md. The same credits are on the game\'s About card.', '']
+    for a, site, ls in rows:
+        text.append(f'- **{a}** ({site}): ' + '; '.join(f'{l}: ' + ', '.join(f'"{t}"' for t in ts) for l, ts in ls))
+    text.append(m1)
+    text = '\n'.join(text)
+    c = re.sub(re.escape(m0) + '.*?' + re.escape(m1), lambda m: text, c, flags=re.S) if m0 in c else c.rstrip('\n') + '\n\n' + text + '\n'
+    open(ROOT + '/docs/CREDITS.md', 'w', encoding='utf8').write(c)
     size = sum(os.path.getsize(path(k, facts[k])) for k in tr)
     print(f'{len(tr)} songs, {size / 1e6:.0f} MB, {len(J["tunes"])} tunes')
     miss = sorted({x for v in J['tunes'].values() for x in v} - set(tr))

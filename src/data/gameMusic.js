@@ -3,7 +3,7 @@
 //  GAME_TUNES  engine (or game id) -> its tunes, so a game's songs come down behind it.
 //  TRACKS      song -> [title, artist, starts at, ends at (seconds), gain, length]. Which file says so: tools/music/songs.json,
 //              which also says where each one comes from and under which licence (docs/SOUND-SOURCES-MUSIC.md, docs/CREDITS.md).
-// To change a song: tools/music/songs.json (tunes + songs), then python3 -I tools/music/band.py. TUNES and TRACKS below are written by it.
+// To change a song: tools/music/songs.json (tunes + songs), then python3 -I tools/music/band.py. TUNES, TRACKS and CREDITS below are written by it.
 /*@@TUNES*/
 const TUNES={};
 /*TUNES@@*/
@@ -31,4 +31,8 @@ const GAME_TUNES={
 /*@@TRACKS*/
 const TRACKS={};
 /*TRACKS@@*/
-Object.assign(exports,{TUNES,GAME_TUNES,TRACKS});
+// the About card's list: [artist, site, [[licence, [titles]], ...]]
+/*@@CREDITS*/
+const CREDITS=[];
+/*CREDITS@@*/
+Object.assign(exports,{TUNES,GAME_TUNES,TRACKS,CREDITS});

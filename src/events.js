@@ -69,7 +69,7 @@ function applyEvent(run,profile,event,random=Math.random) {
   case 'team':run.mutation={remaining:3,won:0};message='Three cooperative rounds against the plumber brothers.';break;
   case 'horrorTrap':run.traps||=[];run.traps.push({node:pick(run.board.realms[run.board.nodes[p.node].realm].ids,random),owner:-1});message='Something has changed ahead.';break;
   case 'unlockFeature':profile.equipment=true;message=`Equipment locker opened. ${gainItem('heavy-champion-belt').message}`;break;
-  case 'musicCue':case 'musicGame':p.points+=2;if(kind==='musicGame'){game=resolveEncounterGame(a,{source:event.source});roulette=!game;}message='+2 points. A new original synth groove takes over.';break;
+  case 'musicCue':case 'musicGame':p.points+=2;if(kind==='musicGame'){game=resolveEncounterGame(a,{source:event.source});roulette=!game;}message='+2 points. Another song takes over.';break;
   case 'chaos':p.boost+=3;message='Next roll +3. The deck has shown mercy.';break;
   default:p.points+=3;message='+3 points.';break;
  }}
