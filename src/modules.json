@@ -1021,7 +1021,8 @@
   "src/engines/beatSong.js",
   "src/data/rhythmSongs.js",
   "src/data/cityLoading.js",
-  "src/engines/mw/loadScreen.js"
+  "src/engines/mw/loadScreen.js",
+  "src/data/templeSounds.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

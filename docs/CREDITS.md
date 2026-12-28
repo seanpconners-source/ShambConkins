@@ -29,6 +29,10 @@ The Doom engine in `src/engines/doom/` is a JS rebuild modelled closely on the o
 
 From myinstants.com, the search "family feud". Every sound with its link and where it plays: docs/SOUND-SOURCES-FEUD.md.
 
+## Legends of the Hidden Temple show sounds and songs (assets/music/loht-sfx, loht-theme, loht-run)
+
+From tpirepguide.com's page of the show's sounds (collected by Daniel Plewa and David Frangioso); the theme and the Temple Run song are files from the owner. What plays when: docs/SOUND-SOURCES-TEMPLE.md.
+
 ## The Price Is Right show sounds (assets/music/tpir-*)
 
 From two soundboards: realmofdarkness.net/sb/tpir and 101soundboards.com board 33350. Every sound on both, with links and what the game uses: docs/SOUND-SOURCES-TPIR.md.

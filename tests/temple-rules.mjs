@@ -12,6 +12,12 @@ for(const L of LEGENDS){ok(L.pages.length===5&&L.draw?.length===5,L.id+': 5 page
 const has=k=>CLIPS.has(k);for(const [k] of LINES)ok(has(k),'no voice: '+k);for(const L of LEGENDS){ok(has('T-'+L.id),'no voice: T-'+L.id);L.pages.forEach((_,i)=>ok(has(`L-${L.id}-${i}`),`no voice: L-${L.id}-${i}`));L.games.forEach((_,i)=>ok(has(`G-${L.id}-${i}`),`no voice: G-${L.id}-${i}`));L.q.forEach((_,i)=>ok(has(`Q-${L.id}-${i}`)&&has(`A-${L.id}-${i}`),`no voice: question ${L.id} ${i}`));}
 for(const [k,[p,at,len]] of CLIPS){const f=`assets/music/loht-vp-${p}.mp3`;if(!fs.existsSync(f)||fs.statSync(f).size<at+len){ok(false,`voice pack ${p} is too short for ${k}`);break;}}
 part(`${LEGENDS.length} legends, ${CLIPS.size} voices`);
+// ---- the show's real sounds: every name the engine asks for is in the pack, every take is inside the file, both songs are there
+{const {SOUNDS}=req('src/data/templeSounds.js'),src=fs.readFileSync(D+'sound.js','utf8'),used=new Set([...src.matchAll(/'(lh-[a-z]+)'/g)].map(m=>m[1])),size=fs.statSync('assets/music/loht-sfx.mp3').size;
+ for(const n of used)ok(SOUNDS[n]?.length,'no real sound: '+n);for(const n in SOUNDS){ok(used.has(n),'plays nowhere: '+n);for(const [at,len] of SOUNDS[n])ok(len>800&&at+len<=size,n+': outside the pack');}
+ const {SONGS}=req(D+'sound.js');const eng=fs.readFileSync('src/engines/hiddenTemple.js','utf8'),book=new Map([...eng.slice(eng.indexOf('const REAL={'),eng.indexOf('realOf=')).matchAll(/'?([\w-]+)'?:\['([\w-]+)',/g)].map(m=>[m[1],m[2]]));ok(book.size===12,'12 songs in the book: '+book.size);
+ for(const [k,v] of Object.entries(SONGS))if(v.folder)ok(book.has(v.folder),`SONGS.${k}: no song for the slot ${v.folder}`);for(const f of book.values())ok(fs.existsSync(`assets/music/loht-${f}.mp3`),'song '+f);
+ part(Object.keys(SOUNDS).length+' real sounds, '+book.size+' songs');}
 // ---- a round played twice by the same bots, once through a copy in the middle: the same to the last number
 function play(S,init,bot,max){const run=cut=>{let st=init();const m=[{s:3},{s:9}];let n=0;while(!st.over&&n<max){if(n===cut)st=JSON.parse(JSON.stringify(st));S.step(st,bot(st,m));n++;}return st;};const a=run(-1),b=run(200);return [a,same(a,b)];}
 const N=quick?3:8;

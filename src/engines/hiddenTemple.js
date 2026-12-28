@@ -59,6 +59,13 @@ async function hiddenTemple(s){
  const cut=(shot,o={})=>{if(o.doors)doors();Object.assign(S,CLEAR,{shot,shotT:G.T},o);};
  // ---------- voices: the clips are cut out of their packs and handed to the sound desk
  let U={};try{U=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
+ // the show's own songs (owner, Dec 28; docs/SOUND-SOURCES-TEMPLE.md) through G.book: SONGS.x.folder = the slot. Without its file a tune plays the
+ // recording it had before. a = where the song starts, g = brings them all to the level of the other songs (realMusic.js VOL). The five game songs are a
+ // minute long, like the games: one starts with GO and is over with the horn; dealt out, so none comes twice in a show
+ const REAL={theme:['theme',.44,.94],moat:['moat',.34,.66],steps:['steps',.34,.73],'game-1':['game-1',.32,.85],'game-2':['game-2',.34,1.15],'game-3':['game-3',.32,.97],'game-4':['game-4',.34,.83],'game-5':['game-5',.33,.68],
+  tour:['run',0,.57],run:['run',0,.57],win:['win',.28,.84],credits:['credits',.32,.74]},realOf=f=>{const q=REAL[f],url=q&&U['music:loht-'+q[0]];return url?[{id:'loht-'+q[0],name:'loht-'+q[0],url,a:q[1],b:0,g:q[2]}]:[];};
+ G.book={pick:()=>'',songs:realOf,next:f=>realOf(f)[0]||null,file:async q=>q};
+ const gameSongs=[1,2,3,4,5].filter(n=>realOf('game-'+n).length).sort(()=>Math.random()-.5);let gameNo=0;const gameSong=()=>{const n=gameSongs[gameNo++%gameSongs.length];G.music({...SONGS.game,id:'lohtGame-'+gameNo,tune:'lohtGame',folder:'game-'+n},1);};
  const packs=new Map(),have=new Set();
  async function voices(keys){const need=[...new Set(keys)].filter(k=>CLIPS.has(k)&&!have.has(k));await Promise.all(need.map(async k=>{have.add(k);const [p,at,n]=CLIPS.get(k),u=U['music:loht-vp-'+p];if(!u)return;if(!packs.has(p))packs.set(p,fetch(u).then(r=>r.arrayBuffer()).catch(()=>null));const b=await packs.get(p);if(b&&s.alive)SH.add(k,b.slice(at,at+n));}));}
  const speak=(k,who,text)=>{S.talk=who;S.talkT=G.T;return SH.clip(k,text,Math.max(1100,text.length*56));};
@@ -160,7 +167,7 @@ async function hiddenTemple(s){
     ev(e,q){const [n,k]=e;if(n==='ask'){const c=list[k];part='q';S.q={text:c.text,opts:c.opts,shown:0,at:[]};askT=G.T;void askT;void speak(`Q-${lg.id}-${c.i}`,'o',c.text);G.musicLevel(.35);}
      else if(n==='stomp'){SH.skip();part='';S.q.shown=3;SD.play('stomp');G.shake(5);G.vib(k===q.us?40:12);}
      else if(n==='right'){SD.play('right');call('stomp-ok',2);if(k===q.us){giveTo(q.by,25);SD.crowd('applause',.4);G.fx.text(G.W/2,G.H*.5,'+25',{col:'#7dff5a',size:44});}}
-     else if(n==='wrong'){SD.play('wrong');call('stomp-no',2);if(k===q.us)G.shake(8);}else if(n==='late'){SD.play('wrong');call('stomp-time',2);}else if(n==='nobody')call('nobody',2);
+     else if(n==='wrong'){SD.play('wrong');call('stomp-no',2);if(k===q.us)G.shake(8);}else if(n==='late'){SD.play('late');call('stomp-time',2);}else if(n==='nobody')call('nobody',2);
      else if(n==='bottom'){SD.play('bottom');SD.crowd('cheer',.55);if(extra.tb)return;call('bottom-'+Math.min(2,e[2]),2);}}};};
   let adv=[S.us,S.four.find(i=>i!==S.us)];
   if(want('steps')){S.stepSt=null;cut('steps',{doors:true,page:1});G.music(SONGS.think,.8);await nap(1.3);cut('host');await say('steps-hi');cut('relic',{showTitle:true});await tell('T-'+lg.id,'o',lg.title,{secs:2});
@@ -180,8 +187,8 @@ async function hiddenTemple(s){
   // ================= three Temple Games
   if(want('games')){S.pend=[0,0];
    for(let g=LAB.game||0;g<3;g++){const gm=lg.games[g],val=g===2?1:.5,duo=!!GAMES.KIND[gm[0]].duo,go=take=>({kind:gm[0],who:duo?2:g%2,skill:clamp(.26+skill*.36-take*.1,.1,.8),solo:duo&&alone,cat:lg.id==='cats'});S.game=gm;S.gameSt=GAMES.init(1,go(0));S.pop=[0,0];S.rv=null;cut('host',{doors:true});G.music(SONGS.jungle,.5);await say('g'+(g+1));cut('olmec');await tell(`G-${lg.id}-${g}`,'o',gm[3],{secs:.4,cuts:[[.3,()=>cut('game',{label:gm[1],demo:true})]]});
-    for(let take=0;;take++){const who=duo?2:g%2;S.pop=[0,0];S.rv=null;const q=await live({sim:GAMES,shot:'game',key:'gameSt',duo,field:VW.gameField,over:.5,opts:go(take),before:async()=>{G.music(SONGS.game,1);if(!alone&&!duo)await flag(`${S.names[who].toUpperCase()}, YOU'RE UP!`,real&&real.me!==who?'your partner plays this one':'');else if(!alone&&duo&&G.np>1)await flag('BOTH OF YOU!',`${S.names[0]}: left side · ${S.names[1]}: right side`);},go(){SD.play('go');},
-      ev:(e,q2)=>{VW.gameEv(e,G.W,G.H,q2);SD.game(e,q2);if(e[0]==='ten')call('time10',2);if(e[0]==='point'&&!e[1])G.vib(14);if(e[0]==='ouch'&&!e[1]){G.shake(8);G.vib(40);}if(e[0]==='fall'&&!e[1])G.shake(8);if(e[0]==='end')SD.play('horn');}});
+    for(let take=0;;take++){const who=duo?2:g%2;S.pop=[0,0];S.rv=null;const q=await live({sim:GAMES,shot:'game',key:'gameSt',duo,field:VW.gameField,over:.5,opts:go(take),before:async()=>{if(!gameSongs.length)G.music(SONGS.game,1);SD.play('clock');if(!alone&&!duo)await flag(`${S.names[who].toUpperCase()}, YOU'RE UP!`,real&&real.me!==who?'your partner plays this one':'');else if(!alone&&duo&&G.np>1)await flag('BOTH OF YOU!',`${S.names[0]}: left side · ${S.names[1]}: right side`);},go(){SD.play('go');if(gameSongs.length)gameSong();},
+      ev:(e,q2)=>{VW.gameEv(e,G.W,G.H,q2);SD.game(e,q2);if(e[0]==='ten')call('time10',2);if(e[0]==='point'&&!e[1])G.vib(14);if(e[0]==='ouch'&&!e[1]){G.shake(8);G.vib(40);}if(e[0]==='fall'&&!e[1])G.shake(8);if(e[0]==='end'){SD.play('horn');if(gameSongs.length)G.music(null);}}});if(gameSongs.length)G.music(SONGS.jungle,.5);
      const w=q.win;if(w!==1){S.pend[0]+=val;giveTo(duo?null:who,duo?60:40);}if(w!==0)S.pend[1]+=val;cut('trio',{side:w===1?1:0,cheer:1,showPend:true,gave:[val,G.T+.4]});SD.crowd('cheer',.5);SD.play('pendant');await say(w<0?'tie':w===0?'win-us':'win-them',{secs:1.6});
      // out after the last game: one more go at it, if you like
      if(g===2&&S.pend[0]<S.pend[1]){const p0=[...S.pend];cut('trio',{mood:'sad',cheer:-1,showPend:true});await say('games-out');if(!await lost('THEY HAVE MORE PENDANTS!',null))return bye(false,'out at the Temple Games');await say2('take-'+(1+take%2));S.pend=[p0[0],p0[1]-val];continue;}break;}}
@@ -200,13 +207,13 @@ async function hiddenTemple(s){
    S.runSt=TEMPLE.sim.init(seedT,{pend:[1,pend-1],solo:false});S.runSt.key=seedT;S.T=S.runSt;S.gate=0;S.gateBusy=true;S.overT=null;cut('run');SD.play('gate');{const l=LINE.get('gate').t,v=title('gate','k',l),t0=G.T;let done=false;v.then(()=>{done=true;});await T.step({skippable:true,frame(){S.gate=clamp((G.T-t0-.5)/2.2,0,1);if(done||st.fast)this.end();},tap(){if(this.t>.4){SH.skip();this.end();}},auto(){this.end();}});S.cc=null;S.gate=1;S.gateBusy=false;}
    // seat 0 of the sim = whoever goes first
    const sim=flip?{...base,step:(t,i)=>TEMPLE.sim.step(t,[i[1],i[0]]),bot:(t,i,k,m)=>TEMPLE.sim.bot(t,1-i,k,m)}:base;let near=false;S.msgs=[];const said=new Set();
-   res=await live({sim,shot:'run',key:'runSt',field:SHOT.runField,noCount:true,over:4.2,opts:{pend:[1,pend-1],solo:false},act:(id,t)=>/^in/.test(id)&&t.state==='gate'?{x:+id[2],y:.5}:null,before:async()=>{G.music(SONGS.run,1);},
+   res=await live({sim,shot:'run',key:'runSt',field:SHOT.runField,noCount:true,over:4.2,opts:{pend:[1,pend-1],solo:false},act:(id,t)=>/^in/.test(id)&&t.state==='gate'?{x:+id[2],y:.5}:null,before:async()=>{G.music(SONGS.run,1);SD.play('clock');},
     each(t){S.T=t;if(t.over&&S.overT==null){S.overT=G.T;if(!t.won){SD.crowd('aww',.6);G.music(null);}}const c=Math.ceil(t.left/60);for(const [n,k] of [[120,'t2'],[60,'t1'],[30,'t30'],[10,'t10']])if(c<=n&&c>n-3&&!said.has(k)){said.add(k);call(k,2);}if(c<=10&&c!==S.lastC){S.lastC=c;SD.play('tick');}S.msgs=S.msgs.filter(m=>G.T-m.t<1.2);},
     ev(e,t){const [n,a,b]=e;SD.run(e,t);if(n==='msg'){S.msgs.push({text:a,t:G.T});if(/BACKWARDS/.test(a))call('mk-back',2);else if(/FIRST/.test(a)&&/BASE|MIDDLE/.test(a))call('mk-order');}
      else if(n==='enter'){giveTo(alone?null:flip?1-t.who:t.who,t.hasRelic?0:10);if(t.hasRelic)return;if(a===t.relicAt&&!near){near=true;call('relic-near',2);}else if(!t.rooms[a].solved&&!t.rooms[a].guard?.on)call('go-'+b,2);}
      else if(n==='solved'){G.flash('#ffe9a0',.12);G.vib(25);if(!t.rooms[t.g.room]?.guard)call('door');}else if(n==='locked')call('locked');else if(n==='wrong')call('wrong');
      else if(n==='guard'){G.shake(16);G.flash('#ff3a1a',.25);G.vib(160);call('guard',2);}else if(n==='give'){call('guard-free',2);}else if(n==='taken'){call(t.who===1&&!t.over?'second':'guard-out',2);if(!t.over)S.msgs=[];}
-     else if(n==='relic'){G.shake(10);G.flash('#fff2a0',.5);call('relic',2);SD.crowd('cheer',.8);G.music(SONGS.escape,1);giveTo(alone?null:flip?1-t.who:t.who,100);}else if(n==='half')call('half-got',2);else if(n==='out'){S.overT=G.T;SD.crowd('cheer',1);G.music(SONGS.win,.9);call('win-1',2);}}});
+     else if(n==='relic'){G.shake(10);G.flash('#fff2a0',.5);call('relic',2);SD.crowd('cheer',.8);if(!realOf('run').length)G.music(SONGS.escape,1);/* the real song goes on to the end of the run */giveTo(alone?null:flip?1-t.who:t.who,100);}else if(n==='half')call('half-got',2);else if(n==='out'){S.overT=G.T;SD.crowd('cheer',1);G.music(SONGS.win,.9);call('win-1',2);}}});
    teamT.ids=ids0;S.names=nm0;if(res.won)giveTo(null,150+Math.ceil(res.left/60));
    if(res.won){cut('trio',{cheer:1,holdUp:true});SD.play('win');SD.crowd('cheer',1);await nap(2.6);cut('crowd');await nap(1.6);cut('olmec');await say('olmec-win');}
    else{G.music(SONGS.sad,.7);cut('trio',{mood:'sad',cheer:-1});await say(res.left<=0?'lose-time':'lose-guard',{cuts:[[.55,()=>cut('crowd',{crowdSad:true})]]});cut('olmec');await say('olmec-lose');}}
@@ -225,7 +232,7 @@ async function hiddenTemple(s){
   G.music(won?SONGS.win:SONGS.lounge,.5);const loot=[];
   for(const [k,p] of list)if(p){const name=p[1];await s.getReady?.(['prize:'+SP.photoKey(p[0])],{decode:false});let i2=null;for(let t=0;t<(st.fast?1:40)&&s.alive;t++){i2=SP.prizePhoto(p[0]);if(i2?.naturalWidth||i2?.width)break;await wait1(70);}if(!loot.length){cut('olmec',{doors:true});await nap(.8);}cut('prize',{prizeIt:{name,emoji:p[3]},prizeImg:i2||null,prizeT:G.T});SD.play('reveal');SD.crowd('cheer',.45);await say(k);await nap(1.9);loot.push(name);}
   cut('trio',{cheer:1,holdUp:won});SD.crowd('applause',.5);await say(won?'bye-win':'bye-lose',{cuts:[[.2,()=>cut('host')],[.76,()=>cut('trio',{cheer:1,holdUp:won,pose:'wave'})]]});
-  cut('credits',{credT:G.T});G.music(SONGS.theme,1);SD.crowd('applause',.4);await T.step({frame(){if(S.credEnd&&this.t>3||st.fast||this.t>60)this.end();},tap(){if(this.t>.8)this.end();},auto(){this.end();}});G.music(null);
+  cut('credits',{credT:G.T});G.music(SONGS.credits,1);SD.crowd('applause',.4);await T.step({frame(){if(S.credEnd&&this.t>3||st.fast||this.t>60)this.end();},tap(){if(this.t>.8)this.end();},auto(){this.end();}});G.music(null);
   const sc=S.pts.map(v=>Math.round(v)),text=`${S.names.join(' & ')}, the ${TEAM[S.teams[S.us].team].name}: ${won?'out of the temple!':label}${loot.length?' · won '+loot.join(', '):''}`;
   // two of you are ONE team: the result is the team's (won = out of the temple with the artifact), each one's points stand beside it
   if(!alone){s.cooperative=true;s.teamResult={kind:'survival',title:won?'OUT OF THE TEMPLE!':'The temple keeps it',text,won:!!won,tied:false,humanTotal:sc[0]+sc[1],cpuTotal:0,cpuScores:[0,0],duration:0};}
