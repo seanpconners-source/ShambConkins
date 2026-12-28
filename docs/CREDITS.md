@@ -33,6 +33,10 @@ From myinstants.com, the search "family feud". Every sound with its link and whe
 
 From tpirepguide.com's page of the show's sounds (collected by Daniel Plewa and David Frangioso); the theme and the Temple Run song are files from the owner. What plays when: docs/SOUND-SOURCES-TEMPLE.md.
 
+## Mega Mylo songs (assets/music/mm-*)
+
+Covers played by the owner. Which plays where: docs/SOUND-SOURCES-MEGA.md.
+
 ## The Price Is Right show sounds (assets/music/tpir-*)
 
 From two soundboards: realmofdarkness.net/sb/tpir and 101soundboards.com board 33350. Every sound on both, with links and what the game uses: docs/SOUND-SOURCES-TPIR.md.

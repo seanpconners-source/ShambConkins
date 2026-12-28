@@ -1,0 +1,28 @@
+// Mega Mylo's songs (the owner's covers), assets/music/mm-<name>.mp3: [jump at, seconds back (0 0 = plays once), loudness].
+// Made by tools/mega/songs.py: don't edit by hand. Which song plays where: src/engines/megaShamb.js.
+const SONGS={title:[18.89, 10.757, 0.43],
+ password:[62.27, 36.905, 0.41],
+ opening:[80.77, 43.0, 0.39],
+ vile1:[20.52, 16.454, 0.51],
+ vile2:[50.52, 27.646, 0.39],
+ zero:[27.27, 13.325, 0.43],
+ demo:[57.52, 27.667, 0.44],
+ select:[44.02, 23.04, 0.48],
+ start:[0, 0, 0.45],
+ octopus:[85.52, 48.588, 0.4],
+ penguin:[75.02, 32.807, 0.39],
+ mammoth:[99.02, 53.005, 0.4],
+ kuwanger:[126.27, 60.799, 0.44],
+ chameleon:[62.77, 33.823, 0.4],
+ mandrill:[95.27, 50.062, 0.4],
+ eagle:[66.27, 31.022, 0.43],
+ armadillo:[107.02, 55.293, 0.41],
+ boss1:[10.93, 8.333, 0.49],
+ boss2:[47.27, 28.151, 0.43],
+ clear:[0, 0, 0.38],
+ weapon:[16.26, 8.635, 0.41],
+ select2:[25.02, 16.382, 0.41],
+ sigma1:[102.27, 49.168, 0.51],
+ sigma2:[114.02, 61.489, 0.43],
+ light:[26.27, 15.372, 0.44]};
+Object.assign(exports,{SONGS});

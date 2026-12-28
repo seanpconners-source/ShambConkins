@@ -49,6 +49,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [ ] 5 CAMPAIGN: worlds one by one, map with replay of beaten worlds, save per checkpoint, old saves keep working.
 - [ ] 6 SCRIPTED SEQUENCES: chases (the vacuum eats the floor behind you), falling lifts, KC rescues, one per world.
 - [ ] 7 X PARTS: Loki's old capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
+- SONGS (Dec 28): the owner's covers are in, docs/SOUND-SOURCES-MEGA.md; the last world's songs are cut with one switch in tools/mega/songs.py.
 - [ ] 8 FINAL WORLD: Bowlzo, Suckulon 1 + 2, ending, credits.
 - [ ] 9 EASE + POLISH: auto-charge switch, difficulty, button size, weapon wheel, checkpoints before bosses, stage times + ranks.
 - [ ] 10 GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).

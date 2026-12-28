@@ -50,7 +50,7 @@ const LATER={'trun:':['raiders-ball-run','midwest'],'city:':['midwest'],'music:m
 // what Family Squabble shares with other shows: bodies (until its own are in), crowd, names, ads, trailers. Added to a prefix that's there already
 for(const k of ['wof:body','dv:body','wm:set-audience','music:ann-nm','music:cm-','clip:','music:tpir-v-ep-ad-','show:ad-'])(LATER[k]=LATER[k]||[]).push('family-squabble');
 // Legends of the Hidden Temple: its voices, and the ads, trailers and prizes it shares
-LATER['music:loht-']=['hidden-temple'];for(const k of ['music:cm-','clip:','music:tpir-v-ep-ad-','show:ad-','prize:'])(LATER[k]=LATER[k]||[]).push('hidden-temple');
+LATER['music:loht-']=['hidden-temple'];LATER['music:mm-']=['mega-shamb'];for(const k of ['music:cm-','clip:','music:tpir-v-ep-ad-','show:ad-','prize:'])(LATER[k]=LATER[k]||[]).push('hidden-temple');
 // the act-kit games of Dec 24: their own picture folders (assets/art/<kit>), and the 3D bodies some of them share
 const KITS={kart:'rainbow-road-kart kart-grand-prix-pass kart-time-trial rainbow-balloon-battle',elite:'pokemon-elite-four',paper:'paper-route',guts:'aggro-crag',pump:'housewives-pump',tequila:'tequila-bar',newly:'newlywed-spirit game-show-guide',temple:'hidden-temple game-show-guide',rpg:'shamb-golf-story',redrum:'redrum-words',grossman:'box-office-bomb',video:'movie-link',sur:'sur-last-call',work:'get-weird',lucy:'lucy-chocolates',gates:'gate-army',waste:'thunder-rally',metal:'louder-than-hell',mega:'mega-shamb',persia:'shamb-of-persia'},BODIES3D=['shamb-golf-story','shamb-of-persia','crash-chase','shamb-fighter'];
 LATER['music:boss-']=[];LATER['music:jb-shred']=['shred-hero'];LATER['music:jb-twist']=['tarantino-twist'];LATER['music:jb-buff']=['little-buff-boys'];

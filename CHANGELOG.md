@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased (next release: v0.109.2)
+**Mega Mylo has its own soundtrack**
+- 25 songs played by Sean himself: one for every world, the title, the map, bosses, a new weapon, the story, and a special one for the moment Loki shows up. They go round without a gap.
+
 **Legends of the Hidden Temple sounds like the show**
 - **The show's own music**: the theme, the moat, the Steps of Knowledge, five songs for the Temple Games, Olmec's tour, the whole three-minute Temple Run, the victory and the credits.
 - **The show's own sounds**: the gong, the buzz-in, the doors, the gate, the Temple Guards' drumroll, the pots, the Silver Monkey, Medusa, the horn when time is up and more.
