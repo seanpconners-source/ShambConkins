@@ -4,6 +4,7 @@
 - **Mega Mylo moves like Mega Man X**: a DASH button (low enough for tunnels, once more in the air), far jumps out of a dash, sliding down walls and kicking off them to climb. The picture is sharp on phones now.
 - **Mega Mylo has a new first level, New Bark City**: a highway through a city built by dogs, burst hydrants that throw you up, walls to climb, robot mailmen, dogcatchers, the Pound-o-Tron, and Lord Suckulon, the vacuum cleaner Mylo is afraid of. Somebody out of the old stories shows up at the end.
 - **Be Loki**: a whole level as the most dangerous dog there is. Sword, blaster, double jump, crowds of little vacuums, three giants to cut in half, and a dragon made of leaf blowers.
+- **A story**: Lord Suckulon sucks Sean and Amber off the couch, and one scared dog goes after them. Scenes before and after every world, and the worlds open one after the other. Watch it all again under THE STORY.
 **New names** (saves, high scores and unlocks stay as they are)
 - Shambtal Kombat is now **Bonestorm**, the game Bart wanted for Christmas.
 - Shamb Golf Story is now **Once Upon a Par**.

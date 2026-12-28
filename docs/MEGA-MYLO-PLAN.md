@@ -43,7 +43,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
       ("41 CUT"). HUGE enemies = the kit's giant-vac, giant-washer, giant-blower (4x his size): break the legs, then a slow-motion TAP = one cut, the two halves
       slide apart (poses cut-a / cut-b). Scripted: a lift fight, running down a falling giant's arm, the dragon chase, last giant right over the cages, he walks
       away without looking back. Everything needed is started: bosses.js finale() (land, raise, slash, blast, guard), drawHeroLoki, w.slash, w.ray, w.dark.
-- [ ] 4 STORY ENGINE: cutscene player (pictures or drawn stand-ins, typed bubbles, skip), opening, one scene before + after each world.
+- [x] 4 STORY ENGINE: cutscene player (pictures or drawn stand-ins, typed bubbles, skip), opening, one scene before + after each world.
 - [ ] 5 CAMPAIGN: worlds one by one, map with replay of beaten worlds, save per checkpoint, old saves keep working.
 - [ ] 6 SCRIPTED SEQUENCES: chases (the vacuum eats the floor behind you), falling lifts, KC rescues, one per world.
 - [ ] 7 X PARTS: Loki's old capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
@@ -84,3 +84,10 @@ then 'cut' = finish(): w.slash, w.halves), things swarm (shuts the room until al
 bot(w) = plays it (tests, autopilot). Drawn in megaShamb.js lokiHero / lokiBack; pictures hero-loki, giant-*, foe-vacling (new slot, kit now 136: the zip on
 Drive has 135 until it is made again). Menu: BE LOKI (after New Bark City), and by itself after the fifth machine (sv.loki). Test tests/mega-loki.mjs (test:core).
 Three hits of FIRE feel is only bot-tested; health 56, takes a third off every hit.
+
+**4 STORY ENGINE (Dec 28).** `src/engines/mega/scene.js` makeScenes: CS.play(id) shows SCENES[id] of `src/data/megaStory.js` (shots with a place, people, an effect and lines;
+the old talk box, plus `tell` = the narrator, sean, amber). A picture `scene-<p>` from the kit wins over the drawn shot (the "<world>-after" shots have no slot on purpose).
+once(id) in megaShamb.js = plays by itself one time (sv.sc); THE STORY in the menu shows all seen ones again. Order: open -> New Bark City -> arcade -> per world `k`, meet, stage, `k+`;
+`bowl` after world 3, `trap` + Loki's level after 5, `mid` after 7; core+ ends on Mylo jumping INTO THE BAG = the cliffhanger for batch 8 (the card says "comes with the next update": change it then).
+The worlds open ONE BY ONE now: ORDER = ocp mall grid cygnus truckstop saloon ship mill core (old saves keep their wins). Loki's sword = a LASER SWORD (owner), in the game and in the kit's words.
+Check by hand: s.debug.story('open'), s.debug.sceneTalk.
