@@ -89,6 +89,17 @@ function makeRider(St,G,A,{sheet=0,id=null,helm='horn',tint=[1,1,1],seed=0}={}){
    // ---- the head
    if(!noHead){r.head();const an=r.lean*1.25,nx=q.neck[0],ny=own?q.neck[1]:172,dx=nx-sx,dy=ny-sy0-15,hx=sx+dx*Math.cos(an)-dy*Math.sin(an),hy=sy0+dx*Math.sin(an)+dy*Math.cos(an)-bob*.35,h=V(hx,hy-r.pop*8),z=HP/(HP*.225)*36*(1+.42*r.pop)*m;const ha=rot+an*.8*sy+r.pop*.12*(r.rs||1);const co=Math.cos(ha),si=Math.sin(ha),R2=[0,1,2].map(i=>RX[i]*co-UX[i]*si),U2=[0,1,2].map(i=>(RX[i]*si+UX[i]*co)*Math.sign(sy));B.use(ht,{flash});B.board(h[0],h[1],h[2],z,z,[0,0,1,1],{right:R2,up:U2,anchor:.44,a,r:dim,g:dim,b:dim});r.hp=h;}},
   free(){R.freeTexture(ht);}};return r;}
+// ---- the King's daughter from behind (princess-ride-back, 1200 x 900): her picture stays whole and as it is; the beast's wings bend out from the
+// shoulders, its legs and tail trail, the whole thing leans into a turn. 150 px = 1 m, so she's as big as any of us on a bigger beast.
+function makeRoyal(St,G,A){const {R}=St;let tex=null;const NX=28,NY=9,r={ph:0,roll:0,amp:.7,vx:0,vy:0,lag:0,
+  step(dt,q={}){r.vx+=((q.vx||0)-r.vx)*Math.min(1,dt*7);r.vy+=((q.vy||0)-r.vy)*Math.min(1,dt*6);const work=clamp(.62+r.vy*.045,.25,1.2);r.amp+=(work-r.amp)*Math.min(1,dt*4);r.ph+=lerp(4.6,8.4,clamp(work,0,1))*dt;r.roll+=(clamp(r.vx*-.045,-.95,.95)-r.roll)*Math.min(1,dt*6);r.lag+=(clamp(r.vx*-.05,-1,1)-r.lag)*Math.min(1,dt*3);},
+  draw(B,F,X,Y,Z,{scale=1,r:cr=1,g:cg=1,b:cb=1}={}){const im=A.pic('princess-ride-back');if(!im)return false;if(!tex)tex=R.texture(im,{mips:true});const m=scale/150,c=Math.cos(r.roll),s=Math.sin(r.roll),RX=F.r,UX=F.u,bob=-Math.sin(r.ph-.7)*13*r.amp,G2=[];
+   for(let i=0;i<=NY;i++){const y=900*i/NY,row=[];for(let j=0;j<=NX;j++){const x=1200*j/NX,d=x<600?-1:1,q=clamp((Math.abs(x-600)-185)/395,0,1),e=q*q*(3-2*q),fold=Math.max(0,Math.cos(r.ph-q*1.1-.3));
+     let px=x,py=y;if(e>0){const al=(.02+r.amp*.52*Math.sin(r.ph-q*1.1)-.16*fold*q*r.amp)*e,sx=600+d*185,sy=455,dx=(x-sx)*(1-.13*fold*e*r.amp),dy=y-sy,ca=Math.cos(al),sa=Math.sin(al)*d;px=sx+dx*ca+dy*sa;py=sy-dx*sa+dy*ca;}
+     const k=clamp((y-600)/290,0,1)*(1-e);px+=(r.lag*70*k+Math.sin(r.ph*.55+k*2.2)*13*k)*k;const t1=clamp((400-y)/380,0,1)*(1-e);px-=r.lag*16*t1;
+     const wx=(px-600)*m,wy=(430-py+bob*(1-e*.5))*m,xx=wx*c+wy*s,yy=-wx*s+wy*c;row.push([X+RX[0]*xx+UX[0]*yy,Y+RX[1]*xx+UX[1]*yy,Z+RX[2]*xx+UX[2]*yy,x/1200,y/900]);}G2.push(row);}
+   B.use(tex,{});for(let i=0;i<NY;i++)for(let j=0;j<NX;j++){const a=G2[i][j],b=G2[i][j+1],e=G2[i+1][j+1],f=G2[i+1][j];B.free4(a[0],a[1],a[2],b[0],b[1],b[2],e[0],e[1],e[2],f[0],f[1],f[2],a[3],a[4],b[3],b[4],e[3],e[4],f[3],f[4],cr,cg,cb,1);}return true;},
+  free(){if(tex)R.freeTexture(tex);tex=null;}};return r;}
 // front view: neck, chest and head of the beast in ink, drawn over the saddle (a painted front, slot rider-p1-front / rider-p2-front, wins)
 const beast=i=>AR0().cv(260,330,(g,w)=>{const c=w/2,C=i?['#4a3f3a','#2c2523','#6a5a50','#e0a63a','#a86a18']:['#f0e4c6','#c9b48a','#fff8e4','#e8b06a','#a86a34'],P=(f,col,lw=5)=>{g.beginPath();f(g);g.closePath();g.fillStyle=col;g.fill();g.lineWidth=lw;g.strokeStyle=INK;g.lineJoin='round';g.stroke();};
  P(q=>{q.moveTo(c-62,120);q.bezierCurveTo(c-86,190,c-70,270,c,322);q.bezierCurveTo(c+70,270,c+86,190,c+62,120);},C[1]);g.save();g.beginPath();g.ellipse(c-10,190,46,96,0,0,7);g.fillStyle=C[0];g.fill();g.restore();for(let k=0;k<4;k++){g.beginPath();g.arc(c,170+k*34,34-k*5,.25,PI-.25);g.lineWidth=3;g.strokeStyle='rgba(13,10,12,.5)';g.stroke();}
@@ -98,4 +109,4 @@ const beast=i=>AR0().cv(260,330,(g,w)=>{const c=w/2,C=i?['#4a3f3a','#2c2523','#6
  P(q=>{q.moveTo(c-24,92);q.quadraticCurveTo(c,74,c+24,92);q.quadraticCurveTo(c+18,150,c,186);q.quadraticCurveTo(c-18,150,c-24,92);},C[3]);P(q=>{q.moveTo(c-20,128);q.quadraticCurveTo(c,146,c+20,128);q.quadraticCurveTo(c+12,156,c,164);q.quadraticCurveTo(c-12,156,c-20,128);},C[4],4);g.fillStyle=INK;for(const s of [-1,1]){g.beginPath();g.ellipse(c+s*8,106,3,5,0,0,7);g.fill();}});
 const AR0=()=>require('src/engines/metal/art.js'),BT=new Map();
 function freeParts(){for(const e of PARTS.values()){try{e.R.freeTexture(e.tex);}catch{}}PARTS.clear();}
-Object.assign(exports,{makeRider,drawHelm,HELMS,RIG,freeParts,beast});
+Object.assign(exports,{makeRider,makeRoyal,drawHelm,HELMS,RIG,freeParts,beast});

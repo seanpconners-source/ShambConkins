@@ -15,7 +15,7 @@ for(const L of STAGES){if(L.extra)continue;const k=L.k;ok(SLOTS['cover-'+k]&&SLO
 for(const p of [1,2]){ok(RIDE.every(q=>SLOTS['rider-p'+p].poses.includes(q)),`rider ${p}: poses`);ok(SLOTS[`rider-p${p}-front`],`rider ${p}: front`);}for(const id of ['fire','roll','drop'])ok(PADS.includes(id)&&PADS.includes(id+'-down'),`pad ${id}`);for(const h in HELMS)ok(HELM[h]&&SLOTS['helm-'+h].poses.length===5,`helmet ${h}`);SIGNS.forEach(([t],i)=>ok(SLOTS['sign-'+(i+1)]?.what.includes(t+'.'),`sign ${i+1}: ${t}`));
 for(const n of [...SCENES,'map'])ok(SLOTS[n]&&SLOTS[n+'-tall']&&SLOTS[n+'-fold'],`${n}: three shapes`);
 // the story pages: a painting slot for every panel without a player's face, and no slot without a panel
-const pages=new Set(),add=L=>{for(const P of L)if(!(P.in||[]).some(a=>a[0]==='head'||a[0]==='fly'||a[0]==='princess'))pages.add(P.id);};add(ST.PROLOGUE);for(const T of [ST.PRE,ST.POST])for(const k in T)add(T[k]({}).page);for(const e in ST.ENDINGS)add(ST.ENDINGS[e].page({}));
+const pages=new Set(),add=L=>{for(const P of L)if(P.id.startsWith('princess-')||!(P.in||[]).some(a=>a[0]==='head'||a[0]==='fly'||a[0]==='princess'))pages.add(P.id);};add(ST.PROLOGUE);for(const T of [ST.PRE,ST.POST])for(const k in T)add(T[k]({}).page);for(const e in ST.ENDINGS)add(ST.ENDINGS[e].page({}));
 for(const id of pages)ok(PAGES[id],`panel ${id} has no slot`);for(const id in PAGES)ok(pages.has(id),`page-${id}: no such panel`);
 // who loads it, and when
 const all=new Set([...COMMON,...[...Object.keys(WORLDS),...Object.keys(EXTRA)].flatMap(ofStage),...[...SCENES,'map'].flatMap(n=>[n,n+'-tall',n+'-fold'])]);for(const n of names)ok(all.has(n)||/^(cover|page)-/.test(n),`${n} is never loaded`);

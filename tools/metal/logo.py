@@ -5,7 +5,7 @@ assets/keyart/louder-than-hell-logo.webp (Arcade, 1100 wide). Without it nothing
     python3 -I tools/metal/logo.py [--line out.png] [--top other-logo.png --out dir]        (numpy, scipy, pillow)"""
 import sys,os
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage as nd
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));O=R+'/assets/originals/metal/'
 arg=lambda k:sys.argv[sys.argv.index(k)+1] if k in sys.argv else None
@@ -22,9 +22,16 @@ def line(cap=230,gap=26):
     D=Image.new('RGBA',(W+gap*2,up+dn));x=0
     for im,b in P:D.alpha_composite(im,(x,up-b));x+=im.width+gap
     return D.crop(D.getbbox())
-def both(top,W=1600):
-    T=top.crop(top.getbbox());T=T.resize((W,round(T.height*W/T.width)),Image.LANCZOS);L=line();w=round(W*.84);L=L.resize((w,round(L.height*w/L.width)),Image.LANCZOS)
-    y=T.height+round(W*.006);D=Image.new('RGBA',(W,y+L.height));D.alpha_composite(T,(0,0));D.alpha_composite(L,((W-w)//2,y));return D
+def red(im):   # the owner wants the line under it in red: the same painted chrome, only its silver turned into hot red metal (dark ink stays ink)
+    a=np.asarray(im).astype(float);l=a[...,:3]@[.3,.59,.11];K=np.array([0,38,90,150,205,255.]);C=np.array([[8,3,6],[52,2,8],[158,8,14],[226,22,16],[255,92,34],[255,226,150.]])
+    o=np.dstack([np.interp(l,K,C[:,i]) for i in range(3)]+[a[...,3]]);return Image.fromarray(o.clip(0,255).astype('uint8'),'RGBA')
+def both(top,W=1600):   # the red line is WIDER than the steel letters and lies over their bottom edge (owner), lifted off them by a dark edge and a shadow
+    T=top.crop(top.getbbox());w=round(W*.86);T=T.resize((w,round(T.height*w/T.width)),Image.LANCZOS);L=red(line());L=L.resize((W-40,round(L.height*(W-40)/L.width)),Image.LANCZOS)
+    y=T.height-round(L.height*.3);dx=50;D=Image.new('RGBA',(W+dx,y+L.height+34));D.alpha_composite(T,((W-w)//2+dx,0))  # dx = how far the red line sits to the left of the middle (owner)
+    al=Image.new('L',D.size,0);al.paste(L.getchannel('A'),(20,y))
+    ink=al.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.GaussianBlur(1.6));sh=Image.new('L',D.size,0);sh.paste(ink,(0,12));sh=sh.filter(ImageFilter.GaussianBlur(9))
+    for m,c in ((sh.point(lambda v:round(v*.8)),(0,0,0)),(ink,(14,2,6))):q=Image.new('RGBA',D.size,c+(0,));q.putalpha(m);D.alpha_composite(q)
+    D.alpha_composite(L,(20,y));D=D.crop(D.getbbox());return D.resize((W,round(D.height*W/D.width)),Image.LANCZOS)
 if __name__=='__main__':
     if arg('--line'):line().save(arg('--line'));sys.exit()
     src=arg('--top') or O+'heavy-metal-logo.png'
