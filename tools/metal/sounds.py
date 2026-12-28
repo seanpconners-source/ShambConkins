@@ -46,6 +46,12 @@ ROWS={
  'beam-note':([[L('165393',d=.8),L('212606',d=.5,g=-6,sp=.8)]],-13,.15),'beam-hammer':([[L('521972',sp=.7),L('475221',d=1,g=-1,sp=.7),L('482993',d=1.1,g=-7)]],-12,.4),
  'beam-chain':([[L('440069',d=.5,sp=.7),L('326868',d=.8,at=.18,g=-2,sp=.75)]],-14,.3),'beam-amp':([[L('881275',d=.9),L('136542',d=.7,g=-3,sp=.8)]],-13,.3),
  'hum':([[L('853286',d=.9,g=-3),L('synth:hum',0,.9)]],-18,.4),'spit':([[L('447929',d=.6)],[L('751338'),L('445109',g=-4,sp=.8)]],-15,.15),
+ # blood (owner, Dec 28: "doom level bloody violence"): somebody bursts, somebody big bursts, what's left hits the ground, a headliner comes apart.
+ # fd-* = the splat and bite sounds of Freedoom (BSD, already in the game for DOOM), synth:wet = our own bubbles and torn cloth
+ 'gore':([[L('fd-SLOP',d=.6),L('synth:wet1',0,.5,-3),L('mws-punch-1',d=.45,g=-3,sp=.8)],[L('fd-SLOP',.18,.6,sp=1.18),L('synth:wet2',0,.5,-2),L('mws-punch-2',d=.45,g=-3,sp=.75)],[L('fd-SLOP',d=.55,sp=.86),L('synth:wet3',0,.45,-3),L('mws-punch-3',d=.45,g=-4,sp=.8)],[L('fd-CLAW',d=.4,sp=.8,g=-2),L('synth:wet4',0,.6),L('445109',g=-5,sp=.8)]],-14.5,.2),
+ 'gore-big':([[L('fd-SLOP',d=1.0,sp=.72),L('synth:wet5',0,1,-1),L('315826',d=.7,g=-6,sp=.6),L('mws-punch-4',d=.8,g=-2,sp=.55)],[L('fd-SLOP',.1,1.0,sp=.62),L('fd-SLOP',at=.16,g=-4),L('synth:wet6',0,1.1,-1),L('475221',d=.8,g=-6,sp=.6)],[L('fd-SLOP',d=1.1,sp=.8),L('synth:wet7',0,1.2),L('fd-BGDTH1',d=.8,g=-8,sp=.55),L('mws-punch-1',d=.8,g=-2,sp=.5)]],-12.5,.35),
+ 'gore-bone':([[L('fd-SKLDTH',d=.4,sp=.9),L('synth:wet8',0,.35,-6)],[L('fd-SKLDTH',d=.4,sp=1.2),L('724095',d=.25,g=-7,sp=1.5),L('synth:wet9',.05,.3,-7)]],-16,.15),
+ 'gore-huge':([[L('fd-SLOP',d=1.1,sp=.5),L('fd-SLOP',at=.22,g=-3,sp=.7),L('synth:wet10',0,2.4,-1),L('482993',d=2.6,g=-3,sp=.8),L('814052',d=1.8,g=-6,sp=.6),L('synth:wet11',0,1.6,-5,.7)]],-10.5,1.1),
  # small things
  'ring':([[L('880770',d=.6)],[L('880770',d=.6,sp=1.12)]],-20,.3),'gold':([[L('639429',d=1.7)]],-17,.7),'power':([[L('886823',d=1.6)]],-16,.5),'warn':([[L('514080',d=1.05)]],-17,.1),
  'radio':([[L('47646')],[L('760245',d=.35)],[L('522164')]],-19,.05),'cheer':([[L('mws-cheer-1',d=5)],[L('mws-cheer-2',d=5)]],-15,1.6),
@@ -69,6 +75,12 @@ def synth(n,d):
         N=np.fft.rfft(q.normal(size=len(t)));f=np.fft.rfftfreq(len(t),1/R);snap=np.fft.irfft(N*np.exp(-(np.log2((f+1)/4800)/1.0)**2),len(t));snap=snap/np.abs(snap).max()*np.exp(-t/.007)
         punch=np.sin(2*np.pi*np.cumsum(75+190*np.exp(-t/.018))/R)*np.exp(-t/.045)*np.minimum(1,t/.002)
         y=1.25*tone+2.1*snap+.62*punch;e=int(.071*R);y[e:]+=.2*y[:-e].copy();return y
+    if n.startswith('wet'):# meat: many little bubbles that burst (each climbs a bit as it does), over cloth being torn; its own dice
+        q=np.random.default_rng(500+int(n[3:]));y=np.zeros(len(t)+R);m=int(26+d*70)
+        for i in range(m):
+            at=int(R*d*.86*q.random()**2.1);f=np.exp(q.uniform(np.log(170),np.log(1900)));tau=q.uniform(.006,.03)*(700/f)**.35;u=np.arange(int(R*tau*7))/R;b=np.sin(2*np.pi*np.cumsum(f*(1+q.uniform(.3,1.6)*u/tau*.25))/R)*np.exp(-u/tau)*np.minimum(1,u/.0007);y[at:at+len(b)]+=b*q.uniform(.25,1)*(500/f)**.25*np.exp(-at/R/(d*.6))
+        y=y[:len(t)];N=q.normal(size=len(t));F=np.fft.rfftfreq(len(t),1/R);A=np.fft.irfft(np.fft.rfft(N)*np.exp(-(np.log2((F+1)/1300)/1.1)**2),len(t));g=np.repeat(q.random(len(t)//220+1)**3,220)[:len(t)];A=A/np.abs(A).max()*g*np.exp(-t/(d*.28))
+        return np.tanh(1.6*(y/np.abs(y).max()+.9*A))
     if n=='orb':# the green ball: a wavering pair of tones and their beating
         w=2*np.pi*np.cumsum(92+14*np.sin(2*np.pi*5.5*t)+6*np.sin(2*np.pi*.9*t))/R;return (np.sin(w)+.6*np.sin(w*1.51+1)+.35*np.sin(w*2.98)+.2*np.sin(w*5.03))*(.65+.35*np.sin(2*np.pi*7*t))*np.minimum(1,t*12)
     w=2*np.pi*60*t;return np.sign(np.sin(w))*.3+np.sin(w*2)*.5+np.sin(w*4)*.25
@@ -77,7 +89,7 @@ def avg(x,w):
 C={}
 def load(s):
     if s in C:return C[s]
-    f=f'assets/music/{s}.mp3' if s.startswith('mws') else SRC+s+'.mp3'
+    f=f'assets/music/{s}.mp3' if s.startswith('mws') else f'assets/originals/music/freedoom/{s}.wav' if s.startswith('fd-') else SRC+s+'.mp3'
     y=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);C[s]=y/np.abs(y).max();return C[s]
 def layer(s,a,d,sp):
     if sp<0:return layer(s,a,d,-sp)[::-1].copy()

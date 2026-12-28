@@ -2,6 +2,7 @@
 
 - **Freedoom** (Phase 1 and Phase 2, v0.13.0), © 2001–2024 Contributors to the Freedoom project, BSD-3-Clause.
   Bundled as `assets/doom/freedoom.pack.gz` (made with `tools/doom-pack.mjs`) for the DOOM / DOOM II minigames;
+  four of its sounds (assets/originals/music/freedoom) are layers of the blood sounds in Louder Than Hell;
   licence text in `assets/doom/FREEDOOM-COPYING.txt`. https://freedoom.github.io
 - **cannon-es** 0.20.0 (Hole.it physics), MIT. `src/vendor/cannon.js`.
 - **ENABLE** (Enhanced North American Benchmark Lexicon, public domain; the copy from github.com/dolph/dictionary): the words
