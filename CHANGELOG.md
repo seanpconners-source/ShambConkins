@@ -2,6 +2,7 @@
 
 ## Next release
 - **Mega Mylo moves like Mega Man X**: a DASH button (low enough for tunnels, once more in the air), far jumps out of a dash, sliding down walls and kicking off them to climb. The picture is sharp on phones now.
+- **Mega Mylo has a new first level, New Bark City**: a highway through a city built by dogs, burst hydrants that throw you up, walls to climb, robot mailmen, dogcatchers, the Pound-o-Tron, and Lord Suckulon, the vacuum cleaner Mylo is afraid of. Somebody out of the old stories shows up at the end.
 **New names** (saves, high scores and unlocks stay as they are)
 - Shambtal Kombat is now **Bonestorm**, the game Bart wanted for Christmas.
 - Shamb Golf Story is now **Once Upon a Par**.

@@ -3,7 +3,7 @@
 Read this first when you go on with it ("OK continue" = do the next unticked batch, then stop and report in a few lines).
 Owner, Dec 28: small batches (his usage is running low), good notes, commit + push after EVERY batch, release only when he says so.
 Game id stays `mega-shamb`. Files: `src/engines/megaShamb.js` (screens, drawing, HUD), `src/engines/mega/` (sim rules, build level pieces,
-foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of pieces), `src/data/kits/mega.js` (picture slots),
+foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of pieces), `src/data/megaStory.js` (what is said), `src/data/kits/mega.js` (picture slots),
 `tests/mega-sim.mjs` (Node: every piece can be crossed, every boss beaten).
 
 ## What the owner asked for
@@ -16,10 +16,14 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 ## Story (names are our working names, the owner may change them)
 - Villain: **LORD SUCKULON**, a monster upright vacuum cleaner (dust bag cape, hose arm, glowing headlights). Sidekick: **BOWLZO**, a walking
   glass smoking bowl, always in a cloud, slow, giggly, forgets the plan.
-- Opening: Sean and Amber get sucked up into the dust bag. Mylo, scared stiff (tail under, hides behind the couch), gets the arm cannon from
-  **PROFESSOR LOKI** (hologram in the armour capsules, the Dr. Light part). **KC** is the cool partner who turns up in red armour (player 2 / the Zero part).
-- Stage 1 `bark` NEW BARK CITY: highway, wrecked cars, a mid-boss, first capsule (dash). Suckulon can't be beaten here: he sucks Mylo
-  into the Arcade ("REVERSE!"). KC saves him from the worst of it.
+- **LOKI** (owner, Dec 28: "a mythical badass guy who is super over powered and shows up to save mylo early in the story. Then later mylo and kc get in
+  trouble and you get to be loki ... has a sword and cool ass blaster and just mows down tons of huge enemies to save mylo and kc and end the level ... all in a
+  super cool scripted way"). Black and gold armour, golden horns, torn purple cape, sword of light, blaster. A legend nobody believes in, says little, never
+  shouts. NOT a professor any more. The armour capsules are his old ones (his voice as a ghost recording = talk mood 'ghost').
+- Opening: Sean and Amber get sucked up into the dust bag. Mylo, scared stiff (tail under, hides behind the couch), finds Loki's old armour in the vault
+  under the dog house. **KC** is the cool partner on the radio, in red armour (player 2).
+- Stage 1 `bark` NEW BARK CITY (done): highway, wrecks, hydrants, Pound-o-Tron, capsule (air dash). Suckulon can't be beaten: he is about to swallow Mylo when
+  Loki comes down with the lightning, cuts the hose, blasts him across the arena. Bowlzo hits REVERSE by mistake: the warp takes Mylo into the Arcade.
 - Then each world is one of our games that a killer machine has taken over. Order = the weapon ring, each prize beats the next one:
   ocp (ED-209 × The Office cubicles) → mall (Killbot × our game shows, wheel, Plinko, Chunky) → grid (Tron × Pac-Maze, Tetris) → cygnus (Maximilian ×
   Castlevania) → truckstop (Goblin Truck × Shamb Kart) → saloon (Gunslinger × Sundown Showdown) → ship (HAL × Entrapment lasers) → mill (T-800 × Louder
@@ -31,11 +35,18 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [x] 1 MOVES: dash (button, low, long), dash jump, one air dash, wall slide, wall jump; trails, sounds, buttons, tests.
 - [x] 2 KIT FOR GPT: full list with the new poses, Mylo/KC/Loki with their own dog heads, villain + sidekick, stage 1 + bag, mash-up looks,
       special foes, cutscene pictures; zip + tally on Drive so GPT can start painting while the code goes on.
-- [ ] 3 STAGE 1 New Bark City: pieces, foes, mid-boss, capsule; losing fight against Suckulon + the warp.
+- [x] 3 STAGE 1 New Bark City: pieces, foes, mid-boss, capsule, talks inside the stage; losing fight against Suckulon, Loki's rescue, the warp.
+- [ ] 3b LOKI UNLEASHED (owner's wish, do this NEXT): you play Loki. Stage `works`, the DUST WORKS, a factory where vacuums build bigger vacuums; comes after the
+      5th world (until batch 5: a menu item once `bark` is done). Mylo + KC hang in cages over a shredder with a clock running; roof breaks, lightning, title slam
+      "LOKI". Controls: FIRE = sword combo of 3 (wide arcs that also cut shots), hold = blaster ray through everything, DASH = through enemies and cuts them,
+      double jump, down + FIRE in the air = plunge with shock wave; 3x health, he shrugs off small hits. Crowds of small vacuums that die by the dozen, hit counter
+      ("41 CUT"). HUGE enemies = the kit's giant-vac, giant-washer, giant-blower (4x his size): break the legs, then a slow-motion TAP = one cut, the two halves
+      slide apart (poses cut-a / cut-b). Scripted: a lift fight, running down a falling giant's arm, the dragon chase, last giant right over the cages, he walks
+      away without looking back. Everything needed is started: bosses.js finale() (land, raise, slash, blast, guard), drawHeroLoki, w.slash, w.ray, w.dark.
 - [ ] 4 STORY ENGINE: cutscene player (pictures or drawn stand-ins, typed bubbles, skip), opening, one scene before + after each world.
 - [ ] 5 CAMPAIGN: worlds one by one, map with replay of beaten worlds, save per checkpoint, old saves keep working.
 - [ ] 6 SCRIPTED SEQUENCES: chases (the vacuum eats the floor behind you), falling lifts, KC rescues, one per world.
-- [ ] 7 X PARTS: Loki's capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
+- [ ] 7 X PARTS: Loki's old capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
 - [ ] 8 FINAL WORLD: Bowlzo, Suckulon 1 + 2, ending, credits.
 - [ ] 9 EASE + POLISH: auto-charge switch, difficulty, button size, weapon wheel, checkpoints before bosses, stage times + ranks.
 - [ ] 10 GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
@@ -56,3 +67,13 @@ bowlzo, bg-bark, tiles-bark, then Sean looks). GPT's folder: "Mega Mylo: Rise of
 (`face.paint`: drawHero then draws the sheet alone). New slots the game doesn't use yet: hero poses fall win scared bark; loki, suck, suck2, bowlzo,
 boss-pound, chaser, capsule, parts, cabs, props-<stage>, tiles/bg bark + bag, 15 new foes, talk-<who>, scene-<id>: batches 3-8 wire them, each with a
 drawn stand-in. Scene pictures 1600x900: upright phones show the middle 60 %.
+
+**3 NEW BARK CITY (Dec 28).** Stage `bark` = last entry of data/megaStages.js (`intro:1`), picture-free drawn art in art.js (FO mailbot catcher squeaky roomba,
+BO pound suck, ST bowlzo, PR.bark props 1-8, cape/horns for Loki, tile/wall/sky 'bark'). New build pieces: car prop jets lift shaft talk hint capsule mid
+(mid = a boss half way: gate, arena, exit gate, own checkpoint; w.mid). They come AFTER the flat they stand on, with a negative dx. New tile 'X' = solid but drawn
+by a thing (wrecks), '|' = hydrant pipe. Things: jet (lifts you), talk (id -> data/megaStory.js TALK), hint, capsule (gives w.parts.air; saved as sv.air; without it no
+air dash in `bark`). mega/talk.js = the talk box (stage stands still, tap = next, SKIP; `G.st.auto` never talks). bosses.js: `lose:1` = can't be beaten, hero can't die;
+`finale(w,b)` = the scripted scene by b.tt (p.st 'script', p.force pose, p.rot, p.k; w.hero = Loki, w.slash, w.ray, w.portal, w.dark). Boss fights zoom out on
+upright phones now (zK). START plays `bark` first on a new save (sv.bark), afterwards it's a menu item; the card WHERE AM I? leads to the old stage select until
+batch 5. Kit: 135 slots now (hero-loki 35 poses instead of the professor, 3 giants, works, scenes loki-1..3); zip on Drive replaced.
+Tests: mega-sim.mjs also does shafts, dash jumps, Pound-o-Tron, Suckulon's fight; looked at every shot in 844x390 and 390x780. Not on a real phone.

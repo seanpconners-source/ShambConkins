@@ -29,14 +29,24 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   press(n,o={}){P.flat(n,o);const x0=c-n;for(const b of o.b)things.push({k:'press',x:(x0+b.x)*T,y:(f-RH)*T,w:(b.w||2)*T,h:RH*T,per:b.per||150,ph:b.ph||0});},
   wall(h,n=3,o={}){room(c,n,RH+h);f-=h;ground(c,n);if(!out)for(let y=f;y<f+h+1;y++)for(let x=c;x<c+n;x++)set(x,y,'#');foes(o.foes,c);c+=n;},
   drop(h,n=3,o={}){f+=h;room(c,n,RH+h);ground(c,n);foes(o.foes,c);c+=n;},
-  // the prisoner: on a ledge off the way, somebody the winner may keep
+  // ---- New Bark City. car = a wreck to climb over, jets = pits full of burst hydrants (or one that throws you up a wall), shaft = kick your way up
+  car(dx,o={}){const x=c+dx,w=o.w||5;for(let i=0;i<w;i++)for(let j=0;j<2;j++)if(j===0||i>0&&i<w-1)set(x+i,f-1-j,'X');things.push({k:'prop',i:'1',car:o.col||0,x:(x+w/2)*T,y:f*T,w:w*T,dir:o.dir||1});},
+  prop(i,dx,up=0,dir=1){things.push({k:'prop',i:String(i),x:(c+dx+.5)*T,y:(f-up)*T,dir});},
+  jets(n,o={}){P.pit(n,o);const x0=c-n;for(const [dx,ph=0,h=9] of o.j){set(x0+dx,f,'=');for(let y=f+1;y<H;y++)set(x0+dx,y,'|');things.push({k:'jet',x:(x0+dx+.5)*T,y:f*T,h:h*T,per:o.per||150,len:o.len||84,ph});}},
+  lift(h,o={}){const w=o.w||7;room(c,w,h+RH);ground(c,w);things.push({k:'jet',x:(c+w-1.8)*T,y:f*T,h:(h+1.6)*T,per:o.per||170,len:o.len||104,ph:o.ph||0,big:1});foes(o.foes,c);f-=h;c+=w;room(c,2);ground(c,2);c+=2;},
+  shaft(h,o={}){const w=o.w||4,nf=f-h;room(c,w+1,h+RH);ground(c,w+1);for(let y=nf-2;y<f-4;y++)set(c,y,'#');foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w+1;room(c,2);ground(c,2);c+=2;},
+  talk(id,dx=0){things.push({k:'talk',id,x:(c+dx)*T,y:f*T});},
+  hint(s,n=9,dx=0){things.push({k:'hint',s,x:(c+dx)*T,y:f*T,w:n*T});},
+  capsule(part){P.flat(9);things.push({k:'capsule',part,x:(c-4.5)*T,y:f*T});},
+  mid(k,o={}){P.boss(k,{...o,mid:1});const g=things[things.length-1],x=Math.round(g.R/T);for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)if(i){set(x+i,y,' ');}for(let y=f-3;y<f;y++)set(x,y,' ');if(out)for(let i=0;i<4;i++)for(let y=f;y<H;y++)set(x+i,y,'#');things.push({k:'gate',exit:1,x:x*T,y:(f-3)*T,w:T,h:3*T});RH=R.rh||9;},
+ // the prisoner: on a ledge off the way, somebody the winner may keep
   cage(o={}){const n=o.n||8;room(c,n,RH+3);ground(c,n);for(let i=0;i<3;i++)set(c+4+i,f-(o.up||6),'#');set(c+1,f-3,'=');set(c+2,f-3,'=');things.push({k:'cage',x:(c+5.5)*T,y:(f-(o.up||6))*T,hp:6});c+=n;},
   shard(x,up){item('shard',c+x,f-up);},item(i,x,up=0){item(i,c+x,f-up);},
   flag(){P.flat(5);things.push({k:'flag',x:(c-2.5)*T,y:f*T});},
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
-  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
- P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh'.includes(n)&&n!=='boss')mark(n);}
+  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
+ P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}

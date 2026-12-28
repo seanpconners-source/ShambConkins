@@ -36,7 +36,7 @@ For the Arcade pictures: one background, one icon and one logo per game (a few g
 |---|---|---|---|
 | The Shamb of Persia | `SHAMB-OF-PERSIA-ART.md` | 44 | The Shamb of Persia — Art |
 | Seanic: Shamb Vegas Zone | `kit-seanic-shamb-vegas-part1..3of3.zip` | 42 | Seanic: Shamb Vegas Zone — Art |
-| Mega Mylo: Rise of the Machines | `kit-mega-mylo.zip` | 126 | Mega Mylo: Rise of the Machines — Art |
+| Mega Mylo: Rise of the Machines | `kit-mega-mylo.zip` | 135 | Mega Mylo: Rise of the Machines — Art |
 | ✅ **DONE, all 149 are in the game (v0.103.0): nothing to make or redo** Heavy Metal: Louder Than Hell | `louder-than-hell-kit-part1of5` ... `part5of5.zip` + `LOUDER-THAN-HELL-ART.md` + `louder-than-hell-ingame-overview.jpg` | 149 | Heavy Metal: Louder Than Hell — Art |
 | ✅ **DONE, all 100 are in the game (v0.106.0): nothing to make or redo** Heavy Metal: Louder Than Hell, round 2 | `heavy-metal-round2-kit.zip` + `LOUDER-THAN-HELL-ROUND-2.md` (tally `TALLY-CLAUDE-2026-12-27-1745-HEAVY-METAL-ROUND-2`) | 100 | Heavy Metal: Louder Than Hell — Art |
 | Mad Max: Thunder Rally | `THUNDER-RALLY-ART.md` | 59 | Mad Max: Thunder Rally — Art |

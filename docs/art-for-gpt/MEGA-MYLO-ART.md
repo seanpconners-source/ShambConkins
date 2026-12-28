@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 126).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 135).
 
 ## Paste this first
 
@@ -14,9 +14,10 @@ I will give you one line at a time: a file name, an exact size in pixels and wha
 
 - Attach photos of MYLO, KC and LOKI every time one of them is in the picture (and Sean and Amber for the story pictures with them).
 - **Round 1, the look:** `hero-p1`, `suck`, `bowlzo`, `bg-bark`, `tiles-bark`. Show these to Sean first: everything after has to match them.
-- **Round 2, stage 1:** `hero-p2`, `loki`, `props-bark`, `boss-pound`, the `foe-...` sheets, `boom`, `pickups`, `title`, `logo`.
+- **Round 2, stage 1:** `hero-p2`, `hero-loki`, `props-bark`, `boss-pound`, the `foe-...` sheets, `boom`, `pickups`, `title`, `logo`.
 - **Round 3, the story:** the `scene-...` pictures and the `talk-...` faces.
-- **Round 4, one world after the other** (`boss-`, `tiles-`, `bg-`, `props-` together so they fit): ocp, mall, grid, cygnus, truckstop, saloon, ship, mill, core, bag.
+- **Round 4, Loki’s own level:** `bg-works`, `tiles-works`, `props-works`, the three `giant-...`.
+- **Round 5, one world after the other** (`boss-`, `tiles-`, `bg-`, `props-` together so they fit): ocp, mall, grid, cygnus, truckstop, saloon, ship, mill, core, bag.
 - **Last:** `suck2`, `chaser`, `cabs`, `select`, `parts`, the weapon icons.
 
 The `ingame-...` pictures are screenshots of the game as it is now: look at them first, they show where everything goes and how big it is.
@@ -48,7 +49,7 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ⬜ **`select-fold.png`** · 1504x1670  
   The world map: a dark endless arcade hall, a path of glowing carpet runs through it from the front to the back, empty round light spots along the path where the game puts its own cabinets. Very calm, no cabinets, no text (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (76)
+## 3. Figures and animation sheets (81)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
@@ -56,14 +57,20 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   MYLO, the hero, seen from the side facing RIGHT, whole, WITH his own dog head (attach his photos: the same fur, markings, ears and nose) looking out of an open helmet with two ear holes: the ears stick out and flap with the movement. Bright blue robot armour, big boots with small jets, a round arm cannon on the front arm, his tail comes out behind. Stands on two legs. Head as big as the circle on the guide, the same dog, size and light in every pose. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · SCARED (shaking, ears flat, tail between the legs, eyes huge) · BARKING (mouth wide open, chest out).
 - ⬜ **`hero-p2.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p2-guide.png`  
   KC, the partner, facing RIGHT, whole, WITH the dog’s own head from the photos in an open helmet, ears out: sleek red and gold robot armour, longer legs, a short white scarf that flies behind, an arm cannon with a blade under it. Cool in every pose, even when scared. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · SCARED (shaking, ears flat, tail between the legs, eyes huge) · BARKING (mouth wide open, chest out).
-- ⬜ **`loki.png`** · 1024x320 · 4 cells of 256x320 · guide: `mega-mylo-templates/loki-guide.png`  
-  PROFESSOR LOKI (attach photos), a dog as a blue see-through hologram with thin light lines: tiny lab coat, round glasses, standing upright, facing LEFT. Hands behind the back, pointing at something, proud with a paw on the chest, worried.
+- ⬜ **`hero-loki.png`** · 1920x1728 · 35 cells of 320x288, 6 per row · guide: `mega-mylo-templates/hero-loki-guide.png`  
+  LOKI, the legend (attach his photos: the same fur, markings, ears and nose), facing RIGHT, whole, with his own dog head: a mythical warrior nobody can beat. Half a head taller and much broader than Mylo. Black armour with gold edges, a helmet with two curved GOLDEN HORNS, a torn deep purple cape, a big round blaster as his front arm’s cannon, and a long glowing violet-white SWORD of light in the other hand (always painted in; it must stay inside the cell). Never scared, never in a hurry. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · BARKING (mouth wide open, chest out). Then his own moves: three sword cuts (overhead, across, low and wide) · cutting upwards in a jump · spinning with the sword stretched out · stabbing straight down out of the air · just LANDED on one knee, one fist and the blade on the ground · firing the blaster with his whole body behind it · standing calm, sword on the shoulder · roaring with lightning round him.
 - ⬜ **`suck.png`** · 2048x1344 · 10 cells of 512x448, 4 per row · guide: `mega-mylo-templates/suck-guide.png`  
   LORD SUCKULON, the villain: a monster upright VACUUM CLEANER as tall as a house, facing LEFT, standing on the bottom line. Black and blood red metal, two headlights as furious eyes, the floor nozzle is a huge mouth with brush bristles as teeth, a hose as a long arm with a clawed nozzle, the swollen dust bag on the back hangs like a cape, power cable as a tail. The poses: idle, laughing, rolling 1 and 2, striking with the hose, INHALING with the mouth wide open, slamming down, hurt, switched to REVERSE with light bursting out of the mouth, broken with smoke.
 - ⬜ **`suck2.png`** · 2304x1280 · 6 cells of 768x640, 3 per row · guide: `mega-mylo-templates/suck2-guide.png`  
   LORD SUCKULON, last form, inside his own dust bag: a storm of dust, socks and dog hair with the headlight eyes and the metal mouth in the middle and two giant hands of dust, facing LEFT: idle, inhaling, striking with a dust fist, raging in red light, hurt, bursting apart.
 - ⬜ **`bowlzo.png`** · 1280x640 · 8 cells of 320x320, 4 per row · guide: `mega-mylo-templates/bowlzo-guide.png`  
   BOWLZO, the sidekick: a walking glass SMOKING BOWL (a round coloured swirl-glass pipe bowl standing on two short glass legs, thin glass arms, sleepy red half-closed eyes, a silly smile, a little glowing ember hat on top) always in a green-grey cloud, facing LEFT: idle, walking 1 and 2, blowing a huge smoke ring, throwing a burning lighter, giggling, confused with a finger on the mouth, hurt with a crack in the glass.
+- ⬜ **`giant-vac.png`** · 3072x1536 · 8 cells of 768x768, 4 per row · guide: `mega-mylo-templates/giant-vac-guide.png`  
+  A GIANT, four times as tall as Loki, facing LEFT, standing on the bottom line: a walking tower of hundreds of vacuum cleaners welded together, one huge headlight as an eye, two hose arms. The poses: idle, stepping 1 and 2, two attacks, hurt, and then cut clean in two by one slanted sword cut: cut-a = only the UPPER part, cut-b = only the LOWER part, both in exactly the place they have in the idle pose, glowing violet along the cut.
+- ⬜ **`giant-washer.png`** · 3072x1536 · 8 cells of 768x768, 4 per row · guide: `mega-mylo-templates/giant-washer-guide.png`  
+  A GIANT, four times as tall as Loki, facing LEFT, standing on the bottom line: a titan built from washing machines, a burning drum in its chest, boxing gloves of steel, soap foam dripping. The poses: idle, stepping 1 and 2, two attacks, hurt, and then cut clean in two by one slanted sword cut: cut-a = only the UPPER part, cut-b = only the LOWER part, both in exactly the place they have in the idle pose, glowing violet along the cut.
+- ⬜ **`giant-blower.png`** · 3584x1280 · 8 cells of 896x640, 4 per row · guide: `mega-mylo-templates/giant-blower-guide.png`  
+  A GIANT dragon made of leaf blowers, facing LEFT: a long neck of pipes, turbine jaws that blow fire, wings of rake heads, hovering just over the bottom line. The poses: idle, stepping 1 and 2, two attacks, hurt, and then cut clean in two by one slanted sword cut: cut-a = only the UPPER part, cut-b = only the LOWER part, both in exactly the place they have in the idle pose, glowing violet along the cut.
 - ⬜ **`boss-pound.png`** · 1792x704 · 8 cells of 448x352, 4 per row · guide: `mega-mylo-templates/boss-pound-guide.png`  
   THE POUND-O-TRON, big machine of the first stage, facing LEFT, standing on the bottom line: a dogcatcher van that has grown four robot legs, a cage on the back, two arms with nets and a barking siren on the roof: idle, walking 1 and 2, swinging a net, firing cages, jumping, hurt, dramatic entrance.
 - ⬜ **`cabs.png`** · 1536x768 · 12 cells of 256x384, 6 per row · guide: `mega-mylo-templates/cabs-guide.png`  
@@ -71,7 +78,7 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
 - ⬜ **`chaser.png`** · 1920x768 · 3 cells of 640x768 · guide: `mega-mylo-templates/chaser-guide.png`  
   The chase: the huge mouth of Lord Suckulon fills the LEFT side and eats the floor behind the hero, facing RIGHT: brush teeth turning, headlights above, cloth and dust streaming in. Two steps of an endless loop and one bite. Must run off the left edge of the cell.
 - ⬜ **`capsule.png`** · 768x384 · 3 cells of 256x384 · guide: `mega-mylo-templates/capsule-guide.png`  
-  An armour capsule of Professor Loki: a glass tube on a round metal base with a paw on it: closed and glowing, open with light streaming out, empty.
+  An old armour capsule that once belonged to LOKI: a glass tube on a round metal base with golden horns and a paw on it: closed and glowing, open with light streaming out, empty.
 - ⬜ **`parts.png`** · 1152x192 · 6 cells of 192x192 · guide: `mega-mylo-templates/parts-guide.png`  
   Things to find, one per cell, centred: jet boots, helmet with ear holes, chest armour, golden arm cannon, a glowing heart-shaped dog bowl (more life), an energy tank with a paw.
 - ⬜ **`pickups.png`** · 768x96 · 8 cells of 96x96 · guide: `mega-mylo-templates/pickups-guide.png`  
@@ -136,6 +143,10 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   Tiles for the inside of one giant arcade cabinet that all the other game worlds are wired into: circuit boards as floors, coin slots, screens with bits of other games, blue plasma tubes. Eight square tiles side by side that repeat without visible seams: floor top edge, floor inside, wall block (the hero slides down it: clear vertical edge), thin platform, ladder piece (transparent round it), spikes (transparent round them), a hazard or moving block that fits the place, dark back wall.
 - ⬜ **`props-core.png`** · 1024x512 · 8 cells of 256x256, 4 per row · guide: `mega-mylo-templates/props-core-guide.png`  
   Eight things that stand about in the inside of one giant arcade cabinet that all the other game worlds are wired into, one per cell, standing on the bottom line, sizes as in real life next to each other, a bit darker than the hero so he stands out: an arcade cabinet with an eye, a coin as big as a table, a joystick tower, a tangle of cables, a cracked screen showing a castle, a server rack with teeth, a plasma tube, a token machine spilling tokens.
+- ⬜ **`tiles-works.png`** · 1024x128 · 8 cells of 128x128 · guide: `mega-mylo-templates/tiles-works-guide.png`  
+  Tiles for the DUST WORKS, a dark cathedral of a factory where vacuum cleaners build bigger vacuum cleaners: conveyor belts, molten plastic, chains, giant fans, red warning lights. Eight square tiles side by side that repeat without visible seams: floor top edge, floor inside, wall block (the hero slides down it: clear vertical edge), thin platform, ladder piece (transparent round it), spikes (transparent round them), a hazard or moving block that fits the place, dark back wall.
+- ⬜ **`props-works.png`** · 1024x512 · 8 cells of 256x256, 4 per row · guide: `mega-mylo-templates/props-works-guide.png`  
+  Eight things that stand about in the DUST WORKS, a dark cathedral of a factory where vacuum cleaners build bigger vacuum cleaners, one per cell, standing on the bottom line, sizes as in real life next to each other, a bit darker than the hero so he stands out: a crate of brushes, a half-built vacuum with one eye, a chain with a hook, a giant fan, a barrel of dust, a control desk, a pile of dust bags, a warning lamp.
 - ⬜ **`tiles-bag.png`** · 1024x128 · 8 cells of 128x128 · guide: `mega-mylo-templates/tiles-bag-guide.png`  
   Tiles for the inside of a monster vacuum cleaner’s dust bag: stitched grey cloth walls that breathe, hills of dust and dog hair, lost socks, toys, coins, remote controls. Eight square tiles side by side that repeat without visible seams: floor top edge, floor inside, wall block (the hero slides down it: clear vertical edge), thin platform, ladder piece (transparent round it), spikes (transparent round them), a hazard or moving block that fits the place, dark back wall.
 - ⬜ **`props-bag.png`** · 1024x512 · 8 cells of 256x256, 4 per row · guide: `mega-mylo-templates/props-bag-guide.png`  
@@ -199,7 +210,7 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
 - ⬜ **`talk-kc.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/talk-kc-guide.png`  
   Talking heads for the story: KC the dog in the red helmet, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: cool, angry, worried, laughing.
 - ⬜ **`talk-loki.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/talk-loki-guide.png`  
-  Talking heads for the story: Professor Loki the dog as a blue see-through hologram with a tiny lab coat and glasses, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: kind, clever, worried, proud.
+  Talking heads for the story: LOKI the dog, the legendary warrior: black and gold armour, a helmet with two curved golden horns, torn purple cape at the shoulders, scars, glowing eyes, never in a hurry, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: calm, cold, battle, proud.
 - ⬜ **`talk-suck.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/talk-suck-guide.png`  
   Talking heads for the story: Lord Suckulon, the monster vacuum cleaner, two headlights as furious eyes, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: evil, roaring, laughing, shocked.
 - ⬜ **`talk-bowlzo.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/talk-bowlzo-guide.png`  
@@ -228,7 +239,7 @@ Transparent background, one thing in the middle with a thin dark outline, readab
 - ⬜ **`w-buster.png`** · 256x256  
   Weapon icon: a blue arm cannon.
 
-## 6. Repeating textures (11)
+## 6. Repeating textures (12)
 
 No transparency. The left edge must continue at the right edge (textures also top to bottom). Even light, no big single feature that would show the repeat.
 
@@ -252,10 +263,12 @@ No transparency. The left edge must continue at the right edge (textures also to
   Far background: a burning factory skyline with walls of amplifiers as high as houses, chimneys breathing fire, a green storm sky, lightning. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 - ⬜ **`bg-core.png`** · 2048x1024  
   Far background: a hall without end of glowing arcade screens in the dark, each showing a different little world: a castle, a canyon, a highway, a mall, a maze, cables as thick as trees. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
+- ⬜ **`bg-works.png`** · 2048x1024  
+  Far background: a hall without end full of half-built giant vacuum cleaners hanging on chains, a violet thunderstorm seen through the broken roof, furnaces. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 - ⬜ **`bg-bag.png`** · 2048x1024  
   Far background: a soft dark landscape of dust hills under a stitched cloth sky, light falling through the seams, huge lost socks hanging like flags, a slow whirlwind of fluff in the middle. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 
-## 7. Pictures (23)
+## 7. Pictures (26)
 
 Full pictures, no transparency, no text, no frame.
 
@@ -266,13 +279,13 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`scene-open-3.png`** · 1600x900  
   Mylo hides behind the couch, only his huge scared eyes and flat ears to see. Past him the dust bag closes; two hands press against the cloth from inside. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-open-4.png`** · 1600x900  
-  A secret lab under the dog house: Professor Loki as a tall blue hologram points at a glowing capsule with blue robot armour in it, tiny Mylo looks up at it. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  A secret vault under the dog house: a glowing glass capsule with blue robot armour in it, tiny Mylo and cool KC look up at it. On the wall behind it an ancient mural: LOKI, a horned dog in black and gold with a sword of light, standing on a mountain of broken machines. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-open-5.png`** · 1600x900  
   Mylo in his blue armour for the first time on a roof above New Bark City, arm cannon raised, cape of light behind him, one back leg still shaking. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-lose-1.png`** · 1600x900  
   Rain on the highway. Mylo lies beaten, small, in front of the giant Lord Suckulon; Bowlzo sits on the hood of a wreck in a cloud and claps in the wrong rhythm. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-lose-2.png`** · 1600x900  
-  KC in red armour slides between them with a glowing saber cannon shot, cool, scarf flying, Suckulon’s hose is cut open and sprays dust. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  LOKI has come down with a lightning bolt: huge, horned golden helmet, black and gold armour, torn purple cape in the storm, one single cut of his glowing violet sword goes across the whole picture, Suckulon’s hose falls in two and sprays dust. Little Mylo stares at him. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-lose-3.png`** · 1600x900  
   Suckulon’s switch is on REVERSE: a tunnel of arcade light opens, Mylo tumbles into it head over paws, bits of game worlds fly round him (castle, kart, cowboy hat, maze blocks). Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-ocp.png`** · 1600x900  
@@ -297,6 +310,12 @@ Full pictures, no transparency, no text, no frame.
   Bowlzo tells Mylo the whole evil plan by mistake, sitting on a crate in his own smoke; far behind him Suckulon holds his nozzle over his headlights. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-mid-1.png`** · 1600x900  
   A camp fire between two game worlds: Mylo and KC share a bone, for the first time Mylo’s tail is up. In the sky the outline of a vacuum cleaner made of stars. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-loki-1.png`** · 1600x900  
+  Mylo and KC hang in small cages over a giant roaring shredder in a dark vacuum cleaner factory, back to back, holding paws through the bars; hundreds of red machine eyes in the dark. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-loki-2.png`** · 1600x900  
+  The factory roof breaks open, a column of violet lightning: LOKI falls through it, sword first, cape like wings, seen from below, tiny machines look up. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-loki-3.png`** · 1600x900  
+  LOKI walks away from the camera, sword on his shoulder, behind him three machines as big as houses slide apart, each cut clean in two, fire everywhere. Mylo and KC with open mouths in front. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-bag-1.png`** · 1600x900  
   Mylo jumps on purpose into the open roaring mouth of the hose, cannon first, no fear any more. Everything streaks toward the middle. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-end-1.png`** · 1600x900  
