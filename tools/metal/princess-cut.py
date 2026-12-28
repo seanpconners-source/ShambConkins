@@ -18,5 +18,5 @@ def cut(box,fix=()):
     return Image.fromarray(o,'RGBA')
 F=cut((55,55,425,1105));S=cut((435,55,745,1105));B=cut((1060,55,1445,1105))
 for n,q in (('princess',F),('princess-side',S),('princess-back',B)):q.save(n+'.png')
-F.crop((120,0,600,480)).save('princess-face.png')
+F.crop((120,0,600,480)).save('princess-face-sheet.png')
 o=Image.new('RGB',(2300,2100),(70,60,95));o.paste(F,(0,0),F);o.paste(S,(760,0),S);o.paste(B,(1440,0),B);o.resize((1000,913)).save('look.png');print(F.size,S.size,B.size)

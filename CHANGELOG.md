@@ -15,7 +15,7 @@
 - **100 paintings:** every page of the story and all the endings, the tour map in three shapes, the taxi, the bomber and the last boss, eight helmets, the clouds, neon signs, lava and slime falls and the crowd.
 - Comic panels always show what matters: no more heads cut off or hidden behind a sound word, on any screen shape.
 - The last boss's weak spots sit exactly on its screaming faces, also while it attacks.
-- **The King's daughter** is on tour too: big hat, red boots, awesome boobage. She stands by the road in most of the shows, talks to you on the radio, turns up in the story after six of them, and can join your characters.
+- **The King's daughter** is on tour too: big hat, red boots, awesome boobage. She stands by the road in most of the shows, talks to you on the radio, turns up in the story after six of them, and can join your characters. Five new paintings of her: tipping her hat on a rock, bored on her own amplifier, firing an enormous gun as you fly past, shouting orders, and a talking face for the radio.
 
 **GUTS! The Aggro Crag looks like the real show**
 - All 44 pictures are in: the arena, the wave pool, the mountain and its summit, the logo, the medals and the glowing piece of the Crag.
