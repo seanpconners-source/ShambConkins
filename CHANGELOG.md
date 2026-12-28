@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.106.1
+**New pictures in the Arcade and on the TV guide**
+- Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag and Entrapment, placed by hand for every phone and screen.
+- Entrapment has its own logo and icon now, and Shooter McGavin's Pro Tour the gold jacket.
+- The commercials on the game show channel guide open with the two of you on the set: Millionaire, Wheel of Fortune, Family Squabble, the Little Buff Boys, and a new spot for Dan Vega's Mega Money Quiz.
+- New icons for Wheel of Fortune, Mega Money Quiz, Deal or No Deal, Family Squabble and the Little Buff Boys.
+
 ## v0.106.0
 **New game show: Legends of the Hidden Temple**
 - **A whole episode, from the opening to the credits.** Channel 52 in the game show guide. Olmec talks, Kirk Fogg swings in on a rope, and six teams line up. It is cut like the real broadcast: Olmec in close-up, the crowd, the brown storybook pages, the stone clock, captions, and the long side view of the temple.

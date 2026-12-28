@@ -72,6 +72,7 @@ const CAPITAL_LINES=[['THE CAPITAL ROOM','ALL MORNING · CH 24'],['THE CAPITAL R
 const NOTES={corncob:['CORNCOB TV IS NOT IN YOUR PACKAGE','Spectrum dropped it. Call and complain!']};
 const WM_LINES=[['WHO WANTS TO BE A MILLIONAIRE','TODAY 9:00 AM · CHANNEL 7'],['IS THAT YOUR FINAL ANSWER?','MILLIONAIRE · 9:00 AM · CH 7'],['REGIS IS IN THE HOT SEAT','WHO WANTS TO BE A MILLIONAIRE · CH 7']];
 const DEAL_LINES=[['DEAL OR NO DEAL','TODAY 10:00 AM · CHANNEL 4'],['26 CASES. ONE MILLION DOLLARS.','DEAL OR NO DEAL · CH 4'],['THE BANKER IS CALLING','DEAL OR NO DEAL · CHANNEL 4']];
+const DV_LINES=[['MEGA MONEY QUIZ','WITH DAN VEGA · CHANNEL 47'],['IT\'S CHUNKY TIME!','DAN VEGA IS NOT HAPPY · CH 47']];
 const SQ_LINES=[['FAMILY SQUABBLE','THIS MORNING · CHANNEL 6'],['TWO FAMILIES. ONE PORCH.','FAMILY SQUABBLE · CH 6'],['A KISS FROM LUCKY VALENTINE!','FAMILY SQUABBLE · CHANNEL 6']];
 const BUFF_LINES=[['LITTLE BUFF BOYS','TODAY 10:00 AM · CHANNEL 44'],['GOOSE \'EM UP!','LITTLE BUFF BOYS · 10:00 AM · CH 44']];
 const WEATHER=[['TODAY','sun',74,58],['THU','part',69,55],['FRI','rain',62,51]];
@@ -105,18 +106,22 @@ function makeGuide(ADS=pickAds()){const cv=document.createElement('canvas');cv.w
  const box=(x,y,w,h,c1,c2,edge='#9ab8ff')=>{const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(x,y,w,h);g.strokeStyle=edge;g.lineWidth=2;g.strokeRect(x+1,y+1,w-2,h-2);};
  const hits=[],CORN=['#ffd83a','#e09a10','#fff0a0'],CORN_INK='#1a1206',CORN_SH='rgba(255,250,200,.55)';   // Corncob TV's yellow
  function cover(img,x,y,w,h,z=1,px=.5,py=.5){const k=Math.max(w/img.width,h/img.height)*z,iw=img.width*k,ih=img.height*k;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(img,x+(w-iw)*px,y+(h-ih)*py,iw,ih);g.restore();}
+ // a show's Arcade picture (Sean and Amber on its set) as the opening shot of its spot; false when it isn't there. fx = where their faces are, so they stay in the window
+ const POSTER={wm:['trivia-hardcore',.12],buff:['little-buff-boys',.42],wheel:['wheel-of-fortune',.46],squabble:['family-squabble',.5],dv:['mega-money-quiz',.5]};
+ const poster=(kind,f,x,y,w,h)=>{const P=POSTER[kind],pic=SS.picture('keyart:'+P[0]);if(!pic)return false;cover(pic,x,y,w,h,1.03+.07*f,P[1],.25);return true;};
  function promo(t){const x=14,y=12,w=356,h=258;g.fillStyle='#000';g.fillRect(x,y,w,h);const slots=['guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4'].filter(n=>SS.picture(n));
-  const per=5.5,k=Math.floor(t/per),f=(t%per)/per,SEQ=['tpir','squabble','deal','newly','wm','buff','wheel','temple','joke'].filter(k=>!SHOWS[k]||onAir(k)),n=Math.floor(k/SEQ.length),coffin=n%3===2,kind=SEQ[k%SEQ.length]==='joke'?coffin?'coffin':'capital':SEQ[k%SEQ.length];   // every show once a round; the last spot is The Capital Room, every third time Coffin Flop
+  const per=5.5,k=Math.floor(t/per),f=(t%per)/per,SEQ=['tpir','squabble','deal','newly','wm','buff','wheel','temple','dv','joke'].filter(k=>!SHOWS[k]||onAir(k)),n=Math.floor(k/SEQ.length),coffin=n%3===2,kind=SEQ[k%SEQ.length]==='joke'?coffin?'coffin':'capital':SEQ[k%SEQ.length];   // every show once a round; the last spot is The Capital Room, every third time Coffin Flop
   let lines,top=false;
   if(kind==='coffin'){const pic=SS.picture('guide-promo-coffinflop');top=!!pic;if(pic)cover(pic,x,y,w,h,1+.05*f,1,1);else drawCoffinFlop(x,y,w,h,f,t);lines=COFFIN_LINES[Math.floor(n/3)%COFFIN_LINES.length];}
   else if(kind==='capital'){const pic=SS.picture('guide-promo-capitalroom');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.4);else drawCapitalRoom(x,y,w,h,f,t);couldItBe(x,y,w,h,f);lines=CAPITAL_LINES[n%CAPITAL_LINES.length];}
-  else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire')||SS.picture('keyart:trivia-hardcore');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else if(!PSC.load('wm',w,h)||!PSC.scene(g,'wm',f<.42?0:2,x,y,w,h,f<.42?f*per:(f-.42)*per))drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
-  else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys')||SS.picture('keyart:little-buff-boys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
+  else if(kind==='wm'){const pic=SS.picture('guide-promo-millionaire'),on=PSC.load('wm',w,h);if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else if((f<.5||!on)&&poster('wm',f,x,y,w,h));else if(!on||!PSC.scene(g,'wm',f<.42?0:2,x,y,w,h,f<.42?f*per:(f-.42)*per))drawMillionaire(x,y,w,h,f,t);lines=WM_LINES[n%WM_LINES.length];}
+  else if(kind==='buff'){const pic=SS.picture('guide-promo-buffboys');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.4);else if(!poster('buff',f,x,y,w,h))drawMillionaire(x,y,w,h,f,t,'#7a0a3a');lines=BUFF_LINES[n%BUFF_LINES.length];}
   else if(kind==='deal'){const pic=SS.picture('guide-promo-deal');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawDeal(x,y,w,h,f,t);lines=DEAL_LINES[n%DEAL_LINES.length];}
-  else if(kind==='squabble'){const pic=SS.picture('guide-promo-squabble');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else PSC.scene(g,'squabble',f<.34?0:f<.68?1:2,x,y,w,h,(f<.34?f:f<.68?f-.34:f-.68)*per);lines=SQ_LINES[n%SQ_LINES.length];}
+  else if(kind==='squabble'){const pic=SS.picture('guide-promo-squabble');if(f<.5&&poster('squabble',f,x,y,w,h));else if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else PSC.scene(g,'squabble',f<.34?0:f<.68?1:2,x,y,w,h,(f<.34?f:f<.68?f-.34:f-.68)*per);lines=SQ_LINES[n%SQ_LINES.length];}
   else if(kind==='temple'){const pic=TEMPLE_ART.pic('promo');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawTemple(x,y,w,h,f,t);lines=TEMPLE_LINES[n%TEMPLE_LINES.length];}
   else if(kind==='newly'){const pic=NEWLY.pic('promo');if(pic)cover(pic,x,y,w,h,1.04+.06*f,.5,.45);else drawNewly(x,y,w,h,f,t);lines=NEWLY_LINES[n%NEWLY_LINES.length];}
-  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel');if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else if(!PSC.load('wof',w,h)||!PSC.scene(g,'wof',1,x,y,w,h,f*per))drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
+  else if(kind==='wheel'){const pic=SS.picture('guide-promo-wheel'),on=PSC.load('wof',w,h);if(pic)cover(pic,x,y,w,h,1.04+.05*f,.5,.5);else if((f<.5||!on)&&poster('wheel',f,x,y,w,h));else if(!on||!PSC.scene(g,'wof',1,x,y,w,h,f*per))drawWheel(x,y,w,h,f,t);lines=['WHEEL OF FORTUNE','AMERICA\'S GAME · CHANNEL 9'];}
+  else if(kind==='dv'){if(!poster('dv',f,x,y,w,h))drawMillionaire(x,y,w,h,f,t,'#7a1020');lines=DV_LINES[n%DV_LINES.length];}
   else{let pic=slots.length?SS.picture(slots[n%slots.length]):null;
    if(pic)cover(pic,x,y,w,h,1.06+.08*f,.3+.4*f,.5);
    else{const logo=SS.picture('keyart:price-bid-off-logo');const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#2a0a5a');gr.addColorStop(1,'#c8102e');g.fillStyle=gr;g.fillRect(x,y,w,h);if(logo){const kk=Math.min(w*.8/logo.width,h*.6/logo.height);g.drawImage(logo,x+w/2-logo.width*kk/2,y+h*.42-logo.height*kk/2,logo.width*kk,logo.height*kk);}}
@@ -228,7 +233,7 @@ let STATIC=null;function staticFrames(){if(STATIC)return STATIC;STATIC=[0,1,2,3]
  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}g.putImageData(im,0,0);return c;});return STATIC;}
 async function runGuide(s,{onePlayer=false}={}){
  const [c,x]=s.canvas(900,560,{fill:true});fullBleed(s,{bg:'#120c08'});
- const ADS=pickAds();await SS.ready(['tv-frame','tv-frame-tall','tv-frame-fold','guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4','guide-promo-coffinflop','guide-promo-capitalroom','guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-deal','keyart:trivia-hardcore','keyart:little-buff-boys',...ADS.map(a=>a[0]),'keyart:price-bid-off-logo'],3500);if(!s.alive)return null;
+ const ADS=pickAds();await SS.ready(['tv-frame','tv-frame-tall','tv-frame-fold','guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4','guide-promo-coffinflop','guide-promo-capitalroom','guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-deal','keyart:trivia-hardcore','keyart:little-buff-boys','keyart:wheel-of-fortune','keyart:family-squabble','keyart:mega-money-quiz',...ADS.map(a=>a[0]),'keyart:price-bid-off-logo'],3500);if(!s.alive)return null;
  const G=makeGuide(ADS),mus=guideMusic();s.cleanup(()=>mus.stop());
  let t=0,phase='guide',phT=0,pick=null,alone=onePlayer,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
  const clockAt=()=>{const sec=Math.floor(t)%60;return `8:59:${String(sec).padStart(2,'0')}`;};
@@ -269,7 +274,7 @@ async function runGuide(s,{onePlayer=false}={}){
  s.frame(dt=>{dt=Math.min(dt,.05);t+=dt;phT+=dt;
   if(phase==='tune'){if(phT>.25)osd=showOf(pick)?.ch||'CH 02';if(phT>1.9){osd=null;phase='done';done({pick,alone});}}
   if(phase!=='done')draw();});
- s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},get noteUp(){return G.noteUp(t);},rows:ROWS,shows:Object.keys(SHOWS),toRow:i=>{t=((i-2+ROWS.length)%ROWS.length+.5)*46/15;},tune:p=>tune(p||'episode')};
+ s.debug={guide:true,get screen(){return screen;},get phase(){return phase;},get hits(){return G.hits;},get noteUp(){return G.noteUp(t);},rows:ROWS,shows:Object.keys(SHOWS),toRow:i=>{t=((i-2+ROWS.length)%ROWS.length+.5)*46/15;},seek:v=>{t=v;},tune:p=>tune(p||'episode')};
  return finished;}
 // The show picked in the guide, started as its own Arcade game (gameLauncher switchGame). Returns true when it switched.
 function goToShow(s,pick){const sh=showOf(pick.pick);if(!sh||!s.switchTo)return false;
