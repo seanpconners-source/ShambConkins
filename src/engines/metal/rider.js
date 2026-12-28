@@ -34,6 +34,8 @@ function faceIn(g,H,id,mood,K,{talk=0,blood=0,seed=1}={}){const e=IF.inkHead(id,
  // the side away from the light
  g.fillStyle='rgba(40,12,30,.3)';g.beginPath();g.moveTo(cx+fw*.3,H.rim-10);g.quadraticCurveTo(cx+fw*.44,cy+fw*.1,cx+fw*.12,chin+4);g.lineTo(256,chin+4);g.lineTo(256,H.rim-10);g.closePath();g.fill();if(blood>0)GO.spatter(g,cx,cy,fw*.62,blood,seed);g.restore();
  if(jaw){g.save();g.beginPath();g.rect(0,Math.min(...H.p.map(v=>v[1]))+70,256,256);g.clip();g.beginPath();oval();g.lineWidth=2.6;g.strokeStyle=INK;g.stroke();g.restore();}return true;}
+// how big a painted helmet has to be, and where its middle goes, so that the face in it is fw wide with its middle on (0,0). dir = which way it looks
+function seat(type,yaw,fw){const m=yaw>PI,q=m?TAU-yaw:yaw,n=Math.round(q/PI*4),H=HOLE[type]?.[n>=4?'front':'front34'];if(!H||n<3)return {R:fw/1.32,x:0,y:-fw*.36,dir:0};const [cx,cy,w]=H.f,k=fw/w,d=m?-1:1;return {R:88*k,x:(128-cx)*k*d,y:(128-cy)*k,dir:n>=4?0:d};}
 const PAL={horn:['#c9d2dc','#7d8896','#3b424e','#f2e6c4'],wing:['#f1c24a','#b57a1c','#5a340c','#fff2c8'],mohawk:['#4a4450','#26222c','#121016','#ff4a2a'],aviator:['#8a5a34','#5a3620','#2c190e','#d8b88a'],skull:['#f0e4c4','#c0a878','#6a5434','#2a1a10'],bucket:['#aab4c2','#5e6876','#2a303a','#ff8a2a'],wizard:['#4a3a8a','#2c2158','#150f2e','#ffd23f'],astro:['#f4f6fa','#b8c2d2','#6a7486','#ffb84a']};
 function drawHelm(g,R,type,yaw,o={}){const {A,id,mood='normal',G}=o,C=PAL[type]||PAL.horn;yaw=((yaw%TAU)+TAU)%TAU;const X=az=>Math.sin(az+yaw),Z=az=>-Math.cos(az+yaw),z0=Z(0),lw=Math.max(1.4,R*.075);g.save();g.lineJoin='round';g.lineCap='round';
  const face=(k=1)=>{if(!id||!G||z0<-.25)return;G.face(id,X(0)*R*.5,R*.3,R*1.36*k*(.5+.5*clamp(z0+.2,0,1)),{mood,dir:0,g,tilt:0});};
@@ -137,4 +139,4 @@ const AR0=()=>require('src/engines/metal/art.js'),BT=new Map();
 // a new show starts clean
 function washParts(){for(const [k,e] of [...PARTS])if(e.wet){try{e.R.freeTexture(e.tex);}catch{}PARTS.delete(k);}}
 function freeParts(){for(const e of PARTS.values()){try{e.R.freeTexture(e.tex);}catch{}}PARTS.clear();}
-Object.assign(exports,{makeRider,makeRoyal,drawHelm,HOLE,MOOD,HELMS,RIG,freeParts,washParts,beast});
+Object.assign(exports,{makeRider,makeRoyal,drawHelm,seat,HOLE,MOOD,HELMS,RIG,freeParts,washParts,beast});
