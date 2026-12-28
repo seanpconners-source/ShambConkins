@@ -30,7 +30,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 
 async function terminatorChase(s){
  const [c,x]=s.canvas(680,420,{fill:true});const fb=fullBleed(s,{bg:'#000'});s.controls?.([]);
- const snd=makeSound();s.cleanup(()=>snd.stop());
+ const snd=makeSound(s);s.cleanup(()=>snd.stop());
  const board=s.origin==='board',duel=!!s.solo?.duel,solo=!!s.solo&&!s.solo.board,two=!solo&&s.players.length>1;
  const names=s.players.map(p=>p.name||'Player');
  const mem=load();mem.reached=mem.reached|0;mem.best=mem.best|0;

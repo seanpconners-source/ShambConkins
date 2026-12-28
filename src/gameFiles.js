@@ -11,7 +11,7 @@ const {store}=require("src/state.js");
 const PWA=require("src/pwa.js");
 const {preloadAudio,unlockAudio}=require("src/gameAudio.js");
 const UP=()=>require("src/data/userPortraits.js").USER_PORTRAITS||{};
-const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|loht-vp|mwr)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^song:/,/^art:newly:(prize-|divider|podium)/,/^ww:(far|wall|floor|cut)-/,/^art:metal:(?!cover|foe).*-(chrome|swamp|ice|forge|void|belt|bomber|rivals|core|cab)(-\d)?$/,/^art:metal:(page-|cloud-|ground-clouds)/];
+const PILES=[/^music:(wm-qp|wm-v-nm|ann-nm|dv-nm|dv-q|fam-qp|loht-vp|mwr|jb(?!-(?:shred|twist|buff)-)|boss)-/,/^music:tpir-v-/,/^prize:/,/^show:(ad-|trip)/,/^clip:/,/^music:cm-(?!bed)/,/^crappy:/,/^song:/,/^art:newly:(prize-|divider|podium)/,/^ww:(far|wall|floor|cut)-/,/^art:metal:(?!cover|foe).*-(chrome|swamp|ice|forge|void|belt|bomber|rivals|core|cab)(-\d)?$/,/^art:metal:(page-|cloud-|ground-clouds)/];
 // The Price Is Right's games share one art folder: each takes its own part of it (stage-<part>, <part>-*) and what they all use
 const PART={'cliff-hangers':['cliff'],'clock-game':['clock'],'plinko-show':['plinko'],'big-wheel':['wheel','cr-spin','cr-body'],'contestants-row':['row','wheel','cr'],'range-game':['range'],'safe-crackers':['safe'],'race-game':['race'],'punch-a-bunch':['punch'],
  'hi-lo':['hilo'],'three-strikes':['strikes'],'hole-in-one':['hole'],'squeeze-play':['squeeze'],'switch-game':['switch'],bonkers:['bonkers'],'lucky-seven':['lucky'],'shell-game':['shell'],'grocery-game':['grocery'],'ten-chances':['ten'],pathfinder:['path'],
@@ -24,8 +24,12 @@ function elsewhere(id,k){if(k.startsWith('show:')&&PART[id]){const n=k.slice(5),
  if(k.startsWith('bf:'))return /^bf:(foe|dead|boss)-/.test(k)&&k!=='bf:dead-bro'||WORLDS.some(w=>k.endsWith('-'+w)&&id!=='broforce-'+w);
  return false;}
 const {forShape}=require("src/bgShape.js");
+// the recorded songs of a game (src/data/gameMusic.js), behind it: they stream anyway
+function songKeys(id){try{const g=require("src/gameRegistry.js").gameById(id);const own=require("src/realMusic.js").keysOfGame(id,g?.engine);
+ // a boss fight picks one of the shared boss songs (bossMusic.js): this one's own, then the pool
+ return g?.engine==='bossfight'?[...own,...Object.keys(UP()).filter(k=>k.startsWith('music:boss-'))]:own;}catch{return [];}}
 // {must:[keys], rest:[keys]} of a game
-function filesOf(id){const all=PWA.keysOf(id),pile=k=>PILES.some(r=>r.test(k)),core=all.filter(k=>!pile(k)&&!elsewhere(id,k)),must=new Set(forShape(core));return {must:[...must],rest:all.filter(k=>!must.has(k)&&!/^music:mwr/.test(k))};}
+function filesOf(id){const all=[...PWA.keysOf(id),...songKeys(id)],pile=k=>PILES.some(r=>r.test(k)),core=all.filter(k=>!pile(k)&&!elsewhere(id,k)),must=new Set(forShape(core));return {must:[...must],rest:all.filter(k=>!must.has(k)&&!/^music:mwr/.test(k))};}
 const namesOf=keys=>{const up=UP();return [...new Set(keys.map(k=>up[k]).filter(u=>typeof u==='string'&&/^a\//.test(u)).map(PWA.nameOf))];};
 // every picture of these characters (all moods)
 function faceKeys(ids){const s=new Set(ids);return Object.keys(UP()).filter(k=>{const m=/^(?:photo:)?char:([^:]+)/.exec(k);return m&&s.has(m[1]);});}

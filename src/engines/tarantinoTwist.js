@@ -1,5 +1,5 @@
-// Pulp Fiction · Twist Contest (Jack Rabbit Slim's). Rhythm duel: four big touch lanes per half, a generated
-// twelve-bar surf-rock twist (bass, drums, chops; your hits play the lead guitar). Highest score wins the trophy.
+// Pulp Fiction · Twist Contest (Jack Rabbit Slim's). Rhythm duel: four big touch lanes per half, a real
+// rock'n'roll twist (beatSong.js: the glyphs are the song's own hard hits; without the recording a generated surf band plays and your hits are the lead guitar). Highest score wins the trophy.
 // Online (netField, like Shred Hero): each phone dances on its own lanes (wide, left; the other dancer's lanes narrow on
 // the right, run on the other phone's song clock from snapshots {clk,score,combo,groove}); hits go over as {e:{n,h}}.
 const {clamp,seededRandom}=require("src/utils.js");
@@ -38,9 +38,16 @@ function buildChart(seed){
  return {notes,end:endBar*BAR+BEAT};
 }
 
+function songNotes(BS,tune,rnd,beat){const last=tune.bars-1,end=last*4*beat,notes=BS.songChart(tune,rnd,{from:INTRO_BARS,to:last,rate:[1.7,2.8]}).map(n=>({t:n.t,lane:n.lane,hit:null,bar:n.bar}));
+ // the last third: a second glyph now and then on the first beat
+ for(const n of notes.slice())if(n.bar>last*.66&&n.bar%2===0&&Math.abs(n.t-n.bar*4*beat)<.01)notes.push({...n,lane:(n.lane+2)%4});
+ for(let l=0;l<4;l++)notes.push({t:end,lane:l,hit:null,bar:last,dip:true});return {notes:notes.sort((p,q)=>p.t-q.t),end};}
+
 async function twist(s){
  const [c,x]=s.canvas(900,560,{fill:true});s.body.classList.add('drag-arena-body');s.shared=true;s.updateScores();s.queueCanvasFit?.();
- const chart=buildChart(s.seed),notes=[0,1].map(()=>chart.notes.map(n=>({...n}))),fx=makeFx(),shake=makeShake();
+ // the band: a real twist (src/data/rhythmSongs.js); its hard hits are the glyphs, the last bar is the big dip. Without it: the built-in surf band
+ const BS=require("src/engines/beatSong.js"),rnd=seededRandom(s.seed+':twistsong'),tune=BS.pickSong('twist',rnd),live=tune?BS.beatSong(s,tune):null,BT=tune?live.beat:BEAT;
+ const chart=tune?songNotes(BS,tune,rnd,BT):buildChart(s.seed),notes=[0,1].map(()=>chart.notes.map(n=>({...n}))),fx=makeFx(),shake=makeShake();
  const st=[0,1].map(()=>({score:0,combo:0,best:0,perfect:0,good:0,miss:0,press:[0,0,0,0],text:'',textT:0,textC:'#fff',groove:50,wave:0,moodT:0,mood:''}));
  const S={clock:-1.6,rclock:-1.6,card:0,phase:'card',end:0,over:false,sched:-1,beatPulse:0,flash:0,trophyT:0};
  const nf=netField(s,{pack:i=>({clk:+S.clock.toFixed(2),score:st[i].score,combo:st[i].combo,groove:Math.round(st[i].groove)}),
@@ -70,6 +77,7 @@ async function twist(s){
   say(i,best.hit==='perfect'?'PERFECT':'GOOD',best.hit==='perfect'?'#9dffb0':'#ffe48a');
   fx.ring(px,L.hy,{r:L.r*.8,grow:L.r*5,life:.3,color:LANE_COL[lane]});fx.spark(px,L.hy,best.hit==='perfect'?12:6,LANE_COL[lane]);
   // your hit plays the lead guitar
+  if(live){if(best.dip)fx.confetti(px,L.hy,12);if(me.combo>0&&me.combo%10===0){s.react?.(i,'happy');fx.pop(L.X0[i]+L.HW[i]/2,L.sh+30,`${me.combo} COMBO!`,{color:'#ffd23f',size:clamp(L.W*.03,14,26)});sfx.coin();}return;}
   const semi=LEAD_SEMI[lane]+(Math.floor(best.bar)>=INTRO_BARS+12*2?24:12),f=midi(semi),t=i?'square':'sawtooth';
   voice(f,.3,.045,t,{lp:3200,dest:bus||undefined,slide:.995});voice(f*1.004,.22,.02,'triangle',{dest:bus||undefined});
   if(best.dip){fx.confetti(px,L.hy,12);}
@@ -101,19 +109,19 @@ async function twist(s){
   if(ci===11&&step>=6){drum.tom(delay,step===6?180:140);}
   if(step===0&&chorus>=1){voice(midi(root+24),.5,.012,'triangle',{delay,dest:bus||undefined});}
  }
- const keepBand=()=>{while(S.sched*EIGHTH<S.clock+.16){S.sched++;const d=S.sched*EIGHTH-S.clock;if(S.sched>=0&&d>-.1)band(S.sched,Math.max(0,d));}};
+ const keepBand=()=>{if(live)return;while(S.sched*EIGHTH<S.clock+.16){S.sched++;const d=S.sched*EIGHTH-S.clock;if(S.sched>=0&&d>-.1)band(S.sched,Math.max(0,d));}};
 
  s.frame((dt,tt)=>{
   layout();fx.step(dt);shake.step(dt);S.flash=Math.max(0,S.flash-dt*2.5);
   if(S.phase==='card'){S.card+=dt;if(S.card>=2.1){S.phase='play';S.sched=Math.floor(S.clock/EIGHTH)-1;}}
   else if(S.phase==='play'||S.phase==='finale'){
-   S.clock+=dt;S.rclock+=dt;nf?.tick(dt);keepBand();if(cpu)cpuThink();
-   const beatIdx=Math.floor(S.clock/BEAT);if(S.clock>=0&&beatIdx!==S.lastBeat){S.lastBeat=beatIdx;S.beatPulse=1;}S.beatPulse=Math.max(0,S.beatPulse-dt*4);
+   S.clock=live&&S.phase==='play'?live.clock(S.clock,dt):S.clock+dt;S.rclock+=dt;nf?.tick(dt);keepBand();if(cpu)cpuThink();
+   const beatIdx=Math.floor(S.clock/BT);if(S.clock>=0&&beatIdx!==S.lastBeat){S.lastBeat=beatIdx;S.beatPulse=1;}S.beatPulse=Math.max(0,S.beatPulse-dt*4);
    for(let i=0;i<2;i++){const me=st[i];me.textT=Math.max(0,me.textT-dt);me.wave+=dt;for(let l=0;l<4;l++)me.press[l]=Math.max(0,me.press[l]-dt);if(nf&&i===nf.remote)continue;me.groove=Math.max(0,me.groove-dt*.8);
     for(const n of notes[i])if(n.hit===null&&S.clock-n.t>GOOD){n.hit='miss';me.miss++;if(me.combo>=8)sfx.groan();me.combo=0;me.groove=Math.max(0,me.groove-8);say(i,'MISS','#ff7a6a');}}
    if(S.phase==='play'&&S.clock>chart.end+.6&&nf&&!S.waitFin){S.waitFin=true;nf.finish(st[nf.me].score);nf.remoteDone().then(v=>{if(v!=null)st[nf.remote].score=+v||0;S.netDone=true;});}
-   if(S.phase==='play'&&S.clock>chart.end+.6&&(!nf||S.netDone)){S.phase='finale';S.end=0;S.flash=1;sfx.fanfare();const w=st[0].score===st[1].score?-1:st[0].score>st[1].score?0:1;S.winner=w;for(const i of [0,1]){s.react?.(i,w<0||w===i?'win':'sad',3);}fx.confetti(L.W/2,L.sh,60,['#ffd23f','#fff','#ff4f9a']);
-    voice(midi(7+24),1.2,.05,'sawtooth',{lp:3000,dest:bus||undefined});voice(midi(0+12),1.2,.05,'sawtooth',{lp:1500,dest:bus||undefined});}
+   if(S.phase==='play'&&S.clock>chart.end+.6&&(!nf||S.netDone)){S.phase='finale';S.end=0;S.flash=1;live?.stop(1.2);sfx.fanfare();const w=st[0].score===st[1].score?-1:st[0].score>st[1].score?0:1;S.winner=w;for(const i of [0,1]){s.react?.(i,w<0||w===i?'win':'sad',3);}fx.confetti(L.W/2,L.sh,60,['#ffd23f','#fff','#ff4f9a']);
+    if(!live)voice(midi(7+24),1.2,.05,'sawtooth',{lp:3000,dest:bus||undefined});if(!live)voice(midi(0+12),1.2,.05,'sawtooth',{lp:1500,dest:bus||undefined});}
    if(S.phase==='finale'){S.end+=dt;if(Math.random()<dt*14)fx.spark(L.W/2+(Math.random()-.5)*L.W*.3,L.sh*.5+Math.random()*L.sh*.5,3,'#fff6c8',160);if(S.end>3.6&&!S.over){S.over=true;s.finish([st[0].score,st[1].score],'Twist Contest');}}
   }
   draw(tt);
@@ -131,16 +139,16 @@ async function twist(s){
   x.closePath();x.fill();x.restore();
  }
  function dancer(i,tt){
-  const me=st[i],cx=L.X0[i]+L.HW[i]/2,sh=L.sh,size=clamp(Math.min(sh*.34,L.HW[i]*.26),26,58),hype=me.groove/100,bounce=Math.abs(Math.sin(S.clock*Math.PI/BEAT))*(4+hype*10);
-  const base=sh*.97,hipSw=Math.sin(S.clock*Math.PI/BEAT*1)*(.2+hype*.2),headY=base-size*1.7-bounce;
+  const me=st[i],cx=L.X0[i]+L.HW[i]/2,sh=L.sh,size=clamp(Math.min(sh*.34,L.HW[i]*.26),26,58),hype=me.groove/100,bounce=Math.abs(Math.sin(S.clock*Math.PI/BT))*(4+hype*10);
+  const base=sh*.97,hipSw=Math.sin(S.clock*Math.PI/BT*1)*(.2+hype*.2),headY=base-size*1.7-bounce;
   x.save();x.translate(cx,0);
   x.fillStyle='#00000040';x.beginPath();x.ellipse(0,base,size*.7,size*.14,0,0,6.3);x.fill();
   x.save();x.translate(0,base-size*.15-bounce*.4);x.rotate(hipSw*.4);
   x.strokeStyle=i?'#2a2038':'#20263c';x.lineWidth=size*.2;x.lineCap='round';x.beginPath();x.moveTo(-size*.16,0);x.lineTo(-size*.22-hipSw*size,size*.15);x.moveTo(size*.16,0);x.lineTo(size*.22-hipSw*size,size*.15);x.stroke();
   x.fillStyle=i?'#e0508f':'#3f7be0';rr(x,-size*.36,-size*.95,size*.72,size*.95,size*.2);x.fill();x.fillStyle='#fff';x.fillRect(-size*.36,-size*.3,size*.72,size*.1);
-  const sw=Math.sin(S.clock*Math.PI/BEAT)*(.9+hype);x.strokeStyle=i?'#e0508f':'#3f7be0';x.lineWidth=size*.17;x.beginPath();x.moveTo(-size*.34,-size*.8);x.lineTo(-size*.7,-size*.45+sw*size*.35);x.moveTo(size*.34,-size*.8);x.lineTo(size*.7,-size*.45-sw*size*.35);x.stroke();
+  const sw=Math.sin(S.clock*Math.PI/BT)*(.9+hype);x.strokeStyle=i?'#e0508f':'#3f7be0';x.lineWidth=size*.17;x.beginPath();x.moveTo(-size*.34,-size*.8);x.lineTo(-size*.7,-size*.45+sw*size*.35);x.moveTo(size*.34,-size*.8);x.lineTo(size*.7,-size*.45-sw*size*.35);x.stroke();
   x.restore();
-  x.translate(0,headY+size*.15);x.rotate(Math.sin(S.clock*Math.PI/BEAT)*.13*(1+hype));
+  x.translate(0,headY+size*.15);x.rotate(Math.sin(S.clock*Math.PI/BT)*.13*(1+hype));
   s.sprite(x,i,0,0,size*1.15,{exact:true,mood:me.combo>=10?'win':me.moodT>0?'sad':'walking'});
   x.restore();
  }

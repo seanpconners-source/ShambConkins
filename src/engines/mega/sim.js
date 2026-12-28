@@ -1,18 +1,21 @@
-// Mega Shamb rules (pure, runs in Node too): a side-view run and gun on a 16-unit tile grid at 60 steps a second.
+// Mega Mylo rules (pure, runs in Node too): a side-view run and gun on a 16-unit tile grid at 60 steps a second.
+// Moves like Mega Man X: DASH (button, or down + jump; low enough for tunnels; let go = stop), a jump out of a dash keeps its speed (p.dj),
+// one dash in the air (p.ads, w.parts.air), holding toward a wall slides down it (p.wall), a jump there kicks off (p.kt), with DASH held far off.
 //   const w=make(stage,{hp,weps,wep,tanks}); step(w,{x,y,jump,jumpP,fire,fireP,slideP}); w.ev = [[name,x,y,...]] of this step; w.over = {won}
 // Tiles: '#' solid · '=' thin platform · 'H' ladder · '^' spikes · '~' deadly liquid · '<' '>' belts · 'C' crumbles · '%' breaks (charged shot, ram)
-// Things (stage.things): foes, movers, vanishing blocks, beams, pick-ups, cage, flags. Foes: mega/foes.js, bosses: mega/bosses.js.
-const T=16,clamp=(v,a,b)=>v<a?a:v>b?b:v,PH={run:1.45,acc:.32,jump:5.32,g:.262,fall:7,climb:1.35,slide:3,slideT:24};
+// 'X' = solid too, but a thing draws it (wrecked cars). Script: p.st 'script' = the story moves him (w.boss 'suck', end), p.force = the pose, w.hero = Loki.
+// Things (stage.things): jets (burst hydrants that lift you), talk + hint (lines at a place), capsule (Loki, gives a part), foes, movers, vanishing blocks, beams, pick-ups, cage, flags. Foes: mega/foes.js, bosses: mega/bosses.js.
+const T=16,clamp=(v,a,b)=>v<a?a:v>b?b:v,PH={run:1.45,acc:.32,jump:5.32,g:.262,fall:7,climb:1.35,slide:3.3,slideT:23,wall:1.15,kick:1.3,kickT:6,adT:15};
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const WEPS=['buster','auto','molten','pod','blades','draw','eye','rig','ring'];
 const COST={buster:0,auto:.45,molten:1.6,pod:3,blades:1.5,draw:1.2,eye:1.2,rig:3.4,ring:1.4};
-function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,seed=1,check=null}={}){const rows=L.map,H=rows.length,W=Math.max(...rows.map(r=>r.length));
- const w={L,W,H,T:rows.map(r=>r.padEnd(W,' ').split('')),t:0,ev:[],rand:rng(seed),foes:[],shots:[],bad:[],drops:[],fire:[],things:[],over:null,hard,boss:null,bossOn:false,weps,wep,en:{},check:check||L.start,score:0,freed:0,crumb:new Map(),dead:0,shake:0};
- for(const k of WEPS)w.en[k]=en?.[k]??28;w.p={x:(w.check[0]+.5)*T,y:(w.check[1]+1)*T,vx:0,vy:0,dir:1,hp,max:hp,ground:true,lad:false,sl:0,inv:0,hurt:0,ch:0,shootT:0,coy:0,buf:0,pose:'idle',st:'in',stT:0,ram:0,on:null,cut:false,anim:0};
- for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;return w;}
+function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,seed=1,check=null,parts={air:1},loki=0}={}){const rows=L.map,H=rows.length,W=Math.max(...rows.map(r=>r.length));
+ const w={L,W,H,parts,T:rows.map(r=>r.padEnd(W,' ').split('')),t:0,ev:[],rand:rng(seed),foes:[],shots:[],bad:[],drops:[],fire:[],things:[],over:null,hard,boss:null,bossOn:false,weps,wep,en:{},check:check||L.start,score:0,freed:0,crumb:new Map(),dead:0,shake:0};
+ for(const k of WEPS)w.en[k]=en?.[k]??28;w.p={x:(w.check[0]+.5)*T,y:(w.check[1]+1)*T,vx:0,vy:0,dir:1,hp,max:hp,ground:true,lad:false,sl:0,inv:0,hurt:0,ch:0,shootT:0,coy:0,buf:0,pose:'idle',wall:0,ws:0,wc:0,kt:0,kq:0,dj:false,ads:0,ad:false,st:'in',stT:0,ram:0,on:null,cut:false,anim:0};
+ for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;if(loki)require('src/engines/mega/loki.js').init(w);return w;}
 const ev=(w,n,x,y,a,b)=>{w.ev.push([n,x,y,a,b]);};
-const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?' ':r>=w.H?' ':w.T[r][c];
-const SOL='#<>C%';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
+const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?w.T[0][c]:r>=w.H?' ':w.T[r][c];
+const SOL='#<>C%X';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
 // blocks that come and go, doors: solid boxes in units [x0,y0,x1,y1]
 const boxes=w=>{if(w.bx&&w.bxT===w.t)return w.bx;w.bxT=w.t;return w.bx=w.things.filter(q=>q.k==='vanish'&&q.on||q.k==='mover'||q.k==='gate'&&!q.open).map(q=>({q,x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h,thin:q.k==='mover'&&q.thin!==false}));};
 const hitWall=(w,x0,y0,x1,y1)=>{for(let c=Math.floor(x0/T);c<=Math.floor((x1-.01)/T);c++)for(let r=Math.floor(y0/T);r<=Math.floor((y1-.01)/T);r++)if(solidT(w,c,r))return {c,r};for(const b of boxes(w))if(!b.thin&&x1>b.x0&&x0<b.x1&&y1>b.y0&&y0<b.y1)return b;return null;};
@@ -24,7 +27,7 @@ function move(w,b,hw,h,vx,vy,o={}){const out={side:0,floor:null,ceil:false};let 
   if(best<1e9){ny=best;out.floor=on;}}
  b.y=ny;return out;}
 const dmgAt=(w,x0,y0,x1,y1,s)=>{let r=null;for(let c=Math.floor(x0/T);c<=Math.floor(x1/T);c++)for(let q=Math.floor(y0/T);q<=Math.floor(y1/T);q++){const k=at(w,c,q);if(s.includes(k))r=k;}return r;};
-function hurt(w,n,x,kind=''){const p=w.p;if(p.inv>0||w.over||p.st!=='play'||p.ram>0||w.god)return false;p.hp-=Math.max(1,Math.round(n*w.hard));p.inv=78;p.hurt=20;p.lad=false;p.sl=0;p.ch=0;p.vx=(x==null?-p.dir:Math.sign(p.x-x)||-p.dir)*1.1;p.vy=-1.8;w.shake=6;ev(w,'hurt',p.x,p.y-12,kind);if(p.hp<=0){p.hp=0;die(w,kind);}return true;}
+function hurt(w,n,x,kind=''){const p=w.p;if(p.inv>0||w.over||p.st!=='play'||p.ram>0||w.god)return false;p.hp-=Math.max(1,Math.round(n*w.hard));if(w.boss?.lose)p.hp=Math.max(1,p.hp);if(w.loki&&p.hp>0){p.hp+=Math.round(n*w.hard)*.65;p.inv=44;w.shake=5;ev(w,'hurt',p.x,p.y-12,kind);return true;}p.inv=78;p.hurt=20;p.lad=false;p.sl=0;p.ch=0;p.vx=(x==null?-p.dir:Math.sign(p.x-x)||-p.dir)*1.1;p.vy=-1.8;w.shake=6;ev(w,'hurt',p.x,p.y-12,kind);if(p.hp<=0){p.hp=0;die(w,kind);}return true;}
 function die(w,why){const p=w.p;if(p.st==='dead')return;p.hp=0;p.st='dead';p.stT=0;w.shake=10;ev(w,'dead',p.x,p.y-12,why);}
 const floorAt=(w,x,y)=>{for(let r=Math.floor(y/T);r<w.H;r++)if(solidT(w,Math.floor(x/T),r)||at(w,Math.floor(x/T),r)==='=')return r*T;return w.H*T;};
 // ---------------------------------------------------------------- shots of ours
@@ -54,36 +57,44 @@ function stepShots(w){const p=w.p,B=require('src/engines/mega/bosses.js');for(le
    strike(w,f,s.d,s.dir);if(s.pierce){(s.seen=s.seen||new Set()).add(f);if(--s.pierce<=0&&!(s.lv===2&&f.dead))gone=true;}else gone=true;if(gone)break;}
   if(!gone&&w.boss&&w.bossOn&&!w.boss.dead&&B.touch(w,w.boss,s))gone=true;if(gone&&!s.back)w.shots.splice(i,1);else if(gone)s.t=Math.max(s.t,s.back+1);}
  for(let i=w.fire.length-1;i>=0;i--){const f=w.fire[i];f.t++;if(f.t>f.life){w.fire.splice(i,1);continue;}if(f.t%14===1){for(const q of w.foes)if(!q.dead&&Math.abs(q.x-f.x)<q.w/2+10&&Math.abs(q.y-f.y)<18)strike(w,q,1.2,1);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-f.x)<w.boss.w/2+8&&w.boss.y>f.y-14)B.wound(w,w.boss,1,'molten');}}}
-function strike(w,f,d,dir=1){f.hp-=d;f.flash=6;if(f.hp<=0){f.dead=true;w.score+=f.pts||100;boom(w,f.x,f.y-f.h/2,f.big?1.5:1);const r=w.rand();if(f.drop)drop(w,f.drop,f.x,f.y-8);else if(r<.34)drop(w,r<.05?'hp-big':r<.17?'hp-small':r<.2?'en-big':r<.27?'en-small':'bolt',f.x,f.y-8);}else ev(w,'hit',f.x,f.y-f.h/2);void dir;}
+function strike(w,f,d,dir=1){f.hp-=d;f.flash=6;if(f.hp<=0){f.dead=true;w.score+=f.pts||100;boom(w,f.x,f.y-f.h/2,f.big?1.5:1);const r=w.rand();if(w.loki)require('src/engines/mega/loki.js').killed(w);else if(f.drop)drop(w,f.drop,f.x,f.y-8);else if(r<.34)drop(w,r<.05?'hp-big':r<.17?'hp-small':r<.2?'en-big':r<.27?'en-small':'bolt',f.x,f.y-8);}else ev(w,'hit',f.x,f.y-f.h/2);void dir;}
 const drop=(w,k,x,y)=>w.drops.push({k,x,y,vy:-2.4,t:0});
 function take(w,k,x,y){const p=w.p;ev(w,'take',x,y,k);if(k==='hp-big')p.hp=Math.min(p.max,p.hp+10);if(k==='hp-small')p.hp=Math.min(p.max,p.hp+3);const e=k==='en-big'?12:k==='en-small'?4:0;if(e){let q=w.weps[w.wep];if(q==='buster'||w.en[q]>=28)q=w.weps.slice(1).sort((a,b)=>w.en[a]-w.en[b])[0];if(q)w.en[q]=Math.min(28,w.en[q]+e);}if(k==='bolt')w.score+=50,w.bolts=(w.bolts||0)+1;if(k==='life')w.lives=(w.lives||0)+1;if(k==='tank')w.tanks=(w.tanks||0)+1;if(k==='shard')w.score+=300,w.shards=(w.shards||0)+1;}
 // ---------------------------------------------------------------- our hero
-function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.shootT--;p.on=null;if(p.st==='in'){if(p.stT>34){p.st='play';}return;}if(p.st==='out'){return;}if(p.st==='dead'){if(p.stT>80&&!w.over)w.over={won:false};return;}
+function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.shootT--;p.on=null;if(p.st==='in'){if(p.stT>34){p.st='play';}return;}if(p.st==='out'||p.st==='script'){return;}if(p.st==='dead'){if(p.stT>80&&!w.over)w.over={won:false};return;}
  const z=zoneAt(w,p.x,p.y),lock=w.lock>0;if(lock){w.lock--;q={x:w.walk||0,y:0};}
  if(q.jumpP)p.buf=8;else if(p.buf>0)p.buf--;
  // charge: hold fire with the buster
- const wk=w.weps[w.wep];if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){if(q.fireP)shoot(w,0);if(q.fire)p.ch++;else{if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}if(p.ch===27)ev(w,'charge',p.x,p.y,1);if(p.ch===67)ev(w,'charge',p.x,p.y,2);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
+ const wk=w.weps[w.wep];if(w.loki){if(!lock)require('src/engines/mega/loki.js').attack(w,q);if(p.st!=='play')return;}else if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){if(q.fireP)shoot(w,0);if(q.fire)p.ch++;else{if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}if(p.ch===27)ev(w,'charge',p.x,p.y,1);if(p.ch===67)ev(w,'charge',p.x,p.y,2);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
  const g=PH.g*(z?.g??1);
  if(p.ram>0){p.ram--;const m=move(w,p,7,22,p.dir*5.4,0,{});if(m.side){const c=Math.floor((p.x+p.dir*9)/T);let br=false;for(const r of [Math.floor((p.y-4)/T),Math.floor((p.y-18)/T)])if(at(w,c,r)==='%'){w.T[r][c]=' ';br=true;ev(w,'break',(c+.5)*T,(r+.5)*T);}if(!br)p.ram=0;}for(const f of w.foes)if(!f.dead&&Math.abs(f.x-p.x)<f.w/2+16&&f.y>p.y-24&&f.y-f.h<p.y&&w.t%4===0)strike(w,f,2.5,p.dir);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-p.x)<w.boss.w/2+14&&w.boss.y>p.y-24&&w.boss.y-w.boss.h<p.y)require('src/engines/mega/bosses.js').wound(w,w.boss,3,'rig');p.ground=!!m.floor;p.vy=0;p.vx=p.dir*2;return tail(w);}
  // ladders
  const c0=Math.floor(p.x/T),body=()=>{for(const dy of [4,14])if(at(w,c0,Math.floor((p.y-dy)/T))==='H')return true;return false;};
  if(!p.lad&&p.hurt<=0&&!lock){if(q.y<-.5&&body()&&!p.sl){p.lad=true;p.x=(c0+.5)*T;p.vx=p.vy=0;}else if(q.y>.5&&p.ground&&at(w,c0,Math.floor((p.y+2)/T))==='H'){p.lad=true;p.x=(c0+.5)*T;p.y+=6;p.vx=p.vy=0;}}
- if(p.lad){p.sl=0;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb';p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
+ if(p.lad){p.sl=p.ads=p.wall=p.kt=0;p.dj=p.ad=false;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb';p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
   if(v<0&&up!=='H'&&at(w,c0,Math.floor((p.y+3)/T))==='H'){p.y=Math.floor((p.y+3)/T)*T;p.lad=false;p.ground=true;p.vy=0;}else if(v>0&&solidT(w,c0,Math.floor((p.y)/T))){p.lad=false;p.y=Math.floor(p.y/T)*T;p.ground=true;}else if(!body()&&at(w,c0,Math.floor((p.y-1)/T))!=='H')p.lad=false;
   if(q.jumpP){p.lad=false;p.buf=0;p.vy=q.y>.3?0:-PH.jump*.62;if(q.x)p.vx=Math.sign(q.x)*PH.run;ev(w,'jump',p.x,p.y);}return tail(w);}
- // slide: down + jump, or the slide button
- const head=()=>!!hitWall(w,p.x-6,p.y-22,p.x+6,p.y-13);
- if((q.slideP||p.buf>0&&q.y>.5)&&p.ground&&!p.sl&&p.hurt<=0){p.sl=PH.slideT;p.buf=0;ev(w,'slide',p.x,p.y);}
- if(p.sl>0){p.sl--;if(q.x&&Math.sign(q.x)!==p.dir&&!head()){p.dir=Math.sign(q.x);p.sl=0;}p.vx=p.dir*PH.slide;if(p.sl===0&&head())p.sl=1;if(p.buf>0&&!head()&&q.y<=.5)p.sl=0;}
- else if(p.hurt>0){}else{const want=Math.abs(q.x)>.25?Math.sign(q.x)*PH.run:0;if(want&&!p.sl)p.dir=Math.sign(want);const ac=p.ground?PH.acc*(z?.ice?.18:1):PH.acc*.8;p.vx+=clamp(want-p.vx,-ac,ac);}
+ // dash: the button, or down + jump
+ const head=()=>!!hitWall(w,p.x-6,p.y-22,p.x+6,p.y-13),dirIn=Math.abs(q.x)>.25?Math.sign(q.x):0;if(p.hurt>0){p.ads=p.wall=p.kt=0;p.dj=false;}
+ if((q.slideP||p.buf>0&&q.y>.5)&&p.ground&&!p.sl&&p.hurt<=0){if(dirIn)p.dir=dirIn;p.sl=PH.slideT;p.free=!q.slideP;p.buf=0;ev(w,'slide',p.x,p.y);}
+ else if(q.slideP&&!p.ground&&!p.ad&&!p.ads&&!p.wall&&p.hurt<=0&&w.parts.air){if(dirIn)p.dir=dirIn;p.ads=PH.adT;p.ad=true;p.dj=true;p.cut=false;p.kt=0;ev(w,'airdash',p.x,p.y);}
+ // walls: which side is one within reach
+ const side=d=>!!hitWall(w,p.x+d*9-1,p.y-17,p.x+d*9+1,p.y-5);p.wall=0;if(p.wc>0)p.wc--;if(p.kt>0)p.kt--;if(p.kq>0)p.kq--;
+ if(!p.ground&&!p.sl&&!p.ads&&p.hurt<=0&&!lock){if(dirIn&&p.vy>0&&!p.kt&&side(dirIn)){p.wall=p.ws=dirIn;p.wc=7;p.ad=false;p.dj=false;}
+  if(p.buf>0&&p.coy<=0){const d=p.wc>0&&side(p.ws)?p.ws:dirIn&&side(dirIn)?dirIn:side(1)?1:side(-1)?-1:p.wc>0?p.ws:0;if(d){const far=!!q.dash;p.wall=0;p.wc=0;p.buf=0;p.vy=-PH.jump*.95;p.vx=-d*(far?PH.slide*.95:PH.kick);p.kt=far?10:PH.kickT;p.kq=26;p.dj=far;p.ad=false;p.dir=d;p.cut=true;ev(w,'kick',p.x+d*7,p.y-4,d);}}}
+ if(p.sl>0){p.sl--;if(dirIn&&dirIn!==p.dir&&!head()){p.dir=dirIn;p.sl=0;}p.vx=p.dir*PH.slide;if(q.dash===false&&!p.free&&p.sl<PH.slideT-7)p.sl=0;if(p.sl===0&&head())p.sl=1;if(p.buf>0&&!head()&&q.y<=.5){p.sl=0;p.dj=true;}}
+ else if(p.ads>0){p.ads--;p.vx=p.dir*PH.slide;p.vy=-g;if(dirIn&&dirIn!==p.dir||q.dash===false&&p.ads<PH.adT-6)p.ads=0;}
+ else if(p.hurt>0||p.kt>0){}else{const v=p.dj&&!p.ground?PH.slide*.92:PH.run*(w.loki?1.4:1),want=dirIn*v;if(p.ground)p.dj=false;if(want)p.dir=dirIn;const ac=p.ground?PH.acc*(z?.ice?.18:1):PH.acc*(p.kq>0?1.35:.8);p.vx+=clamp(want-p.vx,-ac,ac);}
  if(p.buf>0&&(p.ground||p.coy>0)&&!p.sl&&p.hurt<=0&&!(q.y>.5)){p.vy=-PH.jump*(z?.g?.9:1);p.ground=false;p.coy=0;p.buf=0;p.cut=true;ev(w,'jump',p.x,p.y);}
  if(p.cut&&!q.jump&&p.vy<0){if(p.vy<-1.4)p.vy=-1.4;p.cut=false;}
+ if(p.wall)p.vy=Math.min(p.vy,PH.wall-g);
  p.vy=Math.min(PH.fall,p.vy+g);const h=p.sl?12:22,was=p.ground,m0=p.stand;let push=z?.wind||0;if(m0?.q){push+=m0.q.dx||0;}else if(m0&&m0.q===undefined&&(at(w,m0.c,m0.r)==='<'||at(w,m0.c,m0.r)==='>'))push+=at(w,m0.c,m0.r)==='<'?-.85:.85;
- const m=move(w,p,7,h,p.vx+push,p.vy,{});if(m.side&&p.sl&&!head())p.sl=0;if(m.ceil)p.vy=Math.max(0,p.vy);
- if(m.floor){if(!was&&p.vy>2)ev(w,'land',p.x,p.y);p.ground=true;p.vy=0;p.coy=5;p.cut=false;p.stand=m.floor;const f=m.floor;if(f.q==='C'||f.c!=null&&at(w,f.c,f.r)==='C'){const k=f.c+','+f.r;if(!w.crumb.has(k)){w.crumb.set(k,0);ev(w,'crack',(f.c+.5)*T,f.r*T);}}if(f.q&&f.q.k==='mover')f.q.rode=true;}
- else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was)p.sl=0;}
+ const m=move(w,p,7,h,p.vx+push,p.vy,{});if(m.side){if(p.sl&&!head())p.sl=0;p.ads=0;}if(m.ceil)p.vy=Math.max(0,p.vy);
+ if(m.floor){if(!was&&p.vy>2)ev(w,'land',p.x,p.y);p.ground=true;p.vy=0;p.coy=5;p.ads=p.wall=p.wc=p.kt=0;p.ad=false;p.cut=false;p.stand=m.floor;const f=m.floor;if(f.q==='C'||f.c!=null&&at(w,f.c,f.r)==='C'){const k=f.c+','+f.r;if(!w.crumb.has(k)){w.crumb.set(k,0);ev(w,'crack',(f.c+.5)*T,f.r*T);}}if(f.q&&f.q.k==='mover')f.q.rode=true;}
+ else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was){p.sl=0;p.dj=true;}if(p.wall&&w.t%7===0)ev(w,'scrape',p.x+p.wall*7,p.y-2,p.wall);}
+ if(p.wall)p.dir=-p.wall;
  return tail(w);}
-function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl?'slide':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';
+function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl||p.ads?(p.shootT>0?'dashs':'dash'):p.wall?(p.shootT>0?'walls':'wall'):!p.ground&&p.kq>14?'kick':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';
  const b=dmgAt(w,p.x-5,p.y-(p.sl?10:20),p.x+5,p.y-1,'^~');if(b==='~'){die(w,'burnt');return;}if(b==='^'){if(hurt(w,9,null,'spikes'))p.vy=-4;}if(p.y>w.H*T+30)die(w,'pit');}
 const zoneAt=(w,x,y)=>(w.L.zones||[]).find(z=>x>=z.x0*T&&x<z.x1*T&&(z.y0==null||y>=z.y0*T&&y<z.y1*T))||null;
 // ---------------------------------------------------------------- the stage's own machinery
@@ -94,11 +105,15 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
   else if(q.k==='press'){const k=(tt+(q.ph||0))%q.per;const d=k<q.per*.55?0:k<q.per*.62?(k-q.per*.55)/(q.per*.07):k<q.per*.75?1:1-(k-q.per*.75)/(q.per*.25);q.d=d;if(k===Math.floor(q.per*.62)&&Math.abs(q.x-p.x)<240)ev(w,'slam',q.x+q.w/2,q.y+q.h);const y1=q.y+8+(q.h-8)*d;if(d>.05&&p.x+6>q.x&&p.x-6<q.x+q.w&&p.y-(p.sl?12:21)<y1&&p.y>q.y)hurt(w,9,null,'press');}
   else if(q.k==='lava'){if(q.act){q.y=Math.max(q.y1,q.y-q.v);if(p.y>q.y+4&&p.x>q.x&&p.x<q.x+q.w&&p.st==='play')die(w,'burnt');}else if(p.x>q.x+(q.trig??20)&&p.x<q.x+q.w&&p.y>q.top){q.act=true;ev(w,'rise',p.x,p.y);}}
   else if(q.k==='item'){if(!q.got&&Math.abs(q.x-p.x)<13&&Math.abs(q.y-8-(p.y-11))<18){q.got=true;take(w,q.i,q.x,q.y);}}
+  else if(q.k==='jet'){const k=(tt+(q.ph||0))%q.per;q.on=k<q.len;q.warn=!q.on&&k>q.per-30;if(k===0&&Math.abs(q.x-p.x)<230)ev(w,'jet',q.x,q.y);if(q.on&&p.st==='play'&&Math.abs(p.x-q.x)<13&&p.y<=q.y+3&&p.y>q.y-q.h){p.lad=false;p.sl=p.ads=0;p.ad=false;p.cut=false;p.coy=0;p.ground=false;p.vy=Math.max(-4.3,Math.min(p.vy,1)-.62);if(tt%6===0)ev(w,'wet',p.x,p.y);}}
+  else if(q.k==='talk'){if(!q.got&&p.x>q.x&&p.st==='play'&&(p.ground||q.air)){q.got=true;ev(w,'talk',p.x,p.y,q.id);}}
+  else if(q.k==='capsule'){if(!q.got&&Math.abs(q.x-p.x)<9&&Math.abs(q.y-p.y)<20&&p.ground&&p.st==='play'){q.got=true;q.t=0;p.x=q.x;p.vx=0;p.dir=1;p.inv=190;w.lock=150;w.walk=0;p.hp=p.max;w.parts={...w.parts,[q.part]:1};ev(w,'part',q.x,q.y,q.part);}}
   else if(q.k==='flag'){if(!q.got&&Math.abs(q.x-p.x)<14&&Math.abs(q.y-p.y)<40){q.got=true;w.check=[Math.floor(q.x/T),Math.round(q.y/T)-1];w.checked=true;p.hp=Math.min(p.max,p.hp+6);ev(w,'flag',q.x,q.y);}}
   else if(q.k==='cage'){if(!q.got){for(const s of w.shots)if(Math.abs(s.x-q.x)<16&&s.y>q.y-34&&s.y<q.y+2){q.hp=(q.hp??5)-s.d;s.life=0;q.flash=6;ev(w,'tink',s.x,s.y);if(q.hp<=0){q.got=true;q.t=0;w.freed=1;w.score+=1000;ev(w,'free',q.x,q.y);boom(w,q.x,q.y-16,1);break;}}if(q.flash>0)q.flash--;}}
-  else if(q.k==='gate'){if(!q.open&&!q.shut&&p.x>q.x-12&&p.x<q.x+q.w&&p.y>q.y&&p.y<=q.y+q.h+2&&p.ground){q.open=true;q.t=0;w.lock=70;w.walk=.8;ev(w,'gate',q.x,q.y);}else if(q.open&&q.t>74){q.open=false;q.shut=true;ev(w,'gateShut',q.x,q.y);if(q.boss){require('src/engines/mega/bosses.js').begin(w,q);}}}
+  else if(w.loki&&(q.k==='swarm'||q.k==='chase'||q.k==='outro'))require('src/engines/mega/loki.js').thing(w,q);
+  else if(q.k==='gate'){if(!q.open&&!q.shut&&(!q.exit||w.mid)&&p.x>q.x-12&&p.x<q.x+q.w&&p.y>q.y&&p.y<=q.y+q.h+2&&p.ground){q.open=true;q.t=0;w.lock=70;w.walk=.8;ev(w,'gate',q.x,q.y);}else if(q.open&&q.t>74){q.open=false;q.shut=true;ev(w,'gateShut',q.x,q.y);if(q.boss){require('src/engines/mega/bosses.js').begin(w,q);}}}
   else if(q.k==='foe'){if(!q.live&&(q.once?!q.done:true)){const d=Math.abs(q.x-p.x);if(d<(w.seeW||230)&&d>(q.near||60)&&Math.abs(q.y-p.y)<(w.seeH||170)&&(!q.gone||w.t-q.gone>400&&d>200)){q.live=true;q.done=true;const F=require('src/engines/mega/foes.js');const f=F.spawn(w,q.f,q.x,q.y,q);f.src=q;w.foes.push(f);}}}}
  for(const [k,t] of w.crumb){const n=t+1;w.crumb.set(k,n);const [c,r]=k.split(',').map(Number);if(n===34){w.T[r][c]=' ';ev(w,'break',(c+.5)*T,(r+.5)*T);}else if(n>240){if(Math.abs(p.x-(c+.5)*T)>14||Math.abs(p.y-(r+.5)*T)>26){w.T[r][c]='C';w.crumb.delete(k);}}}
  for(let i=w.drops.length-1;i>=0;i--){const d=w.drops[i];d.t++;d.vy=Math.min(4,d.vy+.2);const ny=d.y+d.vy,f=hitWall(w,d.x-4,ny,d.x+4,ny+7);if(f&&d.vy>0)d.vy=0;else d.y=ny;if(Math.abs(d.x-p.x)<14&&Math.abs(d.y-(p.y-10))<18&&p.st==='play'){take(w,d.k,d.x,d.y);w.drops.splice(i,1);}else if(d.t>420||d.y>w.H*T+40)w.drops.splice(i,1);}}
-function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');stepThings(w);stepHero(w,q);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
+function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');stepThings(w);stepHero(w,q);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
 Object.assign(exports,{T,PH,WEPS,COST,make,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});

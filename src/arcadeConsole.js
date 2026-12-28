@@ -337,7 +337,7 @@ function collage(it){const kids=kidItems(it.fam.key,current.byId).slice(0,4);
  return `<span class="arc-collage n${kids.length}" aria-hidden="true">${kids.map(k=>`<span>${tileArt(k.fam?.key)||tileArt(k.g.id)||(!k.fam&&tileArt(familyOf(k.g)))?`<img src="${e(tileArt(k.fam?.key)||tileArt(k.g.id)||tileArt(familyOf(k.g)))}" alt="" loading="lazy" draggable="false">`:art(k.g,{fam:k.fam})}</span>`).join('')}</span>`;}
 const tileArtOf=it=>it.fam?.collection&&!tileArt(it.fam.key)?collage(it):art(it.g,{fam:it.fam});
 // inside a franchise, versions that share its picture and logo get their own name on the tile (Act 1, Act 2, ...)
-// (words every version shares are left off: "Shamb Island Zone Act 1/2/3" → "Act 1")
+// (words every version shares are left off: "Hungover Hill Zone Act 1/2/3" → "Act 1")
 function verName(g,f){const own=shortTitle(g,f),sib=(current?.items||[]).filter(x=>!x.fam&&x.g).map(x=>shortTitle(x.g,f).split(' '));
  if(sib.length<2)return own;const w=own.split(' ');let n=0;while(n<w.length-1&&sib.every(s=>s[n]===w[n]))n++;if(n&&/^[\dIVX]+$/.test(w.slice(n).join(' ')))n--;return w.slice(n).join(' ');}// keep 'Act' before a bare number
 const ownLook=g=>!!(dropArt('keyart',g.id+'-logo')||tileArt(g.id));// a version with its own logo or tile needs no name tag

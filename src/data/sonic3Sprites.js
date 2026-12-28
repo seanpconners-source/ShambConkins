@@ -162,7 +162,7 @@ const PICTURES={
  'city-slots':{size:[96,104],anchor:[48,52],note:'big slot machine cage: three black reel windows in a row at the top (x 14-34, 38-58, 62-82, y 14-38), an open round glass chamber below for the runner'},
  'city-chip-shot':{size:[24,24],anchor:[12,12],note:'rolling casino chip'},
  'city-dice-shot':{size:[28,28],anchor:[14,14],note:'big falling die'},
- 'city-sign-1':{size:[80,200],anchor:[40,200],note:'tall neon street sign on a post, 1 of 6 (words SHAMB VEGAS)'},'city-sign-2':{size:[80,200],anchor:[40,200],note:"tall neon sign (LOKI'S LOUNGE)"},'city-sign-3':{size:[80,200],anchor:[40,200],note:"tall neon sign (MYLO'S PALACE)"},
+ 'city-sign-1':{size:[80,200],anchor:[40,200],note:'tall neon street sign on a post, 1 of 6 (words DOUBLE DOWN)'},'city-sign-2':{size:[80,200],anchor:[40,200],note:"tall neon sign (LOKI'S LOUNGE)"},'city-sign-3':{size:[80,200],anchor:[40,200],note:"tall neon sign (MYLO'S PALACE)"},
  'city-sign-4':{size:[80,200],anchor:[40,200],note:'tall neon sign (KC ROYALE)'},'city-sign-5':{size:[80,200],anchor:[40,200],note:'tall neon sign (JACKPOT)'},'city-sign-6':{size:[80,200],anchor:[40,200],note:'tall neon sign (24 HR CHAPEL)'},
  // head pieces, drawn BEHIND the player's face (centre + size of the face given by `head`); they turn with the head
  'quills-p1':{size:[96,72],anchor:[62,36],head:[62,36,30],note:'the hedgehog: big quills sweeping back from behind the face'},

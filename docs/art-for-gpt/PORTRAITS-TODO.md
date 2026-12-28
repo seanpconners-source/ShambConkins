@@ -1,6 +1,6 @@
 # Characters that still need a portrait
 
-Made by `node tools/gpt-art-todo.mjs` (696 of 1064 have one).
+Made by `node tools/gpt-art-todo.mjs` (697 of 1066 have one).
 Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, extra faces `<id>.<mood>.png`.
 
 
@@ -55,7 +55,7 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `bill-telamericorp` | Bill | Workaholics | played by Bill Stinchcomb. Sits near the printer. Has seen it all and filed a small part of it. |
 | `waymond-womano` | Waymond | Workaholics | played by Waymond Lee (actor). The quietest man at TelAmeriCorp until exactly the wrong moment. |
 
-## Everybody else (322)
+## Everybody else (323)
 
 | id (file name) | name | from | who |
 |---|---|---|---|
@@ -321,6 +321,7 @@ Rules are in START-HERE.md → "Character portraits". File name = `<id>.png`, ex
 | `robert-macdougal` | Robert "Mac" MacDougal | Entrapment | played by Sean Connery |
 | `catherine-zeta-jones` | Catherine Zeta-Jones | Entrapment |  |
 | `agent-j` | Agent J | Men in Black | played by Will Smith |
+| `fresh-prince` | The Fresh Prince | The Fresh Prince of Bel-Air | played by Will Smith |
 | `agent-k` | Agent K | Men in Black | played by Tommy Lee Jones |
 | `frank-pug` | Frank the Pug | Men in Black | played by Mushu (dog) |
 | `dizzy-flores` | Dizzy Flores | Starship Troopers | played by Dina Meyer |

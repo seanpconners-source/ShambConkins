@@ -1,4 +1,4 @@
-// Shamb Golf Story: the painted stand-ins (every slot of data/kits/rpg.js that has no picture yet) and the ground painter.
+// Once Upon a Par: the painted stand-ins (every slot of data/kits/rpg.js that has no picture yet) and the ground painter.
 const {paint,cv,rng}=require('src/engines/metal/art.js'),{soft,arm}=require('src/engines/lucy/art.js');
 const PI=Math.PI,h2=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
 const C3=(h,s,l,d=1)=>[h2(h,s*.9,Math.min(97,l+24*d)),h2(h,s,l),h2(h,s*.95,Math.max(4,l-26*d))];

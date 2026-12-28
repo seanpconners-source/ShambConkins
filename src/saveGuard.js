@@ -12,7 +12,7 @@ function markBackedUp(p){p.backup={at:Date.now(),mark:progressMark(p)};}
 // Firefox may ask once. Call it from a tap.
 function keepSave(){try{const s=globalThis.navigator?.storage;if(!s?.persist)return;Promise.resolve(s.persisted?.()).then(kept=>kept||s.persist()).catch(()=>{});}catch{}}
 function backupFileName(date=new Date()){const pad=n=>String(n).padStart(2,'0');return `ShambConkins-save-${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}.json`;}
-// The games' own campaign saves live beside the profile in localStorage (sc-<name>-v<n>: Persia, Golf Story, Mega Shamb, the city...): they travel in the backup file too.
+// The games' own campaign saves live beside the profile in localStorage (sc-<name>-v<n>: Persia, Golf Story, Mega Mylo, the city...): they travel in the backup file too.
 // Only keys of that shape are ever written back, each up to 400 KB of valid JSON.
 const CAMPAIGN=/^sc-[a-z][a-z0-9-]{0,24}-v\d$/;
 function campaignSaves(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(CAMPAIGN.test(k))o[k]=localStorage.getItem(k);}}catch{}return o;}

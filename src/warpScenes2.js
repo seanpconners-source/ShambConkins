@@ -1,4 +1,4 @@
-// Scenery for the two warp zones of the Dec 24 round (src/warpBoards.js): Rancho Cucamonga (Workaholics) and The Machine Works (Mega Shamb's film
+// Scenery for the two warp zones of the Dec 24 round (src/warpBoards.js): Rancho Cucamonga (Workaholics) and The Machine Works (Mega Mylo's film
 // machines). Flat shapes, dark outlines, 1800 x 1200. A picture assets/art/warp/<id>.webp (1800 x 1200) replaces the scenery; road + signs stay on top.
 const {escapeHTML:e}=require('src/utils.js');
 const W=1800,H=1200,INK='#1a1430';

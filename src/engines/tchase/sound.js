@@ -5,7 +5,9 @@
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 
-function makeSound(){
+function makeSound(s=null){
+ // recordings for the drive and for the bosses (gameMusic.js 'tchase', 'tchase-boss')
+ const RM=s&&require("src/realMusic.js"),R=RM&&RM.realTune(s,'tchase'),RB=R&&RM.realTune(s,'tchase-boss');let rOn=false;const pickR=()=>{if(!R)return;const b=RB&&level>=3;if(!rOn){R.stop();RB?.stop();return;}(b?R:RB)?.stop();const q=b?RB:R;q.level(level>=2?1:.85);q.start();};
  let a=null,bus=null,mbus=null,noise=null,eng=null,siren=null,rotor=null,timer=null,held=false,level=0,step=0,next=0;
  const sfxOn=()=>!!store.profile?.settings?.sound,musOn=()=>!!store.profile?.settings?.music;
  function ensure(){if(a)return true;a=audioContext();if(!a)return false;
@@ -81,9 +83,9 @@ function makeSound(){
    if(level>=3&&i%2===0)lead(t,LEAD[(i+bar*4)%16],STEP*1.8,.035);
    step++;next+=STEP;}}
  return {sfx,setLoops,
-  music(on=true){if(!musOn()||!ensure())return;if(on&&!timer){step=0;next=a.currentTime+.1;timer=setInterval(schedule,70);schedule();}else if(!on&&timer){clearInterval(timer);timer=null;}},
-  level(l){level=Math.max(0,Math.min(3,l|0));},
+  music(on=true){if(R){rOn=!!on;ensure();pickR();return;}if(!musOn()||!ensure())return;if(on&&!timer){step=0;next=a.currentTime+.1;timer=setInterval(schedule,70);schedule();}else if(!on&&timer){clearInterval(timer);timer=null;}},
+  level(l){const v=Math.max(0,Math.min(3,l|0));if(v===level)return;level=v;if(rOn)pickR();},
   hold(h){held=!!h;if(a){mbus.gain.setTargetAtTime(held?0:.5,a.currentTime,.05);if(eng&&held){eng.g.gain.setTargetAtTime(0,a.currentTime,.05);siren.g.gain.setTargetAtTime(0,a.currentTime,.05);rotor.g.gain.setTargetAtTime(0,a.currentTime,.05);}if(!held)next=Math.max(next,a.currentTime+.05);}},
-  stop(){if(timer){clearInterval(timer);timer=null;}if(eng){const t=a.currentTime;for(const n of [eng.o1,eng.o2,siren.o,siren.lfo,rotor.src,rotor.amo])try{n.stop(t+.05);}catch{}eng=siren=rotor=null;}}};}
+  stop(){rOn=false;R?.stop();RB?.stop();if(timer){clearInterval(timer);timer=null;}if(eng){const t=a.currentTime;for(const n of [eng.o1,eng.o2,siren.o,siren.lfo,rotor.src,rotor.amo])try{n.stop(t+.05);}catch{}eng=siren=rotor=null;}}};}
 
 Object.assign(exports,{makeSound});

@@ -628,6 +628,7 @@ Walk Hard|Dewey Cox’s Studio
 Walkabout Mini Golf|The Walkabout Course
 WarioWare|Diamond City
 Workaholics|TelAmeriCorp
+The Fresh Prince of Bel-Air|The Banks Mansion
 Fear and Loathing in Las Vegas|Bat Country
 Lost|The Hatch
 The Shining|The Overlook Hotel

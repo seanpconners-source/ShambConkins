@@ -1,6 +1,6 @@
 # Arcade picture slots
 
-Made by `node tools/arcade-art-slots.mjs`. 266 slots: 116 have key art, 119 have an icon.
+Made by `node tools/arcade-art-slots.mjs`. 267 slots: 125 have key art, 129 have an icon.
 
 Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscape ~1600x900) and `assets/tiles/<slot>.webp`
 (square tile icon, ~480 px; a cut-out with a clear background gets the glowing outline). Then rebuild.
@@ -86,7 +86,7 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `pac-maze-duel` | Pac-Maze | game | ✅ / ✅ |
 | `metal-gear-tank-duel` | Combat · Metal Gear Tank Duel | game | ✅ / ✅ |
 | `full-shambyahtzee` | Full ShambYahtzee | game | ✅ / ✅ |
-| `trivia-hardcore` | Who Wants to Be a Millionaire? | game | · / · |
+| `trivia-hardcore` | Who Wants to Be a Millionaire? | game | ✅ / ✅ |
 | `kitchen-service` | Dinner Service | game | ✅ / ✅ |
 | `rainbow-rivals` | Rainbow Rivals | game | · / ✅ |
 | `block-battle` | Tetris · Block Battle | game | ✅ / ✅ |
@@ -99,13 +99,13 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `griswold-lights` | Christmas Vacation · Lights Out | game | · / · |
 | `insane-aquarium` | The Life Aquatic · Insane Tank | game | · / · |
 | `crash-chase` | Don’t Look Back | game | · / · |
-| `shamb-fighter` | Shambtal Kombat | game | · / · |
+| `shamb-fighter` | Bonestorm | game | · / · |
 | `paddys-story` | Last Call at Paddy’s | game | · / · |
 | `traitors-keep` | Traitors’ Keep | game | · / · |
 | `drop-zone-six` | Drop Zone Six · Horde Level 2 | game | · / · |
-| `shamb-of-persia` | The Shamb of Persia | game | · / · |
-| `mega-shamb` | Mega Shamb: Rise of the Machines | game | · / · |
-| `louder-than-hell` | Heavy Metal: Louder Than Hell | game | · / · |
+| `shamb-of-persia` | The Fresh Prince of Persia | game | · / · |
+| `mega-shamb` | Mega Mylo: Rise of the Machines | game | · / · |
+| `louder-than-hell` | Heavy Metal: Louder Than Hell | game | ✅ / ✅ |
 | `thunder-rally` | Mad Max: Thunder Rally | game | · / · |
 | `gate-army` | Do You Want to Live Forever? | game | · / · |
 | `lucy-chocolates` | I Love Lucy: Speed It Up a Little! | game | · / · |
@@ -114,19 +114,20 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `movie-link` | Be Kind Rewind: Movie Link | game | · / · |
 | `box-office-bomb` | Les Grossman’s Box Office Bomb | game | · / · |
 | `redrum-words` | The Shining: REDRUM | game | · / · |
-| `shamb-golf-story` | Shamb Golf Story | game | · / · |
+| `shamb-golf-story` | Once Upon a Par | game | · / · |
 | `tequila-bar` | Pee-wee: Big Shoes, Small Bar | game | · / · |
 | `housewives-pump` | Housewives: Pump It Up | game | · / · |
-| `aggro-crag` | GUTS! The Aggro Crag | game | · / · |
+| `aggro-crag` | GUTS! The Aggro Crag | game | ✅ / ✅ |
 | `pokemon-elite-four` | Pokémon · Road to the Elite Four | game | · / · |
-| `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | · / · |
+| `mcgavin-pro-tour` | Shooter McGavin's Pro Tour | game | ✅ / ✅ |
+| `hidden-temple` | Legends of the Hidden Temple | game | · / · |
 | `newlywed-spirit` | The Newlywed Game | game | · / ✅ |
 | `roast-battle` | Roast Battle · Crowd Meter | game | · / ✅ |
-| `deal-or-no-deal` | Deal or No Deal | game | ✅ / · |
-| `family-squabble` | Family Squabble | game | · / · |
-| `mega-money-quiz` | Dan Vega's Mega Money Quiz | game | · / · |
-| `wheel-of-fortune` | Wheel of Fortune | game | · / · |
-| `little-buff-boys` | Little Buff Boys | game | · / · |
+| `deal-or-no-deal` | Deal or No Deal | game | ✅ / ✅ |
+| `family-squabble` | Family Squabble | game | ✅ / ✅ |
+| `mega-money-quiz` | Dan Vega's Mega Money Quiz | game | ✅ / ✅ |
+| `wheel-of-fortune` | Wheel of Fortune | game | ✅ / ✅ |
+| `little-buff-boys` | Little Buff Boys | game | ✅ / ✅ |
 | `draw-it` | Pictionary · Draw It | game | · / ✅ |
 | `battleship-fog` | Battleship · Fog of War | game | ✅ / ✅ |
 | `simon-faceoff` | Simon · Face-Off | game | ✅ / ✅ |
@@ -234,12 +235,12 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `sp-dodgeball` | South Park · Dodgeball World Championship | version of southpark | · / · |
 | `sp-cheesy-poofs` | South Park · Cheesy Poofs Catch | version of southpark | · / · |
 | `sp-killed-kenny` | South Park · They Killed Kenny! | version of southpark | · / · |
-| `bond-laser-vault` | Entrapment · The Laser Gallery | version of bond | · / · |
+| `bond-laser-vault` | Entrapment · The Laser Gallery | version of bond | ✅ / ✅ |
 | `bond-golden-gun` | The Man with the Golden Gun · Funhouse Duel | version of bond | · / · |
 | `bond-goldfinger-bomb` | Goldfinger · Stop the Bomb at 007 | version of bond | · / · |
 | `hyrule-rupee-rush` | The Legend of Zelda · Hyrule Rupee Rush | version of hyrule | · / · |
 | `hyrule-sword-duel` | The Legend of Zelda · Hyrule Sword Duel | version of hyrule | · / · |
-| `clue-whodunit` | Clue · Murder at Shamb Manor | version of clue | · / · |
+| `clue-whodunit` | Clue · Murder, He Drank | version of clue | · / · |
 | `clue-lineup` | Clue · Eyewitness | version of clue | · / · |
 | `monopoly-speed-die` | Monopoly · Speed Die | version of monopoly | · / · |
 | `monopoly-auction` | Monopoly · Sealed-Bid Auction | version of monopoly | · / · |
@@ -257,12 +258,12 @@ Drop `assets/keyart/<slot>.webp` (big picture behind the selected game, landscap
 | `rainbow-balloon-battle` | Shamb Kart · Balloon Battle (VS) | version of kart | · / · |
 | `sonic-ring-rush` | Sonic the Hedgehog · Green Hill Boss Act | version of sonic | · / · |
 | `sonic-goal-dash` | Sonic the Hedgehog · Green Hill Goal Dash | version of sonic | · / · |
-| `sonic3-zone1` | Seanic the Hedgehog · Shamb Island Zone Act 1 | version of sonic | · / · |
-| `sonic3-zone1-act2` | Seanic the Hedgehog · Shamb Island Zone Act 2 | version of sonic | · / · |
-| `sonic3-zone1-act3` | Seanic the Hedgehog · Shamb Island Zone Act 3 | version of sonic | · / · |
-| `sonic3-zone2` | Seanic the Hedgehog · Shamb Vegas Zone Act 1 | version of sonic | · / · |
-| `sonic3-zone2-act2` | Seanic the Hedgehog · Shamb Vegas Zone Act 2 | version of sonic | · / · |
-| `sonic3-zone2-act3` | Seanic the Hedgehog · Shamb Vegas Zone Act 3 | version of sonic | · / · |
+| `sonic3-zone1` | Seanic the Hedgehog · Hungover Hill Zone Act 1 | version of sonic | · / · |
+| `sonic3-zone1-act2` | Seanic the Hedgehog · Hungover Hill Zone Act 2 | version of sonic | · / · |
+| `sonic3-zone1-act3` | Seanic the Hedgehog · Hungover Hill Zone Act 3 | version of sonic | · / · |
+| `sonic3-zone2` | Seanic the Hedgehog · Double Down Zone Act 1 | version of sonic | · / · |
+| `sonic3-zone2-act2` | Seanic the Hedgehog · Double Down Zone Act 2 | version of sonic | · / · |
+| `sonic3-zone2-act3` | Seanic the Hedgehog · Double Down Zone Act 3 | version of sonic | · / · |
 | `sonic3-test` | Sonic 3 · Test Zone (new engine preview) | version of sonic | · / · |
 | `space-swarm-versus` | Space Invaders · Mars Attacks! Versus | version of invaders | · / · |
 | `space-swarm-coop` | Space Invaders · Mars Attacks! Co-op | version of invaders | · / · |

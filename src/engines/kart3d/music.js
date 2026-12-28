@@ -42,12 +42,15 @@ function discoLoop(ac,{transpose=0,volume=.05}={}){
   stop(){stopped=true;try{master.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>{try{master.disconnect();}catch{}},400);}catch{}}
  };
 }
+const horns=ac=>{if(!ac)return;const t0=ac.currentTime+.05;[67,71,74,79,78,79].forEach((m,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t0+i*.13);g.gain.linearRampToValueAtTime(.035,t0+i*.13+.01);g.gain.linearRampToValueAtTime(0,t0+i*.13+(i===5?.8:.13));o.connect(g).connect(ac.destination);o.start(t0+i*.13);o.stop(t0+i*.13+.9);});};
 // a course's song: {tick, setRate, victory, stop}; the final lap plays it faster
-function createKartMusic(s,ac,recipe,{transpose=0}={}){
+function createKartMusic(s,ac,recipe,{transpose=0,name=''}={}){
+ // a recording for this theme (src/data/gameMusic.js 'kart-<theme>'): the final lap runs it a little faster, like a tape
+ const R=require("src/realMusic.js").realTune(s,name);if(R)return {tick(){if(!R.playing&&!R.over)R.start();},setRate(r){R.rate(r>1?1.09:1);},victory(){R.over=true;R.stop();try{horns(ac);}catch{}},stop(){R.over=true;R.stop();}};
  if(!ac)return null;if(!recipe||recipe.old)return discoLoop(ac,{transpose:transpose+(recipe?.transpose||0)});
  const {makeSong}=require("src/engines/act/songs.js"),{createTune}=require("src/engines/table/tunes.js");
  const song=makeSong({id:'kart-'+recipe.style+recipe.seed,bpm:recipe.bpm,key:recipe.key,minor:recipe.minor,prog:recipe.prog,style:recipe.style,seed:recipe.seed}),fast=createTune(s,{...song,id:song.id+'-fast',bpm:Math.round(recipe.bpm*1.12)}),slow=createTune(s,song);
- let cur=null,done=false,rate=1;const horn=()=>{const t0=ac.currentTime+.05;[67,71,74,79,78,79].forEach((m,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t0+i*.13);g.gain.linearRampToValueAtTime(.035,t0+i*.13+.01);g.gain.linearRampToValueAtTime(0,t0+i*.13+(i===5?.8:.13));o.connect(g).connect(ac.destination);o.start(t0+i*.13);o.stop(t0+i*.13+.9);});};
+ let cur=null,done=false,rate=1;const horn=()=>horns(ac);
  const want=()=>rate>1?fast:slow;
  return {tick(){if(done)return;const w=want();if(cur!==w){cur?.stop();cur=w;w.start();}},setRate(r){rate=r;},victory(){done=true;cur?.stop();cur=null;try{horn();}catch{}},stop(){done=true;cur?.stop();cur=null;}};
 }

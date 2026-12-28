@@ -172,6 +172,7 @@ Nathan for You;#7fc8ff,#2f7fe0;NATHAN/FOR YOU
 Curb Your Enthusiasm;#ffe26a,#f2b42a;CURB YOUR/ENTHUSIASM;f=bodoni
 Review;#ffffff,#8fc8f0;REVIEW
 Workaholics;#ffe13a,#f29a1e;WORKAHOLICS
+The Fresh Prince of Bel-Air;#ffd21f,#e8308a;FRESH PRINCE
 Detroiters;#ffd23a,#e06a2a;DETROITERS;f=shrikhand;low=1
 Comedy Bang! Bang!;#ffe05a,#ff5a8a;COMEDY/BANG! BANG!
 Comedy Bang Bang;#ffe05a,#ff5a8a;COMEDY/BANG BANG

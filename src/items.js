@@ -44,7 +44,7 @@ function baseItemDescription(it) {
  if(it.kind==='transform')return it.desc;
  if(it.id==='killua-yoyos')return '+2 on the next minigame reward and triple movement for one roll.';
  if(it.kind==='game'||it.kind==='duel'){const g=resolveEncounterGame(it.value,{source:it.source,itemId:it.id});return g?`Challenge both players to ${g.title}.`:'Spin the minigame roulette for a new challenge.';}
- if(it.kind==='music')return 'Switch to a new original synth groove and gain 2 points.';
+ if(it.kind==='music')return 'Switch to another song and gain 2 points.';
  if(it.kind==='preview')return 'Reveal the whole current realm and gain one reroll.';
  if(it.kind==='shortcut')return 'Move forward 5 spaces and unlock Rainbow Road, then roll normally. Only your dice landing triggers an encounter.';
  if(it.kind==='gear'){const g=it.gear||{},bonus=g.gameBonus||g.foodGameBonus||0;return `${g.foodGameBonus?`+${g.foodGameBonus} on your next food/flavor minigame reward, or +${g.gameBonus||0} otherwise. `:bonus?`${bonus>0?'+':''}${bonus} on the next minigame reward. `:''}${g.halfTurns?`Half movement for ${g.halfTurns} rolls. `:''}${g.tripleTurns?`Triple movement for ${g.tripleTurns} rolls. `:''}${g.recruitChance?'Your next win has an increased chance to recruit a guest.':''}`;}
@@ -147,7 +147,7 @@ function useItemEffect(run, profile, index, random=Math.random,options={}) {
   case 'game':case 'duel':game=resolveEncounterGame(it.value,{source:it.source,itemId:it.id});msg='A challenge has been issued.';break;
   case 'teleport':{const realm=run.board.nodes[p.node].realm;const nodes=run.board.realms[realm].ids.filter(id=>run.board.nodes[id].type!=='gate');p.visited.push(p.node);p.node=pick(nodes,random);msg='Transported to an unexpected part of this realm.';break;}
   case 'gear':{const g=it.gear||{};p.rewardBonus+=g.gameBonus||g.foodGameBonus||0;if(g.foodGameBonus)p.rewardFoodBonus=(p.rewardFoodBonus||0)+g.foodGameBonus-(g.gameBonus||g.foodGameBonus);p.slow+=g.halfTurns||0;p.triple=(p.triple||0)+(g.tripleTurns||0);if(g.recruitChance)p.recruitBonus=true;msg=itemDescription(it);break;}
-  case 'music':p.points+=2;msg='+2 points. A fresh original synth groove takes over.';break;
+  case 'music':p.points+=2;msg='+2 points. Another song takes over.';break;
   case 'chaos':{const n=random()<.7?5:-3;msg=points(n);if(random()<.3){p.boost+=2;msg+='; next roll +2.';}break;}
   case 'bestDie':p.rollAdvantage=(p.rollAdvantage||0)+1;msg=it.desc;break;
   case 'badDie':other.rollDisadvantage=(other.rollDisadvantage||0)+1;msg=it.desc;break;

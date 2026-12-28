@@ -1,4 +1,4 @@
-// Talking, choosing and deciding, for the story-like games on act/kit.js (Shamb Manor, the pub campaign). makeTalk(G,{draw}):
+// Talking, choosing and deciding, for the story-like games on act/kit.js (Drinkwater Manor, the pub campaign). makeTalk(G,{draw}):
 //  step(o)                 a scene over the game's own picture draw(x,W,H) (o = {frame,tap,act,key,over(x,W,H),auto()})
 //  say({name,face,text,…}) a caption box with a face, typed out; tap = whole text, tap again = on. T.talking = who is speaking
 //  choose(title,opts,o)    buttons at the bottom -> the chosen id

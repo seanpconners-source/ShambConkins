@@ -1,6 +1,6 @@
-// The Shamb of Persia: drop-in pictures (assets/art/persia/<slot>). The people are 3D bodies; pictures = walls, floors, props, views, story.
+// The Fresh Prince of Persia: drop-in pictures (assets/art/persia/<slot>). The people are 3D bodies; pictures = walls, floors, props, views, story.
 const {bg3,tex,obj,card,icon}=require('src/engines/act/art.js');
-const KIT={key:'persia',doc:'SHAMB-OF-PERSIA-ART',dir:'persia-templates',title:'The Shamb of Persia',look:'An Arabian-nights palace adventure, painted like a lush modern animated film: warm torch light against deep blue night, carved sandstone, turquoise and gold tile work, long shadows. Our own palace and our own people: nothing copied from any Prince of Persia game or film.'};
+const KIT={key:'persia',doc:'SHAMB-OF-PERSIA-ART',dir:'persia-templates',title:'The Fresh Prince of Persia',look:'An Arabian-nights palace adventure, painted like a lush modern animated film: warm torch light against deep blue night, carved sandstone, turquoise and gold tile work, long shadows. Our own palace and our own people: nothing copied from any Prince of Persia game or film.'};
 const A={dungeon:'a damp palace dungeon: big rough grey-brown stone blocks, dark mortar, a little moss and rust stains',palace:'a rich palace hall: smooth cream sandstone blocks with thin turquoise and gold tile bands',tower:'a high night tower: blue-grey stone blocks with star-pattern carvings and silver inlay',garden:'a palace garden wall: pale stone blocks with climbing roses and blue tile medallions'};
 const SLOTS={};
 for(const [k,v] of Object.entries(A))Object.assign(SLOTS,tex('wall-'+k,`Seamless wall texture (repeats left-right and up-down), seen flat from the front, even light: ${v}.`),tex('floor-'+k,`Seamless floor-slab front, seen flat from the front: the stone edge of ${v}. The top 12% is a worn, brighter lip.`,512));
@@ -8,7 +8,7 @@ Object.assign(SLOTS,
  bg3('view-night','The view through the palace arches at night: a moonlit desert city of domes and minarets far below, big moon, soft clouds, no foreground'),
  bg3('view-dawn','The same city at dawn: pink and gold sky, long light, mist between the domes, no foreground'),
  bg3('title','Title picture: a young hero stands on a balcony seen from behind, looking at the moonlit palace of domes and one very tall tower; the upper third is calm sky for the logo'),
- obj('logo',1600,800,'The game logo as gold metal lettering, exactly these words: THE SHAMB OF PERSIA. Curved like a crescent moon over a scimitar, turquoise gems, soft glow.',{text:1}),
+ obj('logo',1600,800,'The game logo as gold metal lettering, exactly these words: THE FRESH PRINCE OF PERSIA. Curved like a crescent moon over a scimitar, turquoise gems, soft glow.',{text:1}),
  obj('gate',512,1024,'An iron palace portcullis, straight front view: vertical bars with spear points at the bottom, two cross bars, see-through between the bars.'),
  obj('door',1024,1024,'A closed grand palace door in a pointed arch, straight front view: carved wood, brass studs, turquoise tile frame. The level exit.'),
  obj('door-open',1024,1024,'The same grand door and frame, standing open: warm golden light and a rising staircase inside.'),

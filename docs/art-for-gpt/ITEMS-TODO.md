@@ -49,4 +49,4 @@ Rules are in START-HERE.md → "Item pictures". File name = the id in the first 
 | `wz-car-keys` | Keys to Somebody’s Truck | The Texas Chain Saw Massacre | This roll +3. This base die is at least 4. |
 | `wz-dead-batteries` | Flashlight, No Batteries | The Exorcist | Your opponent’s next roll uses two dice and keeps the lower. Their Lucky Roll cancels this jinx. An attack ward blocks it. |
 | `wz-typewriter-page` | Page from the Typewriter | The Shining | All work and no play: start Redrum right now. |
-| `wz-arm-cannon` | Arm Cannon | Mega Man | Strap it on: start Mega Shamb right now. |
+| `wz-arm-cannon` | Arm Cannon | Mega Man | Strap it on: start Mega Mylo right now. |

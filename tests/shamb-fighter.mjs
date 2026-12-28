@@ -1,4 +1,4 @@
-// Shambtal Kombat (engines/shambFighter.js) alone on THE LADDER: the rival has its own brain (owner, Dec 24: "whatever I pressed they both did").
+// Bonestorm (engines/shambFighter.js) alone on THE LADDER: the rival has its own brain (owner, Dec 24: "whatever I pressed they both did").
 // Hands off = the rival comes over and hits; PUNCH held on the real button = only player 1 swings; both faces are pictures, not stand-ins.
 // Usage: node tests/shamb-fighter.mjs [WxH]    (SHAMB_URL = a served --pwa build); screenshots: sk-*.png
 import {launchBrowser,screenshotPath,appURL} from './lib.mjs';
@@ -18,4 +18,4 @@ const look=()=>page.evaluate(()=>{const s=window.ShambConkins.store.session.debu
 // 2: PUNCH on the real button, over and over: the rival must not punch in step
 {await until(()=>window.ShambConkins.store.session.debug.driver.state.ph==='fight',30000);let mine=0,same=0,n=0;const t=Date.now();while(Date.now()-t<9000){await page.keyboard.down('f');await page.waitForTimeout(60);await page.keyboard.up('f');const q=await look();if(q.ph!=='fight')break;n++;const a=q.f[0].st==='mv'&&/^p/.test(q.f[0].mv),b=q.f[1].st==='mv'&&/^p/.test(q.f[1].mv);if(a)mine++;if(a&&b)same++;}
  check(mine>=3,`PUNCH punches (${mine} of ${n} looks)`);check(same<=Math.max(2,mine*.5),`the rival isn't copying the buttons (${same} together)`);await page.screenshot({path:screenshotPath(`sk-punch-${tag}.png`)});}
-check(!errors.length,'no page errors '+errors.slice(0,3).join(' | '));await browser.close();console.log(bad?`${bad} problem(s)`:'SHAMBTAL KOMBAT OK');process.exit(bad?1:0);
+check(!errors.length,'no page errors '+errors.slice(0,3).join(' | '));await browser.close();console.log(bad?`${bad} problem(s)`:'BONESTORM OK');process.exit(bad?1:0);

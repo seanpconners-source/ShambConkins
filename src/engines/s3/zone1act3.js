@@ -1,4 +1,4 @@
-// ZONE 1, ACT 3 ("SHAMB ISLAND" level 3, owner Nov 11 round 4: "a cool shorter level that plays the Sonic 3 Act 1 music,
+// ZONE 1, ACT 3 ("HUNGOVER HILL" level 3, owner Nov 11 round 4: "a cool shorter level that plays the Sonic 3 Act 1 music,
 // then it has the real boss at the end"). Our own map, short and fast, ending in the zone's big boss and a capsule (like
 // the end of a Sonic 3 zone). Left to right:
 //   start        a little hill, then a LONG DOWNHILL into loop 1 on the low ground
@@ -105,6 +105,6 @@ const decor=()=>[
  {type:'lake',x:4900,y:G+60,w:900,h:LB-G-60},{type:'waterfall',x:4852,y:G,w:48,h:LB-G,front:true},{type:'waterfall',x:5800,y:G,w:44,h:LB-G,front:true},
  {type:'waterfall',x:6252,y:CL,w:48,h:G-CL}];
 function buildZone1Act3(){if(!terrain)terrain=buildTerrain();
- return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:W,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'SHAMB ISLAND',act:3,
+ return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:W,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'HUNGOVER HILL',act:3,
   marks:[[1500,'downhill'],[2300,'loop 1'],[4000,'warp tube'],[5300,'lake: fish'],[6300,'cliff (red spring)'],[7100,'treetops'],[7950,'spike pit / zip line'],[9900,'loop 2'],[10900,'BOSS'],[CAPSULE,'capsule']]};}
 Object.assign(exports,{buildZone1Act3,G,gy,ARENA,CAPSULE});

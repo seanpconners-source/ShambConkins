@@ -1,10 +1,14 @@
 // WebAudio band for the generative board score (src/musicGen.js composes; this plays):
 // FM electric piano, mallets, flutes, pads, basses and a soft drum kit through a shared
 // reverb + tempo echo, with kick ducking for the dance styles and a dirt bus for Horror.
+// RECORDINGS COME FIRST (owner, Dec 27): a zone with songs in src/data/gameMusic.js ('home', 'mind', ... 'warp-<board>') streams those instead, the
+// title cards, the intro strings and the unlock fanfare play recorded clips ('card-<kind>', 'strings-<kind>', 'fanfare'); the band below only plays
+// what has none (nothing in the shipped game).
 // Also: distorted metal riffs for the level title cards, the string-quartet chord for the
 // intro card and the unlock fanfare. src/audio.js owns the AudioContext and settings.
 const {METAL}=require("src/data/musicTracks.js");
 const {composeSong,styleFor}=require("src/musicGen.js");
+const RM=require("src/realMusic.js");
 const hz=m=>440*2**((m-69)/12);
 let cfg={getContext:()=>null,paused:()=>false,pace:()=>1,onTrack:null,scene:()=>null};
 let ctx=null,out=null,pulseWave=null,noise=null,impulse=null,bus={},fx=null,sendsOf={},chordTrem=null;
@@ -258,17 +262,28 @@ function tick(){
   nextTime+=sd;advance();
  }
 }
-function startSequencer(){if(timer)return;const a=graph();if(!a)return;nextTime=a.currentTime+.1;muted=true;out.gain.value=0;timer=setInterval(tick,30);tick();}
-function stopSequencer(){clearInterval(timer);timer=0;if(ctx&&out){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.04);}muted=true;}
+// ---- the recorded songs of a zone. holdMs = the title cards' and fanfare's hold on the page's clock
+let rec=null,recZone='',recOn=false,holdMs=0;
+const recName=()=>{const z=styleFor(zone);return String(zone).startsWith('warp')?'warp-'+z:z;};
+const band={get alive(){return true;},get paused(){return !!cfg.paused()||performance.now()<holdMs;}};
+function recStart(){const n=recName();if(!RM.hasReal(n))return false;recOn=true;if(rec&&recZone===n){if(!rec.playing)rec.start();return true;}
+ rec?.stop();recZone=n;rec=RM.realTune(band,n,{onSong:q=>{song={id:n,name:q.name,by:q.artist,real:true,biome:null,sections:[]};secIdx=0;cfg.onTrack?.(song,zone);}});rec.start();return true;}
+function recStop(){recOn=false;rec?.stop();rec=null;recZone='';}
+function startSequencer(){if(recOn)return;if(recStart())return;if(timer)return;const a=graph();if(!a)return;nextTime=a.currentTime+.1;muted=true;out.gain.value=0;timer=setInterval(tick,30);tick();}
+function stopSequencer(){if(recOn)recStop();clearInterval(timer);timer=0;if(ctx&&out){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.04);}muted=true;}
 // zone: home | mind | body | spirit | horror | upside-down | warp-<board id>
-function setSequencerZone(z){z=String(z||'mind');if(z===zone&&song)return;zone=z;song=null;if(timer&&ctx){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.06);muted=true;nextTime=ctx.currentTime+.25;}}
+function setSequencerZone(z){z=String(z||'mind');if(z===zone&&song)return;zone=z;song=null;
+ // from one recorded zone to the next (or to a zone without recordings and back)
+ if(recOn||timer){if(RM.hasReal(recName())){if(timer){clearInterval(timer);timer=0;if(ctx&&out)out.gain.setTargetAtTime(0,ctx.currentTime,.06);muted=true;}recStart();return;}if(recOn){recStop();startSequencer();return;}}
+ if(timer&&ctx){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.06);muted=true;nextTime=ctx.currentTime+.25;}}
 // Pause background music for `seconds` (title cards, intro card, fanfare).
-function holdMusicFor(seconds){const a=ctx||graph();if(a)holdUntil=Math.max(holdUntil,a.currentTime+seconds);}
-function releaseHold(){holdUntil=0;}
+function holdMusicFor(seconds){holdMs=Math.max(holdMs,performance.now()+seconds*1000);const a=ctx||(RM.hasReal('home')?null:graph());if(a)holdUntil=Math.max(holdUntil,a.currentTime+seconds);}
+function releaseHold(){holdUntil=0;holdMs=0;}
 const nowPlaying=()=>song?{id:song.id,name:song.name,by:song.by,zone,biome:song.biome,section:song.sections[secIdx]?.name}:null;
 
 // ---- Unlock fanfare: a short brass "ta-da" with timpani, glockenspiel and cymbal ----
 function playFanfare(a){
+ const real=RM.clipOf('fanfare');if(real){const n=real.play();if(n){holdMusicFor(n);return n;}}
  a=graph(a);if(!a)return 0;
  const t0=a.currentTime+.04,fan=a.createGain();fan.gain.value=.9;fan.connect(a.destination);
  const verb=a.createConvolver();verb.buffer=impulse;const vg=a.createGain();vg.gain.value=.55;verb.connect(vg);vg.connect(fan);
@@ -310,9 +325,11 @@ function drum(kind,t,vol,dest){
 // ---- Metal riff for the title cards ----
 let metalBus=null;
 function distortion(amount=80){const s=ctx.createWaveShaper(),n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(3+amount)*x*20*Math.PI/180/(Math.PI+amount*Math.abs(x));}s.curve=c;s.oversample='2x';return s;}
-function stopMetal(){if(!metalBus||!ctx)return;const b=metalBus;metalBus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(()=>{try{b.disconnect();}catch{}},400);releaseHold();}
+let card=null;
+function stopMetal(){if(card){card.stop();card=null;releaseHold();}if(!metalBus||!ctx)return;const b=metalBus;metalBus=null;b.gain.cancelScheduledValues(ctx.currentTime);b.gain.setTargetAtTime(0,ctx.currentTime,.05);setTimeout(()=>{try{b.disconnect();}catch{}},400);releaseHold();}
 // Returns the riff's length in seconds (0 if audio is unavailable).
 function playMetalRiff(kind='mind'){
+ const kd=String(kind).startsWith('warp')?'warp':kind,real=RM.clipOf('card-'+(METAL[kd]?kd:'mind'));if(real){stopMetal();const n=real.play(1.15);if(n){card=real;holdMusicFor(n);setTimeout(()=>{if(card===real){card=null;releaseHold();}},n*1000+100);return n;}}
  const a=graph();if(!a)return 0;stopMetal();
  const r=METAL[String(kind).startsWith('warp')?'warp':kind]||METAL.mind,sd=60/r.bpm/4,t0=a.currentTime+.05;
  const bus=metalBus=a.createGain();bus.gain.value=.42;bus.connect(a.destination);
@@ -332,6 +349,7 @@ function playMetalRiff(kind='mind'){
 }
 // ---- Soft string-quartet chord (intro card). kind: 'open' | 'close' ----
 function playQuartet(kind='open'){
+ const real=RM.clipOf('strings-'+kind);if(real&&real.play())return;
  const a=graph();if(!a)return;const t=a.currentTime+.03,bus=a.createGain();bus.gain.value=.5;bus.connect(a.destination);
  const chords=kind==='close'?[[[45,52,61,67],0,.9],[[38,50,57,66],.85,2.6]]:[[[38,45,54,62,66],0,3]];
  for(const [notes,start,dur] of chords)for(const m of notes){const g=a.createGain();g.connect(bus);const st=t+start;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.055,st+.35);g.gain.setTargetAtTime(0,st+dur,.4);

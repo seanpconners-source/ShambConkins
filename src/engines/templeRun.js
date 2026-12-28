@@ -65,7 +65,7 @@ async function ballrun2p(s){
  const R=G.createRenderer(glc);
  if(!R){await s.pass(0,'Boulder Run needs WebGL 2 (3D graphics), which this browser has turned off. The round is skipped as a tie.','OK');s.finish([0,0],'Boulder Run could not start: WebGL 2 is unavailable.');return;}
  s.cleanup(()=>R.destroy());
- const music=makeMusic();s.cleanup(()=>music.stop());let wasPaused=false;
+ const music=makeMusic(s);s.cleanup(()=>music.stop());let wasPaused=false;
  const on=s.online||null,me=on?on.me:0,cpu=!on&&isCpu(s);
  const dpr=()=>Math.min(1.75,window.devicePixelRatio||1);
  const store=loadStore();

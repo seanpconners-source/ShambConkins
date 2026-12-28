@@ -1,18 +1,18 @@
-# Seanic: Shamb Vegas Zone: art kit
+# Seanic: Double Down Zone: art kit
 
 Made by `node tools/art-kit.mjs vegas` from `src/data/kits/vegas.js`: don't edit by hand. ✅ = already in the game (0 of 42).
 
 ## Paste this first
 
 ```
-You are making the pictures for a game called "Seanic: Shamb Vegas Zone". The look of every picture: A neon casino city at night in the spirit of a 1990s 16-bit platform game, redrawn as crisp modern art: glossy, saturated, thick dark outlines, violet night, hot pink and cyan neon, gold trim, warm marquee bulbs. Everything is our own design: no real casino names, no existing game characters or sprites.
+You are making the pictures for a game called "Seanic: Double Down Zone". The look of every picture: A neon casino city at night in the spirit of a 1990s 16-bit platform game, redrawn as crisp modern art: glossy, saturated, thick dark outlines, violet night, hot pink and cyan neon, gold trim, warm marquee bulbs. Everything is our own design: no real casino names, no existing game characters or sprites.
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture for sheets, but never draw its pink or grey marks. No signature, no watermark, no frame, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
 
 The `-ref.png` pictures show how the game draws each one now: same layout, same size, same place in the frame. Make them far better, keep where things sit.
 
-The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/vegas/` on GitHub or to the Drive folder "Seanic: Shamb Vegas Zone — Art" and tell Claude **"import the new art"**.
+The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/vegas/` on GitHub or to the Drive folder "Seanic: Double Down Zone — Art" and tell Claude **"import the new art"**.
 
 ## 3. Figures and animation sheets (10)
 
@@ -88,7 +88,7 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
 - ⬜ **`city-dice-shot.png`** · 112x112  
   big falling die. Anchor (the point that sits on the game’s ground line): 56, 56 px
 - ⬜ **`city-sign-1.png`** · 320x800  
-  tall neon street sign on a post, 1 of 6 (words SHAMB VEGAS). Anchor (the point that sits on the game’s ground line): 160, 800 px
+  tall neon street sign on a post, 1 of 6 (words DOUBLE DOWN). Anchor (the point that sits on the game’s ground line): 160, 800 px
 - ⬜ **`city-sign-2.png`** · 320x800  
   tall neon sign (LOKI'S LOUNGE). Anchor (the point that sits on the game’s ground line): 160, 800 px
 - ⬜ **`city-sign-3.png`** · 320x800  

@@ -103,7 +103,7 @@ How the pictures are used and the rules: TITLE-SCREENS.md. File names: `<slot>.p
 | `candy-tall` | Candy Land · Gumdrop Mountain Catch | Candy Land |
 | `smb-tall` | Super Mario Bros. · World 1 | Super Mario Bros. |
 | `kart-tall` | Mario Kart · Grand Prix (VS) | Mario Kart |
-| `sonic-tall` | Seanic the Hedgehog · Shamb Island Zone Act 1 | Sonic the Hedgehog 3 |
+| `sonic-tall` | Seanic the Hedgehog · Hungover Hill Zone Act 1 | Sonic the Hedgehog 3 |
 | `broforce-tall` | Sean of a Gun | Broforce |
 | `frogger-heads-tall` | Frogger | Frogger |
 | `pool-tall` | Paddy's Pool | Always Sunny |

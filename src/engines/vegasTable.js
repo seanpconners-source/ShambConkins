@@ -238,7 +238,8 @@ function tableSound(s){let a=null,bus=null,mus=null,verb=null,nb=null,music=null
   // no room noise any more; kept so callers stay the same
   ambience(){},
   // lounge music: Dm9 G13 Cmaj9 A7(b9) / Dm9 G7 Em7 A7 / Fmaj9 E7 Am9 D9 / Dm9 G13 Cmaj9 (G7) at 84 bpm, swung; scheduled ahead
-  music(on){if(!on){if(music){clearInterval(music.id);music=null;}return;}if(music||!musOn()||!ok())return;
+  music(on,name='casino'){if(!on){if(music){music.real?.stop();clearInterval(music.id);music=null;}return;}if(music||!musOn())return;
+   const R=require('src/realMusic.js').realTune(s,name,{on:()=>store.profile?.settings.casinoMusic!==false});if(R){music={real:R};R.start();return;}if(!ok())return;
    const bpm=84,beat=60/bpm,bars=[[50,[60,64,65,69]],[43,[59,64,65,69]],[48,[59,62,64,67]],[45,[61,64,67,70]],[50,[60,64,65,69]],[43,[59,62,65,69]],[52,[62,67,71,74]],[45,[61,64,67,71]],
     [41,[60,64,67,69]],[40,[59,62,64,68]],[45,[59,60,64,67]],[50,[60,62,66,69]],[50,[60,64,65,69]],[43,[59,64,65,69]],[48,[59,62,64,67]],[43,[59,62,65,69]]];
    // FM electric piano: the modulator's index falls fast after the hammer, which gives the bell-like attack

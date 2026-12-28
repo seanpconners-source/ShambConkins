@@ -39,9 +39,11 @@ def costumes():
     C['runner'] = [('tee', (232, 116, 26)), ('legs', (46, 88, 164), 'twill'), ('belt', BROWN), ('gloves', BROWN), ('feet', (198, 34, 34)), ('sole', W_), ('ankle', W_)]
     C['runner2'] = [('tank', (222, 60, 130)), ('overall', (46, 88, 164), 'twill'), ('legs', (46, 88, 164), 'twill'), ('gloves', W_), ('feet', (240, 240, 240)), ('sole', (222, 60, 130)), ('ankle', (222, 60, 130))]
     C['paddys'] = [('tee', (28, 74, 46)), ('logo', (226, 200, 110)), ('legs', (44, 58, 92), 'twill'), ('belt', K_), ('feet', (60, 44, 34)), ('sole', K_)]
-    # The Shamb of Persia
+    # The Fresh Prince of Persia
     CREAM, SAND = (238, 230, 208), (206, 176, 124)
     C['prince'] = [('vest', CREAM), ('sleeves', CREAM), ('legs', (226, 218, 196)), ('sash', (178, 34, 40)), ('cuff', GOLD), ('ankle', (178, 34, 40)), ('feet', BROWN)]
+    # player 1: loud early-90s clothes, like a certain other prince (owner, Dec 28)
+    C['fresh'] = [('torso', (250, 206, 46)), ('hstripe', (228, 48, 132)), ('sleeves', (34, 178, 190)), ('legs', (74, 52, 158)), ('stripe', (250, 206, 46)), ('belt', K_), ('cuff', (228, 48, 132)), ('ankle', W_), ('feet', (222, 44, 44)), ('sole', W_)]
     C['prince2'] = [('vest', (58, 120, 170)), ('sleeves', (58, 120, 170)), ('legs', CREAM), ('sash', GOLD), ('cuff', GOLD), ('ankle', (58, 120, 170)), ('feet', BROWN)]
     for i, (a, b) in enumerate([((44, 74, 140), CREAM), ((150, 34, 36), (60, 34, 30)), ((40, 104, 74), (222, 200, 150)), ((34, 30, 36), (120, 20, 26))]):
         C['guard-%d' % (i + 1)] = [('torso', a), ('sleeves', a), ('legs', b), ('skirt', a), ('panel', GOLD, .05), ('sash', GOLD), ('hemgold', GOLD), ('cuff', GOLD), ('gloves', BROWN), ('shin', BROWN), ('feet', BROWN)]
@@ -49,7 +51,7 @@ def costumes():
     C['princess'] = [('tank', (214, 78, 120)), ('legs', (240, 180, 196)), ('sash', GOLD), ('cuff', GOLD), ('ankle', GOLD), ('feet', GOLD)]
     C['skeleton'] = [('torso', (20, 18, 20)), ('sleeves', (20, 18, 20)), ('legs', (20, 18, 20)), ('hands', (226, 218, 192)), ('feet', (226, 218, 192)), ('bones', (232, 224, 198))]
     C['mirror'] = [('torso', (18, 26, 52)), ('sleeves', (18, 26, 52)), ('legs', (14, 20, 42)), ('hands', (30, 46, 84)), ('feet', (14, 20, 42)), ('sash', (70, 130, 220)), ('cuff', (70, 130, 220))]
-    # Shamb Golf Story: golfers and region folk
+    # Once Upon a Par: golfers and region folk
     KHAKI = (196, 174, 130)
     C['golf-1'] = [('tee', (216, 60, 52)), ('legs', KHAKI, 'twill'), ('belt', BROWN), ('hstripe', W_), ('feet', W_), ('sole', K_)]
     C['golf-2'] = [('tee', (60, 150, 210)), ('legs', (240, 238, 230), 'twill'), ('belt', K_), ('hstripe', (250, 214, 90)), ('feet', W_), ('sole', K_)]

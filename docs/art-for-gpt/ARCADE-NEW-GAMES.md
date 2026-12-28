@@ -1,6 +1,6 @@
 # Arcade pictures for the new games
 
-Made by `node tools/arcade-new-kit.mjs`: don't edit by hand. 92 pictures still to make (⬜). Three per game: the big background, the tile icon, the logo.
+Made by `node tools/arcade-new-kit.mjs`: don't edit by hand. 83 pictures still to make (⬜). Three per game: the big background, the tile icon, the logo.
 Attach photos of Sean and Amber for every big picture (Drive: ShambConkins Art / Reference Portraits).
 
 **Paste this first, once per chat:**
@@ -14,10 +14,10 @@ LOGO (<slot>-logo.png, about 1100 wide): only the words I give you, as a bold ga
 I will name one slot at a time. Give me its three pictures one after the other.
 ```
 
-### The Shamb of Persia
-- ⬜ `shamb-of-persia-art.png` · 1600 x 900: a moonlit Arabian palace seen from its highest balcony, blue domes and lanterns; Sean in a white tunic leaps across a broken bridge over a spike pit, Amber holds a curved sword and a torch behind him, a huge glowing hourglass runs out in the sky.
-- ⬜ `shamb-of-persia-icon.png` · 512 x 512: a curved sword stuck through a golden hourglass.
-- ⬜ `shamb-of-persia-logo.png` · about 1100 wide: the words “THE SHAMB OF PERSIA”, gold leaf letters with an Arabian swing and a small crescent.
+### The Fresh Prince of Persia
+- ⬜ `shamb-of-persia-art.png` · 1600 x 900: THE FRESH PRINCE OF PERSIA: the hero is a young Will Smith type from his early-1990s sitcom days (neon cap turned sideways, yellow, pink and turquoise shirt, purple trousers, red high-tops, a school blazer worn inside out) in the middle of an Arabian-nights adventure: he leaps across a broken bridge over a spike pit with a curved sword in one hand and a boombox in the other, grinning at us. Sean as a furious turbaned palace guard and Amber as the princess who is clearly in charge run right behind him, both faces clearly visible. A moonlit palace of blue domes sprayed with neon graffiti shapes, zigzags and squiggles, a giant glowing hourglass running out in the sky.
+- ⬜ `shamb-of-persia-icon.png` · 512 x 512: a neon baseball cap turned sideways, sitting on a golden hourglass with a curved sword through it.
+- ⬜ `shamb-of-persia-logo.png` · about 1100 wide: the words “THE FRESH PRINCE OF PERSIA”, early-1990s graffiti spray-can letters in yellow, pink and turquoise with an Arabian swing and a small gold crescent.
 
 ### Shamb Kart
 The big picture and the icon in the game are still the old ones: these replace them.
@@ -30,15 +30,15 @@ The big picture and the icon in the game are still the old ones: these replace t
 - ✅ `paper-route-icon.png` · 512 x 512: a rolled newspaper crashing through a window pane.
 - ✅ `paper-route-logo.png` · about 1100 wide: the words “PAPER ROUTE”, bold newspaper headline letters torn from a front page.
 
-### Mega Shamb: Rise of the Machines
-- ⬜ `mega-shamb-art.png` · 1600 x 900: a dark factory floor where nine killer film machines step out of the smoke (a law-and-order droid, a chrome skeleton, a red computer eye, a runaway truck); Sean in chunky blue hero armour with an arm cannon and Amber in red armour stand back to back, charging a shot.
-- ⬜ `mega-shamb-icon.png` · 512 x 512: a chunky blue hero helmet with an arm cannon firing.
-- ⬜ `mega-shamb-logo.png` · about 1100 wide: the words “MEGA SHAMB”, fat bevelled blue and white 1990s game letters.
+### Mega Mylo: Rise of the Machines
+- ⬜ `mega-shamb-art.png` · 1600 x 900: MYLO THE DOG IS THE HERO (attach photos of Mylo; no Sean and Amber in this one). A badass late-1980s NES game box painting, airbrushed, gritty and way too dramatic: Mylo in chunky blue robot armour and an open blue helmet, his real dog face and ears clearly visible, leaping straight at the viewer and firing a huge blast from his arm cannon; KC the dog in red armour at his shoulder (attach photos of KC). Behind them nine killer film machines in smoke and searchlights: a law-and-order droid, a chrome skeleton, a glowing red computer eye, a runaway truck; a burning city at night, lightning, sparks, slightly faded print grain like an old cardboard box. Both dog faces close together in the upper middle.
+- ⬜ `mega-shamb-icon.png` · 512 x 512: the chunky blue hero helmet with Mylo the dog looking out of it, arm cannon glowing (attach photos of Mylo).
+- ⬜ `mega-shamb-logo.png` · about 1100 wide: the words “MEGA MYLO”, fat bevelled blue and white late-1980s NES box letters, slightly tilted, with a hot orange outline.
 
 ### Heavy Metal: Louder Than Hell
-- ⬜ `louder-than-hell-art.png` · 1600 x 900: an airbrushed 1980s metal album cover: Sean and Amber ride a huge winged beast between lava towers and lightning, a burning green orb in the storm behind them, swords and chains everywhere.
-- ⬜ `louder-than-hell-icon.png` · 512 x 512: a winged beast skull with lightning in its eyes.
-- ⬜ `louder-than-hell-logo.png` · about 1100 wide: the words “LOUDER THAN HELL”, spiked chrome heavy-metal letters on fire.
+- ✅ `louder-than-hell-art.png` · 1600 x 900: an airbrushed 1980s metal album cover: Sean and Amber ride a huge winged beast between lava towers and lightning, a burning green orb in the storm behind them, swords and chains everywhere.
+- ✅ `louder-than-hell-icon.png` · 512 x 512: a winged beast skull with lightning in its eyes.
+- ✅ `louder-than-hell-logo.png` · about 1100 wide: the words “LOUDER THAN HELL”, spiked chrome heavy-metal letters on fire.
 
 ### Mad Max: Thunder Rally
 - ⬜ `thunder-rally-art.png` · 1600 x 900: a dirt track through the desert wasteland in a sandstorm: two welded-together junk trucks with skulls and spikes jump side by side, Sean and Amber in goggles leaning out of the windows, flames from the exhausts.
@@ -61,9 +61,9 @@ The big picture and the icon in the game are still the old ones: these replace t
 - ⬜ `housewives-pump-logo.png` · about 1100 wide: the words “PUMP IT UP”, glossy inflated pink balloon letters.
 
 ### GUTS! The Aggro Crag
-- ⬜ `aggro-crag-art.png` · 1600 x 900: a dark 1990s sports arena with neon green and orange light: Sean in a shiny blue jersey and blue helmet and Amber in a shiny red jersey and red helmet race up a giant glowing fake mountain, boulders and glitter flying past them, lightning around the top.
-- ⬜ `aggro-crag-icon.png` · 512 x 512: a chunk of glowing green mountain rock on a small trophy base.
-- ⬜ `aggro-crag-logo.png` · about 1100 wide: the words “GUTS! THE AGGRO CRAG”, chunky cracked glowing rock letters, green and orange.
+- ✅ `aggro-crag-art.png` · 1600 x 900: a dark 1990s sports arena with neon green and orange light: Sean in a shiny blue jersey and blue helmet and Amber in a shiny red jersey and red helmet race up a giant glowing fake mountain, boulders and glitter flying past them, lightning around the top.
+- ✅ `aggro-crag-icon.png` · 512 x 512: a chunk of glowing green mountain rock on a small trophy base.
+- ✅ `aggro-crag-logo.png` · about 1100 wide: the words “GUTS! THE AGGRO CRAG”, chunky cracked glowing rock letters, green and orange.
 
 ### Pokémon · Road to the Elite Four
 - ⬜ `pokemon-elite-four-art.png` · 1600 x 900: a huge stadium battle floor at night under floodlights, seen from the side: Sean in a red jacket and Amber in a blue jacket stand together with fists up on the left, facing two shadowy masked champions on the right, fire and water effects swirling between them, a cheering crowd behind.
@@ -100,20 +100,20 @@ The big picture and the icon in the game are still the old ones: these replace t
 - ⬜ `redrum-words-icon.png` · 512 x 512: an old typewriter with a red key and snow on it.
 - ⬜ `redrum-words-logo.png` · about 1100 wide: the words “REDRUM”, shaky red lipstick letters on a door.
 
-### Shamb Golf Story
+### Once Upon a Par
 - ⬜ `shamb-golf-story-art.png` · 1600 x 900: a storybook golf world at sunset with eight different lands in one view (swamp, desert, neon town, castle, volcano, beach, snow, farm); Sean with a golf bag bigger than himself and Amber with a crumpled letter on a hill.
 - ⬜ `shamb-golf-story-icon.png` · 512 x 512: a golf ball with a tiny backpack.
-- ⬜ `shamb-golf-story-logo.png` · about 1100 wide: the words “SHAMB GOLF STORY”, cosy hand-drawn storybook letters with grass on top.
+- ⬜ `shamb-golf-story-logo.png` · about 1100 wide: the words “ONCE UPON A PAR”, cosy hand-drawn storybook letters with grass on top.
 
 ### Shooter McGavin's Pro Tour
-- ⬜ `mcgavin-pro-tour-art.png` · 1600 x 900: the last green of a golf major at sunset, packed stands, a gold jacket glowing on a stand; Sean and Amber do finger-guns at each other over the winning putt.
-- ⬜ `mcgavin-pro-tour-icon.png` · 512 x 512: a gold jacket with a golf ball pin and finger guns.
-- ⬜ `mcgavin-pro-tour-logo.png` · about 1100 wide: the words “PRO TOUR”, classic gold and green tournament letters with a crest.
+- ✅ `mcgavin-pro-tour-art.png` · 1600 x 900: the last green of a golf major at sunset, packed stands, a gold jacket glowing on a stand; Sean and Amber do finger-guns at each other over the winning putt.
+- ✅ `mcgavin-pro-tour-icon.png` · 512 x 512: a gold jacket with a golf ball pin and finger guns.
+- ✅ `mcgavin-pro-tour-logo.png` · about 1100 wide: the words “PRO TOUR”, classic gold and green tournament letters with a crest.
 
-### Shambtal Kombat
-- ⬜ `shamb-fighter-art.png` · 1600 x 900: a stone arena on a mountain at night with torches, monks in the shadows and a purple storm; Sean and Amber in fighting stance in the middle, fists glowing blue and red.
-- ⬜ `shamb-fighter-icon.png` · 512 x 512: a cracked stone dragon-and-fist emblem of our own.
-- ⬜ `shamb-fighter-logo.png` · about 1100 wide: the words “SHAMBTAL KOMBAT”, chiselled stone and gold letters.
+### Bonestorm
+- ⬜ `shamb-fighter-art.png` · 1600 x 900: Bonestorm, the ultra-violent fighting game Bart wants for Christmas in the Simpsons episode Marge Be Not Proud (the owner wants it to look like the game from the show: attach a screenshot of its box or its TV commercial and match that look), done as a full 1990s fighting-game box painting: a storm of flying skulls and bones over a red-hot arena, two gigantic four-armed brutes roaring in the back; Sean and Amber in front in fighting stance, back to back, fists up, grinning like maniacs. No Simpsons characters.
+- ⬜ `shamb-fighter-icon.png` · 512 x 512: the Bonestorm game box or cartridge from the episode, as an object: a skull bursting out of it with bones flying (a skull and bones, no words).
+- ⬜ `shamb-fighter-logo.png` · about 1100 wide: the words “BONESTORM”, like the logo on the game box in the Simpsons episode (attach a screenshot): big jagged letters that look like cracked bone, blood-red glow behind them.
 
 ### REZN · The Infinite Dream Pinball
 - ⬜ `rezn-pinball-art.png` · 1600 x 900: a black calm sea at night under a gigantic full moon, a flooded stone stairway leading down to a glowing monolith; Sean stands knee-deep and plays a huge brass saxophone, Amber floats cross-legged above the water holding a steel pinball that glows like a small moon.

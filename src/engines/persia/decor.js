@@ -1,4 +1,4 @@
-// What hangs, stands and grows on the walls of the Shamb of Persia (persia/scene.js): painted pieces baked into the level, dealt by a seed
+// What hangs, stands and grows on the walls of the Fresh Prince of Persia (persia/scene.js): painted pieces baked into the level, dealt by a seed
 const PI=Math.PI;
 const arch=(g,W,H,i=0)=>{g.beginPath();g.moveTo(W*(.1+i),H*(1-i*.4));g.lineTo(W*(.1+i),H*.44);g.quadraticCurveTo(W*(.13+i),H*(.2+i),W/2,H*(.05+i));g.quadraticCurveTo(W*(.87-i),H*(.2+i),W*(.9-i),H*.44);g.lineTo(W*(.9-i),H*(1-i*.4));g.closePath();};
 const niche=(g,W,H,rim,dark,fn)=>{arch(g,W,H,0);g.fillStyle=rim;g.fill();g.lineWidth=W*.02;g.strokeStyle='rgba(255,240,200,.35)';g.stroke();arch(g,W,H,.09);const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#050407');q.addColorStop(1,dark);g.fillStyle=q;g.fill();g.save();arch(g,W,H,.09);g.clip();fn();const s=g.createLinearGradient(W*.19,0,W*.45,0);s.addColorStop(0,'rgba(0,0,0,.75)');s.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=s;g.fillRect(0,0,W,H);g.restore();};

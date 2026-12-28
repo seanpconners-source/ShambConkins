@@ -1,7 +1,7 @@
 // HOW LONG? (ROADMAP R28, owner: "board-style games: a full-game option, not only a number of turns"). Table games that stop after a set
 // number of rounds let you pick a longer game in the Arcade: chips on the title screen and on the 2-player start card, remembered per
 // game (localStorage sc-len-<id>). lengthOf(s,n) in the engine = the picked number (n on the board and in online challenges, which
-// always play the short game; 999 = until somebody is out). Games with a menu of their own (Uno, Shamb Manor, Rummy, Traitors' Keep,
+// always play the short game; 999 = until somebody is out). Games with a menu of their own (Uno, Drinkwater Manor, Rummy, Traitors' Keep,
 // Words n' Shit, bowling, baseball, golf) ask there instead.
 const LENGTHS={
  'monopoly-speed-die':[['8 rounds',8],['20 rounds',20],['Full game',999]],

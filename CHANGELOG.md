@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.109.0
+**Heavy Metal: Louder Than Hell, hyper violent**
+- **New faces under every helmet.** Everybody is drawn in ink now, like the rest of the comic, on a body with a real neck: steel and spikes, a torn flight jacket with a fur collar, a ripped shirt, bare muscle. Mouths move when they talk. On the comic pages, the radio, the helmets page and in flight.
+- **Blood.** Whoever dies is torn apart: guts, bones, skulls, splatter on the camera, and riders who get redder with every kill. The headliners bleed from every wound and go out in a fountain. OPTIONS > BLOOD turns it down or off.
+- **The riders mean every word.** All their lines are new and as hard as it gets, with four new voices: the wail, doom, death metal and thrash. Everybody else's story stays as it was.
+- **Real gore sounds** from free recordings.
+- **The tour map has its own music.** It is called "The tour map" on the SONGS page. While it's empty, the title song plays on.
+- **Your own songs start right away** when you open the game. No more visit to the SONGS page first.
+- The scream at the start is gone.
+
+## v0.108.0
+**Mega Mylo: Rise of the Machines**
+- **Mega Mylo moves like Mega Man X**: a DASH button (low enough for tunnels, once more in the air), far jumps out of a dash, sliding down walls and kicking off them to climb. The picture is sharp on phones now.
+- **Mega Mylo has a new first level, New Bark City**: a highway through a city built by dogs, burst hydrants that throw you up, walls to climb, robot mailmen, dogcatchers, the Pound-o-Tron, and Lord Suckulon, the vacuum cleaner Mylo is afraid of. Somebody out of the old stories shows up at the end.
+- **Be Loki**: a whole level as the most dangerous dog there is. Sword, blaster, double jump, crowds of little vacuums, three giants to cut in half, and a dragon made of leaf blowers.
+- **A story**: Lord Suckulon sucks Sean and Amber off the couch, and one scared dog goes after them. Scenes before and after every world, and the worlds open one after the other. Watch it all again under THE STORY.
+**New names** (saves, high scores and unlocks stay as they are)
+- Shambtal Kombat is now **Bonestorm**, the game Bart wanted for Christmas.
+- Shamb Golf Story is now **Once Upon a Par**.
+- The Shamb of Persia is now **The Fresh Prince of Persia**. The hero dresses for it: yellow, pink, turquoise, purple and red high-tops. The Fresh Prince himself joins the characters you can win.
+- Mega Shamb: Rise of the Machines is now **Mega Mylo: Rise of the Machines**, and the hero is Mylo. Player 2 is KC.
+- Clue: Murder at Shamb Manor is now **Clue: Murder, He Drank**, at Drinkwater Manor.
+- Seanic's zones are now **Hungover Hill** and **Double Down**.
+
+## v0.107.0
+**Real music everywhere**
+- **The computer-made tunes are gone.** More than 250 real recordings play instead: funk, jazz, surf, bluegrass, disco, salsa, orchestra and metal, by 26 artists who let everybody use their songs. All of them sit at the same loudness, under the sound effects.
+- **Menus and board:** funk on the title screen, cool jazz for Mind, loud funk rock for Body, soul for Spirit, dread for Horror, dark synth for the Upside Down. Every warp zone has music of its own, from the Bond villain's lair to Dracula's Castle. Several songs take turns, so it doesn't get old.
+- **Title cards** open with real guitar riffs, "Gentlemen" with Mozart, and a new character arrives with a real fanfare.
+- **About 60 games:** the casino tables, Uno, Paddy's Pool, all twenty Shamb Kart courses, Paddy's Pub, The Warriors, Sean of a Gun, Mega Shamb, Golf Story, GUTS!, Traitors' Keep, Clue, boss fights and many more.
+- **Shred Hero, the Twist Contest and the Little Buff Boys play to real songs.** The notes were read off each song's own beat.
+- **The old machines still sound like themselves:** Atari, Pac-Man, Frogger, the Nintendo games, the Game Boy battles, DOOM and Simon keep their original beeps. Songs you added yourself stay exactly where they are.
+- The board shows the song's name and who plays it. All artists are listed under About.
+
 ## v0.106.1
 **New pictures in the Arcade and on the TV guide**
 - Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag, Entrapment and Shooter McGavin's Pro Tour, placed by hand for every phone and screen.

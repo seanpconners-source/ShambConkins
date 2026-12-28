@@ -1,23 +1,23 @@
-# The Shamb of Persia: art kit
+# The Fresh Prince of Persia: art kit
 
 Made by `node tools/art-kit.mjs persia` from `src/data/kits/persia.js`: don't edit by hand. ✅ = already in the game (0 of 44).
 
 ## Paste this first
 
 ```
-You are making the pictures for a game called "The Shamb of Persia". The look of every picture: An Arabian-nights palace adventure, painted like a lush modern animated film: warm torch light against deep blue night, carved sandstone, turquoise and gold tile work, long shadows. Our own palace and our own people: nothing copied from any Prince of Persia game or film.
+You are making the pictures for a game called "The Fresh Prince of Persia". The look of every picture: An Arabian-nights palace adventure, painted like a lush modern animated film: warm torch light against deep blue night, carved sandstone, turquoise and gold tile work, long shadows. Our own palace and our own people: nothing copied from any Prince of Persia game or film.
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture for sheets, but never draw its pink or grey marks. No signature, no watermark, no frame, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
 
-The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/persia/` on GitHub or to the Drive folder "The Shamb of Persia — Art" and tell Claude **"import the new art"**.
+The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/persia/` on GitHub or to the Drive folder "The Fresh Prince of Persia — Art" and tell Claude **"import the new art"**.
 
 ## 1. Logo (1)
 
 Transparent background. Only the words given.
 
 - ⬜ **`logo.png`** · 1600x800  
-  The game logo as gold metal lettering, exactly these words: THE SHAMB OF PERSIA. Curved like a crescent moon over a scimitar, turquoise gems, soft glow.
+  The game logo as gold metal lettering, exactly these words: THE FRESH PRINCE OF PERSIA. Curved like a crescent moon over a scimitar, turquoise gems, soft glow.
 
 ## 2. Backdrops, each in three shapes (9)
 

@@ -77,7 +77,7 @@ const SQ_LINES=[['FAMILY SQUABBLE','THIS MORNING · CHANNEL 6'],['TWO FAMILIES. 
 const BUFF_LINES=[['LITTLE BUFF BOYS','TODAY 10:00 AM · CHANNEL 44'],['GOOSE \'EM UP!','LITTLE BUFF BOYS · 10:00 AM · CH 44']];
 const WEATHER=[['TODAY','sun',74,58],['THU','part',69,55],['FRI','rain',62,51]];
 // ---- the lounge music: a slow electric piano over a soft walking bass and brushes (original; plays until the guide closes)
-function guideMusic(){const on=()=>!!store.profile?.settings?.music;const A=on()?audioContext():null;if(!A)return {stop(){},hiss(){}};
+function guideMusic(s){const on=()=>!!store.profile?.settings?.music;const A=on()?audioContext():null,R=require("src/realMusic.js").realTune(s,'tv-guide');if(!A){R?.start();return {stop(){R?.stop();},hiss(){}};}
  const out=A.createGain();out.gain.value=.0001;out.gain.linearRampToValueAtTime(.32,A.currentTime+1.5);const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(out);out.connect(A.destination);
  const note=(f,at,len,{type='sine',vol=.1,fm=0}={})=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;
   if(fm){const m=A.createOscillator(),mg=A.createGain();m.frequency.value=f*2;mg.gain.setValueAtTime(f*fm,at);mg.gain.exponentialRampToValueAtTime(f*.05+1,at+len*.6);m.connect(mg);mg.connect(o.frequency);m.start(at);m.stop(at+len+.1);}
@@ -93,8 +93,8 @@ function guideMusic(){const on=()=>!!store.profile?.settings?.music;const A=on()
     const n=A.createBufferSource(),buf=A.createBuffer(1,A.sampleRate*.12,A.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
     const ng=A.createGain(),hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=5000;ng.gain.value=k%2?.045:.025;n.buffer=buf;n.connect(hp);hp.connect(ng);ng.connect(lp);n.start(t0+k*B+(k%2?B*.66:0));}
    t0+=B*4;bar++;}}
- sched();const id=setInterval(sched,250);
- return {stop(){stopped=true;clearInterval(id);try{out.gain.cancelScheduledValues(A.currentTime);out.gain.setValueAtTime(out.gain.value,A.currentTime);out.gain.linearRampToValueAtTime(.0001,A.currentTime+.15);setTimeout(()=>out.disconnect(),400);}catch{}},
+ let id=0;if(R)R.start();else{sched();id=setInterval(sched,250);}
+ return {stop(){R?.stop();stopped=true;clearInterval(id);try{out.gain.cancelScheduledValues(A.currentTime);out.gain.setValueAtTime(out.gain.value,A.currentTime);out.gain.linearRampToValueAtTime(.0001,A.currentTime+.15);setTimeout(()=>out.disconnect(),400);}catch{}},
   // the channel change: a burst of TV static
   hiss(){if(!store.profile?.settings?.sound)return;const n=A.createBufferSource(),buf=A.createBuffer(1,A.sampleRate*.9,A.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1);
    const g=A.createGain();g.gain.setValueAtTime(.18,A.currentTime);g.gain.setValueAtTime(.18,A.currentTime+.7);g.gain.linearRampToValueAtTime(.0001,A.currentTime+.9);n.buffer=buf;n.connect(g);g.connect(A.destination);n.start();}};}
@@ -234,7 +234,7 @@ let STATIC=null;function staticFrames(){if(STATIC)return STATIC;STATIC=[0,1,2,3]
 async function runGuide(s,{onePlayer=false}={}){
  const [c,x]=s.canvas(900,560,{fill:true});fullBleed(s,{bg:'#120c08'});
  const ADS=pickAds();await SS.ready(['tv-frame','tv-frame-tall','tv-frame-fold','guide-promo-1','guide-promo-2','guide-promo-3','guide-promo-4','guide-promo-coffinflop','guide-promo-capitalroom','guide-promo-millionaire','guide-promo-buffboys','guide-promo-wheel','guide-promo-deal','keyart:trivia-hardcore','keyart:little-buff-boys','keyart:wheel-of-fortune','keyart:family-squabble','keyart:mega-money-quiz',...ADS.map(a=>a[0]),'keyart:price-bid-off-logo'],3500);if(!s.alive)return null;
- const G=makeGuide(ADS),mus=guideMusic();s.cleanup(()=>mus.stop());
+ const G=makeGuide(ADS),mus=guideMusic(s);s.cleanup(()=>mus.stop());
  let t=0,phase='guide',phT=0,pick=null,alone=onePlayer,screen={x:0,y:0,w:0,h:0},osd=null,choice=[];
  const clockAt=()=>{const sec=Math.floor(t)%60;return `8:59:${String(sec).padStart(2,'0')}`;};
  // the set for this screen shape, laid to cover the screen; the guide goes on its screen hole
