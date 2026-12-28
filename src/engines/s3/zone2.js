@@ -1,4 +1,4 @@
-// ZONE 2, "SHAMB VEGAS" (owner, Dec 24: "Neon casino city", 3 acts + boss). Our own maps, drawn with the city theme (cityArt.js).
+// ZONE 2, "DOUBLE DOWN" (owner, Dec 24: "Neon casino city", 3 acts + boss). Our own maps, drawn with the city theme (cityArt.js).
 //   Act 1  NEON STRIP      the street, loop 1, a slot cage, the plunger shaft to the rooftops, turning cards over a gap, the neon tube, the first
 //                          flippers, bumper alley, loop 2, the sign
 //   Act 2  PINBALL PALACE  a corkscrew ramp, the big table (flippers, bumpers, a slingshot plunger), roulette wheels over a pit, slots, the double
@@ -89,5 +89,5 @@ function scenery(m,W){const {B}=m,out=[];let r=4099*m.act;const rnd=()=>(r=(r*16
  for(let x=240;x<W-200;x+=80+rnd()*170){if(near(x,0)||Math.abs(B.gy(x+24)-B.gy(x-24))>4)continue;const q=rnd();out.push({type:q<.45?'bush':q<.75?'flower':'totem',x,y:B.gy(x)});}
  for(const [x0,x1,y,kind] of B.ledges)out.push({type:'land',x0,x1,y,x:x0,w:x1-x0,depth:kind==='roof'?34:26,front:true});for(const s of B.signs)out.push(s);return out;}
 function buildZone2(act){const m=MAPS[act-1](),c=built[act]||(built[act]=terrain(m)),{B}=m;
- return {T:c.T,objs:B.o,switchers:B.loops.flatMap(([cx,fy])=>{const cy=fy-R;return [{x:cx,y0:cy-R-60,y1:cy-R*.3,left:'b',right:'a'},{x:cx+R+70,y0:cy-R,y1:fy+40,left:'a',right:'a'},{x:cx-R-70,y0:cy-R,y1:fy+40,left:'a',right:'a'}];}),decor:scenery(m,c.W),start:{x:120,y:G-19},bounds:{x0:0,x1:c.W,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'SHAMB VEGAS',sub:m.name,theme:'city',act,B,marks:Object.entries(B.at).map(([k,[x]])=>[x,k])};}
+ return {T:c.T,objs:B.o,switchers:B.loops.flatMap(([cx,fy])=>{const cy=fy-R;return [{x:cx,y0:cy-R-60,y1:cy-R*.3,left:'b',right:'a'},{x:cx+R+70,y0:cy-R,y1:fy+40,left:'a',right:'a'},{x:cx-R-70,y0:cy-R,y1:fy+40,left:'a',right:'a'}];}),decor:scenery(m,c.W),start:{x:120,y:G-19},bounds:{x0:0,x1:c.W,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'DOUBLE DOWN',sub:m.name,theme:'city',act,B,marks:Object.entries(B.at).map(([k,[x]])=>[x,k])};}
 Object.assign(exports,{buildZone2,buildZone2Act1:()=>buildZone2(1),buildZone2Act2:()=>buildZone2(2),buildZone2Act3:()=>buildZone2(3),G});

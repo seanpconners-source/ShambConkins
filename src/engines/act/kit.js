@@ -78,8 +78,8 @@ function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null}={}){
   get cover(){layout();return coarse||touched?Math.max(...Z.map(z=>Math.max(R*2.7,...z.btns.map(b=>H-b.y+b.r)))):0;},set buttons(v){buttons=v;W=0;}};
  return pad;}
 
-function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
- const [c,x]=s.canvas(900,600,{fill:true}),fb=fullBleed(s,{bg}),net=s.online||null,cpu=isCpu(s);if(net||cpu)s.hotseat=true;s.shared=true;if(hint)s.hint(hint);
+function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
+ const [c,x]=s.canvas(900,600,{fill:true,hd}),fb=fullBleed(s,{bg}),net=s.online||null,cpu=isCpu(s);if(net||cpu)s.hotseat=true;s.shared=true;if(hint)s.hint(hint);
  const calm=!!store.profile?.settings.reducedMotion;holdMusic(6*3600);s.cleanup(()=>releaseMusic());
  const sfx=createSfx(s,{prefix}),names=s.players.map(p=>String(p.name).replace(/\s*\(CPU\)$/,''));
  let tune=null,tuneName='';const st={auto:false,fast:false};
@@ -108,7 +108,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  // a face (the photo's face box w wide, middle on X,Y), hair and hats round it; no picture = the outlined head
  // some pictures are a whole body (Towelie) or mostly hood (Kenny): keep the whole head near 2.1 faces tall
  const HK=new Map(),headK=(id,mood)=>{const k=id+'|'+mood;if(!HK.has(k)){let v=1;try{const q=HF.faceGeom(id,mood,100,0,0);if(q){const m=Math.max(q.head.h/205,q.head.w/215);v=m>1?1/m:1;}}catch{}HK.set(k,v);}return HK.get(k);};
- G.face=(id,X,Y,w,{mood='normal',dir=0,tilt=0,alpha=1,g=x,res=1}={})=>{/* res = how much bigger than w it ends up on the screen (a scaled canvas) */w*=headK(id,mood);if(w<2)return;const q=Math.max(12,Math.round(12*Math.pow(1.18,Math.ceil(Math.log(w*res/12)/Math.log(1.18))))),sp=HF.faceSprite(id,mood,q,dir);g.save();g.globalAlpha*=alpha;g.translate(X,Y);if(tilt)g.rotate(tilt);
+ G.face=(id,X,Y,w,{mood='normal',dir=0,tilt=0,alpha=1,g=x,res=0}={})=>{/* res = how much bigger than w it ends up on the screen (a scaled canvas): read off the canvas, so a small face in a zoomed-in world is still sharp */if(!res){const m=g.getTransform();res=clamp(Math.hypot(m.a,m.b),1,9);}w*=headK(id,mood);if(w<2)return;const q=Math.max(12,Math.round(12*Math.pow(1.18,Math.ceil(Math.log(w*res/12)/Math.log(1.18))))),sp=HF.faceSprite(id,mood,q,dir);g.save();g.globalAlpha*=alpha;g.translate(X,Y);if(tilt)g.rotate(tilt);
   if(sp){const k=w/q;g.scale(k,k);g.drawImage(sp.cv,sp.x,sp.y);}else{const hc=V.head(id,mood);if(hc){const z=w*1.75;if(dir<0)g.scale(-1,1);g.drawImage(hc,-z/2,-z/2,z,z);}else{g.fillStyle='#e0b08c';g.beginPath();g.ellipse(0,0,w*.5,w*.62,0,0,7);g.fill();}}g.restore();};
  G.neck=(id,X,Y,w,g=x)=>HF.drawNeck(g,id,X,Y,w);
  // G.skin = a game's own look for the shared pieces, each returning false when its picture isn't there: btn(o,hot), panel(X,Y,w,h),
@@ -139,7 +139,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  s.frame(dt=>{G.T+=dt;G.dt=dt;const sc=G.scene;let d=dt;if(hitT>0){hitT-=dt;d=0;}if(slowT>0){slowT-=dt;d*=slowK;if(slowT<=0)slowK=1;}
   if(st.speed)d*=st.speed;shakeA*=Math.pow(.002,dt);if(shakeA<.2)shakeA=0;if(flashT>0)flashT-=dt;G.real=dt;
   if(sc){sc.t+=d;if(sc.step){const h=1/(sc.hz||120);acc=Math.min(acc+d,h*(st.speed?80:14));while(acc>=h&&G.scene===sc){acc-=h;sc.step(h);}G.alpha=acc/h;}sc.frame?.(d,dt);}
-  G.fx.step(d);if(!s.alive)return;G.hits=[];x.setTransform(...(G.base||(G.base=[x.getTransform().a,0,0,x.getTransform().d,0,0])));
+  G.fx.step(d);if(!s.alive)return;G.hits=[];if(hd)x.setTransform(s.c.width/s.W,0,0,s.c.height/s.H,0,0);else x.setTransform(...(G.base||(G.base=[x.getTransform().a,0,0,x.getTransform().d,0,0])));
   const q=G.scene;q?.draw?.(x,s.W,s.H);if(flashT>0){x.save();x.globalAlpha=Math.min(1,flashT/flashD)*.85;x.fillStyle=flashC;x.fillRect(0,0,s.W,s.H);x.restore();}
   if(q&&q.pad!==false)pad?.draw(x);q?.over?.(x,s.W,s.H);});
  s.on(window,'resize',()=>{G.base=null;});

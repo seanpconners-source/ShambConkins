@@ -107,8 +107,8 @@ const WARP_ITEMS=[
   ['chaos-emerald','Chaos Emerald','💎','gateDividend',6],
   ['yellow-spring','Yellow Spring','🌀','forward',5]
  ],'wz-').map(rare),
- challenge('giant-ring','Giant Ring','Sonic the Hedgehog','💍','sonic3-zone1','Jump into the Giant Ring: start Seanic, Shamb Island Act 1, right now.'),
- challenge('end-signpost','End-of-Act Signpost','Sonic the Hedgehog','🪧','sonic3-zone1-act2','Spin the signpost: start Seanic, Shamb Island Act 2, right now.'),
+ challenge('giant-ring','Giant Ring','Sonic the Hedgehog','💍','sonic3-zone1','Jump into the Giant Ring: start Seanic, Hungover Hill Act 1, right now.'),
+ challenge('end-signpost','End-of-Act Signpost','Sonic the Hedgehog','🪧','sonic3-zone1-act2','Spin the signpost: start Seanic, Hungover Hill Act 2, right now.'),
  ...packItems('Workaholics',[
   ['headset','Call Centre Headset','🎧','bounty',4],
   ['bear-coat','The Bear Coat','🐻','bundle',{shields:2,ward:1}],
@@ -147,6 +147,6 @@ const WARP_ITEMS=[
  ...packItems('The Texas Chain Saw Massacre',[['car-keys','Keys to Somebody’s Truck','🛻','bundle',{boost:3,rollFloor:4}]],'wz-').map(rare),
  ...packItems('The Exorcist',[['dead-batteries','Flashlight, No Batteries','🔦','badDie']],'wz-').map(rare),
  challenge('typewriter-page','Page from the Typewriter','The Shining','📄','redrum-words','All work and no play: start Redrum right now.'),
- challenge('arm-cannon','Arm Cannon','Mega Man','🦾','mega-shamb','Strap it on: start Mega Shamb right now.')
+ challenge('arm-cannon','Arm Cannon','Mega Man','🦾','mega-shamb','Strap it on: start Mega Mylo right now.')
 ];
 Object.assign(exports,{WARP_ITEMS});

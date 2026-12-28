@@ -1,4 +1,4 @@
-// The Shamb of Persia: the palace, our own maps (letters: engines/persia/sim.js). Every map is proven by tests/persia-sim.mjs.
+// The Fresh Prince of Persia: the palace, our own maps (letters: engines/persia/sim.js). Every map is proven by tests/persia-sim.mjs.
 // a row written as 'column:tiles column:tiles ...', everything between is empty
 const R=(w,...rows)=>rows.map(q=>{const a=Array(w).fill(' ');for(const s of q.split(' ')){if(!s)continue;const i=s.indexOf(':');[...s.slice(i+1)].forEach((c,k)=>{a[+s.slice(0,i)+k]=c;});}return a.join('');});
 const LEVELS=[

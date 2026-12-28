@@ -1,4 +1,4 @@
-// Shamb Golf Story: the rules, no drawing. A land (data/golfStory.js) becomes a world you can walk and hit balls in anywhere.
+// Once Upon a Par: the rules, no drawing. A land (data/golfStory.js) becomes a world you can walk and hit balls in anywhere.
 // Metres: x east 0..100, z north 0..130, y up. Shown to players as yards x5.2 (a 46 m drive = 240 yd).
 //   const w=make(LAND); w.h(x,z) height; w.surf(x,z) 'green|fair|tee|sand|water|path|ice|rough'; w.walk(x,z,r) may stand there
 //   const b=hit(w,[x,z],{club,dir,p,acc,side,top,st,wind}); step(w,b,dt) until b.done ('stop' | 'water' | 'in' | 'out'); events in b.ev

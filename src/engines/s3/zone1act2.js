@@ -1,4 +1,4 @@
-// ZONE 1, ACT 2 ("SHAMB ISLAND" level 2, design docs/sonic3/STAGE2.md): our own map in the mould of a classic second
+// ZONE 1, ACT 2 ("HUNGOVER HILL" level 2, design docs/sonic3/STAGE2.md): our own map in the mould of a classic second
 // zone: faster, more height, set pieces you remember. Left to right:
 //   start        a hill, loop 1
 //   corkscrew 1  a ramp up to a raised track that twists round twice: at speed you run round it, too slow and you drop to
@@ -141,7 +141,7 @@ const decor=()=>[
  {type:'lake',x:10100,y:PIT-40,w:900,h:40},
  {type:'waterfall',x:19352,y:G,w:48,h:RUN-G,front:true}];
 function buildZone1Act2(){if(!terrain)terrain=buildTerrain();
- return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:22200,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'SHAMB ISLAND',act:2,
+ return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:22200,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'HUNGOVER HILL',act:2,
   marks:[[1700,'loop 1'],[3000,'corkscrew 1 / low road + seesaw'],[4700,'cliff 1 (red spring)'],[5500,'cliff 2'],[7300,'warp tube'],[8500,'lagoon: fish'],[9600,'spring slope'],
    [10600,'high route / swinging platforms'],[12800,'double loop'],[14460,'seesaw 2'],[16100,'corkscrew 2'],[16900,'spike log'],[19400,'waterfall drop'],[20300,'loop 4'],[21900,'sign']]};}
 Object.assign(exports,{buildZone1Act2,G,gy,CORKS});

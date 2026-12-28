@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Guides + a brief for the drop-in pictures of the newer games, made from the games' own slot tables and their own drawn versions:
 //   node tools/art-templates.mjs [keep|manor|paddys|space ...]   (none = all)
-// keep = Traitors' Keep, manor = Murder at Shamb Manor, paddys = Last Call at Paddy's (art slots: src/engines/act/art.js, files in
+// keep = Traitors' Keep, manor = Murder, He Drank, paddys = Last Call at Paddy's (art slots: src/engines/act/art.js, files in
 // assets/art/<key>/<slot>.webp), space = Drop Zone Six, the horde's level 2 (src/data/hordeSprites.js, assets/horde/<slot>.webp).
 // Writes docs/art-for-gpt/<NAME>.md + docs/art-for-gpt/<dir>/<slot>-guide.jpg|png: how the game draws it now, with the marks that matter in pink.
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import {chromium, browserLaunchOptions, root} from '../tests/lib.mjs';
 const SETS = {
  keep: {doc: 'TRAITORS-KEEP-ART', dir: 'keep-templates', title: 'Traitors’ Keep', mod: 'src/engines/keep/art.js', look: 'A Scottish castle game of murder and suspicion: painterly, moody, candle light and storm light, rich tartan reds, moss greens and old gold. Our own castle, our own host: not the television show’s castle, logo or presenter.'},
- manor: {doc: 'SHAMB-MANOR-ART', dir: 'manor-templates', title: 'Murder at Shamb Manor', mod: 'src/engines/manor/art.js', look: 'A 1920s murder mystery board game: the house from straight above at night, warm lamps, dark wood, green and brass. Our own manor: not the published board game’s board, cards or logo.'},
+ manor: {doc: 'SHAMB-MANOR-ART', dir: 'manor-templates', title: 'Murder, He Drank', mod: 'src/engines/manor/art.js', look: 'A 1920s murder mystery board game: the house from straight above at night, warm lamps, dark wood, green and brass. Our own manor: not the published board game’s board, cards or logo.'},
  paddys: {doc: 'PUB-ART', dir: 'pub-templates', title: 'Last Call at Paddy’s', mod: 'src/engines/paddys/art.js', look: 'A grimy, warm, funny Philadelphia dive bar story. The same painted look as the pool game’s bar pictures (assets/pool): dark varnished wood, amber light, green neon. No people in any place picture: the game stands them in front.'},
  space: {doc: 'DROP-ZONE-SIX-ART', dir: 'drop-zone-six-templates', title: 'Drop Zone Six (horde level 2)', mod: 'src/engines/horde/spaceArt.js', look: 'Top-down-ish survivors game in space: chunky, readable, painted little monsters with a dark outline, lit from the upper left, like the first horde level’s art (assets/horde). All our own creatures.'}
 };

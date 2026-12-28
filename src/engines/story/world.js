@@ -1,4 +1,4 @@
-// Shamb Golf Story: one land as you see it. The ground is painted in 12.5 m squares (sharp ones near you, a small copy of all of them), everything
+// Once Upon a Par: one land as you see it. The ground is painted in 12.5 m squares (sharp ones near you, a small copy of all of them), everything
 // that stands is a cut-out picture, the people are 3D. World (x east, z north) -> GL (x, y, -z).
 const S=require('src/engines/story/sim.js'),AR=require('src/engines/story/art.js');
 const {cv}=require('src/engines/metal/art.js'),{clamp,hyp}=S,PI=Math.PI,CS=12.5,NX=8,NZ=11;

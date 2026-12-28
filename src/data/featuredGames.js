@@ -1,9 +1,9 @@
 // The Arcade's Featured shelf, in the order shown (owner picks these: add a game's id when it has just been worked on,
 // take one out when it has had its turn). Ids are game ids from gameRegistry.js and packs/; an unknown id is skipped.
 const FEATURED_GAMES=[
- 'shamb-golf-story',          // Shamb Golf Story (Dec 25)
- 'shamb-of-persia',           // The Shamb of Persia (Dec 25)
- 'mega-shamb',                // Mega Shamb (Dec 25)
+ 'shamb-golf-story',          // Once Upon a Par (Dec 25)
+ 'shamb-of-persia',           // The Fresh Prince of Persia (Dec 25)
+ 'mega-shamb',                // Mega Mylo (Dec 25)
  'major-league-fielding',     // Major League Baseball, rebuilt (Dec 25)
  'tequila-bar',                // Pee-wee: Big Shoes, Small Bar (Dec 25)
  'housewives-pump',            // Housewives: Pump It Up (Dec 25)
@@ -11,7 +11,7 @@ const FEATURED_GAMES=[
  'pokemon-elite-four',         // Pokémon · Road to the Elite Four (Dec 25)
  'thunder-rally',             // Mad Max: Thunder Rally (Dec 25)
  'louder-than-hell',          // Heavy Metal: Louder Than Hell (Dec 25)
- 'sonic3-zone1',              // Seanic, now with Zone 2: Shamb Vegas (Dec 25)
+ 'sonic3-zone1',              // Seanic, now with Zone 2: Double Down (Dec 25)
  'get-weird',                 // Workaholics: Get Weird (Dec 25)
  'gate-army',                 // Do You Want to Live Forever? (Dec 25)
  'sur-last-call',             // Last Call at SUR (Dec 25)

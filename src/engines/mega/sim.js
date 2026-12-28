@@ -1,4 +1,4 @@
-// Mega Shamb rules (pure, runs in Node too): a side-view run and gun on a 16-unit tile grid at 60 steps a second.
+// Mega Mylo rules (pure, runs in Node too): a side-view run and gun on a 16-unit tile grid at 60 steps a second.
 //   const w=make(stage,{hp,weps,wep,tanks}); step(w,{x,y,jump,jumpP,fire,fireP,slideP}); w.ev = [[name,x,y,...]] of this step; w.over = {won}
 // Tiles: '#' solid · '=' thin platform · 'H' ladder · '^' spikes · '~' deadly liquid · '<' '>' belts · 'C' crumbles · '%' breaks (charged shot, ram)
 // Things (stage.things): foes, movers, vanishing blocks, beams, pick-ups, cage, flags. Foes: mega/foes.js, bosses: mega/bosses.js.

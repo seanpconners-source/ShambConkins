@@ -1,4 +1,4 @@
-// The Shamb of Persia: the palace in 3D (engines/act/body3d.js), one storey 2.8 m high, looked at from the side. Pictures from
+// The Fresh Prince of Persia: the palace in 3D (engines/act/body3d.js), one storey 2.8 m high, looked at from the side. Pictures from
 // assets/art/persia win over the painted textures below. makeScene(St,G,pics,w) -> {draw(w,t,dt), sky, free}
 const S=require('src/engines/persia/sim.js');
 const {TW,TH,fy,tile}=S;

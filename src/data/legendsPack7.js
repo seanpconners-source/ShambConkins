@@ -8,6 +8,7 @@ const PERKS7={
 const ROWS7=[
  // ---- Sci-Fi warp
  ['agent-j','Agent J','Men in Black','🕶️','Will Smith','competitor','The only man in the exam room who noticed the little girl with the physics books.'],
+ ['fresh-prince','The Fresh Prince','The Fresh Prince of Bel-Air','🧢','Will Smith','competitor','Moved in with rich relatives. Wears the school blazer inside out and the hat sideways, and is late anyway.'],
  ['agent-k','Agent K','Men in Black','🖊️','Tommy Lee Jones','survivor','Has seen the end of the world eleven times. Would like some pie.'],
  ['frank-pug','Frank the Pug','Men in Black','🐶','Mushu (dog)','scavenger','Informant, sings at parties, does not appreciate being shaken.'],
  ['dizzy-flores','Dizzy Flores','Starship Troopers','🏈','Dina Meyer','competitor','Best quarterback in the Federation. Transferred for one reason and it is standing over there, oblivious.'],
@@ -76,5 +77,5 @@ const NEW_CHARACTERS7=ROWS7.map(([id,name,source,icon,actor,perk,line,extra={}])
  id,name,source,icon,actor,assetKey:'char:'+id,unlockAt:999,perkType:perk,perk:PERKS7[perk]||PERKS7.competitor,unlockPhrase:line,
  unlockHint:extra.hint||`Win minigames or visit a ${source} landmark to recruit ${name}.`
 }));
-const NEW_SOURCES7=['The Ring','The Exorcist','The Real Housewives','Heavy Metal'];// new names on the map (src/data/iconicPlaces.js)
+const NEW_SOURCES7=['The Fresh Prince of Bel-Air','The Ring','The Exorcist','The Real Housewives','Heavy Metal'];// new names on the map (src/data/iconicPlaces.js)
 Object.assign(exports,{NEW_CHARACTERS7,ROWS7,NEW_SOURCES7});

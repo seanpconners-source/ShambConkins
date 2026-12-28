@@ -1,4 +1,4 @@
-// Mega Shamb: everything drawn by the game itself, as pixel art: vector shapes painted big, then boiled down to real pixels (few colours, hard edges, a
+// Mega Mylo: everything drawn by the game itself, as pixel art: vector shapes painted big, then boiled down to real pixels (few colours, hard edges, a
 // dark outline). Pictures from assets/art/mega win (megaShamb.js). Units = the rules' units; RES pixels per unit. Everybody faces RIGHT here.
 const RES=2,SS=4,PI=Math.PI;
 const hex=c=>{const n=parseInt(c.slice(1),16);return [n>>16,n>>8&255,n&255];};

@@ -1,4 +1,4 @@
-// Mega Shamb: the small machines. Each: size, health, touch damage, points, and what it does (f.st/f.tt = state and its clock). Pictures: foe-<k>
+// Mega Mylo: the small machines. Each: size, health, touch damage, points, and what it does (f.st/f.tt = state and its clock). Pictures: foe-<k>
 // frames a1 a2 a3 shoot (f.fr picks one). A block(w,f,shot) that returns true turns a shot away.
 const S=require('src/engines/mega/sim.js');const {T,ev,move,hitWall,floorAt,hurt}=S;
 const PI=Math.PI,sgn=v=>v<0?-1:1;

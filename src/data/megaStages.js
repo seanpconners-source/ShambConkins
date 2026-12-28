@@ -1,4 +1,4 @@
-// Mega Shamb: the nine stages as lists of set pieces (engines/mega/build.js). Every number is tiles; foes: [kind, tiles in, tiles up].
+// Mega Mylo: the nine stages as lists of set pieces (engines/mega/build.js). Every number is tiles; foes: [kind, tiles in, tiles up].
 // Rules of thumb: a jump clears 3 tiles up and 3-4 across; pits are 2-3 wide, wider ones have something to stand on.
 const STAGES=[
 {k:'ocp',name:'Detroit, Floor 100',boss:'ED-209',who:'The Enforcement Droid',say:'A tower full of lawyers and one very large security demonstration.',song:0,p:[

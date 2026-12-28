@@ -60,11 +60,11 @@ async function sonic3(s){
  const turns=net?[me]:s.solo?[0]:[0,1],score=[0,0],result=[null,null];
  let q=null,qs=null,taken=null,graceAt=null,netDone=false;// partner runner + its latest snapshot; objects taken; grace start
  // the act: Zone 1 Act 1 (Green Hill Zone song, owner Nov 11), Act 2 (Emerald Hill Zone song, owner's plan) or the Test Zone
- const ZONES={zone1:[buildZone1Act1,'Shamb Island Act 1','green-hill'],zone1act2:[buildZone1Act2,'Shamb Island Act 2','emerald-hill'],
+ const ZONES={zone1:[buildZone1Act1,'Hungover Hill Act 1','green-hill'],zone1act2:[buildZone1Act2,'Hungover Hill Act 2','emerald-hill'],
   // Act 3 (owner, Nov 11 round 4): the Sonic 3 Act 1 song (Angel Island), the zone boss at the end
-  zone1act3:[buildZone1Act3,'Shamb Island Act 3','angel-island-1'],
+  zone1act3:[buildZone1Act3,'Hungover Hill Act 3','angel-island-1'],
   // Zone 2 (Dec 25): the neon casino city. Its songs are the game's own until 'casino-1' / 'casino-2' recordings are in
-  zone2act1:[()=>buildZone2(1),'Shamb Vegas Act 1','casino-1'],zone2act2:[()=>buildZone2(2),'Shamb Vegas Act 2','casino-2'],zone2act3:[()=>buildZone2(3),'Shamb Vegas Act 3','casino-1']};
+  zone2act1:[()=>buildZone2(1),'Double Down Act 1','casino-1'],zone2act2:[()=>buildZone2(2),'Double Down Act 2','casino-2'],zone2act3:[()=>buildZone2(3),'Double Down Act 3','casino-1']};
  const zone2=/^zone2/.test(s.game?.s3zone||''),zact=+(s.game?.s3zone||'').slice(-1)||1;R.setTheme(zone2?'city':null);
  const OWN={'casino-1':{id:'shambvegas1',bpm:138,key:'C',minor:false,prog:'I vi ii V I vi ii V IV iv I VI ii V I V',style:'lounge',seed:21,leadOct:5},'casino-2':{id:'shambvegas2',bpm:126,key:'G',minor:true,prog:'i bVI bVII i i iv bVII III',style:'disco',seed:8}};
  let tune=null,tuneName=null;const ownSong=n=>{const want=n&&OWN[n]&&!S3.hasSong(n)?n:null;if(want===tuneName)return;tune?.stop();tune=null;tuneName=want;if(want){tune=createTune(s,makeSong(OWN[want]));tune.level(.85);tune.start();}};s.cleanup?.(()=>{ownSong(null);R.setTheme(null);});
@@ -225,12 +225,12 @@ async function sonic3(s){
  function gameOver(text){overText=text;phase='over';S3.music(null);const sang=S3.jingle('game-over');endF=0;overLen=Math.max(150,sang?Math.ceil(S3.jingleLen('game-over')*SIM_HZ)+20:0);}
  // ---------------- a turn
  async function startTurn(k,{noCard=false}={}){turn=k;const i=turns[k],nm=s.players[i].name;
-  const desc=zone2&&s.solo?[`Shamb Vegas, Act 1: NEON STRIP. Bumpers, flippers (jump to fire them), plungers (hold jump, let go), a slot machine that pays in rings, turning cards and a neon tube to the street. Reach the sign.`,
-    `Shamb Vegas, Act 2: PINBALL PALACE. A corkscrew, three flipper pits, roulette wheels to ride, a double loop and a mini-boss before the sign: beat it and its pilot joins your roster.`,
-    `Shamb Vegas, Act 3: THE HOUSE. A fast run, then the slot machine that owns the city. Its reels say what it throws: dice, chips or cards. When its coin door hangs open, hit it. Eight hits, then jump on the capsule.`][zact-1]
-   :act3&&s.solo?`Shamb Island Zone, Act 3. A fast act: a downhill loop, a warp tube, the lake, the treetops, a spike pit, then THE BOSS: keep clear of its mace, hit the pod when it sinks low and tires. Eight hits and its pilot joins your roster; then jump on the capsule.`
-   :act2&&s.solo?`Shamb Island Zone, Act 2. Corkscrews, waterfall cliffs, a warp tube, leaping fish, seesaws, a double loop, and a mini-boss before the sign: dodge its flames, jump on it while it cools down, beat it and its pilot joins your roster.`
-   :zone1&&s.solo?`Shamb Island Zone, Act 1. Roll tunnels, loops, high ledges, a cave, lakes and waterfalls. Reach the sign: time bonus + 100 a ring.`
+  const desc=zone2&&s.solo?[`Double Down, Act 1: NEON STRIP. Bumpers, flippers (jump to fire them), plungers (hold jump, let go), a slot machine that pays in rings, turning cards and a neon tube to the street. Reach the sign.`,
+    `Double Down, Act 2: PINBALL PALACE. A corkscrew, three flipper pits, roulette wheels to ride, a double loop and a mini-boss before the sign: beat it and its pilot joins your roster.`,
+    `Double Down, Act 3: THE HOUSE. A fast run, then the slot machine that owns the city. Its reels say what it throws: dice, chips or cards. When its coin door hangs open, hit it. Eight hits, then jump on the capsule.`][zact-1]
+   :act3&&s.solo?`Hungover Hill Zone, Act 3. A fast act: a downhill loop, a warp tube, the lake, the treetops, a spike pit, then THE BOSS: keep clear of its mace, hit the pod when it sinks low and tires. Eight hits and its pilot joins your roster; then jump on the capsule.`
+   :act2&&s.solo?`Hungover Hill Zone, Act 2. Corkscrews, waterfall cliffs, a warp tube, leaping fish, seesaws, a double loop, and a mini-boss before the sign: dodge its flames, jump on it while it cools down, beat it and its pilot joins your roster.`
+   :zone1&&s.solo?`Hungover Hill Zone, Act 1. Roll tunnels, loops, high ledges, a cave, lakes and waterfalls. Reach the sign: time bonus + 100 a ring.`
    :s.solo?`Sonic 3 engine test: run the Test Zone. Loops, springs, shields, badniks, a zip line and a swing vine. Reach the sign: time bonus + 100 a ring.`
    :k===0?`${nm} runs first as ${runnerName(i)}. ${act3?'Beat the boss and open the capsule':'Reach the sign at the end'}: badniks + time bonus + 100 a ring. Then ${s.players[1].name} runs it as ${runnerName(1)}.`
    :`${nm}, you're ${runnerName(i)}. Beat ${s.players[0].name}'s ${score[0].toLocaleString()} points.`;

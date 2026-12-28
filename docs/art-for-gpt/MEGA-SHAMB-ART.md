@@ -1,23 +1,23 @@
-# Mega Shamb: Rise of the Machines: art kit
+# Mega Mylo: Rise of the Machines: art kit
 
 Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 59).
 
 ## Paste this first
 
 ```
-You are making the pictures for a game called "Mega Shamb: Rise of the Machines". The look of every picture: A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern remake of an 8-bit classic. Our own designs only: never copy Mega Man, his bosses, or any film studio’s exact robot model.
+You are making the pictures for a game called "Mega Mylo: Rise of the Machines". The look of every picture: A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern remake of an 8-bit classic. Our own designs only: never copy Mega Man, his bosses, or any film studio’s exact robot model.
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture for sheets, but never draw its pink or grey marks. No signature, no watermark, no frame, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
 
-The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/mega/` on GitHub or to the Drive folder "Mega Shamb: Rise of the Machines — Art" and tell Claude **"import the new art"**.
+The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/mega/` on GitHub or to the Drive folder "Mega Mylo: Rise of the Machines — Art" and tell Claude **"import the new art"**.
 
 ## 1. Logo (1)
 
 Transparent background. Only the words given.
 
 - ⬜ **`logo.png`** · 1600x700  
-  The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA SHAMB, with the smaller line RISE OF THE MACHINES under it.
+  The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA MYLO, with the smaller line RISE OF THE MACHINES under it.
 
 ## 2. Backdrops, each in three shapes (6)
 

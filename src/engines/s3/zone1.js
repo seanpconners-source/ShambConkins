@@ -1,4 +1,4 @@
-// ZONE 1, ACT 1 ("SHAMB ISLAND"): our own map, built like a classic first zone: plateaus with high ledges on top, roll
+// ZONE 1, ACT 1 ("HUNGOVER HILL"): our own map, built like a classic first zone: plateaus with high ledges on top, roll
 // tunnels through them, a cave route underneath, lakes with bridges, waterfalls, three loops. Left to right:
 //   start       flat run, a hill, loop 1
 //   plateau 1   GROUND: straight into ROLL TUNNEL 1 (an S-tube through the plateau that bursts out of a waterfall)
@@ -156,7 +156,7 @@ const decor=()=>[
  {type:'lake',x:13000,y:G+40,w:500,h:LB-G-40},{type:'waterfall',x:12952,y:G,w:48,h:LB-G,front:true},
  {type:'lake',x:15600,y:CH-70,w:300,h:70},{type:'waterfall',x:15552,y:MT,w:48,h:CH-MT,front:true},{type:'waterfall',x:15900,y:MT,w:40,h:CH-MT-60,front:true}];
 function buildZone1Act1(){if(!terrain)terrain=buildTerrain();
- return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:18600,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'SHAMB ISLAND',act:1,
+ return {T:terrain,objs:objects(),switchers:switchers(),decor:decor(),start:{x:120,y:G-19},bounds:{x0:0,x1:18600,y0:0,y1:H-80},bottom:H-80,ref:G+40,zone:'HUNGOVER HILL',act:1,
   marks:[[1900,'loop 1'],[2225,'step + spring: top route'],[3100,'roll tunnel 1 (inside the plateau)'],[4200,'lake 1 + bridge'],[5300,'high ledges / cave below'],[7000,'loop 2'],[8550,'waterfall gorge: vines'],
    [9325,'step + spring: top'],[10200,'roll tunnel 2 (under the hill)'],[12500,'loop 3 + ledges'],[13250,'lake 2: crumbling bridge'],[14900,'mesa: step + spring up / tunnel below'],[15750,'chasm'],[17200,'loop 4'],[18000,'mini-boss arena'],[18350,'sign'],[550,'stairs'],[4580,'secret room']]};}
 Object.assign(exports,{buildZone1Act1,G,gy});

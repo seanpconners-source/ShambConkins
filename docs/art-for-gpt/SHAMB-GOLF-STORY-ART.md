@@ -1,24 +1,24 @@
-# Shamb Golf Story: art kit
+# Once Upon a Par: art kit
 
 Made by `node tools/art-kit.mjs rpg` from `src/data/kits/rpg.js`: don't edit by hand. ✅ = already in the game (0 of 125).
 
 ## Paste this first
 
 ```
-You are making the pictures for a game called "Shamb Golf Story". The look of every picture: A cosy, funny adventure world seen from above at an angle (about 40 degrees), painted like a premium modern storybook game: rich colours, soft shadows at the foot, clean silhouettes, warm light from the upper left. Every place is a loving tribute, drawn as our own design: no real logos, no copied sets.
+You are making the pictures for a game called "Once Upon a Par". The look of every picture: A cosy, funny adventure world seen from above at an angle (about 40 degrees), painted like a premium modern storybook game: rich colours, soft shadows at the foot, clean silhouettes, warm light from the upper left. Every place is a loving tribute, drawn as our own design: no real logos, no copied sets.
 
 I will give you one line at a time: a file name, an exact size in pixels and what it shows. Make exactly that one picture at exactly that size (or exactly 2x), save it under exactly that file name as PNG, then wait for the next. Follow the attached guide picture for sheets, but never draw its pink or grey marks. No signature, no watermark, no frame, no words unless the line gives the exact words. Transparent means real PNG transparency, not a painted checkerboard. Keep the same style, colours and light in all of them.
 ```
 
 
-The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/rpg/` on GitHub or to the Drive folder "Shamb Golf Story — Art" and tell Claude **"import the new art"**.
+The game already works without these: every picture that arrives replaces the one the game draws itself, in any order. Upload finished files to `art-inbox/rpg/` on GitHub or to the Drive folder "Once Upon a Par — Art" and tell Claude **"import the new art"**.
 
 ## 1. Logo (1)
 
 Transparent background. Only the words given.
 
 - ⬜ **`logo.png`** · 1600x800  
-  The game logo as friendly storybook lettering with a golf ball as one O and a flag, exactly these words: SHAMB GOLF STORY.
+  The game logo as friendly storybook lettering with a golf ball as one O and a flag, exactly these words: ONCE UPON A PAR.
 
 ## 2. Backdrops, each in three shapes (3)
 

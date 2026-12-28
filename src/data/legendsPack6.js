@@ -20,7 +20,7 @@ const ROWS6=[
  ['tugg-speedman','Tugg Speedman','Tropic Thunder','🐼','Ben Stiller','competitor','Action star of six identical sequels. Adopted a panda for about an hour.'],
  ['jerry-gerber','Jerry','Be Kind Rewind','🧲','Jack Black','scavenger','Got a bit magnetised at the power station and wiped every tape in the shop. Will re-film them himself. All of them.'],
  ['mike-coolwell','Mike','Be Kind Rewind','📼','Yasiin Bey','explorer','Minds the last video shop in Passaic. Camera, cardboard and a very short deadline.'],
- // ---- the people of Shamb Golf Story
+ // ---- the people of Once Upon a Par
  ['shooter-mcgavin','Shooter McGavin','Happy Gilmore','🧥','Christopher McDonald','competitor','Gold jackets, finger pistols, and a tour he considers personal property.'],
  ['al-czervik','Al Czervik','Caddyshack','🎉','Rodney Dangerfield','scavenger','Condo king with a golf bag that has a radio, a tap and a telephone in it. Tips everybody. Insults everybody.'],
  ['ty-webb','Ty Webb','Caddyshack','🧘','Chevy Chase','explorer','Best golfer at the club. Has never kept score and is not sure why you would.'],

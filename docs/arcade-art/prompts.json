@@ -196,7 +196,7 @@
   "kind": "family",
   "hasKey": true,
   "hasIcon": true,
-  "keyart": "Key art for \"Clue\", a minigame in a party video game that pays tribute to Clue. Scene: Whodunit and Lineup. Old Lord Shamb is face down in the soup. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "keyart": "Key art for \"Clue\", a minigame in a party video game that pays tribute to Clue. Scene: Whodunit and Lineup. Old Lord Drinkwater is face down in the punch bowl. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Clue\" (Clue tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
@@ -794,8 +794,8 @@
   "title": "Who Wants to Be a Millionaire?",
   "source": "Who Wants to Be a Millionaire",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Who Wants to Be a Millionaire?\", a minigame in a party video game that pays tribute to Who Wants to Be a Millionaire. Scene: Who Wants to Be a Millionaire: climb 15 questions to $1,000,000, one ladder each, highest bank wins. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Who Wants to Be a Millionaire?\" (Who Wants to Be a Millionaire tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -921,13 +921,13 @@
  },
  {
   "slot": "shamb-fighter",
-  "title": "Shambtal Kombat",
-  "source": "Mortal Kombat",
+  "title": "Bonestorm",
+  "source": "The Simpsons",
   "kind": "game",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Shambtal Kombat\", a minigame in a party video game that pays tribute to Mortal Kombat. Scene: a stone arena on a mountain at night with torches, monks in the shadows and a purple storm; Sean and Amber in fighting stance in the middle, fists glowing blue and red. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Shambtal Kombat\" (Mortal Kombat tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Bonestorm\", a minigame in a party video game that pays tribute to The Simpsons. Scene: Bonestorm, the ultra-violent fighting game Bart wants for Christmas in the Simpsons episode Marge Be Not Proud (the owner wants it to look like the game from the show: attach a screenshot of its box or its TV commercial and match that look), done as a full 1990s fighting-game box painting: a storm of flying skulls and bones over a red-hot arena, two gigantic four-armed brutes roaring in the back; Sean and Amber in front in fighting stance, back to back, fists up, grinning like maniacs. No Simpsons characters. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Bonestorm\" (The Simpsons tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "paddys-story",
@@ -961,31 +961,31 @@
  },
  {
   "slot": "shamb-of-persia",
-  "title": "The Shamb of Persia",
+  "title": "The Fresh Prince of Persia",
   "source": "Prince of Persia",
   "kind": "game",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"The Shamb of Persia\", a minigame in a party video game that pays tribute to Prince of Persia. Scene: a moonlit Arabian palace seen from its highest balcony, blue domes and lanterns; Sean in a white tunic leaps across a broken bridge over a spike pit, Amber holds a curved sword and a torch behind him, a huge glowing hourglass runs out in the sky. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"The Shamb of Persia\" (Prince of Persia tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"The Fresh Prince of Persia\", a minigame in a party video game that pays tribute to Prince of Persia. Scene: THE FRESH PRINCE OF PERSIA: the hero is a young Will Smith type from his early-1990s sitcom days (neon cap turned sideways, yellow, pink and turquoise shirt, purple trousers, red high-tops, a school blazer worn inside out) in the middle of an Arabian-nights adventure: he leaps across a broken bridge over a spike pit with a curved sword in one hand and a boombox in the other, grinning at us. Sean as a furious turbaned palace guard and Amber as the princess who is clearly in charge run right behind him, both faces clearly visible. A moonlit palace of blue domes sprayed with neon graffiti shapes, zigzags and squiggles, a giant glowing hourglass running out in the sky. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"The Fresh Prince of Persia\" (Prince of Persia tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "mega-shamb",
-  "title": "Mega Shamb: Rise of the Machines",
+  "title": "Mega Mylo: Rise of the Machines",
   "source": "Mega Man",
   "kind": "game",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Mega Shamb: Rise of the Machines\", a minigame in a party video game that pays tribute to Mega Man. Scene: a dark factory floor where nine killer film machines step out of the smoke (a law-and-order droid, a chrome skeleton, a red computer eye, a runaway truck); Sean in chunky blue hero armour with an arm cannon and Amber in red armour stand back to back, charging a shot. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Mega Shamb: Rise of the Machines\" (Mega Man tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Mega Mylo: Rise of the Machines\", a minigame in a party video game that pays tribute to Mega Man. Scene: MYLO THE DOG IS THE HERO (attach photos of Mylo; no Sean and Amber in this one). A badass late-1980s NES game box painting, airbrushed, gritty and way too dramatic: Mylo in chunky blue robot armour and an open blue helmet, his real dog face and ears clearly visible, leaping straight at the viewer and firing a huge blast from his arm cannon; KC the dog in red armour at his shoulder (attach photos of KC). Behind them nine killer film machines in smoke and searchlights: a law-and-order droid, a chrome skeleton, a glowing red computer eye, a runaway truck; a burning city at night, lightning, sparks, slightly faded print grain like an old cardboard box. Both dog faces close together in the upper middle. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Mega Mylo: Rise of the Machines\" (Mega Man tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "louder-than-hell",
   "title": "Heavy Metal: Louder Than Hell",
   "source": "Heavy Metal",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Heavy Metal: Louder Than Hell\", a minigame in a party video game that pays tribute to Heavy Metal. Scene: an airbrushed 1980s metal album cover: Sean and Amber ride a huge winged beast between lava towers and lightning, a burning green orb in the storm behind them, swords and chains everywhere. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Heavy Metal: Louder Than Hell\" (Heavy Metal tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1071,13 +1071,13 @@
  },
  {
   "slot": "shamb-golf-story",
-  "title": "Shamb Golf Story",
+  "title": "Once Upon a Par",
   "source": "Golf Story",
   "kind": "game",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Shamb Golf Story\", a minigame in a party video game that pays tribute to Golf Story. Scene: a storybook golf world at sunset with eight different lands in one view (swamp, desert, neon town, castle, volcano, beach, snow, farm); Sean with a golf bag bigger than himself and Amber with a crumpled letter on a hill. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Shamb Golf Story\" (Golf Story tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Once Upon a Par\", a minigame in a party video game that pays tribute to Golf Story. Scene: a storybook golf world at sunset with eight different lands in one view (swamp, desert, neon town, castle, volcano, beach, snow, farm); Sean with a golf bag bigger than himself and Amber with a crumpled letter on a hill. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Once Upon a Par\" (Golf Story tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "tequila-bar",
@@ -1104,8 +1104,8 @@
   "title": "GUTS! The Aggro Crag",
   "source": "Nickelodeon GUTS",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"GUTS! The Aggro Crag\", a minigame in a party video game that pays tribute to Nickelodeon GUTS. Scene: a dark 1990s sports arena with neon green and orange light: Sean in a shiny blue jersey and blue helmet and Amber in a shiny red jersey and red helmet race up a giant glowing fake mountain, boulders and glitter flying past them, lightning around the top. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"GUTS! The Aggro Crag\" (Nickelodeon GUTS tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1124,10 +1124,20 @@
   "title": "Shooter McGavin's Pro Tour",
   "source": "Happy Gilmore",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Shooter McGavin's Pro Tour\", a minigame in a party video game that pays tribute to Happy Gilmore. Scene: the last green of a golf major at sunset, packed stands, a gold jacket glowing on a stand; Sean and Amber do finger-guns at each other over the winning putt. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Shooter McGavin's Pro Tour\" (Happy Gilmore tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+ },
+ {
+  "slot": "hidden-temple",
+  "title": "Legends of the Hidden Temple",
+  "source": "Legends of the Hidden Temple",
+  "kind": "game",
+  "hasKey": false,
+  "hasIcon": false,
+  "keyart": "Key art for \"Legends of the Hidden Temple\", a minigame in a party video game that pays tribute to Legends of the Hidden Temple. Scene: Cross the moat, listen to Olmec and answer his questions, win Pendants of Life in three Temple Games, then run through the temple and bring the artifact out in three minutes. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Legends of the Hidden Temple\" (Legends of the Hidden Temple tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "newlywed-spirit",
@@ -1155,7 +1165,7 @@
   "source": "Deal or No Deal",
   "kind": "game",
   "hasKey": true,
-  "hasIcon": false,
+  "hasIcon": true,
   "keyart": "Key art for \"Deal or No Deal\", a minigame in a party video game that pays tribute to Deal or No Deal. Scene: The primetime show with Howie, 26 models and 26 cases holding $.01 to $1,000,000. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Deal or No Deal\" (Deal or No Deal tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1164,8 +1174,8 @@
   "title": "Family Squabble",
   "source": "ShambConkins",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Family Squabble\", a minigame in a party video game that pays tribute to ShambConkins. Scene: We asked 100 people. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Family Squabble\" (ShambConkins tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1174,8 +1184,8 @@
   "title": "Dan Vega's Mega Money Quiz",
   "source": "I Think You Should Leave",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Dan Vega's Mega Money Quiz\", a minigame in a party video game that pays tribute to I Think You Should Leave. Scene: Dan Vega's Mega Money Quiz, brought to you by Trosper Co. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Dan Vega's Mega Money Quiz\" (I Think You Should Leave tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1184,8 +1194,8 @@
   "title": "Wheel of Fortune",
   "source": "Wheel of Fortune",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Wheel of Fortune\", a minigame in a party video game that pays tribute to Wheel of Fortune. Scene: The early 2000s Wheel of Fortune with Pat and Vanna. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Wheel of Fortune\" (Wheel of Fortune tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -1194,8 +1204,8 @@
   "title": "Little Buff Boys",
   "source": "I Think You Should Leave",
   "kind": "game",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Little Buff Boys\", a minigame in a party video game that pays tribute to I Think You Should Leave. Scene: The Little Buff Boys Competition at a company event. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Little Buff Boys\" (I Think You Should Leave tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -2274,8 +2284,8 @@
   "title": "Entrapment · The Laser Gallery",
   "source": "Entrapment",
   "kind": "version of bond",
-  "hasKey": false,
-  "hasIcon": false,
+  "hasKey": true,
+  "hasIcon": true,
   "keyart": "Key art for \"Entrapment · The Laser Gallery\", a minigame in a party video game that pays tribute to Entrapment. Scene: The catsuit heist from Entrapment, seen from the side. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Entrapment · The Laser Gallery\" (Entrapment tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
@@ -2321,13 +2331,13 @@
  },
  {
   "slot": "clue-whodunit",
-  "title": "Clue · Murder at Shamb Manor",
+  "title": "Clue · Murder, He Drank",
   "source": "Clue",
   "kind": "version of clue",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Clue · Murder at Shamb Manor\", a minigame in a party video game that pays tribute to Clue. Scene: Old Lord Shamb is face down in the soup. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Clue · Murder at Shamb Manor\" (Clue tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Clue · Murder, He Drank\", a minigame in a party video game that pays tribute to Clue. Scene: Old Lord Drinkwater is face down in the punch bowl. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Clue · Murder, He Drank\" (Clue tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "clue-lineup",
@@ -2336,7 +2346,7 @@
   "kind": "version of clue",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Clue · Eyewitness\", a minigame in a party video game that pays tribute to Clue. Scene: Somebody crosses a dark room at Shamb Manor. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "keyart": "Key art for \"Clue · Eyewitness\", a minigame in a party video game that pays tribute to Clue. Scene: Somebody crosses a dark room at Drinkwater Manor. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Clue · Eyewitness\" (Clue tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
@@ -2446,7 +2456,7 @@
   "kind": "version of kart",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Shamb Kart · Grand Prix (VS)\", a minigame in a party video game that pays tribute to Mario Kart. Scene: the finish straight of our own kart race at sunset: Sean in a red open-face helmet and Amber in a blue one, faces clearly visible, side by side in chunky home-built karts with big black tyres, laughing; behind them the road splits, one lane climbing over a flyover past a stone clock tower, the other diving into neon city streets, a giant yellow rubber duck looming over the roofs, sparks and confetti everywhere. An ORIGINAL kart racer: no characters, karts, tracks or items from any existing racing game (save it as kart-art.png). Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "keyart": "Key art for \"Shamb Kart · Grand Prix (VS)\", a minigame in a party video game that pays tribute to Mario Kart. Scene: the finish straight of our own kart race at sunset: Sean in a red open-face helmet and Amber in a blue one, faces clearly visible, side by side in chunky home-built karts with big black tyres, laughing; behind them the road splits, one lane climbing over a flyover past a stone clock tower, the other diving into neon city streets, a giant yellow rubber duck looming over the roofs, sparks and confetti everywhere. An ORIGINAL kart racer: no characters, karts, tracks or items from any existing racing game. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
   "icon": "Square game icon for \"Shamb Kart · Grand Prix (VS)\" (Mario Kart tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
@@ -2501,63 +2511,63 @@
  },
  {
   "slot": "sonic3-zone1",
-  "title": "Seanic the Hedgehog · Shamb Island Zone Act 1",
+  "title": "Seanic the Hedgehog · Hungover Hill Zone Act 1",
   "source": "Sonic the Hedgehog 3",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Island Zone Act 1\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 1, Act 1 on the new Sonic 3 engine: roll tunnels through the hills, three loops, spring-up ledges high above, a cave underneath, swing vines over a waterfall gorge, a zip line, lakes and bridges. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Island Zone Act 1\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Hungover Hill Zone Act 1\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 1, Act 1 on the new Sonic 3 engine: roll tunnels through the hills, three loops, spring-up ledges high above, a cave underneath, swing vines over a waterfall gorge, a zip line, lakes and bridges. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Hungover Hill Zone Act 1\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-zone1-act2",
-  "title": "Seanic the Hedgehog · Shamb Island Zone Act 2",
+  "title": "Seanic the Hedgehog · Hungover Hill Zone Act 2",
   "source": "Sonic the Hedgehog 2",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Island Zone Act 2\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 2. Scene: Zone 1, Act 2, to the Emerald Hill Zone song: two corkscrews (keep your speed up or drop to the road below), waterfall cliffs with red springs, a warp tube through a hill, a lagoon bridge with leaping. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Island Zone Act 2\" (Sonic the Hedgehog 2 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Hungover Hill Zone Act 2\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 2. Scene: Zone 1, Act 2, to the Emerald Hill Zone song: two corkscrews (keep your speed up or drop to the road below), waterfall cliffs with red springs, a warp tube through a hill, a lagoon bridge with leaping. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Hungover Hill Zone Act 2\" (Sonic the Hedgehog 2 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-zone1-act3",
-  "title": "Seanic the Hedgehog · Shamb Island Zone Act 3",
+  "title": "Seanic the Hedgehog · Hungover Hill Zone Act 3",
   "source": "Sonic the Hedgehog 3",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Island Zone Act 3\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 1, Act 3, to the Angel Island Zone song: a short, fast act. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Island Zone Act 3\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Hungover Hill Zone Act 3\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 1, Act 3, to the Angel Island Zone song: a short, fast act. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Hungover Hill Zone Act 3\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-zone2",
-  "title": "Seanic the Hedgehog · Shamb Vegas Zone Act 1",
+  "title": "Seanic the Hedgehog · Double Down Zone Act 1",
   "source": "Sonic the Hedgehog 3",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Vegas Zone Act 1\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, the neon casino city, Act 1: Neon strip. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Vegas Zone Act 1\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Double Down Zone Act 1\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, the neon casino city, Act 1: Neon strip. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Double Down Zone Act 1\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-zone2-act2",
-  "title": "Seanic the Hedgehog · Shamb Vegas Zone Act 2",
+  "title": "Seanic the Hedgehog · Double Down Zone Act 2",
   "source": "Sonic the Hedgehog 3",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Vegas Zone Act 2\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 2: Pinball palace. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Vegas Zone Act 2\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Double Down Zone Act 2\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 2: Pinball palace. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Double Down Zone Act 2\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-zone2-act3",
-  "title": "Seanic the Hedgehog · Shamb Vegas Zone Act 3",
+  "title": "Seanic the Hedgehog · Double Down Zone Act 3",
   "source": "Sonic the Hedgehog 3",
   "kind": "version of sonic",
   "hasKey": false,
   "hasIcon": false,
-  "keyart": "Key art for \"Seanic the Hedgehog · Shamb Vegas Zone Act 3\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 3: THE House. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
-  "icon": "Square game icon for \"Seanic the Hedgehog · Shamb Vegas Zone Act 3\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
+  "keyart": "Key art for \"Seanic the Hedgehog · Double Down Zone Act 3\", a minigame in a party video game that pays tribute to Sonic the Hedgehog 3. Scene: Zone 2, Act 3: THE House. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark. Wide 16:9 landscape; keep the main subject in the right half and the left third calm and dark so menu text can sit there.",
+  "icon": "Square game icon for \"Seanic the Hedgehog · Double Down Zone Act 3\" (Sonic the Hedgehog 3 tribute): one big, instantly readable subject (a character or object from it) cut out as a sticker with a thick white outline on a TRANSPARENT background, centred, filling 85% of the square. Bold comic-book illustration with thick ink outlines and dramatic rim lighting; deep navy background with an electric-blue glow and one bright accent colour; playful, slightly crude party-game humour; no text, no letters, no logos, no watermark."
  },
  {
   "slot": "sonic3-test",

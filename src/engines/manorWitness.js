@@ -1,4 +1,4 @@
-// EYEWITNESS AT SHAMB MANOR (id clue-lineup, R25): somebody crosses a dark room, the light comes and goes, and then the inspector asks
+// EYEWITNESS AT DRINKWATER MANOR (id clue-lineup, R25): somebody crosses a dark room, the light comes and goes, and then the inspector asks
 // what you saw: who, with what, which coat, which hat, what the clock said, who came first, how many, who had the other thing. Both
 // detectives answer at the same time on their own pad: right = 100 + up to 100 for speed, wrong = -40. Nine scenes that get darker,
 // faster and busier; the last one has three questions and counts double.
@@ -66,7 +66,7 @@ async function manorWitness(s){
   const pts=[0,1].map(p=>{const a=ans[p];if(!a||a.i<0)return 0;return (a.i===q.right?100+Math.round(100*(1-clamp(a.t/SECS,0,1))):-40)*(dbl?2:1);});for(const p of [0,1])if(s.players[p])score[p]=Math.max(0,score[p]+pts[p]);s.setScores?.(score.slice(0,s.players.length));shown={t:0};sfx.play(pts.some((v,p)=>v>0&&(two||p===G.me))?'coin':'buzz');
   await G.play({pad:false,frame(d){shown.t+=d;if(this.t>(B.fast?.05:2.6))this.end();},tap(){if(this.t>.7)this.end();},draw(x,W,H){draw(x,W,H,SECS,shown);const k=back(clamp(this.t*3,0,1)),L=s.players.length>1?[0,1]:[0];L.forEach((p,i)=>{const X=W*(L.length>1?(i?.74:.26):.5),y=(H>W?H*.5:H*.44)*.62;G.text(pts[p]>0?'+'+pts[p]:pts[p]||'TOO SLOW',X,y,Math.min(52,W*.12)*k,{col:pts[p]>0?'#7dffa0':'#ff7a6a',edge:'#000',max:W*.42});G.small(G.names[p],X,y+34,14,{col:G.PCOL[p],edge:'#000'});});}});}
  s.debug.witness={score,deal,get V(){return V;}};
- await G.run(async()=>{V0=deal(0);await G.card({title:'EYEWITNESS',sub:'Shamb Manor, half past midnight',lines:['Somebody crosses a dark room. Remember the face, the coat, the hat, what they carried and the clock on the wall.','Then answer on your own pad: fast and right pays most, wrong costs 40.','Nine scenes. The last one has three questions and counts double.'],btn:'LIGHTS OUT',draw:(x,W,H)=>{x.drawImage(K.room('library',W,H),0,0);}});
+ await G.run(async()=>{V0=deal(0);await G.card({title:'EYEWITNESS',sub:'Drinkwater Manor, half past midnight',lines:['Somebody crosses a dark room. Remember the face, the coat, the hat, what they carried and the clock on the wall.','Then answer on your own pad: fast and right pays most, wrong costs 40.','Nine scenes. The last one has three questions and counts double.'],btn:'LIGHTS OUT',draw:(x,W,H)=>{x.drawImage(K.room('library',W,H),0,0);}});
   if(net)await T.each([0,1],async()=>1);const n=G.board&&!two?7:9;for(let r=0;r<n;r++){const v=deal(r===n-1?8:r),used=new Set(),m=r===n-1?3:r>4?2:1;await watch(v);for(let k=0;k<m;k++)await question(v,quiz(v,used),k,r===n-1);}
   G.music(null);if(s.players.length<2){s.finish([score[0]],'Eyewitness');return;}G.finish(score.slice(),`Eyewitness · ${G.names[0]} ${score[0]}, ${G.names[1]} ${score[1]}`);});
 }

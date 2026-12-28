@@ -1,4 +1,4 @@
-// Shamb Golf Story: every land can be walked, every quest can be reached and done, every hole can be finished, and rivals get better.
+// Once Upon a Par: every land can be walked, every quest can be reached and done, every hole can be finished, and rivals get better.
 import {req} from './load.mjs';
 const S=req('src/engines/story/sim.js'),{LANDS,GEAR,TALE}=req('src/data/golfStory.js'),K=req('src/data/kits/rpg.js');let bad=0;const no=(...a)=>{bad++;console.log('BAD',...a);};
 const only=process.argv.slice(2);

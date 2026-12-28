@@ -1,4 +1,4 @@
-# Murder at Shamb Manor: pictures to paint
+# Murder, He Drank: pictures to paint
 
 A 1920s murder mystery board game: the house from straight above at night, warm lamps, dark wood, green and brass. Our own manor: not the published board game’s board, cards or logo.
 
@@ -19,6 +19,6 @@ same layout and take out every pink mark. A picture that isn't there yet simply 
 | `board` | 2048×2048 | the ground floor of an old manor seen straight from above at night, exactly on the template: nine square rooms, corridors with a red runner between them, doors where marked; furniture against the walls and in the middle, warm lamp light, no people, no text |
 | `back` | 360×520 | the back of a playing card: deep green, a brass magnifying glass and a paw print, ornate border |
 | `envelope` | 900×620 | a black envelope with a red wax seal (a paw print in the wax), seen from the front, transparent |
-| `logo` | 1200×560 | the words MURDER AT SHAMB MANOR as a gold and black 1920s mystery title, transparent |
+| `logo` | 1200×560 | the words MURDER, HE DRANK as a gold and black 1920s mystery title, transparent |
 
 For Claude: check the size, save lossless WebP to `assets/art/manor/<slot>.webp`, PNG original to `assets/originals/art/manor/`, build, look at it in the game. Guides and this list come from `node tools/art-templates.mjs manor`.

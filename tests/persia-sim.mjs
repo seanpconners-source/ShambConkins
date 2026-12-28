@@ -1,4 +1,4 @@
-// The Shamb of Persia without a browser: every level has a way through that the real rules accept, found by the search in engines/persia/bot.js,
+// The Fresh Prince of Persia without a browser: every level has a way through that the real rules accept, found by the search in engines/persia/bot.js,
 // and playing that plan again on a fresh world finishes the level too. node tests/persia-sim.mjs [level numbers]
 import {req} from './load.mjs';
 const S=req('src/engines/persia/sim.js'),B=req('src/engines/persia/bot.js'),{LEVELS}=req('src/data/persiaLevels.js');

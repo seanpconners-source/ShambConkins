@@ -1,4 +1,4 @@
-// Mega Shamb: turns a stage recipe (data/megaStages.js: a list of set pieces) into a tile map with things in it, and keeps the way points
+// Mega Mylo: turns a stage recipe (data/megaStages.js: a list of set pieces) into a tile map with things in it, and keeps the way points
 // tests/mega-sim.mjs uses to prove that every piece can be crossed.
 const {T}=require('src/engines/mega/sim.js');
 function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.from({length:H},()=>Array(W).fill(out?' ':'#')),BK=Array.from({length:H},()=>Array(W).fill(' ')),things=[],zones=[],way=[];let c=2,f=f0,RH=R.rh||9,zone=null;

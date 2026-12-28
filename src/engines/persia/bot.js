@@ -1,4 +1,4 @@
-// Plays The Shamb of Persia by itself: a search over moves tried out in the real rules (sim.js), so a level that has a plan can be finished.
+// Plays The Fresh Prince of Persia by itself: a search over moves tried out in the real rules (sim.js), so a level that has a plan can be finished.
 //   solve(LEVEL,{hp,sword,max}) -> {plan:[[name,...args]], won, tried}   driver(plan) -> input(w) for a live world (tests, st.auto)
 // A move = a little controller: (w,m) -> {x,y,jump,act} each step, or null when it's finished.
 const S=require('src/engines/persia/sim.js');

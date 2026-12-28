@@ -1,5 +1,14 @@
 # Changelog
 
+## Next release
+**New names** (saves, high scores and unlocks stay as they are)
+- Shambtal Kombat is now **Bonestorm**, the game Bart wanted for Christmas.
+- Shamb Golf Story is now **Once Upon a Par**.
+- The Shamb of Persia is now **The Fresh Prince of Persia**. The hero dresses for it: yellow, pink, turquoise, purple and red high-tops. The Fresh Prince himself joins the characters you can win.
+- Mega Shamb: Rise of the Machines is now **Mega Mylo: Rise of the Machines**, and the hero is Mylo. Player 2 is KC.
+- Clue: Murder at Shamb Manor is now **Clue: Murder, He Drank**, at Drinkwater Manor.
+- Seanic's zones are now **Hungover Hill** and **Double Down**.
+
 ## v0.106.1
 **New pictures in the Arcade and on the TV guide**
 - Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag, Entrapment and Shooter McGavin's Pro Tour, placed by hand for every phone and screen.

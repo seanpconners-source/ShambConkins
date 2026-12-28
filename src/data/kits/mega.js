@@ -1,6 +1,6 @@
-// Mega Shamb: drop-in pictures (assets/art/mega/<slot>). Side-view run and gun; one world unit = 1/4 of a sheet pixel for the hero and foes.
+// Mega Mylo: drop-in pictures (assets/art/mega/<slot>). Side-view run and gun; one world unit = 1/4 of a sheet pixel for the hero and foes.
 const {bg3,obj,icon,sheet}=require('src/engines/act/art.js');
-const KIT={key:'mega',doc:'MEGA-SHAMB-ART',dir:'mega-templates',title:'Mega Shamb: Rise of the Machines',look:'A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern remake of an 8-bit classic. Our own designs only: never copy Mega Man, his bosses, or any film studio’s exact robot model.'};
+const KIT={key:'mega',doc:'MEGA-SHAMB-ART',dir:'mega-templates',title:'Mega Mylo: Rise of the Machines',look:'A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern remake of an 8-bit classic. Our own designs only: never copy Mega Man, his bosses, or any film studio’s exact robot model.'};
 const HERO=['idle','run1','run2','run3','run4','jump','shoot','run1s','run2s','run3s','run4s','jumps','climb1','climb2','climbs','slide','hurt','beam'];
 const BOSS=['idle','move1','move2','attack1','attack2','jump','hurt','intro'];
 const STAGES={
@@ -19,7 +19,7 @@ const SLOTS={
  ...sheet('hero-p2',[192,192],HERO,'The second hero, facing RIGHT, NO HEAD: the same poses in red and gold robot armour, slimmer build.',{cols:6,foot:[96,180],face:{x:96,y:52,d:58,byPose:{slide:[60,112,58],jump:[96,44,58],jumps:[96,44,58]}}}),
  ...bg3('title','Title picture: a neon city of machines at night with giant robot silhouettes on the horizon; calm dark sky in the upper third for the logo'),
  ...bg3('select','Stage select backdrop: a dark control room wall of dim steel panels and small lights, very calm, no pictures or text'),
- ...obj('logo',1600,700,'The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA SHAMB, with the smaller line RISE OF THE MACHINES under it.',{text:1}),
+ ...obj('logo',1600,700,'The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA MYLO, with the smaller line RISE OF THE MACHINES under it.',{text:1}),
  ...sheet('pickups',[96,96],['hp-big','hp-small','en-big','en-small','life','tank','bolt','shard'],'Pick-ups, one per cell, centred: big health capsule, small health capsule, big energy capsule, small energy capsule, a small helmet (extra life), an energy can, a golden bolt, a glowing blue shard.'),
  ...sheet('boom',[192,192],['b1','b2','b3','b4','b5','b6'],'An explosion in six steps, centred: flash, fireball, ring, smoke, wisps, last sparks.')};
 for(const [k,[name,place,body]] of Object.entries(STAGES)){Object.assign(SLOTS,

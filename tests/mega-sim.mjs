@@ -1,4 +1,4 @@
-// Mega Shamb: every set piece of every stage can be crossed by the real rules (without a scratch), every machine boss can be beaten and does attack.
+// Mega Mylo: every set piece of every stage can be crossed by the real rules (without a scratch), every machine boss can be beaten and does attack.
 //   node tests/mega-sim.mjs [stage key] [--map]
 import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
 const root=new URL('../',import.meta.url),cache=new Map();

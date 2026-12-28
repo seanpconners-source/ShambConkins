@@ -1,4 +1,4 @@
-// MURDER AT SHAMB MANOR: the rules (clue-whodunit; R25). Six suspects, six weapons, nine rooms; one of each lies in the envelope, the
+// MURDER, HE DRANK: the rules (clue-whodunit; R25). Six suspects, six weapons, nine rooms; one of each lies in the envelope, the
 // other 18 cards are dealt to the detectives. Everything follows from the seed and the players' decisions, so two phones agree.
 // Cards are numbers: 0-5 suspects, 6-11 weapons, 12-20 rooms. Owners: 0..n-1 the detectives, n = the envelope.
 const ROOMS=[['kitchen','Kitchen'],['breakfast','Dining Room'],['garden','Glasshouse'],['library','Library'],['hall','Great Hall'],['games','Games Room'],['chapel','Chapel'],['cellar','Wine Cellar'],['tower','Tower']];

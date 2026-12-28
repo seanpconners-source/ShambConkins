@@ -1,4 +1,4 @@
-// The Shamb of Persia: the rules, no drawing (runs in Node too). Metres; a tile is TW wide and a storey TH high, x to the right, y up.
+// The Fresh Prince of Persia: the rules, no drawing (runs in Node too). Metres; a tile is TW wide and a storey TH high, x to the right, y up.
 //   const w=make(LEVEL,{hp}); step(w,{x,y,jump,act},dt) with jump/act = pressed this step; w.ev = what happened ([name,x,y,...])
 // Tiles (one letter each): space nothing · _ floor · # wall · ~ loose floor · ^ spikes · g gate · o plate (opens) · c plate (shuts) · X blade ·
 //   d exit door · e plate (exit door) · t torch · p pillar · w window · s statue · k carpet · h heal · H life · b poison · f feather · S sword · G guard · B captain · K skeleton
