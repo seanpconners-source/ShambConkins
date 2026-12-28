@@ -33,7 +33,7 @@ const floorAt=(w,x,y)=>{for(let r=Math.floor(y/T);r<w.H;r++)if(solidT(w,Math.flo
 // ---------------------------------------------------------------- shots of ours
 // where the barrel ends in every pose [in front of him, over his feet]: measured on the painted sheet (kit hero-p1, .195 units a pixel). Things that can be shot
 // have to reach up there: a machine on the ground is at least 18 high (tests/mega-fair.mjs)
-const muzzle=p=>p.sl||p.ads?[13,8]:p.lad?[12,19]:p.wall?[10,19.5]:!p.ground?[14,22.5]:Math.abs(p.vx)>.4?[12,18]:[10,19.5];
+const muzzle=p=>p.sl||p.ads?[13,8]:p.lad?[12,19]:p.wall?[10,19.5]:!p.ground?[13,22.5]:Math.abs(p.vx)>.4?[13,17.8]:[11,18.3];
 function shoot(w,lv){const p=w.p,k=w.weps[w.wep],mine=w.shots.filter(s=>s.k===k).length,[gx,gy]=muzzle(p),y=p.y-gy,x=p.x+p.dir*gx;if(k!=='buster'&&w.en[k]<COST[k]){ev(w,'empty',x,y);return;}
  const add=o=>w.shots.push({k,x:hitWall(w,x-1,y-1,x+1,y+1)?p.x:x,y,vx:p.dir*5.4,vy:0,w:8,h:7,d:1,t:0,life:70,dir:p.dir,...o});
  if(k==='buster'){if(lv>=2)add({lv:2,d:5,w:15,h:17,vx:p.dir*6,pierce:1});else if(lv===1)add({lv:1,d:2,w:10,h:11});else{if(mine>=3)return;add({lv:0});}}

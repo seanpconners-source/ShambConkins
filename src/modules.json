@@ -1026,7 +1026,11 @@
   "src/engines/act/ownSongs.js",
   "src/data/megaSongs.js",
   "src/engines/mega/seancon.js",
-  "src/engines/mega/look.js"
+  "src/engines/mega/look.js",
+  "src/data/megaSounds.js",
+  "src/data/megaVoice.js",
+  "src/data/megaVoiceClips.js",
+  "src/engines/mega/voice.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

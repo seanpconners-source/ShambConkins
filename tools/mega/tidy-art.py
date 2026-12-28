@@ -1,0 +1,42 @@
+"""Mega Mylo: GPT's painted originals (assets/originals/mega/<slot>.png, never changed) -> assets/art/mega/<slot>.webp, lossless.
+Pictures go in pixel for pixel; these are repaired here:
+  talk-suck  the white paper left round Lord Suckulon goes
+  chaser     the same, and the painted floor and runner go too (the game draws its own)
+  hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
+python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
+import sys,os,glob
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));SRC=ROOT+'/assets/originals/mega/';OUT=ROOT+'/assets/art/mega/'
+def paper(a,z,lo=150,sat=26,pocket=6):
+    s=a[z//2::z,z//2::z].astype(int);rgb,al=s[...,:3],s[...,3]>0;pale=al&(rgb.min(-1)>lo)&(rgb.max(-1)-rgb.min(-1)<sat)
+    l,n=nd.label(pale|~al);keep=set(np.unique(l[~al]))-{0};size=nd.sum(np.ones(l.shape),l,range(n+1))
+    for i in range(1,n+1):
+        if i not in keep and size[i]>pocket*40:keep.add(i)
+    go=np.isin(l,list(keep))&pale;s[go]=0;a[:]=np.kron(s,np.ones((z,z,1),int)).astype(np.uint8)[:a.shape[0],:a.shape[1]]
+def biggest(a,least=.02):
+    l,n=nd.label(a[...,3]>0,np.ones((3,3)));s=nd.sum(np.ones(l.shape),l,range(1,n+1));a[np.isin(l,1+np.where(s<s.max()*least)[0])]=0
+def talk_suck(a):
+    paper(a,4)
+    for c in range(4):biggest(a[:,c*320:c*320+320],.006)
+def chaser(a):
+    paper(a,4,165,30)
+    for c in range(3):
+        q=a[:,c*640:c*640+640];q[644:]=0;x0=[424,420,452][c];q[424:,x0:]=0;biggest(q,.01)
+def hero(a):
+    c=192;stand=[0,1,2,3,4,6,7,8,9,10,15,16,20,21,22,23,24,25]
+    for i in stand:
+        q=a[i//6*c:i//6*c+c,i%6*c:i%6*c+c];y=np.where((q[...,3]>40).sum(1)>4)[0]
+        if len(y):
+            d=182-y[-1];o=q.copy();q[:]=0
+            if d>=0:q[d:]=o[:c-d]
+            else:q[:c+d]=o[-d:]
+FIX={'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
+    im=Image.open(SRC+n+'.png')
+    if im.mode!='RGB':im=im.convert('RGBA')
+    if n in FIX:
+        a=np.array(im);FIX[n](a);im=Image.fromarray(a,'RGBA')
+    elif im.mode=='RGBA' and im.getextrema()[3][0]==255:im=im.convert('RGB')
+    im.save(OUT+n+'.webp',lossless=True,quality=100,method=4)

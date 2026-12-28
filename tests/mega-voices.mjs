@@ -1,0 +1,11 @@
+// Mega Mylo: every line has its clip (made by tools/metal/voices.mjs --kit=mega), every sound its place in the file, and nothing in the files is left over.
+import fs from 'node:fs'; import {req} from './load.mjs'; import {voiceLines} from '../tools/mega/voice-lines.mjs';
+let bad = 0; const check = (ok, m) => {if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + m);};
+const {CLIPS} = req('src/data/megaVoiceClips.js'), {CAST, SHOUT, TAUNT} = req('src/data/megaVoice.js'), L = voiceLines(), miss = L.filter(q => !CLIPS[q.voice]?.[q.key]);
+check(!miss.length, `every one of ${L.length} lines has a clip` + (miss.length ? `: missing ${miss.length}, e.g. ${miss.slice(0, 4).map(q => q.voice + ' "' + q.text + '"').join(', ')}` : ''));
+const said = new Set(L.map(q => q.voice + q.key)); for (const v in CLIPS) {const f = `assets/music/mega-vo-${v}.mp3`, size = fs.existsSync(f) ? fs.statSync(f).size : 0, end = Math.max(...Object.values(CLIPS[v]).map(c => c[0] + c[1])); check(size === end, `${v}: the file ends where its last clip does (${(size / 1024).toFixed(0)} KB, ${Object.keys(CLIPS[v]).length} clips)`); const old = Object.keys(CLIPS[v]).filter(k => !said.has(v + k)); check(!old.length, `${v}: nothing in it that nobody says (${old.length})`);}
+const {SOUNDS} = req('src/data/megaSounds.js'), snd = Object.values(SOUNDS).flat(); check(Math.max(...snd.map(c => c[0] + c[1])) === fs.statSync('assets/music/mega-sfx.mp3').size, `${snd.length} takes of ${Object.keys(SOUNDS).length} sounds fill mega-sfx.mp3`);
+// whatever the big machines say over their heads is spoken too
+const src = ['bosses', 'loki'].map(f => fs.readFileSync(`src/engines/mega/${f}.js`, 'utf8')).join('\n'), over = [...src.matchAll(/ev\(w,'say',[^;]*/g)].flatMap(m => [...m[0].matchAll(/'([^']{3,})'/g)].map(q => q[1])).filter(t => t !== 'say'), all = [...TAUNT.bot, ...TAUNT.suck], no = over.filter(t => !all.includes(t)); check(!no.length, `every taunt is in the cast list (${over.length})` + (no.length ? ': ' + no.join(' | ') : ''));
+check(Object.values(SHOUT).flat().every(q => CAST[q[0]] && q[2].length < 60), 'the shouts are short');
+console.log(bad ? `MEGA VOICES: ${bad} FAILED` : 'MEGA VOICES OK'); process.exit(bad ? 1 : 0);

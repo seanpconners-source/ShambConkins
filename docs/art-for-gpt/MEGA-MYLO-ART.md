@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 138).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (4 of 148).
 
 ## Paste this first
 
@@ -29,8 +29,8 @@ The game already works without these: every picture that arrives replaces the on
 
 Transparent background. Only the words given.
 
-- ⬜ **`logo.png`** · 1600x700  
-  The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA MYLO, with the smaller line RISE OF THE MACHINES under it. A small dog ear sticks out of the top of the M.
+- ⬜ **`logo.png`** · 1600x720  
+  The game logo for a black title screen, transparent background: MEGA over MYLO in huge slanted polished-chrome block letters (light blue steel, hard dark horizon line through the middle, thick royal-blue edge falling to the lower right), and at the right, as high as both lines together, two crossed DOG BONES in shining gold like one giant letter X. Nothing else, no other words.
 
 ## 2. Backdrops, each in three shapes (6)
 
@@ -49,21 +49,21 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ⬜ **`select-fold.png`** · 1504x1670  
   The world map: a dark endless arcade hall, a path of glowing carpet runs through it from the front to the back, empty round light spots along the path where the game puts its own cabinets. Very calm, no cabinets, no text (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (82)
+## 3. Figures and animation sheets (86)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
-- ⬜ **`hero-p1.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p1-guide.png`  
+- ✅ **`hero-p1.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p1-guide.png`  
   MYLO, the hero, seen from the side facing RIGHT, whole, WITH his own dog head (attach his photos: the same fur, markings, ears and nose) looking out of an open helmet with two ear holes: the ears stick out and flap with the movement. Bright blue robot armour, big boots with small jets, a round arm cannon on the front arm, his tail comes out behind. Stands on two legs. Head as big as the circle on the guide, the same dog, size and light in every pose. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · SCARED (shaking, ears flat, tail between the legs, eyes huge) · BARKING (mouth wide open, chest out).
 - ⬜ **`hero-p2.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p2-guide.png`  
   KC, the partner, facing RIGHT, whole, WITH the dog’s own head from the photos in an open helmet, ears out: sleek red and gold robot armour, longer legs, a short white scarf that flies behind, an arm cannon with a blade under it. Cool in every pose, even when scared. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · SCARED (shaking, ears flat, tail between the legs, eyes huge) · BARKING (mouth wide open, chest out).
 - ⬜ **`hero-loki.png`** · 1920x1728 · 35 cells of 320x288, 6 per row · guide: `mega-mylo-templates/hero-loki-guide.png`  
   LOKI, the legend (attach his photos: the same fur, markings, ears and nose), facing RIGHT, whole, with his own dog head: a mythical warrior nobody can beat. Half a head taller and much broader than Mylo. Black armour with gold edges, a helmet with two curved GOLDEN HORNS, a torn deep purple cape, a big round blaster as his front arm’s cannon, and a LASER SWORD in the other hand: a short black and gold hilt, the blade is a straight beam of violet-white light with a round tip and a soft glow, no metal at all (always painted in and switched on; it must stay inside the cell). Never scared, never in a hurry. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · BARKING (mouth wide open, chest out). Then his own moves: three sword cuts (overhead, across, low and wide) · cutting upwards in a jump · spinning with the sword stretched out · stabbing straight down out of the air · just LANDED on one knee, one fist and the blade on the ground · firing the blaster with his whole body behind it · standing calm, sword on the shoulder · roaring with lightning round him.
-- ⬜ **`suck.png`** · 2048x1344 · 10 cells of 512x448, 4 per row · guide: `mega-mylo-templates/suck-guide.png`  
+- ✅ **`suck.png`** · 2048x1344 · 10 cells of 512x448, 4 per row · guide: `mega-mylo-templates/suck-guide.png`  
   LORD SUCKULON, the villain: a monster upright VACUUM CLEANER as tall as a house, facing LEFT, standing on the bottom line. Black and blood red metal, two headlights as furious eyes, the floor nozzle is a huge mouth with brush bristles as teeth, a hose as a long arm with a clawed nozzle, the swollen dust bag on the back hangs like a cape, power cable as a tail. The poses: idle, laughing, rolling 1 and 2, striking with the hose, INHALING with the mouth wide open, slamming down, hurt, switched to REVERSE with light bursting out of the mouth, broken with smoke.
 - ⬜ **`suck2.png`** · 2304x1280 · 6 cells of 768x640, 3 per row · guide: `mega-mylo-templates/suck2-guide.png`  
   LORD SUCKULON, last form, inside his own dust bag: a storm of dust, socks and dog hair with the headlight eyes and the metal mouth in the middle and two giant hands of dust, facing LEFT: idle, inhaling, striking with a dust fist, raging in red light, hurt, bursting apart.
-- ⬜ **`bowlzo.png`** · 1280x640 · 8 cells of 320x320, 4 per row · guide: `mega-mylo-templates/bowlzo-guide.png`  
+- ✅ **`bowlzo.png`** · 1280x640 · 8 cells of 320x320, 4 per row · guide: `mega-mylo-templates/bowlzo-guide.png`  
   BOWLZO, the sidekick: a walking glass SMOKING BOWL (a round coloured swirl-glass pipe bowl standing on two short glass legs, thin glass arms, sleepy red half-closed eyes, a silly smile, a little glowing ember hat on top) always in a green-grey cloud, facing LEFT: idle, walking 1 and 2, blowing a huge smoke ring, throwing a burning lighter, giggling, confused with a finger on the mouth, hurt with a crack in the glass.
 - ⬜ **`giant-vac.png`** · 3072x1536 · 8 cells of 768x768, 4 per row · guide: `mega-mylo-templates/giant-vac-guide.png`  
   A GIANT, four times as tall as Loki, facing LEFT, standing on the bottom line: a walking tower of hundreds of vacuum cleaners welded together, one huge headlight as an eye, two hose arms. The poses: idle, stepping 1 and 2, two attacks, hurt, and then cut clean in two by one slanted sword cut: cut-a = only the UPPER part, cut-b = only the LOWER part, both in exactly the place they have in the idle pose, glowing violet along the cut.
@@ -217,8 +217,16 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   Talking heads for the story: Lord Suckulon, the monster vacuum cleaner, two headlights as furious eyes, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: evil, roaring, laughing, shocked.
 - ⬜ **`talk-bowlzo.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/talk-bowlzo-guide.png`  
   Talking heads for the story: Bowlzo, the walking glass smoking bowl with sleepy red eyes in a cloud of smoke, head and shoulders, turned a little to the RIGHT, filling the cell, transparent background: chilled, giggling, confused, panicking.
+- ⬜ **`shots.png`** · 768x256 · 8 cells of 192x128, 4 per row · guide: `mega-mylo-templates/shots-guide.png`  
+  The hero’s arm cannon shots, all flying to the RIGHT, centred, glowing, transparent background, simple and readable at 1/5 size: small = one plain fat round energy pellet (yellow core, orange rim, about 55 wide); mid1 and mid2 = a green charged ball with a short tail, two frames (about 110 wide); big1 and big2 = the fully charged blast: a blue-white comet with rings and a long tail, two frames (fills the cell); flash1 to flash3 = the muzzle flash at the end of the barrel, the barrel’s end is exactly at the middle of the cell.
+- ⬜ **`foe-hornet.png`** · 2048x320 · 4 cells of 512x320 · guide: `mega-mylo-templates/foe-hornet-guide.png`  
+  THE HORNET, the first big machine: a parcel delivery drone as big as a bus, painted like a wasp in yellow and black stripes, two big rotors on top, one angry red camera lens, a small cannon, a cardboard parcel hanging under it. Facing LEFT. Cells: rotors 1, rotors 2, shot down and burning 1, shot down and burning 2.
+- ⬜ **`foe-van.png`** · 1280x224 · 4 cells of 320x224 · guide: `mega-mylo-templates/foe-van-guide.png`  
+  A small dogcatcher van seen from the side, driving to the LEFT, cream white with a red stripe, a barred window with two scared eyes behind it, blue and red lights on the roof, angry eyebrow over the windscreen. Cells: wheels 1, wheels 2, damaged and smoking 1, damaged 2.
+- ⬜ **`eater.png`** · 1920x640 · 3 cells of 640x640 · guide: `mega-mylo-templates/eater-guide.png`  
+  Lord Suckulon’s giant vacuum hose, as high as a house, coming from the upper LEFT, its red mouth with cream-coloured teeth and one angry headlight eye pointing RIGHT: wide open, half shut, choking with a car stuck in it. The bottom teeth touch the bottom line, the hose leaves the picture at the upper left corner.
 
-## 5. Icons (9)
+## 5. Icons (15)
 
 Transparent background, one thing in the middle with a thin dark outline, readable at 40 pixels.
 
@@ -240,12 +248,24 @@ Transparent background, one thing in the middle with a thin dark outline, readab
   Weapon icon: a glowing cyan disc of light.
 - ⬜ **`w-buster.png`** · 256x256  
   Weapon icon: a blue arm cannon.
+- ⬜ **`btn-fire.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: a robot arm cannon firing one round energy pellet to the right, on a red round button. Readable at the size of a fingertip.
+- ⬜ **`btn-jump.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: a bold arrow up over a floor line, on a yellow round button. Readable at the size of a fingertip.
+- ⬜ **`btn-dash.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: a jet boot with speed lines, or two bold arrows to the right, on a green round button. Readable at the size of a fingertip.
+- ⬜ **`btn-wep.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: two arrows in a circle (change weapon), on a blue round button. Readable at the size of a fingertip.
+- ⬜ **`btn-stick.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: the base ring of a thumb stick: dark blue glass with four small arrows, empty in the middle. Readable at the size of a fingertip.
+- ⬜ **`btn-knob.png`** · 256x256  
+  Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: the round top of a thumb stick, light blue metal. Readable at the size of a fingertip.
 
 ## 6. Repeating textures (12)
 
 No transparency. The left edge must continue at the right edge (textures also top to bottom). Even light, no big single feature that would show the repeat.
 
-- ⬜ **`bg-bark.png`** · 2048x1024  
+- ✅ **`bg-bark.png`** · 2048x1024  
   Far background: New Bark City in the golden evening: skyscrapers shaped like fire hydrants, water bowls and dog houses, neon bones, a raised highway, a blimp shaped like a sausage. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 - ⬜ **`bg-ocp.png`** · 2048x1024  
   Far background: a ruined Detroit skyline at night through tall office windows, half closed blinds, one lonely motivational poster frame (empty). Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
