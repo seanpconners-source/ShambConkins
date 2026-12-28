@@ -82,7 +82,7 @@ const B={
    else if(b.st==='cross'){b.pose='attack2';if(b.tt%24===12&&b.tt<110){const L=b.tt%48<24;for(let i=0;i<2;i++)bad(w,'plasma',L?b.L:b.R,b.F-8-i*44-(L?0:22),(L?1:-1)*3,0,{r:6,d:4,ghost:true,life:150});ev(w,'pew',b.x,b.y);}if(b.tt>150)set(b,'idle');}}}};
 // stage 1, the end. w.dark = the sky goes black, w.hero = LOKI (x, y, dir, pose; pose 'land' slash blast guard), w.slash = the cut across the whole
 // screen, w.ray = his blaster, w.portal = the way into the Arcade (x, y, r). Talk events stop the clock in the game, not here
-function finale(w,b){const p=w.p,t=b.tt;if(t===1){face(w,b);p.st='script';p.vx=p.vy=0;p.sl=p.ads=p.hurt=p.ch=0;p.inv=0;p.lad=false;p.dir=-b.dir;p.force='scared';b.pose='laugh';ev(w,'finale',b.x,b.y);w.hero=null;w.dark=0;}
+function finale(w,b){const p=w.p,t=b.tt;if(t===1){face(w,b);p.st='script';p.vx=p.vy=0;p.sl=p.ads=p.hurt=p.ch=0;p.inv=0;p.lad=false;p.dir=-b.dir;p.force='scared';b.pose='laugh';ev(w,'finale',b.x,b.y);w.hero=null;w.dark=w.dark||0;}
  const D=b.dir,o=w.hero;if(t<30){p.x=clamp(p.x+(b.x+D*96-p.x)*.1,b.L+10,b.R-10);p.y=Math.min(b.F,p.y+4);}
  if(t===34)ev(w,'talk',p.x,p.y,'bark-end1');if(t===40){b.pose='inhale';ev(w,'inhale',b.x,b.y);b.pull=D;}
  if(t>40&&t<150){p.force=t<70?'scared':'fall';const u=Math.min(1,(t-40)/100),tx=b.x+D*52;p.x+=(tx-p.x)*.022*(1+u*2);if(t>70)p.y+=(b.F-26+Math.sin(t*.3)*3-p.y)*.06;p.rot=t>70?Math.sin(t*.12)*.5:0;}

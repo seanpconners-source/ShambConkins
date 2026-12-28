@@ -21,7 +21,7 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
    const w=o.w||11,nf=f-h;room(c,w,h+RH);ground(c,w);let s=0;for(let u=3;u<h;u+=3){const pw=o.pw||4,x=s%2?c+1:c+w-1-pw;for(let i=0;i<pw;i++)set(x+i,f-u,o.k||'=');s++;}for(let y=nf;y<f+1;y++)set(c+w,y,'#');for(let i=0;i<5;i++)set(c+w-1-i,nf,'=');if(o.lava)things.push({k:'lava',x:c*T,y:(f+3)*T,y1:(nf+3)*T,top:0,w:w*T,h:(h+4)*T,v:o.lava,trig:26});foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w;room(c,2);ground(c,2);c+=2;},
   movers(n,o={}){P.pit(n,o);const x0=c-n;for(const m of o.m||[])things.push({k:'mover',x:(x0+m.x)*T,y:(f-(m.up||0))*T,w:(m.w||3)*T,h:8,rx:(m.rx||0)*T,ry:-(m.ry||0)*T,sp:m.sp||.22,ph:m.ph||0,look:m.look||0});},
   trucks(n,o={}){P.pit(n,o);const x0=c-n;for(let i=0;i<(o.count||3);i++){const L=(n+16)*T;things.push({k:'mover',look:'truck',loop:L,v:o.v||1.1,ph:Math.round(L/(o.count||3)*i),x:x0*T,y:(f-(o.up||0))*T,w:(o.w||6)*T,h:14,off:8*T});}},
-  vanish(n,o={}){P.pit(n,o);const x0=c-n,S=o.seq,per=o.per||S.length*(o.beat||44);S.forEach(([dx,up],i)=>things.push({k:'vanish',x:(x0+dx)*T,y:(f-up)*T,w:(o.w||2)*T,h:T,ph:(per-i*(o.beat||44))%per,per,len:o.len||104,i}));},
+  vanish(n,o={}){P.pit(n,o);const x0=c-n,S=o.seq,per=o.per||S.length*(o.beat||44);S.forEach(([dx,up],i)=>things.push({k:'vanish',x:(x0+dx)*T,y:(f-up)*T,w:(o.w||2)*T,h:T,ph:(per-i*(o.beat||44))%per,per,len:Math.max(o.len||104,Math.round(per*.72)),i}));},
   tunnel(n,o={}){room(c,n);ground(c,n);for(let x=c;x<c+n;x++)for(let y=f-RH;y<f-1;y++)set(x,y,'#');foes(o.foes,c);for(const [i,dx] of o.items||[])item(i,c+dx,f);c+=n;},
   belt(n,o={}){P.flat(n,o);const x0=c-n;for(let i=0;i<n;i++)set(x0+i,f,o.dir<0?'<':'>');},
   crumble(n,o={}){P.pit(n,o);for(let i=c-n;i<c;i++)if(!o.gaps?.includes(i-c+n))set(i,f,'C');},
@@ -36,6 +36,11 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   lift(h,o={}){const w=o.w||7;room(c,w,h+RH);ground(c,w);things.push({k:'jet',x:(c+w-1.8)*T,y:f*T,h:(h+1.6)*T,per:o.per||170,len:o.len||104,ph:o.ph||0,big:1});foes(o.foes,c);f-=h;c+=w;room(c,2);ground(c,2);c+=2;},
   shaft(h,o={}){const w=o.w||4,nf=f-h;room(c,w+1,h+RH);ground(c,w+1);for(let y=nf-2;y<f-4;y++)set(c,y,'#');foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w+1;room(c,2);ground(c,2);c+=2;},
   talk(id,dx=0){things.push({k:'talk',id,x:(c+dx)*T,y:f*T});},
+  // the road shuts, a big one comes down, and takes the road with it: a hall under it to climb out of
+  ambush(n=22,o={}){room(c,n);ground(c,n);const D=o.depth||8;for(let x=c+3;x<c+n-3;x++)for(let y=f+2;y<f+D;y++){set(x,y,' ');BK[y][x]='y';}things.push({k:'ambush',x:(c+(o.at||8))*T,y:f*T,L:c*T,R:(c+n)*T,F:f*T,D:D*T,c0:c+3,c1:c+n-3});c+=n;},
+  eatOn(){zone={ex:c};},eatOff(){things.push({k:'eater',x:(zone.ex+2)*T,x1:c*T,y:f*T,F:f*T});zone=null;},
+  gloom(d,dx=0){things.push({k:'gloom',d,x:(c+dx)*T,y:f*T});},
+  hintLow(s,n=9,dx=0){P.hint(s,n,dx);things[things.length-1].low=1;},
   hint(s,n=9,dx=0){things.push({k:'hint',s,x:(c+dx)*T,y:f*T,w:n*T});},
   // ---- Loki's level: a room that shuts until the swarm is gone, the run from the dragon, the cages
   swarm(n,o={}){P.flat(n,o);things.push({k:'swarm',x:(c-n)*T,y:f*T,F:f*T,w:n*T,count:o.count||14,kinds:o.kinds||['vacling'],max:o.max});},
@@ -51,7 +56,7 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
   boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
- P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint intro chaseOn chaseOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
+ P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}

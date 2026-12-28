@@ -28,7 +28,7 @@ function paint(A,roll){const g=A.gold.getContext('2d'),top=-3,foot=104,gr=g.crea
  for(let half=0;half<2;half++){const a=half?MID:top,b=half?foot:MID;for(let i=0;i<=16;i++)gr.addColorStop(at(a+(b-a)*i/16),shade(half,bright(i/16,roll)));}
  g.fillStyle=gr;g.fillRect(-A.pad,-A.pad,A.w/A.k,A.h/A.k);A.roll=roll;}
 // t = seconds into the jingle
-function drawSeancon(x,W,H,t){const L=layout(),dpr=x.getTransform().a||1,k=Math.min(W*.84,H*1.3)/(L.wide+24),A=word(k*dpr),X=W/2-(L.wide/2+A.pad)*k,Y=H*.48-(50+A.pad)*k,w=A.w/dpr,h=A.h/dpr,/* a little ahead, so the white is there with the chime */u=clamp((t-CHORD+.22)/SHINE,0,1),roll=u<1?Math.pow(u,.8)*2:0;
+function drawSeancon(x,W,H,t){const L=layout(),dpr=x.getTransform().a||1,k=Math.min(W,H*4/3)*.35/(L.wide+24)/* as wide as the real one on its 4:3 screen (measured: a third) */,A=word(k*dpr),X=W/2-(L.wide/2+A.pad)*k,Y=H*.48-(50+A.pad)*k,w=A.w/dpr,h=A.h/dpr,/* a little ahead, so the white is there with the chime */u=clamp((t-CHORD+.22)/SHINE,0,1),roll=u<1?Math.pow(u,.8)*2:0;
  const up=Math.floor(clamp((t-NOTE0)/FADE,0,1)*16)/16,out=Math.ceil(clamp((LEN-t)/.4,0,1)*16)/16;
  if(A.roll!==roll)paint(A,roll);
  x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(A.back,X,Y,w,h);x.drawImage(A.gold,X,Y,w,h);

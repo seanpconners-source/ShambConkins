@@ -39,25 +39,27 @@ function star(x,cx,cy,R,r,n=5,a0=-Math.PI/2){x.beginPath();for(let i=0;i<n*2;i++
 
 // ---- a virtual gamepad per local player. buttons:[{id,label,col,keys:[p1 key(s), p2 key(s)],k:size}] ; stick:'on'|'x'|null
 const SPOTS={1:[[-1.15,-1.15]],2:[[-2.75,-1.05],[-1.05,-2.2]],3:[[-2.85,-1.05],[-1.05,-1.55],[-2.35,-3.05]],4:[[-3.35,-1.75],[-2.1,-.98],[-1,-2.2],[-2.35,-3.15]],5:[[-3.5,-1.4],[-2.1,-.98],[-1,-2.2],[-2.3,-3.15],[-3.75,-3.35]],6:[[-3.5,-1.2],[-2.15,-1],[-1,-1.75],[-3.35,-3.05],[-2.1,-3.05],[-.95,-3.6]]};
-function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null,spots=null}={}){
+function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null,spots=null,size=null,chord=null}={}){
  const P=Array.from({length:np},()=>({stick:null,held:{},latch:{},keys:{},bot:null})),own=new Map();let W=0,H=0,Z=[],R=44,touched=false;
  const coarse=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
  function layout(){if(W===s.W&&H===s.H)return;W=s.W;H=s.H;Z=[];
   for(let i=0;i<np;i++){const x0=np>1?W/2*i:0,x1=np>1?W/2*(i+1):W,zw=x1-x0,mir=np>1&&i===1,n=buttons.length;
-   let r=clamp(Math.min(zw*(np>1?.13:.1),H*.075),np>1?17:26,np>1?34:46);const span=n?Math.max(...(spots||SPOTS[n]||SPOTS[4]).map(p=>-p[0]))+1.05:0;
-   if(n&&span*r>zw*(stick?.6:.96))r=zw*(stick?.6:.96)/span;R=clamp(r*1.35,26,58);
+   let r=clamp(Math.min(zw*(np>1?.13:.1),H*.075),np>1?17:26,np>1?34:46);if(size&&np===1){const [a,b,lo,hi]=size();r=clamp(Math.min(zw*a,H*b),lo,hi);}const span=n?Math.max(...(spots||SPOTS[n]||SPOTS[4]).map(p=>-p[0]))+1.05:0;
+   if(n&&span*r>zw*(stick?.6:.96))r=zw*(stick?.6:.96)/span;R=clamp((size?Math.min(r,44):r)*1.35,26,58);
    const bot=H-6,m=np>1?4:8;
    Z.push({x0,x1,mir,r,btns:buttons.map((b,k)=>{const [dx,dy]=(spots||SPOTS[n]||SPOTS[4])[k];return {...b,x:mir?x0+m-dx*r:x1-m+dx*r,y:bot+dy*r,r:r*(b.k||.94)};}),rest:{x:mir?x1-m-R*1.25:x0+m+R*1.25,y:bot-R*1.35},side:mir?x0+zw*(n?.52:0):x0+zw*(n?.48:1)});}}
  const zoneOf=p=>np>1?(p.x<W/2?0:1):0;
  const nearBtn=(z,p,k=1.5)=>{let best=null,bd=1e9;for(const b of z.btns){const d=Math.hypot(p.x-b.x,p.y-b.y)/b.r;if(d<k&&d<bd){bd=d;best=b;}}return best;};
  const press=(i,id)=>{P[i].held[id]=(P[i].held[id]||0)+1;P[i].latch[id]=true;},rel=(i,id)=>{P[i].held[id]=Math.max(0,(P[i].held[id]||0)-1);};
- const H_={on:false,
-  down(p,id){if(!H_.on)return false;layout();touched=true;const i=zoneOf(p),z=Z[i],b=nearBtn(z,p);if(b){press(i,b.id);own.set(id,{i,b:b.id});vibrate(6);return true;}
+ // chord: a thumb laid between two of these buttons presses both (fire + jump, dash + jump); it lets go of the second when it rolls off it
+ const both=(o,z,p)=>{if(!chord||!chord.includes(o.b))return;let best=null,bd=1.42;for(const b of z.btns){if(b.id===o.b||!chord.includes(b.id))continue;const d=Math.hypot(p.x-b.x,p.y-b.y)/b.r;if(d<bd){bd=d;best=b.id;}}if(o.b2&&o.b2!==best){rel(o.i,o.b2);o.b2=null;}if(best&&!o.b2){press(o.i,best);o.b2=best;vibrate(6);}};
+ const H_={on:false,relayout(){W=0;},
+  down(p,id){if(!H_.on)return false;layout();touched=true;const i=zoneOf(p),z=Z[i],b=nearBtn(z,p);if(b){press(i,b.id);const o={i,b:b.id};own.set(id,o);both(o,z,p);vibrate(6);return true;}
    if(stick&&(z.mir?p.x>z.side:p.x<z.side)&&!P[i].stick){P[i].stick={id,ox:clamp(p.x,z.x0+R*.5,z.x1-R*.5),oy:clamp(p.y,R*.6,H-R*.6),x:p.x,y:p.y};own.set(id,{i,st:1});return true;}
    if(z.btns.length&&(z.mir?p.x<=z.side:p.x>=z.side)&&p.y>H*.45){const q=nearBtn(z,p,3);if(q){press(i,q.id);own.set(id,{i,b:q.id});return true;}}return false;},
   move(p,id){const o=own.get(id);if(!o)return false;const q=P[o.i];if(o.st&&q.stick){const k=q.stick;k.x=p.x;k.y=p.y;const dx=p.x-k.ox,dy=p.y-k.oy,d=Math.hypot(dx,dy);if(d>R*1.35){const f=(d-R*1.35)/d;k.ox+=dx*f;k.oy+=dy*f;}}
-   else if(o.b){const b=nearBtn(Z[o.i],p,1.08);if(b&&b.id!==o.b){rel(o.i,o.b);press(o.i,b.id);o.b=b.id;}}return true;},
-  up(id){const o=own.get(id);if(!o)return false;own.delete(id);const q=P[o.i];if(o.st)q.stick=null;else rel(o.i,o.b);return true;}};
+   else if(o.b){const b=nearBtn(Z[o.i],p,1.08);if(b&&b.id!==o.b){if(chord&&chord.includes(o.b)&&o.b2===b.id){o.b2=o.b;o.b=b.id;}else{rel(o.i,o.b);if(o.b2===b.id){o.b=b.id;o.b2=null;}else{press(o.i,b.id);o.b=b.id;}}}if(chord)both(o,Z[o.i],p);}return true;},
+  up(id){const o=own.get(id);if(!o)return false;own.delete(id);const q=P[o.i];if(o.st)q.stick=null;else{rel(o.i,o.b);if(o.b2)rel(o.i,o.b2);}return true;}};
  const kmap=new Map();buttons.forEach(b=>(b.keys||[]).forEach((ks,pi)=>[].concat(ks||[]).forEach(k=>kmap.set(k,[pi,b.id]))));
  for(const [k,v] of Object.entries({a:[0,'l'],d:[0,'r'],w:[0,'u'],s:[0,'dn'],arrowleft:[1,'l'],arrowright:[1,'r'],arrowup:[1,'u'],arrowdown:[1,'dn']}))if(!kmap.has(k))kmap.set(k,v);
  const ki=pi=>np>1?pi:0;
