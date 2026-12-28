@@ -1,6 +1,7 @@
 // Mega Mylo's songs (the owner's covers), assets/music/mm-<name>.mp3: [jump at, seconds back (0 0 = plays once), loudness].
 // Made by tools/mega/songs.py: don't edit by hand. Which song plays where: src/engines/megaShamb.js.
-const SONGS={title:[18.89, 10.757, 0.43],
+const SONGS={logo:[0, 0, 0.82],
+ title:[18.89, 10.757, 0.43],
  password:[62.27, 36.905, 0.41],
  opening:[80.77, 43.0, 0.39],
  vile1:[20.52, 16.454, 0.51],

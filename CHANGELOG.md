@@ -2,6 +2,7 @@
 
 ## Unreleased (next release: v0.109.2)
 **Mega Mylo has its own soundtrack**
+- **The game opens with the SEANCON logo** and its jingle. Tap to skip it.
 - 25 songs played by Sean himself: one for every world, the title, the map, bosses, a new weapon, the story, and a special one for the moment Loki shows up. They go round without a gap.
 
 **Legends of the Hidden Temple sounds like the show**
