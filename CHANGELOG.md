@@ -17,6 +17,11 @@
 - The last boss's weak spots sit exactly on its screaming faces, also while it attacks.
 - **The King's daughter** is on tour too: big hat, red boots, awesome boobage. She stands by the road in most of the shows, talks to you on the radio, turns up in the story after six of them, and can join your characters.
 
+**GUTS! The Aggro Crag looks like the real show**
+- All 44 pictures are in: the arena, the wave pool, the mountain and its summit, the logo, the medals and the glowing piece of the Crag.
+- Contestants wear the show's jerseys and yellow helmets with their team stripe. Your own face looks out of the helmet, and arms and legs match it.
+- Everybody stands on the arena's floor now, waves look like water, and messages no longer sit on top of each other.
+
 ## v0.105.1
 - Louder Than Hell: the announcer who calls out the headliners is easier to understand, and several wingmate lines have better takes.
 

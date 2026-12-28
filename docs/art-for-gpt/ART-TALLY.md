@@ -22,7 +22,7 @@ This is the newest list: do these before anything older that is still open. Game
 | Pokémon: Road to the Elite Four | `kit-road-to-the-elite-four.zip` | 81 | Pokémon · Road to the Elite Four — Art |
 | Paper Route | `PAPER-ROUTE-ART.md` | 18 | Paper Route — Art |
 | Louder Than Hell: the King's daughter, more poses | `KINGS-DAUGHTER.md` | 10 | Heavy Metal: Louder Than Hell — Art |
-| GUTS! The Aggro Crag | `kit-guts-aggro-crag.zip` | 44 | GUTS! The Aggro Crag — Art |
+| GUTS! The Aggro Crag (DONE, all 44 in, Dec 28) | `kit-guts-aggro-crag.zip` | 0 of 44 | GUTS! The Aggro Crag — Art |
 | Housewives: Pump It Up | `PUMP-IT-UP-ART.md` | 72 | The Real Housewives: Pump It Up — Art |
 | Pee-wee: Big Shoes, Small Bar | `kit-pee-wee-big-shoes.zip` | 32 | Big Shoes, Small Bar — Art |
 | REZN pinball | `kit-rezn-pinball-part1..3of3.zip` | 7 | REZN Pinball — Art |
