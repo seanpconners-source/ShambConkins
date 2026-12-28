@@ -18,7 +18,7 @@ for(const n of Object.keys(TUNES))check(asked.has(n),`nobody asks for the tune "
 // ... and every composed tune in the engines is on a game's list, so its songs come down with that game
 {const listed=new Set(Object.values(GAME_TUNES).flat()),keep=new Set(['mt-','mt-b']);const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(d+'/'+e.name):e.name.endsWith('.js')?[d+'/'+e.name]:[]);
  for(const f of walk('src/engines')){const s=R(f);if(!/makeSong|createTune/.test(s))continue;
-  for(const m of s.matchAll(/makeSong\(\{id:'([\w-]+)'/g))check(listed.has(m[1])||keep.has(m[1]),`${f}: the tune "${m[1]}" is on no game's list in src/data/gameMusic.js`);}}
+  for(const m of s.matchAll(/makeSong\(\{id:'([\w-]+)'(\+)?/g))check(m[2]?[...listed].some(n=>n.startsWith(m[1])):listed.has(m[1])||keep.has(m[1]),`${f}: the tune "${m[1]}" is on no game's list in src/data/gameMusic.js`);}}
 // ---- the songs
 const used=new Set(Object.values(TUNES).flat());let mb=0;
 for(const n of used)check(TRACKS[n],`"${n}" plays somewhere but was never made (tools/music/band.py)`);

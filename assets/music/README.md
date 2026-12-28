@@ -1,5 +1,9 @@
 # Drop-in music
 
+**The game's own music (menus, board, about 60 games) = `jb-<song>.mp3` + `mc-<clip>.mp3`**: free recordings, chosen in `tools/music/songs.json`
+(which song plays where + where it comes from + its licence) and made by `python3 -I tools/music/band.py`. The list with links: docs/SOUND-SOURCES-MUSIC.md.
+Don't add or rename those files by hand. A file with one of the names in the table below still wins over them.
+
 Put audio files here and rebuild (`node tools/build.mjs`); the build inlines them into the offline HTML.
 File name = track name, `.mp3`, `.ogg`, `.m4a`, `.wav` or `.flac`:
 

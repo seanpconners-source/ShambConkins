@@ -1,0 +1,2745 @@
+{
+ "tunes": {
+  "home": [
+   "dog-town-hustle",
+   "chi-town-funk",
+   "funkorama",
+   "take-me-higher"
+  ],
+  "mind": [
+   "cool-struttin",
+   "take-four",
+   "cool-beans"
+  ],
+  "body": [
+   "kick-it",
+   "stomp",
+   "rat-rod"
+  ],
+  "spirit": [
+   "neo-soul",
+   "make-funk",
+   "soul-food"
+  ],
+  "horror": [
+   "malicious",
+   "gloom-horizon",
+   "fun-house"
+  ],
+  "upside-down": [
+   "nightcrawler",
+   "rearview"
+  ],
+  "warp-rainbow-road": [
+   "voltaic",
+   "newer-wave"
+  ],
+  "warp-candy-land": [
+   "candy-club",
+   "playdate"
+  ],
+  "warp-chutes": [
+   "carry-on-smiling",
+   "happy-clappy-ukulele"
+  ],
+  "warp-monopoly": [
+   "new-york-skyline",
+   "rollin-at-5"
+  ],
+  "warp-mario-world": [
+   "teaching-monkeys",
+   "on-the-loose"
+  ],
+  "warp-clue": [
+   "just-snooping-around",
+   "marty-gots-a-plan"
+  ],
+  "warp-hyrule": [
+   "adventures-in-adventureland",
+   "town-theme-rpg"
+  ],
+  "warp-bond-lair": [
+   "deadly-roulette",
+   "spy-groove"
+  ],
+  "warp-south-park": [
+   "two-step-daisy-duke",
+   "off-to-work-we-go"
+  ],
+  "warp-green-hill": [
+   "jungle-fever",
+   "elderberry-flavored-game-disco"
+  ],
+  "warp-rancho": [
+   "griphop",
+   "water-cooler"
+  ],
+  "warp-machine": [
+   "incursion",
+   "edm-detection-mode"
+  ],
+  "warp-scifi": [
+   "through-space",
+   "make-it-so"
+  ],
+  "warp-deadend": [
+   "haunted",
+   "possessed-doll"
+  ],
+  "warp-castlevania": [
+   "dance-of-death",
+   "midnight-in-the-chapel"
+  ],
+  "casino": [
+   "ultralounge",
+   "zazie",
+   "night-in-venice",
+   "backbay-lounge",
+   "lounge-lizard"
+  ],
+  "jukebox": [
+   "whiskey-on-the-mississippi",
+   "octoblues",
+   "groovy-dadness",
+   "four-grown-men-in-a-garage",
+   "uncle-funkster"
+  ],
+  "table-shanty": [
+   "drankin-song",
+   "shanty"
+  ],
+  "table-rag": [
+   "the-entertainer",
+   "maple-leaf-rag"
+  ],
+  "table-mountain": [
+   "hall-of-the-mountain-king"
+  ],
+  "table-stars": [
+   "dreaming-in-the-stars",
+   "through-space"
+  ],
+  "table-bossa": [
+   "bossabossa",
+   "its-not-over-til-the-bossa"
+  ],
+  "table-cairo": [
+   "desert-city",
+   "zanzibar"
+  ],
+  "uno": [
+   "no-frills-salsa",
+   "cuban-sandwich"
+  ],
+  "unohot": [
+   "wepa"
+  ],
+  "kart-town": [
+   "drive-5"
+  ],
+  "kart-pier": [
+   "happy-bee-surf"
+  ],
+  "kart-candy": [
+   "the-fun-train"
+  ],
+  "kart-oz": [
+   "smile-on"
+  ],
+  "kart-tower": [
+   "the-getaway"
+  ],
+  "kart-jungle": [
+   "jungle-walk"
+  ],
+  "kart-canyon": [
+   "django"
+  ],
+  "kart-mine": [
+   "river-valley-breakdown"
+  ],
+  "kart-maze": [
+   "danger-storm"
+  ],
+  "kart-boiler": [
+   "meat-grinder"
+  ],
+  "kart-gozer": [
+   "boogie-party"
+  ],
+  "kart-camp": [
+   "barn-party"
+  ],
+  "kart-grid": [
+   "raving-energy"
+  ],
+  "kart-space": [
+   "space-age-boogie-machine"
+  ],
+  "kart-tepui": [
+   "coconut-island"
+  ],
+  "kart-vegas": [
+   "glitter-blast"
+  ],
+  "kart-rainbow": [
+   "disco-con-tutti"
+  ],
+  "kart-meadow": [
+   "playing-in-the-sun"
+  ],
+  "kart-beach": [
+   "beachfront-celebration"
+  ],
+  "kart-castle": [
+   "rescue-mission"
+  ],
+  "dproof": [
+   "ghost-surf-rock",
+   "surf-shimmy"
+  ],
+  "wr0": [
+   "nuclear-fusion"
+  ],
+  "wr1": [
+   "chainsaw"
+  ],
+  "wr2": [
+   "badlands"
+  ],
+  "wr3": [
+   "aggressor"
+  ],
+  "wrm": [
+   "western-drift"
+  ],
+  "tchase": [
+   "superwave"
+  ],
+  "tchase-boss": [
+   "incursion"
+  ],
+  "trun": [
+   "exotic-battle",
+   "dentaneosuchus-hunt"
+  ],
+  "bike1": [
+   "action"
+  ],
+  "bike2": [
+   "sidewinder"
+  ],
+  "bike3": [
+   "barn-party"
+  ],
+  "bike4": [
+   "gearing-up"
+  ],
+  "pap0": [
+   "get-happy"
+  ],
+  "pap1": [
+   "run-hard"
+  ],
+  "pap2": [
+   "rock-and-recess"
+  ],
+  "crashj": [
+   "happy-african-village"
+  ],
+  "crasht": [
+   "light-tribal-dance"
+  ],
+  "crashs": [
+   "snowball-skirmish"
+  ],
+  "crashd": [
+   "sauropod-spotting"
+  ],
+  "crashc": [
+   "raw"
+  ],
+  "crashl": [
+   "accralate"
+  ],
+  "shambvegas1": [
+   "aurea-carmina"
+  ],
+  "shambvegas2": [
+   "disco-medusae"
+  ],
+  "warriors-0": [
+   "the-big-score"
+  ],
+  "warriors-1": [
+   "hellafunk"
+  ],
+  "warriors-2": [
+   "hubbub"
+  ],
+  "warriors-3": [
+   "protection-racket"
+  ],
+  "warriors-boss": [
+   "the-job"
+  ],
+  "fight-night": [
+   "spirit-of-success",
+   "olympian"
+  ],
+  "sk-menu": [
+   "five-armies"
+  ],
+  "sk-pit": [
+   "jump-up"
+  ],
+  "sk-dojo": [
+   "shogun"
+  ],
+  "sk-alley": [
+   "dirty-beat"
+  ],
+  "sk-forge": [
+   "digital-mk-2"
+  ],
+  "sk-jungle": [
+   "dentaneosuchus-hunt"
+  ],
+  "sk-snow": [
+   "kyoto"
+  ],
+  "bro-jungle": [
+   "reach-for-the-sky"
+  ],
+  "bro-factory": [
+   "heavy-brigade"
+  ],
+  "bro-city": [
+   "badass"
+  ],
+  "bro-desert": [
+   "the-new-west"
+  ],
+  "bro-space": [
+   "superbike-xxl"
+  ],
+  "bro-hell": [
+   "obliteration"
+  ],
+  "bro-dimension": [
+   "superwave"
+  ],
+  "bro-games": [
+   "lets-skate-the-prom"
+  ],
+  "bro-boss": [
+   "epic-day-of-reckoning"
+  ],
+  "mgm": [
+   "the-alchemist"
+  ],
+  "mg0": [
+   "special-forces"
+  ],
+  "mg1": [
+   "strike-at-the-heart"
+  ],
+  "mg2": [
+   "lets-skate-the-prom"
+  ],
+  "mg3": [
+   "newer-wave"
+  ],
+  "mg4": [
+   "polygon-skies"
+  ],
+  "mg5": [
+   "digital-drive"
+  ],
+  "mg6": [
+   "delorean-takes-flight"
+  ],
+  "mg7": [
+   "light-em-up"
+  ],
+  "mg8": [
+   "superwave"
+  ],
+  "mgb": [
+   "danger-storm"
+  ],
+  "ga1": [
+   "rescue-mission"
+  ],
+  "ga2": [
+   "resist-the-zombies"
+  ],
+  "ga3": [
+   "incursion"
+  ],
+  "ga4": [
+   "special-forces"
+  ],
+  "gab": [
+   "failing-defense"
+  ],
+  "gam": [
+   "battle-plan"
+  ],
+  "dz6-0": [
+   "stoneworld-battle"
+  ],
+  "dz6-1": [
+   "danger-storm"
+  ],
+  "dz6-2": [
+   "the-department-of-just-us"
+  ],
+  "dz6-3": [
+   "battle-plan"
+  ],
+  "dz6-4": [
+   "incursion"
+  ],
+  "dz6-5": [
+   "killers"
+  ],
+  "tower1": [
+   "master-of-the-feast"
+  ],
+  "tower2": [
+   "celtic-impulse"
+  ],
+  "stickdot": [
+   "hot-pursuit"
+  ],
+  "spdodge": [
+   "punk-rock-holiday"
+  ],
+  "homealone": [
+   "run-amok",
+   "elves-on-roller-skates"
+  ],
+  "pr-dun": [
+   "hidden-wonders"
+  ],
+  "pr-pal": [
+   "vadodora"
+  ],
+  "pr-gar": [
+   "al-andalus"
+  ],
+  "pr-tow": [
+   "desert-city"
+  ],
+  "pr-duel": [
+   "mystery-bazaar"
+  ],
+  "mt-m": [
+   "burn-the-world-waltz"
+  ],
+  "mt-skull": [
+   "gear-crush"
+  ],
+  "mt-belt": [
+   "chainsaw"
+  ],
+  "mt-chrome": [
+   "digital-mk-2"
+  ],
+  "mt-swamp": [
+   "meat-grinder"
+  ],
+  "mt-bomber": [
+   "nuclear-fusion"
+  ],
+  "mt-ice": [
+   "epic-instrumental-melodic-metal-igniserrata"
+  ],
+  "mt-forge": [
+   "molten-alloy"
+  ],
+  "mt-rivals": [
+   "the-department-of-just-us"
+  ],
+  "mt-void": [
+   "aggressor"
+  ],
+  "mt-core": [
+   "unholy-knight"
+  ],
+  "mt-b-skull": [
+   "mass-mania"
+  ],
+  "mt-b-belt": [
+   "smoking-gun"
+  ],
+  "mt-b-chrome": [
+   "japanese-progressive-metal-battle-music-sci"
+  ],
+  "mt-b-swamp": [
+   "obliteration"
+  ],
+  "mt-b-bomber": [
+   "action-strike"
+  ],
+  "mt-b-ice": [
+   "clash-defiant"
+  ],
+  "mt-b-forge": [
+   "neolith"
+  ],
+  "mt-b-rivals": [
+   "shadenfreude-overdrive"
+  ],
+  "mt-b-void": [
+   "killers"
+  ],
+  "mt-b-core": [
+   "black-vortex"
+  ],
+  "mt-win": [
+   "victory"
+  ],
+  "golf-club": [
+   "welcome-to-the-plaza"
+  ],
+  "golf-links": [
+   "soft-shoe-shuffle"
+  ],
+  "golf-island": [
+   "paradise-found"
+  ],
+  "golf-snow": [
+   "velvet-snowfall"
+  ],
+  "golf-moon": [
+   "dreaming-in-the-stars"
+  ],
+  "golf-desert": [
+   "ranchero"
+  ],
+  "golf-final": [
+   "cool-rock"
+  ],
+  "gs1": [
+   "get-happy"
+  ],
+  "gs2": [
+   "soft-shoe-shuffle"
+  ],
+  "gs3": [
+   "whiskey-on-the-mississippi"
+  ],
+  "gs4": [
+   "making-light-work"
+  ],
+  "gs5": [
+   "velvet-snowfall"
+  ],
+  "gs6": [
+   "coconut-island"
+  ],
+  "gs7": [
+   "western-drift"
+  ],
+  "gs8": [
+   "lazy-days"
+  ],
+  "gs9": [
+   "dreaming-in-the-stars"
+  ],
+  "gs10": [
+   "chase-me"
+  ],
+  "gut0": [
+   "ab-cd"
+  ],
+  "gut1": [
+   "highlight-reel"
+  ],
+  "gut2": [
+   "catalyst"
+  ],
+  "gut3": [
+   "under-the-gun"
+  ],
+  "pump0": [
+   "electro-motion"
+  ],
+  "pump1": [
+   "dance-robot-activate"
+  ],
+  "coneheads": [
+   "shenanigans"
+  ],
+  "tv-guide": [
+   "on-hold-for-you",
+   "local-forecast-elevator"
+  ],
+  "show-bed": [
+   "winner-winner",
+   "cheery-monday",
+   "bossy-boots"
+  ],
+  "nw1": [
+   "last-energy-for-the-day"
+  ],
+  "nw2": [
+   "lobby-time"
+  ],
+  "nw3": [
+   "telling-the-story"
+  ],
+  "nw4": [
+   "disco-con-tutti"
+  ],
+  "lohtTheme": [
+   "artifact"
+  ],
+  "lohtJungle": [
+   "light-tribal-dance"
+  ],
+  "lohtMoat": [
+   "accralate"
+  ],
+  "lohtThink": [
+   "night-cave"
+  ],
+  "lohtGame": [
+   "safari-time"
+  ],
+  "lohtLounge": [
+   "island-meet-and-greet"
+  ],
+  "lohtTemple": [
+   "indonesian-epic"
+  ],
+  "lohtRun": [
+   "dentaneosuchus-hunt"
+  ],
+  "lohtEscape": [
+   "cretaceous-dawn"
+  ],
+  "lohtWin": [
+   "jungle-walk"
+  ],
+  "lohtSad": [
+   "trail-of-the-incas"
+  ],
+  "pub-title": [
+   "groovy-dadness"
+  ],
+  "pub-bar": [
+   "zoot"
+  ],
+  "pub-dock": [
+   "octoblues"
+  ],
+  "pub-polka": [
+   "four-beers-polka"
+  ],
+  "pub-night": [
+   "backbay-lounge"
+  ],
+  "pub-match": [
+   "uncle-funkster"
+  ],
+  "pub-right": [
+   "siesta"
+  ],
+  "pub-party": [
+   "fwd-bk-bk-kick",
+   "zoot"
+  ],
+  "pub-jig": [
+   "maid-behind-the-bar",
+   "denis-murphys-polka-ill-tell-me"
+  ],
+  "su1": [
+   "smooth-lovin"
+  ],
+  "su2": [
+   "chill-factor"
+  ],
+  "su3": [
+   "poppers-and-prosecco"
+  ],
+  "suh": [
+   "glitter-blast"
+  ],
+  "sum": [
+   "chill-factor"
+  ],
+  "work-menu": [
+   "first-funk"
+  ],
+  "work-desk": [
+   "water-cooler"
+  ],
+  "work-call": [
+   "plucky-comedy"
+  ],
+  "work-sneak": [
+   "just-snooping-around"
+  ],
+  "work-toss": [
+   "dark-n-funky"
+  ],
+  "work-jump": [
+   "chase-me"
+  ],
+  "work-ride": [
+   "griphop"
+  ],
+  "work-home": [
+   "brass-railing"
+  ],
+  "lum": [
+   "royal-banana"
+  ],
+  "lu0": [
+   "lucky-go-lightly"
+  ],
+  "lu1": [
+   "making-light-work"
+  ],
+  "lu2": [
+   "on-the-loose"
+  ],
+  "lu3": [
+   "toys-on-the-run"
+  ],
+  "griswold": [
+   "up-on-a-housetop",
+   "jingle-bells"
+  ],
+  "manor": [
+   "curse-of-the-manor"
+  ],
+  "manorplay": [
+   "mouse-investigation"
+  ],
+  "manorend": [
+   "private-eye"
+  ],
+  "witness": [
+   "sneaky-jazz-loop"
+  ],
+  "keep": [
+   "riddle-of-the-old-library"
+  ],
+  "keepday": [
+   "the-view-from-the-castle"
+  ],
+  "keeptable": [
+   "illuminati-conspiracy"
+  ],
+  "keepgo": [
+   "call-to-adventure"
+  ],
+  "keeptower": [
+   "dark-goddess"
+  ],
+  "rd1": [
+   "haunted"
+  ],
+  "rd2": [
+   "gloom-horizon"
+  ],
+  "rd3": [
+   "jazzy-detective"
+  ],
+  "rd4": [
+   "possessed-doll"
+  ],
+  "li1": [
+   "get-jazz"
+  ],
+  "li2": [
+   "last-minute-rush"
+  ],
+  "li3": [
+   "take-four"
+  ],
+  "bo1": [
+   "main-stem"
+  ],
+  "bo2": [
+   "disco-medusae"
+  ],
+  "bo3": [
+   "new-york-skyline"
+  ],
+  "hardline": [
+   "edm-detection-mode"
+  ],
+  "rv": [
+   "spy-glass"
+  ],
+  "zissou": [
+   "underwater-theme"
+  ],
+  "jaguar": [
+   "hot-pursuit"
+  ],
+  "el-map": [
+   "town-theme-rpg"
+  ],
+  "el-fight": [
+   "battle-theme-a"
+  ],
+  "el-leader": [
+   "elimination-round"
+  ],
+  "el-elite": [
+   "stoneworld-battle"
+  ],
+  "el-win": [
+   "rise-above"
+  ],
+  "rezn-main": [
+   "zen-in-motion"
+  ],
+  "rezn-burn": [
+   "burning-in-my-heart"
+  ],
+  "rezn-black": [
+   "monument"
+  ],
+  "rezn-chaotic": [
+   "static"
+  ],
+  "rezn-solace": [
+   "diplomat-motel"
+  ],
+  "rezn-burden": [
+   "zen-in-motion"
+  ],
+  "rezn-cycles": [
+   "monument"
+  ],
+  "card-mind": [
+   "mc-card-mind"
+  ],
+  "card-body": [
+   "mc-card-body"
+  ],
+  "card-spirit": [
+   "mc-card-spirit"
+  ],
+  "card-horror": [
+   "mc-card-horror"
+  ],
+  "card-warp": [
+   "mc-card-warp"
+  ],
+  "card-upside-down": [
+   "mc-card-upside-down"
+  ],
+  "card-boss": [
+   "mc-card-boss"
+  ],
+  "strings-open": [
+   "mc-strings-open"
+  ],
+  "strings-close": [
+   "mc-strings-close"
+  ],
+  "fanfare": [
+   "mc-fanfare"
+  ],
+  "boss": [
+   "black-vortex",
+   "unholy-knight",
+   "killers",
+   "epic-day-of-reckoning",
+   "failing-defense",
+   "hardcore-orchestral-dubstep",
+   "predator",
+   "mass-mania"
+  ],
+  "boss-final": [
+   "clash-defiant",
+   "five-armies"
+  ],
+  "boss-win": [
+   "mc-boss-win"
+  ],
+  "boss-lose": [
+   "mc-boss-lose"
+  ]
+ },
+ "songs": {
+  "dog-town-hustle": {
+   "title": "Dog Town Hustle",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/dog-town-hustle/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7QDnCbNRmWyKarPUnG9ZxfAloXNll65Cqq94nBff.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "chi-town-funk": {
+   "title": "Chi Town Funk",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/chi-town-funk/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/r59CU3RieprndbL3REYDXXzDsvPMOMY9dK1rc6Ag.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "funkorama": {
+   "title": "Funkorama",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "take-me-higher": {
+   "title": "Take Me Higher",
+   "artist": "Jahzzar",
+   "page": "https://freemusicarchive.org/music/Jahzzar/Tumbling_Dishes_Like_Old-Mans_Wishes/Take_Me_Higher_1626/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Jahzzar/Tumbling_Dishes_Like_Old-Mans_Wishes/Jahzzar_-_10_-_Take_Me_Higher.mp3",
+   "licence": "CC BY-SA 4.0"
+  },
+  "cool-struttin": {
+   "title": "Cool Struttin'",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/cool-struttin/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/EQT2kVt9zIM1LI8RLi40peRjhzdCDIuFRrhIbX0q.bin",
+   "licence": "CC BY 4.0"
+  },
+  "take-four": {
+   "title": "Take Four",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/take-four/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/MHoefuUDjSsXk7JpI4Ly8rlDSmdwBAiQVGbw7Ljl.bin",
+   "licence": "CC BY 4.0"
+  },
+  "cool-beans": {
+   "title": "Cool Beans",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/cool-beans/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/newxfa59yRytZZMA9Sf7ro7I8BIu3xJhUClFN5zs.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "kick-it": {
+   "title": "Kick It",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/kick-it/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZzmdzKiTnWGYl75U5o3WG14hFxUuPr71xvlG6yyX.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "stomp": {
+   "title": "Stomp",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/studio-city/stomp/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/rXMuDZ9KaFxkd5o0UJEqRs8ODa9ZeB87biNaPwqN.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "rat-rod": {
+   "title": "Rat Rod",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fredson-drive/rat-rod/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/PpZaAQJOlwetvvUkVBj8vO6n3E2KH1ok7COOnztl.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "neo-soul": {
+   "title": "Neo Soul",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/neo-soul/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/JVLzvfWgAqImghTm5Boi8GREVRU6JzsGz1NraLTz.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "make-funk": {
+   "title": "Make Funk",
+   "artist": "HoliznaCC0",
+   "page": "https://freemusicarchive.org/music/holiznacc0/bassic/make-funk/",
+   "file": "https://freemusicarchive.org/track/make-funk/stream/",
+   "licence": "CC0"
+  },
+  "soul-food": {
+   "title": "Soul Food",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/soul-food/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1eysWvFNpPwAsttn8DXbXBUNhcM6Oj2cV2FFOcuB.bin",
+   "licence": "CC BY 4.0"
+  },
+  "malicious": {
+   "title": "Malicious",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Malicious.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "gloom-horizon": {
+   "title": "Gloom Horizon",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Gloom Horizon.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "fun-house": {
+   "title": "Fun House",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/ccby-free-to-use-halloweenspooky-instrumentals/fun-house/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/E8lesqWyJcfEdUf7ebuWFrfkAKnIfclc1rRiCzdI.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "nightcrawler": {
+   "title": "Nightcrawler",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/ccby-free-to-use-halloweenspooky-instrumentals/nightcrawler/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/DRc1tExtT0mEzTWtq1UCeUXJjkwHxnmtShSpdobu.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "rearview": {
+   "title": "Rearview",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-synthwave-instrumentals/rearview/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/JG90rQk72MuoRNcuuQlA8sE4Az0lEj4eUJm0a88n.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "voltaic": {
+   "title": "Voltaic",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Voltaic.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "newer-wave": {
+   "title": "Newer Wave",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Newer Wave.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "candy-club": {
+   "title": "Candy Club",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/fun-times/candy-club/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7migg8mip9rGkSWWYM9OwhfY8qA8Ic7JRpDsqIcD.bin",
+   "licence": "CC BY 4.0"
+  },
+  "playdate": {
+   "title": "Playdate",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/playdate/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/VsojV1Y7NwR0Rv5MHrQS8PFpgGbvpB3RJ8lmHt48.bin",
+   "licence": "CC BY 4.0"
+  },
+  "carry-on-smiling": {
+   "title": "Carry on Smiling",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/bright-and-breezy/carry-on-smiling/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WRQu7znDy3rTIVEGWFzhixdBHlnvezroAE3rCkMd.bin",
+   "licence": "CC BY 4.0"
+  },
+  "happy-clappy-ukulele": {
+   "title": "Happy Clappy Ukulele",
+   "artist": "Shane Ivers",
+   "page": "https://freemusicarchive.org/music/shane-ivers/single/happy-clappy-ukulele/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/oMFJsD4HzSsSFNi5UaXiZTRqpgWuG9jmxse3lSPF.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "new-york-skyline": {
+   "title": "New York Skyline",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/new-york-skyline/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3nWDRGXwlMXW4yeClNommOpHcji0ZV8FofbHshsE.bin",
+   "licence": "CC BY 4.0"
+  },
+  "rollin-at-5": {
+   "title": "Rollin at 5",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rollin at 5.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "teaching-monkeys": {
+   "title": "Teaching Monkeys",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/fun-times/teaching-monkeys/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/TDbY6CtbDFqYK447iGdO8YtI3e4adNvfoFoQ0ihB.bin",
+   "licence": "CC BY 4.0"
+  },
+  "on-the-loose": {
+   "title": "On the Loose",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/on-the-loose/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/JN1QV7LKAcsqJ51Ez1UpUFhNOecMQV7QFyRMuLqX.bin",
+   "licence": "CC BY 4.0"
+  },
+  "just-snooping-around": {
+   "title": "Just Snooping Around",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/just-snooping-around/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZAd6OvBmjuF2VspTViQ5ydKv6DW8cw7caKxyQjLp.bin",
+   "licence": "CC BY 4.0"
+  },
+  "marty-gots-a-plan": {
+   "title": "Marty Gots a Plan",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Marty Gots a Plan.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "adventures-in-adventureland": {
+   "title": "Adventures in Adventureland",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Adventures in Adventureland.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "town-theme-rpg": {
+   "title": "Town Theme RPG",
+   "artist": "cynicmusic",
+   "page": "https://opengameart.org/content/town-theme-rpg",
+   "file": "https://opengameart.org/sites/default/files/TownTheme.mp3",
+   "licence": "CC0"
+  },
+  "deadly-roulette": {
+   "title": "Deadly Roulette",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deadly Roulette.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "spy-groove": {
+   "title": "Spy Groove",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spy Groove.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "two-step-daisy-duke": {
+   "title": "Two Step Daisy Duke",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/two-step-daisy-duke/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/a0wWHUiGrIrRHr9jnupFGx7dFsMl08l9hL7IPUg4.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "off-to-work-we-go": {
+   "title": "Off to work we go",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-adventures/off-to-work-we-go/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/IGJUjO2Qj0aUHza5nUPtdwwiriqDCeGLsddEOQV8.bin",
+   "licence": "CC BY 4.0"
+  },
+  "jungle-fever": {
+   "title": "Jungle Fever",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/jungle-fever/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WtxIHHHMnl93FcVcTD06UCT8T0KgzWxbDrcJQ62h.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "elderberry-flavored-game-disco": {
+   "title": "Elderberry Flavored Game Disco",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/eurodisco-party-heaven/elderberry-flavored-game-disco/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/iXpcL2KJWyDS21sEdUIBx1kghaNLtMWTGVg2jWrE.mp3",
+   "licence": "CC0"
+  },
+  "griphop": {
+   "title": "Griphop",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Griphop.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "water-cooler": {
+   "title": "Water Cooler",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-corporatead-instrumentals/water-cooler/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/8DvXfrdYE7cPQaMCU7oFGIv7hV0hiH091iHMhFdh.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "incursion": {
+   "title": "Incursion",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/incursion/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/NqYbsgJ1xoHJd9Y0G05P9Bt69ZJFlvKagbe0Veed.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "edm-detection-mode": {
+   "title": "EDM Detection Mode",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/EDM Detection Mode.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "through-space": {
+   "title": "Through Space",
+   "artist": "maxstack",
+   "page": "https://opengameart.org/content/through-space",
+   "file": "https://opengameart.org/sites/default/files/through%20space.ogg",
+   "licence": "CC BY-SA 3.0"
+  },
+  "make-it-so": {
+   "title": "Make It So",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/make-it-so/make-it-so/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/A9Kmlprk4szjhK2XT2cQDcFhfdf5jG5dVdPaIOq7.bin",
+   "licence": "CC BY 4.0"
+  },
+  "haunted": {
+   "title": "Haunted",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/dark-atmospheres/haunted-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7g3zlMJymVQjeUGIhSikcVxKFmyaa8FydzOvrig4.bin",
+   "licence": "CC BY 4.0"
+  },
+  "possessed-doll": {
+   "title": "Possessed Doll",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/dungeon-master/possessed-doll/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/YtekpdlsHaodFg5q3oudCTX12h0NNyCMkQcbQCXH.bin",
+   "licence": "CC BY 4.0"
+  },
+  "dance-of-death": {
+   "title": "Dance Of Death",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/secret-society/dance-of-death/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/pQZoj3cHUuAwEhcafKCpR5lnKwCLLP3h7SJQpX2u.bin",
+   "licence": "CC BY 4.0"
+  },
+  "midnight-in-the-chapel": {
+   "title": "Midnight in the Chapel",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/mystery-of-the-moorland/midnight-in-the-chapel/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/jUTqwrXbBrvOTJKJRJ51atQh9TG5n4KW8xqpWDBu.bin",
+   "licence": "CC BY 4.0"
+  },
+  "ultralounge": {
+   "title": "Ultralounge",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ultralounge.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "zazie": {
+   "title": "Zazie",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Zazie.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "night-in-venice": {
+   "title": "Night in Venice",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night in Venice.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "backbay-lounge": {
+   "title": "Backbay Lounge",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backbay Lounge.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "lounge-lizard": {
+   "title": "Lounge Lizard",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/lounge-lizard/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bRqhXR6YgDVcaGMoJcgzHSIiOIpcwsSNUW4w32FP.bin",
+   "licence": "CC BY 4.0"
+  },
+  "whiskey-on-the-mississippi": {
+   "title": "Whiskey on the Mississippi",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Whiskey on the Mississippi.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "octoblues": {
+   "title": "OctoBlues",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/OctoBlues.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "groovy-dadness": {
+   "title": "Groovy Dadness",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/sounds-like-a-dad-band/groovy-dadness/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Oc1uOg9DyKmFYjkHbZeXZyNNmxkTXEzzwjdsBL7W.mp3",
+   "licence": "CC0"
+  },
+  "four-grown-men-in-a-garage": {
+   "title": "Four Grown Men In A Garage",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/sounds-like-a-dad-band/four-grown-men-in-a-garage/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/r5DZ9LRkw83kf7U4YMLRKtBri5FCzFhjObRHmxPA.mp3",
+   "licence": "CC0"
+  },
+  "uncle-funkster": {
+   "title": "Uncle Funkster",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/sounds-like-a-dad-band/uncle-funkster/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZXRqxmNpanKZuOgOwo887eP87hsqFoeU9LwRdlo6.mp3",
+   "licence": "CC0"
+  },
+  "drankin-song": {
+   "title": "Drankin Song",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Drankin Song.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "shanty": {
+   "title": "Shanty",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/shanty/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/F5gxIrPO3i3EWgOwGt8buZVqvxO7npHvdPyvOiXA.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "the-entertainer": {
+   "title": "The Entertainer (1902, piano roll)",
+   "artist": "Scott Joplin",
+   "page": "https://freemusicarchive.org/music/Scott_Joplin/Frog_Legs_Ragtime_Era_Favorites/04_-_scott_joplin_-_the_entertainer/",
+   "file": "https://freemusicarchive.org/track/04_-_scott_joplin_-_the_entertainer/stream/",
+   "licence": "PD"
+  },
+  "maple-leaf-rag": {
+   "title": "Maple Leaf Rag",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Maple Leaf Rag.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "hall-of-the-mountain-king": {
+   "title": "Hall of the Mountain King",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hall of the Mountain King.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "dreaming-in-the-stars": {
+   "title": "Dreaming in the Stars",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/space-exploration/dreaming-in-the-stars/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/nGth1t9GMJYNJnSh9Ql6qrQcQwjzmTbDChlNQReO.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "bossabossa": {
+   "title": "BossaBossa",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/BossaBossa.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "its-not-over-til-the-bossa": {
+   "title": "It's Not Over 'Til The Bossa Nova",
+   "artist": "Shane Ivers",
+   "page": "https://freemusicarchive.org/music/shane-ivers/single/its-not-over-til-the-bossa-nova/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/6TyzTMGYAyxsiLOsxkzEvxMWDR1l8ok7NkkiVPJv.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "desert-city": {
+   "title": "Desert City",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Desert City.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "zanzibar": {
+   "title": "Zanzibar",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Zanzibar.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "no-frills-salsa": {
+   "title": "No Frills Salsa",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/No Frills Salsa.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "cuban-sandwich": {
+   "title": "Cuban Sandwich",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cuban Sandwich.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "wepa": {
+   "title": "Wepa",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wepa.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "drive-5": {
+   "title": "Drive 5",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/drive-5/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Jk9AsZL7r7phdQX6p6XkuUGvObkCeVVpg6lSrakQ.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "happy-bee-surf": {
+   "title": "Happy Bee - Surf",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Happy Bee - Surf.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "the-fun-train": {
+   "title": "The Fun Train",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/fun-times/the-fun-train/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/UdUQyNAroFdTgYVjLr8fe4oco61nAIUh47rePcb6.bin",
+   "licence": "CC BY 4.0"
+  },
+  "smile-on": {
+   "title": "Smile On",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/bright-and-breezy/smile-on/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bdN0NKnYbCdBwZxHkUuey2Mqkmz4zv6jH84hspSe.bin",
+   "licence": "CC BY 4.0"
+  },
+  "the-getaway": {
+   "title": "The Getaway",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/thrill-of-the-chase/the-getaway/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/qUId2YSuGtb3LuhJYZQPAyhK4VQ99lhzitCbQLsO.bin",
+   "licence": "CC BY 4.0"
+  },
+  "jungle-walk": {
+   "title": "Jungle Walk",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/streamliner/jungle-walk/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZJ3VyThinuceYNVFrwpnvG0n7w95zjhWPYD3v0gd.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "django": {
+   "title": "Django",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fever-dreams-1/django/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/T22TIUpl3Qe28I2i2hhqUvSYHZW3GCIC7FpMc5Kz.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "river-valley-breakdown": {
+   "title": "River Valley Breakdown",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/River Valley Breakdown.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "danger-storm": {
+   "title": "Danger Storm",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Danger Storm.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "meat-grinder": {
+   "title": "Meat Grinder",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/meat-grinder/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3iGD9sr6Exoc4HoJHdlStiXrTR2n8659BC1PZP56.bin",
+   "licence": "CC BY 4.0"
+  },
+  "boogie-party": {
+   "title": "Boogie Party",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Boogie Party.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "barn-party": {
+   "title": "Barn Party",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/barn-party/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/sPaPolAZ1nAKfGBOVFCI2TgAXGI2wMmtAEWBHix0.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "raving-energy": {
+   "title": "Raving Energy (faster)",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Raving Energy (faster).mp3",
+   "licence": "CC BY 4.0"
+  },
+  "space-age-boogie-machine": {
+   "title": "Space Age Boogie Machine",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/retro-boogie/space-age-boogie-machine/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/8f2zhZf8CKYIaNnlj6IlruqBpL8drEpEUtWHRJ9J.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "coconut-island": {
+   "title": "Coconut Island",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/coconut-island-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/c4Y68ecdhTmvLMadR0WT5YyKSaCrN5WBcg2tMpVb.bin",
+   "licence": "CC BY 4.0"
+  },
+  "glitter-blast": {
+   "title": "Glitter Blast",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Glitter Blast.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "disco-con-tutti": {
+   "title": "Disco con Tutti",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Disco con Tutti.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "playing-in-the-sun": {
+   "title": "Playing In The Sun",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/time-of-our-lives/playing-in-the-sun/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2Ocb7gyUmdeyRxs45M8pW3w98QmhwiJnkp9BkZgy.bin",
+   "licence": "CC BY 4.0"
+  },
+  "beachfront-celebration": {
+   "title": "Beachfront Celebration",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Beachfront Celebration.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "rescue-mission": {
+   "title": "Rescue Mission",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/epic-missions/rescue-missionmp3/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hcp6OxWbVPoBPtdAsXBUDs3aXTyGxMrXfZgwHRMj.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "ghost-surf-rock": {
+   "title": "Ghost Surf Rock",
+   "artist": "Loyalty Freak Music",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/WITCHY_BATTY_SPOOKY_HALLOWEEN_IN_SEPTEMBER_/Ghost_Surf_Rock/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Loyalty_Freak_Music/WITCHY_BATTY_SPOOKY_HALLOWEEN_IN_SEPTEMBER_/Loyalty_Freak_Music_-_13_-_Ghost_Surf_Rock.mp3",
+   "licence": "CC0"
+  },
+  "surf-shimmy": {
+   "title": "Surf Shimmy",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf Shimmy.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "nuclear-fusion": {
+   "title": "Nuclear Fusion",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/nuclear-fusion/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/riPTS4BwG7tp0SA0gBd27p0E19mqFD1706xwHkkr.bin",
+   "licence": "CC BY 4.0"
+  },
+  "chainsaw": {
+   "title": "Chainsaw",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/chainsaw/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1PB5HbM9jNhYPDqWTEaUuplRJl3UGx0HQPbredX8.bin",
+   "licence": "CC BY 4.0"
+  },
+  "badlands": {
+   "title": "Badlands",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/badlands/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2HiEucXQ7BUssxaA4eHIhr3sq66SzuCMXlThoEjd.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "aggressor": {
+   "title": "Aggressor",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Aggressor.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "western-drift": {
+   "title": "Western Drift",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/western-drift/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/VhhiDNwIoCw1rC5jUObcaZljkr5Kr0HRGfdNb7aM.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "superwave": {
+   "title": "Superwave",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/superwave/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/s1QvXM9YkZghSGINK1nPIBQSTHZT9gMRD5XpPurb.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "exotic-battle": {
+   "title": "Exotic Battle",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Exotic Battle.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "dentaneosuchus-hunt": {
+   "title": "Dentaneosuchus Hunt",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dentaneosuchus Hunt.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "action": {
+   "title": "Action",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/studio-city/action-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ENjdGM0GGHfkY27TWpSsgHqux0LMf4Okl1dcNdIl.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "sidewinder": {
+   "title": "Sidewinder",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/sidewinder-3/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/TdA65jk1mAjihCedSPreYpuy02zq8hM546L7Htj0.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "gearing-up": {
+   "title": "Gearing Up",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fredson-drive/gearing-up/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/UVxxHuB3BGVJaWRAo8fFaey2HpshhQVLwNf9jN7y.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "get-happy": {
+   "title": "Get Happy",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/happy-times/get-happy/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WH29nBn071egM93tpt9eFL4ouJtqzHU9MpPu5ppc.bin",
+   "licence": "CC BY 4.0"
+  },
+  "run-hard": {
+   "title": "Run Hard",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fever-dreams-1/run-hard/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3bIxtz9UuWgEHQf0F1wytijLP6ypmDo3iTNKeb5a.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "rock-and-recess": {
+   "title": "Rock And Recess",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/90s-sitcom-tv-themes-with-extra-cheese/rock-and-recess/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4DvOYnb1csXI42TldmL58P3vH9Kc2mgoE6IXYfQS.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "happy-african-village": {
+   "title": "Happy African Village",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/happy-african-village/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/John_Bartmann_-_02_-_Happy_African_Village.mp3",
+   "licence": "CC0"
+  },
+  "light-tribal-dance": {
+   "title": "Light Tribal Dance",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/african-life-1/light-tribal-dance-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4Ja7xMfPUZ6xKf4503QjU94A0QC24AENMzhiMvue.bin",
+   "licence": "CC BY 4.0"
+  },
+  "snowball-skirmish": {
+   "title": "Snowball Skirmish",
+   "artist": "Veslair music",
+   "page": "https://freemusicarchive.org/music/veslair-music/sleigh-bells-snowflakes/snowball-skirmish/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ODMgWf0h0cHmeQ8AnxWr3pjHdi9mMO9zy7TcPHOt.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "sauropod-spotting": {
+   "title": "Sauropod Spotting",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sauropod Spotting.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "raw": {
+   "title": "Raw",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/raw/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/oHMcQqT6ptlMO2TWJHGVyuDFbMzF48VDy7hKCKuK.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "accralate": {
+   "title": "Accralate",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Accralate.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "aurea-carmina": {
+   "title": "Aurea Carmina",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Aurea Carmina.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "disco-medusae": {
+   "title": "Disco Medusae",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Disco Medusae.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "the-big-score": {
+   "title": "The Big Score",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/thrill-of-the-chase/the-big-score/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/clQQMHpwVTTOQzqABHYvhSPHdhsuvkfBvHMFA7J1.bin",
+   "licence": "CC BY 4.0"
+  },
+  "hellafunk": {
+   "title": "Hellafunk",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/studio-city/hellafunk/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Pn0tKDysxGYOq2JXuXtikg7g27B8TlTSzi0zCDSl.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "hubbub": {
+   "title": "Hubbub",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/make-it-so/hubbub/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3oGKeO2O97goEeNLMrFbgql7eCUlNXQip74cfgRo.bin",
+   "licence": "CC BY 4.0"
+  },
+  "protection-racket": {
+   "title": "Protection Racket",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/secret-society/protection-racket/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/dMOMqgudOzucJiBZj3yBRrfMvrHJH8uhQYmF9a0c.bin",
+   "licence": "CC BY 4.0"
+  },
+  "the-job": {
+   "title": "The Job",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/the-job/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/25HJT8xvcQskUgTbLdDUrFmoTYDSYXmI09znMz6X.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "spirit-of-success": {
+   "title": "Spirit Of Success",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/will-to-achieve/spirit-of-success/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/CpSXTU55t1yRJT1IU667V2T4CxUOWr8YskecZVo3.bin",
+   "licence": "CC BY 4.0"
+  },
+  "olympian": {
+   "title": "Olympian",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/time-of-our-lives/olympian/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/4YaQtyhU0BEPD27JoLGJ5dwF5b2EPxcFNdOwKcNG.bin",
+   "licence": "CC BY 4.0"
+  },
+  "five-armies": {
+   "title": "Five Armies",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five Armies.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "jump-up": {
+   "title": "Jump Up",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/make-it-so/jump-up/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2MApLyda5WZwan4c6h88qTSrdURaaJ3wJU4weRAY.bin",
+   "licence": "CC BY 4.0"
+  },
+  "shogun": {
+   "title": "Shogun",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/shogun/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ECfZOARA3PYKjHpC7ylvnCX3itT47RPaKcyizY74.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "dirty-beat": {
+   "title": "Dirty Beat",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/dirty-beat/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/fLSF4dsc5Pxf6Y2zxbS7ZXDvdrGteg89rly45vGx.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "digital-mk-2": {
+   "title": "Digital Mk. 2",
+   "artist": "Tri-Tachyon",
+   "page": "https://freemusicarchive.org/music/Tri-Tachyon/The_Spellbreaker_EP/Digital_Mk_2/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/Tri-Tachyon/The_Spellbreaker_EP/Tri-Tachyon_-_03_-_Digital_Mk_2.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "kyoto": {
+   "title": "Kyoto",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-melodic-rap-instrumentals/kyoto-2/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/VfxMjYcS7iWrA1DxNXlRgomNQMWBlv1hoLbfAnB7.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "reach-for-the-sky": {
+   "title": "Reach For The Sky",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/reach-for-the-sky/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ItpDDNl1alJTyZ13gL44VpgL8woW2VyWWNZVHtO9.bin",
+   "licence": "CC BY 4.0"
+  },
+  "heavy-brigade": {
+   "title": "Heavy Brigade",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/heavy-brigade/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Dr3lqs1fItfC1HuaPRFKrlmEBfsVdAzdEF2cB2wF.bin",
+   "licence": "CC BY 4.0"
+  },
+  "badass": {
+   "title": "Badass",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/studio-city/badass/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/mjXIxfRO7VBdG33fOhcvIKzQohmTcAtR7CFmEeR9.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "the-new-west": {
+   "title": "The  New West",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fever-dreams-1/the-new-west/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/nfvy07L9pHTt9tqnZbBvhr962RV8Z5zWoz28bqao.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "superbike-xxl": {
+   "title": "Superbike XXL",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/80s-action-montage/superbike-xxl/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/guP2EBhFLGyCWKOgrKHmYfThSvFD3epOu3mq6lYL.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "obliteration": {
+   "title": "Obliteration",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Obliteration.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "lets-skate-the-prom": {
+   "title": "Let's Skate The Prom",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/80s-action-montage/lets-skate-the-prom/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/KEz9kmN0fWHuxMUdrtjM1rI8aheyH6xlLB4JftGt.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "epic-day-of-reckoning": {
+   "title": "Epic Day of Reckoning",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/true-faith/epic-day-of-reckoning/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/n7vDbTK4qkLZyASUwnhFvCxVVu7603uEqdsT3wfQ.bin",
+   "licence": "CC BY 4.0"
+  },
+  "the-alchemist": {
+   "title": "The Alchemist",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-synthwave-instrumentals/the-alchemist/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/VZPBe2YRSi24YnEZJsjLLYcWeCteeyMWGl4XUiJk.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "special-forces": {
+   "title": "Special Forces",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-drum-bass-instrumentals/special-forces/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/fpTc7prBLXGevH38jKjXLEZtitZlhhgPqoPlk5t6.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "strike-at-the-heart": {
+   "title": "Strike At The Heart",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/retro-boogie/strike-at-the-heart/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hv4oNU3MEf4zzf0Owcp8WNwl36rjuEv9KHB56NQr.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "polygon-skies": {
+   "title": "Polygon Skies",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/retro-boogie/polygon-skies/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ahiS8FDNegrh2Zkb9P7tbMMAdK9xfdbYB5jic8sc.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "digital-drive": {
+   "title": "Digital Drive",
+   "artist": "Joseph Sacco",
+   "page": "https://freemusicarchive.org/music/joseph-sacco/starter-pack/digital-drive/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/z1C0gF5L9Wps4SNPi6xcd2cktH7lixtwqHploAt8.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "delorean-takes-flight": {
+   "title": "Delorean Takes Flight",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/retro-boogie/delorean-takes-flight/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/LJGhtslWl3k8wT8gcuvsZRvO6l7bgka1I5vCHJBI.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "light-em-up": {
+   "title": "Light Em Up",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/make-it-so/light-em-up/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/5KVNCQZC2ihk7Lm8R9o5Csplzv9YEMaC7UBJVlzV.bin",
+   "licence": "CC BY 4.0"
+  },
+  "resist-the-zombies": {
+   "title": "Resist the Zombies",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/dungeon-master/resist-the-zombies/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/tGJHNdoCgqIqBbXzhuT4DLIdIhGqaOMhI0d5oNFN.bin",
+   "licence": "CC BY 4.0"
+  },
+  "failing-defense": {
+   "title": "Failing Defense",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Failing Defense.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "battle-plan": {
+   "title": "Battle Plan",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/epic-missions/battle-planmp3/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/EDlvPO0XDlO0Xw3eFVIovkkiYXqfFSnHiNmbEtOD.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "stoneworld-battle": {
+   "title": "Stoneworld Battle",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Stoneworld Battle.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "the-department-of-just-us": {
+   "title": "The Department Of Just Us (metal, progressive, instrumental)",
+   "artist": "Soularflair",
+   "page": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/the-department-of-just-us-metal-progressive-instrumental/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/covCtJ8ERs1YXNouSucY9hccK8u7qMTRkjmxLEVc.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "killers": {
+   "title": "Killers",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Killers.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "master-of-the-feast": {
+   "title": "Master of the Feast",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Master of the Feast.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "celtic-impulse": {
+   "title": "Celtic Impulse",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Celtic Impulse.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "hot-pursuit": {
+   "title": "Hot Pursuit",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hot Pursuit.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "punk-rock-holiday": {
+   "title": "Punk Rock Holiday",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fever-dreams-1/punk-rock-holiday/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2LpisUo8bPTnsAjmdjaKARkoGDSiLSZYRlKifHHn.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "run-amok": {
+   "title": "Run Amok",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Run Amok.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "elves-on-roller-skates": {
+   "title": "Elves on Roller Skates",
+   "artist": "Veslair music",
+   "page": "https://freemusicarchive.org/music/veslair-music/sleigh-bells-snowflakes/elves-on-roller-skates/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hhoaEfF7kUvtqUZSQdPOvtbbj4Q308gUO3ORLgQt.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "hidden-wonders": {
+   "title": "Hidden Wonders",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hidden Wonders.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "vadodora": {
+   "title": "Vadodora",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Vadodora.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "al-andalus": {
+   "title": "Al Andalus",
+   "artist": "Shane Ivers",
+   "page": "https://freemusicarchive.org/music/shane-ivers/single/al-andalus/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/gqUTNWF2MJe62BP8IApiH90ZZHkvMHfoOeNRfED0.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "mystery-bazaar": {
+   "title": "Mystery Bazaar",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery Bazaar.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "burn-the-world-waltz": {
+   "title": "Burn The World Waltz",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Burn The World Waltz .mp3",
+   "licence": "CC BY 4.0"
+  },
+  "gear-crush": {
+   "title": "Gear Crush",
+   "artist": "Echo Fury",
+   "page": "https://freemusicarchive.org/music/j87/single/gear-crush/",
+   "file": "https://freemusicarchive.org/track/gear-crush/stream/",
+   "licence": "CC BY-SA 4.0"
+  },
+  "epic-instrumental-melodic-metal-igniserrata": {
+   "title": "Epic Instrumental Melodic Metal - \"IGNISERRATA\"",
+   "artist": "David J. Barrios",
+   "page": "https://freemusicarchive.org/music/david-j-barrios/single/epic-instrumental-melodic-metal-igniserrata/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/U5voZEnr74NHqefgcavpHc0jg9GRmoLvnZr72syA.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "molten-alloy": {
+   "title": "Molten Alloy",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/molten-alloy/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/icbuNp502DZc8Cxx1GwDEJ6QCl3G9gIJXiKr9J13.bin",
+   "licence": "CC BY 4.0"
+  },
+  "unholy-knight": {
+   "title": "Unholy Knight",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unholy Knight.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "mass-mania": {
+   "title": "Mass Mania",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/mass-mania/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/tDzcsKYcUGy2MDvzMBFNwPY7NZWB0rFFlAizsPPY.bin",
+   "licence": "CC BY 4.0"
+  },
+  "smoking-gun": {
+   "title": "Smoking Gun",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Smoking Gun.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "japanese-progressive-metal-battle-music-sci": {
+   "title": "Japanese Progressive Metal Battle Music | Sci-Fi Fantasy",
+   "artist": "Tommaso Motteran",
+   "page": "https://freemusicarchive.org/music/tommaso-motteran/cinematic-studies-vol-1-tommaso-motteran-1/japanese-progressive-metal-battle-music-sci-fi-fantasy/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Q9penf2FAtOu77jQUAeYOqcSVS1hlap1uGoIFOTo.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "action-strike": {
+   "title": "Action Strike",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/thrill-of-the-chase/action-strike/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Xv4a14JjTmx2n42jCbOJbRM4QXpg05Qdmj31b9a5.bin",
+   "licence": "CC BY 4.0"
+  },
+  "clash-defiant": {
+   "title": "Clash Defiant",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clash Defiant.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "neolith": {
+   "title": "Neolith",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Neolith.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "shadenfreude-overdrive": {
+   "title": "SHADENFREUDE OVERDRIVE (rock/metal, instrumental)",
+   "artist": "Soularflair",
+   "page": "https://freemusicarchive.org/music/Soularflair/cc-by-free-to-use-for-anything-1/shadenfreude-overdrive-rockmetal-instrumental/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Xc29q66a3hpx11v8G5iIbGwylPbR7XeJAVI7pMIR.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "black-vortex": {
+   "title": "Black Vortex",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black Vortex.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "victory": {
+   "title": "Victory",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/legendary/victory-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/NDB2T9PcIh40RxEs42ARkJWk7b2fSosjQwMiS8tI.bin",
+   "licence": "CC BY 4.0"
+  },
+  "welcome-to-the-plaza": {
+   "title": "Welcome to the Plaza",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/down-time/welcome-to-the-plaza/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/tdc8UGt8G4rh98Fa0T9kemrt5n2MA3ZnHqE1S8rS.bin",
+   "licence": "CC BY 4.0"
+  },
+  "soft-shoe-shuffle": {
+   "title": "Soft Shoe Shuffle",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/soft-shoe-shuffle/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/zWrbcLgVxGYyKwuYx3g2fPVDhK2zx0aI97ojvAzV.bin",
+   "licence": "CC BY 4.0"
+  },
+  "paradise-found": {
+   "title": "Paradise Found",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Paradise_Found.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "velvet-snowfall": {
+   "title": "Velvet Snowfall",
+   "artist": "Veslair music",
+   "page": "https://freemusicarchive.org/music/veslair-music/mistletoe-jazz-club/velvet-snowfall/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/qqDW4mvH31i4R1zknl799nvxSTq6iczEu3GR47H5.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "ranchero": {
+   "title": "Ranchero",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/ranchero/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/QTiNHQczSr1ZVygPHR5q10A15eocM1ZcNbp101e4.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "cool-rock": {
+   "title": "Cool Rock",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool Rock.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "making-light-work": {
+   "title": "Making Light Work",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/body-of-evidence/making-light-work/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/GPVLZCKJ0TX9XWdTcRZFpxkCNuJECMvU10OpbKyS.bin",
+   "licence": "CC BY 4.0"
+  },
+  "lazy-days": {
+   "title": "Lazy Days",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/american-byways/lazy-days/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/E078cNPnD0jTUHN5uK84zCfmH8WyBvvtXc6JiCZw.bin",
+   "licence": "CC BY 4.0"
+  },
+  "chase-me": {
+   "title": "Chase Me",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/thrill-of-the-chase/chase-me/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hVufkdJCILaIXPm1gM7kKFoF9sRzjQr52TqAerCs.bin",
+   "licence": "CC BY 4.0"
+  },
+  "ab-cd": {
+   "title": "AB-CD",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/fredson-drive/ab-cd-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/jwEOsNKrT3oqwXZVLkRWv0qPPtwVy6unIbuyCvYg.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "highlight-reel": {
+   "title": "Highlight Reel",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Highlight Reel.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "catalyst": {
+   "title": "Catalyst",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/time-of-our-lives/catalyst-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/kVvXaHYRCoQxXUUw5DND3T4lMA3cPEgqJokyzTEA.bin",
+   "licence": "CC BY 4.0"
+  },
+  "under-the-gun": {
+   "title": "Under The Gun",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/90s-sitcom-tv-themes-with-extra-cheese/under-the-gun/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/FevcKPrJT8QZDsdNQPyIYmkDmnfOPkvPAfE76UIv.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "electro-motion": {
+   "title": "Electro Motion",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/madcap-schemes/electro-motion/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/BW6cfgyg5shDg6ybDoF6UFNHxzC7a0cswVzD8KtR.bin",
+   "licence": "CC BY 4.0"
+  },
+  "dance-robot-activate": {
+   "title": "Dance Robot ACTIVATE",
+   "artist": "Loyalty Freak Music",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_02_Dance_Robot_ACTIVATE/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_02_-_Dance_Robot_ACTIVATE.mp3",
+   "licence": "CC0"
+  },
+  "shenanigans": {
+   "title": "Shenanigans",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-adventures/shenanigans/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3ktLuDrwlEL08BcNKNZe9tefvjHBWcSilPbHeQji.bin",
+   "licence": "CC BY 4.0"
+  },
+  "on-hold-for-you": {
+   "title": "On Hold for You",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/On Hold for You.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "local-forecast-elevator": {
+   "title": "Local Forecast - Elevator",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Local Forecast - Elevator.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "winner-winner": {
+   "title": "Winner Winner!",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winner Winner.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "cheery-monday": {
+   "title": "Cheery Monday",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cheery Monday.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "bossy-boots": {
+   "title": "Bossy Boots",
+   "artist": "Shane Ivers",
+   "page": "https://freemusicarchive.org/music/shane-ivers/single/bossy-boots/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/M5kncfsSVSm4v54Y2uCMxplyiTsuEp0xpixzyjwA.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "last-energy-for-the-day": {
+   "title": "Last Energy For The Day",
+   "artist": "Loyalty Freak Music",
+   "page": "https://freemusicarchive.org/music/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_ROLLER_DISCO_DANCE_DANCE_-_08_Last_Energy_For_The_Day/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Loyalty_Freak_Music/ROLLER_DISCO_DANCE_DANCE/Loyalty_Freak_Music_-_08_-_Last_Energy_For_The_Day.mp3",
+   "licence": "CC0"
+  },
+  "lobby-time": {
+   "title": "Lobby Time",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lobby Time.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "telling-the-story": {
+   "title": "Telling the Story",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/mystery-of-the-moorland/telling-the-story/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/w56zHXN1vOKhjPDPbQ1yd7ciHD0GuvxFTkEte2vR.bin",
+   "licence": "CC BY 4.0"
+  },
+  "artifact": {
+   "title": "Artifact",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Artifact.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "night-cave": {
+   "title": "Night Cave",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night Cave.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "safari-time": {
+   "title": "Safari Time",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/audio-drama-soundtracks-album-four/safari-time-1/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/UFch6p4azETGTUZlN3600zZpmhVXxOmvOc86hyhS.mp3",
+   "licence": "CC0"
+  },
+  "island-meet-and-greet": {
+   "title": "Island Meet and Greet",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Island Meet and Greet.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "indonesian-epic": {
+   "title": "Indonesian Epic",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/explore-the-globe/indonesian-epic/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/PTdPTI3lcNZwL5UyUQDef5e8F8NQKD8q541qPGPs.bin",
+   "licence": "CC BY 4.0"
+  },
+  "cretaceous-dawn": {
+   "title": "Cretaceous Dawn",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cretaceous Dawn.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "trail-of-the-incas": {
+   "title": "Trail Of The Incas",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/explore-the-globe/trail-of-the-incas/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/79WDSyDG0Qj3wYN674ahPGppqBVAsyoDko4zy4E8.bin",
+   "licence": "CC BY 4.0"
+  },
+  "zoot": {
+   "title": "Zoot",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/a-new-roar/zoot/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bMYaKQTRzBmNABikJMOqwx6JMYK7LCMcu99Xpgap.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "four-beers-polka": {
+   "title": "Four Beers' Polka",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Four Beers Polka.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "siesta": {
+   "title": "Siesta",
+   "artist": "Jahzzar",
+   "page": "https://freemusicarchive.org/music/Jahzzar/Travellers_Guide/Siesta/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Jahzzar/Travellers_Guide_Excerpt/Jahzzar_-_05_-_Siesta.mp3",
+   "licence": "CC BY-SA 3.0"
+  },
+  "fwd-bk-bk-kick": {
+   "title": "FWD BK BK KICK",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/retro-boogie/fwd-bk-bk-kick/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/8xMjVAduMFJKiJSdsnR1BnmYqRMA7tR99JrPQ2LM.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "maid-behind-the-bar": {
+   "title": "Maid Behind the Bar",
+   "artist": "Sláinte",
+   "page": "https://freemusicarchive.org/music/Slinte/Slinte/slinte_-_06_-_maid_behind_the_bar/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Slinte/Slinte/Slinte_-_06_-_Maid_Behind_the_Bar.mp3",
+   "licence": "CC BY-SA 3.0"
+  },
+  "denis-murphys-polka-ill-tell-me": {
+   "title": "Denis Murphy's Polka. I'll Tell Me Ma. John Ryan's Polka",
+   "artist": "Sláinte",
+   "page": "https://freemusicarchive.org/music/Slinte/Cup_of_Tea/slainte_-_12_-_denis_murphys_polka_ill_tell_me_ma_john_ryans_polka/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Slinte/Cup_of_Tea/Slinte_-_12_-_Denis_Murphys_Polka_Ill_Tell_Me_Ma_John_Ryans_Polka.mp3",
+   "licence": "CC BY-SA 3.0"
+  },
+  "smooth-lovin": {
+   "title": "Smooth Lovin",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Smooth Lovin.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "chill-factor": {
+   "title": "Chill Factor",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/beach-life/chill-factor/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/gFsTCRgWll0W05oh1ZPVgnduNaL2vX6XttYRse4T.bin",
+   "licence": "CC BY 4.0"
+  },
+  "poppers-and-prosecco": {
+   "title": "Poppers and Prosecco",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Poppers and Prosecco.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "first-funk": {
+   "title": "First Funk",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-chillstudylounge-instrumentals/first-funk/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/LgfVmv88XXSAg4ipu0EgOn8UtiPsZ9LYw787FOC2.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "plucky-comedy": {
+   "title": "Plucky Comedy",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/paws-and-claws/plucky-comedy/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/PwWdZvB1RqVx8rmsQZfVZ0CRfjdJCvGctRR5CUcY.bin",
+   "licence": "CC BY 4.0"
+  },
+  "dark-n-funky": {
+   "title": "Dark n Funky",
+   "artist": "Mr Smith",
+   "page": "https://freemusicarchive.org/music/mr-smith/synchromatic/dark-n-funky/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/G05IDhvet1myAiqp2o0sAy3ba8Q7nRfamZQKziBo.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "brass-railing": {
+   "title": "Brass Railing",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-chillstudylounge-instrumentals/brass-railing/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/24DxztEkXxJEFZghUB0Mle2kJ5ZDdc820bQABinO.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "royal-banana": {
+   "title": "Royal Banana",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Royal Banana.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "lucky-go-lightly": {
+   "title": "Lucky Go Lightly",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/lucky-go-lightly/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1RU5gMZJIw2aiXh30Jb7OMcvawVss4YaUahJKC8y.bin",
+   "licence": "CC BY 4.0"
+  },
+  "toys-on-the-run": {
+   "title": "Toys On the Run",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/quirky-moments/toys-on-the-run/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/jnsYkRP0wx5d9Nyzz6N5kRj8r8kDIUc540ZTaztI.bin",
+   "licence": "CC BY 4.0"
+  },
+  "up-on-a-housetop": {
+   "title": "Up on a Housetop",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Up on a Housetop.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "jingle-bells": {
+   "title": "Jingle Bells",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle Bells.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "curse-of-the-manor": {
+   "title": "Curse of the Manor",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/mystery-of-the-moorland/curse-of-the-manor/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/pd9xATR5IMrFPn6XSAucY8XxyozPtPIcTK7vi3tV.bin",
+   "licence": "CC BY 4.0"
+  },
+  "mouse-investigation": {
+   "title": "Mouse Investigation",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/mouse-investigation/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WwYi5XSahMjU6mBTTBjqXDyb3fAmJ8t98CTJiGcL.bin",
+   "licence": "CC BY 4.0"
+  },
+  "private-eye": {
+   "title": "Private Eye",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Private Eye.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "sneaky-jazz-loop": {
+   "title": "Sneaky Jazz Loop",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/sneaky-jazz-loop/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/XHVHJBQjXmJfvZJx0Iza0pZKqO9WK82ft12EtFGG.bin",
+   "licence": "CC BY 4.0"
+  },
+  "riddle-of-the-old-library": {
+   "title": "Riddle of the Old Library",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/whispers-of-the-forest/riddle-of-the-old-library/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/MKpLk7rFy8KjhadrjM5zMZbBaYPl3sHSU7tbxuq4.bin",
+   "licence": "CC BY 4.0"
+  },
+  "the-view-from-the-castle": {
+   "title": "The View from the Castle",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/whispers-of-the-forest/the-view-from-the-castle/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/XvUgTHEtno6PykhlECmVBERB1nkI5uSF4zgPZORj.bin",
+   "licence": "CC BY 4.0"
+  },
+  "illuminati-conspiracy": {
+   "title": "Illuminati Conspiracy",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/secret-society/illuminati-conspiracy/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/rt8DbSFwKSW6t75z5zCxxPFLavlzAhAdqc5Xfgz3.bin",
+   "licence": "CC BY 4.0"
+  },
+  "call-to-adventure": {
+   "title": "Call to Adventure",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Call to Adventure.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "dark-goddess": {
+   "title": "Dark Goddess",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/mystery-of-the-moorland/dark-goddess/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/MYZw6yzB3R3I3DSJSXFX4jC8JtA2qsU5LMmWlULs.bin",
+   "licence": "CC BY 4.0"
+  },
+  "jazzy-detective": {
+   "title": "Jazzy Detective",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/Royalty-Free_Soundtrack_Music_Album_Two/jazzy-detective/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/John_Bartmann/Royalty-Free_Soundtrack_Music_Album_Two/John_Bartmann_-_07_-_Jazzy_Detective.mp3",
+   "licence": "CC0"
+  },
+  "get-jazz": {
+   "title": "Get Jazz",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/cool-struttin/get-jazz/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bUdapRpeWtuh7ZGdpDr5jSIuJcHDXSkv1QznFXq0.bin",
+   "licence": "CC BY 4.0"
+  },
+  "last-minute-rush": {
+   "title": "Last Minute Rush",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/open-road/last-minute-rush/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/6E7deq2wZYSBQIpfIJeBLrjYN9MsINF4H7fyF2xL.bin",
+   "licence": "CC BY 4.0"
+  },
+  "main-stem": {
+   "title": "Main Stem",
+   "artist": "U.S. Army Blues",
+   "page": "https://freemusicarchive.org/music/US_Army_Blues/Live_At_Blues_Alley/0_-_02_-_The_US_Army_Blues_-_Main_Stem/",
+   "file": "https://freemusicarchive.org/track/0_-_02_-_The_US_Army_Blues_-_Main_Stem/stream/",
+   "licence": "PD"
+  },
+  "spy-glass": {
+   "title": "Spy Glass",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spy Glass.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "underwater-theme": {
+   "title": "Underwater Theme",
+   "artist": "CleytonKauffman",
+   "page": "https://opengameart.org/content/underwater-theme",
+   "file": "https://opengameart.org/sites/default/files/Cleyton%20RX%20-%20Underwater_0.mp3",
+   "licence": "CC0"
+  },
+  "battle-theme-a": {
+   "title": "Battle Theme A",
+   "artist": "cynicmusic",
+   "page": "https://opengameart.org/content/battle-theme-a",
+   "file": "https://opengameart.org/sites/default/files/battleThemeA.mp3",
+   "licence": "CC0"
+  },
+  "elimination-round": {
+   "title": "Elimination Round",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/code-red/elimination-round/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/i80l4Sa1Q3YxvlUHol6dNq38KwLBwvxZz547o4uy.bin",
+   "licence": "CC BY 4.0"
+  },
+  "rise-above": {
+   "title": "Rise Above",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/epic-missions/rise-above-3/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2PahjU9QAApavjSuhJGQblNH1JR2ueIAZSfJ63oc.bin",
+   "licence": "CC BY 4.0"
+  },
+  "zen-in-motion": {
+   "title": "Zen in Motion (Instrumental)",
+   "artist": "Lemon Knife",
+   "page": "https://freemusicarchive.org/music/lemon-knife/reptile-wisdom-instrumentals/zen-in-motion-instrumental/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1uyRUCEGPWCTO8TgOPQMizIIK23S3yt2NRJZWTPS.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "burning-in-my-heart": {
+   "title": "Burning In My Heart",
+   "artist": "Echo Fury",
+   "page": "https://freemusicarchive.org/music/j87/single/burning-in-my-heart/",
+   "file": "https://freemusicarchive.org/track/burning-in-my-heart/stream/",
+   "licence": "CC BY-SA 4.0"
+  },
+  "monument": {
+   "title": "Monument",
+   "artist": "Six Umbrellas",
+   "page": "https://freemusicarchive.org/music/Six_Umbrellas/The_Psychadelic_And/5_Six_Umbrellas_-_Monument/",
+   "file": "https://freemusicarchive.org/track/5_Six_Umbrellas_-_Monument/stream/",
+   "licence": "CC BY-SA 4.0"
+  },
+  "static": {
+   "title": "Static",
+   "artist": "Echo Fury",
+   "page": "https://freemusicarchive.org/music/j87/single/static-6/",
+   "file": "https://freemusicarchive.org/track/static-6/stream/",
+   "licence": "CC BY-SA 4.0"
+  },
+  "diplomat-motel": {
+   "title": "Diplomat Motel (Instrumental)",
+   "artist": "Lemon Knife",
+   "page": "https://freemusicarchive.org/music/lemon-knife/lemon-knife-earth-instrumentals/diplomat-motel-instrumental/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hJXZzVZt1XHO2Jh4Co3twZBTRVamL5dq5EMnmWBk.mp3",
+   "licence": "CC BY 4.0"
+  },
+  "mc-card-mind": {
+   "title": "Metalmania",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Metalmania.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.02,
+   "end": 3.78,
+   "fade_out": 0.45
+  },
+  "mc-card-body": {
+   "title": "Exhilarate",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Exhilarate.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.68,
+   "end": 4.05,
+   "fade_out": 0.45
+  },
+  "mc-card-spirit": {
+   "title": "Pentagram",
+   "artist": "Jason Shaw (Audionautix)",
+   "page": "https://audionautix.com/free-music/hard-rock",
+   "file": "https://audionautix.com/Music/Pentagram.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.76,
+   "end": 5.18,
+   "fade_out": 0.45
+  },
+  "mc-card-horror": {
+   "title": "Gear Crush",
+   "artist": "Echo Fury",
+   "page": "https://freemusicarchive.org/music/j87/single/gear-crush/",
+   "file": "https://freemusicarchive.org/track/gear-crush/stream/",
+   "licence": "CC BY-SA 4.0",
+   "short": true,
+   "start": 0.0,
+   "end": 4.8,
+   "fade_out": 0.5
+  },
+  "mc-card-warp": {
+   "title": "Nuclear Fusion",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/molten-alloy/nuclear-fusion/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/riPTS4BwG7tp0SA0gBd27p0E19mqFD1706xwHkkr.bin",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.28,
+   "end": 4.85,
+   "fade_out": 0.5
+  },
+  "mc-card-upside-down": {
+   "title": "Midnight Circuit",
+   "artist": "1000 Handz",
+   "page": "https://freemusicarchive.org/music/1000-handz/cc-by-free-to-use-synthwave-instrumentals/midnight-circuit/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Fg9YjNH7DisuegYKTKtRjGoXs0hf82NGASsusefm.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.05,
+   "end": 4.25,
+   "fade_out": 0.55
+  },
+  "mc-card-boss": {
+   "title": "Black Vortex",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Black Vortex.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 0.88,
+   "end": 5.4,
+   "fade_out": 0.45
+  },
+  "mc-strings-open": {
+   "title": "Mozart - Eine Kleine Nachtmusik allegro",
+   "artist": "Advent Chamber Orchestra",
+   "page": "https://freemusicarchive.org/music/Advent_Chamber_Orchestra/Selections_from_the_2005-2006_Season/Advent_Chamber_Orchestra_-_04_-_Mozart_-_A_Little_Night_Music_allegro/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Advent_Chamber_Orchestra/Selections_from_the_2005-2006_Season/Advent_Chamber_Orchestra_-_04_-_Mozart_-_Eine_Kleine_Nachtmusik_allegro.mp3",
+   "licence": "CC BY-SA 3.0",
+   "short": true,
+   "start": 0.88,
+   "end": 4.43,
+   "fade_out": 0.2
+  },
+  "mc-strings-close": {
+   "title": "Mozart - Eine Kleine Nachtmusik allegro",
+   "artist": "Advent Chamber Orchestra",
+   "page": "https://freemusicarchive.org/music/Advent_Chamber_Orchestra/Selections_from_the_2005-2006_Season/Advent_Chamber_Orchestra_-_04_-_Mozart_-_A_Little_Night_Music_allegro/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Oddio_Overplay/Advent_Chamber_Orchestra/Selections_from_the_2005-2006_Season/Advent_Chamber_Orchestra_-_04_-_Mozart_-_Eine_Kleine_Nachtmusik_allegro.mp3",
+   "licence": "CC BY-SA 3.0",
+   "short": true,
+   "start": 4.46,
+   "end": 7.95,
+   "fade_out": 0.25
+  },
+  "mc-fanfare": {
+   "title": "Heroic Reception",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heroic Reception.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 19.66,
+   "end": 24.2,
+   "fade_out": 0.6
+  },
+  "hardcore-orchestral-dubstep": {
+   "title": "Hardcore Orchestral Dubstep",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/lime-green-assets/hardcore-orchestral-dubstep/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/StNUZXuNG7ZgOUYYXnbdDJIMBzffKSEm3MsetTVS.mp3",
+   "licence": "CC0"
+  },
+  "predator": {
+   "title": "Predator",
+   "artist": "Geoff Harvey (Purple Planet Music)",
+   "page": "https://freemusicarchive.org/music/geoff-harvey-purple-planet-music/epic-missions/predator-2/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/UgiAk9IWycIo3rxp0lKn8eCp9soS2aFhpfdCxrwE.bin",
+   "licence": "CC BY 4.0"
+  },
+  "mc-boss-win": {
+   "title": "The Curtain Rises",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The Curtain Rises.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 15.4,
+   "end": 24.2,
+   "fade_out": 0.8
+  },
+  "mc-boss-lose": {
+   "title": "Unholy Knight",
+   "artist": "Kevin MacLeod",
+   "page": "https://incompetech.com/music/royalty-free/",
+   "file": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Unholy Knight.mp3",
+   "licence": "CC BY 4.0",
+   "short": true,
+   "start": 147.9,
+   "end": 151.2,
+   "fade_out": 0.4
+  },
+  "gameshow-brazz": {
+   "title": "Gameshow Brazz",
+   "artist": "John Bartmann",
+   "page": "https://freemusicarchive.org/music/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/gameshow-brazz/",
+   "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/ccCommunity/John_Bartmann/Public_Domain_Soundtrack_Music_Album_One/John_Bartmann_-_08_-_Gameshow_Brazz.mp3",
+   "licence": "CC0",
+   "out": "dv-theme",
+   "use": "Mega Money Quiz"
+  }
+ }
+}

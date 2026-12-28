@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.107.0
+**Real music everywhere**
+- **The computer-made tunes are gone.** More than 250 real recordings play instead: funk, jazz, surf, bluegrass, disco, salsa, orchestra and metal, by 26 artists who let everybody use their songs. All of them sit at the same loudness, under the sound effects.
+- **Menus and board:** funk on the title screen, cool jazz for Mind, loud funk rock for Body, soul for Spirit, dread for Horror, dark synth for the Upside Down. Every warp zone has music of its own, from the Bond villain's lair to Dracula's Castle. Several songs take turns, so it doesn't get old.
+- **Title cards** open with real guitar riffs, "Gentlemen" with Mozart, and a new character arrives with a real fanfare.
+- **About 60 games:** the casino tables, Uno, Paddy's Pool, all twenty Shamb Kart courses, Paddy's Pub, The Warriors, Sean of a Gun, Mega Shamb, Golf Story, GUTS!, Traitors' Keep, Clue, boss fights and many more.
+- **Shred Hero, the Twist Contest and the Little Buff Boys play to real songs.** The notes were read off each song's own beat.
+- **The old machines still sound like themselves:** Atari, Pac-Man, Frogger, the Nintendo games, the Game Boy battles, DOOM and Simon keep their original beeps. Songs you added yourself stay exactly where they are.
+- The board shows the song's name and who plays it. All artists are listed under About.
+
 ## v0.106.1
 **New pictures in the Arcade and on the TV guide**
 - Big Arcade backgrounds for Heavy Metal: Louder Than Hell, GUTS! The Aggro Crag, Entrapment and Shooter McGavin's Pro Tour, placed by hand for every phone and screen.
