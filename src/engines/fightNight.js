@@ -55,7 +55,9 @@ async function boxing(s){
  // our own fight tune: A minor, 150 bpm sixteenths
  const mtof=m=>440*Math.pow(2,(m-69)/12);const BASS=[45,45,57,45,43,43,55,43,41,41,53,41,40,40,52,40],LEAD=[69,0,72,0,76,74,72,0,67,0,71,0,74,72,71,0,65,0,69,0,72,71,69,0,64,0,68,0,71,0,76,0];
  let music=false,seqT=0,step=0;const musicOn=()=>{try{return store.profile?.settings?.music!==false;}catch{return true;}};
- function stepMusic(){if(!music||!musicOn())return;const now=performance.now()/1000;if(seqT<now)seqT=now+.05;
+ // recordings (gameMusic.js 'fight-night') instead, when they're in
+ const RT=require('src/realMusic.js').realTune(s,'fight-night');
+ function stepMusic(){if(RT){if(music){RT.level(1);if(!RT.playing)RT.start();}else if(RT.playing)RT.level(phase==='wait'||phase==='card'?.35:.6);return;}if(!music||!musicOn())return;const now=performance.now()/1000;if(seqT<now)seqT=now+.05;
   while(seqT<now+.25){const d=seqT-now,b=BASS[(step>>2)%16],l=LEAD[step%32];
    if(step%2===0)voice(mtof(b),.11,.035,'triangle',{delay:d});if(l)voice(mtof(l),.09,.018,'square',{delay:d,lp:2400});if(step%4===0)noise(.04,.02,{type:'highpass',f0:5000,delay:d});
    if(step%8===4)noise(.08,.035,{f0:1800,f1:400,delay:d});step++;seqT+=.1;}}

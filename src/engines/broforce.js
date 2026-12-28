@@ -424,7 +424,10 @@ async function broforce(s){
  // power-chord stabs), scheduled ahead on the audio clock; the board score is held quiet while a turn is on
  const audio=require('src/audio.js');let mNext=0,mStep=0,mBus=null,mNoise=null;
  const BASS=[0,0,null,0,3,null,0,null,-2,null,0,0,-5,null,-2,null],ROOTS=[40,36,38,40];
- function music(){
+ // recordings per world, another for its boss mission (gameMusic.js 'bro-<world>', 'bro-boss')
+ const RM=require('src/realMusic.js');let rm=null,rmName='',rmAt=0;s.cleanup(()=>{rm?.stop();rm=null;});
+ function realMusic(){const w='bro-'+(Object.keys(THEMES).find(k=>THEMES[k]===theme)||'').replace(/^broforce-/,''),want=stageIdx===2&&RM.hasReal('bro-boss')?'bro-boss':w;if(!RM.hasReal(want))return false;audio.holdMusic?.(1.2);rmAt=performance.now();if(want!==rmName||!rm){rm?.stop();rm=RM.realTune(s,want);rmName=want;rm.start();}else if(!rm.playing)rm.start();rm.level(1);return true;}
+ function music(){if(realMusic())return;
   if(!store.profile?.settings?.music||document.hidden||s.paused)return;let a;try{a=audio.audioContext();}catch{return;}if(!a||a.state!=='running')return;
   audio.holdMusic?.(1.2);
   if(!mBus){mBus=a.createGain();mBus.gain.value=.55;mBus.connect(a.destination);s.cleanup(()=>{try{mBus.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>mBus?.disconnect(),400);}catch{}});
@@ -1454,7 +1457,7 @@ async function broforce(s){
   if(phase==='title'){titleT+=dt;g.fillStyle='#000';g.fillRect(0,0,s.W,s.H);drawTitle(titleT);if(titleT>2.75&&phase==='title')beginTurn(net?me:0);return;}
   if(!P||!W){g.fillStyle='#000';g.fillRect(0,0,s.W,s.H);return;}
   if(net&&netStarted){stepRemote(dt);flushT-=dt;if(flushT<=0){flushT=.05;netFlush();}nf.tick(dt);}
-  if(phase==='count'||phase==='play')music();
+  if(phase==='count'||phase==='play')music();else if(rm?.playing)rm.level(performance.now()-rmAt>6000&&phase!=='turn-end'?0:.55);
   if(phase==='count'){updateCamera(dt);if(!cd.update(dt)){phase='play';clearInput();}}
   else if(['play','turn-end','end','net-wait','net-end'].includes(phase)){
    if(!cd.done)cd.update(dt);acc+=dt;let steps=0;
