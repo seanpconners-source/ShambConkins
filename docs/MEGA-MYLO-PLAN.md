@@ -36,7 +36,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [x] 2 KIT FOR GPT: full list with the new poses, Mylo/KC/Loki with their own dog heads, villain + sidekick, stage 1 + bag, mash-up looks,
       special foes, cutscene pictures; zip + tally on Drive so GPT can start painting while the code goes on.
 - [x] 3 STAGE 1 New Bark City: pieces, foes, mid-boss, capsule, talks inside the stage; losing fight against Suckulon, Loki's rescue, the warp.
-- [ ] 3b LOKI UNLEASHED (owner's wish, do this NEXT): you play Loki. Stage `works`, the DUST WORKS, a factory where vacuums build bigger vacuums; comes after the
+- [x] 3b LOKI UNLEASHED (owner's wish): you play Loki. Stage `works`, the DUST WORKS, a factory where vacuums build bigger vacuums; comes after the
       5th world (until batch 5: a menu item once `bark` is done). Mylo + KC hang in cages over a shredder with a clock running; roof breaks, lightning, title slam
       "LOKI". Controls: FIRE = sword combo of 3 (wide arcs that also cut shots), hold = blaster ray through everything, DASH = through enemies and cuts them,
       double jump, down + FIRE in the air = plunge with shock wave; 3x health, he shrugs off small hits. Crowds of small vacuums that die by the dozen, hit counter
@@ -77,3 +77,10 @@ air dash in `bark`). mega/talk.js = the talk box (stage stands still, tap = next
 upright phones now (zK). START plays `bark` first on a new save (sv.bark), afterwards it's a menu item; the card WHERE AM I? leads to the old stage select until
 batch 5. Kit: 135 slots now (hero-loki 35 poses instead of the professor, 3 giants, works, scenes loki-1..3); zip on Drive replaced.
 Tests: mega-sim.mjs also does shafts, dash jumps, Pound-o-Tron, Suckulon's fight; looked at every shot in 844x390 and 390x780. Not on a real phone.
+
+**3b LOKI UNLEASHED (Dec 28).** Stage `works` (last entry of megaStages.js, `loki:1`) + `src/engines/mega/loki.js` = everything of his: attack() (3 cuts, spin,
+plunge, ray, dash, double jump; `cut()` = one box that hits foes, giants, shots, cages, '%' blocks), giants GI = gvac gwash gblow (hp 0 -> st 'stagger' = "CUT IT!",
+then 'cut' = finish(): w.slash, w.halves), things swarm (shuts the room until all are gone, w.arena), chase (the dragon, w.chase), intro / outro (cages w.cg, w.pals),
+bot(w) = plays it (tests, autopilot). Drawn in megaShamb.js lokiHero / lokiBack; pictures hero-loki, giant-*, foe-vacling (new slot, kit now 136: the zip on
+Drive has 135 until it is made again). Menu: BE LOKI (after New Bark City), and by itself after the fifth machine (sv.loki). Test tests/mega-loki.mjs (test:core).
+Three hits of FIRE feel is only bot-tested; health 56, takes a third off every hit.

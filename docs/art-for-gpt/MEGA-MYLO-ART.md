@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 135).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (0 of 136).
 
 ## Paste this first
 
@@ -49,7 +49,7 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ⬜ **`select-fold.png`** · 1504x1670  
   The world map: a dark endless arcade hall, a path of glowing carpet runs through it from the front to the back, empty round light spots along the path where the game puts its own cabinets. Very calm, no cabinets, no text (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (81)
+## 3. Figures and animation sheets (82)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
@@ -175,6 +175,8 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   A small enemy, facing LEFT, standing on the bottom line (fliers centred): a small tank-tracked mall robot. Three animation steps and one attack pose.
 - ⬜ **`foe-disc.png`** · 640x160 · 4 cells of 160x160 · guide: `mega-mylo-templates/foe-disc-guide.png`  
   A small enemy, facing LEFT, standing on the bottom line (fliers centred): a glowing program warrior throwing a disc of light. Three animation steps and one attack pose.
+- ⬜ **`foe-vacling.png`** · 640x160 · 4 cells of 160x160 · guide: `mega-mylo-templates/foe-vacling-guide.png`  
+  A small enemy, facing LEFT, standing on the bottom line (fliers centred): a tiny upright vacuum cleaner on two legs, angry headlights, comes in crowds. Three animation steps and one attack pose.
 - ⬜ **`foe-mailbot.png`** · 640x160 · 4 cells of 160x160 · guide: `mega-mylo-templates/foe-mailbot-guide.png`  
   A small enemy, facing LEFT, standing on the bottom line (fliers centred): a robot MAILMAN, every dog’s enemy: peaked cap, shoulder bag, fires letters. Three animation steps and one attack pose.
 - ⬜ **`foe-catcher.png`** · 640x160 · 4 cells of 160x160 · guide: `mega-mylo-templates/foe-catcher-guide.png`  

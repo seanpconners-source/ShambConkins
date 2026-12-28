@@ -8,5 +8,11 @@ const TALK={
  'bark-3':[['suck','evil','THERE IS THE LAST CRUMB.'],['mylo','scared','Nope. Nope. Nope nope nope.'],['suck','roaring','UNDER THE COUCH OR IN THE BAG. IT IS ALL THE SAME TO ME.']],
  'bark-end1':[['suck','laughing','YOU HID WHEN I TOOK THEM. YOU SHOOK. YOU ARE STILL SHAKING.'],['mylo','scared','It’s... cold. It’s the wind. It’s YOUR wind.']],
  'bark-end2':[['loki','cold','Let go of the pup.'],['suck','shocked','LOKI?! YOU ARE A FAIRY TALE! THEY TELL YOU TO PUPPIES! BOWLZO, FULL POWER!'],['bowlzo','confused','Sure thing, boss. Which one is full power? This one says... RE... VERSE.'],['mylo','scared','Mister Loki? Sir? What does REVERSE do?']],
- 'bark-end3':[['loki','calm','Stay alive in there, little one. I know the way in.'],['loki','cold','And you. Hoover. We are not finished.'],['suck','shocked','BOWLZO. WE ARE LEAVING.'],['bowlzo','giggling','Best day ever, dude.']]};
+ 'bark-end3':[['loki','calm','Stay alive in there, little one. I know the way in.'],['loki','cold','And you. Hoover. We are not finished.'],['suck','shocked','BOWLZO. WE ARE LEAVING.'],['bowlzo','giggling','Best day ever, dude.']],
+ 'loki-a':[['kc','angry','Whatever happens in there, Mylo: I was never scared.'],['mylo','scared','Your tail is between your legs.'],['bowlzo','giggling','So this is the shredder, little dudes. It shreds. That’s, like, its whole thing.'],['mylo','scared','LOKI!!!']],
+ 'loki-b':[['bowlzo','panicking','Nope. Nope nope nope. Conveyor belt! Take them away! GO!'],['loki','cold','How many machines are in this building?'],['bowlzo','confused','Like... all of them?'],['loki','calm','Good.']],
+ 'loki-g1':[['loki','calm','You are tall.'],['loki','cold','That is all you are.']],
+ 'loki-g2':[['kc','worried','LOKI! THAT ONE ATE A BUS!'],['loki','calm','Then it is full.']],
+ 'loki-g3':[['bowlzo','panicking','Okay okay okay. We have a DRAGON. Dude. It’s leaf blowers. It’s SO loud.'],['loki','proud','Finally.']],
+ 'loki-end':[['mylo','happy','That was... you just... how did you...'],['kc','cool','I had it under control.'],['loki','calm','The one with the bag still has your humans, little one. He is not mine. He is yours.'],['mylo','scared','Mine? Me? The whole vacuum?'],['loki','calm','Stand up straight.']]};
 Object.assign(exports,{TALK});

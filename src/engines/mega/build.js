@@ -37,8 +37,13 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   shaft(h,o={}){const w=o.w||4,nf=f-h;room(c,w+1,h+RH);ground(c,w+1);for(let y=nf-2;y<f-4;y++)set(c,y,'#');foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w+1;room(c,2);ground(c,2);c+=2;},
   talk(id,dx=0){things.push({k:'talk',id,x:(c+dx)*T,y:f*T});},
   hint(s,n=9,dx=0){things.push({k:'hint',s,x:(c+dx)*T,y:f*T,w:n*T});},
+  // ---- Loki's level: a room that shuts until the swarm is gone, the run from the dragon, the cages
+  swarm(n,o={}){P.flat(n,o);things.push({k:'swarm',x:(c-n)*T,y:f*T,F:f*T,w:n*T,count:o.count||14,kinds:o.kinds||['vacling'],max:o.max});},
+  intro(dx){things.push({k:'intro',x:(c+dx)*T,y:f*T});},
+  chaseOn(){zone={cx:c};},chaseOff(){things.push({k:'chase',x:zone.cx*T,x1:(c-2)*T,y:f*T});zone=null;},
+  outro(n){P.flat(n);things.push({k:'outro',x:(c-n+6)*T,cx:(c-n/2)*T,y:f*T});},
   capsule(part){P.flat(9);things.push({k:'capsule',part,x:(c-4.5)*T,y:f*T});},
-  mid(k,o={}){P.boss(k,{...o,mid:1});const g=things[things.length-1],x=Math.round(g.R/T);for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)if(i){set(x+i,y,' ');}for(let y=f-3;y<f;y++)set(x,y,' ');if(out)for(let i=0;i<4;i++)for(let y=f;y<H;y++)set(x+i,y,'#');things.push({k:'gate',exit:1,x:x*T,y:(f-3)*T,w:T,h:3*T});RH=R.rh||9;},
+  mid(k,o={}){P.boss(k,{...o,mid:1});const g=things[things.length-1],x=Math.round(g.R/T);for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)if(i){set(x+i,y,' ');}for(let y=f-3;y<f;y++)set(x,y,' ');if(!out)for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)BK[y][x+i]='y';if(out)for(let i=0;i<4;i++)for(let y=f;y<H;y++)set(x+i,y,'#');things.push({k:'gate',exit:1,x:x*T,y:(f-3)*T,w:T,h:3*T});RH=R.rh||9;},
  // the prisoner: on a ledge off the way, somebody the winner may keep
   cage(o={}){const n=o.n||8;room(c,n,RH+3);ground(c,n);for(let i=0;i<3;i++)set(c+4+i,f-(o.up||6),'#');set(c+1,f-3,'=');set(c+2,f-3,'=');things.push({k:'cage',x:(c+5.5)*T,y:(f-(o.up||6))*T,hp:6});c+=n;},
   shard(x,up){item('shard',c+x,f-up);},item(i,x,up=0){item(i,c+x,f-up);},
@@ -46,7 +51,7 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
   boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
- P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint'.split(' ').includes(n)&&n!=='boss')mark(n);}
+ P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint intro chaseOn chaseOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
