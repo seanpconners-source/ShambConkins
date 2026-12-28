@@ -35,4 +35,4 @@ Which plays where: `OWN`, `moment` and `SCENE` in src/engines/megaShamb.js.
 
 Kept for the last world (batch 8 of docs/MEGA-MYLO-PLAN.md; set `used` to 1 in the tool): 26 Sigma Stage 3, 27 Sigma Stage 4 (inside the bag), 28 Sigma 1
 (Suckulon's first form), 29 Sigma Rebirth (he comes back), 30 Sigma 2 (second form), 32 Ending, 33 Cast Roll, 34 Staff Roll.
-Song 1, the logo jingle (`logo`), plays under the SEANCON logo before the title (src/engines/mega/seancon.js: the letters land on its notes).
+Song 1, the logo jingle (`logo`), plays under the SEANCON logo before the title (src/engines/mega/seancon.js: it fades in over the notes and shimmers on the last chime).

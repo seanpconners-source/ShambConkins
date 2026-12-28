@@ -1,8 +1,8 @@
-// The company logo before the title of Mega Mylo (owner, Dec 28: "the Capcom logo at the beginning but it says seancon", then "more of a parody of the Capcom logo.
-// Needs to look closer"): fat flat yellow letters with slab feet and hooked ends in one solid blue block, all seven drawn here by hand in that style.
-// The jingle (mm-logo, 3.4 s) is a run of notes 0.08 s apart from NOTE0, then one last chord at CHORD: every third note a letter lands in the colours of the run,
-// on the chord the word flashes and stays yellow on blue, and a gleam goes over it.
-const NOTE0=.12,BEAT=.08,CHORD=2.1,LEN=3.5,WORD='SEANCON',YELLOW='#ffcb08',BLUE='#0d4fa8',EDGE=23.5;
+// The company logo before the title of Mega Mylo, done the way the 16-bit Capcom one was (owner, Dec 28: "it fades in during the sound and shimmers top to bottom on
+// the final chime. look at this and match it!!", the SNES logo intro): seven letters drawn here by hand (slab feet, hooked ends) in one solid blue block, filled like
+// polished gold in two halves with a hard line across the middle, each half getting lighter downwards. It comes up out of the black in 16 steps while the notes of the
+// jingle run (mm-logo, 3.4 s, notes from NOTE0, last chime at CHORD); on the chime the shades roll down through both halves once, white light first, and settle again.
+const NOTE0=.12,CHORD=2.1,LEN=3.5,FADE=1.75,SHINE=.95,WORD='SEANCON',BLUE='#2647ad',EDGE=23.5;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // letters 100 high (round ones a little over): [width, path, gap to the next]; holes are cut with the even-odd rule
 const C_='M96 16L78 34.5Q74.5 36.5 71.5 32Q75.5 27 73 21Q69 12 54 12C36 12 27 27 27 46C27 70 42 84.5 63 84.5Q80 84.5 86 75L92 75L92 100L58 100C25 100 0 75 0 47C0 18 25 -3 55 -3C72 -3 88 5 96 16Z';
@@ -15,19 +15,22 @@ const SHAPES={S:[90,'M85 16L68 33.5Q64.5 35.5 61.5 31Q65 26 62.5 20.5Q58.5 12 46
 const POCKET={S:[6,30,70,60],E:[20,8,62,84],A:[28,55,50,56.7],C:[28,14,76,72],O:[24,8,67,86]};
 let paths=null;
 function layout(){if(!paths){let X=0;paths=[...WORD].map(c=>{const [w,d,gap]=SHAPES[c],q={x:X,w,c,p:new Path2D(d)};X+=w+gap;return q;});const z=paths[paths.length-1];paths.wide=z.x+z.w;}return paths;}
+// the shades of the upper and the lower half, dark to white [r, g, b]; at rest a half goes from its first shade to REST
+const GOLD=[[[186,132,12],[232,186,10],[252,232,40],[255,248,170],[255,255,255]],[[104,56,0],[164,100,4],[214,156,34],[246,218,140],[255,250,236]]],REST=.88,MID=52;
+const shade=(half,f)=>{const L=GOLD[half],p=clamp(f,0,1)*(L.length-1),i=Math.min(L.length-2,p|0),b=p-i;return `rgb(${L[i].map((v,n)=>Math.round(v+(L[i+1][n]-v)*b))})`;};
+// v = 0 the top of a half .. 1 its foot, roll = 0 .. 2 how far the shades have rolled down (up to white and back to dark, round and round)
+function bright(v,roll){const s=(((v*REST-roll)%2)+2)%2;return s<1?s:2-s;}
+// the word's two layers once per size, sharp at any scale
+let art=null;
+function word(k){if(art&&art.k===k)return art;const L=layout(),pad=16,w=Math.ceil((L.wide+pad*2)*k),h=Math.ceil((100+pad*2)*k),make=f=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.scale(k,k);x.translate(pad,pad);x.lineJoin='miter';x.miterLimit=3;L.forEach(q=>{x.save();x.translate(q.x,0);f(x,q);x.restore();});return c;};
+ return art={k,w,h,pad,gold:make((x,q)=>x.fill(q.p,'evenodd')),back:make((x,q)=>{x.lineWidth=EDGE;x.strokeStyle=x.fillStyle=BLUE;x.stroke(q.p);x.fill(q.p);const b=POCKET[q.c];if(b)x.fillRect(...b);})};}
+function paint(A,roll){const g=A.gold.getContext('2d'),top=-3,foot=104,gr=g.createLinearGradient(0,top,0,foot),at=y=>(y-top)/(foot-top);g.globalCompositeOperation='source-in';
+ for(let half=0;half<2;half++){const a=half?MID:top,b=half?foot:MID;for(let i=0;i<=16;i++)gr.addColorStop(at(a+(b-a)*i/16),shade(half,bright(i/16,roll)));}
+ g.fillStyle=gr;g.fillRect(-A.pad,-A.pad,A.w/A.k,A.h/A.k);A.roll=roll;}
 // t = seconds into the jingle
-function drawSeancon(x,W,H,t){const L=layout(),k=Math.min(W*.88/(L.wide+24),H*.36/100),X0=W/2-L.wide*k/2,Y0=H*.47-50*k,note=(t-NOTE0)/BEAT,lit=t>=CHORD,u=t-CHORD,out=clamp((LEN-t)/.4,0,1);
- x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);x.lineJoin='miter';x.miterLimit=3;
- const each=f=>L.forEach((q,i)=>{const a=note-i*3;if(a<0)return;const e=1-Math.pow(1-clamp(a/3,0,1),3);x.save();x.translate(X0+(q.x+q.w/2)*k,Y0+50*k);x.scale(k*(1+(1-e)*1.8),k*(1-(1-e)*.4));x.translate(-q.w/2,-50);f(q,i,a,e);x.restore();});
- // the blue block first, for the whole word, so no letter's edge ever lies on its neighbour
- each(q=>{x.lineWidth=EDGE;x.strokeStyle=BLUE;x.stroke(q.p);x.fillStyle=BLUE;x.fill(q.p);const b=POCKET[q.c];if(b)x.fillRect(...b);});
- each((q,i,a,e)=>{x.globalAlpha=clamp(e*1.3,0,1);if(lit)x.fillStyle=YELLOW;else{/* the run: one colour step a note, a wave from left to right */const h=Math.floor(note)*26-i*30,g=x.createLinearGradient(0,0,0,100);g.addColorStop(0,`hsl(${h},95%,80%)`);g.addColorStop(.55,`hsl(${h+15},95%,58%)`);g.addColorStop(1,`hsl(${h+35},92%,46%)`);x.fillStyle=g;}
-  x.fill(q.p,'evenodd');const w=lit?Math.exp(-u*6):clamp(1-a/3,0,1);if(w>.02){x.fillStyle=`rgba(255,255,255,${w})`;x.fill(q.p,'evenodd');}
-  // the gleam
-  if(lit&&u>.18&&u<1){x.clip(q.p,'evenodd');const gx=(u-.18)/.62*(L.wide+160)-80-q.x;x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(gx,-5);x.lineTo(gx+34,-5);x.lineTo(gx+4,105);x.lineTo(gx-30,105);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(gx+46,-5);x.lineTo(gx+56,-5);x.lineTo(gx+26,105);x.lineTo(gx+16,105);x.fill();}});
- // the little mark in its circle, an S for Sean
- if(lit){x.save();x.globalAlpha=clamp(u*3,0,1);x.translate(X0+(L.wide+33)*k,Y0+4*k);x.scale(k,k);x.strokeStyle=x.fillStyle=BLUE;x.lineWidth=2.6;x.beginPath();x.arc(0,0,14,0,7);x.stroke();x.scale(.185,.185);x.translate(-45,-50);x.fill(L[0].p,'evenodd');x.restore();}
- // a star where the gleam leaves
- const s=u>.66?Math.max(0,Math.sin(clamp((u-.66)/.5,0,1)*Math.PI)):0;if(s>0){x.translate(X0+(L.wide-4)*k,Y0+4*k);x.rotate(u*1.2);x.fillStyle='#fff';const R=62*k*s;x.beginPath();for(let i=0;i<8;i++){const r=i%2?R*.1:R,a=i*Math.PI/4;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.fill();}
- x.restore();if(out<1){x.fillStyle=`rgba(0,0,0,${1-out})`;x.fillRect(0,0,W,H);}}
+function drawSeancon(x,W,H,t){const L=layout(),dpr=x.getTransform().a||1,k=Math.min(W*.84,H*1.3)/(L.wide+24),A=word(k*dpr),X=W/2-(L.wide/2+A.pad)*k,Y=H*.48-(50+A.pad)*k,w=A.w/dpr,h=A.h/dpr,/* a little ahead, so the white is there with the chime */u=clamp((t-CHORD+.22)/SHINE,0,1),roll=u<1?Math.pow(u,.8)*2:0;
+ const up=Math.floor(clamp((t-NOTE0)/FADE,0,1)*16)/16,out=Math.ceil(clamp((LEN-t)/.4,0,1)*16)/16;
+ if(A.roll!==roll)paint(A,roll);
+ x.save();x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(A.back,X,Y,w,h);x.drawImage(A.gold,X,Y,w,h);
+ const dark=1-up*out;if(dark>0){x.fillStyle=`rgba(0,0,0,${dark})`;x.fillRect(0,0,W,H);}x.restore();}
 Object.assign(exports,{drawSeancon,LEN});
