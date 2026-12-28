@@ -39,6 +39,26 @@ function report() {const B = best(judged()), ok = B.filter(b => b.t), by = {}; f
 // ---- after the studio
 const FX = {
   // Mega Mylo: a helmet's little speaker, a legend's cave, a vacuum cleaner's throat (motor flutter, metal pipe), a small glass bowl, a machine
+  // the cartoon cast (owner, Dec 28: "think more like sonic the hedgehog cartoon voices"): library voice, then higher / lower and faster. Names = the ones on his picking page
+  zip: 'rubberband=pitch=1.16:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  rocket: 'rubberband=pitch=1.2:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  scooter: 'rubberband=pitch=1.18:tempo=1.18:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  button: 'rubberband=pitch=1.1:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  squeaker: 'rubberband=pitch=1.26:tempo=1.1:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  pip: 'rubberband=pitch=1.0:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  rascal: 'rubberband=pitch=0.95:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  roxy: 'rubberband=pitch=1.0:tempo=1.06:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  skye: 'rubberband=pitch=1.05:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  blaze: 'rubberband=pitch=1.12:tempo=1.1:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  coco: 'rubberband=pitch=1.1:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  kiwi: 'rubberband=pitch=1.1:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  ruby: 'rubberband=pitch=1.1:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  shadowpaw: 'rubberband=pitch=0.86:tempo=1.02:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
+  ace: 'rubberband=pitch=0.88:tempo=1.04:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
+  maverick: 'rubberband=pitch=0.92:tempo=1.06:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
+  thunder: 'rubberband=pitch=0.86:tempo=1.02:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
+  highland: 'rubberband=pitch=1.06:tempo=1.1:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
+  outback: 'rubberband=pitch=0.95:tempo=1.08:formant=shifted,highpass=f=80,bass=g=2:f=120,treble=g=2:f=3400,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.5,aecho=0.95:0.5:67|131:0.1|0.06',
   suit: 'highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.4:14:0.18',
   legend: 'rubberband=pitch=0.92,bass=g=3:f=120,apad=pad_dur=0.9,treble=g=2:f=3200,aecho=0.95:0.5:61|113|179:0.12|0.08|0.05',
   vacuum: '[0]asplit=2[a][b];[a]rubberband=pitch=0.88,tremolo=f=27:d=0.13[a1];[b]rubberband=pitch=0.62,volume=0.24[b1];[a1][b1]amix=2:normalize=0,volume=1.25,asoftclip=type=tanh,bass=g=3:f=110,treble=g=3:f=3000,apad=pad_dur=0.5,aecho=0.95:0.5:11|67|127:0.18|0.1|0.06',
