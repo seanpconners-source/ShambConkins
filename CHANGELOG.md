@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.109.1
+**The unfinished Test Game**
+- **No more black screen at the start.** It needs about a third less memory while it loads. If a phone still drops the 3D graphics, the game says so and starts over by itself, with lighter graphics if it has to.
+- **LIGHT GRAPHICS** on page 2 of its settings, for phones that struggle.
+- **A new loading screen** with drifting pictures and its own music.
+
 ## v0.109.0
 **Heavy Metal: Louder Than Hell, hyper violent**
 - **New faces under every helmet.** Everybody is drawn in ink now, like the rest of the comic, on a body with a real neck: steel and spikes, a torn flight jacket with a fur collar, a ripped shirt, bare muscle. Mouths move when they talk. On the comic pages, the radio, the helmets page and in flight.
