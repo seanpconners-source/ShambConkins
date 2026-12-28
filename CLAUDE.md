@@ -26,7 +26,7 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   `packs/` (newer game packs, loaded lazily), `levels.js`/`levelCard.js` (levels & title cards),
   `warpBoards.js`/`warpFx.js` (warp zones), `bossGate.js` + `data/bosses.js` + `engines/boss*.js` (bosses),
   `contentPolicy.js` (builds the active catalog of characters/items/trivia), `profile.js` (unlock rules, saves),
-  `persistence.js` (`validRun` save validation), `audio.js`/`music.js` (WebAudio) + `musicGen.js` (generative board score).
+  `persistence.js` (`validRun` save validation), `audio.js`/`music.js` (WebAudio), recorded music `realMusic.js` + `data/gameMusic.js` (songs chosen in `tools/music/songs.json`, made by `tools/music/band.py`; `musicGen.js` = the old generated score, only for the Game Boy board).
 - Writing a minigame: read `docs/ENGINE_GUIDE.md` first.
 - Art made with ChatGPT: `docs/art-for-gpt/START-HERE.md` (areas, rules, to-do lists via `node tools/gpt-art-todo.mjs`);
   the owner uploads finished pictures to `art-inbox/<area>/`, Claude imports them (steps at the end of that file).
@@ -72,7 +72,7 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   `local:true` for this phone's own menus); a new board visual calls `fx('name',...)` (`src/netHooks.js`) and gets a
   handler in `FX` in netBoard.js; interactive overlays other than dialogs (like the Pokémon Game Boy) run through `netTask`.
 - Character photos are looked up online at runtime (Wikipedia page in the character's `actor` field);
-  offline they fall back to an emoji placeholder. Don't add copyrighted melodies (music uses public-domain tunes).
+  offline they fall back to an emoji placeholder. Don't add copyrighted melodies; recordings only with a licence that lets a game ship them (CC0, CC BY, CC BY-SA) and a credit.
 - Git: develop on the session's designated branch, commit with clear messages, push; never force-push,
   reset, or discard the owner's work without explicit permission. The owner sometimes pushes art directly:
   `git pull --rebase` before pushing if rejected. `TESTver` is the integration branch the owner playtests: when asked to

@@ -21,7 +21,7 @@ function bulbs(g,b,r,n,t,lit){const per=2*(b.w+b.h);for(let i=0;i<n;i++){let d=i
 function createKit(s,{kind,bg='#14062e',clips=[],song=null}={}){
  const [c,x]=s.canvas(900,560,{fill:true});const fb=fullBleed(s,{bg});
  const net=isOnline(s)?s.online:null,me=net?net.me:0,cpu=!net&&isCpu(s),board=s.origin==='board',names=s.players.map(p=>p.name||'Player');
- const snd=ST.createShowSound({clips,voice:kind,...(song?{song}:{})}),sfx=snd.sfx;names.forEach(n=>snd.wantName(n));holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
+ const snd=ST.createShowSound({s,clips,voice:kind,...(song?{song}:{})}),sfx=snd.sfx;names.forEach(n=>snd.wantName(n));holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
  const K={c,x,fb,net,me,cpu,board,names,snd,sfx,kind,t:0,cur:0,mode:'intro',curtain:0,introT:0,banner:null,hostSay:null,hurry:false,
   W:s.W,H:s.H,fs:14,top:40,wide:false,fold:false,hits:[],onTap:null,onDown:null,onMove:null,onUp:null,skill:()=>cpuSkill(s),money,txt,TAU};
  K.cast=ST.createCast();K.spots=null;K.floorY=null;

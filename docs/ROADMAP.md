@@ -19,6 +19,8 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner, Dec 27 2026: real music instead of the generated tunes
+- **R143** `[verify]` (v0.107.0) "Replace the generated midi music in the game (menus, boardgame, some games) with awesome royalty free actual audio... not what already has music, not the Atari-style games that emulate the real sounds." Done: ~250 recordings (tools/music/songs.json + band.py), listening page for the owner with "Swap it" + a note per song: read its marks (db collection `marks`) and change those songs in songs.json. Left as they are: Atari/arcade/Game Boy/DOOM/Simon/NES sound, everything the owner added.
 ### Owner, Dec 27 2026: Legends of the Hidden Temple
 - **R142** `[verify]` "The entire thing. Formatted exactly like the show with all games and everything... from the intro to the credits... look like a real broadcast": built (id `hidden-temple`, guide CH 52), unreleased. Open: GPT's pictures (233, `docs/art-for-gpt/HIDDEN-TEMPLE-ART.md`); real clips of Olmec or the show's theme only if the owner finds them (drop-in names in `src/engines/temple/sound.js`).
 ### Owner's notes, Dec 24 2026 (the everything round: "DO ALL OF THIS... dont stop until all of this is completed", then release with all unreleased work)

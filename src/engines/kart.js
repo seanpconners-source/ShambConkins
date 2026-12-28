@@ -190,7 +190,7 @@ async function kart(s){
   // engine hum per player kart
   const engines=[];{const ac=store.profile?.settings?.sound?audioContext():null;if(ac)try{for(const k of H.filter(mine)){const o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=600;g.gain.value=0;
     o.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o.start();o2.start();engines.push({k,o,o2,f,g,ac});}}catch{}}
-  let song=null;try{song=store.profile?.settings?.music?createKartMusic(s,audioContext(),St.theme.music,{transpose:battle?3:0}):null;}catch{}
+  let song=null;try{song=store.profile?.settings?.music?createKartMusic(s,audioContext(),St.theme.music,{transpose:battle?3:0,name:'kart-'+course.theme}):null;}catch{}
   cleanups.push(()=>song?.stop());
   let lastFrame=0;const mute=()=>{for(const e of engines)try{e.g.gain.setTargetAtTime(0,e.ac.currentTime,.03);}catch{}};
   const watchdog=setInterval(()=>{if(s.paused||document.hidden||performance.now()-lastFrame>250)mute();},200);cleanups.push(()=>clearInterval(watchdog));s.resetOnPause?.(mute);

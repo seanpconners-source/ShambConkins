@@ -15,7 +15,7 @@ const N=4,PCOL=['#58c8ff','#ff6a4a'],GREEN='#9dff7a',AMBER='#ffc94a';
 const BLOCK='Impact,"Arial Narrow Bold","Arial Black",sans-serif',MONO='ui-monospace,Menlo,Consolas,monospace';
 const PLACES=['Dunder Mifflin Compound, Scranton','Paddy’s Pub, South Philadelphia','Ten Forward, Sector 001','Springfield Tire Yard','Goon Docks, Astoria'];
 
-function makeSound(){
+function makeSound(s=null){const R=s&&require('src/realMusic.js').realTune(s,'stickdot');
  let a=null,sfx=null,mus=null,timer=null,next=0,bar=0,voices=[];
  const ready=()=>{if(!store.profile?.settings.sound&&!store.profile?.settings.music)return false;a=audioContext();if(!a)return false;if(!sfx){const comp=a.createDynamicsCompressor();comp.connect(a.destination);sfx=a.createGain();sfx.gain.value=.8;sfx.connect(comp);mus=a.createGain();mus.gain.value=.32;mus.connect(comp);}return true;};
  const noiseBuf=()=>{const b=a.createBuffer(1,a.sampleRate*.6,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;};let nb=null;
@@ -26,8 +26,8 @@ function makeSound(){
     if(k===0){const ch=CHORDS[Math.floor(bar/8)%4];for(const f of ch)for(const d of [-3,3]){const o=a.createOscillator(),g=a.createGain(),l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=520;o.type='sawtooth';o.frequency.value=f;o.detune.value=d*2;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+1.6);g.gain.linearRampToValueAtTime(.0001,t+8);o.connect(l).connect(g).connect(mus);o.start(t);o.stop(t+8.05);voices.push(o);}voices=voices.slice(-24);}
     next+=1;bar++;}}
  return {
-  music(){if(!ready()||!store.profile.settings.music||timer)return;next=a.currentTime+.1;bar=0;schedule();timer=setInterval(schedule,250);},
-  stop(){clearInterval(timer);timer=null;for(const o of voices)try{o.stop();}catch{}voices=[];},
+  music(){if(R){R.start();return;}if(!ready()||!store.profile.settings.music||timer)return;next=a.currentTime+.1;bar=0;schedule();timer=setInterval(schedule,250);},
+  stop(){R?.stop();clearInterval(timer);timer=null;for(const o of voices)try{o.stop();}catch{}voices=[];},
   shot(){if(!ready())return;const t=a.currentTime;burst(t,.14,.7,5200,500);thump(t,70,.16,.6);},
   burst(n=4){if(!ready())return;const t=a.currentTime;for(let i=0;i<n;i++){burst(t+i*.085,.1,.55,5000,600);thump(t+i*.085,75,.1,.45);}},
   sniper(){if(!ready())return;const t=a.currentTime;burst(t,.5,1,3800,160);thump(t,45,.6,.9);burst(t+.32,.8,.12,900,300,'bandpass');},
@@ -40,7 +40,7 @@ function makeSound(){
 
 async function modernStickDot(s){
  const [c,g]=s.canvas(680,780,{fill:true}),fb=fullBleed(s,{bg:'#070a06'});
- const snd=makeSound(),calm=!!store.profile?.settings.reducedMotion,cpu=isCpu(s);
+ const snd=makeSound(s),calm=!!store.profile?.settings.reducedMotion,cpu=isCpu(s);
  holdMusic(6*3600);s.cleanup(()=>{snd.stop();releaseMusic();});
  let state=newDots(N),busy=true,phase='title',T=0,titleWord=0,last=null,lineAge=1,streak=0,cut=null,banner=null,shake=0,flash=0,mapCanvas=null,mapKey='',hover=null,finishing=false;
  const parts=[],pops=[],feed=[],place=PLACES[Math.floor(s.random()*PLACES.length)],clock=`06:${String(10+Math.floor(s.random()*49))}:${String(10+Math.floor(s.random()*49))}`,day=1+Math.floor(s.random()*9);

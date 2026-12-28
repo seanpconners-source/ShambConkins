@@ -53,6 +53,8 @@ for(const k of ['wof:body','dv:body','wm:set-audience','music:ann-nm','music:cm-
 LATER['music:loht-']=['hidden-temple'];for(const k of ['music:cm-','clip:','music:tpir-v-ep-ad-','show:ad-','prize:'])(LATER[k]=LATER[k]||[]).push('hidden-temple');
 // the act-kit games of Dec 24: their own picture folders (assets/art/<kit>), and the 3D bodies some of them share
 const KITS={kart:'rainbow-road-kart kart-grand-prix-pass kart-time-trial rainbow-balloon-battle',elite:'pokemon-elite-four',paper:'paper-route',guts:'aggro-crag',pump:'housewives-pump',tequila:'tequila-bar',newly:'newlywed-spirit game-show-guide',temple:'hidden-temple game-show-guide',rpg:'shamb-golf-story',redrum:'redrum-words',grossman:'box-office-bomb',video:'movie-link',sur:'sur-last-call',work:'get-weird',lucy:'lucy-chocolates',gates:'gate-army',waste:'thunder-rally',metal:'louder-than-hell',mega:'mega-shamb',persia:'shamb-of-persia'},BODIES3D=['shamb-golf-story','shamb-of-persia','crash-chase','shamb-fighter'];
+LATER['music:boss-']=[];LATER['music:jb-shred']=['shred-hero'];LATER['music:jb-twist']=['tarantino-twist'];LATER['music:jb-buff']=['little-buff-boys'];
+LATER['music:jb-']=[];// the recorded songs of the board and the games (src/realMusic.js): each game's come in behind it, the board's as it goes
 for(const [k,id] of Object.entries(KITS))LATER['art:'+k+':']=id.split(' ');
 LATER['trun:'].push(...BODIES3D);for(const k of ['trun:props','trun:ptex'])LATER[k]=['rainbow-road-kart','kart-grand-prix-pass','kart-time-trial','rainbow-balloon-battle'];(LATER['art:body:']=LATER['art:body:']||[]).push(...BODIES3D);
 // a prefix with no games = files a game fetches one by one while it plays (Regis reading the question that's up, 180 MB in all): only "all songs" gets them ahead

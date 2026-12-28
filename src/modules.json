@@ -1013,7 +1013,11 @@
   "src/data/megaStory.js",
   "src/engines/mega/talk.js",
   "src/engines/mega/loki.js",
-  "src/engines/mega/scene.js"
+  "src/engines/mega/scene.js",
+  "src/realMusic.js",
+  "src/data/gameMusic.js",
+  "src/engines/beatSong.js",
+  "src/data/rhythmSongs.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

@@ -158,7 +158,8 @@ async function warriorsDD(s){
   riffs:()=>[262,330,392,523,392,523,659].forEach((f,i)=>snd(f,.16,{type:'sawtooth',vol:.05,delay:i*.12}))};
  // music: an original driving street groove (bass + drums), its key and tempo per chapter, harder at a boss
  let musicOn=false,beat=0,nextBeat=0,musicK=0,musicBoss=false;const BASS=[45,45,57,45,43,43,55,43,41,41,53,41,43,43,55,47];
- function musicTick(now){if(!musicOn||s.paused)return;const bpm=128+((musicK*7)%22)+(musicBoss?14:0),spb=60/bpm/2,tr=[0,-2,3,-5,2,-3,5,-1,1,4][musicK%10];if(nextBeat===0||nextBeat<now-1)nextBeat=now;
+ const RM=require('src/realMusic.js');let rm=null,rmName='';
+ function musicTick(now){const want='warriors-'+(musicBoss?'boss':musicK%4);if(RM.hasReal(want)){if(!musicOn){if(rm){rm.stop();rm=null;rmName='';}return;}if(want!==rmName){rm?.stop();rm=RM.realTune(s,want);rm.start();rmName=want;}return;}if(!musicOn||s.paused)return;const bpm=128+((musicK*7)%22)+(musicBoss?14:0),spb=60/bpm/2,tr=[0,-2,3,-5,2,-3,5,-1,1,4][musicK%10];if(nextBeat===0||nextBeat<now-1)nextBeat=now;
   while(nextBeat<now+.3){const d=Math.max(0,nextBeat-now),i=beat%16,f=440*Math.pow(2,(BASS[i]+tr-69)/12);
    snd(f,spb*.9,{type:'square',vol:.022,delay:d});if(i%4===0)snd(95,.12,{type:'sine',vol:.06,to:40,delay:d});if(i%8===4)noise(.1,.035,{f0:1800,delay:d});if(i%2===1||musicBoss)noise(.03,.012,{f0:8000,type:'highpass',delay:d});
    if(musicBoss&&i%4===2)snd(f*2,spb*.5,{type:'sawtooth',vol:.012,delay:d});beat++;nextBeat+=spb;}}

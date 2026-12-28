@@ -1,6 +1,7 @@
 # Changelog
 
-## Next release
+## v0.108.0
+**Mega Mylo: Rise of the Machines**
 - **Mega Mylo moves like Mega Man X**: a DASH button (low enough for tunnels, once more in the air), far jumps out of a dash, sliding down walls and kicking off them to climb. The picture is sharp on phones now.
 - **Mega Mylo has a new first level, New Bark City**: a highway through a city built by dogs, burst hydrants that throw you up, walls to climb, robot mailmen, dogcatchers, the Pound-o-Tron, and Lord Suckulon, the vacuum cleaner Mylo is afraid of. Somebody out of the old stories shows up at the end.
 - **Be Loki**: a whole level as the most dangerous dog there is. Sword, blaster, double jump, crowds of little vacuums, three giants to cut in half, and a dragon made of leaf blowers.
@@ -12,6 +13,16 @@
 - Mega Shamb: Rise of the Machines is now **Mega Mylo: Rise of the Machines**, and the hero is Mylo. Player 2 is KC.
 - Clue: Murder at Shamb Manor is now **Clue: Murder, He Drank**, at Drinkwater Manor.
 - Seanic's zones are now **Hungover Hill** and **Double Down**.
+
+## v0.107.0
+**Real music everywhere**
+- **The computer-made tunes are gone.** More than 250 real recordings play instead: funk, jazz, surf, bluegrass, disco, salsa, orchestra and metal, by 26 artists who let everybody use their songs. All of them sit at the same loudness, under the sound effects.
+- **Menus and board:** funk on the title screen, cool jazz for Mind, loud funk rock for Body, soul for Spirit, dread for Horror, dark synth for the Upside Down. Every warp zone has music of its own, from the Bond villain's lair to Dracula's Castle. Several songs take turns, so it doesn't get old.
+- **Title cards** open with real guitar riffs, "Gentlemen" with Mozart, and a new character arrives with a real fanfare.
+- **About 60 games:** the casino tables, Uno, Paddy's Pool, all twenty Shamb Kart courses, Paddy's Pub, The Warriors, Sean of a Gun, Mega Shamb, Golf Story, GUTS!, Traitors' Keep, Clue, boss fights and many more.
+- **Shred Hero, the Twist Contest and the Little Buff Boys play to real songs.** The notes were read off each song's own beat.
+- **The old machines still sound like themselves:** Atari, Pac-Man, Frogger, the Nintendo games, the Game Boy battles, DOOM and Simon keep their original beeps. Songs you added yourself stay exactly where they are.
+- The board shows the song's name and who plays it. All artists are listed under About.
 
 ## v0.106.1
 **New pictures in the Arcade and on the TV guide**

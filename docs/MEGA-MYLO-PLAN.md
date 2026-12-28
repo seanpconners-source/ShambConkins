@@ -1,5 +1,7 @@
 # MEGA MYLO: the big rebuild (plan + notes)
 
+Released so far: batches 1-4 in v0.108.0 (Dec 28). Next = batch 5.
+
 Read this first when you go on with it ("OK continue" = do the next unticked batch, then stop and report in a few lines).
 Owner, Dec 28: small batches (his usage is running low), good notes, commit + push after EVERY batch, release only when he says so.
 Game id stays `mega-shamb`. Files: `src/engines/megaShamb.js` (screens, drawing, HUD), `src/engines/mega/` (sim rules, build level pieces,

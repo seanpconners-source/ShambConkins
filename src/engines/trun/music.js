@@ -21,7 +21,11 @@ let SCALE=ZK[0].scale,ROOT=ZK[0].root,VIB=ZK[0].vib,ANVIL=0;
 // original flute phrases (scale degrees, -1 = rest), 16 steps each
 const PHRASES=[[4,-1,3,-1,2,-1,-1,-1,1,-1,2,-1,0,-1,-1,-1],[2,-1,4,-1,5,-1,4,3,2,-1,-1,-1,-1,-1,-1,-1],[5,-1,4,-1,2,-1,3,-1,4,-1,-1,-1,2,-1,1,-1],[0,-1,2,-1,3,-1,4,-1,6,-1,5,-1,4,-1,-1,-1]];
 
-function makeMusic(){SCALE=ZK[0].scale;ROOT=ZK[0].root;VIB=ZK[0].vib;ANVIL=0;
+function makeMusic(s=null){
+ // recordings (gameMusic.js 'trun'): one song a run; it holds its breath with the getaway and picks up a little speed with you
+ const R=s&&require("src/realMusic.js").realTune(s,'trun');if(R){let held=false,going=false;return {start(){if(going)return;going=true;if(!held)R.start();},setLevel(l){R.level(l>0?1:.8);R.rate([1,1,1.03,1.06][Math.max(0,Math.min(3,l|0))]);},setZone(){},
+  hold(h){held=!!h;R.level(held?0:1);if(!held&&going&&!R.playing)R.start();},stop(){going=false;R.stop();}};}
+ SCALE=ZK[0].scale;ROOT=ZK[0].root;VIB=ZK[0].vib;ANVIL=0;
  let a=null,bus=null,timer=null,step=0,next=0,level=0,held=false,noise=null,drone=null;
  const on=()=>!!store.profile?.settings.music;
  function ensure(){if(a)return true;if(!on())return false;a=audioContext();if(!a)return false;bus=a.createGain();bus.gain.value=.55;

@@ -226,7 +226,9 @@ async function buffBoys(s){
   await roundCard('ROUND 1 · SHOW \'EM WHAT YOU GOT','The host calls the poses: swipe each arrow as it hits the line');
   await scene('showem',[[0,'host','All right, boys, show \'em what you got!',{shout:true,pose:'yell'}]]);
   if(on)await nf.start('flex');
-  phase='flex';t0=t;SND.band(chart.map(c=>c.t),0);
+  phase='flex';t0=t;const callTimes=chart.map(c=>c.t);let flexBand=SND.band(callTimes,0),bandHeld=false;
+  // a pause stops the real band; it comes back in on the beat
+  const bandWatch=setInterval(()=>{if(!s.alive){clearInterval(bandWatch);flexBand?.stop();return;}if(!flexBand?.real)return;if(s.paused&&!bandHeld){bandHeld=true;flexBand.stop();}else if(!s.paused&&bandHeld){bandHeld=false;flexBand=SND.band(callTimes,Math.max(.001,t-t0));}},50);
   // cpu boy: schedule its swipes
   const cpuJobs=cpu?chart.map((cl,k)=>{const r=R.cpuFlex(Rc,skill);const d=r.wrong?R.DIRS.find(d=>d!==cl.dir):cl.dir;return {at:cl.t+r.dt,k,d};}):[];
   let lastCall=-1,hk=0,hyUntil=0;const total=chart[chart.length-1].t,HYPE=[['hype1','What a crop!'],['hype2','That\'s a crop! Look at this guy\'s horse chest! Look at that!'],['hype3','Look at this little brick shithouse!'],['hype4','Look at the old meathead! Woo!']];
@@ -239,7 +241,7 @@ async function buffBoys(s){
    for(const i of [0,1])if(P[i].bot&&local(i)){const s_=st[i],k=s_.next;if(k<chart.length&&el>=chart[k].t-.02)handlers.flex(i,chart[k].dir,t);}
    for(const i of [0,1]){if(on&&i===them)continue;const s_=st[i];for(let k=s_.next;k<chart.length;k++){if(s_.res[k])continue;if(el>chart[k].t+R.FLEX.good){judge(i,k,'miss');s_.next=k+1;}else break;}}
    if(el>chart[chart.length-1].t+1)break;await sleep(0);}
-  if(hyUntil)SND.duck(false);phase='between';
+  if(hyUntil)SND.duck(false);clearInterval(bandWatch);if(flexBand?.real)flexBand.stop();phase='between';
  }
  // the cpu calls handlers directly; let it bypass human() (handlers don't check)
  // ---------------------------------------------------------------- ROUND 2: GOOSE 'EM UP
@@ -307,7 +309,7 @@ async function buffBoys(s){
    for(const p of P){p.freeze=null;p.freezeT=0;p.hold=false;p.cpuBack=0;}
    if(on)await nf.start('stop'+k);if(!s.alive)return;
    phase='stop';cutAt=Infinity;host.pose='point';say('music',{shout:true});t0=t+.6;await sleep(.6);
-   music=true;const beat=60/(118+k*6),beats=[];for(let b=0;b*beat<ch.run+.5;b++)beats.push(b*beat);band=SND.band(beats,0);
+   music=true;const beat=60/(118+k*6),beats=[];for(let b=0;b*beat<ch.run+.5;b++)beats.push(b*beat);band=SND.band(beats,0);const stopWatch=setInterval(()=>{if(!s.alive||s.paused){band?.stop();if(!s.alive)clearInterval(stopWatch);}},50);
    const cr=cpu?R.cpuFreeze(Rc,skill):null;if(cpu)P[1].hold=true;let faked=false;
    while(s.alive){const el=t-t0;
     if(ch.fake!=null&&!faked&&el>=ch.fake){faked=true;host.pose='mad';bubble={text:'STOP THE… no, keep it going!',t:1.6,who:'host'};SND.say('stop the',{shout:true,pitch:190});
@@ -317,9 +319,9 @@ async function buffBoys(s){
     // flexing pays while the music plays
     for(const i of [0,1])if(local(i)&&P[i].hold){P[i].holdAcc+=1/60*R.STOP.holdPts;const n=Math.floor(P[i].holdAcc);if(n>0){P[i].holdAcc-=n;addScore(i,n);}if(P[i].poseT<=0)pose(i,(t*2|0)%2?'biceps':'crab',.5);}
     if(el>=ch.run)break;await sleep(0);}
-   if(!s.alive)return;
+   if(!s.alive){clearInterval(stopWatch);return;}
    // STOP THE MUSIC. HARD!
-   music=false;band?.stop();SND.SFX.cut();cutAt=t;host.pose='mad';fx.shake(5);
+   music=false;clearInterval(stopWatch);band?.stop();SND.SFX.cut();cutAt=t;host.pose='mad';fx.shake(5);
    {const key=k%2?'stop-c':'stop-a',line=k%2?'All right, stop the music. Stop music!':'Okay, STOP THE MUSIC!';bubble={text:line,t:1.6,who:'host'};if(SND.hasClip(key))SND.clip(key);else SND.say('stop the music hard',{shout:true,pitch:200});}
    for(const i of [0,1])if(local(i)&&!P[i].hold)P[i].freeze='STILL';
    const cpuLet=cpu?cutAt+cr.react:0;

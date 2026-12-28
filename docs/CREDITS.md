@@ -317,3 +317,35 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - zap: "Lightning Gun Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/881279/
 - power: "Force Field Power Up" by Qvantor, https://freesound.org/people/Qvantor/sounds/886823/
 - horn, cheer: the city game's own mws-horn-1/-2 and mws-cheer-1/-2 (credited above). gong, orb, hum and the whoosh of a near miss are made from scratch.
+
+<!-- MUSIC (written by tools/music/band.py) -->
+## The music (assets/music/jb-*, mc-* and the drop-ins named in docs/SOUND-SOURCES-MUSIC.md)
+Real recordings by the artists below, each under the licence named (https://creativecommons.org/licenses/by/4.0/ and its older versions, https://creativecommons.org/licenses/by-sa/4.0/, https://creativecommons.org/publicdomain/zero/1.0/). Cut to length, faded and levelled by us. Every song with its own link: docs/SOUND-SOURCES-MUSIC.md. The same credits are on the game's About card.
+
+- **1000 Handz** (freemusicarchive.org): CC BY 4.0: "Brass Railing", "First Funk", "Fun House", "Incursion", "Kyoto", "Midnight Circuit", "Nightcrawler", "Rearview", "Shogun", "Special Forces", "Superwave", "The Alchemist", "Water Cooler"
+- **Advent Chamber Orchestra** (freemusicarchive.org): CC BY-SA 3.0: "Mozart - Eine Kleine Nachtmusik allegro"
+- **CleytonKauffman** (opengameart.org): CC0: "Underwater Theme"
+- **cynicmusic** (opengameart.org): CC0: "Battle Theme A", "Town Theme RPG"
+- **David J. Barrios** (freemusicarchive.org): CC BY 4.0: "Epic Instrumental Melodic Metal - "IGNISERRATA""
+- **Echo Fury** (freemusicarchive.org): CC BY-SA 4.0: "Burning In My Heart", "Gear Crush", "Static"
+- **Geoff Harvey (Purple Planet Music)** (freemusicarchive.org): CC BY 4.0: "Action Strike", "Battle Plan", "Candy Club", "Carry on Smiling", "Catalyst", "Chainsaw", "Chase Me", "Chill Factor", "Coconut Island", "Cool Struttin'", "Curse of the Manor", "Dance Of Death", "Dark Goddess", "Dreaming in the Stars", "Electro Motion", "Elimination Round", "Epic Day of Reckoning", "Get Happy", "Get Jazz", "Haunted", "Heavy Brigade", "Hubbub", "Illuminati Conspiracy", "Indonesian Epic", "Jump Up", "Just Snooping Around", "Last Minute Rush", "Lazy Days", "Light Em Up", "Light Tribal Dance", "Lounge Lizard", "Lucky Go Lightly", "Make It So", "Making Light Work", "Mass Mania", "Meat Grinder", "Midnight in the Chapel", "Molten Alloy", "Mouse Investigation", "New York Skyline", "Nuclear Fusion", "Off to work we go", "Olympian", "On the Loose", "Playdate", "Playing In The Sun", "Plucky Comedy", "Possessed Doll", "Predator", "Protection Racket", "Reach For The Sky", "Rescue Mission", "Resist the Zombies", "Riddle of the Old Library", "Rise Above", "Shenanigans", "Smile On", "Sneaky Jazz Loop", "Soft Shoe Shuffle", "Soul Food", "Spirit Of Success", "Take Four", "Teaching Monkeys", "Telling the Story", "The Big Score", "The Fun Train", "The Getaway", "The View from the Castle", "Toys On the Run", "Trail Of The Incas", "Victory", "Welcome to the Plaza"
+- **HoliznaCC0** (freemusicarchive.org): CC0: "Make Funk"
+- **Jahzzar** (freemusicarchive.org): CC BY-SA 3.0: "Siesta"; CC BY-SA 4.0: "Take Me Higher"
+- **Jason Shaw (Audionautix)** (audionautix.com): CC BY 4.0: "Pentagram"
+- **John Bartmann** (freemusicarchive.org): CC BY 4.0: "Delorean Takes Flight", "FWD BK BK KICK", "Let's Skate The Prom", "Polygon Skies", "Rock And Recess", "Space Age Boogie Machine", "Strike At The Heart", "Superbike XXL", "Under The Gun"; CC0: "Elderberry Flavored Game Disco", "Four Grown Men In A Garage", "Gameshow Brazz", "Groovy Dadness", "Happy African Village", "Hardcore Orchestral Dubstep", "Jazzy Detective", "Safari Time", "Uncle Funkster"
+- **Joseph Sacco** (freemusicarchive.org): CC BY 4.0: "Digital Drive"
+- **Kevin MacLeod** (incompetech.com): CC BY 4.0: "Accralate", "Adventures in Adventureland", "Aggressor", "Artifact", "Aurea Carmina", "Backbay Lounge", "Beachfront Celebration", "Black Vortex", "Boogie Party", "BossaBossa", "Burn The World Waltz", "Call to Adventure", "Celtic Impulse", "Cheery Monday", "Clash Defiant", "Cool Rock", "Cretaceous Dawn", "Cuban Sandwich", "Danger Storm", "Deadly Roulette", "Dentaneosuchus Hunt", "Desert City", "Disco con Tutti", "Disco Medusae", "Drankin Song", "EDM Detection Mode", "Exhilarate", "Exotic Battle", "Failing Defense", "Five Armies", "Four Beers' Polka", "Funkorama", "Glitter Blast", "Gloom Horizon", "Griphop", "Hall of the Mountain King", "Happy Bee - Surf", "Heroic Reception", "Hidden Wonders", "Highlight Reel", "Hot Pursuit", "Island Meet and Greet", "Jingle Bells", "Killers", "Lobby Time", "Local Forecast - Elevator", "Malicious", "Malt Shop Bop", "Maple Leaf Rag", "Marty Gots a Plan", "Master of the Feast", "Metalmania", "Mystery Bazaar", "Neolith", "Newer Wave", "Night Cave", "Night in Venice", "No Frills Salsa", "Obliteration", "OctoBlues", "On Hold for You", "Paradise Found", "Poppers and Prosecco", "Private Eye", "Raving Energy (faster)", "River Valley Breakdown", "Rollin at 5", "Royal Banana", "Run Amok", "Sauropod Spotting", "Smoking Gun", "Smooth Lovin", "Spy Glass", "Spy Groove", "Stoneworld Battle", "Surf Shimmy", "The Curtain Rises", "Ultralounge", "Unholy Knight", "Up on a Housetop", "Vadodora", "Voltaic", "Wepa", "Whiskey on the Mississippi", "Who Likes to Party", "Winner Winner!", "Zanzibar", "Zazie"
+- **Lemon Knife** (freemusicarchive.org): CC BY 4.0: "Diplomat Motel (Instrumental)", "Zen in Motion (Instrumental)"
+- **Loyalty Freak Music** (freemusicarchive.org): CC0: "Dance Robot ACTIVATE", "Ghost Surf Rock", "Last Energy For The Day"
+- **maxstack** (opengameart.org): CC BY-SA 3.0: "Through Space"
+- **Mr Smith** (freemusicarchive.org): CC BY 4.0: "AB-CD", "Action", "Badass", "Badlands", "Barn Party", "Chi Town Funk", "Cool Beans", "Dark n Funky", "Dirty Beat", "Django", "Dog Town Hustle", "Drive 5", "Gearing Up", "Hellafunk", "Jungle Fever", "Jungle Walk", "Kick It", "Neo Soul", "Punk Rock Holiday", "Ranchero", "Rat Rod", "Raw", "Run Hard", "Shanty", "Sidewinder", "Stomp", "The  New West", "The Job", "Two Step Daisy Duke", "Western Drift", "Zoot"
+- **Scott Joplin** (freemusicarchive.org): PD: "The Entertainer (1902, piano roll)"
+- **Shane Ivers** (freemusicarchive.org): CC BY 4.0: "Al Andalus", "Bossy Boots", "Happy Clappy Ukulele", "It's Not Over 'Til The Bossa Nova"
+- **Six Umbrellas** (freemusicarchive.org): CC BY-SA 4.0: "Monument"
+- **Sláinte** (freemusicarchive.org): CC BY-SA 3.0: "Denis Murphy's Polka. I'll Tell Me Ma. John Ryan's Polka", "Maid Behind the Bar"
+- **Soularflair** (freemusicarchive.org): CC BY 4.0: "SHADENFREUDE OVERDRIVE (rock/metal, instrumental)", "The Department Of Just Us (metal, progressive, instrumental)"
+- **Tommaso Motteran** (freemusicarchive.org): CC BY 4.0: "Japanese Progressive Metal Battle Music | Sci-Fi Fantasy"
+- **Tri-Tachyon** (freemusicarchive.org): CC BY 4.0: "Digital Mk. 2"
+- **U.S. Army Blues** (freemusicarchive.org): PD: "Main Stem"
+- **Veslair music** (freemusicarchive.org): CC BY 4.0: "Elves on Roller Skates", "Snowball Skirmish", "Velvet Snowfall"
+<!-- /MUSIC -->

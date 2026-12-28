@@ -597,7 +597,7 @@ async function paddysPool(s){
  if(arcade)game=hall.set.game;const gameNow=game;
  const race=story?story.race||1:arcade?hall.set.race:net?1:1;
  if(net){if(me===0){const st={t:loadout.table.id,f:loadout.felt.id,b:loadout.balls.id};net.send({setup:st});S.setupDone=true;}net.send({cue:loadout.cue.id});const t0=t;await until(()=>S.setupDone||t-t0>6);}
- if(showDecor('jukebox'))snd.music(true);s.cleanup(()=>snd.music(false));
+ if(showDecor('jukebox'))snd.music(true,'jukebox');s.cleanup(()=>snd.music(false));
  S.m=RU.newMatch(gameNow,{race,breaker:rackRand(0)()<.5?0:1});S.turnsThisRack=[0,0];newRack();S.phase='intro';
  banner(gameNow==='eight'?'8-BALL':'9-BALL',`${name(S.m.turn)} breaks${race>1?` · race to ${race}`:''}`,'#ffd23f',2);
  await wait(.6);newTurn();S.lastTurn=S.m.turn;S.turnAt=t;

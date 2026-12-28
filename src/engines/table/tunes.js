@@ -1,7 +1,7 @@
 // Background tunes for the table games (rummy, liar's dice, checkers, chess...): short public-domain melodies and a few of our
 // own, played by a tiny WebAudio band (no recordings). A tune = {bpm, voices:[{inst, vol, notes}]}; notes = "A4/1 D3+A3/2 -/1":
 // name + octave, "+" for chords, "/" beats, "-" rest, "|" is ignored. Every voice loops on its own length (keep them equal).
-// createTune(s,name) -> {start,stop,level(v),playing}: follows Settings (music) and pauses with the game.
+// (Recordings replace them where src/data/gameMusic.js names some.) createTune(s,name) -> {start,stop,level(v),playing}: follows Settings (music) and pauses with the game.
 const {store}=require('src/state.js');
 const {audioContext}=require('src/audio.js');
 
@@ -46,7 +46,10 @@ const TUNES={
   {inst:'bell',vol:.05,notes:'-/1 C5/.5 E5/.5 G5/1.5 E5/.5 D5/3 -/1 -/1 Bb4/.5 D5/.5 G5/1 F5/1 E5/3 -/1 -/1 C5/.5 E5/.5 A5/1.5 G5/.5 E5/3 -/1 D5/1 E5/.5 D5/.5 Bb4/1 G4/1 C5/4'},
   {inst:'drum',vol:.06,notes:rep('h/.5 h/.5 s/.5 h/.5 h/.5 s/.5 h/.5 h/.5',8)}]}};
 
-function createTune(s,name){let T=typeof name==='string'?TUNES[name]:name,a=null,out=null,id=null,lp=null,nb=null,level=1;const on=()=>!!store.profile?.settings.music&&store.profile?.settings.casinoMusic!==false;
+function createTune(s,name){
+ // real recordings first (src/realMusic.js): a tune with songs of its own never plays the little band below
+ const real=require('src/realMusic.js').realTune(s,typeof name==='string'?'table-'+name:String(name?.id||''),{on:()=>store.profile?.settings.casinoMusic!==false||!(typeof name==='string')});if(real)return real;
+ let T=typeof name==='string'?TUNES[name]:name,a=null,out=null,id=null,lp=null,nb=null,level=1;const on=()=>!!store.profile?.settings.music&&store.profile?.settings.casinoMusic!==false;
  const V=T.voices.map(v=>({...v,...parse(v.notes)}));
  const setup=()=>{a=audioContext();if(!a)return false;if(!out){out=a.createGain();out.gain.value=.55*level;lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6200;out.connect(lp).connect(a.destination);}return true;};
  const env=(t,d,v,att=.01,hold=.6)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.setValueAtTime(v,t+Math.max(att,d*hold));g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(out);return g;};
