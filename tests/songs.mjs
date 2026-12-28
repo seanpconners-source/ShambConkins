@@ -46,7 +46,7 @@ await page.screenshot({path: screenshotPath(`songs-menu-${W}x${H}.png`)});
 await hit('songs'); await page.waitForSelector('.sg-page'); await page.waitForTimeout(500);
 await page.screenshot({path: screenshotPath(`songs-page-${W}x${H}.png`)});
 const count = {}; for (const t of ['boss', 'scene', 'level']) {await tab(t); count[t] = await D(() => document.querySelectorAll('.sg-slot').length); await page.screenshot({path: screenshotPath(`songs-${t}-${W}x${H}.png`)});}
-ok(count.level === 12 && count.boss === 11 && count.scene === 15, 'levels, bosses and cutscenes each have their tab: ' + Object.values(count));
+ok(count.level === 13 && count.boss === 11 && count.scene === 15, 'levels, bosses and cutscenes each have their tab: ' + Object.values(count));
 ok(await D(() => {const p = document.querySelector('.sg-page').getBoundingClientRect(); return [...document.querySelectorAll('.sg-page button,.sg-git')].every(e => {const r = e.getBoundingClientRect(); return r.left >= p.left && r.right <= p.right + 1;}) && document.querySelector('.sg-list').scrollWidth <= document.querySelector('.sg-list').clientWidth + 1;}), 'nothing hangs over the side');
 // a phone song: added, chosen, heard, never sent
 await put('02-chrome-city', path.join(dir, 'My Own Song.mp3'));
@@ -70,6 +70,8 @@ await page.mouse.move(box.x + 14, box.y + box.height / 2); await page.mouse.down
 let from = (await book('B.facts(q)')).from; ok(from > 13 && from < 20, `the slider moves the start (${from} s), also while the list is drawn anew`); await page.screenshot({path: screenshotPath(`songs-start-${W}x${H}.png`)});
 await page.click('.sg-start [data-step="1"][data-slot="01-skull-canyon"]'); ok((await book('B.facts(q)')).from === Math.round(from) + 1, '+ is one second later'); from = Math.round(from) + 1;
 ok(/@0-\d\d/.test(await page.textContent('.sg-slot:has([data-add="01-skull-canyon"])')), 'dev mode says how to name the file for everybody'); out = await reach(); ok(!out.length, 'with sliders everything can still be tapped ' + out.slice(0, 4));
+// the menu and the tour map each get a phone song now; after the restart below they must be there from the first second (owner, Dec 28: they only started after a visit to this page)
+await tab('level'); await put('00-title-screen', path.join(dir, 'My Own Song.mp3')); await until(() => ShambConkins.store.session.debug.book.songs('00-title-screen').length); await put('13-the-tour', path.join(dir, 'short.mp3')); await until(() => ShambConkins.store.session.debug.book.songs('13-the-tour').length);
 await page.click('[data-done]'); await page.waitForTimeout(200); ok(!await page.$('.sg-page'), 'DONE goes back to the menu');
 // in the level
 await level(); ok(await until(() => ShambConkins.store.session.debug.G.tune?.song?.name === 'Desert Rider (take 2)'), 'the level plays it'); await page.waitForTimeout(700);
@@ -82,7 +84,8 @@ await D(() => {const G = ShambConkins.store.session.debug.G; G.music({id: 'x', f
 ok(t1 > 1.5 && q?.name === 'a' && q.at < 3, `a short song loops (${t1.toFixed(1)} s, then ${q?.at?.toFixed(1)} s)`);
 // swapped on GitHub: the old one goes, the new one plays the next time the game opens; the fast copy is still the old file = the exact one is fetched
 hub.delete('01-skull-canyon/Desert Rider (take 2).mp3'); hub.set('01-skull-canyon/New One.mp3', loud); hub.set('04-frozen-cathedral/one.mp3', short); hub.set('04-frozen-cathedral/two.mp3', mine); stale = quiet;
-await start(); await until(() => ShambConkins.store.session.debug.book.songs('01-skull-canyon')[0]?.name === 'New One'); stale = null;
+await start(); ok(await until(() => ShambConkins.store.session.debug.G.tune?.song?.name === 'My Own Song' && ShambConkins.store.session.debug.G.tune.at > .1, 4000), 'the chosen title song plays as soon as the game opens, without a visit to SONGS');
+await D(() => {void ShambConkins.store.session.debug.map(0);}); ok(await until(() => ShambConkins.store.session.debug.G.tune?.song?.name === 'short', 8000), 'the tour map has its own song'); await until(() => ShambConkins.store.session.debug.book.songs('01-skull-canyon')[0]?.name === 'New One'); stale = null;
 const f2 = await D(async () => {const B = ShambConkins.store.session.debug.book; return B.file(B.next('01-skull-canyon'));});
 ok(f1.g === 1 && Math.abs(f2.l + 20 * Math.log10(f2.g) + 19) < .3, `a loud song is turned down to -19 (${f2.l} LUFS ×${f2.g}), a quiet one left alone (${f1.l})`);
 await level(); ok(await until(() => ShambConkins.store.session.debug.G.tune?.song?.name === 'New One'), 'a song swapped on GitHub plays the next time the game opens');

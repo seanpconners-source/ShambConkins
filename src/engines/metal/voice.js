@@ -31,5 +31,7 @@ function makeVoice(X){const {G,sv,sfx}=X,s=G.s,raw=new Map(),bufs=new Map();let 
  const warm=(...who)=>{if(on())for(const w of who)void file(voice(w));};
  const has=(who,text)=>!!CLIPS[voice(who)]?.[keyOf(text)];
  s.cleanup(()=>{hush();clearInterval(timer);});
- return {speak,hush,warm,has,voice,log,get talking(){return !!cur&&!cur.over;},get on(){return on();}};}
+ // how far this one's mouth is open right now (0 = not talking)
+ const talkOf=who=>{const H=cur,w=String(who);if(!H||H.over||!H.src||!(String(H.who)===w||H.who==='gang'&&/^g\d$/.test(w)))return 0;return .3+.7*Math.abs(Math.sin((H.at+a.currentTime-H.t0)*11));};
+ return {speak,hush,talkOf,warm,has,voice,log,get talking(){return !!cur&&!cur.over;},get on(){return on();}};}
 Object.assign(exports,{makeVoice});

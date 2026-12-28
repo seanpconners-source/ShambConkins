@@ -11,10 +11,11 @@ const keyOf=t=>{let h=2166136261;for(const c of String(t).toLowerCase().replace(
 const CAST={
  n:{name:'the storyteller',ref:'b1b4f30bc0f04d1ea366f0c209a0ed5f',lib:'Horror Narrator',say:'deep movie trailer narrator, deadpan'},
  mc:{name:'the man with the microphone',ref:'094e73cb70ee47778ed42e3599b519dc',lib:'Simon',fx:'arena',say:'ring announcer, shouting'},
- '0m':{name:'the hothead',ref:'5beea71587234eb6bc7b05a1ba9017af',lib:'Lachie',say:'excited'},'0w':{name:'the hothead',ref:'482c974be2184890ae0cba2213d57c92',lib:'Tammy',say:'excited'},
- '1m':{name:'the old hand',ref:'54df71051ad04f7587c4d4bea94e83a6',lib:'Wayne',say:'dry, deadpan'},'1w':{name:'the old hand',ref:'767e6ebde15b464f8e932dbff2577aba',lib:'Denise',say:'dry, deadpan'},
- '2m':{name:'the builder',ref:'1f353a98359a4c26b3c2aea2a8122176',lib:'Kevin',say:'nervous, excited'},'2w':{name:'the builder',ref:'333bdc0a320a4cb3aa90d6ed9320e36e',lib:'Kaia',say:'nervous, excited'},
- am:{name:'the rider',ref:'08693107bb894885b0db51c242c73664',lib:'Mike',say:'shouting'},aw:{name:'the rider',ref:'e7de86b388864b8cbd50d0d70a3494e5',lib:'Mia',say:'shouting'},
+ // the four riders (owner, Dec 28: "way more badass... one death metal-y, one doom metal-y, one iron maiden wail scream... more metalocalypse-y"): fx = tools/metal/throat.py
+ '0m':{name:'the wail',ref:'8d5d5e17e2fa4b6cb587ece7198be0d9',lib:'Alastair',fx:'wail',say:'screaming, epic'},'0w':{name:'the wail',ref:'e3cd384158934cc9a01029cd7d278634',lib:'Laura',fx:'wail',say:'screaming, epic'},
+ '1m':{name:'the doom',ref:'e58a6b7e06f048d0b83836d55d226b90',lib:'Gareth',fx:'doom',say:'deep, slow, ominous'},'1w':{name:'the doom',ref:'22220edad3e748d386b68377ae0fe0f2',lib:'Margaret',fx:'doom',say:'deep, slow, ominous'},
+ '2m':{name:'the growl',ref:'389037d7d2824a97a110e54e43942c15',lib:'Waylon',fx:'growl',say:'guttural growl, shouting'},'2w':{name:'the growl',ref:'32f5f7b797364dbd8ffcb0b048b584a7',lib:'Cursed Doll',fx:'growl',say:'guttural growl, shouting'},
+ am:{name:'the rider',ref:'bf322df2096a46f18c579d0baa36f41d',lib:'Adrian',fx:'thrash',say:'raspy, shouting'},aw:{name:'the rider',ref:'767e6ebde15b464f8e932dbff2577aba',lib:'Denise',fx:'thrash',say:'raspy, shouting'},
  gm:{name:'the rival band',ref:'bd45448dd6f84f9ebd06f369f93f4410',lib:'Troy',say:'smug'},gw:{name:'the rival band',ref:'f3d6e6b7c36048429a49cbd8ede9d5c8',lib:'Gianna',say:'smug'},
  orb:{name:'the Loc-Nar',ref:'2d090a8535794b70bc1a237d2d249b98',lib:'Demon',fx:'orb',say:'slow, menacing'},
  princess:{name:'the King’s daughter',ref:'119dfd067c35409dbcac0fb154b58b15',lib:'My cowgirl',say:'calm, dry'},

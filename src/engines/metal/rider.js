@@ -6,17 +6,39 @@
 // drawHelm(g,R,type,yaw,{id,mood,G}) paints a helmet at (0,0), R = half its width; yaw 0 = away from us, PI = facing us. A picture
 // (slot helm-<type>: back, back34, side, front34, front) wins over the drawn one.
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
-const INK='#0d0a0c',PXM=100;// sheet pixels per metre
+const IF=require('src/engines/metal/inkface.js'),GO=require('src/engines/metal/gore.js');const INK='#0d0a0c',PXM=100;// sheet pixels per metre
 // where the parts are on the 512 px cells: wing = which pose lends it, lead / trail = its two edges on the right side, cut = body is inside [x0,x1] below y
 const RIG=[{wing:'fire',body:'glide',cut:[203,309,256],top:186,bot:398,neck:[256,192],saddle:[256,266],lead:[[312,269],[333,272],[353,268],[373,262],[400,251],[418,244],[448,244],[480,247],[492,251]],trail:[[312,332],[333,325],[360,324],[383,312],[412,300],[437,298],[450,281],[470,266],[492,255]]},
  {wing:'glide',body:'glide',cut:[196,315,254],top:186,bot:458,neck:[256,192],saddle:[256,262],lead:[[317,264],[333,258],[353,255],[383,250],[417,251],[443,258],[467,271],[482,284],[496,298]],trail:[[317,314],[343,319],[373,314],[395,319],[417,306],[445,307],[467,296],[482,297],[496,302]]}];
 const along=(L,x)=>{let i=0;while(i<L.length-2&&L[i+1][0]<x)i++;const a=L[i],b=L[i+1],k=clamp((x-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*k;};
+// nobody in this band pulls silly faces
+const MOOD={silly:'angry'};
 const HELMS={horn:['THE HORNS','steel and two horns, as it should be'],wing:['GOLDEN WINGS','polished every morning, crooked by noon'],mohawk:['THE MOHAWK','forty centimetres of bad decisions'],aviator:['THE LEATHER CAP','smells of engine oil and courage'],skull:['BONE HEAD','it was somebody’s'],bucket:['THE BUCKET','you see nothing, it looks wonderful'],wizard:['THE HOOD','full of stars, and moths'],astro:['THE FISHBOWL','for places without air, or with too much of it']};
+// where a face sits in the painted helmets, seen from the front and from the front turned a little (cell px): f = middle x, middle y, width of the
+// face (brow to chin); p = the opening, a little under the edge of the metal; rim = where its shadow falls; jaw 0 = the chin is inside as well
+const HOLE={horn:{front:{f:[128,170,116],rim:121,p:[[62,118],[192,118],[190,150],[185,185],[171,206],[85,206],[71,185],[64,150]]},front34:{f:[168,168,106],rim:124,p:[[113,122],[219,122],[219,150],[214,185],[201,206],[140,206],[125,190],[116,160]]}},
+ wing:{front:{f:[129,171,112],rim:122,p:[[68,120],[190,120],[190,150],[184,185],[170,206],[87,206],[73,180],[68,150]]},front34:{f:[169,169,102],rim:125,p:[[117,124],[221,121],[221,150],[214,185],[201,206],[142,206],[126,190],[118,160]]}},
+ mohawk:{front:{f:[128,174,92],rim:133,p:[[80,130],[175,130],[175,190],[166,214],[91,214],[82,190]]},front34:{f:[162,171,86],rim:131,p:[[118,127],[203,127],[203,150],[199,200],[192,212],[139,212],[124,190],[119,160]]}},
+ aviator:{front:{f:[128,142,114],rim:89,p:[[62,84],[193,84],[195,150],[186,196],[178,205],[78,205],[70,196],[61,150]]},front34:{f:[160,138,106],rim:88,p:[[99,84],[207,84],[211,104],[196,128],[170,200],[111,214],[103,180],[101,130]]}},
+ skull:{front:{f:[128,191,96],rim:150,p:[[70,140],[186,140],[186,200],[169,238],[91,238],[72,200]]},front34:{f:[152,182,90],rim:140,p:[[93,134],[204,138],[203,200],[184,238],[150,234],[103,190]]}},
+ bucket:{front:{f:[128,160,104],rim:101,jaw:0,p:[[61,96],[194,96],[194,215],[180,226],[74,226],[61,215]]},front34:{f:[143,160,92],rim:101,jaw:0,p:[[90,96],[192,96],[192,200],[180,222],[110,222],[90,205]]}},
+ wizard:{front:{f:[130,146,92],rim:84,jaw:0,p:[[130,80],[165,92],[182,125],[176,165],[160,195],[130,211],[100,195],[82,165],[79,120],[95,95]]},front34:{f:[150,146,86],rim:88,jaw:0,p:[[165,85],[195,92],[202,110],[192,160],[180,195],[168,207],[145,202],[112,180],[98,155],[108,120],[125,100]]}},
+ astro:{front:{f:[128,136,92],rim:74,jaw:0,p:[[128,70],[165,76],[195,100],[206,130],[203,165],[190,190],[128,196],[66,190],[52,165],[48,130],[58,100],[88,76]]},front34:{f:[152,136,90],rim:72,jaw:0,p:[[145,66],[180,70],[210,95],[222,130],[215,165],[198,192],[150,197],[105,187],[88,160],[82,120],[95,90],[115,74]]}}};
+// an inked face (metal/inkface.js) in that opening: dark behind it, the head in it, a hard shadow under the rim, a line round the jaw. talk 0..1
+// opens the jaw, blood 0..1 = how much of the show is on it. Draws in cell px round (128,128); false = nothing to draw it with yet
+function faceIn(g,H,id,mood,K,{talk=0,blood=0,seed=1}={}){const e=IF.inkHead(id,mood)||mood!=='normal'&&IF.inkHead(id,'normal');if(!e)return false;const [cx,cy,fw0]=H.f,fw=fw0*K,q=fw/e.w,jaw=H.jaw!==0,mouth=fw*.2,open=1+.13*talk,chin=cy+mouth+(fw*.64-mouth)*open,poly=()=>{H.p.forEach((v,i)=>g[i?'lineTo':'moveTo'](v[0],v[1]));g.closePath();},oval=()=>{/* the same way round as the opening, or the two cancel out */g.moveTo(cx+fw*.53,cy-fw*.3);g.bezierCurveTo(cx+fw*.56,cy+fw*.28,cx+fw*.34,chin,cx,chin);g.bezierCurveTo(cx-fw*.34,chin,cx-fw*.56,cy+fw*.28,cx-fw*.53,cy-fw*.3);g.closePath();};
+ g.save();g.beginPath();poly();g.fillStyle='#170d11';g.fill();if(jaw){g.beginPath();oval();g.fill();}g.beginPath();poly();if(jaw)oval();g.clip();
+ const W=e.cv.width,Hh=e.cv.height,cut=clamp(-e.y+mouth/q,1,Hh-1);g.imageSmoothingQuality='high';g.drawImage(e.cv,0,0,W,cut,cx+e.x*q,cy+e.y*q,W*q,cut*q);g.drawImage(e.cv,0,cut,W,Hh-cut,cx+e.x*q,cy+mouth-.3,W*q,(Hh-cut)*q*open);
+ if(talk>.1){g.fillStyle='rgba(16,6,8,.9)';g.beginPath();g.ellipse(cx,cy+mouth+fw*.045*talk,fw*.15,fw*.055*talk,0,0,7);g.fill();}
+ const G1=g.createLinearGradient(0,H.rim,0,H.rim+fw*.3);G1.addColorStop(0,'rgba(20,8,14,.86)');G1.addColorStop(.45,'rgba(20,8,14,.4)');G1.addColorStop(1,'rgba(20,8,14,0)');g.fillStyle=G1;g.fillRect(0,H.rim-6,256,fw*.34);
+ // the side away from the light
+ g.fillStyle='rgba(40,12,30,.3)';g.beginPath();g.moveTo(cx+fw*.3,H.rim-10);g.quadraticCurveTo(cx+fw*.44,cy+fw*.1,cx+fw*.12,chin+4);g.lineTo(256,chin+4);g.lineTo(256,H.rim-10);g.closePath();g.fill();if(blood>0)GO.spatter(g,cx,cy,fw*.62,blood,seed);g.restore();
+ if(jaw){g.save();g.beginPath();g.rect(0,Math.min(...H.p.map(v=>v[1]))+70,256,256);g.clip();g.beginPath();oval();g.lineWidth=2.6;g.strokeStyle=INK;g.stroke();g.restore();}return true;}
 const PAL={horn:['#c9d2dc','#7d8896','#3b424e','#f2e6c4'],wing:['#f1c24a','#b57a1c','#5a340c','#fff2c8'],mohawk:['#4a4450','#26222c','#121016','#ff4a2a'],aviator:['#8a5a34','#5a3620','#2c190e','#d8b88a'],skull:['#f0e4c4','#c0a878','#6a5434','#2a1a10'],bucket:['#aab4c2','#5e6876','#2a303a','#ff8a2a'],wizard:['#4a3a8a','#2c2158','#150f2e','#ffd23f'],astro:['#f4f6fa','#b8c2d2','#6a7486','#ffb84a']};
 function drawHelm(g,R,type,yaw,o={}){const {A,id,mood='normal',G}=o,C=PAL[type]||PAL.horn;yaw=((yaw%TAU)+TAU)%TAU;const X=az=>Math.sin(az+yaw),Z=az=>-Math.cos(az+yaw),z0=Z(0),lw=Math.max(1.4,R*.075);g.save();g.lineJoin='round';g.lineCap='round';
  const face=(k=1)=>{if(!id||!G||z0<-.25)return;G.face(id,X(0)*R*.5,R*.3,R*1.36*k*(.5+.5*clamp(z0+.2,0,1)),{mood,dir:0,g,tilt:0});};
  // a painted helmet?
- if(A&&A.has('helm-'+type)){const q=yaw>PI?TAU-yaw:yaw,P=['back','back34','side','front34','front'],n=P[Math.round(q/PI*4)],c=A.cell('helm-'+type,n);if(c){g.scale(yaw>PI?-1:1,1);const k=R/88;if(n.startsWith('front')){g.save();g.beginPath();g.ellipse((c.face?.[0]??128)*k-128*k,(c.face?.[1]??150)*k-128*k,56*k,66*k,0,0,7);g.clip();face();g.restore();}g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-128*k,-128*k,256*k,256*k);g.restore();return;}}
+ if(A&&A.has('helm-'+type)){const q=yaw>PI?TAU-yaw:yaw,P=['back','back34','side','front34','front'],n=P[Math.round(q/PI*4)],c=A.cell('helm-'+type,n);if(c){g.scale(yaw>PI?-1:1,1);const k=R/88;if(n.startsWith('front')&&id&&G){g.save();g.scale(k,k);g.translate(-128,-128);const H=HOLE[type][n];if(!faceIn(g,H,id,MOOD[mood]||mood,G.headK?.(id,mood)||1,o)){/* not inked yet: dark in there for a moment */const [cx,cy,fw]=H.f;g.fillStyle='#22131a';if(H.jaw!==0){g.beginPath();g.ellipse(cx,cy+fw*.1,fw*.46,fw*.52,0,0,7);g.fill();}g.beginPath();H.p.forEach((v,i)=>g[i?'lineTo':'moveTo'](v[0],v[1]));g.fill();}g.restore();}g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-128*k,-128*k,256*k,256*k);g.restore();return;}}
  const fill=(p,c,line=INK,w=lw)=>{g.beginPath();p(g);g.fillStyle=c;g.fill();if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke();}};
  const horn=(az,far)=>{const x=X(az)*R*.94,zz=Z(az);if((zz<0)!==far)return;const d=Math.sign(X(az))||1,w=Math.abs(X(az));g.save();g.translate(x,-R*.28);g.scale(d*Math.max(.28,w),1);if(type==='horn')fill(q=>{q.moveTo(-R*.1,R*.2);q.bezierCurveTo(R*.5,R*.3,R*.95,-R*.1,R*.86,-R*.98);q.bezierCurveTo(R*.62,-R*.36,R*.36,-R*.24,-R*.1,-R*.2);q.closePath();},C[3]);
    else if(type==='wing'){for(let i=0;i<4;i++)fill(q=>{q.moveTo(-R*.1,R*(.26-i*.13));q.quadraticCurveTo(R*(.5-i*.02),R*(.1-i*.2),R*(.86-i*.12),R*(-.36-i*.34));q.quadraticCurveTo(R*.2,R*(-.3-i*.16),-R*.1,R*(.02-i*.13));q.closePath();},i%2?C[0]:C[3]);}
@@ -57,10 +79,14 @@ function parts(R,A,sheet,AR){const q=RIG[sheet],n='rider-p'+(sheet+1),pic=A.pic(
  const c=cv(1024,512,g=>{const own=!!pic,[x0,x1,y]=own?q.cut:[196,316,230];cellTo(g,q.body);g.clearRect(0,y,x0,512);g.clearRect(x1,y,512-x1,512);g.clearRect(0,0,x0-9,y);g.clearRect(x1+9,0,512,y);
   // the wing beside it, its root drawn out to the left so it goes in under the leg
   const w=cv(512,512,k=>{cellTo(k,q.wing);k.clearRect(0,0,x1+1,512);});g.drawImage(w,512,0);g.drawImage(w,x1+3,0,3,512,512+x1-28,0,31,512);});
- if(e&&e.R===R)R.freeTexture(e.tex);const o={R,pic,tex:R.texture(c,{mips:true}),q};PARTS.set(key,o);return o;}
+ if(e&&e.R===R)R.freeTexture(e.tex);const o={R,pic,cv:c,wet:0,tex:R.texture(c,{mips:true}),q};PARTS.set(key,o);return o;}
 const ISO=[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>i/13);
 function makeRider(St,G,A,{sheet=0,id=null,helm='horn',tint=[1,1,1],seed=0}={}){const {R}=St,AR=require('src/engines/metal/art.js'),HP=224;const hc=document.createElement('canvas');hc.width=hc.height=HP;const hg=hc.getContext('2d'),ht=R.texture(hc,{mips:true});let hk='',tries=0;
- const r={id,helm,tint,sheet,ph:seed*2.1,amp:.6,base:.1,tuck:0,lean:0,roll:0,tail:0,yaw:0,yawT:0,mood:'normal',rt:0,rm:'normal',pop:0,pitch:0,dead:0,vx:0,vy:0,kick:0,spin:0,loop:0,rs:1,
+ const r={id,helm,tint,sheet,blood:0,ph:seed*2.1,amp:.6,base:.1,tuck:0,lean:0,roll:0,tail:0,yaw:0,yawT:0,mood:'normal',rt:0,rm:'normal',pop:0,pitch:0,dead:0,vx:0,vy:0,kick:0,spin:0,loop:0,rs:1,
+  // his sheet and the part of it that shows him in the saddle (metal/gore.js tears it)
+  sheetTex(){return parts(R,A,sheet,AR).tex;},cutOf(){return [0,0,.5,1];},
+  // the more they kill the redder they get: helmet, back, arms and beast. Four steps, all who ride the same sheet share it
+  soak(k){r.blood=k;const P=parts(R,A,sheet,AR),n=Math.floor(k*4);if(n<=P.wet)return;P.wet=n;const g=P.cv.getContext('2d');g.save();g.globalCompositeOperation='source-atop';GO.spatter(g,256,235,64,.5,n*5+sheet);GO.spatter(g,256,330,70,.35,n*5+sheet+1);GO.spatter(g,860,290,90,.3,n*5+sheet+2);g.restore();R.retexture(P.tex,P.cv);},
   // look back over the shoulder for `secs` with that face
   react(m,secs=1.1,side=0){if(r.rt>.35&&r.rp>1)return;r.rm=m;r.rt=secs+.5;r.rs=side||(Math.random()<.5?1:-1);},
   step(dt,q={}){const vx=q.vx||0,vy=q.vy||0,B=q.boost||0,K=q.brake||0;r.vx+=(vx-r.vx)*Math.min(1,dt*10);r.vy+=(vy-r.vy)*Math.min(1,dt*8);
@@ -70,7 +96,7 @@ function makeRider(St,G,A,{sheet=0,id=null,helm='horn',tint=[1,1,1],seed=0}={}){
    r.spin=q.roll>0?ease(1-q.roll/.62)*TAU*(q.rd||1):0;r.loop=q.loop>0?1-q.loop/1.05:0;
    // the head: into the turn, or right round to us
    if(r.rt>0){r.rt-=dt;const on=r.rt>.26;r.yawT=on?r.rs*(PI-.42):0;r.pop+=((on?1:0)-r.pop)*Math.min(1,dt*9);r.yaw+=(r.yawT-r.yaw)*Math.min(1,dt*(on?13:11));}else{r.pop+=(0-r.pop)*Math.min(1,dt*9);r.yawT=clamp(r.vx*.045,-.62,.62);r.yaw+=(r.yawT-r.yaw)*Math.min(1,dt*7);}},
-  head(){const yw=r.front?PI-r.yaw*.5:r.yaw,yi=Math.round(yw/(PI/22)),back=Math.abs(yw)<PI*.42,m=back?'n':r.rm,k=yi+'|'+(back?'':r.id+(r.front&&r.rt<=0?r.mood:m))+'|'+r.helm+(A.pic('helm-'+r.helm)?'p':'');if(k===hk&&(back||tries++%30||tries>900))return;if(k!==hk)tries=1;hk=k;hg.clearRect(0,0,HP,HP);hg.save();hg.translate(HP/2,HP*.56);drawHelm(hg,HP*.225,r.helm,yi*PI/22,{A,G,id:r.id,mood:r.front&&r.rt<=0?r.mood:r.rm});hg.restore();R.retexture(ht,hc);},
+  head(){const yw=r.front?PI-r.yaw*.5:r.yaw,yi=Math.round(yw/(PI/22)),back=Math.abs(yw)<PI*.42,m=back?'n':r.rm,k=yi+'|'+Math.round(r.blood*4)+'|'+(back?'':r.id+(r.front&&r.rt<=0?r.mood:m))+'|'+r.helm+(A.pic('helm-'+r.helm)?'p':'');if(k===hk&&(back||tries++%30||tries>900))return;if(k!==hk)tries=1;hk=k;hg.clearRect(0,0,HP,HP);hg.save();hg.translate(HP/2,HP*.56);drawHelm(hg,HP*.225,r.helm,yi*PI/22,{A,G,id:r.id,mood:r.front&&r.rt<=0?r.mood:r.rm,blood:Math.round(r.blood*4)/4,seed:seed+2});hg.restore();if(r.blood>.2){/* on the steel too */hg.save();hg.globalCompositeOperation='source-atop';GO.spatter(hg,HP/2,HP*.45,HP*.24,r.blood*.6,seed+9);hg.restore();}R.retexture(ht,hc);},
   // F = frame (r right, u up) at our spot; x,y,z = its middle in the world; B = the batch
   draw(B,F,X,Y,Z,{scale=1,flash=0,a=1,dim=1,noHead=false}={}){const P=parts(R,A,r.sheet,AR),q=P.q,m=scale/PXM,t=r.ph,sd=r.sheet,TR=r.tint,cr=TR[0]*dim,cg=TR[1]*dim,cb=TR[2]*dim;let rot=r.roll+r.spin,sy=1,ly=0;if(r.loop>0){const L=r.loop*TAU;sy=Math.cos(L);sy=Math.sign(sy||1)*Math.max(.3,Math.abs(sy));ly=Math.sin(r.loop*PI)*5.2*scale;}
    const bob=(-Math.sin(t-.7)*7*r.amp+r.kick*-2),c=Math.cos(rot),s=Math.sin(rot),RX=F.r,UX=F.u,[ox,oy]=[256,270];const out=[0,0,0],V=(px,py)=>{const x=(px-ox)*m,y=(oy-py+bob)*m*sy,xx=x*c+y*s,yy=-x*s+y*c+ly;return [X+RX[0]*xx+UX[0]*yy,Y+RX[1]*xx+UX[1]*yy,Z+RX[2]*xx+UX[2]*yy];};void out;
@@ -108,5 +134,7 @@ const beast=i=>AR0().cv(260,330,(g,w)=>{const c=w/2,C=i?['#4a3f3a','#2c2523','#6
  for(const s of [-1,1]){P(q=>q.ellipse(c+s*30,82,15,10,s*.35,0,7),'#1a0c08',4);g.fillStyle=i?'#ffd23f':'#ff5a2a';g.beginPath();g.arc(c+s*28,83,6,0,7);g.fill();g.beginPath();g.moveTo(c+s*50,64);g.lineTo(c+s*12,78);g.lineWidth=7;g.strokeStyle=INK;g.stroke();}
  P(q=>{q.moveTo(c-24,92);q.quadraticCurveTo(c,74,c+24,92);q.quadraticCurveTo(c+18,150,c,186);q.quadraticCurveTo(c-18,150,c-24,92);},C[3]);P(q=>{q.moveTo(c-20,128);q.quadraticCurveTo(c,146,c+20,128);q.quadraticCurveTo(c+12,156,c,164);q.quadraticCurveTo(c-12,156,c-20,128);},C[4],4);g.fillStyle=INK;for(const s of [-1,1]){g.beginPath();g.ellipse(c+s*8,106,3,5,0,0,7);g.fill();}});
 const AR0=()=>require('src/engines/metal/art.js'),BT=new Map();
+// a new show starts clean
+function washParts(){for(const [k,e] of [...PARTS])if(e.wet){try{e.R.freeTexture(e.tex);}catch{}PARTS.delete(k);}}
 function freeParts(){for(const e of PARTS.values()){try{e.R.freeTexture(e.tex);}catch{}}PARTS.clear();}
-Object.assign(exports,{makeRider,makeRoyal,drawHelm,HELMS,RIG,freeParts,beast});
+Object.assign(exports,{makeRider,makeRoyal,drawHelm,HOLE,MOOD,HELMS,RIG,freeParts,washParts,beast});

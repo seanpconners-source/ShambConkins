@@ -13,7 +13,7 @@ await D(() => {const S = ShambConkins; S.store.profile.settings.music = true; S.
 await until(() => {const d = ShambConkins.store.session?.debug; if (d?.vo && d.G) return true; const q = [...document.querySelectorAll('#dialog button')].find(e => /start|play/i.test(e.textContent)); q?.click(); return false;}, 40000); await until(() => ShambConkins.store.session.debug.hits().some(h => h.id === 'songs'), 40000);
 await D(() => {window.d = ShambConkins.store.session.debug; window.said = () => d.vo.log.map(e => ({who: e.who, text: e.text, t: e.t, d: e.d, late: !!e.H.over && !e.H.buf}));});
 const X = f => D(`(()=>{${f}})()`);
-ok(await until(() => d.vo.log.some(e => e.who === 'mc')), 'the title is shouted');
+await page.waitForTimeout(1500); ok(!await D(() => d.vo.log.length), 'nobody shouts at the title');
 // ---- one page, told
 await X("d.vo.log.length=0;d.st.auto=false;void d.comic('pre:skull');"); await until(() => d.vo.log.length > 0, 20000); let top = 0; for (let i = 0; i < 12; i++) {top = Math.max(top, await D(() => __level())); await page.waitForTimeout(90);} ok(top > .02, `sound comes out (${top.toFixed(3)})`);
 await page.screenshot({path: screenshotPath(`metal-talk-${W}x${H}-1.png`)});
@@ -23,7 +23,7 @@ await until(() => ShambConkins.store.session.debug.hits().some(h => h.id === 'so
 ok(/^n n 1[mw]$/.test(L.map(e => e.who).join(' ')), `the page was told: ${L.map(e => e.who).join(' ')}`); ok(!rub.length, 'nobody talks over anybody ' + rub.map(e => e.text)); ok(!L.some(e => e.late), 'every voice was there in time');
 // ---- the flight before the show, then the show
 await X("d.vo.log.length=0;d.X.sv.v.opt.story=1;void d.fly('skull');"); await until(() => d.vo.log.length > 0, 30000); await page.waitForTimeout(400); await page.screenshot({path: screenshotPath(`metal-talk-${W}x${H}-2.png`)});
-ok(await until(() => d.X.play?.w && d.X.play.w.t > .5, 40000), 'the flight ends in the show'); const F = await D(() => said().map(e => e.who)); ok(F.some(w => /^2/.test(w)) && F.some(w => /^0/.test(w)) && F.some(w => /^a/.test(w)), 'the builder, the hothead and the rider spoke: ' + F.join(' '));
+ok(await until(() => d.X.play?.w && d.X.play.w.t > .5, 40000), 'the flight ends in the show'); const F = await D(() => said().map(e => e.who)); ok(F.some(w => /^2/.test(w)) && F.some(w => /^0/.test(w)) && F.some(w => /^a/.test(w)), 'the growl, the wail and the rider spoke: ' + F.join(' '));
 ok(await until(() => d.vo.log.some(e => /^1/.test(e.who) && /Stay on me/.test(e.text)), 20000), 'the radio speaks in play'); await page.waitForTimeout(500); const lv = await D(() => ({talk: d.vo.talking, r: d.X.play.ui.radio && {d: d.X.play.ui.radio.d, cps: d.X.play.ui.radio.cps}})); ok(lv.r?.d > .5 && lv.r.cps > 4, `its words run along with it (${lv.r?.cps?.toFixed(0)} letters a second)`); await page.screenshot({path: screenshotPath(`metal-talk-${W}x${H}-3.png`)});
 // ---- quiet, please
 await X('d.X.sv.v.opt.talk=0;d.vo.hush();d.vo.log.length=0;'); await page.waitForTimeout(300); ok(await D(() => d.vo.speak('n', 'The green light didn\'t shoot. It opened.') === null && !d.vo.on), 'TEXT ONLY keeps them quiet');

@@ -107,7 +107,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint=''}={}){
  G.bar=(X,Y,w,h,k,col,{bg='rgba(0,0,0,.55)',line='rgba(255,255,255,.7)',rtl=false}={})=>{G.rr(X,Y,w,h,h*.35);x.fillStyle=bg;x.fill();k=clamp(k,0,1);if(k>0){const q=Math.max(h*.5,w*k);G.rr(rtl?X+w-q:X,Y,q,h,h*.35);x.fillStyle=col;x.fill();}if(line){G.rr(X,Y,w,h,h*.35);x.strokeStyle=line;x.lineWidth=1.5;x.stroke();}};
  // a face (the photo's face box w wide, middle on X,Y), hair and hats round it; no picture = the outlined head
  // some pictures are a whole body (Towelie) or mostly hood (Kenny): keep the whole head near 2.1 faces tall
- const HK=new Map(),headK=(id,mood)=>{const k=id+'|'+mood;if(!HK.has(k)){let v=1;try{const q=HF.faceGeom(id,mood,100,0,0);if(q){const m=Math.max(q.head.h/205,q.head.w/215);v=m>1?1/m:1;}}catch{}HK.set(k,v);}return HK.get(k);};
+ const HK=new Map(),headK=(id,mood)=>{const k=id+'|'+mood;if(!HK.has(k)){let v=1;try{const q=HF.faceGeom(id,mood,100,0,0);if(q){const m=Math.max(q.head.h/205,q.head.w/215);v=m>1?1/m:1;}}catch{}HK.set(k,v);}return HK.get(k);};G.headK=headK;
  G.face=(id,X,Y,w,{mood='normal',dir=0,tilt=0,alpha=1,g=x,res=1}={})=>{/* res = how much bigger than w it ends up on the screen (a scaled canvas) */w*=headK(id,mood);if(w<2)return;const q=Math.max(12,Math.round(12*Math.pow(1.18,Math.ceil(Math.log(w*res/12)/Math.log(1.18))))),sp=HF.faceSprite(id,mood,q,dir);g.save();g.globalAlpha*=alpha;g.translate(X,Y);if(tilt)g.rotate(tilt);
   if(sp){const k=w/q;g.scale(k,k);g.drawImage(sp.cv,sp.x,sp.y);}else{const hc=V.head(id,mood);if(hc){const z=w*1.75;if(dir<0)g.scale(-1,1);g.drawImage(hc,-z/2,-z/2,z,z);}else{g.fillStyle='#e0b08c';g.beginPath();g.ellipse(0,0,w*.5,w*.62,0,0,7);g.fill();}}g.restore();};
  G.neck=(id,X,Y,w,g=x)=>HF.drawNeck(g,id,X,Y,w);
