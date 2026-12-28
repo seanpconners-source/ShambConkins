@@ -96,7 +96,7 @@ function makeSet(G,art){
   g.fillStyle='#0c0907';g.beginPath();g.roundRect(-4,0,403,452,60);g.fill();for(let i=0;i<16;i++){const e=i%2?1:-1;leaf(g,198+e*(250+r()*50),-150+r()*620,30+r()*34,e>0?PI*(-.2+r()*.6):PI*(.8+r()*.6),GREEN[i%3]);}}));
  // cx,cy = middle of the whole head, h = its height. open 0..1 = jaw, glow 0..1 = eyes
  function olmec(g,cx,cy,h,{open=0,glow=1,shake=0}={}){const k=h/748;g.save();g.translate(cx+(shake?(Math.random()-.5)*shake:0),cy+(shake?(Math.random()-.5)*shake:0));
-  const full=art?.pic('olmec'),jaw2=art?.pic('olmec-jaw');if(full){const s=h/full.naturalHeight,w=full.naturalWidth*s;g.drawImage(full,-w/2,-h/2,w,h);if(jaw2)g.drawImage(jaw2,-w/2,-h/2+open*h*.045,w,h);eyesOn(g,[[-.137*h,-.115*h,.055*h,.02*h],[.137*h,-.115*h,.055*h,.02*h]],glow);g.restore();return;}
+  const full=art?.pic('olmec'),jaw2=art?.pic('olmec-jaw');if(full){const s=h/full.naturalHeight,w=full.naturalWidth*s;g.drawImage(full,-w/2,-h/2,w,h);if(jaw2)g.drawImage(jaw2,-w/2,-h/2+open*h*.045,w,h);eyesOn(g,[[-.133*h,-.092*h,.055*h,.019*h],[.131*h,-.092*h,.055*h,.019*h]],glow);g.restore();return;}
   g.scale(k,k);g.translate(-198,-160);g.drawImage(crown(),-127,-205,650,750);const P=pieces();if(P){g.save();g.translate(0,4);g.drawImage(P.face,0,0);const d=open*30;
     if(d>.5){g.beginPath();OP.up.forEach((q,i)=>i?g.lineTo(q[0],q[1]-d*.1):g.moveTo(q[0],q[1]));OP.lo.forEach(q=>{const e=Math.abs((q[0]-196)/107);g.lineTo(q[0],q[1]+(d+3)*(1-e*e*e));});g.closePath();g.fillStyle=lin(g,0,262,0,262+d+50,[[0,'#050202'],[.6,'#3a0c04'],[1,'#8a2a08']]);g.fill();g.drawImage(P.jaw,0,d);}
     if(glow<1){g.globalAlpha=1-glow;for(const [x,y,a,b] of OP.eyes){g.fillStyle='#17110d';g.beginPath();g.ellipse(x,y,a+3,b+3,0,0,7);g.fill();}g.globalAlpha=1;}

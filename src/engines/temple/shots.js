@@ -10,7 +10,7 @@ const {lin,rad,soft,leaf,rng,GREEN}=require('src/engines/temple/set.js');
 const {CREDITS}=require('src/data/templeLines.js');
 const {ease,back}=require('src/engines/act/kit.js');
 const PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
-function makeShots(G,{SET,P,RM,VW,S,WD,TV}){
+function makeShots(G,{SET,P,RM,VW,S,art,WD,TV}){
  const {x}=G,t=()=>G.T,T_=id=>TEAM[id],us=()=>S.teams[S.us],HOST='kirk-fogg',tall=(W,H)=>H>W*1.02,since=()=>t()-S.shotT;
  const on=who=>S.talk===who,W_=(W,H,c,o={})=>WD.draw(x,W,H,S.T,c,{relicKind:S.legend.relic,people:false,dim:.12,...o});
  // everything slowly comes closer, the way a cameraman on a pedestal does it
@@ -43,7 +43,7 @@ function makeShots(G,{SET,P,RM,VW,S,WD,TV}){
  // he comes in on a rope
  function swing(_,W,H){const T=tall(W,H),c=WD.gate(W,H);W_(W,H,{x:c.x,y:c.y,k:c.k*1.02});if(S.kirkIn==null)return;const e=t()-S.kirkIn,k=T?Math.min(W/110,H/150):H/132,land=1.35,gx=W*.46,gy=H*(T?.93:.985);if(e<land){const u=e/land,a=lerp(-1.12,.3,ease(u)),L=H*1.15,X=gx+(Math.sin(a)-Math.sin(.3))*L*.62,Y=gy-(1-Math.cos(a-.12))*L*.5-(1-u)*H*.08,hx=X+4*k,hy=Y-104*k;x.strokeStyle='#4a2c10';x.lineWidth=9;x.beginPath();x.moveTo(gx+W*.06,-20);x.lineTo(hx,hy);x.stroke();x.strokeStyle='#caa05a';x.lineWidth=5.4;x.stroke();P.host(x,X,Y,k,{pose:'swing',rot:a*.7,air:true,dir:1});}else P.host(x,gx,gy,k,{pose:e<land+.28?'bend':S.pose||'cheer',ph:t()*.6,dir:1});}
  // the six teams, one after the other: the camera goes along the row, two people fill the picture
- function teams(_,W,H){const T=tall(W,H),k=T?Math.min(W/82,H/112):H/70,gap=T?Math.min(W*1.02,96*k):Math.min(W*.62,86*k),hot=S.hot??0;if(S.pan==null||since()<.05)S.pan=hot;S.pan+=(hot-S.pan)*Math.min(1,(G.real||.016)*7);x.save();x.translate(-(S.pan-2.5)*W*.05,0);x.scale(1.3,1);x.translate(-W*.115,0);SET.bg(x,'steps',W,H);x.restore();x.fillStyle='rgba(6,6,16,.2)';x.fillRect(0,0,W,H);
+ function teams(_,W,H){const T=tall(W,H),k=T?Math.min(W/82,H/112):H/70,gap=T?Math.min(W*1.02,96*k):Math.min(W*.62,86*k),hot=S.hot??0;if(S.pan==null||since()<.05)S.pan=hot;S.pan+=(hot-S.pan)*Math.min(1,(G.real||.016)*7);x.save();x.translate(-(S.pan-2.5)*W*.05,0);if(['','-tall','-fold'].some(k=>art?.pic('set-steps'+k))){x.translate(-W*.75,0);x.scale(2.5,2.5);}else{x.scale(1.3,1);x.translate(-W*.115,0);}SET.bg(x,'steps',W,H); /* the painted audience is the upper 45% of its picture: close enough to fill the shot */x.restore();x.fillStyle='rgba(6,6,16,.2)';x.fillRect(0,0,W,H);
   S.teams.forEach((q,i)=>{const X=W/2+(i-S.pan)*gap;if(X<-gap*.7||X>W+gap*.7)return;for(const m of [1,0]){const h=hot===i&&S.lineup!=='still';kid(i,m,X+(m?17:-17)*k,H*(T?.43:.47)-(h?Math.abs(Math.sin(t()*8+m))*3*k:0),k,{pose:h?'cheer':'hips',dir:m?-1:1,mood:h?'win':'normal'});}});
   if(S.hot!=null&&S.plate!==false){const q=S.teams[S.hot];TV.lower(W,H,T_(q.team).name,`${nm(S.hot,0)} & ${nm(S.hot,1)}`,{Y:H*(T?.78:.7)});}}
  // the audience: people you know, clapping on their stone benches
