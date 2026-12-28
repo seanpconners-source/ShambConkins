@@ -47,11 +47,11 @@ ROWS={
  'beam-chain':([[L('440069',d=.5,sp=.7),L('326868',d=.8,at=.18,g=-2,sp=.75)]],-14,.3),'beam-amp':([[L('881275',d=.9),L('136542',d=.7,g=-3,sp=.8)]],-13,.3),
  'hum':([[L('853286',d=.9,g=-3),L('synth:hum',0,.9)]],-18,.4),'spit':([[L('447929',d=.6)],[L('751338'),L('445109',g=-4,sp=.8)]],-15,.15),
  # blood (owner, Dec 28: "doom level bloody violence"): somebody bursts, somebody big bursts, what's left hits the ground, a headliner comes apart.
- # fd-* = the splat and bite sounds of Freedoom (BSD, already in the game for DOOM), synth:wet = our own bubbles and torn cloth
- 'gore':([[L('fd-SLOP',d=.6),L('synth:wet1',0,.5,-3),L('mws-punch-1',d=.45,g=-3,sp=.8)],[L('fd-SLOP',.18,.6,sp=1.18),L('synth:wet2',0,.5,-2),L('mws-punch-2',d=.45,g=-3,sp=.75)],[L('fd-SLOP',d=.55,sp=.86),L('synth:wet3',0,.45,-3),L('mws-punch-3',d=.45,g=-4,sp=.8)],[L('fd-CLAW',d=.4,sp=.8,g=-2),L('synth:wet4',0,.6),L('445109',g=-5,sp=.8)]],-14.5,.2),
- 'gore-big':([[L('fd-SLOP',d=1.0,sp=.72),L('synth:wet5',0,1,-1),L('315826',d=.7,g=-6,sp=.6),L('mws-punch-4',d=.8,g=-2,sp=.55)],[L('fd-SLOP',.1,1.0,sp=.62),L('fd-SLOP',at=.16,g=-4),L('synth:wet6',0,1.1,-1),L('475221',d=.8,g=-6,sp=.6)],[L('fd-SLOP',d=1.1,sp=.8),L('synth:wet7',0,1.2),L('fd-BGDTH1',d=.8,g=-8,sp=.55),L('mws-punch-1',d=.8,g=-2,sp=.5)]],-12.5,.35),
- 'gore-bone':([[L('fd-SKLDTH',d=.4,sp=.9),L('synth:wet8',0,.35,-6)],[L('fd-SKLDTH',d=.4,sp=1.2),L('724095',d=.25,g=-7,sp=1.5),L('synth:wet9',.05,.3,-7)]],-16,.15),
- 'gore-huge':([[L('fd-SLOP',d=1.1,sp=.5),L('fd-SLOP',at=.22,g=-3,sp=.7),L('synth:wet10',0,2.4,-1),L('482993',d=2.6,g=-3,sp=.8),L('814052',d=1.8,g=-6,sp=.6),L('synth:wet11',0,1.6,-5,.7)]],-10.5,1.1),
+ # mostly ten Freesound recordings; fd-* = splat and bone sounds of Freedoom (BSD, already in the game for DOOM), synth:wet = our own bubbles and torn cloth
+ 'gore':([[L('195954',d=.7),L('mws-punch-1',d=.45,g=-5,sp=.8)],[L('55234',d=.75),L('fd-SLOP',d=.5,g=-4,sp=.9),L('mws-punch-2',d=.45,g=-5,sp=.75)],[L('641046',d=.75,sp=1.08),L('synth:wet3',0,.45,-8)],[L('176549',d=.7),L('195954',d=.6,g=-6,sp=1.25),L('mws-punch-3',d=.45,g=-5,sp=.8)]],-14.5,.2),
+ 'gore-big':([[L('641046',d=1.1,sp=.82),L('176547',at=.06,d=1.2,g=-3),L('mws-punch-4',d=.8,g=-4,sp=.55)],[L('344904',d=1.5,g=-5),L('195954',d=1.1,sp=.8),L('55234',at=.14,d=1,g=-3,sp=.85)],[L('414296',d=1.5,sp=.92),L('176549',at=.05,d=1,g=-2,sp=.75),L('mws-punch-1',d=.8,g=-4,sp=.5)]],-12.5,.35),
+ 'gore-bone':([[L('192146',d=.55),L('195954',d=.4,g=-9)],[L('392883',d=.5,g=2),L('fd-SKLDTH',d=.4,g=-5,sp=.9),L('195954',at=.05,d=.35,g=-9,sp=1.2)],[L('134025',d=.6),L('55234',at=.04,d=.4,g=-10)]],-16,.15),
+ 'gore-huge':([[L('344904',d=2.2,g=-4,sp=.85),L('641046',d=1.4,sp=.6),L('414296',at=.12,d=2.6,g=-1,sp=.8),L('176547',at=.5,d=1.3,g=-5,sp=.75),L('482993',d=2.6,g=-5,sp=.8),L('814052',d=1.8,g=-8,sp=.6)]],-10.5,1.1),
  # small things
  'ring':([[L('880770',d=.6)],[L('880770',d=.6,sp=1.12)]],-20,.3),'gold':([[L('639429',d=1.7)]],-17,.7),'power':([[L('886823',d=1.6)]],-16,.5),'warn':([[L('514080',d=1.05)]],-17,.1),
  'radio':([[L('47646')],[L('760245',d=.35)],[L('522164')]],-19,.05),'cheer':([[L('mws-cheer-1',d=5)],[L('mws-cheer-2',d=5)]],-15,1.6),

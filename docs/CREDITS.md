@@ -2,7 +2,7 @@
 
 - **Freedoom** (Phase 1 and Phase 2, v0.13.0), © 2001–2024 Contributors to the Freedoom project, BSD-3-Clause.
   Bundled as `assets/doom/freedoom.pack.gz` (made with `tools/doom-pack.mjs`) for the DOOM / DOOM II minigames;
-  four of its sounds (assets/originals/music/freedoom) are layers of the blood sounds in Louder Than Hell;
+  two of its sounds (assets/originals/music/freedoom) are layers of the blood sounds in Louder Than Hell;
   licence text in `assets/doom/FREEDOOM-COPYING.txt`. https://freedoom.github.io
 - **cannon-es** 0.20.0 (Hole.it physics), MIT. `src/vendor/cannon.js`.
 - **ENABLE** (Enhanced North American Benchmark Lexicon, public domain; the copy from github.com/dolph/dictionary): the words
@@ -317,4 +317,14 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - beam-amp: "Tesla Coil Arc" by Qvantor, https://freesound.org/people/Qvantor/sounds/881275/
 - zap: "Lightning Gun Shot" by Qvantor, https://freesound.org/people/Qvantor/sounds/881279/
 - power: "Force Field Power Up" by Qvantor, https://freesound.org/people/Qvantor/sounds/886823/
+- gore, gore-big, gore-bone: "death_blood_splatter.mp3" by minian89, https://freesound.org/people/minian89/sounds/195954/
+- gore, gore-big, gore-bone: "Splattt.mp3" by SlykMrByches, https://freesound.org/people/SlykMrByches/sounds/55234/
+- gore, gore-big, gore-huge: "Gore Impact - LOT OF HEART" by magnuswaker, https://freesound.org/people/magnuswaker/sounds/641046/
+- gore, gore-big: "VERY LOUD Splat.wav" by deleted_user_3277771, https://freesound.org/people/deleted_user_3277771/sounds/176549/
+- gore-big, gore-huge: "VERY LOUD Eviscerating.wav" by deleted_user_3277771, https://freesound.org/people/deleted_user_3277771/sounds/176547/
+- gore-big, gore-huge: "Splatter - body falling apart.wav" by Aegersum, https://freesound.org/people/Aegersum/sounds/344904/
+- gore-big, gore-huge: "goreSplat.wav" by ThefitzyG, https://freesound.org/people/ThefitzyG/sounds/414296/
+- gore-bone: "Bone Crunch Fast.wav" by BrassKnucklesFilms, https://freesound.org/people/BrassKnucklesFilms/sounds/192146/
+- gore-bone: "Hard Candy / Bone Crunch" by clif_creates, https://freesound.org/people/clif_creates/sounds/392883/
+- gore-bone: "Necksnap_build.wav" by danielrutterfilms, https://freesound.org/people/danielrutterfilms/sounds/134025/
 - horn, cheer: the city game's own mws-horn-1/-2 and mws-cheer-1/-2 (credited above). gong, orb, hum and the whoosh of a near miss are made from scratch.
