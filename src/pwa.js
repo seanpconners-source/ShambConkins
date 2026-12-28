@@ -61,15 +61,15 @@ LATER['trun:'].push(...BODIES3D);for(const k of ['trun:props','trun:ptex'])LATER
 const ASKED=Object.keys(LATER).filter(p=>!LATER[p].length),asked=k=>ASKED.some(p=>k.startsWith(p));
 // [name, bytes] of the later files (all, or only those of prefixes that pass `which`)
 function laterFiles(which=()=>true){if(!APP_FILES)return [];let up={};try{up=require("src/data/userPortraits.js").USER_PORTRAITS;}catch{}
- const names=new Set();for(const [k,url] of Object.entries(up))for(const pre of Object.keys(LATER))if(k.startsWith(pre)&&which(pre)&&(!LATER[pre].length||!asked(k))&&typeof url==='string')names.add(url.replace(/^a\//,''));
+ const names=new Set();for(const [k,url] of Object.entries(up))for(const pre of Object.keys(LATER))if(k.startsWith(pre)&&which(pre)&&(!LATER[pre].length||!asked(k))&&typeof url==='string')names.add(nameOf(url));
  return APP_FILES.filter(([n])=>names.has(n));}
 const post=m=>navigator.serviceWorker?.ready.then(r=>r.active?.postMessage(m)).catch(()=>{});
 // ---- DOWNLOADS. The PAGE fetches the files (through the service worker, which saves each one before it answers): iPhones and
 // iPads stop a service worker that works on its own for long, so a download run by it never got to the end there (owner, Dec 25).
 // Two lines: what a game about to start is waiting for (getFiles: all lanes), and the rest in the background, which stands still meanwhile.
 const SIZE=new Map(APP_FILES||[]),known=new Set();   // known = files seen in the offline store since the page opened
-const nameOf=url=>String(url).replace(/^a\//,''),urlAt=n=>new URL('a/'+n,document.baseURI).href;
-const fileBytes=url=>SIZE.get(nameOf(url))||0;
+const nameOf=url=>String(url).replace(/^a\//,'').replace(/#.*$/,'')/* the pack a small sound sits in (userPortraits.js packOf) */,urlAt=n=>new URL('a/'+n,document.baseURI).href;
+const fileBytes=url=>+(/#\d+-(\d+)$/.exec(url)||[])[1]||SIZE.get(nameOf(url))||0;
 const TYPE={webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4',wav:'audio/wav',flac:'audio/flac',webm:'video/webm'};
 let cacheP=null;const cache=()=>cacheP||(cacheP=globalThis.caches?caches.open('sc-assets').catch(()=>null):Promise.resolve(null));
 const lanes=async(n,list,fn)=>{let i=0;await Promise.all([...Array(Math.min(n,list.length))].map(async()=>{while(i<list.length)await fn(list[i++]);}));};

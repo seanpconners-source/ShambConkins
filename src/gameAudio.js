@@ -8,6 +8,7 @@
 //  - it ALWAYS reports the end: 'ended' when it's over (by the clock, if the sound output is stuck), 'error' when it can't load.
 // Every engine that wants a sound file uses this instead of `new Audio` (tests/ios-audio.mjs checks that nobody else does).
 const {store}=require("src/state.js");
+const {clipBytes,packOf}=require("src/data/userPortraits.js");
 const BIG=1e6,LOAD_MS=9000,CACHE_MB=()=>APPLE?40:90;
 const NAV=globalThis.navigator||{},APPLE=/iPad|iPhone|iPod/.test(NAV.userAgent||'')||NAV.platform==='MacIntel'&&NAV.maxTouchPoints>1||!!globalThis.__scApple;
 const nowMs=()=>performance.now();
@@ -32,13 +33,13 @@ const BUF=new Map();let bufBytes=0;
 const sizeOf=b=>b.length*b.numberOfChannels*4;
 function keep(url,p){BUF.set(url,p);p.then(b=>{bufBytes+=sizeOf(b);for(const [u,q] of BUF){if(bufBytes<=CACHE_MB()*1048576||u===url)break;if(q.buf){bufBytes-=sizeOf(q.buf);BUF.delete(u);}}p.buf=b;},()=>BUF.delete(url));return p;}
 async function bytesOf(url){let err=null;for(let k=0;k<3;k++){if(k)await new Promise(r=>setTimeout(r,250*k*k));
-  try{const r=await fetch(url);if(!r.ok)throw new Error(url.slice(0,60)+': '+r.status);return await r.arrayBuffer();}catch(e){err=e;if(url.startsWith('blob:'))break;}}throw err;}
+  try{return await clipBytes(url);}catch(e){err=e;if(url.startsWith('blob:'))break;}}throw err;}
 function bufferOf(url){const have=BUF.get(url);if(have){BUF.delete(url);BUF.set(url,have);return have;}
  const a=audioContext();if(!a)return Promise.reject(new Error('sound is off'));
  return keep(url,bytesOf(url).then(b=>decode(a,b)));}
 // a clip fetched and decoded ahead of time (nothing happens for a long song); never throws
 function preloadAudio(url){return !url||isBig(url)||typeof fetch==='undefined'?Promise.resolve(false):bufferOf(url).then(()=>true,()=>false);}
-function isBig(url){if(url.startsWith('blob:'))return false;if(url.startsWith('data:'))return url.length*.75>BIG;try{return require("src/pwa.js").fileBytes(url)>BIG;}catch{return false;}}
+function isBig(url){if(packOf(url))return false;if(url.startsWith('blob:'))return false;if(url.startsWith('data:'))return url.length*.75>BIG;try{return require("src/pwa.js").fileBytes(url)>BIG;}catch{return false;}}
 
 // ---- <audio> elements for long songs. blessed = it has played inside a tap, so iOS lets us start it any time
 const POOL=[],MAX=APPLE?5:12,SILENT='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACA'+'gICA'.repeat(266);
@@ -61,8 +62,8 @@ function unlockAudio(){const a=audioContext();if(!a)return;
  for(const p of POOL)if(!p.blessed&&!p.owner){p.el.src=SILENT;const q=p.el.play();p.blessed=true;q?.then?.(()=>{if(!p.owner)p.el.pause();},()=>{p.blessed=false;});}}
 
 class GameAudio{
- constructor(url='',{stream=false}={}){/* stream = play it through an <audio> element however small or local it is (a picked song) */this._stream=stream;this._url=url;this._vol=1;this._loop=false;this._rate=1;this._at=0;this._t0=0;this._dur=NaN;this._ls={};this._play=0;this.paused=true;this.ended=false;this.error=null;this.preload='auto';this.preservesPitch=false;this.onended=null;this.onerror=null;this._big=!!url&&(stream||isBig(url));if(url&&!this._big)this._ready().catch(()=>{});}
- get src(){return this._url;}set src(u){this.pause();this._url=u;this._p=null;this._dur=NaN;this._at=0;this._big=!!u&&(this._stream||isBig(u));}
+ constructor(url='',{stream=false}={}){/* stream = play it through an <audio> element however small or local it is (a picked song) */this._stream=stream;this._url=url;this._vol=1;this._loop=false;this._rate=1;this._at=0;this._t0=0;this._dur=NaN;this._ls={};this._play=0;this.paused=true;this.ended=false;this.error=null;this.preload='auto';this.preservesPitch=false;this.onended=null;this.onerror=null;this._big=!!url&&!packOf(url)&&(stream||isBig(url));if(url&&!this._big)this._ready().catch(()=>{});}
+ get src(){return this._url;}set src(u){this.pause();this._url=u;this._p=null;this._dur=NaN;this._at=0;this._big=!!u&&!packOf(u)&&(this._stream||isBig(u));}
  removeAttribute(n){if(n==='src'){this.pause();this._url='';this._free();}}load(){}
  addEventListener(ev,fn,o){(this._ls[ev]=this._ls[ev]||[]).push([fn,!!o?.once]);}
  removeEventListener(ev,fn){this._ls[ev]=(this._ls[ev]||[]).filter(l=>l[0]!==fn);}

@@ -379,7 +379,21 @@ if (pwaDir) {
   const keepDrop = d => {if (!d.file) return keep(d.buf, d.ext);
     if (!d.hash) d.hash = crypto.createHash('sha256').update(d.buf).digest('hex').slice(0, 16);
     seen[d.id] = [d.sig, d.hash]; const name = d.hash + '.' + d.ext; if (!files.has(name)) files.set(name, {length: d.size, file: d.file}); return 'a/' + name;};
-  const appPortraits = Object.fromEntries([...drops].map(([k, d]) => [k, keepDrop(d)]));
+  // PACKS: the website takes 20,000 files, and the shows' voices alone were 9,500 of them, one per spoken line. So the small clips of
+  // these families go into packs of about a dozen neighbours (by name), byte for byte: "a/<hash>.bin#<first byte>-<length>"
+  // (src/data/userPortraits.js clipBytes cuts them out). Where a pack ends depends on the clips' own names, so a new clip changes one
+  // pack and phones fetch only that one again. A family belongs here only when every engine that plays it goes through
+  // src/gameAudio.js, assetBytes or clipBytes (tests/sound-packs.mjs); the first line that fits decides the family.
+  const PACKS = ['tpir-v-ep-ad', 'tpir-v-nm', 'tpir-v', 'dv-q', 'dv-nm', 'dv-v', 'dv-real', 'ann-nm', 'wm-v-nm', 'wm-v', 'wm-regis', 'wof-v', 'wof-pat', 'fam-v', 'bb-v'];
+  const packed = new Map(), groups = new Map();
+  for (const [k, d] of drops) {const g = k.startsWith('music:') && d.ext === 'mp3' && PACKS.find(p => k.startsWith('music:' + p + '-')); if (g) groups.set(g, [...(groups.get(g) || []), k]);}
+  let packs = 0;
+  for (const keys of groups.values()) {let cur = [], size = 0;
+    const close = () => {if (!cur.length) return; const u = keep(Buffer.concat(cur.map(c => c[1])), 'bin'); let at = 0; for (const [k, b] of cur) {packed.set(k, `${u}#${at}-${b.length}`); at += b.length;} packs++; cur = []; size = 0;};
+    for (const k of keys.sort()) {const b = drops.get(k).buf; cur.push([k, b]); size += b.length;
+      if (cur.length >= 24 || size >= 8e5 || cur.length >= 6 && parseInt(crypto.createHash('sha1').update(k).digest('hex').slice(0, 6), 16) % 9 === 0) close();}
+    close();}
+  const appPortraits = Object.fromEntries([...drops].map(([k, d]) => [k, packed.get(k) || keepDrop(d)]));
   fs.mkdirSync(path.dirname(HASHES), {recursive: true}); fs.writeFileSync(HASHES, JSON.stringify(seen));   // items/locations too (inlined, 300+ items pushed index.html past Cloudflare's 25 MiB)
   const art = [], artAt = new Map();
   const appJs = js.replace(/"@@asset:(assets\/(?!pwa\/)[A-Za-z0-9_./-]+\.(?:webp|png|jpg))@@"/g, (_, file) => {
@@ -513,5 +527,5 @@ self.addEventListener('message',e=>{const d=e.data||{};
   fs.writeFileSync(path.join(pwaDir, 'sw.js'), sw);
   for (const f of PWA_ICONS) fs.copyFileSync(path.join(root, 'assets/pwa', f), path.join(pwaDir, 'icons', f));
   const mb = n => (n / 1048576).toFixed(1) + ' MB';
-  console.log(`${path.relative(root, pwaDir)}/  installable app folder: index.html ${mb(app.length)}, a/ ${files.size} files ${mb(assets.reduce((s, [, b]) => s + b, 0))} (built-in art ${artScripts.length} scripts, biggest ${mb(Math.max(...artScripts.map(f => files.get(f.slice(2)).length)))}), sw.js, manifest, icons/  service worker v${SW_VERSION}`);
+  console.log(`${path.relative(root, pwaDir)}/  installable app folder: index.html ${mb(app.length)}, a/ ${files.size} files ${mb(assets.reduce((s, [, b]) => s + b, 0))} (${packed.size} small sounds in ${packs} packs; built-in art ${artScripts.length} scripts, biggest ${mb(Math.max(...artScripts.map(f => files.get(f.slice(2)).length)))}), sw.js, manifest, icons/  service worker v${SW_VERSION}`);
 }

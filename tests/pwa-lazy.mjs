@@ -16,7 +16,8 @@ const counts=()=>page.evaluate(async()=>{const c=await caches.open('sc-assets'),
 let c=null;for(let t=0;t<120;t++){c=await counts();if(c.webp>2000)break;await page.waitForTimeout(1000);}
 await page.waitForTimeout(3000);c=await counts();
 check(c.webp>2000,`install saves the pictures (${c.webp} WebP files)`);
-check(c.mp3===0&&c.bin===0,`but no songs or Doom data yet (${c.mp3} MP3, ${c.bin} .bin)`);
+const HOME_SONGS=fs.readdirSync(new URL('../assets/music/',import.meta.url)).filter(f=>f.startsWith('mc-')).length;// the title cards' songs come with the install (src/realMusic.js)
+check(c.mp3<=HOME_SONGS&&c.bin===0,`but no songs or Doom data yet (${c.mp3} MP3, ${c.bin} .bin)`);
 const songsRow=await page.evaluate(async()=>{document.querySelector('[data-action="settings"]')?.click();await new Promise(r=>setTimeout(r,500));const t=document.querySelector('#dialog[open]')?.innerText||'';document.querySelector('#dialog[open] button.primary, #dialog[open] .dialog-actions button')?.click();return t;});
 check(/songs &? ?(and )?pictures for offline play \(\d+ MB/i.test(songsRow),`Settings offers the songs download: "${(songsRow.match(/pictures for offline play[^\n]*/)||[''])[0]}"`);
 // open Hangman: its Sunset Riders songs come in

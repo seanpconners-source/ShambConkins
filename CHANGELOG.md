@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.109.3
+- Room to grow: the game shows' nearly 10,000 little voice files now travel in packs of about a dozen, so the app is about half as many files as before and there is space for thousands more pictures and sounds. Every line sounds exactly the same.
+- The first time you open a game show after this update, its voices are downloaded once more.
+
 ## v0.109.2
 **Legends of the Hidden Temple looks like the show**
 - **The temple is painted.** 48 new pictures: Olmec with glowing eyes, the temple front with its stairs and gate, all 18 rooms, the jungle, the moat, the Steps of Knowledge with a full house, and the parchment of the legends.

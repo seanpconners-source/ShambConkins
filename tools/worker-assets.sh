@@ -31,4 +31,5 @@ count=$(find "$OUT" -type f | wc -l)
 big=$(find "$OUT" -type f -size +25M | head -n 5)
 echo "cloudflare/public/a: $count files, $(du -sh "$OUT" | cut -f1)"
 if [ -n "$big" ]; then echo "::error::Cloudflare takes files up to 25 MiB; too big: $big"; exit 1; fi
-if [ "$count" -gt 19000 ]; then echo "::error::$count files; Cloudflare takes 20,000 per deploy"; exit 1; fi
+# 20,000 is the free plan's limit (100,000 on the paid one). A release that repacks many sounds holds old and new ones together once.
+if [ "$count" -gt 19900 ]; then echo "::error::$count files; Cloudflare takes 20,000 per deploy"; exit 1; fi

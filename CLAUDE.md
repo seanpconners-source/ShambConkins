@@ -15,7 +15,7 @@ Mario Party structure, Chardee MacDennis levels (Mind / Body / Spirit / secret H
   can't grow past ~500 MB and lots more art/sound is coming). `tools/build.mjs` builds `src/` + `src/styles.css` +
   `src/index.template.html` + `assets/` into `dist/pwa/` (`--pwa <dir>` elsewhere): a small index.html + `a/<hash>.<ext>`
   files (USER_PORTRAITS values are file names, not data URIs: test raster art with `isRasterArt`, read bytes with
-  `assetBytes`, both in `src/data/userPortraits.js`; docs/PWA_SPLIT_DELIVERY.md). `--single` still writes the old
+  `assetBytes`/`clipBytes`, never a raw `fetch` (small voices sit in packs), all in `src/data/userPortraits.js`; docs/PWA_SPLIT_DELIVERY.md). `--single` still writes the old
   one-file `dist/ShambConkins.html` for odd jobs; never release it. A game's own big art/sounds get a `LATER` line in
   `src/pwa.js` (not at install: `src/gameFiles.js` gets them in behind a loading card before that game starts; big piles a game only takes a few from
   (its `PILES`) come in behind it, and the game asks for the ones it dealt with `await s.getReady(keys)`). Drop-in art: `assets/portraits/<characterId>[.<mood>].webp|png`,
