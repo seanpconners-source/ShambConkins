@@ -29,7 +29,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 
 ## Batches
 - [x] 1 MOVES: dash (button, low, long), dash jump, one air dash, wall slide, wall jump; trails, sounds, buttons, tests.
-- [ ] 2 KIT FOR GPT: full list with the new poses, Mylo/KC/Loki with their own dog heads, villain + sidekick, stage 1 + bag, mash-up looks,
+- [x] 2 KIT FOR GPT: full list with the new poses, Mylo/KC/Loki with their own dog heads, villain + sidekick, stage 1 + bag, mash-up looks,
       special foes, cutscene pictures; zip + tally on Drive so GPT can start painting while the code goes on.
 - [ ] 3 STAGE 1 New Bark City: pieces, foes, mid-boss, capsule; losing fight against Suckulon + the warp.
 - [ ] 4 STORY ENGINE: cutscene player (pictures or drawn stand-ins, typed bubbles, skip), opening, one scene before + after each world.
@@ -49,3 +49,10 @@ Above the map walls go on for ever, so nobody climbs over a stage. Buttons FIRE 
 Keys: K jump, J fire, L dash, E weapon. Tests: `tests/mega-moves.mjs` + `tests/mega-sim.mjs` (both in test:core). Seen at 844x390, 390x780, 344x800.
 Known: charging while jumping needs two right fingers on a phone → auto-charge switch in batch 9. The old weapon-by-weapon stage select is still there until batch 5.
 **Before any release:** full `npm test` (session.js canvas `hd` + act/kit.js are shared by many games; the wide run was stopped on Dec 28).
+
+**2 KIT FOR GPT (Dec 28).** `src/data/kits/mega.js` = 126 slots (`node tools/art-kit.mjs mega` → docs/art-for-gpt/MEGA-MYLO-ART.md + mega-mylo-templates/).
+On Drive: `kit-mega-mylo.zip` in "New Kits — 2026-12-26", note `WANTED-CLAUDE-2026-12-28-MEGA-MYLO-WHOLE-GAME.md` in Art Tally (round 1 = hero-p1, suck,
+bowlzo, bg-bark, tiles-bark, then Sean looks). GPT's folder: "Mega Mylo: Rise of the Machines — Art". Mylo + KC are painted WITH their heads
+(`face.paint`: drawHero then draws the sheet alone). New slots the game doesn't use yet: hero poses fall win scared bark; loki, suck, suck2, bowlzo,
+boss-pound, chaser, capsule, parts, cabs, props-<stage>, tiles/bg bark + bag, 15 new foes, talk-<who>, scene-<id>: batches 3-8 wire them, each with a
+drawn stand-in. Scene pictures 1600x900: upright phones show the middle 60 %.
