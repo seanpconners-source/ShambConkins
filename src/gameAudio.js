@@ -56,7 +56,7 @@ const waitingForTap=new Set();
 // inside a tap: wake the context, start everything iOS held back, and bless the pool's idle elements
 function unlockAudio(){const a=audioContext();if(!a)return;
  if(a.state!=='running'){void wakeAudio();try{const b=a.createBufferSource();b.buffer=a.createBuffer(1,1,22050);b.connect(a.destination);b.start(0);}catch{}}
- for(const g of [...waitingForTap]){waitingForTap.delete(g);if(!g.paused)g._elPlay();}
+ for(const g of [...waitingForTap]){waitingForTap.delete(g);if(!g.paused)g._elPlay(true);}
  if(!APPLE)return;while(POOL.length<3)newEl();
  for(const p of POOL)if(!p.blessed&&!p.owner){p.el.src=SILENT;const q=p.el.play();p.blessed=true;q?.then?.(()=>{if(!p.owner)p.el.pause();},()=>{p.blessed=false;});}}
 
@@ -91,7 +91,9 @@ class GameAudio{
  _over(){this._stop();this._at=this._dur;this.paused=true;this.ended=true;this._emit('ended');}
  _fail(e){this._stop();this.paused=true;this.error=e||new Error('sound');this._emit('error');}
  // ---- a long song on a pooled element
- _elPlay(){let p=this._el;if(!p){p=this._el=takeEl(this);p.el.loop=this._loop;p.el.src=this._url;this._seek();if(this._rate!==1)this.playbackRate=this._rate;}
+ _elPlay(tapped=false){let p=this._el;if(!p){p=this._el=takeEl(this);p.el.loop=this._loop;p.el.src=this._url;this._seek();if(this._rate!==1)this.playbackRate=this._rate;}
+  // before the first tap (the title song) an iPhone refuses anyway: wait for it
+  if(APPLE&&!tapped&&!p.blessed&&context?.state!=='running'){waitingForTap.add(this);return;}
   p.used=nowMs();setElVolume(p,this._vol);const q=p.el.play();q?.then?.(()=>{p.blessed=true;},e=>{if(this.paused||this._el!==p)return;if(e?.name==='NotAllowedError')waitingForTap.add(this);else if(e?.name!=='AbortError')this._from(p,'error');});}
  _seek(){const p=this._el,at=this._at;this._seekTo=at;if(p.el.readyState>=1){this._seekTo=null;if(Math.abs(p.el.currentTime-at)>.05)try{p.el.currentTime=at;}catch{}}}
  _from(p,ev){if(this._el!==p)return;const d=p.el.duration;if(d>0&&d<1e6)this._dur=d;
