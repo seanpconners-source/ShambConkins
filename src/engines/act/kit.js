@@ -39,15 +39,15 @@ function star(x,cx,cy,R,r,n=5,a0=-Math.PI/2){x.beginPath();for(let i=0;i<n*2;i++
 
 // ---- a virtual gamepad per local player. buttons:[{id,label,col,keys:[p1 key(s), p2 key(s)],k:size}] ; stick:'on'|'x'|null
 const SPOTS={1:[[-1.15,-1.15]],2:[[-2.75,-1.05],[-1.05,-2.2]],3:[[-2.85,-1.05],[-1.05,-1.55],[-2.35,-3.05]],4:[[-3.35,-1.75],[-2.1,-.98],[-1,-2.2],[-2.35,-3.15]],5:[[-3.5,-1.4],[-2.1,-.98],[-1,-2.2],[-2.3,-3.15],[-3.75,-3.35]],6:[[-3.5,-1.2],[-2.15,-1],[-1,-1.75],[-3.35,-3.05],[-2.1,-3.05],[-.95,-3.6]]};
-function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null}={}){
+function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null,spots=null}={}){
  const P=Array.from({length:np},()=>({stick:null,held:{},latch:{},keys:{},bot:null})),own=new Map();let W=0,H=0,Z=[],R=44,touched=false;
  const coarse=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
  function layout(){if(W===s.W&&H===s.H)return;W=s.W;H=s.H;Z=[];
   for(let i=0;i<np;i++){const x0=np>1?W/2*i:0,x1=np>1?W/2*(i+1):W,zw=x1-x0,mir=np>1&&i===1,n=buttons.length;
-   let r=clamp(Math.min(zw*(np>1?.13:.1),H*.075),np>1?17:26,np>1?34:46);const span=n?Math.max(...(SPOTS[n]||SPOTS[4]).map(p=>-p[0]))+1.05:0;
+   let r=clamp(Math.min(zw*(np>1?.13:.1),H*.075),np>1?17:26,np>1?34:46);const span=n?Math.max(...(spots||SPOTS[n]||SPOTS[4]).map(p=>-p[0]))+1.05:0;
    if(n&&span*r>zw*(stick?.6:.96))r=zw*(stick?.6:.96)/span;R=clamp(r*1.35,26,58);
    const bot=H-6,m=np>1?4:8;
-   Z.push({x0,x1,mir,r,btns:buttons.map((b,k)=>{const [dx,dy]=(SPOTS[n]||SPOTS[4])[k];return {...b,x:mir?x0+m-dx*r:x1-m+dx*r,y:bot+dy*r,r:r*(b.k||.94)};}),rest:{x:mir?x1-m-R*1.25:x0+m+R*1.25,y:bot-R*1.35},side:mir?x0+zw*(n?.52:0):x0+zw*(n?.48:1)});}}
+   Z.push({x0,x1,mir,r,btns:buttons.map((b,k)=>{const [dx,dy]=(spots||SPOTS[n]||SPOTS[4])[k];return {...b,x:mir?x0+m-dx*r:x1-m+dx*r,y:bot+dy*r,r:r*(b.k||.94)};}),rest:{x:mir?x1-m-R*1.25:x0+m+R*1.25,y:bot-R*1.35},side:mir?x0+zw*(n?.52:0):x0+zw*(n?.48:1)});}}
  const zoneOf=p=>np>1?(p.x<W/2?0:1):0;
  const nearBtn=(z,p,k=1.5)=>{let best=null,bd=1e9;for(const b of z.btns){const d=Math.hypot(p.x-b.x,p.y-b.y)/b.r;if(d<k&&d<bd){bd=d;best=b;}}return best;};
  const press=(i,id)=>{P[i].held[id]=(P[i].held[id]||0)+1;P[i].latch[id]=true;},rel=(i,id)=>{P[i].held[id]=Math.max(0,(P[i].held[id]||0)-1);};
@@ -67,7 +67,7 @@ function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null}={}){
   let x=0,y=0;const kd=Object.values(q.keys);if(kd.length){x=(kd.includes('r')?1:0)-(kd.includes('l')?1:0);y=(kd.includes('dn')?1:0)-(kd.includes('u')?1:0);}
   if(q.stick&&!x&&!y){const dx=(q.stick.x-q.stick.ox)/R,dy=(q.stick.y-q.stick.oy)/R,d=Math.hypot(dx,dy);if(d>.22){const f=Math.min(1,(d-.22)/.6)/d;x=dx*f;y=dy*f;}}
   const held={},pressed=q.latch;q.latch={};for(const b of buttons)if(q.held[b.id]||pressed[b.id])held[b.id]=true;
-  try{const g=[...(navigator.getGamepads?.()||[])].filter(Boolean)[i];if(g){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.3){x=ax;y=ay;}if(g.buttons[14]?.pressed)x=-1;if(g.buttons[15]?.pressed)x=1;if(g.buttons[12]?.pressed)y=-1;if(g.buttons[13]?.pressed)y=1;buttons.forEach((b,n)=>{if(g.buttons[n]?.pressed){if(!q['g'+n])pressed[b.id]=true;q['g'+n]=true;held[b.id]=true;}else q['g'+n]=false;});}}catch{}
+  try{const g=[...(navigator.getGamepads?.()||[])].filter(Boolean)[i];if(g){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.3){x=ax;y=ay;}if(g.buttons[14]?.pressed)x=-1;if(g.buttons[15]?.pressed)x=1;if(g.buttons[12]?.pressed)y=-1;if(g.buttons[13]?.pressed)y=1;buttons.forEach((b,m)=>{const n=b.gp??m;if(g.buttons[n]?.pressed){if(!q['g'+n])pressed[b.id]=true;q['g'+n]=true;held[b.id]=true;}else q['g'+n]=false;});}}catch{}
   return {x,y,held,pressed};}
  function draw(x,{alpha=1}={}){if(!H_.on||!(touched||coarse))return;layout();x.save();x.globalAlpha=alpha;
   P.forEach((q,i)=>{const z=Z[i],col=np>1||G.net?(PCOL[G.net?G.net.me:i]):'#ffffff';if(stick){const k=q.stick,cx=k?k.ox:z.rest.x,cy=k?k.oy:z.rest.y;if(!G.skin?.pad?.('stick',cx,cy,R,!!k,alpha)){x.lineWidth=2.5;x.strokeStyle=col;x.globalAlpha=alpha*(k?.6:.32);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.stroke();}

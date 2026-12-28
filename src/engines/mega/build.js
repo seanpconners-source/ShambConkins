@@ -35,7 +35,7 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   flag(){P.flat(5);things.push({k:'flag',x:(c-2.5)*T,y:f*T});},
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
-  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
+  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
  P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh'.includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}

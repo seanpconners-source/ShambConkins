@@ -1,7 +1,7 @@
 // Mega Mylo: drop-in pictures (assets/art/mega/<slot>). Side-view run and gun; one world unit = 1/4 of a sheet pixel for the hero and foes.
 const {bg3,obj,icon,sheet}=require('src/engines/act/art.js');
 const KIT={key:'mega',doc:'MEGA-SHAMB-ART',dir:'mega-templates',title:'Mega Mylo: Rise of the Machines',look:'A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern remake of an 8-bit classic. Our own designs only: never copy Mega Man, his bosses, or any film studio’s exact robot model.'};
-const HERO=['idle','run1','run2','run3','run4','jump','shoot','run1s','run2s','run3s','run4s','jumps','climb1','climb2','climbs','slide','hurt','beam'];
+const HERO=['idle','run1','run2','run3','run4','jump','shoot','run1s','run2s','run3s','run4s','jumps','climb1','climb2','climbs','dash','dashs','wall','walls','kick','hurt','beam'];
 const BOSS=['idle','move1','move2','attack1','attack2','jump','hurt','intro'];
 const STAGES={
  ocp:['ED-209','a dark corporate skyscraper, glass, brass and polished black stone, red warning lamps, a ruined Detroit skyline','a hulking two-legged police war machine: chicken-walker legs, no face, gun pods for arms, dark steel and grey-blue'],
@@ -15,8 +15,8 @@ const STAGES={
  core:['Skynet Core','a machine fortress in a ruined future: black metal, blue plasma tubes, skull-shaped vents','a giant machine brain in a glass and steel dome with a chrome skull face and cable arms']};
 const FOES={walker:'a small two-legged gun walker',drone:'a round flying camera drone with a red eye',hopper:'a hopping spring-legged toolbox robot',shield:'a rolling robot behind a big riot shield',turret:'a wall gun turret with a red eye, open and closed',crawler:'a low crab robot with saw arms',gunner:'a skinny chrome soldier robot with a rifle',bomber:'a flying robot carrying a bomb',mine:'a spiky floating mine, dark and lit',cowbot:'a rusty robot cowboy with one pistol',tracker:'a small tank-tracked mall robot',disc:'a glowing program warrior throwing a disc of light'};
 const SLOTS={
- ...sheet('hero-p1',[192,192],HERO,'The hero, seen from the side facing RIGHT, NO HEAD (the game puts a real person’s face inside the helmet ring): blue robot armour, big boots, round arm cannon on the front arm. Same body, size and light in every pose.',{cols:6,foot:[96,180],face:{x:96,y:52,d:58,byPose:{slide:[60,112,58],jump:[96,44,58],jumps:[96,44,58]}}}),
- ...sheet('hero-p2',[192,192],HERO,'The second hero, facing RIGHT, NO HEAD: the same poses in red and gold robot armour, slimmer build.',{cols:6,foot:[96,180],face:{x:96,y:52,d:58,byPose:{slide:[60,112,58],jump:[96,44,58],jumps:[96,44,58]}}}),
+ ...sheet('hero-p1',[192,192],HERO,'The hero, seen from the side facing RIGHT, NO HEAD (the game puts a real person’s face inside the helmet ring): blue robot armour, big boots, round arm cannon on the front arm. Same body, size and light in every pose.',{cols:6,foot:[96,180],face:{x:96,y:52,d:58,byPose:{dash:[132,104,58],dashs:[132,104,58],jump:[96,44,58],jumps:[96,44,58]}}}),
+ ...sheet('hero-p2',[192,192],HERO,'The second hero, facing RIGHT, NO HEAD: the same poses in red and gold robot armour, slimmer build.',{cols:6,foot:[96,180],face:{x:96,y:52,d:58,byPose:{dash:[132,104,58],dashs:[132,104,58],jump:[96,44,58],jumps:[96,44,58]}}}),
  ...bg3('title','Title picture: a neon city of machines at night with giant robot silhouettes on the horizon; calm dark sky in the upper third for the logo'),
  ...bg3('select','Stage select backdrop: a dark control room wall of dim steel panels and small lights, very calm, no pictures or text'),
  ...obj('logo',1600,700,'The game logo as chunky blue and white pixel-metal lettering, exactly these words: MEGA MYLO, with the smaller line RISE OF THE MACHINES under it.',{text:1}),

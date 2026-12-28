@@ -1,6 +1,7 @@
 # Changelog
 
 ## Next release
+- **Mega Mylo moves like Mega Man X**: a DASH button (low enough for tunnels, once more in the air), far jumps out of a dash, sliding down walls and kicking off them to climb. The picture is sharp on phones now.
 **New names** (saves, high scores and unlocks stay as they are)
 - Shambtal Kombat is now **Bonestorm**, the game Bart wanted for Christmas.
 - Shamb Golf Story is now **Once Upon a Par**.

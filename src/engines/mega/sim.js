@@ -1,17 +1,19 @@
 // Mega Mylo rules (pure, runs in Node too): a side-view run and gun on a 16-unit tile grid at 60 steps a second.
+// Moves like Mega Man X: DASH (button, or down + jump; low enough for tunnels; let go = stop), a jump out of a dash keeps its speed (p.dj),
+// one dash in the air (p.ads, w.parts.air), holding toward a wall slides down it (p.wall), a jump there kicks off (p.kt), with DASH held far off.
 //   const w=make(stage,{hp,weps,wep,tanks}); step(w,{x,y,jump,jumpP,fire,fireP,slideP}); w.ev = [[name,x,y,...]] of this step; w.over = {won}
 // Tiles: '#' solid · '=' thin platform · 'H' ladder · '^' spikes · '~' deadly liquid · '<' '>' belts · 'C' crumbles · '%' breaks (charged shot, ram)
 // Things (stage.things): foes, movers, vanishing blocks, beams, pick-ups, cage, flags. Foes: mega/foes.js, bosses: mega/bosses.js.
-const T=16,clamp=(v,a,b)=>v<a?a:v>b?b:v,PH={run:1.45,acc:.32,jump:5.32,g:.262,fall:7,climb:1.35,slide:3,slideT:24};
+const T=16,clamp=(v,a,b)=>v<a?a:v>b?b:v,PH={run:1.45,acc:.32,jump:5.32,g:.262,fall:7,climb:1.35,slide:3.3,slideT:23,wall:1.15,kick:1.3,kickT:6,adT:15};
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const WEPS=['buster','auto','molten','pod','blades','draw','eye','rig','ring'];
 const COST={buster:0,auto:.45,molten:1.6,pod:3,blades:1.5,draw:1.2,eye:1.2,rig:3.4,ring:1.4};
-function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,seed=1,check=null}={}){const rows=L.map,H=rows.length,W=Math.max(...rows.map(r=>r.length));
- const w={L,W,H,T:rows.map(r=>r.padEnd(W,' ').split('')),t:0,ev:[],rand:rng(seed),foes:[],shots:[],bad:[],drops:[],fire:[],things:[],over:null,hard,boss:null,bossOn:false,weps,wep,en:{},check:check||L.start,score:0,freed:0,crumb:new Map(),dead:0,shake:0};
- for(const k of WEPS)w.en[k]=en?.[k]??28;w.p={x:(w.check[0]+.5)*T,y:(w.check[1]+1)*T,vx:0,vy:0,dir:1,hp,max:hp,ground:true,lad:false,sl:0,inv:0,hurt:0,ch:0,shootT:0,coy:0,buf:0,pose:'idle',st:'in',stT:0,ram:0,on:null,cut:false,anim:0};
+function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,seed=1,check=null,parts={air:1}}={}){const rows=L.map,H=rows.length,W=Math.max(...rows.map(r=>r.length));
+ const w={L,W,H,parts,T:rows.map(r=>r.padEnd(W,' ').split('')),t:0,ev:[],rand:rng(seed),foes:[],shots:[],bad:[],drops:[],fire:[],things:[],over:null,hard,boss:null,bossOn:false,weps,wep,en:{},check:check||L.start,score:0,freed:0,crumb:new Map(),dead:0,shake:0};
+ for(const k of WEPS)w.en[k]=en?.[k]??28;w.p={x:(w.check[0]+.5)*T,y:(w.check[1]+1)*T,vx:0,vy:0,dir:1,hp,max:hp,ground:true,lad:false,sl:0,inv:0,hurt:0,ch:0,shootT:0,coy:0,buf:0,pose:'idle',wall:0,ws:0,wc:0,kt:0,kq:0,dj:false,ads:0,ad:false,st:'in',stT:0,ram:0,on:null,cut:false,anim:0};
  for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;return w;}
 const ev=(w,n,x,y,a,b)=>{w.ev.push([n,x,y,a,b]);};
-const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?' ':r>=w.H?' ':w.T[r][c];
+const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?w.T[0][c]:r>=w.H?' ':w.T[r][c];
 const SOL='#<>C%';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
 // blocks that come and go, doors: solid boxes in units [x0,y0,x1,y1]
 const boxes=w=>{if(w.bx&&w.bxT===w.t)return w.bx;w.bxT=w.t;return w.bx=w.things.filter(q=>q.k==='vanish'&&q.on||q.k==='mover'||q.k==='gate'&&!q.open).map(q=>({q,x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h,thin:q.k==='mover'&&q.thin!==false}));};
@@ -68,22 +70,30 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  // ladders
  const c0=Math.floor(p.x/T),body=()=>{for(const dy of [4,14])if(at(w,c0,Math.floor((p.y-dy)/T))==='H')return true;return false;};
  if(!p.lad&&p.hurt<=0&&!lock){if(q.y<-.5&&body()&&!p.sl){p.lad=true;p.x=(c0+.5)*T;p.vx=p.vy=0;}else if(q.y>.5&&p.ground&&at(w,c0,Math.floor((p.y+2)/T))==='H'){p.lad=true;p.x=(c0+.5)*T;p.y+=6;p.vx=p.vy=0;}}
- if(p.lad){p.sl=0;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb';p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
+ if(p.lad){p.sl=p.ads=p.wall=p.kt=0;p.dj=p.ad=false;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb';p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
   if(v<0&&up!=='H'&&at(w,c0,Math.floor((p.y+3)/T))==='H'){p.y=Math.floor((p.y+3)/T)*T;p.lad=false;p.ground=true;p.vy=0;}else if(v>0&&solidT(w,c0,Math.floor((p.y)/T))){p.lad=false;p.y=Math.floor(p.y/T)*T;p.ground=true;}else if(!body()&&at(w,c0,Math.floor((p.y-1)/T))!=='H')p.lad=false;
   if(q.jumpP){p.lad=false;p.buf=0;p.vy=q.y>.3?0:-PH.jump*.62;if(q.x)p.vx=Math.sign(q.x)*PH.run;ev(w,'jump',p.x,p.y);}return tail(w);}
- // slide: down + jump, or the slide button
- const head=()=>!!hitWall(w,p.x-6,p.y-22,p.x+6,p.y-13);
- if((q.slideP||p.buf>0&&q.y>.5)&&p.ground&&!p.sl&&p.hurt<=0){p.sl=PH.slideT;p.buf=0;ev(w,'slide',p.x,p.y);}
- if(p.sl>0){p.sl--;if(q.x&&Math.sign(q.x)!==p.dir&&!head()){p.dir=Math.sign(q.x);p.sl=0;}p.vx=p.dir*PH.slide;if(p.sl===0&&head())p.sl=1;if(p.buf>0&&!head()&&q.y<=.5)p.sl=0;}
- else if(p.hurt>0){}else{const want=Math.abs(q.x)>.25?Math.sign(q.x)*PH.run:0;if(want&&!p.sl)p.dir=Math.sign(want);const ac=p.ground?PH.acc*(z?.ice?.18:1):PH.acc*.8;p.vx+=clamp(want-p.vx,-ac,ac);}
+ // dash: the button, or down + jump
+ const head=()=>!!hitWall(w,p.x-6,p.y-22,p.x+6,p.y-13),dirIn=Math.abs(q.x)>.25?Math.sign(q.x):0;if(p.hurt>0){p.ads=p.wall=p.kt=0;p.dj=false;}
+ if((q.slideP||p.buf>0&&q.y>.5)&&p.ground&&!p.sl&&p.hurt<=0){if(dirIn)p.dir=dirIn;p.sl=PH.slideT;p.free=!q.slideP;p.buf=0;ev(w,'slide',p.x,p.y);}
+ else if(q.slideP&&!p.ground&&!p.ad&&!p.ads&&!p.wall&&p.hurt<=0&&w.parts.air){if(dirIn)p.dir=dirIn;p.ads=PH.adT;p.ad=true;p.dj=true;p.cut=false;p.kt=0;ev(w,'airdash',p.x,p.y);}
+ // walls: which side is one within reach
+ const side=d=>!!hitWall(w,p.x+d*9-1,p.y-17,p.x+d*9+1,p.y-5);p.wall=0;if(p.wc>0)p.wc--;if(p.kt>0)p.kt--;if(p.kq>0)p.kq--;
+ if(!p.ground&&!p.sl&&!p.ads&&p.hurt<=0&&!lock){if(dirIn&&p.vy>0&&!p.kt&&side(dirIn)){p.wall=p.ws=dirIn;p.wc=7;p.ad=false;p.dj=false;}
+  if(p.buf>0&&p.coy<=0){const d=p.wc>0&&side(p.ws)?p.ws:dirIn&&side(dirIn)?dirIn:side(1)?1:side(-1)?-1:p.wc>0?p.ws:0;if(d){const far=!!q.dash;p.wall=0;p.wc=0;p.buf=0;p.vy=-PH.jump*.95;p.vx=-d*(far?PH.slide*.95:PH.kick);p.kt=far?10:PH.kickT;p.kq=26;p.dj=far;p.ad=false;p.dir=d;p.cut=true;ev(w,'kick',p.x+d*7,p.y-4,d);}}}
+ if(p.sl>0){p.sl--;if(dirIn&&dirIn!==p.dir&&!head()){p.dir=dirIn;p.sl=0;}p.vx=p.dir*PH.slide;if(q.dash===false&&!p.free&&p.sl<PH.slideT-7)p.sl=0;if(p.sl===0&&head())p.sl=1;if(p.buf>0&&!head()&&q.y<=.5){p.sl=0;p.dj=true;}}
+ else if(p.ads>0){p.ads--;p.vx=p.dir*PH.slide;p.vy=-g;if(dirIn&&dirIn!==p.dir||q.dash===false&&p.ads<PH.adT-6)p.ads=0;}
+ else if(p.hurt>0||p.kt>0){}else{const v=p.dj&&!p.ground?PH.slide*.92:PH.run,want=dirIn*v;if(p.ground)p.dj=false;if(want)p.dir=dirIn;const ac=p.ground?PH.acc*(z?.ice?.18:1):PH.acc*(p.kq>0?1.35:.8);p.vx+=clamp(want-p.vx,-ac,ac);}
  if(p.buf>0&&(p.ground||p.coy>0)&&!p.sl&&p.hurt<=0&&!(q.y>.5)){p.vy=-PH.jump*(z?.g?.9:1);p.ground=false;p.coy=0;p.buf=0;p.cut=true;ev(w,'jump',p.x,p.y);}
  if(p.cut&&!q.jump&&p.vy<0){if(p.vy<-1.4)p.vy=-1.4;p.cut=false;}
+ if(p.wall)p.vy=Math.min(p.vy,PH.wall-g);
  p.vy=Math.min(PH.fall,p.vy+g);const h=p.sl?12:22,was=p.ground,m0=p.stand;let push=z?.wind||0;if(m0?.q){push+=m0.q.dx||0;}else if(m0&&m0.q===undefined&&(at(w,m0.c,m0.r)==='<'||at(w,m0.c,m0.r)==='>'))push+=at(w,m0.c,m0.r)==='<'?-.85:.85;
- const m=move(w,p,7,h,p.vx+push,p.vy,{});if(m.side&&p.sl&&!head())p.sl=0;if(m.ceil)p.vy=Math.max(0,p.vy);
- if(m.floor){if(!was&&p.vy>2)ev(w,'land',p.x,p.y);p.ground=true;p.vy=0;p.coy=5;p.cut=false;p.stand=m.floor;const f=m.floor;if(f.q==='C'||f.c!=null&&at(w,f.c,f.r)==='C'){const k=f.c+','+f.r;if(!w.crumb.has(k)){w.crumb.set(k,0);ev(w,'crack',(f.c+.5)*T,f.r*T);}}if(f.q&&f.q.k==='mover')f.q.rode=true;}
- else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was)p.sl=0;}
+ const m=move(w,p,7,h,p.vx+push,p.vy,{});if(m.side){if(p.sl&&!head())p.sl=0;p.ads=0;}if(m.ceil)p.vy=Math.max(0,p.vy);
+ if(m.floor){if(!was&&p.vy>2)ev(w,'land',p.x,p.y);p.ground=true;p.vy=0;p.coy=5;p.ads=p.wall=p.wc=p.kt=0;p.ad=false;p.cut=false;p.stand=m.floor;const f=m.floor;if(f.q==='C'||f.c!=null&&at(w,f.c,f.r)==='C'){const k=f.c+','+f.r;if(!w.crumb.has(k)){w.crumb.set(k,0);ev(w,'crack',(f.c+.5)*T,f.r*T);}}if(f.q&&f.q.k==='mover')f.q.rode=true;}
+ else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was){p.sl=0;p.dj=true;}if(p.wall&&w.t%7===0)ev(w,'scrape',p.x+p.wall*7,p.y-2,p.wall);}
+ if(p.wall)p.dir=-p.wall;
  return tail(w);}
-function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl?'slide':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';
+function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl||p.ads?(p.shootT>0?'dashs':'dash'):p.wall?(p.shootT>0?'walls':'wall'):!p.ground&&p.kq>14?'kick':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';
  const b=dmgAt(w,p.x-5,p.y-(p.sl?10:20),p.x+5,p.y-1,'^~');if(b==='~'){die(w,'burnt');return;}if(b==='^'){if(hurt(w,9,null,'spikes'))p.vy=-4;}if(p.y>w.H*T+30)die(w,'pit');}
 const zoneAt=(w,x,y)=>(w.L.zones||[]).find(z=>x>=z.x0*T&&x<z.x1*T&&(z.y0==null||y>=z.y0*T&&y<z.y1*T))||null;
 // ---------------------------------------------------------------- the stage's own machinery
