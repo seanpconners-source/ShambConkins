@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (138 of 170).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (138 of 173).
 
 ## Paste this first
 
@@ -297,10 +297,16 @@ No transparency. The left edge must continue at the right edge (textures also to
 - ✅ **`bg-bag.png`** · 2048x1024  
   Far background: a soft dark landscape of dust hills under a stitched cloth sky, light falling through the seams, huge lost socks hanging like flags, a slow whirlwind of fluff in the middle. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 
-## 7. Pictures (47)
+## 7. Pictures (50)
 
 Full pictures, no transparency, no text, no frame.
 
+- ⬜ **`scene-after-2b.png`** · 1600x900  
+  The same view, the same snow, a moment later. MYLO sits alone and looks at the place beside him. In the snow next to him there is one warm, dog-shaped hollow, and no tracks leading away from it. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-pup-2.png`** · 1600x900  
+  A memory. A dark hall at home, two huge headlights at the far end. LOKI (attach his photos and our finished `hero-loki`), no armour, just a dog, stands square in the light, calm, not one hair raised, his long shadow falling back over tiny puppy MYLO, who peeks out between his legs. We see it from behind them, low, from a puppy’s height. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-pup-1.png`** · 1600x900  
+  A memory, soft at the edges, warm lamp light fading into black. MYLO as a tiny puppy, six months old, fast asleep against the big back of LOKI (attach his photos and our finished `hero-loki`). No armour on either of them, just two dogs on a blanket. Loki is awake, head up, ears up, keeping watch. The gentlest picture of the whole game. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-bag-2.png`** · 1600x900  
   Inside the bag: an endless grey plain of dust under a stitched sky. Thousands of people and animals stand there without moving, all looking the same way, grey as statues. MYLO, the only thing in the picture with colour, runs between them. In front of him, half turned, AMBER. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-bag-3.png`** · 1600x900  
@@ -314,11 +320,11 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`scene-fall-4.png`** · 1600x900  
   Grey, silent, almost no colour. MYLO holds out the tennis ball on his open paw. KC stands in front of him among the grey people, head a little to one side, looking at it kindly, not knowing what it is. The ball is the only bright thing in the picture. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-gate-1.png`** · 1600x900  
-  The tennis ball lies in the dust in front of KC’s paws. MYLO is already standing up and turning away, his face in black shadow. Far behind him LOKI is running toward him with one arm out, too far away. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  The tennis ball lies in the dust in front of KC’s paws. LOKI (attach his photos and our finished `hero-loki`) has planted himself between MYLO and the monster, cape out, sword up, the way he always did. MYLO, smaller, is walking past him to the front, one paw already on Loki’s arm to move him gently aside. Mylo’s face is in black shadow. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-gate-2.png`** · 1600x900  
-  MYLO and LOKI face to face, close, from the side, both quiet. Between them in the dust, like a reflection in water: the couch at home with Sean and Amber asleep, Mylo and KC between them, and on the arm of the couch the outline of a third dog, empty, cut out of the picture. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  MYLO and LOKI (attach his photos and our finished `hero-loki`) face to face, close, from the side, quiet, in an endless grey plain. Loki has taken off his horned helmet and holds it under his arm: for the first time he is just a dog, scars and grey muzzle, and he looks at Mylo as if he had been waiting a long time to see him grown up. He is a little see-through at the edges, light drifting off him like dust. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-gate-3.png`** · 1600x900  
-  A family photograph burning from the edge inward, held by a paw: Sean, Amber and KC laughing in the snow. Where MYLO sat there is only a white shape of a dog, and the snow behind it. The flame is white. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  A family photograph burning from the edge inward, held by a paw: Sean, Amber and KC laughing in the snow. Where MYLO sat there is only a white shape of a dog, and the snow behind it. The flame is white. In the glow behind the photo, very faint, the shape of a big sleeping dog with a tiny one against his back. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-gate-4.png`** · 1600x900  
   THE BIGGEST PICTURE OF THE GAME. MYLO AFTER THE LAST GATE (same dog, unmistakably his face): grown to the size of a lion, all his fur turned WHITE, a mane of white fur streaming straight up out of the top of the picture as if gravity had let go of him, the blue armour cracked open with white light in every crack, eyes white without pupils, no anger in his face at all. He stands completely still in the centre, small against his own light, seen from low down. The dust of the whole plain rises straight up around him in columns. The ground under him has become glass. LORD SUCKULON (attach our finished `suck` sheet: a monster upright vacuum cleaner as tall as a house, black and blood red, two headlights as eyes, a nozzle mouth with bristle teeth, a hose arm; he is NOT a pig, NOT a man) is at the edge, and for the first time he is the smaller one. No lightning, no speed lines: silence. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-gate-5.png`** · 1600x900  
@@ -330,17 +336,17 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`scene-after-1.png`** · 1600x900  
   The wrecked living room, first light, colour everywhere. SEAN and AMBER on the floor hugging KC, crying and laughing. Outside, through the hole in the wall, small and out of focus in the garden: a thin white-muzzled dog, watching. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-2.png`** · 1600x900  
-  Evening, snow beginning. MYLO (small again, grey and white in the fur now, no armour) and LOKI (no armour, just a dog) sit side by side outside a garden gate, seen from behind, looking at the one lit window of the house. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  Evening, snow beginning. MYLO (small again, grey and white in the fur now, no armour) and LOKI (attach his photos and our finished `hero-loki`), no armour, just a dog, sit side by side outside a garden gate, seen from behind, leaning on each other, looking at the one lit window of the house. Loki throws no shadow. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-3.png`** · 1600x900  
-  Snow at night outside a garden gate, golden light from the open door across the snow. The wooden gatepost in the middle. MYLO, no armour, grey and white in his fur, stands at the post with one back leg lifted, looking away. KC, two steps off, has stopped dead and stares at him, ears up: she is remembering something. LOKI sits in the dark behind them. Quiet, tender, not a joke. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  Snow at night outside a garden gate, golden light from the open door across the snow. The wooden gatepost in the middle. MYLO, no armour, grey and white in his fur, stands at the post with one back leg lifted, looking away. KC, two steps off, has stopped dead and stares at him, ears up: she is remembering something. Quiet, tender, not a joke. Only these two dogs. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-3b.png`** · 1600x900  
   The same place a minute later. KC has put her tennis ball down in the snow in front of MYLO and looks up at him, her tail just beginning to move. The light from the door stops exactly at his paws. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-4.png`** · 1600x900  
-  Night, the couch. AMBER asleep, her hand lying on the head of MYLO, white hairs in his fur. His eyes are open and wet. SEAN asleep, KC asleep on the ball. On the arm of the couch LOKI lies, and Sean’s foot rests against him. One lamp. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  Night, the couch. AMBER asleep, her hand lying on the head of MYLO, white hairs in his fur. His eyes are open and wet. SEAN asleep, KC asleep on the ball. One lamp. The arm of the couch is empty. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-bowls.png`** · 1600x900  
-  A kitchen floor at night, moonlight. Three dog bowls in a row. The names on the first two are MYLO and KC. The third has been worn smooth: something was written there once. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  A kitchen floor at night, moonlight. Three dog bowls in a row, the names on them: MYLO, KC, LOKI. The first two are used and scratched. The third is empty and spotless, and there is not one speck of dust on it: somebody still washes it. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-open-1.png`** · 1600x900  
-  A cosy living room at night. SEAN and AMBER (attach their photos) asleep on the couch, Mylo and KC between them, Loki on the armrest. In the dark hall behind them two headlights switch on. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  A cosy living room at night. SEAN and AMBER (attach their photos) asleep on the couch, MYLO and KC between them, AMBER’s hand on MYLO’s head. The arm of the couch is EMPTY: Loki is not in this picture. In the dark hall behind them two headlights switch on. Same room, same colours, same couch as the finished picture. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-open-2.png`** · 1600x900  
   The monster vacuum cleaner Lord Suckulon bursts through the living room wall. Sean and Amber are being pulled off the couch toward the hose, blanket, popcorn and lamp flying with them. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-open-3.png`** · 1600x900  
