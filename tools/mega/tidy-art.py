@@ -6,6 +6,9 @@ Pictures go in pixel for pixel; these are repaired here:
   talk-kc    was painted squashed: a third taller
   family     loose specks beside the people go
   maw-wind   its wide end was a white wall: thins out, see-through
+  liquid     GPT had blurred the tiles' edges to make them meet: a light line round every tile. They meet by themselves now, and the filling is no longer lighter at its top
+  fence      empty above and below: the two frames fill their cells
+  giant-blower  its breath ended in a straight cut at the cell's edge: only the glow in its mouth stays, the game blows painted fire out of it
   scene-*    the plain strip under the picture goes (the game puts the words where there is room), and a thin frame round it; eight of the first round had been
              squeezed to make room for that strip (wide dogs, flat eyes): as tall again as they were painted (owner, Dec 29: "make sure all images arent stretched")
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
@@ -66,6 +69,33 @@ def maw_wind(a):
         q=a[c//2*512:c//2*512+512,c%2*1024:c%2*1024+1024];q[:6]=0;q[-6:]=0;q[:,:4]=0;q[:,-4:]=0
         f=np.clip((np.arange(1024)//4*4-24)/560,0,1)**1.25*.66;q[...,3]=(q[...,3]*f).astype(np.uint8)
 # where the plain strip begins (rows of the original, 900 high), and how much too flat a picture is
+def meet(q,ax,pat=8):
+    # q = blocks (h,w,4) whose edges don't meet along `ax`: turned by half, and the seam in the middle covered with a ragged patch from the middle of the tile itself
+    q=np.moveaxis(q,ax,0);n=q.shape[0];r=np.roll(q,n//2,0);m=np.random.default_rng(7).random(q.shape[1]);m=(np.convolve(np.r_[m,m,m],np.ones(3)/3,'same')[q.shape[1]:2*q.shape[1]]-.5)*7
+    for j in range(q.shape[1]):
+        a=n//2-pat+int(round(m[j]));b=n//2+pat+int(round(m[(j*7+3)%q.shape[1]]));r[a:b,j]=q[a:b,j]
+    return np.moveaxis(r,0,ax)
+def liquid(a):
+    s=a[2::4,2::4].astype(float)
+    for y in range(0,128,32):
+        top=s[y:y+32,:64]
+        for c in (0,32):  # the light bar at the side of the first wave, and its neighbours
+            t=top[:,c:c+32];t[:,31]=t[:,29];t[:,30]=t[:,28]if c else t[:,29];t[:,0]=t[:,1]
+        want=top[14:27,:,:3].mean()
+        for c in (0,32):  # the wave's foot is as light as what lies under it
+            t=top[:,c:c+32,:3];L=np.convolve(np.pad(t.mean((1,2)),2,'edge'),np.ones(5)/5,'valid');t*=(1+(want/np.maximum(L,1)-1)*np.clip((np.arange(32)-15)/9,0,1))[:,None,None]
+        f=s[y:y+32,64:96];f[:2]=f[4:2:-1];f[30:]=f[27:25:-1];f[:,31]=f[:,30]
+        L=f[...,:3].mean((1,2));L=np.convolve(np.pad(L,4,'edge'),np.ones(9)/9,'valid');f[...,:3]*=(want/L)[:,None,None];f[:]=meet(meet(f,0),1)
+    a[:]=np.kron(s.clip(0,255),np.ones((4,4,1))).astype(np.uint8)
+def fence(a):
+    for c in (0,96):
+        q=a[:,c:c+96];y=np.where((q[...,3]>40).any(1))[0];o=q[y[0]:y[-1]+1].copy();q[:]=o[(np.arange(512)//4*len(o)//512*4+2).clip(0,len(o)-1)]
+def blower(a):
+    q=a[640:1280,:896][2::4,2::4];r=np.random.default_rng(3).random(q.shape[:2]);c=q[...,:3].astype(int)
+    fire=np.zeros(q.shape[:2],bool)
+    for k in ((214,126,58),(240,217,172),(244,243,221),(206,182,156),(247,247,244),(184,156,139)):fire|=np.abs(c-k).sum(-1)<14
+    X=np.arange(q.shape[1])[None];Y=np.arange(q.shape[0])[:,None];go=fire&(Y>54)&(Y<112)&(X<54)&(r>=np.clip((X-37)/15,0,1));go|=(Y>57)&(Y<112)&(X<36);q=q.copy();q[go]=0
+    a[640:1280,:896]=np.kron(q,np.ones((4,4,1),int)).astype(np.uint8)
 END={'after-1':776,'after-2':732,'after-2b':732,'after-3':800,'after-3b':800,'after-4':728,'arcade':766,'bag-2':766,'bag-3':804,'bowl-1':808,'bowls':732,'core':788,'cygnus':800,'end-1':772,'fall-1':772,'fall-2':796,'fall-3':860,'fall-4':796,'find-1':786,'find-2':720,'gate-1':752,'gate-2':764,'gate-3':760,'gate-4':780,'gate-5':808,'grid':800,'home-1':776,'home-2':816,'last-1':776,'last-2':772,'lose-1':808,'lose-2':804,'lose-3':816,'mall':800,'mid-1':800,'mill':748,'ocp':800,'open-1':728,'open-2':724,'open-3':724,'open-4':724,'open-5':804,'pup-1':724,'pup-2':732,'saloon':812,'ship':808,'truckstop':844}
 FLAT={'ocp':1.25,'mall':1.25,'mid-1':1.25,'grid':1.25,'cygnus':1.25,'open-2':1.35,'open-3':1.35,'open-4':1.35}
 def scene(im,n):
@@ -75,7 +105,7 @@ def scene(im,n):
     if k!=1:
         q=a[2::4];h=round(len(q)*4*k);a=q[np.minimum((np.arange(h)/(4*k)).astype(int),len(q)-1)]
     return Image.fromarray(a,'RGB')
-FIX={'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+FIX={'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
