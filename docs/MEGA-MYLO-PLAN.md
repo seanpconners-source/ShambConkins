@@ -51,6 +51,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [ ] 7 X PARTS: Loki's old capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
 - SONGS (Dec 28): the owner's covers are in, docs/SOUND-SOURCES-MEGA.md; the last world's songs are cut with one switch in tools/mega/songs.py.
 - [ ] 8 FINAL WORLD: Bowlzo, Suckulon 1 + 2, ending, credits.
+      Story is written (Dec 29): scenes `bag` -> fight Suckulon (you lose) -> `fall` -> `gate` -> fight as what is left of Mylo (sheet hero-last: slow, silent, nothing can stop him) -> `last` (the final blow is a BARK) -> `end`.
 - [ ] 9 EASE + POLISH: auto-charge switch, difficulty, button size, weapon wheel, checkpoints before bosses, stage times + ranks.
 - [x] 10 (Dec 29, v0.110.0) GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
 
