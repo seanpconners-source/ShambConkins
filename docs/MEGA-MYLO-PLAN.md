@@ -96,7 +96,7 @@ Three hits of FIRE feel is only bot-tested; health 56, takes a third off every h
 deletes the floor, `crowd` = the people he took (roster faces, grey), Sean and Amber last. `king`: only the cannon; below 55% dust fists + the palm; an empty bar doesn't help (st 'fake'). Every
 try makes his bar 3 shorter, so nobody is kept from the end. `white` = engines/mega/white.js: no health, can't be lost, 5 acts; w.husks = the nine bosses and Loki's three giants made of dust, ONE hit
 each (owner: "even more so than Loki... he just obliterated all"); DASH = he is simply there; then the hand he holds with one paw, then the cannon. Looks, sounds, bark, cast, staff =
-engines/mega/finale.js (lastHero = the mane streams on as light, the painted one is cut flat). BE HIM AGAIN: STAGES > WHAT IS LEFT OF MYLO (after the ending, or dev mode). Test: tests/mega-finale.mjs.
+engines/mega/finale.js (owner: no hair streaming out of his head: white fur, white eyes, aura with white lightning). BE HIM AGAIN: STAGES > WHAT IS LEFT OF MYLO (after the ending, or dev mode). Test: tests/mega-finale.mjs.
 **4 STORY ENGINE (Dec 28).** `src/engines/mega/scene.js` makeScenes: CS.play(id) shows SCENES[id] of `src/data/megaStory.js` (shots with a place, people, an effect and lines;
 the old talk box, plus `tell` = the narrator, sean, amber). A picture `scene-<p>` from the kit wins over the drawn shot (the "<world>-after" shots have no slot on purpose).
 once(id) in megaShamb.js = plays by itself one time (sv.sc); THE STORY in the menu shows all seen ones again. Order: open -> New Bark City -> arcade -> per world `k`, meet, stage, `k+`;
