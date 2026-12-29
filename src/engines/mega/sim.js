@@ -97,7 +97,12 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was){p.sl=0;p.dj=true;}if(p.wall&&w.t%7===0)ev(w,'scrape',p.x+p.wall*7,p.y-2,p.wall);}
  if(p.wall)p.dir=-p.wall;
  return tail(w);}
-function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl||p.ads?(p.shootT>0?'dashs':'dash'):p.wall?(p.shootT>0?'walls':'wall'):!p.ground&&p.kq>14?'kick':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';
+// dogs are dogs: stand still for a moment and he sniffs; next to something KC has marked (every third prop, q.kc) he pees over it, so that it's his: event 'mine', a little health
+function dogs(w){const p=w.p;if(p.pose!=='idle'||p.hurt>0||p.ch>0||w.loki||w.bossOn||w.lock>0||p.st!=='play'&&p.st){p.sit=p.wee=p.dog=0;return;}p.sit=(p.sit||0)+1;if(p.sit<70){p.dog=0;return;}
+ const q=w.things.find(q=>q.k==='prop'&&!q.car&&q.i!=='0'&&!q.mine&&isMarked(q)&&Math.abs(q.x-p.x)<30&&Math.abs(q.y-p.y)<14);
+ if(!q){p.wee=0;p.dog=p.sit<220?'sniff':p.sit>520?'sit':0;return;}p.wee=(p.wee||0)+1;if(p.wee<60){p.dog='sniff';return;}p.dog='pee';p.dir=q.x>=p.x?1:-1;if(p.wee>=145){q.mine=1;p.sit=p.wee=p.dog=0;p.hp=Math.min(p.max,p.hp+2);ev(w,'mine',q.x,q.y);}}
+const isMarked=q=>q.i!=='0'&&Math.floor(q.x/8)%3===0;
+function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl||p.ads?(p.shootT>0?'dashs':'dash'):p.wall?(p.shootT>0?'walls':'wall'):!p.ground&&p.kq>14?'kick':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';dogs(w);
  const b=dmgAt(w,p.x-5,p.y-(p.sl?10:20),p.x+5,p.y-1,'^~');if(b==='~'){die(w,'burnt');return;}if(b==='^'){if(hurt(w,9,null,'spikes'))p.vy=-4;}if(p.y>w.H*T+30)die(w,'pit');}
 const zoneAt=(w,x,y)=>(w.L.zones||[]).find(z=>x>=z.x0*T&&x<z.x1*T&&(z.y0==null||y>=z.y0*T&&y<z.y1*T))||null;
 // ---------------------------------------------------------------- the stage's own machinery
@@ -130,4 +135,4 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
  for(const [k,t] of w.crumb){const n=t+1;w.crumb.set(k,n);const [c,r]=k.split(',').map(Number);if(n===44){w.T[r][c]=' ';ev(w,'break',(c+.5)*T,(r+.5)*T);}else if(n>240){if(Math.abs(p.x-(c+.5)*T)>14||Math.abs(p.y-(r+.5)*T)>26){w.T[r][c]='C';w.crumb.delete(k);}}}
  for(let i=w.drops.length-1;i>=0;i--){const d=w.drops[i];d.t++;d.vy=Math.min(4,d.vy+.2);const ny=d.y+d.vy,f=hitWall(w,d.x-4,ny,d.x+4,ny+7);if(f&&d.vy>0)d.vy=0;else d.y=ny;if(Math.abs(d.x-p.x)<14&&Math.abs(d.y-(p.y-10))<18&&p.st==='play'){take(w,d.k,d.x,d.y);w.drops.splice(i,1);}else if(d.t>420||d.y>w.H*T+40)w.drops.splice(i,1);}}
 function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');stepThings(w);stepHero(w,q);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
-Object.assign(exports,{muzzle,T,PH,WEPS,COST,make,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
+Object.assign(exports,{isMarked,muzzle,T,PH,WEPS,COST,make,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});

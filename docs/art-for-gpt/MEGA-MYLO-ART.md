@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (138 of 167).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (138 of 170).
 
 ## Paste this first
 
@@ -50,12 +50,16 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ✅ **`select-fold.png`** · 1504x1670  
   The world map: a dark endless arcade hall, a path of glowing carpet runs through it from the front to the back, empty round light spots along the path where the game puts its own cabinets. Very calm, no cabinets, no text (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (87)
+## 3. Figures and animation sheets (89)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
 - ✅ **`hero-p1.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p1-guide.png`  
   MYLO, the hero, seen from the side facing RIGHT, whole, WITH his own dog head (attach his photos: the same fur, markings, ears and nose) looking out of an open helmet with two ear holes: the ears stick out and flap with the movement. Bright blue robot armour, big boots with small jets, a round arm cannon on the front arm, his tail comes out behind. Stands on two legs. Head as big as the circle on the guide, the same dog, size and light in every pose. The poses: standing ready · four running steps · jumping · shooting while standing · the same four steps shooting · shooting in a jump · climbing 1 and 2 (seen from BEHIND) · hanging on the ladder by ONE paw while the other arm shoots (two arms, never three) · DASH: flat and low, whole body leaning far forward, jets firing out of the boots · the same dash shooting · sliding down a WALL that is BEHIND the back (one hand and one foot on it, looking away from it) · the same shooting away from the wall · KICKING off a wall in front · falling · hurt · straight and stiff for beaming in · winning (arm cannon up, proud) · SCARED (shaking, ears flat, tail between the legs, eyes huge) · BARKING (mouth wide open, chest out).
+- ⬜ **`dog-p1.png`** · 1152x192 · 6 cells of 192x192 · guide: `mega-mylo-templates/dog-p1-guide.png`  
+  MYLO in his blue armour, exactly the same dog and size as in the finished `hero-p1`, facing RIGHT, being a dog. The poses, all calm, played completely straight, like a real dog that happens to wear armour: sniffing the ground 1 and 2 (nose down, tail up, one step on) · PEE = standing on three legs, one back leg lifted toward something just right of him, looking away, very pleased with himself, seen from the side, tasteful, nothing shown · shaking itself 1 and 2 (ears and tail flying) · sitting and waiting, looking around.
+- ⬜ **`dog-p2.png`** · 1152x192 · 6 cells of 192x192 · guide: `mega-mylo-templates/dog-p2-guide.png`  
+  KC in her red armour, exactly the same dog and size as in the finished `hero-p2`, facing RIGHT, being a dog. The poses, all calm, played completely straight, like a real dog that happens to wear armour: sniffing the ground 1 and 2 (nose down, tail up, one step on) · PEE = squatting low like a girl dog, looking straight ahead, seen from the side, tasteful, nothing shown · shaking itself 1 and 2 (ears and tail flying) · sitting and waiting, looking around.
 - ⬜ **`hero-last.png`** · 1280x1280 · 16 cells of 320x320, 4 per row · guide: `mega-mylo-templates/hero-last-guide.png`  
   MYLO AFTER THE LAST GATE (same dog, unmistakably his face): grown to the size of a lion, all his fur turned WHITE, a mane of white fur streaming straight up out of the top of the picture as if gravity had let go of him, the blue armour cracked open with white light in every crack, eyes white without pupils, no anger in his face at all. Facing RIGHT. The poses: standing completely still · four slow heavy steps · head lifted · one paw stretched forward · closing the paw on something · two strikes with the bare paw · the arm cannon torn wide open and burning white · rising off the ground without a jump · landing, ground breaking · breathing in · barking upward · burnt out, on his knees. The mane always streams straight up.
 - ✅ **`hero-p2.png`** · 1152x960 · 26 cells of 192x192, 6 per row · guide: `mega-mylo-templates/hero-p2-guide.png`  
@@ -293,7 +297,7 @@ No transparency. The left edge must continue at the right edge (textures also to
 - ✅ **`bg-bag.png`** · 2048x1024  
   Far background: a soft dark landscape of dust hills under a stitched cloth sky, light falling through the seams, huge lost socks hanging like flags, a slow whirlwind of fluff in the middle. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
 
-## 7. Pictures (46)
+## 7. Pictures (47)
 
 Full pictures, no transparency, no text, no frame.
 
@@ -328,7 +332,9 @@ Full pictures, no transparency, no text, no frame.
 - ⬜ **`scene-after-2.png`** · 1600x900  
   Evening, snow beginning. MYLO (small again, grey and white in the fur now, no armour) and LOKI (no armour, just a dog) sit side by side outside a garden gate, seen from behind, looking at the one lit window of the house. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-3.png`** · 1600x900  
-  Snow at night. KC has put her tennis ball down in the snow in front of MYLO and looks up at him, puzzled, tail just beginning to move. Golden light from the open door falls across the snow and stops exactly at Mylo’s paws. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  Snow at night outside a garden gate, golden light from the open door across the snow. The wooden gatepost in the middle. MYLO, no armour, grey and white in his fur, stands at the post with one back leg lifted, looking away. KC, two steps off, has stopped dead and stares at him, ears up: she is remembering something. LOKI sits in the dark behind them. Quiet, tender, not a joke. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+- ⬜ **`scene-after-3b.png`** · 1600x900  
+  The same place a minute later. KC has put her tennis ball down in the snow in front of MYLO and looks up at him, her tail just beginning to move. The light from the door stops exactly at his paws. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-after-4.png`** · 1600x900  
   Night, the couch. AMBER asleep, her hand lying on the head of MYLO, white hairs in his fur. His eyes are open and wet. SEAN asleep, KC asleep on the ball. On the arm of the couch LOKI lies, and Sean’s foot rests against him. One lamp. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ⬜ **`scene-bowls.png`** · 1600x900  

@@ -13,6 +13,7 @@ const MOOD={mylo:{cold:'emptied, very low, calm, terrifying',calm:'quiet, heavy,
  bowlzo:{chilled:'tired, weary, slow',giggling:'bitter, sad',confused:'ashamed, hesitating, quiet',panicking:'terrified, out of breath'},sean:{scared:'terrified, shouting',calm:'lost, confused, quiet'},amber:{scared:'overwhelmed, shouting, crying',calm:'gentle, faraway',sleep:'whispering, fast asleep'},tell:{'':'grave, slow, epic narrator, restrained'}};
 // said while you play: no box, the game goes on; a short line under the picture. id -> [who, mood, line], one of them each time
 const SHOUT={
+ mine:[['mylo','calm','Mine.'],['mylo','calm','Mine now.'],['mylo','happy','There.']],
  ambush:[['kc','worried','Mylo! Above you!'],['mylo','brave','Come on, then.']],
  collapse:[['mylo','scared','The road’s going!'],['mylo','scared','No, no, no!']],
  wreck:[['kc','worried','Kick off the walls! Climb!'],['kc','angry','You’re not done! Climb!']],

@@ -22,4 +22,9 @@ check('nobody on the ground is too short to hit',ok);
  const solid=(x,y)=>{const t=w.T[Math.floor(y/T)]?.[Math.floor(x/T)];return t&&t!==' '&&t!=='-';};
  for(;n<60*60&&!done;n++){const p=w.p;const wall=solid(p.x+20,p.y-4)||solid(p.x+20,p.y-20),gap=!solid(p.x+9,p.y+4);const j=p.ground&&(wall||gap);if(j)hold=24;S.step(w,I({x:1,jump:hold-->0,jumpP:j}));if(q.st===1)near=Math.min(near,p.x-q.ex);if(w.ev.some(e=>e[0]==='burst'))done=n;w.ev.length=0;if(p.st==='dead'){falls++;break;}if(q.st===3)done=n;}
  check('an ordinary run gets away from the hose',done>0&&!falls&&w.p.hp===hp0,`${(n/60).toFixed(0)} s, nearest ${near.toFixed(0)} units, ${w.p.hp}/${hp0} hp, x ${(w.p.x/T).toFixed(0)}`);}
+// dogs are dogs: he stands still at something KC marked and makes it his, once; walking on stops it
+{const w=S.make(L),q=w.things.find(q=>q.k==='prop'&&!q.car&&S.isMarked(q));w.p.st='play';w.foes.length=0;w.things=w.things.filter(t=>t===q);w.p.x=q.x-16;w.p.y=q.y;w.p.hp=10;let at=0,times=0,pee=0;
+ for(let n=1;n<900;n++){w.p.inv=99;S.step(w,I({}));w.foes.length=0;if(w.p.dog==='pee')pee++;if(w.ev.some(e=>e[0]==='mine')){times++;at||=n;}w.ev.length=0;}
+ check('Mylo pees where KC peed, once, and feels better',times===1&&pee>60&&w.p.hp===12&&q.mine===1,`after ${(at/60).toFixed(1)} s, hp ${w.p.hp}`);
+ for(let n=0;n<200;n++)S.step(w,I({x:1}));check('no dog business while he walks',!w.p.dog);}
 console.log(ok?'SET PIECES OK':'SET PIECES FAILED');process.exit(ok?0:1);
