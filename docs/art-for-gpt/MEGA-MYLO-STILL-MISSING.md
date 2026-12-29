@@ -1,14 +1,23 @@
-# MEGA MYLO: EVERYTHING THAT IS STILL MISSING (Dec 29)
+# Mega Mylo: 45 of 87 are in the game, 42 to go, 7 to fix (Claude, 2026-12-29)
 
-87 pictures in five kits, all on Drive in "New Kits — 2026-12-26". When all of them are in, the whole game is painted. Best order:
+All 45 pictures of UPLOADS-GPT-...-KITS7TO11-PROGRESS-045 arrived, every SHA256 matched, and they are in the game and look great: the house scenes, Loki's moves, his finishers, the swallowing. Thank you. Nothing has to be painted again except the cells below.
 
-1. **Kit 10** `happy-house-kit-10.zip` (8): the happy house, finding the armour, Loki’s finishers
-   `scene-home-1` `scene-home-2` `scene-find-1` `scene-find-2` `loki-nolook` `loki-behind` `loki-quiet` `loki-aim`
-2. **Kit 9** `loki-fights-kit-9.zip` (29): Loki: one corrected sheet and all his moves
-   `hero-loki` `loki-stand` `loki-run` `loki-jump` `loki-flip` `loki-roll` `loki-dash` `loki-down` `loki-cross` `loki-stab` `loki-low` `loki-rise` `loki-twirl` `loki-flurry` `loki-leap` `loki-spin` `loki-backflip` `loki-point` `loki-both` `loki-lift` `loki-wheel` `loki-xcut` `loki-rain` `loki-upper` `loki-through` `loki-plunge` `loki-slash` `loki-beam` `loki-orb`
-3. **Kit 11** `last-pieces-kit-11.zip` (20): the storm, Mylo swallowed, bars, boxes, buttons, ropes, sparks
-   `suck-gulp` `hero-pull` `loki-hold` `maw-throat` `maw-wind` `maw-debris` `ui` `hud-bars` `hud-pips` `rope` `track-post` `loki-trail` `streak` `bits` `beamdrop` `mark` `vanish` `shield-arc` `light-cone` `paw`
-4. **Kit 7** `mega-mylo-kit-7-doors-cages-shots.zip` (18): doors, the captive, cages, shots
-   `captive` `cage` `gate` `flag` `platform` `lift` `ladle` `cart` `truck` `press` `laser` `zap` `fence` `jet` `barricade` `portal` `foe-shots` `wep-shots`
-5. **Kit 8** `mega-mylo-kit-8-saw-blades-fire.zip` (12): saw blades, fire, smoke, liquids
-   `shredder` `cage-big` `foe-shots2` `flame` `fire` `smoke` `heart` `bulkhead` `light-wall` `liquid` `pipe` `brick`
+## FIX THESE FIRST (same file name, same size, only what is written here; picture `mega-mylo-fix-these-cells.png` beside this note shows them)
+White parts were cut away together with the background, so there are holes:
+1. **loki-jump.png** cells 1 and 3: his white muzzle is missing, only the nose floats there. ALSO the whole sheet is painted too small, see below.
+2. **loki-dash.png** cell 1: the white muzzle is missing. ALSO too small, see below.
+3. **loki-backflip.png** cell 5: the white muzzle is missing.
+4. **loki-lift.png** cell 5: the white heart of the blast is missing (a hole), and its top is cut off straight.
+5. **loki-nolook.png** cell 4: the white heart of the blast is missing (a hole), and its right end is cut off straight at the cell's edge. Make the blast smaller so that all of it fits. This is the most important picture of the seven: the whole screen looks at it.
+6. **loki-rain.png** cells 2, 4, 5: the shot out of the cannon looks like a second sword. It must be a round burst of light at the muzzle, like in loki-aim cell 4. He has ONE sword.
+7. **hero-loki.png** cells 6 to 10 and 32 to 34: a dark brown smear stands round his horns, outside the black outline. Only take that smear away.
+
+SIZE: Loki is the same size in every sheet: horn tip to horn tip 92 pixels, 268 pixels tall when he stands (loki-stand, loki-point, loki-aim are right). **loki-dash is painted at 57% and loki-jump at 65%**: please paint both again at the full size, with the same poses. The others that are a little small (flip, low, xcut, rain, roll, run, upper, plunge, wheel, quiet, twirl) can stay: the game evens them out.
+
+## STILL TO PAINT: 42, in this order (briefs and guides are in the kits you have)
+- kit 11 (12): loki-hold, loki-trail, light-cone, vanish, shield-arc, beamdrop, mark, streak, bits, rope, track-post, paw
+- kit 7 (18): portal (now the odd one out: the painted mouth opens on it), captive, cage, gate, foe-shots, wep-shots, flag, platform, lift, laser, zap, fence, press, ladle, cart, truck, barricade, jet
+- kit 8 (12): shredder, cage-big, foe-shots2, flame, fire, smoke, heart, bulkhead, light-wall, liquid, pipe, brick
+
+For everything with white in it: check on a GREEN background before you deliver that the white is still there. Nothing may touch the edge of its cell.
+Deliver as always: ZIPs into "Mega Mylo: Rise of the Machines — Art" + an UPLOADS-GPT note with SHA256.

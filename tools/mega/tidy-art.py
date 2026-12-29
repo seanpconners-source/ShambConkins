@@ -5,6 +5,7 @@ Pictures go in pixel for pixel; these are repaired here:
   eater      a stray line down the edge of the cells goes
   talk-kc    was painted squashed: a third taller
   family     loose specks beside the people go
+  maw-wind   its wide end was a white wall: thins out, see-through
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -57,7 +58,12 @@ def suck(a):
         if r==2:keep[:16*z,50*z:]=1
         if r==1:keep[:16*z,38*z:]=1
         a[Y:(r*448+420)*z,X:X+w*z,3]=np.where(keep,q,q*f).astype(np.uint8)
-FIX={'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+def maw_wind(a):
+    # the wide end was a solid white wall with a straight edge that hid the dogs (and lines of the guide were left between the cells): it thins out to nothing, all of it see-through
+    for c in range(4):
+        q=a[c//2*512:c//2*512+512,c%2*1024:c%2*1024+1024];q[:6]=0;q[-6:]=0;q[:,:4]=0;q[:,-4:]=0
+        f=np.clip((np.arange(1024)//4*4-24)/560,0,1)**1.25*.66;q[...,3]=(q[...,3]*f).astype(np.uint8)
+FIX={'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
