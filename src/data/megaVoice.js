@@ -4,7 +4,7 @@
 const {keyOf}=require('src/data/metalVoice.js');
 const CAST={
  // the three heroes are Claude's guess until the owner has picked (names = the picking page; the cartoon treatment = fx in tools/metal/voices.mjs)
- mylo:{name:'Mylo',ref:'13c8817b96094b229832897ce6432f86',lib:'Nolan',fx:'zip'},kc:{name:'KC',ref:'f3d6e6b7c36048429a49cbd8ede9d5c8',lib:'Gianna',fx:'blaze'},loki:{name:'LOKI',ref:'46e0918a02394873b5ca889b27b3fa66',lib:'Jude',fx:'shadowpaw'},
+ mylo:{name:'Mylo',ref:'13c8817b96094b229832897ce6432f86',lib:'Nolan',fx:'zip'},kc:{name:'KC',ref:'0c2f0c6fd7a54b5f8e3f3ed571d7c4ac',lib:'Mabel',fx:'roxy'},loki:{name:'LOKI',ref:'46e0918a02394873b5ca889b27b3fa66',lib:'Jude',fx:'shadowpaw'},
  suck:{name:'Lord Suckulon',ref:'2d090a8535794b70bc1a237d2d249b98',lib:'Demon',fx:'vacuum'},bowlzo:{name:'Bowlzo',ref:'54df71051ad04f7587c4d4bea94e83a6',lib:'Wayne',fx:'bowl'},tell:{name:'the storyteller',ref:'467b78684f5a4a22911d4d21483e71c5',lib:'Walter',say:'warm storyteller, dry'},
  sean:{name:'Sean',ref:'bd45448dd6f84f9ebd06f369f93f4410',lib:'Troy',say:'panicking'},amber:{name:'Amber',ref:'e3cd384158934cc9a01029cd7d278634',lib:'Laura',say:'alarmed'},
  bot:{name:'the big machines',ref:'d436b9f309ab4924a67cddd527daa3d9',lib:'Robotic System Voice',fx:'machine',say:'cold, slow, threatening'}};
