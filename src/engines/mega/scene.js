@@ -4,7 +4,7 @@
 const {SCENES}=require('src/data/megaStory.js');const {makeTalk}=require('src/engines/mega/talk.js');
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI,ease=u=>u*u*(3-2*u);
 // upright phones see less than half of a picture's width: where the camera looks, from -> to in parts of the picture (it glides there while they talk)
-const PAN={'open-1':[.32,.6],'lose-1':[.3,.52],'lose-2':[.62,.4],'loki-3':[.5,.5],bowls:[.2,.8],'fall-2':[.26,.52],'fall-3':[.24,.62],'gate-1':[.34,.68],'gate-2':[.46,.5],'gate-3':[.42,.6],'gate-4':[.7,.48],'last-1':[.66,.36],'bag-2':[.42,.66],'bag-3':[.42,.55],'after-1':[.52,.7],'after-3':[.66,.3],'after-3b':[.35,.55],'after-4':[.55,.36],'bowl-1':[.36,.56],mill:[.24,.6],'pup-1':[.6,.42],'end-1':[.4,.55],'fall-4':[.42,.54]};
+const PAN={'open-1':[.32,.6],'lose-1':[.3,.52],'lose-2':[.62,.4],'loki-3':[.5,.5],bowls:[.2,.8],'fall-2':[.26,.52],'fall-3':[.24,.62],'gate-1':[.34,.68],'gate-2':[.46,.5],'gate-3':[.42,.6],'gate-4':[.86,.46],'last-1':[.7,.34],'bag-2':[.42,.66],'bag-3':[.42,.55],'after-1':[.52,.7],'after-3':[.66,.3],'after-3b':[.35,.55],'after-4':[.55,.36],'bowl-1':[.36,.56],mill:[.24,.6],'pup-1':[.6,.42],'end-1':[.4,.55],'fall-4':[.42,.54]};
 function makeScenes(G,A,env){const {x,sfx}=G,{AR,drawHero,drawHeroLoki,drawBoss,drawBowlzo,head,got}=env,TK=makeTalk(G,null,head);
  // ---- the places
  function room(W,H,F,t,dark){let g=x.createLinearGradient(0,0,0,F);g.addColorStop(0,'#2a2f55');g.addColorStop(1,'#4a4a78');x.fillStyle=g;x.fillRect(0,0,W,F);x.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<W;i+=26)x.fillRect(i,0,10,F);x.fillStyle='#6a4632';x.fillRect(0,F,W,H-F);x.fillStyle='#553627';for(let i=0;i<9;i++)x.fillRect(0,F+i*22,W,2);

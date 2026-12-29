@@ -3,6 +3,8 @@ Pictures go in pixel for pixel; these are repaired here:
   talk-suck  the white paper left round Lord Suckulon goes
   chaser     the same, and the painted floor and runner go too (the game draws its own)
   eater      a stray line down the edge of the cells goes
+  talk-kc    was painted squashed: a third taller
+  family     loose specks beside the people go
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -38,7 +40,15 @@ def eater(a):
         q=a[:,c*640:c*640+640];q[:,632:]=0
         if c:q[210:,:8]=0
         q[636:,:60]=0;biggest(q,.0012)
-FIX={'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+def family(a):
+    for c in range(4):biggest(a[:,c*320:c*320+320],.05)
+def talk_kc(a):
+    # she was painted squashed (her round ear piece is a flat oval): made as tall as she's meant to be, one art pixel = 4
+    s=a[2::4,2::4].copy();rows=np.where((s[...,3]>40).any(1))[0];y0,y1=rows[0],rows[-1]+1;h=round((y1-y0)*1.36);o=np.zeros_like(s);bot=y1;top=bot-h
+    pick=y0+np.minimum(((np.arange(h)+.5)/1.36).astype(int),y1-y0-1);dy=0
+    if top<1:dy=1-top
+    dy=73-(top+h);n=min(h,80-top-dy);o[top+dy:top+dy+n]=s[pick[:n]];a[:]=np.kron(o,np.ones((4,4,1),int)).astype(np.uint8)
+FIX={'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')

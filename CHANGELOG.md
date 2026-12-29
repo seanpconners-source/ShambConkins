@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (next: v0.110.2)
+**Mega Mylo: the ending is painted**
+- **28 new pictures for the last fight and the ending**: white Mylo with his aura and lightning, the giant hands of dust, the bark, the cast, the people inside the bag.
+- **NEW GAME on the title screen**, right under CONTINUE. A new game always starts with the story, also when you've seen it before.
+- Loki stands only a little taller than Mylo now, KC's face in the talks isn't squashed any more, and a stick you hold keeps working when a big picture cuts in.
+- Sean speaks with his own voice.
+
 ## v0.110.1
 **Mega Mylo has its ending**
 - **The last world: inside the bag.** Nothing has a name in there. Mylo forgets one thing after the other, and something quiet is coming up behind him.

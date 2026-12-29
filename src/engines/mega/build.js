@@ -89,7 +89,7 @@ function build(R,won=[]){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=A
   quietFor=F.length?0:quietFor+1;return F.length===had?a:[m,{...o,foes:F},...a.slice(2)];};
  for(const [n,...a0] of R.p){const a=garrison(n,a0);P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff hush finish'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
- let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-(R.last?16:4));y1=Math.min(H,y1+(R.last?24:5));const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
+ let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-(R.last?16:4));y1=Math.min(H,y1+(R.last?24:5));/* a pit is dark all the way down */for(let y=1;y<y1;y++)for(let x=0;x<x1;x++)if(BK[y][x]===' '&&G[y][x]===' '&&BK[y-1][x]==='y')BK[y][x]='y';const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  const fin=R.white?{F:(f-y0)*T,x0:2*T,x1:c*T}:{};/* one bare floor: engines/mega/white.js */
  return {...R,...fin,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
 Object.assign(exports,{build});
