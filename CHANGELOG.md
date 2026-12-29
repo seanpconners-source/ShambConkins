@@ -9,7 +9,7 @@
 - **Boss rooms stay clear of the buttons** on a sideways phone.
 - **A real title screen:** pick an option and Mylo shoots it. The SEANCON logo is the size it should be.
 - **It is painted now.** 138 pictures: Mylo, KC and Loki, all the enemies and bosses, eleven worlds and the story.
-- **Everybody talks.** All 180 lines are spoken. (Voices can be turned off in the options.)
+- **Everybody talks.** All 180 lines are spoken, with fast, funny cartoon voices for Mylo, KC and Loki. (Voices can be turned off in the options.)
 - **68 new sound effects** for shots, hits, doors, machines and explosions.
 
 **Legends of the Hidden Temple**
