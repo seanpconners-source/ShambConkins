@@ -67,6 +67,26 @@ def synth(n,d):
     if q=='ready':w=ph(np.where((t%.16)<.08,988.,1319.));return .5*sq(w,.25)*(t<.46)*np.minimum(1,np.maximum(0,.46-t)/.04)
     if q=='won':# five notes up, the last one stays
         f=np.select([t<.1,t<.2,t<.3,t<.4],[523.,659.,784.,1047.],1319.);w=ph(f);return (.5*sq(w,.25)+.4*sq(ph(f*.749),.5)*.5+.5*tri(w*.5))*np.where(t<.4,1-.3*((t%.1)/.1),np.exp(-(t-.4)/.35))
+    # LOKI's laser sword (owner, Dec 29: "way cooler like light saber swipes"): made here from nothing. A blade hums on two tones a hair apart + a buzz; swung past
+    # you it gets louder, brighter and higher, then drops as it leaves
+    if q in('sab','sabspin','sabstab','sabhum','sabhit','sabray'):
+        rg=np.random.default_rng(100+v);k=[1,1.13,.9,1.22,.83,1.05][(v-1)%6];hum=lambda f,b=1:(np.sin(ph(f))+.8*np.sin(ph(f*1.031))+.7*np.sin(ph(f*2.01))+b*(.55*soft(saw(ph(f*1.004)),1500)+.45*soft(sq(ph(f*2.02),.3),2600)))
+        def crk(n):# sparks: tiny clicks of noise
+            y=np.zeros(N);m=int(R*.012)
+            for z in rg.uniform(.01,d*.9,n):
+                i=min(int(R*z),N-m);y[i:i+m]+=band(m,1500,9000,int(rg.integers(1,999)))*np.exp(-np.arange(m)/(R*.003))
+            return y
+        def swing(c,w,up=.62,dn=.42):# one pass: c = the moment it is closest, w = how wide
+            b=np.exp(-((t-c)/w)**2);x=np.clip((t-c)/(w*1.6),-1,1);f=112*k*(1+up*b-dn*np.maximum(0,x)*.8);br=hum(f,.35+1.5*b);hi=saw(ph(f*4.02))*b**2
+            return (br*(.16+.95*b)+.5*soft(hi,4200)+.55*band(N,700,3600,v+3)*b**2+.3*band(N,3000,9500,v+9)*b**3)
+        if q=='sab':return (swing(d*.36,d*.21)+.5*crk(4))*a(.012)*np.minimum(1,(d-t)/.09)
+        if q=='sabspin':return (swing(d*.22,d*.12)+swing(d*.62,d*.13,.8,.5)+.5*crk(6))*a(.012)*np.minimum(1,(d-t)/.1)
+        if q=='sabstab':
+            f=112*k*(1+1.5*(t/d)**.5);return (hum(f,1.5)*np.exp(-((t-.05)/.07)**2)+.9*band(N,1200,8000,v)*np.exp(-((t-.055)/.035)**2)+.4*hum(100*k)*np.exp(-t/.16)+.5*crk(3))*a(.005)
+        if q=='sabhum':return hum(92,.7)*(.8+.2*np.sin(TAU*27*t))*np.sin(np.pi*t/d)**.7
+        if q=='sabhit':# the blade goes through steel: a flash of noise, a scream that falls, sizzling after it
+            f=(880*k)*np.exp(-t/.09)+190*k;return 1.1*band(N,900,9500,v)*np.exp(-t/.03)+.8*soft(saw(ph(f))+saw(ph(f*1.49)),5200)*np.exp(-t/.075)+.5*hum(135*k,2)*np.exp(-t/.13)+.55*band(N,3000,11000,v+5)*np.exp(-t/.16)*(.35+.65*(rg.random(N//120+1).repeat(120)[:N]>.45))+.8*np.sin(ph(60+120*np.exp(-t/.02)))*np.exp(-t/.06)
+        f=62*(1+.5*np.exp(-t/.08));return (hum(f*2,2)+.8*saw(ph(f))+.7*band(N,400,5200,v))*(.75+.25*np.sin(TAU*33*t))*a(.01)*np.minimum(1,(d-t)/.25)+1.2*np.sin(ph(45+150*np.exp(-t/.05)))*np.exp(-t/.2)+.6*crk(12)
     if q=='sword':return band(N,1800,9000,v)*np.sin(np.pi*np.minimum(1,t/d)**.6)**2+.35*saw(ph(300+1500*np.sin(np.pi*t/d)))*np.sin(np.pi*t/d)**2
     if q=='thunder':return M.avg(np.pad(band(N,40,900,v),(0,30)),31)[:N]*np.exp(-t/(.35*d))*(.7+.3*np.sin(TAU*5*t))+band(N,900,7000,v+1)*e(.05)
     raise KeyError(n)
@@ -99,6 +119,10 @@ M.ROWS={
  # their weapons and noises
  'laser':([[Y('mid3',.4),L('453063',d=.5,g=-5)]],-16,.12),'zap':([[L('136542',d=.45),Y('hit1',.12,-4)]],-19,.15),'shot':([[L('363698',d=.5),Y('kick',.14,-4)]],-17,.15),'shotgun':([[L('519005'),L('363698',d=.6,g=-4,sp=.8)]],-14.5,.2),'mg':([[L('519005',d=.14,sp=1.7),Y('kick',.1,-6)],[L('519005',d=.14,sp=1.9),Y('kick',.1,-6)]],-20,.04),
  'rocket':([[Y('dash1',.6),L('585803',d=.6,g=-6)]],-16,.25),'nade':([[Y('boing',.24,-2),Y('kick',.14)]],-20,.06),'dbl':([[Y('boing',.34)]],-20,.12),'swish':([[Y('sword1',.24)]],-20,.06),'whoosh':([[Y('sword2',.42,0,0,.8)]],-18,.15),'slash':([[Y('sword1',.26),L('580307',d=.4,g=-4)],[Y('sword2',.26),L('580307',d=.4,g=-5,sp=1.12)]],-16,.1),
+ 'saber':([[Y('sab1',0.34),L('580307',d=.4,g=-9,sp=0.9)],[Y('sab2',0.3),L('580307',d=.4,g=-9,sp=1.1)],[Y('sab3',0.38),L('580307',d=.4,g=-9,sp=0.8)],[Y('sab4',0.28),L('580307',d=.4,g=-9,sp=1.2)],[Y('sab5',0.4),L('580307',d=.4,g=-9,sp=0.75)],[Y('sab6',0.32),L('580307',d=.4,g=-9,sp=1)]],-15.5,.09),'saber-spin':([[Y('sabspin1',0.5)],[Y('sabspin2',0.44)],[Y('sabspin3',0.54)],[Y('sabspin4',0.42)]],-15,.1),'saber-stab':([[Y('sabstab1',.3)],[Y('sabstab2',.26)],[Y('sabstab3',.32)]],-15,.08),
+ 'saber-hit':([[Y('sabhit1',.34),L('363151',d=.14,g=-9)],[Y('sabhit2',.3),L('878322',g=-9)],[Y('sabhit3',.38),L('363151',d=.14,g=-9,sp=.8)],[Y('sabhit4',.3),L('878322',g=-9,sp=1.2)]],-14,.12),'saber-big':([[Y('sabhit5',.5),Y('boom4',1.1,-3),Y('sabray1',.35,-4)],[Y('sabhit3',.5),Y('boom5',1.1,-3),Y('sabray2',.35,-4)]],-11,.6),
+ 'saber-shot':([[Y('mid1',.4,-2),Y('sabhit1',.2,-6),L('136542',d=.3,g=-8)],[Y('mid2',.4,-2,0,.9),Y('sabhit2',.2,-6),L('136542',d=.3,g=-8,sp=1.2)],[Y('mid3',.4,-2,0,1.1),Y('sabhit4',.2,-6),L('136542',d=.3,g=-9,sp=.85)]],-14.5,.15),'saber-burn':([[L('136542',d=.35),Y('sabhit2',.3,-3)],[L('136542',d=.35,sp=1.25),Y('sabhit4',.3,-3)]],-18,.2),
+ 'saber-ray':([[Y('sabray3',.95),Y('big1',1.05,-4),L('519414',d=1,g=-9)]],-11,.35),'saber-hum':([[Y('sabhum1',1.9)]],-26,.4),
  'thud':([[Y('land',.2,0,0,.7),Y('boom1',.3,-3)]],-14.5,.12),'clang':([[L('315826',d=.8,sp=1.1),Y('tink',.3,-6)]],-15,.3),'crash':([[Y('boom2',.8),L('552024',d=.9),L('403298',d=1.2,g=-3)]],-12,.4),'reload':([[L('835550',d=.5,sp=1.4)]],-19,.12),
  'flame':([[Y('dash2',.7,-2,0,.6),L('859026',d=.9,g=-5)]],-17,.35),'splash':([[Y('dash1',.5,0,0,.55),L('703887',g=-4)]],-20,.2),'squish':([[L('703887',sp=.7),L('404738',g=-4,sp=.8)]],-17,.08),'horn':([[L('mws-horn-2',d=.32),L('mws-horn-2',d=.6,at=.42)]],-15,.1),
  'alarm':([[Y('alarm',1.48)]],-15,.05),'rev':([[Y('rev',.6)]],-18.5,.05),'growl':([[Y('vac',1.7)]],-15.5,.3),'buzz':([[Y('nope',.24)]],-20,.02),'hornet':([[Y('buzz',.7)]],-24,.05),'roar':([[Y('roar',1.3),L('687315',d=1.4,g=-4,sp=1.1)]],-12.5,.4),'eat':([[L('404760',d=.4,sp=.8),Y('land',.12)],[L('630060',d=.4,sp=.8),Y('land',.12)]],-20,.12),

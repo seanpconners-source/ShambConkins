@@ -7,6 +7,8 @@
 - Loki stands only a little taller than Mylo now, KC's face in the talks isn't squashed any more, and a stick you hold keeps working when a big picture cuts in.
 - Sean speaks with his own voice.
 - Lightning in Loki's level is painted.
+- **Loki fights all new**: a sword and a blaster, 18 moves. FIRE, FIRE, FIRE = cut, cut, blast, and it never looks the same twice: lunges, pirouettes, slides, little jumps over the enemy, backflips while firing, point blank shots, blasts ahead and behind at once. UP + FIRE shoots up with the blade, FIRE in a dash goes straight through, and the second jump is a somersault. Jump and dash break off any move.
+- Black smoke with lightning in it follows Loki, and his sword finally sounds like a laser sword.
 
 ## v0.110.1
 **Mega Mylo has its ending**
