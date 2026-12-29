@@ -75,7 +75,13 @@ function build(R,won=[]){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=A
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
   boss(k,o={}){const n=o.n||21;P.flat(4,{bare:1,items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
- P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
+ P.flat(5);const start=[3,f-1];mark('start');// the garrison (R.gar = [machines on the ground, machines in the air]): a stage of the real thing has somebody on nearly every screen, so whatever stands empty in the list gets
+ // one or two of the world's own machines, always with room to land and never while something hunts you. {bare:1} keeps a piece empty.
+ let gi=0,ai=0,hunted=0,quietFor=0;const garrison=(n,a)=>{if(n==='huntOn')hunted=1;if(n==='huntOff')hunted=0;if(!R.gar||hunted||typeof a[0]!=='number'||a[1]?.bare)return a;const [m,o={}]=a,F=[...(o.foes||[])],[GR,AI]=R.gar,had=F.length;
+  if(n==='flat'||n==='belt'){const busy=[...F.map(q=>q[1]),...(o.blocks||[]).flatMap(q=>[q[0],q[0]+(q[2]||1)-1]),...(o.brk||[]).map(q=>q[0]),...(o.spikes||[]).flatMap(q=>[q[0],q[0]+(q[1]||1)])],want=m>=9?2:m>=6?1:0;for(let x=m-2;x>=4&&F.length<want;x--)if(!busy.some(b=>Math.abs(b-x)<4)){F.push([GR[gi++%GR.length],x]);busy.push(x);}}
+  else if('pit crumble vanish beams press'.split(' ').includes(n)&&m>=(n==='pit'?5:n==='crumble'?6:9)&&!F.length)F.push([AI[ai++%AI.length],Math.round(m*.7),n==='beams'||n==='press'?4:5]);
+  quietFor=F.length?0:quietFor+1;return F.length===had?a:[m,{...o,foes:F},...a.slice(2)];};
+ for(const [n,...a0] of R.p){const a=garrison(n,a0);P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
