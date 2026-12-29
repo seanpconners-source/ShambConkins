@@ -7,6 +7,10 @@
 - **What you do in one world changes another.** Cool the mill and see.
 - **A new story, told seriously**, with new voices for everybody.
 - Sliding down a wall, Mylo and KC look at the wall.
+- **Mega Mylo: 43 new pictures.** The big story moments are painted now, the giant hose, the hornet and the dogcatcher van look the way they should, and so do your shots and the buttons.
+- **The story pictures fit your phone.** Sideways you see the whole picture above the words; upright, the camera glides across it.
+- Stand still and Mylo sniffs, lifts his leg where KC has been, and shakes himself off.
+- Legends of the Hidden Temple opens with its real logo.
 
 ## v0.110.0
 **Mega Mylo, rebuilt**

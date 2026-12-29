@@ -2,6 +2,7 @@
 Pictures go in pixel for pixel; these are repaired here:
   talk-suck  the white paper left round Lord Suckulon goes
   chaser     the same, and the painted floor and runner go too (the game draws its own)
+  eater      a stray line down the edge of the cells goes
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -32,7 +33,12 @@ def hero(a):
             d=182-y[-1];o=q.copy();q[:]=0
             if d>=0:q[d:]=o[:c-d]
             else:q[:c+d]=o[-d:]
-FIX={'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+def eater(a):
+    for c in range(3):
+        q=a[:,c*640:c*640+640];q[:,632:]=0
+        if c:q[210:,:8]=0
+        q[636:,:60]=0;biggest(q,.0012)
+FIX={'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')

@@ -98,9 +98,9 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  if(p.wall)p.dir=-p.wall;
  return tail(w);}
 // dogs are dogs: stand still for a moment and he sniffs; next to something KC has marked (every third prop, q.kc) he pees over it, so that it's his: event 'mine', a little health
-function dogs(w){const p=w.p;if(p.pose!=='idle'||p.hurt>0||p.ch>0||w.loki||w.bossOn||w.lock>0||p.st!=='play'&&p.st){p.sit=p.wee=p.dog=0;return;}p.sit=(p.sit||0)+1;if(p.sit<70){p.dog=0;return;}
+function dogs(w){const p=w.p;if(p.pose!=='idle'||p.hurt>0||p.ch>0||w.loki||w.bossOn||w.hold||w.eat||w.lock>0||p.st!=='play'&&p.st){p.sit=p.wee=p.dog=p.shk=0;return;}if(p.shk>0){p.shk--;p.dog=p.shk?'shake':0;return;}p.sit=(p.sit||0)+1;if(p.sit<70){p.dog=0;return;}
  const q=w.things.find(q=>q.k==='prop'&&!q.car&&q.i!=='0'&&!q.mine&&isMarked(q)&&Math.abs(q.x-p.x)<30&&Math.abs(q.y-p.y)<14);
- if(!q){p.wee=0;p.dog=p.sit<220?'sniff':p.sit>520?'sit':0;return;}p.wee=(p.wee||0)+1;if(p.wee<60){p.dog='sniff';return;}p.dog='pee';p.dir=q.x>=p.x?1:-1;if(p.wee>=145){q.mine=1;p.sit=p.wee=p.dog=0;p.hp=Math.min(p.max,p.hp+2);ev(w,'mine',q.x,q.y);}}
+ if(!q){p.wee=0;p.dog=p.sit<220?'sniff':p.sit>520?'sit':0;return;}p.wee=(p.wee||0)+1;if(p.wee<60){p.dog='sniff';return;}p.dog='pee';p.dir=q.x>=p.x?-1:1;/* the painted leg goes up behind him */if(p.wee>=145){q.mine=1;p.sit=p.wee=p.dog=0;p.shk=42;p.hp=Math.min(p.max,p.hp+2);ev(w,'mine',q.x,q.y);}}
 const isMarked=q=>q.i!=='0'&&Math.floor(q.x/8)%3===0;
 function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?'hurt':p.lad?p.pose:p.sl||p.ads?(p.shootT>0?'dashs':'dash'):p.wall?(p.shootT>0?'walls':'wall'):!p.ground&&p.kq>14?'kick':!p.ground?(p.shootT>0?'jumps':'jump'):Math.abs(p.vx)>.4?'run'+(1+Math.floor(p.anim/11)%4)+(p.shootT>0?'s':''):p.shootT>0?'shoot':'idle';dogs(w);
  const b=dmgAt(w,p.x-5,p.y-(p.sl?10:20),p.x+5,p.y-1,'^~');if(b==='~'){die(w,'burnt');return;}if(b==='^'){if(hurt(w,9,null,'spikes'))p.vy=-4;}if(p.y>w.H*T+30)die(w,'pit');}
