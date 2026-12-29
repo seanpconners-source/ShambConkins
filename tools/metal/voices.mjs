@@ -51,6 +51,7 @@ const FX = {
   rex: 'rubberband=pitch=1.22:tempo=1.05:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
   scrap: 'rubberband=pitch=0.94:tempo=1.05:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
   valor: 'rubberband=pitch=0.9:tempo=1.06:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  clean: 'highpass=f=85,treble=g=2:f=3600', abyss: 'highpass=f=60,bass=g=3:f=110,apad=pad_dur=0.3,aecho=0.9:0.5:43|91:0.14|0.08', saga: 'highpass=f=80,apad=pad_dur=0.2,aecho=0.95:0.5:61:0.06',
   coolest: 'highpass=f=60,bass=g=2:f=120,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.4,aecho=0.95:0.5:67|131:0.08|0.05',
   zip: 'rubberband=pitch=1.16:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
   rocket: 'rubberband=pitch=1.2:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',

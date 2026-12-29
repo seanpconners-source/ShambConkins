@@ -41,7 +41,7 @@ const K={
     else{const to=f.side>0?A.L+50:A.R-50;f.x+=clamp(to-f.x,-1.5,1.5);if(f.tt===24||f.tt===74||f.tt===124&&w.hard>1){bad(w,'parcel',f.x,f.y,0,.4,{g:.09,r:7,d:4,blast:24,life:300,shoot:2});ev(w,'drop',f.x,f.y);}if(Math.abs(to-f.x)<3&&f.tt>90){f.side*=-1;f.n=(f.n||0)+1;set(f,'hover');}}}}},
  disc:{w:18,h:30,hp:3,d:4,pts:220,step(w,f){fall(w,f);f.dir=sgn(w.p.x-f.x);if(f.st==='walk'){f.fr=Math.floor(f.t/12)%2;if(f.tt>46&&near(w,f,190)){set(f,'throw');}}else if(f.tt===16){f.fr=3;bad(w,'disc',f.x+f.dir*12,f.y-17,f.dir*3.6,0,{r:5,home:f,life:220});ev(w,'zapp',f.x,f.y);}else if(f.tt<16)f.fr=1;else{f.fr=2;if(f.tt>150)set(f,'walk');}}}};
 function spawn(w,k,x,y,o={}){const D=K[k];if(D.fly&&k!=='mine'&&!w.loki&&!o.high){const F=floorAt(w,x,y);if(F-y>62&&F-y<200&&F<w.H*T)y=F-62;}return {k,x,y,y0:y,w:D.w,h:D.h,hp:D.hp*(w.hard>1?1.25:1),d:D.d,pts:D.pts,dir:x>w.p.x?-1:1,t:Math.floor(w.rand()*30),tt:o.now?60:0,st:'walk',fr:0,fly:D.fly,block:D.block,drop:o.drop||null,vx:0,vy:0,flash:0};}
-function stepFoes(w){const p=w.p;for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];if(f.flash>0)f.flash--;if(!f.dead){f.t++;f.tt++;K[f.k].step(w,f);if(f.y>w.H*T+60)f.dead=true;
+function stepFoes(w){const p=w.p;for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];if(f.flash>0)f.flash--;if(!f.dead){f.t++;f.tt++;if(!f.elite||!require('src/engines/mega/worlds.js').leap(w,f))K[f.k].step(w,f);if(f.y>w.H*T+60)f.dead=true;
    if(!f.dead&&!f.soft&&Math.abs(f.x-p.x)<f.w/2+5&&p.y>f.y-f.h+2&&p.y-(p.sl?11:20)<f.y-2){if(hurt(w,f.d,f.x,f.k)||p.inv>0)K[f.k].touch?.(w,f);}}
   const far=Math.abs(f.x-p.x)>330||Math.abs(f.y-p.y)>300;if(f.dead||far&&f.src){if(f.src){f.src.live=false;f.src.gone=w.t;if(!f.dead)f.src.gone-=300;}w.foes.splice(i,1);}}}
 // their shots and bombs

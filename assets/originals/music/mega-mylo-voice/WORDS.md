@@ -7,3 +7,4 @@ All made up from a description on fish.audio (free model). No real person, no kn
 - **suck-...**: You think I am cruel. I have never raised my voice to them. I take away the noise, and the fear, and the grief, and I leave them in peace. Tell me, little one. What did you ever give them?
 - **tell-...**: In the end, nobody could say how long it lasted. Some said a minute. Some said the whole night. But everyone who was there remembers the silence, just before he stood up.
 - **loki-outlaw**: see CAST loki
+- **bowlzo-shred**: Duuude. Whoa. Okay, so, like, I had this whole plan, right? And then I totally forgot it. But it was, like, SO good. Heh heh. Wait. What were we talking about, little dude?

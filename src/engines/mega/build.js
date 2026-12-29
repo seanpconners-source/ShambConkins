@@ -1,7 +1,7 @@
 // Mega Mylo: turns a stage recipe (data/megaStages.js: a list of set pieces) into a tile map with things in it, and keeps the way points
 // tests/mega-sim.mjs uses to prove that every piece can be crossed.
 const {T}=require('src/engines/mega/sim.js');
-function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.from({length:H},()=>Array(W).fill(out?' ':'#')),BK=Array.from({length:H},()=>Array(W).fill(' ')),things=[],zones=[],way=[];let c=2,f=f0,RH=R.rh||9,zone=null;
+function build(R,won=[]){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.from({length:H},()=>Array(W).fill(out?' ':'#')),BK=Array.from({length:H},()=>Array(W).fill(' ')),things=[],zones=[],way=[];let c=2,f=f0,RH=R.rh||9,zone=null;
  const set=(x,y,k)=>{if(y>=0&&y<H&&x>=0&&x<W)G[y][x]=k;},get=(x,y)=>G[y]?.[x];
  // open air (indoors: carve a room with a back wall), and ground under it
  const room=(x0,n,h=RH,fl=f)=>{for(let x=x0;x<x0+n;x++){for(let y=fl-h;y<fl;y++){set(x,y,' ');const u=fl-1-y;if(BK[y])BK[y][x]=out&&u>8?'z':String.fromCharCode(97+u%9);}}};// back wall row (a = just over the floor)
@@ -9,8 +9,11 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
  const foes=(L,x0,fl=f)=>{for(const [k,dx,up=0,o] of L||[])things.push({k:'foe',f:k,x:(x0+dx+.5)*T,y:(fl-up)*T,...(o||{})});};
  const mark=(n)=>way.push([c-1,f,n]);
  const item=(i,x,y)=>things.push({k:'item',i,x:(x+.5)*T,y:y*T});
+ // the world's own eight painted things stand about on the flat stretches, never where something happens (the street and the dust works place theirs by hand)
+ let dn=0;const deco=(n,o)=>{if(R.k==='bark'||R.loki||n<6||o.bare)return;const busy=[...(o.foes||[]).map(q=>q[1]),...(o.blocks||[]).map(q=>q[0]),...(o.brk||[]).map(q=>q[0]),...(o.b||[]).map(q=>q.x),...(o.items||[]).map(q=>q[1])];for(const [a,b=1] of o.spikes||[])for(let i=0;i<b;i++)busy.push(a+i);
+  let last=-9;for(let x=2;x<n-1;x++)if(x-last>=6&&!busy.some(q=>Math.abs(q-x)<2)){last=x;things.push({k:'prop',i:String(1+(dn++*3)%8),x:(c+x+.5)*T,y:f*T,dir:dn%2?1:-1});}};
  const P={
-  flat(n,o={}){room(c,n);ground(c,n);foes(o.foes,c);for(const [dx,up,w=2,k='='] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,k);for(const [dx,w] of o.spikes||[])for(let i=0;i<w;i++)set(c+dx+i,f-1,'^');for(const [dx,h,w=1] of o.blocks||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'#');for(const [i,dx,up=0] of o.items||[])item(i,c+dx,f-up);for(const [dx,h,w=1] of o.brk||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'%');c+=n;},
+  flat(n,o={}){room(c,n);ground(c,n);deco(n,o);foes(o.foes,c);for(const [dx,up,w=2,k='='] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,k);for(const [dx,w] of o.spikes||[])for(let i=0;i<w;i++)set(c+dx+i,f-1,'^');for(const [dx,h,w=1] of o.blocks||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'#');for(const [i,dx,up=0] of o.items||[])item(i,c+dx,f-up);for(const [dx,h,w=1] of o.brk||[])for(let i=0;i<w;i++)for(let j=0;j<h;j++)set(c+dx+i,f-1-j,'%');c+=n;},
   pit(n,o={}){room(c,n);const d=out?H-f:3;for(let x=c;x<c+n;x++)for(let y=f;y<f+d;y++){set(x,y,o.liq&&y>=f+1?'~':' ');if(!out)BK[y][x]='y';}if(!o.liq&&!out)for(let x=c;x<c+n;x++){for(let y=f+3;y<H;y++)set(x,y,' ');}foes(o.foes,c);for(const [dx,up,w=2,k='='] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,k);for(const [i,dx,up=0] of o.items||[])item(i,c+dx,f-up);c+=n;},
   stairs(n,o={}){const s=Math.sign(n),w=o.w||2;for(let i=0;i<Math.abs(n);i++){f-=s;room(c,w,RH+(s>0?1:1));ground(c,w);c+=w;}foes(o.foes,c-w);},
   up(h,o={}){// a shaft with a ladder: up h rows, and out to the right
@@ -26,7 +29,7 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   belt(n,o={}){P.flat(n,o);const x0=c-n;for(let i=0;i<n;i++)set(x0+i,f,o.dir<0?'<':'>');},
   crumble(n,o={}){P.pit(n,o);for(let i=c-n;i<c;i++)if(!o.gaps?.includes(i-c+n))set(i,f,'C');},
   beams(n,o={}){P.flat(n,o);const x0=c-n;for(const b of o.b)things.push(b.hz?{k:'beam',hz:true,x:(x0+b.x)*T,y:(f-b.up)*T-0,len2:b.n*T,h:4,per:b.per||150,len:b.len||60,ph:b.ph||0}:{k:'beam',x:(x0+b.x+.5)*T,y:(f-RH)*T,h:RH*T,per:b.per||150,len:b.len||62,ph:b.ph||0});},
-  press(n,o={}){P.flat(n,o);const x0=c-n;for(const b of o.b)things.push({k:'press',x:(x0+b.x)*T,y:(f-RH)*T,w:(b.w||2)*T,h:RH*T,per:b.per||150,ph:b.ph||0});},
+  press(n,o={}){P.flat(n,o);const x0=c-n;if(o.belt)for(let i=0;i<n;i++)set(x0+i,f,o.belt<0?'<':'>');for(const b of o.b)things.push({k:'press',x:(x0+b.x)*T,y:(f-RH)*T,w:(b.w||2)*T,h:RH*T,per:b.per||150,ph:b.ph||0});},
   wall(h,n=3,o={}){room(c,n,RH+h);f-=h;ground(c,n);if(!out)for(let y=f;y<f+h+1;y++)for(let x=c;x<c+n;x++)set(x,y,'#');foes(o.foes,c);c+=n;},
   drop(h,n=3,o={}){f+=h;room(c,n,RH+h);ground(c,n);foes(o.foes,c);c+=n;},
   // ---- New Bark City. car = a wreck to climb over, jets = pits full of burst hydrants (or one that throws you up a wall), shaft = kick your way up
@@ -51,12 +54,28 @@ function build(R){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=Array.fr
   mid(k,o={}){P.boss(k,{...o,mid:1});const g=things[things.length-1],x=Math.round(g.R/T);for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)if(i){set(x+i,y,' ');}for(let y=f-3;y<f;y++)set(x,y,' ');if(!out)for(let i=0;i<4;i++)for(let y=f-3;y<f;y++)BK[y][x+i]='y';if(out)for(let i=0;i<4;i++)for(let y=f;y<H;y++)set(x+i,y,'#');things.push({k:'gate',exit:1,x:x*T,y:(f-3)*T,w:T,h:3*T});RH=R.rh||9;},
  // the prisoner: on a ledge off the way, somebody the winner may keep
   cage(o={}){const n=o.n||8;room(c,n,RH+3);ground(c,n);for(let i=0;i<3;i++)set(c+4+i,f-(o.up||6),'#');set(c+1,f-3,'=');set(c+2,f-3,'=');things.push({k:'cage',x:(c+5.5)*T,y:(f-(o.up||6))*T,hp:6});c+=n;},
+  // ---- the nine worlds (engines/mega/worlds.js)
+  // an elevator: h rows up on a floor that lifts off when you stand on it. half = [[rows up, 'L'|'R']] laser gates over one half: stand in the other. alc = [rows up, item] a niche in the left wall
+  elev(h,o={}){const w=o.w||9,nf=f-h;room(c,w,h+RH);ground(c,w);for(let i=0;i<w;i++){set(c+i,f,' ');set(c+i,f+1,'#');}things.push({k:'mover',route:[[0,-h]],v:o.v||.95,x:c*T,y:f*T,w:w*T,h:8,look:'lift'});
+   for(const [u,s,n] of o.half||[]){const len=n||Math.ceil(w/2);things.push({k:'beam',hz:true,x:(s==='L'?c:c+w-len)*T,y:(f-u)*T,len2:len*T,h:4,per:100,len:100,ph:0});}
+   for(const [u,i] of o.alc||[]){for(let x=c-5;x<c;x++)for(let y=f-u-4;y<f-u;y++){set(x,y,' ');BK[y][x]='c';}for(let x=c-5;x<c;x++)set(x,f-u,'#');item(i,c-4,f-u);}
+   for(let y=nf;y<f+1;y++)set(c+w,y,'#');foes(o.foes,c);for(const [i,dx,u=0] of o.items||[])item(i,c+dx,f-u);f=nf;c+=w;room(c,2);ground(c,2);c+=2;},
+  // a cart over a chasm: hills = [[tiles along, tiles up]]; jump off before the end, the last gap swallows it
+  cart(n,o={}){P.pit(n,o);const x0=c-n,y0=f,hills=o.hills||[[n-7,0]];let up=0,hi=0;for(const [,u] of hills){up+=u;hi=Math.max(hi,up);}for(let x=x0;x<x0+n;x++)for(let y=f-RH-hi;y<f-RH;y++){if(!out)set(x,y,' ');if(BK[y])BK[y][x]=out?'z':'i';}
+   things.push({k:'mover',route:hills.map(([a,u])=>[a,-u]),v:o.v||1.75,x:x0*T,y:f*T,w:(o.w||4)*T,h:8,look:o.look||'cart'});if(up){f-=up;void y0;}},
+  zap(n,o={}){P.flat(n,o);things.push({k:'zap',x:(c-n)*T,x1:c*T,y:f*T,per:o.per||170,v:o.v||2,dir:o.dir||-1,ph:o.ph||0});if(o.two)things.push({k:'zap',x:(c-n)*T,x1:c*T,y:f*T,per:o.per||170,v:o.v||2,dir:o.dir||-1,ph:(o.ph||0)+(o.per||170)/2});},
+  elite(k,o={}){const n=o.n||18;P.flat(n,{bare:1,plats:o.plats});things.push({k:'elite',f:k,hp:o.hp,x:(c-n+4)*T,y:f*T,F:f*T,L:(c-n)*T,R:c*T});},
+  huntOn(look){zone={hx:c,look};},huntOff(){things.push({k:'eater',look:zone.look,keep:zone.look!=='light',x:(zone.hx+2)*T,x1:c*T,y:f*T,F:f*T});zone=null;},
+  // secrets. kick = up between two pillars with wall kicks, onto the right one. cell = a box on a ledge whose front only a charged shot opens
+  kick(i,o={}){const u=o.up||9,n=10;room(c,n,u+5);ground(c,n);for(let y=f-u+1;y<f-3;y++)set(c+2,y,'#');for(let y=f-u;y<f-3;y++)for(let x=c+6;x<c+9;x++)set(x,y,'#');item(i,c+7,f-u);c+=n;},
+  cell(i,o={}){const n=9;room(c,n,RH+1);ground(c,n);for(let x=c+2;x<c+8;x++){set(x,f-3,'#');set(x,f-6,'#');}for(let y=f-6;y<f-2;y++)set(c+7,y,'#');for(const y of [f-5,f-4])set(c+4,y,'%');item(i,c+5,f-3);for(let j=0;j<1;j++)set(c+1,f-3,'=');void o;c+=n;},
+  when(k,a,b){for(const [n,...q] of won.includes(k)?a:b)P[n](...q);},
   shard(x,up){item('shard',c+x,f-up);},item(i,x,up=0){item(i,c+x,f-up);},
   flag(){P.flat(5);things.push({k:'flag',x:(c-2.5)*T,y:f*T});},
   zoneOn(z){zone={x0:c,...z};},zoneOff(){zones.push({...zone,x1:c});zone=null;},
   rh(v){RH=v;},
-  boss(k,o={}){const n=o.n||21;P.flat(4,{items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
- P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom'.split(' ').includes(n)&&n!=='boss')mark(n);}
+  boss(k,o={}){const n=o.n||21;P.flat(4,{bare:1,items:o.pre||[['en-big',1],['hp-small',2]]});const h=RH;room(c,1,3);ground(c,1);for(let y=out?0:f-h-2;y<f-3;y++)set(c,y,'#');const gx=c;c+=1;RH=o.h||10;room(c,n);ground(c,n);for(const [dx,up,w=3] of o.plats||[])for(let i=0;i<w;i++)set(c+dx+i,f-up,'=');for(let y=out?0:f-RH-3;y<=f;y++)for(let i=0;i<4;i++)set(c+n+i,y,'#');things.push({k:'gate',x:gx*T,y:(f-3)*T,w:T,h:3*T,boss:k,mid:o.mid,talk:o.talk,L:c*T,R:(c+n)*T,F:f*T});c+=n+4;}};
+ P.flat(5);const start=[3,f-1];mark('start');for(const [n,...a] of R.p){P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
  let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
  return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
