@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (next: v0.110.3)
+**Mega Mylo: the opening, the pictures, the faces**
+- **The story opens the game**: SEANCON, then the evening at home, with a small SKIP. After the last line it sinks into the dark and the title comes up, and Mylo says it himself. Behind the title you can just make out the place you play next.
+- NEW GAME and GAME START go straight into the first level.
+- **Every story picture is shown whole and in its own shape on every screen**, with the words underneath. A few of the older ones had been pressed flat; they're right now.
+- **Faces in the talks fit the moment**: no armour before the dogs have found it, and scared, hurt, shouting, crying or beaten up when that's how it is. Sean and Amber have faces too.
+- Sean's and Amber's quiet lines sound warmer and closer.
+- The big pictures in the last fight fit the Fold held sideways and upright phones.
+
 ## v0.110.2
 **Mega Mylo: the ending is painted**
 - **45 more pictures**: the evening at home before it all starts, every one of Loki's moves and finishers with their light, and Lord Suckulon's mouth from the inside.

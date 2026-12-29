@@ -19,6 +19,12 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner, Dec 29 2026: Mega Mylo, "nice to haves... just something to think about"
+- **R144** `[later]` "Any possibility of gamepad support" in Mega Mylo. The stages and the story already read a gamepad (stick, jump, fire, dash, weapon: the act kit's `gp` numbers); missing: title,
+  stage select and options, Start = pause, pictures of the pad's buttons in the hints, a test with a real one on phone and PC. Small job; every act-kit game gains from it.
+- **R145** `[later]` "Then maybe a standalone version of this game... once we get a bit further i would want an individual standalone as well." Mega Mylo as its own installable app: own icon, name, address and
+  save (taking over the progress from ShambConkins), only its own files (pictures, songs and voices together ~70 MB), no board game round it. The build already packs per game (`src/pwa.js` LATER), so: a second
+  entry file + `tools/build.mjs --game=mega-shamb`. Do it when the pictures are complete and the script is final.
 ### Owner, Dec 27 2026: real music instead of the generated tunes
 - **R143** `[verify]` (v0.107.0) "Replace the generated midi music in the game (menus, boardgame, some games) with awesome royalty free actual audio... not what already has music, not the Atari-style games that emulate the real sounds." Done: ~250 recordings (tools/music/songs.json + band.py), listening page for the owner with "Swap it" + a note per song: read its marks (db collection `marks`) and change those songs in songs.json. Left as they are: Atari/arcade/Game Boy/DOOM/Simon/NES sound, everything the owner added.
 ### Owner, Dec 27 2026: Legends of the Hidden Temple

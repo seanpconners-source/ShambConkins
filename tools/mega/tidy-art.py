@@ -6,6 +6,8 @@ Pictures go in pixel for pixel; these are repaired here:
   talk-kc    was painted squashed: a third taller
   family     loose specks beside the people go
   maw-wind   its wide end was a white wall: thins out, see-through
+  scene-*    the plain strip under the picture goes (the game puts the words where there is room), and a thin frame round it; eight of the first round had been
+             squeezed to make room for that strip (wide dogs, flat eyes): as tall again as they were painted (owner, Dec 29: "make sure all images arent stretched")
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -63,11 +65,22 @@ def maw_wind(a):
     for c in range(4):
         q=a[c//2*512:c//2*512+512,c%2*1024:c%2*1024+1024];q[:6]=0;q[-6:]=0;q[:,:4]=0;q[:,-4:]=0
         f=np.clip((np.arange(1024)//4*4-24)/560,0,1)**1.25*.66;q[...,3]=(q[...,3]*f).astype(np.uint8)
+# where the plain strip begins (rows of the original, 900 high), and how much too flat a picture is
+END={'after-1':776,'after-2':732,'after-2b':732,'after-3':800,'after-3b':800,'after-4':728,'arcade':766,'bag-2':766,'bag-3':804,'bowl-1':808,'bowls':732,'core':788,'cygnus':800,'end-1':772,'fall-1':772,'fall-2':796,'fall-3':860,'fall-4':796,'find-1':786,'find-2':720,'gate-1':752,'gate-2':764,'gate-3':760,'gate-4':780,'gate-5':808,'grid':800,'home-1':776,'home-2':816,'last-1':776,'last-2':772,'lose-1':808,'lose-2':804,'lose-3':816,'mall':800,'mid-1':800,'mill':748,'ocp':800,'open-1':728,'open-2':724,'open-3':724,'open-4':724,'open-5':804,'pup-1':724,'pup-2':732,'saloon':812,'ship':808,'truckstop':844}
+FLAT={'ocp':1.25,'mall':1.25,'mid-1':1.25,'grid':1.25,'cygnus':1.25,'open-2':1.35,'open-3':1.35,'open-4':1.35}
+def scene(im,n):
+    a=np.array(im.convert('RGB'));e=END.get(n,900);k=FLAT.get(n,1);b=a[e+14:890:4,16:-16:4].astype(float).mean(-1)
+    if e<880 and (len(b)<4 or np.abs(np.diff(b[:,:b.shape[1]//8*8].reshape(len(b),-1,8).mean(2),axis=1)).mean()>7.5):e=900;k=1  # repainted: no strip any more, nothing squeezed
+    a=a[8:min(e,892),8:-8]
+    if k!=1:
+        q=a[2::4];h=round(len(q)*4*k);a=q[np.minimum((np.arange(h)/(4*k)).astype(int),len(q)-1)]
+    return Image.fromarray(a,'RGB')
 FIX={'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
-    if n in FIX:
+    if n.startswith('scene-'):im=scene(im,n[6:])
+    elif n in FIX:
         a=np.array(im);FIX[n](a);im=Image.fromarray(a,'RGBA')
     elif im.mode=='RGBA' and im.getextrema()[3][0]==255:im=im.convert('RGB')
     im.save(OUT+n+'.webp',lossless=True,quality=100,method=4)

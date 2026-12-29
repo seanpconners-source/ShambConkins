@@ -6,6 +6,7 @@ export function voiceLines() {
   for (const L of Object.values(TALK)) for (const q of L) add(...q);
   for (const S of Object.values(SCENES)) for (const s of S) for (const q of s.lines || []) add(...q);
   for (const L of Object.values(V.SHOUT)) for (const q of L) add(...q);
+  for (const q of V.CALL) add(...q);
   for (const w in V.TAUNT) for (const t of V.TAUNT[w]) add(w, 'roaring', t);
   return [...out.values()];
 }
