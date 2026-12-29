@@ -1,6 +1,6 @@
 # Mega Mylo: the climax and the serious story pictures (Dec 29)
 
-The story has been rewritten and is now deadly serious. 28 story pictures and one hero sheet.
+The story has been rewritten and is now deadly serious. 25 story pictures and one hero sheet.
 
 **Style:** A side-view robot action game in crisp, high-resolution pixel-art style (big clean pixels, dark outlines, bright limited colours, two-tone shading), like a modern 16-bit classic with more detail. SERIOUS and cinematic, like the most dramatic episodes of a great 1990s action anime: hard light, deep black shadows, big empty space, wind, rain, dust, silence before the blow. No jokes, no funny props, no smiling machines. Our own characters and our own compositions: never copy a frame or a character of a real show. The heroes are two real DOGS in robot armour: MYLO (blue) and KC (red), exactly the dogs in the attached photos (same fur colours, markings, ears and nose), painted as pixel art. The villains are a VACUUM CLEANER and a walking glass SMOKING BOWL: the two things Mylo is most afraid of in the world. Our own designs only: never copy Mega Man, his friends or his bosses, or any film studio’s exact robot model.
 
@@ -8,7 +8,7 @@ The story has been rewritten and is now deadly serious. 28 story pictures and on
 
 **Attach every time:** the photos of the dogs that are in the picture (MYLO, KC, LOKI), Sean and Amber when they are in it, and the matching picture from `refs/` for Suckulon and Bowlzo. The earlier round drew Suckulon as a pig robot and as a man, and Bowlzo as a person and as a dog. They are a vacuum cleaner and a glass bowl.
 
-**The story in six lines.** Mylo is terrified of two things: vacuum cleaners and smoking bowls. He hid behind the couch when Amber was taken (`scene-open-3`, finished, stays exactly as it is), he shakes the whole way, and he goes anyway. The bag makes everyone in it forget. Mylo goes in to get Amber back, and loses. KC gives herself up for him and forgets him. So he opens the last gate of the armour: it gives him all the power there is, and burns every memory anyone has of him, for good. He saves them all, and nobody knows him. Loki did the same thing eleven years ago: he is the third dog in the house that nobody ever mentions.
+**The story in six lines.** Mylo is terrified of two things: vacuum cleaners and smoking bowls. He hid behind the couch when Amber was taken (`scene-open-3`; that one, `scene-mall`, `scene-trap` and `scene-mid-1` are finished and stay exactly as they are), he shakes the whole way, and he goes anyway. The bag makes everyone in it forget. Mylo goes in to get Amber back, and loses. KC gives herself up for him and forgets him. So he opens the last gate of the armour: it gives him all the power there is, and burns every memory anyone has of him, for good. He saves them all, and nobody knows him. Loki did the same thing eleven years ago: he is the third dog in the house that nobody ever mentions.
 
 **Every picture:** 1600 x 900, no text, no borders, no speech bubbles. Everything important in the middle 60 percent of the width (an upright phone shows only that part). A calm dark strip along the bottom for the words. Our own compositions: never copy a frame or a character of a real show.
 
@@ -87,17 +87,8 @@ MYLO, tiny, seen from behind, on the floor of an endless dark hall of glowing ar
 **`scene-core`** (1600 x 900)
 MYLO and KC back to back in a round hall made of hundreds of screens. Every screen shows the inside of the grey dust bag and people standing in it with empty faces. In the biggest one: Sean and Amber.
 
-**`scene-mall`** (1600 x 900)
-A dead shopping mall at night, all its neon still on. MYLO walks alone down the middle, reflected in the wet floor. Behind him, in the dark over his shoulder, one red visor has just switched on.
-
 **`scene-mill`** (1600 x 900)
 A steel mill: MYLO on a narrow catwalk over a lake of molten steel, his shadow huge on the wall. Out of the glowing steel in front of him rises a chrome skeleton machine with red eyes, liquid metal running off it like water. No instruments, no concert.
-
-**`scene-trap`** (1600 x 900)
-A dark factory hall. MYLO in front, cannon up, one arm stretched back to keep KC behind him. All round them, in the black, dozens of pairs of machine eyes are opening. The gate behind them is a hand’s breadth from shut.
-
-**`scene-mid-1`** (1600 x 900)
-A very small camp fire in a huge dark plain under the stars. KC lies with her chin on her tennis ball, eyes open. MYLO sits with his back to her and the fire, keeping watch, his face half in the light. He looks like someone who wants to say something.
 
 **`scene-end-1`** (1600 x 900)
 MYLO AFTER THE LAST GATE (same dog, unmistakably his face): grown to the size of a lion, all his fur turned WHITE, a mane of white fur streaming straight up out of the top of the picture as if gravity had let go of him, the blue armour cracked open with white light in every crack, eyes white without pupils, no anger and no fear in his face at all throws his head back and BARKS: not at anyone, straight up. One ring of white light goes out from him, and behind it colour comes back into a grey world. At the edge of the ring LORD SUCKULON (attach our finished `suck` sheet: a monster upright vacuum cleaner as tall as a house, black and blood red, two headlights as eyes, a nozzle mouth with bristle teeth, a hose arm; he is NOT a pig, NOT a man) is coming apart into dust.

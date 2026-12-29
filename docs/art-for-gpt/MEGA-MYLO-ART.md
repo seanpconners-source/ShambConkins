@@ -352,7 +352,7 @@ Full pictures, no transparency, no text, no frame.
 - ✅ **`scene-ocp.png`** · 1600x900  
   Mylo drops through the ceiling into an office cubicle, papers flying. Over the cubicle walls the head of a war machine with a necktie turns round. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-mall.png`** · 1600x900  
-  A dead shopping mall at night, all its neon still on. MYLO walks alone down the middle, reflected in the wet floor. Behind him, in the dark over his shoulder, one red visor has just switched on. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  Mylo stands blinded in the spotlight of a game show stage in a dark mall, a security robot in a glitter jacket holds a microphone to his nose, the prize wheel spins. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-grid.png`** · 1600x900  
   Mylo, now outlined in glowing cyan, falls between towers of coloured blocks into a maze of light, a huge red face of light looks down. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-cygnus.png`** · 1600x900  
@@ -370,11 +370,11 @@ Full pictures, no transparency, no text, no frame.
 - ✅ **`scene-bowl-1.png`** · 1600x900  
   Two small figures on a crate in the fog, a little apart, both looking at the ground: MYLO and BOWLZO (attach our finished `bowlzo` sheet: a walking glass smoking bowl; he is NOT a person and NOT a dog). High above them in the fog two headlight beams sweep slowly over the roofs, searching. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-mid-1.png`** · 1600x900  
-  A very small camp fire in a huge dark plain under the stars. KC lies with her chin on her tennis ball, eyes open. MYLO sits with his back to her and the fire, keeping watch, his face half in the light. He looks like someone who wants to say something. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  A camp fire between two game worlds: Mylo and KC share a bone, for the first time Mylo’s tail is up. In the sky the outline of a vacuum cleaner made of stars. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-arcade.png`** · 1600x900  
   MYLO, tiny, seen from behind, on the floor of an endless dark hall of glowing arcade machines. Every screen to the horizon shows the same two burning headlight eyes. Nine of the machines, far away, are red. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-trap.png`** · 1600x900  
-  A dark factory hall. MYLO in front, cannon up, one arm stretched back to keep KC behind him. All round them, in the black, dozens of pairs of machine eyes are opening. The gate behind them is a hand’s breadth from shut. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
+  THE TRAP: an empty dark factory room with one single dog biscuit in a spotlight on the floor. MYLO runs at it with shining eyes, KC reaches after him to stop him. High above, only for people who look: an open cage on a chain and two small stoned red eyes in the dark (BOWLZO). Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-loki-1.png`** · 1600x900  
   Mylo and KC hang in small cages over a giant roaring shredder in a dark vacuum cleaner factory, back to back, holding paws through the bars; hundreds of red machine eyes in the dark. Everything important in the middle 60 percent of the width (a phone held upright shows only that), a calm strip along the bottom for the text.
 - ✅ **`scene-loki-2.png`** · 1600x900  
