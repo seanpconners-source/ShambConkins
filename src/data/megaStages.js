@@ -57,7 +57,7 @@ const STAGES=[
 //   1 the street: robot vacuums, a wreck to hop over, one mailman, one pit · 2 THE HORNET falls through the road, you with it, wall kicks bring you out ·
 //   3 the van, the cracked bridge · 4 the hose eats the street behind you and chokes on a car · 5 the old capsule, an air dash, hydrants · 6 Pound-o-Tron ·
 //   7 a storm, nobody left, Lord Suckulon
-{k:'bark',name:'New Bark City',boss:'Lord Suckulon',who:'He never loses suction',say:'Built by dogs, for dogs. Something is going round and hoovering it up.',song:9,outdoor:1,W:500,f:48,H:84,intro:1,p:[
+{k:'bark',name:'New Bark City',boss:'Lord Suckulon',who:'He takes everything',say:'Built by dogs, for dogs. By morning there will be nothing left of it.',song:9,outdoor:1,W:500,f:48,H:84,intro:1,p:[
  ['flat',14],['talk','bark-1',-11],['prop',2,-5],['flat',14,{foes:[['roomba',9]]}],['prop',5,-9],['prop',4,-2],['flat',16,{foes:[['roomba',7],['roomba',13]]}],['prop',7,-12],['prop',2,-3],
  ['flat',14,{items:[['hp-small',7,2]]}],['car',-9,{w:5}],['prop',6,-2],['flat',15,{foes:[['mailbot',11]]}],['prop',2,-11],['prop',5,-3],['pit',3],['flat',14,{foes:[['roomba',9]]}],['prop',4,-11],['prop',7,-4],['flat',14,{foes:[['squeaky',12,3]]}],['prop',2,-7],
  ['ambush',22,{depth:8}],['hintLow','Up against the wall: hold toward it and JUMP, JUMP, JUMP',16,-19],['flag'],
@@ -68,7 +68,7 @@ const STAGES=[
  ['flat',8],['gloom',.75,-6],['prop',2,-5],['shaft',8,{w:5,items:[['hp-big',3,5]]}],['flat',16],['prop',8,-12],['prop',7,-7],['prop',2,-2],['flag'],
  ['boss','suck',{n:23,h:11,talk:'bark-3',plats:[[2,4,4],[17,4,4],[9,7,5]]}]]},
 // you are LOKI (engines/mega/loki.js): crowds, three giants, a dragon behind you
-{k:'works',name:'The Dust Works',boss:'The Dragon of Rakes',who:'It blows',say:'Where vacuum cleaners build bigger vacuum cleaners.',song:10,W:460,f:40,loki:1,rh:12,p:[
+{k:'works',name:'The Dust Works',boss:'The Dragon of Rakes',who:'The Old Machine',say:'He builds them here. The ones that came for us. The next ones are bigger.',song:10,W:460,f:40,loki:1,rh:12,p:[
  ['flat',18],['intro',-14],['hint','FIRE, FIRE, FIRE: three cuts',12,-4],['flat',12,{foes:[['vacling',6],['vacling',8],['vacling',10]]}],['swarm',25,{count:14,kinds:['vacling']}],['hint','JUMP works twice. In the air: DOWN + FIRE',12,0],['wall',3,5],['pit',4],['flat',8,{foes:[['roomba',4],['roomba',5],['roomba',6]]}],['prop',1,-6],
  ['hint','Hold FIRE, let go: the blaster goes through all of them',13,0],['belt',16,{dir:-1,foes:[['vacling',7],['vacling',9],['vacling',10],['vacling',12],['vacling',13],['vacling',15]]}],['flat',5],['mid','gvac',{n:24,h:13,talk:'loki-g1'}],
  ['flat',6],['hint','DASH goes right through them',10,0],['flat',16,{foes:[['catcher',7],['vacling',9],['vacling',10],['catcher',12],['vacling',14]]}],['prop',8,-10],['swarm',26,{count:22,kinds:['vacling','vacling','roomba','squeaky','catcher'],max:11}],['drop',5,4],['pit',4],['flat',7,{foes:[['shield',4],['shield',5]]}],['mid','gwash',{n:24,h:14,talk:'loki-g2'}],

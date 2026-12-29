@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (next: v0.110.1)
+**Mega Mylo: nine worlds rebuilt**
+- **Every world is about twice as long and has a trick of its own**, built after the stages of the 16-bit classics: elevators through laser gates in Detroit, ladles over molten steel in the mill, bulkheads slamming shut behind you on the ship, a black hole's wind and pitch darkness on the ghost ship, mine carts in the desert, power cuts in the mall, a truck that hunts you down the highway, and a grid that deletes the floor behind you. The last world asks for all of it.
+- **A mini-boss in the middle of every world**, and secrets: hearts that make you stronger for good, energy tanks and boxes only a full charge opens.
+- **What you do in one world changes another.** Cool the mill and see.
+- **A new story, told seriously**, with new voices for everybody.
+- Sliding down a wall, Mylo and KC look at the wall.
+
 ## v0.110.0
 **Mega Mylo, rebuilt**
 - **A new first level.** New Bark City now plays like the opening of a real 16-bit classic: enemies you can hit from the ground, room to land, blocks you can see, and set pieces. A giant hornet drops out of the sky and takes the street down with it, you kick your way back up the walls, and something with a very big hose comes after you.

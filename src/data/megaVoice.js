@@ -23,6 +23,7 @@ const SHOUT={
  wreck:[['kc','worried','Kick off the walls! Climb!'],['kc','angry','You’re not done! Climb!']],
  out:[['mylo','brave','I’m still here.']],
  eater:[['mylo','scared','It’s taking the whole street!'],['kc','worried','RUN! Don’t look back!']],
+ hunt:[['kc','worried','RUN! Don’t look back!'],['mylo','scared','No, no, no!']], // something else hunts you: a truck, doors, light
  eater2:[['kc','worried','Faster! It’s right behind you!']],
  burst:[['mylo','brave','Stay down.'],['kc','worried','It stopped. Keep moving!']],
  van:[['kc','worried','Dogcatcher! Jump!'],['mylo','brave','Out of my way!']],

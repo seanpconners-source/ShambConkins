@@ -56,6 +56,9 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [x] 10 (Dec 29, v0.110.0) GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
 
 ## Notes per batch
+
+### Stages rebuilt (Dec 29)
+What the real stages of Mega Man X have that ours didn't (read in a full walkthrough): one trick per stage; a big thing in the middle (ride, chase, sub-boss) and a mini-boss; rewards you SEE and can't simply walk to; vertical parts; beating one stage changes another; hardly a screen with nothing to do. Ours had 11-14 screens per world, shared pieces, no secrets. Now 18-23 screens, see the table above STAGES in src/data/megaStages.js. New piece: rule in mega/worlds.js, builder in mega/build.js, picture in megaShamb.js thing(), then mega-sim, mega-fair, mega-worlds.
 **1 MOVES (Dec 28).** `sim.js` stepHero: PH.slide/slideT = dash, adT = air dash, wall/kick/kickT = walls. State: p.sl (dash, 12 units high), p.ads (air
 dash, once until ground or wall), p.dj (keeps dash speed in the air), p.wall (side you slide on), p.wc (still may kick), p.kt (stick ignored after a kick).
 Inputs: q.slideP = pressed, q.dash = held (let go = stop). `make(L,{parts:{air:1}})`: without `air` no air dash (for the boots capsule, batch 7).
