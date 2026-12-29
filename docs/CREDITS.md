@@ -409,6 +409,7 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 - Iridiuss: Energy/magic shot (519414)
 - StavSounds: laser-charge.wav (701702)
 - newagesoup: power-down-01.wav (348249)
+- JoMungus: Large dog barking (719810), exe2be: Single bark of a dog (535457), gionui: Slow Heartbeat - Deep Steady Pulse (877805), IanStarGem: ambience 1.wav (478805)
 
 ## Mega Mylo: voices
 Made with fish.audio text-to-speech in its own library voices (no real person, no known character is imitated).

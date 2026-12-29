@@ -50,7 +50,7 @@ foes, bosses, art drawn stand-ins), `src/data/megaStages.js` (stages as lists of
 - [ ] 6 SCRIPTED SEQUENCES: chases (the vacuum eats the floor behind you), falling lifts, KC rescues, one per world.
 - [ ] 7 X PARTS: Loki's old capsules (boots, helmet, chest, cannon), heart tanks, energy tanks, glitch rooms, % found per world.
 - SONGS (Dec 28): the owner's covers are in, docs/SOUND-SOURCES-MEGA.md; the last world's songs are cut with one switch in tools/mega/songs.py.
-- [ ] 8 FINAL WORLD: Bowlzo, Suckulon 1 + 2, ending, credits.
+- [x] 8 FINAL WORLD (Dec 29): stage `bag`, stage `king` (Suckulon), scenes fall + gate, stage `white` (you are what is left of Mylo), scene last, the BARK, scene end, cast, staff. Notes below.
       Story is written (Dec 29): scenes `bag` -> fight Suckulon (you lose) -> `fall` -> `gate` -> fight as what is left of Mylo (sheet hero-last: slow, silent, nothing can stop him) -> `last` (the final blow is a BARK) -> `end`.
 - [ ] 9 EASE + POLISH: auto-charge switch, difficulty, button size, weapon wheel, checkpoints before bosses, stage times + ranks.
 - [x] 10 (Dec 29, v0.110.0) GPT PICTURES in, looks checked on phone / Fold / desktop, full tests, release (ask first).
@@ -92,10 +92,15 @@ bot(w) = plays it (tests, autopilot). Drawn in megaShamb.js lokiHero / lokiBack;
 Drive has 135 until it is made again). Menu: BE LOKI (after New Bark City), and by itself after the fifth machine (sv.loki). Test tests/mega-loki.mjs (test:core).
 Three hits of FIRE feel is only bot-tested; health 56, takes a third off every hit.
 
+**8 THE END (Dec 29).** finale() in megaShamb.js runs it, sv.v.fin = how far (1 through the bag, 2 he has fallen, 3 seen). `bag`: `forget` takes weapons away for good (9, 6, 3, 1), huntOn 'quiet'
+deletes the floor, `crowd` = the people he took (roster faces, grey), Sean and Amber last. `king`: only the cannon; below 55% dust fists + the palm; an empty bar doesn't help (st 'fake'). Every
+try makes his bar 3 shorter, so nobody is kept from the end. `white` = engines/mega/white.js: no health, can't be lost, 5 acts; w.husks = the nine bosses and Loki's three giants made of dust, ONE hit
+each (owner: "even more so than Loki... he just obliterated all"); DASH = he is simply there; then the hand he holds with one paw, then the cannon. Looks, sounds, bark, cast, staff =
+engines/mega/finale.js (lastHero = the mane streams on as light, the painted one is cut flat). BE HIM AGAIN: STAGES > WHAT IS LEFT OF MYLO (after the ending, or dev mode). Test: tests/mega-finale.mjs.
 **4 STORY ENGINE (Dec 28).** `src/engines/mega/scene.js` makeScenes: CS.play(id) shows SCENES[id] of `src/data/megaStory.js` (shots with a place, people, an effect and lines;
 the old talk box, plus `tell` = the narrator, sean, amber). A picture `scene-<p>` from the kit wins over the drawn shot (the "<world>-after" shots have no slot on purpose).
 once(id) in megaShamb.js = plays by itself one time (sv.sc); THE STORY in the menu shows all seen ones again. Order: open -> New Bark City -> arcade -> per world `k`, meet, stage, `k+`;
-`bowl` after world 3, `trap` + Loki's level after 5, `mid` after 7; core+ ends on Mylo jumping INTO THE BAG = the cliffhanger for batch 8 (the card says "comes with the next update": change it then).
+`bowl` after world 3, `trap` + Loki's level after 5, `mid` after 7; core+ ends on Mylo jumping INTO THE BAG = the way into the last world.
 The worlds open ONE BY ONE now: ORDER = ocp mall grid cygnus truckstop saloon ship mill core (old saves keep their wins). Loki's sword = a LASER SWORD (owner), in the game and in the kit's words.
 Check by hand: s.debug.story('open'), s.debug.sceneTalk.
 

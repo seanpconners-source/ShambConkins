@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';import {runInNewContext} from 'node:vm';
 const cache=new Map(),root=new URL('../',import.meta.url);
 function load(id){if(cache.has(id))return cache.get(id).exports;const mod={exports:{}};cache.set(id,mod);runInNewContext(readFileSync(new URL(id,root),'utf8'),{exports:mod.exports,require:load,Math,console,Object,Array,Number,JSON,Infinity,NaN,Set,Map,String,Boolean},{filename:id});return mod.exports;}
 const S=load('src/engines/mega/sim.js'),{build}=load('src/engines/mega/build.js'),{STAGES}=load('src/data/megaStages.js'),T=S.T;let ok=true;const check=(n,v,x='')=>{if(!v)ok=false;console.log((v?'ok   ':'FAIL ')+n,x);};
-const I=o=>({x:0,y:0,...o}),W9=STAGES.filter(R=>R.k!=='bark'&&!R.loki);
+const I=o=>({x:0,y:0,...o}),W9=STAGES.filter(R=>R.k!=='bark'&&!R.loki&&R.k!=='king'&&!R.white);
 // ---- a robot: keeps its distance, shoots, jumps over what comes along the floor; it reacts 14 steps late, like a thumb
 function fight(R,seed){const L=build(R),e=L.things.filter(q=>q.k==='elite');return e.map(q0=>{const w=S.make(L,{seed});w.p.st='play';w.things=w.things.filter(q=>q.k==='elite'&&q.x0===q0.x);const q=w.things[0];w.p.x=q.x+4;w.p.y=q.F;let n=0,hold=0,jp=0;const seen=[];
  for(;n<60*60&&!q.got&&w.p.st==='play';n++){const p=w.p,f=q.foe;seen.push({f:f&&{x:f.x,y:f.y,air:f.fall&&!f.warn},b:w.bad.map(b=>({x:b.x,y:b.y,vx:b.vx}))});const o=seen[Math.max(0,n-14)];const i=I({fire:n%80<72,fireP:n%80===0||n%80>72&&n%2===0});

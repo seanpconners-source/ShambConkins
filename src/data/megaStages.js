@@ -73,5 +73,19 @@ const STAGES=[
  ['hint','Hold FIRE, let go: the blaster goes through all of them',13,0],['belt',16,{dir:-1,foes:[['vacling',7],['vacling',9],['vacling',10],['vacling',12],['vacling',13],['vacling',15]]}],['flat',5],['mid','gvac',{n:24,h:13,talk:'loki-g1'}],
  ['flat',6],['hint','DASH goes right through them',10,0],['flat',16,{foes:[['catcher',7],['vacling',9],['vacling',10],['catcher',12],['vacling',14]]}],['prop',8,-10],['swarm',26,{count:22,kinds:['vacling','vacling','roomba','squeaky','catcher'],max:11}],['drop',5,4],['pit',4],['flat',7,{foes:[['shield',4],['shield',5]]}],['mid','gwash',{n:24,h:14,talk:'loki-g2'}],
  ['flat',5],['cage',{}],['chaseOn'],['flat',10,{foes:[['vacling',7],['vacling',8]]}],['pit',4],['flat',9,{brk:[[6,4,1]],foes:[['roomba',3]]}],['crumble',9],['flat',7,{foes:[['vacling',3],['vacling',4],['vacling',5]]}],['pit',4],['flat',8,{blocks:[[5,2,2]]}],['crumble',8],['flat',8,{foes:[['shield',5]]}],['pit',4],['flat',8],['chaseOff'],
- ['swarm',24,{count:16,kinds:['vacling','squeaky','drone'],max:10}],['mid','gblow',{n:25,h:13,talk:'loki-g3',plats:[[4,4,4],[17,4,4]]}],['flat',6],['outro',26],['flat',8]]}];
+ ['swarm',24,{count:16,kinds:['vacling','squeaky','drone'],max:10}],['mid','gblow',{n:25,h:13,talk:'loki-g3',plats:[[4,4,4],[17,4,4]]}],['flat',6],['outro',26],['flat',8]]},
+// THE LAST WORLD (after the core): inside his dust bag. Its trick is FORGETTING. Whirls of dust carry you over the holes, the floor behind you stops having been there, and three times
+// something slips Mylo's mind for good (the weapons, oldest first, until only the cannon is left; TALK bag-f1..3: KC forgets too). At the end nobody fights any more: a long walk
+// between the people who were taken. Then `king` = Suckulon himself, no weapons, no lies; then `white` (engines/mega/white.js). `last` = not a world of the wall of nine. art = whose pictures.
+{k:'bag',last:1,quiet:1,gar:[['sock','bunny'],['drone','mine']],name:'Inside the Bag',boss:'Nobody',who:'',say:'Nothing in here has a name.',song:11,W:640,H:190,f:120,p:[
+ ['flat',14,{bare:1}],['talk','bag-in',-9],['flat',12,{foes:[['sock',9]]}],['pit',2],['flat',11,{foes:[['bunny',7],['bunny',9]]}],['pit',3,{foes:[['drone',2,5]]}],['flat',13,{spikes:[[4,2]],foes:[['sock',8],['bunny',11]]}],['hint','A whirl of dust carries you. Jump into it',12,-4],['whirls',9,{j:[[4,0,7]]}],['flat',9,{foes:[['bunny',6]]}],['cell','hp-big'],
+ ['whirls',12,{j:[[3,0,8],[8,60,8]]}],['flat',8,{foes:[['sock',6]]}],['forget',5,'bag-f1'],['flag'],
+ ['climb',21,{lava:.4}],['flat',9,{foes:[['bunny',7]]}],['crumble',7],['flat',12,{spikes:[[3,1]],foes:[['sock',6],['sock',10],['drone',9,5]]}],['pit',7,{plats:[[2,1,3]],foes:[['drone',4,5]]}],['elite','sock',{hp:32}],['cage',{}],['forget',2,'bag-f2'],['flag'],
+ ['huntOn','quiet'],['flat',12],['pit',3],['flat',8,{blocks:[[5,1,2]]}],['crumble',6],['flat',9],['pit',3],['flat',8,{blocks:[[4,2,1]]}],['flat',12],['huntOff'],
+ ['flat',6],['kick','heart'],['zoneOn',{dark:1}],['flat',12,{foes:[['sock',7],['sock',10]]}],['whirls',9,{j:[[4,0,7]]}],['flat',11,{foes:[['bunny',7]]}],['pit',2],['flat',12,{spikes:[[4,2]],foes:[['sock',8],['bunny',10]]}],['zoneOff'],
+ ['down',10,{}],['vanish',13,{w:3,beat:52,seq:[[1,1],[4,2],[8,2]],foes:[['drone',11,7]]}],['flat',12,{spikes:[[4,1]],foes:[['bunny',7],['sock',10]]}],['whirls',12,{j:[[3,0,8],[8,60,8]],foes:[['drone',6,7]]}],['flat',10,{foes:[['sock',5],['bunny',8]]}],['forget',0,'bag-f3'],['flag'],
+ ['flat',6,{bare:1}],['hush','sigma4'],['crowd',15,9],['crowd',15,9,9],['crowd',15,8,18],['finish',-6]]},
+{k:'king',last:1,art:'bag',name:'The Quiet',boss:'Lord Suckulon',who:'He has never raised his voice',say:'',song:12,W:80,H:90,f:44,p:[
+ ['flat',8,{bare:1,items:[['hp-big',6]]}],['flag'],['boss','king',{n:24,h:12,pre:[],plats:[[3,3,3],[18,3,3]]}]]},
+{k:'white',last:1,art:'bag',white:1,quiet:1,name:'What Is Left',boss:'The Storm',who:'',say:'',song:13,W:120,H:100,f:54,rh:26,n:84,F:0,x0:0,x1:0,p:[['flat',84,{bare:1}]]}];
 Object.assign(exports,{STAGES});

@@ -65,7 +65,13 @@ function build(R,won=[]){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=A
    things.push({k:'mover',route:hills.map(([a,u])=>[a,-u]),v:o.v||1.75,x:x0*T,y:f*T,w:(o.w||4)*T,h:8,look:o.look||'cart'});if(up){f-=up;void y0;}},
   zap(n,o={}){P.flat(n,o);things.push({k:'zap',x:(c-n)*T,x1:c*T,y:f*T,per:o.per||170,v:o.v||2,dir:o.dir||-1,ph:o.ph||0});if(o.two)things.push({k:'zap',x:(c-n)*T,x1:c*T,y:f*T,per:o.per||170,v:o.v||2,dir:o.dir||-1,ph:(o.ph||0)+(o.per||170)/2});},
   elite(k,o={}){const n=o.n||18;P.flat(n,{bare:1,plats:o.plats});things.push({k:'elite',f:k,hp:o.hp,x:(c-n+4)*T,y:f*T,F:f*T,L:(c-n)*T,R:c*T});},
-  huntOn(look){zone={hx:c,look};},huntOff(){things.push({k:'eater',look:zone.look,keep:zone.look!=='light',x:(zone.hx+2)*T,x1:c*T,y:f*T,F:f*T});zone=null;},
+  // inside the bag: whirls of dust that carry you over a hole; things of home that slip his mind (keep = how many weapons stay); people who stand there
+  whirls(n,o={}){P.pit(n,o);const x0=c-n;for(const [dx,ph=0,h=9] of o.j)things.push({k:'jet',look:'dust',x:(x0+dx+.5)*T,y:(f+3)*T,h:(h+3)*T,per:o.per||190,len:o.len||130,ph});},
+  forget(keep,id,n=9){P.flat(n,{bare:1});things.push({k:'forget',keep,id,x:(c-n+4)*T,y:f*T});},
+  hush(song,dx=0){things.push({k:'hush',song,x:(c+dx)*T,y:f*T});},
+  crowd(n,m=n,i0=0){P.flat(n,{bare:1});for(let i=0;i<m;i++)things.push({k:'crowd',i:i+i0,x:(c-n+1+(i+.5)*(n-2)/m)*T+((i*37)%11-5),y:f*T,far:(i+i0)%3});},
+  finish(dx=-3){things.push({k:'finish',x:(c+dx)*T,y:f*T});},
+  huntOn(look){zone={hx:c,look};},huntOff(){things.push({k:'eater',look:zone.look,keep:!['light','quiet'].includes(zone.look),x:(zone.hx+2)*T,x1:c*T,y:f*T,F:f*T});zone=null;},
   // secrets. kick = up between two pillars with wall kicks, onto the right one. cell = a box on a ledge whose front only a charged shot opens
   kick(i,o={}){const u=o.up||9,n=10;room(c,n,u+5);ground(c,n);for(let y=f-u+1;y<f-3;y++)set(c+2,y,'#');for(let y=f-u;y<f-3;y++)for(let x=c+6;x<c+9;x++)set(x,y,'#');item(i,c+7,f-u);c+=n;},
   cell(i,o={}){const n=9;room(c,n,RH+1);ground(c,n);for(let x=c+2;x<c+8;x++){set(x,f-3,'#');set(x,f-6,'#');}for(let y=f-6;y<f-2;y++)set(c+7,y,'#');for(const y of [f-5,f-4])set(c+4,y,'%');item(i,c+5,f-3);for(let j=0;j<1;j++)set(c+1,f-3,'=');void o;c+=n;},
@@ -81,8 +87,9 @@ function build(R,won=[]){const W=R.W||340,H=R.H||64,f0=R.f||34,out=R.outdoor,G=A
   if(n==='flat'||n==='belt'){const busy=[...F.map(q=>q[1]),...(o.blocks||[]).flatMap(q=>[q[0],q[0]+(q[2]||1)-1]),...(o.brk||[]).map(q=>q[0]),...(o.spikes||[]).flatMap(q=>[q[0],q[0]+(q[1]||1)])],want=m>=9?2:m>=6?1:0;for(let x=m-2;x>=4&&F.length<want;x--)if(!busy.some(b=>Math.abs(b-x)<4)){F.push([GR[gi++%GR.length],x]);busy.push(x);}}
   else if('pit crumble vanish beams press'.split(' ').includes(n)&&m>=(n==='pit'?5:n==='crumble'?6:9)&&!F.length)F.push([AI[ai++%AI.length],Math.round(m*.7),n==='beams'||n==='press'?4:5]);
   quietFor=F.length?0:quietFor+1;return F.length===had?a:[m,{...o,foes:F},...a.slice(2)];};
- for(const [n,...a0] of R.p){const a=garrison(n,a0);P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff'.split(' ').includes(n)&&n!=='boss')mark(n);}
+ for(const [n,...a0] of R.p){const a=garrison(n,a0);P[n](...a);if(!'shard item zoneOn zoneOff rh car prop talk hint hintLow intro chaseOn chaseOff eatOn eatOff gloom huntOn huntOff hush finish'.split(' ').includes(n)&&n!=='boss')mark(n);}
  // trim to what is used
- let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-4);y1=Math.min(H,y1+5);const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
- return {...R,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
+ let x1=c+1,y0=H,y1=0;for(let y=0;y<H;y++)for(let x=0;x<x1;x++)if(BK[y][x]!==' '){y0=Math.min(y0,y);y1=Math.max(y1,y);}y0=Math.max(0,y0-(R.last?16:4));y1=Math.min(H,y1+(R.last?24:5));const up=y0*T;for(const q of things){q.y-=up;if(q.F!=null)q.F-=up;if(q.y1!=null)q.y1-=up;if(q.top!=null)q.top-=up;}
+ const fin=R.white?{F:(f-y0)*T,x0:2*T,x1:c*T}:{};/* one bare floor: engines/mega/white.js */
+ return {...R,...fin,map:G.slice(y0,y1).map(r=>r.slice(0,x1).join('')),back:BK.slice(y0,y1).map(r=>r.slice(0,x1).join('')),things,zones,start:[start[0],start[1]-y0],way:way.map(([a,b,n])=>[a,b-y0,n])};}
 Object.assign(exports,{build});
