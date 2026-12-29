@@ -5,9 +5,11 @@
 - **28 new pictures for the last fight and the ending**: white Mylo with his aura and lightning, the giant hands of dust, the bark, the cast, the people inside the bag.
 - **NEW GAME on the title screen**, right under CONTINUE. A new game always starts with the story, also when you've seen it before.
 - Loki stands only a little taller than Mylo now, KC's face in the talks isn't squashed any more, and a stick you hold keeps working when a big picture cuts in.
-- Sean speaks with his own voice.
+- Sean and Amber speak with their own voices, and Lord Suckulon sounds like what he is: a vacuum cleaner from hell.
+- **The story starts earlier**: the house, the people, and the two things Mylo is afraid of. Then how the dogs find the armour.
+- The end of the first level is staged new: now you see exactly where Mylo goes.
 - Lightning in Loki's level is painted.
-- **Loki fights all new**: a sword and a blaster, 18 moves. FIRE, FIRE, FIRE = cut, cut, blast, and it never looks the same twice: lunges, pirouettes, slides, little jumps over the enemy, backflips while firing, point blank shots, blasts ahead and behind at once. UP + FIRE shoots up with the blade, FIRE in a dash goes straight through, and the second jump is a somersault. Jump and dash break off any move.
+- **Loki fights all new**: a sword and a blaster. Every press of FIRE is the next strike of a combo: spin, slice, blast; strike, jump, slash, blast; seven of them, plus two in the air. UP + FIRE shoots up with the blade, FIRE in a dash goes straight through, and the second jump is a somersault. And every once in a while the world stands still and he finishes somebody without even looking.
 - Black smoke with lightning in it follows Loki, and his sword finally sounds like a laser sword.
 
 ## v0.110.1
