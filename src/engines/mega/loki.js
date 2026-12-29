@@ -14,9 +14,9 @@ function cut(w,b,d,seen,k='sword'){const p=w.p;let n=0;for(const f of w.foes)if(
 function attack(w,q){const p=w.p;if(p.hurt>0)p.hurt--;if(w.cutT>0&&--w.cutT===0)w.run=0;
  if(w.boss?.st==='stagger'&&(q.fireP||w.boss.tt>240)){w.boss.st='cut';w.boss.tt=0;p.sw=null;return;}
  // twice up
- if(p.ground||p.wall||p.lad)p.d2=0;else if(q.jumpP&&p.coy<=0&&!p.d2&&!p.ads&&![1,-1].some(d=>hitWall(w,p.x+d*9-1,p.y-17,p.x+d*9+1,p.y-5))){p.d2=1;p.fl=20;p.sw=null;p.vy=-PH.jump*.98;p.buf=0;p.cut=true;ev(w,'jump2',p.x,p.y);}
- if(p.ground||p.lad||p.wall)p.up1=0;for(const k of ['fl','roll','ldT','cbT'])if(p[k]>0)p[k]--;if(p.lad||p.pl)p.sw=null;
- /* jump and dash break off everything */if(p.sw&&p.sw.t>2&&(q.jumpP&&(p.ground||!p.d2)||q.slideP)){p.sw=null;p.kt=0;}if(p.hurt>0)p.sw=null;
+ if(p.ground||p.wall||p.lad)p.d2=0;else if(q.jumpP&&p.coy<=0&&!p.d2&&!p.ads&&![1,-1].some(d=>hitWall(w,p.x+d*9-1,p.y-17,p.x+d*9+1,p.y-5))){p.d2=1;p.fl=20;p.sw=null;p.hop=0;p.vy=-PH.jump*.98;p.buf=0;p.cut=true;ev(w,'jump2',p.x,p.y);}
+ if(p.ground||p.lad||p.wall)p.up1=0;if(p.ground&&q.jumpP)p.hop=0;for(const k of ['fl','roll','ldT','cbT','finT'])if(p[k]>0)p[k]--;if(p.lad||p.pl)p.sw=null;
+ /* jump and dash break off everything */if(p.sw?.m.fin){p.ch=0;p.d2=0;LM.run(w,q,cut);return;}if(p.sw&&p.sw.t>2&&(q.jumpP&&(p.ground||!p.d2)||q.slideP)){p.sw=null;p.kt=0;}if(p.hurt>0)p.sw=null;
  if(q.fireP){const s=p.sw;if(!p.ground&&q.y>.5&&!p.pl){p.pl=1;p.sw=null;p.vx=0;ev(w,'plunge',p.x,p.y);}else if(!p.pl&&!p.lad&&(!s||s.t>=s.m.next)&&w.beamT<=0)LM.start(w,q);else if(s)s.next=1;}
  if(p.sw)LM.run(w,q,cut);
  if(p.pl){p.vy=Math.max(p.vy,7.4);p.inv=Math.max(p.inv,3);cut(w,[-16,16,-30,26],5,p.pls=p.pls||new Set());if(p.ground){p.pl=0;p.pls=null;p.ldT=12;w.shake=12;ev(w,'quake',p.x,p.y);cut(w,[-92,92,-34,8],7,new Set(),'quake');}}

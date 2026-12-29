@@ -16,7 +16,8 @@ const TALK={
  'air':[['loki','ghost','If you can hear this, I’m not there to stand in front of you any more.'],['loki','ghost','So take the boots, little one. They will carry you once through the air. They were too big for you then.'],['mylo','calm','...He means me.']],
  'bark-3':[['suck','evil','There was so much noise in that house. Listen to it now.'],['mylo','brave','Open the bag.'],['suck','evil','They are not in pain. They are forgetting. It is the kindest thing I do.']],
  'bark-end1':[['suck','evil','I saw you behind the couch. You were shaking. You are shaking now.'],['suck','evil','Why did you come?'],['mylo','calm','She’s afraid of the dark.'],['mylo','scared','...Loki. Please.']],
- 'bark-end2':[['loki','cold','Step away from the pup. I won’t ask twice.'],['suck','shocked','No. You are gone. Bowlzo. Full power.'],['bowlzo','confused','Full power. Totally. ...Whoa. Boss? I think that’s reverse.'],['mylo','brave','That’s the way in.']],
+ 'bark-end2':[['loki','cold','Step away from the pup. I won’t ask twice.'],['suck','shocked','No. You are gone. Bowlzo. Full power.']],
+ 'bark-end2b':[['bowlzo','confused','Full power. Totally. ...Whoa. Boss? I think that’s reverse.'],['mylo','brave','That’s the way in.']],
  'bark-end3':[['loki','calm','Stay alive in there, kid. I know the way in.'],['loki','cold','And you. We are not finished.'],['suck','shocked','Bowlzo. We are leaving.'],['bowlzo','chilled','Yeah. We’re, like, so leaving.']],
  // inside the bag (stage `bag`): the forgetting, one word at a time
  'bag-in':[['kc','worried','It’s so quiet. Mylo, say something.'],['mylo','scared','Nothing has a smell in here. Not even you.'],['kc','calm','Then follow my marks. I’ll keep making them.']],

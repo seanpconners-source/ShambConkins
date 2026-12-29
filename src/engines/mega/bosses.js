@@ -85,7 +85,7 @@ const B={
    else if(b.st==='drones'){b.pose='attack1';if(b.tt===20&&w.foes.length<3)for(const s of [-1,1])w.foes.push(Fo.spawn(w,'drone',cx+s*90,b.F-110,{now:1}));if(b.tt>60)set(b,'idle');}
    else if(b.st==='cross'){b.pose='attack2';if(b.tt%24===12&&b.tt<110){const L=b.tt%48<24;for(let i=0;i<2;i++)bad(w,'plasma',L?b.L:b.R,b.F-8-i*44-(L?0:22),(L?1:-1)*3,0,{r:6,d:4,ghost:true,life:150});ev(w,'pew',b.x,b.y);}if(b.tt>150)set(b,'idle');}}}};
 // stage 1, the end. w.dark = the sky goes black, w.hero = LOKI (x, y, dir, pose; pose 'land' slash blast guard), w.slash = the cut across the whole
-// screen, w.ray = his blaster, w.portal = the way into the Arcade (x, y, r). Talk events stop the clock in the game, not here
+// screen, w.ray = his blaster, w.maw = his mouth, the way into the Arcade. Talk events stop the clock in the game, not here
 function finale(w,b){const p=w.p,t=b.tt;if(t===1){face(w,b);p.st='script';p.vx=p.vy=0;p.sl=p.ads=p.hurt=p.ch=0;p.inv=0;p.lad=false;p.dir=-b.dir;p.force='scared';b.pose='laugh';ev(w,'finale',b.x,b.y);w.hero=null;w.dark=w.dark||0;}
  const D=b.dir,o=w.hero;if(t<30){p.x=clamp(p.x+(b.x+D*96-p.x)*.1,b.L+10,b.R-10);p.y=Math.min(b.F,p.y+4);}
  if(t===34)ev(w,'talk',p.x,p.y,'bark-end1');if(t===40){b.pose='inhale';ev(w,'inhale',b.x,b.y);b.pull=D;}
@@ -102,11 +102,28 @@ function finale(w,b){const p=w.p,t=b.tt;if(t===1){face(w,b);p.st='script';p.vx=p
  // and the blaster: Suckulon goes backwards through the whole arena
  if(t===250){o.pose='blast';o.dir=-D;ev(w,'load',o.x,o.y);}if(t===274){w.ray={t:0,d:-D};ev(w,'ray',o.x-D*16,b.F-18);w.shake=20;}
  if(w.ray&&t<322){w.ray.t++;const wall=D>0?b.L+40:b.R-40;if(t<306)b.x+=(wall-b.x)*.09;if(t%6===0){w.shake=Math.max(w.shake,8);ev(w,'boom',b.x+D*(20-w.rand()*30),b.y-10-w.rand()*60,1);}if(t===321){w.ray=null;o.pose='guard';}}
- if(t===334)ev(w,'talk',o.x,o.y,'bark-end2');
- if(t===340){b.pose='reverse';ev(w,'reverse',b.x,b.y);w.shake=12;w.portal={x:p.x,y:b.F-36,r:0};p.force='scared';}
- if(t>340){const q=w.portal;q.r=t<452?Math.min(36,q.r+.6):Math.max(0,q.r-1.7);if(t%9===0&&t<452)w.shake=Math.max(w.shake,4);o.dir=Math.sign(p.x-o.x)||1;if(t>364&&t<444){p.force='fall';p.rot=(p.rot||0)+.02+(t-364)*.0035;const u=(t-364)/80;p.x+=(q.x-p.x)*.07;p.y+=(q.y+10-p.y)*.07;p.k=Math.max(.05,1-u*u);if(t>402){o.pose='dash';const tx=q.x-o.dir*22;if(Math.abs(tx-o.x)>3)o.x+=(tx-o.x)*.12;}}if(t===380)ev(w,'warp',p.x,p.y);if(t>=444){p.k=0;if(o.pose==='dash')o.pose='guard';}if(t>452)o.dir=Math.sign(b.x-o.x)||1;}
- if(t===484){b.pose='hurt';ev(w,'talk',b.x,b.y,'bark-end3');}
- if(t>504)w.over={won:true,warp:true};}
+ // FULL POWER: he swells up against the wall, and his mouth is the only way out of this street (owner, Dec 29: "it is not clear that mylo is being sucked into the
+ // vacuum"): everything on the screen runs one way, into the mouth. w.maw = {u: how open, D: the side it opens to, hue: 0 = just pulling, 1 = the tunnel}, b.big = his size
+ if(t===334){p.rot=0;p.k=1;ev(w,'talk',o.x,o.y,'bark-end2');}const E=(a,b2)=>{const u=clamp((t-a)/(b2-a),0,1);return u*u*(3-2*u);},MX=()=>b.x+D*26*(b.big||1),MY=b.F-29*1.75;
+ if(t>335&&t<578){if(t===336)w.m0={b:b.x,p:p.x,o:o.x};const m0=w.m0,wall=D>0?b.L+74:b.R-74,g=E(338,372);b.big=1+.75*g+(t>338&&t<372?Math.sin(t*1.7)*.03:0);b.x=m0.b+(wall-m0.b)*g;if(t<352)b.pose='laugh';if(t===340){ev(w,'bulk',b.x,b.y);w.shake=16;}
+  if(t===352){b.pose='inhale';w.maw={u:0,D,hue:0};ev(w,'maw',b.x,b.y);}if(w.maw)w.maw.u=Math.min(1,w.maw.u+.03);
+  // the dog runs for his life and gets nowhere: his paws go one way, the street the other
+  if(t<440){const far=wall+D*46+D*Math.min(160,b.R-b.L-150),near=wall+D*46+D*58;p.x+=(m0.p+(far-m0.p)*E(336,360)+(near-far)*E(366,440)-p.x)*.3;p.y=b.F;p.dir=t<352?-D:D;p.force=t<346?'scared':'run'+(1+Math.floor(t/4)%4);p.rot=t>366?-D*.16*Math.sign(D)*D:0;if(t>366&&t%5===0)ev(w,'scrape',p.x-D*6,b.F);
+   // Loki drives his blade into the street and holds on to it
+   const ox=wall+D*46+D*Math.min(122,b.R-b.L-180);if(t<356){o.x+=(ox-o.x)*.12;o.dir=-D;o.pose='guard';}else{o.pose='land';o.x=ox-D*10*E(366,440)+(t%4<2?.5:-.5);if(t%7===0)ev(w,'scrape',o.x-D*14,b.F);}}
+  if(t>352&&t<524&&t%6===0)w.shake=Math.max(w.shake,t>440?6:4);
+  // the pipe on his back turns the switch: the throat lights up. That is no bag: that is a way in
+  if(t===430){w.maw.hue=1;w.shake=14;ev(w,'reverse',MX(),MY);}if(t===442)ev(w,'talk',p.x,p.y,'bark-end2b');
+  // he stops running. He turns round. He lets go
+  if(t>442&&t<458){p.dir=-D;p.rot=0;p.force='idle';}if(t===458){w.m1={x:p.x,y:p.y};ev(w,'warp',p.x,p.y);}
+  if(t>=458&&t<530){const u=(t-458)/72,q=u*u*(1.7-.7*u),r=(1-q)*30*Math.sin(Math.min(1,u*2.2)*1.571),a=u*u*10;p.force=u<.16?'jump':'fall';p.rot=u<.16?0:-D*(u-.16)*(u-.16)*15;const cx=b.x+D*8*b.big;p.x=w.m1.x+(cx-w.m1.x)*q+Math.sin(a)*r*.7*D;p.y=w.m1.y+(MY+12-w.m1.y)*q-Math.abs(Math.cos(a))*r-(1-q)*u*40;p.k=u<.62?1+.42*Math.sin(u/.62*1.571):Math.max(.12,1.42*(1-((u-.62)/.38)**1.5));}
+  // and Loki jumps after him, one step too late: the jaws are shut
+  if(t===480){o.pose='dash';ev(w,'draw',o.x,o.y);}if(t>480&&t<532)o.x+=(MX()+D*20-o.x)*.09;
+  if(t===530){p.k=0;p.rot=0;w.maw=null;b.pose='idle';b.gulp=1;w.shake=26;ev(w,'snap',MX(),MY);}if(t>530){o.pose=t<538?'slash':'guard';o.dir=-D;b.gulp=Math.max(0,1-(t-530)/90);b.big=1.75+Math.sin(Math.min(1,(t-530)/26)*Math.PI)*.16;}
+  if(t===570){b.pose='hurt';ev(w,'talk',b.x,b.y,'bark-end3');}}
+ // where the picture looks: k = how close, span = what has to be in it
+ {const g=E(338,372),c=E(444,500),out=E(532,558),mid=(p.k===0?o.x:p.x)*.5+b.x*.5,sp=Math.abs((p.k===0?o.x:p.x)-b.x)+150+60*g;w.cine={x:mid+(b.x+D*46-mid)*c*(1-out),y:b.F-40-(g*18),k:1+.55*c*(1-out),span:sp*(1-c*(1-out))+185*c*(1-out)};}
+ if(t>590)w.over={won:true,warp:true};}
 // inside his bag: the same machine, and this time it can be brought down. Its bar goes empty, and then he fills it again: st 'fake' (the story takes over, scene `fall`)
 B.king={...B.suck,lose:0,hp:40};
 function fake(w,b){const p=w.p,t=b.tt;if(t===1){p.st='script';p.vx=p.vy=0;p.sl=p.ads=p.hurt=p.ch=0;p.lad=false;p.force='idle';w.bad.length=w.foes.length=w.shots.length=w.fire.length=0;b.pull=0;b.beam=0;}

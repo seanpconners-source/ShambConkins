@@ -48,7 +48,16 @@ def talk_kc(a):
     pick=y0+np.minimum(((np.arange(h)+.5)/1.36).astype(int),y1-y0-1);dy=0
     if top<1:dy=1-top
     dy=73-(top+h);n=min(h,80-top-dy);o[top+dy:top+dy+n]=s[pick[:n]];a[:]=np.kron(o,np.ones((4,4,1),int)).astype(np.uint8)
-FIX={'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+def suck(a):
+    # the wind (cell 6) and the light (cell 9) in front of his mouth ended in a straight cut at the cell's edge (owner, Dec 29): they thin out to nothing now
+    z=a.shape[1]//2048
+    for c,r,y0,w in ((1,1,137,112),(0,2,140,150)):
+        X=c*512*z;Y=(r*448+y0)*z;f=np.clip((np.arange(w*z)//(4*z)*4*z)/(w*z),0,1)**1.4;q=a[Y:(r*448+420)*z,X:X+w*z,3].astype(float)
+        keep=np.zeros_like(q,bool)
+        if r==2:keep[:16*z,50*z:]=1
+        if r==1:keep[:16*z,38*z:]=1
+        a[Y:(r*448+420)*z,X:X+w*z,3]=np.where(keep,q,q*f).astype(np.uint8)
+FIX={'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
