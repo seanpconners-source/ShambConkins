@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next: v0.110.2)
+## v0.110.2
 **Mega Mylo: the ending is painted**
 - **45 more pictures**: the evening at home before it all starts, every one of Loki's moves and finishers with their light, and Lord Suckulon's mouth from the inside.
 - **28 new pictures for the last fight and the ending**: white Mylo with his aura and lightning, the giant hands of dust, the bark, the cast, the people inside the bag.
@@ -12,6 +12,7 @@
 - Lightning in Loki's level is painted.
 - **Loki fights all new**: a sword and a blaster. Every press of FIRE is the next strike of a combo: spin, slice, blast; strike, jump, slash, blast; seven of them, plus two in the air. UP + FIRE shoots up with the blade, FIRE in a dash goes straight through, and the second jump is a somersault. And every once in a while the world stands still and he finishes somebody without even looking.
 - Black smoke with lightning in it follows Loki, and his sword finally sounds like a laser sword.
+- Still to come: a few things in the levels (gates, cages, saw blades, lasers, fire) are drawn by the game until their painted pictures are finished.
 
 ## v0.110.1
 **Mega Mylo has its ending**
