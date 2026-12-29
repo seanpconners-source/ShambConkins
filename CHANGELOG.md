@@ -6,6 +6,7 @@
 - **NEW GAME on the title screen**, right under CONTINUE. A new game always starts with the story, also when you've seen it before.
 - Loki stands only a little taller than Mylo now, KC's face in the talks isn't squashed any more, and a stick you hold keeps working when a big picture cuts in.
 - Sean speaks with his own voice.
+- Lightning in Loki's level is painted.
 
 ## v0.110.1
 **Mega Mylo has its ending**

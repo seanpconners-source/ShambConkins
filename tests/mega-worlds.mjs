@@ -18,4 +18,9 @@ for(const R of W9){const L=build(R),k=q=>L.things.filter(t=>t.k===q),it=q=>L.thi
 // ---- the heart stays, the lift comes back for you
 {const R=W9[0],L=build(R),w=S.make(L),q=w.things.find(q=>q.route);w.p.st='play';w.god=true;w.p.x=q.x+40;w.p.y=q.y;let top=0;for(let n=0;n<900&&q.go!==2;n++)S.step(w,I({}));top=q.y;w.p.x=q.x0-60;w.p.y=q.y0;for(let n=0;n<900&&q.go;n++){S.step(w,I({}));w.foes.length=0;}check('an elevator carries you up and comes back for you',top<q.y0-20*T&&q.y===q.y0&&!q.go,`${((q.y0-top)/T).toFixed(0)} rows`);
  const h=w.p.max;w.things.push({k:'item',i:'heart',x:w.p.x,y:w.p.y,x0:0,y0:0,t:0});w.p.hp=5;S.step(w,I({}));check('a heart gives two more and fills you up',w.p.max===h+2&&w.p.hp===w.p.max);}
+// ---- whatever gets shot, thrown or stands in a stage has a place in the picture kit, so nothing stays a drawn shape for ever
+{const {SLOTS}=load('src/data/kits/mega.js'),src=readFileSync(new URL('src/engines/megaShamb.js',root),'utf8'),poses=n=>Object.keys(SLOTS[n].rows||{}).concat(SLOTS[n].poses||[]),have=new Set([...poses('foe-shots'),...poses('foe-shots2'),'bunny','dfist','palm']);have.add('cage');
+ const kinds=new Set();for(const f of ['bosses','foes','loki','sim','worlds','white'])for(const m of readFileSync(new URL(`src/engines/mega/${f}.js`,root),'utf8').matchAll(/bad\(w,'([a-z]+)'/g))kinds.add(m[1]);
+ const no=[...kinds].filter(k=>!have.has(k));check('every shot has a cell in the kit',kinds.size>20&&!no.length,no.join(', ')||kinds.size+' kinds');
+ const asked=new Set([...src.matchAll(/A\.(?:pic|mid|cell)\((?:x,)?'([a-z][a-z0-9-]*)'/g)].map(m=>m[1])),gone=[...asked].filter(n=>!SLOTS[n]&&!n.endsWith('-')&&n!=='hero-p');check('every picture the game asks for is in the kit',!gone.length,gone.join(', '));}
 console.log(ok?'WORLDS OK':'WORLDS FAILED');process.exit(ok?0:1);

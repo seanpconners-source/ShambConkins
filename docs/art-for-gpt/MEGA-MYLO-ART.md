@@ -1,6 +1,6 @@
 # Mega Mylo: Rise of the Machines: art kit
 
-Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (198 of 216).
+Made by `node tools/art-kit.mjs mega` from `src/data/kits/mega.js`: don't edit by hand. ✅ = already in the game (198 of 231).
 
 ## Paste this first
 
@@ -51,7 +51,7 @@ Full pictures, no transparency. `name` = wide 16:9, `name-tall` = phone upright,
 - ✅ **`select-fold.png`** · 1504x1670  
   The world map: a dark endless arcade hall, a path of glowing carpet runs through it from the front to the back, empty round light spots along the path where the game puts its own cabinets. Very calm, no cabinets, no text (nearly square, open Galaxy Fold)
 
-## 3. Figures and animation sheets (115)
+## 3. Figures and animation sheets (124)
 
 Transparent background, everything in ONE picture of exactly this size. Each pose stays inside its own cell, same size and place in every cell, feet on the pink line. Where the guide shows a FACE circle leave the head away completely: neck or collar only. Never draw the pink or grey guide marks.
 
@@ -264,7 +264,7 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
 - ✅ **`family.png`** · 1280x384 · 4 cells of 320x384 · guide: `mega-mylo-templates/family-guide.png`  
   For the cast at the very end, in full colour and warm light, whole body, facing the viewer, in the same pixel style as our finished story pictures: SEAN (attach photos) standing relaxed in everyday clothes, SEAN waving and laughing, AMBER (attach photos) standing relaxed in everyday clothes, AMBER waving and laughing.
 - ⬜ **`captive.png`** · 768x224 · 4 cells of 192x224 · guide: `mega-mylo-templates/captive-guide.png`  
-  THE PRISONER, somebody the machines have caught: ONE PERSON WITHOUT A HEAD, facing the viewer (the game puts the face of a game character on the neck: an open round collar, nothing above it). A torn orange prison overall with a white number patch, bare hands, dusty boots. Small and stocky like the heroes, about 100 high from the soles to the collar. Held: sitting on their heels, hands round imaginary bars in front of the chest. Free: jumping up, both arms in the air. A man and a woman. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+  THE PRISONER, somebody the machines have caught: ONE PERSON WITHOUT A HEAD, facing the viewer (the game puts the face of a game character on the neck: an open round collar, nothing above it). A torn orange prison overall with a plain white patch on the chest, bare hands, dusty boots. Small and stocky like the heroes, about 100 high from the soles to the collar. Held: sitting on their heels, hands round imaginary bars in front of the chest. Free: jumping up, both arms in the air. A man and a woman. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
 - ⬜ **`cage.png`** · 768x256 · 3 cells of 256x256 · guide: `mega-mylo-templates/cage-guide.png`  
   THE CAGE the prisoner sits in, seen straight from the front, ONLY its front: thick round steel bars with nothing between them and nothing behind them (the prisoner is a separate picture and shows through), heavy riveted floor and roof, one big glowing red lock in the middle, a little warning lamp on the roof. 190 wide, 205 high. shut, shaken by a shot (bars bent, sparks, lock flickering), broken open (bars torn outward, lock gone, lamp dead). Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
 - ⬜ **`gate.png`** · 768x320 · 4 cells of 192x320 · guide: `mega-mylo-templates/gate-guide.png`  
@@ -285,8 +285,26 @@ Transparent background, everything in ONE picture of exactly this size. Each pos
   EVERYTHING THE MACHINES SHOOT AND THROW, all flying to the RIGHT, each in the middle of its cell. The number is about how big it is in the cell. Red-hot round pellet (45) · bullet with a short yellow trail (90 long) · red laser bolt (110 long) · round black bomb with a lit fuse (75) · toy ball bomb with a smile (75) · small rocket with flame (110 long) · shock wave running along the floor (90) · glob of molten steel (65) · burning puddle, flat on the ground (110 wide) · white round space pod with a black window and one red lamp (100) · spinning lump of scrap (80) · circular saw blade (105) · pink zigzag beam piece (130 long) · steel gripper claw, open to the right (90) · truck tyre (105) · orange glowing disc seen at a slant (85 wide) · red glowing cube of data with a light streak above it (90) · flying letter with a red edge (70 wide) · a jagged tongue of electricity running along the floor, standing on the ground (95 wide, 90 high) · the steel grabber at the end of a robot arm that stabs straight DOWN, three claws pointing down, its wrist at the top edge of the cell (110 wide). Every shot has a bright hot middle and a dark outline, so it can be seen in front of any background. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
 - ⬜ **`wep-shots.png`** · 768x320 · 8 cells of 192x160, 4 per row · guide: `mega-mylo-templates/wep-shots-guide.png`  
   THE SHOTS OF THE HERO’S EIGHT CAPTURED WEAPONS, flying to the RIGHT, each in the middle of its cell, bright and friendly-looking against the enemies’ red: thin yellow tracer bullet (70 long) · glob of molten steel with a trail (75) · small white shield door with a red lamp, standing upright (60 wide, 75 high) · four spinning scissor blades round a red hub (100) · white-gold magnum shot with a long straight streak (160 long) · pink laser zigzag piece (110 long) · cyan light disc seen at a slant (95 wide) · the front of an angry green truck as a battering ram with speed lines behind it (170 wide, 150 high). Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`shredder.png`** · 768x448 · 4 cells of 384x224, 2 per row · guide: `mega-mylo-templates/shredder-guide.png`  
+  THE SHREDDER of the Dust Works, seen from the front, standing on the floor line: a low heavy steel box, 350 wide, worn yellow and black stripes along its front, out of its open top stick two big round SAW BLADES side by side, jagged teeth, turning against each other, 160 high in all, sparks where they nearly touch, scraps of cloth in the teeth. Three steps of the turning blades and one with the blades standing still, smoke rising. It is meant for a dog in a cage right above it: really threatening. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`foe-shots2.png`** · 480x480 · 9 cells of 160x160, 3 per row · guide: `mega-mylo-templates/foe-shots2-guide.png`  
+  MORE THINGS THE MACHINES SHOOT AND THROW, the same style and rules as `foe-shots`, flying to the RIGHT. Each in the middle of its cell. The number is about how big it is. A cream egg with angry red eyes painted on (60 high) · a brown parcel with tape (90) · a dogcatcher’s net, spread round (105) · a small steel dog crate, tumbling (100) · the biting mouth of a vacuum hose with bristle teeth, open to the right (120) · a red mechanical boxing fist (130) · a soap bubble (90) · a ball of blue plasma (80) · a flat bar of red light (150 long). Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`flame.png`** · 384x128 · 4 cells of 96x128 · guide: `mega-mylo-templates/flame-guide.png`  
+  A SMALL FIRE burning on the floor, four frames of a loop: yellow in the middle, orange, red tips, standing on the floor line, 85 high. Crisp big pixels, no blur, no smooth gradients, transparent background.
+- ⬜ **`fire.png`** · 768x192 · 4 cells of 192x192 · guide: `mega-mylo-templates/fire-guide.png`  
+  ONE PUFF of a dragon’s breath in four steps, the game sends out dozens of them one over the other: small white-hot ball · bigger, yellow and orange with torn edges · big, red-orange, breaking up · a few last red scraps. Each in the middle of its cell. Crisp big pixels, no blur, no smooth gradients, transparent background.
+- ⬜ **`smoke.png`** · 512x128 · 4 cells of 128x128 · guide: `mega-mylo-templates/smoke-guide.png`  
+  ONE PUFF OF SMOKE in four steps, the game sends out many: small and dense · round and billowing · big and full of holes · last wisps. Cool grey, lit from the upper left. Each in the middle of its cell. Crisp big pixels, no blur, no smooth gradients, transparent background.
+- ⬜ **`light-wall.png`** · 512x512 · 2 cells of 256x512 · guide: `mega-mylo-templates/light-wall-guide.png`  
+  A WALL OF LIGHT that deletes the world, coming from the LEFT, two frames: the left two thirds are completely flat white (#ffffff), the right third is its edge: bright cyan squares and lines, crumbling into single pixels. The upper and lower edge must fit onto each other (it is repeated downward). Transparent at the right.
+- ⬜ **`liquid.png`** · 384x512 · 12 cells of 128x128, 3 per row · guide: `mega-mylo-templates/liquid-guide.png`  
+  LIQUIDS that fill pits, square tiles that repeat to the left and right without a seam. For each of the four: two frames of the surface with its waves (the surface about 20 below the top edge, see-through above it) and one tile of the inside that also repeats downward. The four: glowing orange MOLTEN STEEL with a yellow skin · electric blue COOLANT with light foam · dirty green SLUDGE with bubbles · grey-violet liquid DUST. The inside is calm and a little darker toward the bottom. Crisp pixels.
+- ⬜ **`loki-slash.png`** · 1024x896 · 4 cells of 512x448, 2 per row · guide: `mega-mylo-templates/loki-slash-guide.png`  
+  ONE CUT of LOKI’s violet laser sword in four steps, cutting to the RIGHT, only the light, no figure: a thin arc, a huge full crescent, the crescent tearing into strips, the last sparks. White core, then lilac, then deep violet (#7a42ff) at the rim. Fast, sharp, deadly. The same style as our finished `white-slash`. Crisp big pixels, no blur, no smooth gradients, transparent background.
+- ⬜ **`loki-orb.png`** · 1280x320 · 4 cells of 320x320 · guide: `mega-mylo-templates/loki-orb-guide.png`  
+  Each in the middle of its cell. Violet light gathering into a small ball, the same ball much bigger, and twice the burst at the mouth of a blaster where a beam to the RIGHT begins (the beam leaves the cell at the right edge). White core, lilac, deep violet rim. The same style as our finished `white-orb`. Crisp big pixels, no blur, no smooth gradients, transparent background.
 
-## 4. Single things (7)
+## 4. Single things (12)
 
 Transparent background (real alpha), one thing, filling the picture, no floor and no shadow box round it.
 
@@ -304,6 +322,16 @@ Transparent background (real alpha), one thing, filling the picture, no floor an
   A small wall-mounted LASER EMITTER pointing to the RIGHT: a steel box with a glowing red lens at the right edge. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
 - ⬜ **`barricade.png`** · 128x208  
   A POLICE BARRIER that shoots up out of the road, seen from the side: an upright post with wide red and white stripes, a flashing orange lamp on top, a steel foot. Fills the height. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`cage-big.png`** · 320x232  
+  THE BIG HANGING CAGE two dogs are locked in, seen straight from the front, ONLY its front: thick round steel bars with nothing between them and nothing behind them (the dogs are separate pictures and show through), heavy riveted floor and roof, a ring for the chain on top in the middle, one red lock. Fills the picture to all four sides. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`heart.png`** · 176x176  
+  THE HEART the hero finds: a big glossy red heart with a bright highlight and a thick dark outline, a thin golden rim with two dog ears on top. It makes him stronger for good, so it has to look precious. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`bulkhead.png`** · 160x976  
+  ONE ARMOURED DOOR of a spaceship slamming down behind the hero, seen from the side, as high as the whole room: a tall narrow slab of dark steel, big yellow warning stripes all the way down, ribs, one red alarm lamp in the middle, battered lower edge. Fills the picture to all four sides. Clear at 1/5 of its size (it stands about as big on a phone as a coin), chunky dark outline, two-tone shading, transparent background. 
+- ⬜ **`pipe.png`** · 128x128  
+  A piece of an upright steel WATER PIPE seen from the side, in the middle, 50 wide, from the top edge to the bottom edge, repeats downward without a seam, one flat ring with two bolts. Blue-grey steel, highlight on the left. Transparent on both sides.
+- ⬜ **`brick.png`** · 128x128  
+  A square block of floor that a full-power shot breaks open: the same size as a wall tile, fills the picture to all four edges, dark blue-grey concrete full of deep cracks, one corner already broken, a faint golden light shining out of the cracks (something is hidden in there).
 
 ## 5. Icons (15)
 
@@ -340,7 +368,7 @@ Transparent background, one thing in the middle with a thin dark outline, readab
 - ✅ **`btn-knob.png`** · 256x256  
   Touch button for the phone screen, a glossy round 16-bit style game button filling the picture edge to edge, seen straight from the front: the round top of a thumb stick, light blue metal. Readable at the size of a fingertip.
 
-## 6. Repeating textures (14)
+## 6. Repeating textures (15)
 
 No transparency. The left edge must continue at the right edge (textures also top to bottom). Even light, no big single feature that would show the repeat.
 
@@ -372,6 +400,8 @@ No transparency. The left edge must continue at the right edge (textures also to
   The middle piece of a gigantic straight energy beam running from left to right: repeats left to right without a seam, transparent above and below, torn uneven edges, thinner threads of light twisting round it. Glowing white in the middle, then ice blue, then deep blue at the rim, crisp big pixels, transparent background.
 - ✅ **`bg-white.png`** · 2048x1024  
   Far background of the very last fight: the deepest place inside the dust bag, the heart of the storm. An enormous slow whirl of dust as wide as the sky, stitched cloth torn open high up, one cold blue-white light falling through the tear, broken pieces of all the worlds hanging still in the air (an arcade machine, a highway sign, a church window, a palm tree, a couch). Vast, silent, holy. Repeats left to right without a seam, darker and softer than the foreground, no floor line, no characters.
+- ⬜ **`loki-beam.png`** · 1024x320  
+  The middle piece of LOKI’s violet blaster beam running from left to right: repeats left to right without a seam, transparent above and below, uneven torn edges, thin threads of light twisting round it. White core, lilac, deep violet rim. The same style as our finished `white-beam`.
 
 ## 7. Pictures (56)
 
