@@ -1035,7 +1035,8 @@
   "src/engines/mega/white.js",
   "src/engines/mega/finale.js",
   "src/engines/mega/lokiMoves.js",
-  "src/engines/mega/lokiLook.js"
+  "src/engines/mega/lokiLook.js",
+  "src/engines/mega/pieces.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

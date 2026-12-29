@@ -29,7 +29,7 @@ for a,b in zip(E[:-1],E[1:]):
 w/=np.abs(w).max()+1e-9
 sub=np.tanh(lp(d,1500)*3)*.8
 bed=bp(mot*.5+air*.32,70,4200,1);bed/=np.abs(bed).max()+1e-9
-L=[(.0,.0,.0,.0),(1,.34,.42,.055),(1,.46,.66,.085),(.8,.62,1.0,.13)][K]
+L=[(.0,.0,.0,.0),(1,.34,.42,.055),(1,.42,.54,.08),(.8,.62,1.0,.13)][K]
 y=L[0]*v+L[1]*sub+L[2]*w+L[3]*bed*spin*(.55+1.1*e)
 # the pipe he speaks through, and a room as big as the bag
 for ms,g in ((7,.24),(13,-.16)):

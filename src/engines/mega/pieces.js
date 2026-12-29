@@ -1,0 +1,21 @@
+// Mega Mylo: the small pieces that used to be painted with shapes (owner, Dec 29: "we plan to generate images for everything"): bars, boxes, buttons, ropes and rods, sparks,
+// wind, marks. makePieces(G,A) -> functions that answer false as long as their picture is not in assets/art/mega (then the old drawing goes on). tools/mega/still-drawn.mjs says who still paints with shapes.
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function makePieces(G,A){const x=G.x,cache=new Map();
+ // a cell in another colour: light parts take the colour, dark ones stay dark
+ function tinted(n,pose,col){const key=n+pose+col;let q=cache.get(key);if(q)return q;const c=A.cell(n,pose);if(!c)return null;q=document.createElement('canvas');q.width=c.sw;q.height=c.sh;const g=q.getContext('2d');g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,0,0,c.sw,c.sh);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,c.sw,c.sh);g.globalCompositeOperation='destination-in';g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,0,0,c.sw,c.sh);if(cache.size>240)cache.clear();cache.set(key,q);return q;}
+ // a box of any size out of one cell: corners stay, sides stretch
+ function box(pose,X,Y,w,h,col,al=1){const im=col?tinted('ui',pose,col):null,c=im?{im,sx:0,sy:0,sw:im.width,sh:im.height}:A.cell('ui',pose);if(!c)return false;const e=c.sh/4,d=Math.min(e*(192/c.sh)/3,h/2.2,w/2.2),S=[0,e,c.sw-e,c.sw],T=[0,e,c.sh-e,c.sh],P=[X,X+d,X+w-d,X+w],Q=[Y,Y+d,Y+h-d,Y+h];x.save();x.globalAlpha*=al;x.imageSmoothingEnabled=true;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(P[i+1]>P[i]&&Q[j+1]>Q[j])x.drawImage(c.im,c.sx+S[i],c.sy+T[j],S[i+1]-S[i],T[j+1]-T[j],P[i],Q[j],P[i+1]-P[i]+.4,Q[j+1]-Q[j]+.4);x.restore();return true;}
+ // a chain, a hose, a rod, a rail along points; w = how wide the cell is drawn
+ function rope(pose,L,w){const c=A.cell('rope',pose);if(!c)return false;const u=w*c.sh/c.sw;x.save();x.imageSmoothingEnabled=false;let off=0;for(let i=1;i<L.length;i++){const [a,b]=L[i-1],[a2,b2]=L[i],l=Math.hypot(a2-a,b2-b);if(l<.2)continue;x.save();x.translate(a,b);x.rotate(Math.atan2(b2-b,a2-a)-Math.PI/2);for(let y=0;y<l;){const p=off%u,h=Math.min(u-p,l-y);x.drawImage(c.im,c.sx,c.sy+p/u*c.sh,c.sw,h/u*c.sh,-w/2,y,w,h+.3);y+=h;off+=h+1e-6;}x.restore();}x.restore();return true;}
+ // a health bar: frame with a window, one pip per point
+ function bar(X,Y,kind,v,max,seg,pip){const c=A.cell('hud-bars',kind);if(!c)return false;const h=max*seg,k=h/520,w=96*k,y0=Y-60*k;const s=clamp(18/w,1,3);x.save();x.imageSmoothingEnabled=true;const W=w*s;/* the frame keeps its caps, the middle grows */const cap=.09,ch=c.sh*cap,dh=60*k+4;x.drawImage(c.im,c.sx,c.sy,c.sw,ch,X+5-W/2,Y-dh,W,dh);x.drawImage(c.im,c.sx,c.sy+ch,c.sw,c.sh-2*ch,X+5-W/2,Y,W,h);x.drawImage(c.im,c.sx,c.sy+c.sh-ch,c.sw,ch,X+5-W/2,Y+h,W,dh);const q=pip[0]==='#'?null:A.cell('hud-pips',pip),t=q?null:tinted('hud-pips','wp',pip),b=q||(t&&{im:t,sx:0,sy:0,sw:t.width,sh:t.height});if(b)for(let j=0;j<Math.ceil(v);j++)x.drawImage(b.im,b.sx,b.sy,b.sw,b.sh,X,Y+h-(j+1)*seg+.4,10,seg-.6);x.restore();return true;}
+ // wind: pale streaks. dir = where it blows
+ function streak(X,Y,len,dir,al,j=0){const c=A.cell('streak','s'+(1+j%3));if(!c)return false;x.save();x.globalAlpha=al;x.translate(X,Y);x.scale(dir,1);x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-len/2,-len*.09,len,len*.18);x.restore();return true;}
+ function spark(b,j){const im=tinted('bits',b.orb?'orb':['spark1','spark2','shard1','shard2'][j%4],b.col);if(!im)return false;const z=b.sz*(b.orb?2.6:2.2);x.save();x.translate(b.x,b.y);x.rotate(b.orb?0:b.t*.2*(j%2?1:-1)+j);x.drawImage(im,-z/2,-z/2,z,z);x.restore();return true;}
+ const drop=(X,Y,p)=>{const c=A.cell('beamdrop',p?'red':'blue');if(!c)return false;x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,X-9,Y-66,18,72);return true;};
+ A.tinted=tinted;
+ // everything the shared kit paints for this game
+ const old=G.box;G.box=(X,Y,w,h,o={})=>{if(!box(o.bubble?'talk':'panel',X,Y,w,h,o.line&&/^#[0-9a-f]{6}$/i.test(o.line)?o.line:null))old(X,Y,w,h,o);};G.skin={btn:(o,hot)=>box(hot?'btn-hot':o.tone==='gold'?'btn-gold':'btn',o.X,o.Y+(hot?2:0),o.w,o.h,null,o.on===false?.45:1)?1:0,panel:(X,Y,w,h)=>box('panel',X,Y,w,h)};
+ return {tinted,box,rope,bar,streak,spark,drop};}
+Object.assign(exports,{makePieces});
