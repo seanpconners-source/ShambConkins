@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased (next: v0.110.1)
+## v0.110.1
 **Mega Mylo has its ending**
 - **The last world: inside the bag.** Nothing has a name in there. Mylo forgets one thing after the other, and something quiet is coming up behind him.
 - **The last fight with Lord Suckulon**, and what comes after it: the last gate, and what is left of Mylo when it opens. You play him, white, silent and far too strong: every machine he ever fought falls in one blow.
 - The ending, the cast and the credits, with the last eight songs. Nine worlds won already? CONTINUE takes you there.
+- The ending can be played from start to finish; new pictures for it are still being painted and come with the next update.
 
 **Mega Mylo: nine worlds rebuilt**
 - **Every world is about twice as long and has a trick of its own**, built after the stages of the 16-bit classics: elevators through laser gates in Detroit, ladles over molten steel in the mill, bulkheads slamming shut behind you on the ship, a black hole's wind and pitch darkness on the ghost ship, mine carts in the desert, power cuts in the mall, a truck that hunts you down the highway, and a grid that deletes the floor behind you. The last world asks for all of it.

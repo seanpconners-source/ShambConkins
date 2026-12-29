@@ -20,7 +20,7 @@ for(const n of Object.keys(TUNES))check(asked.has(n),`nobody asks for the tune "
  for(const f of walk('src/engines')){const s=R(f);if(!/makeSong|createTune/.test(s))continue;
   for(const m of s.matchAll(/makeSong\(\{id:'([\w-]+)'(\+)?/g))check(m[2]?[...listed].some(n=>n.startsWith(m[1])):listed.has(m[1])||keep.has(m[1]),`${f}: the tune "${m[1]}" is on no game's list in src/data/gameMusic.js`);}}
 // ---- Mega Mylo: every song the engine names is made, every loop fits into its song, nothing is made and never played
-{const {SONGS}=load('src/data/megaSongs.js'),eng=R('src/engines/megaShamb.js'),named=new Set([...eng.matchAll(/moment\('(\w+)'/g),...eng.matchAll(/\.folder='(\w+)'/g)].map(m=>m[1]));
+{const {SONGS}=load('src/data/megaSongs.js'),eng=R('src/engines/megaShamb.js')+R('src/engines/mega/finale.js'),named=new Set([...eng.matchAll(/moment\('(\w+)'/g),...eng.matchAll(/\.folder='(\w+)'/g)].map(m=>m[1]));
  for(const o of ['OWN','SCENE'])for(const m of eng.match(new RegExp(o+'=\\{([^}]*)\\}'))[1].matchAll(/:'(\w+)'/g))named.add(m[1]);for(const n of ['vile1','boss1','select','select2'])named.add(n);
  for(const n of named)check(SONGS[n],`Mega Mylo asks for the song "${n}", tools/mega/songs.py doesn't make it`);for(const [n,[at,back]] of Object.entries(SONGS)){check(named.has(n),`mm-${n} plays nowhere`);check(at===0||back>4&&at-back>1,`mm-${n}: a loop from ${at} back ${back}`);check(fs.existsSync(path.join(root,`assets/music/mm-${n}.mp3`)),`assets/music/mm-${n}.mp3 is missing`);}}
 // ---- the songs
