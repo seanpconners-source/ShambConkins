@@ -43,12 +43,16 @@ function report() {const B = best(judged()), ok = B.filter(b => b.t), by = {}; f
 const FX = {
   // Mega Mylo: a helmet's little speaker, a legend's cave, a vacuum cleaner's throat (motor flutter, metal pipe), a small glass bowl, a machine
   // the cartoon cast (owner, Dec 28: "think more like sonic the hedgehog cartoon voices"): library voice, then higher / lower and faster. Names = the ones on his picking page
-  biscuit: 'rubberband=pitch=0.94:tempo=1.06:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  bandit: 'rubberband=pitch=0.82:tempo=1.05:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  scrappy: 'rubberband=pitch=0.86:tempo=1.06:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  turbo: 'rubberband=pitch=0.92:tempo=1.09:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  sparky: 'rubberband=pitch=0.98:tempo=1.06:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  peanut: 'rubberband=pitch=1.07:tempo=1.06:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
+  blitz: 'rubberband=pitch=1.06:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  ollie: 'rubberband=pitch=1.04:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  nitro: 'rubberband=pitch=1:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  riot: 'rubberband=pitch=1.08:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  brooklyn: 'rubberband=pitch=1:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  stunt: 'rubberband=pitch=0.96:tempo=1.06:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  trick: 'rubberband=pitch=0.92:tempo=1.06:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  chase: 'rubberband=pitch=1.06:tempo=1.08:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  gravel: 'rubberband=pitch=0.96:tempo=1.06:formant=shifted,highpass=f=90,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.1',
+  coolest: 'highpass=f=60,bass=g=2:f=120,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.4,aecho=0.95:0.5:67|131:0.08|0.05',
   zip: 'rubberband=pitch=1.16:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
   rocket: 'rubberband=pitch=1.2:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
   scooter: 'rubberband=pitch=1.18:tempo=1.18:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
