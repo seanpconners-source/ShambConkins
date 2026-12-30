@@ -11,6 +11,8 @@ Pictures go in pixel for pixel; these are repaired here:
   giant-blower  its breath ended in a straight cut at the cell's edge: only the glow in its mouth stays, the game blows painted fire out of it
   scene-*    the plain strip under the picture goes (the game puts the words where there is room), and a thin frame round it; eight of the first round had been
              squeezed to make room for that strip (wide dogs, flat eyes): as tall again as they were painted (owner, Dec 29: "make sure all images arent stretched")
+  fur        Mylo and KC came out brown in some pictures; both are near black (owner's photos, Dec 30): FUR / BOX = where the dark brown is turned to that, tan, white and
+             armour stay. NOTIP = KC's tail had a white tip: hers is black to the end (Mylo's ends pale, Loki's is white)
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -105,12 +107,30 @@ def scene(im,n):
     if k!=1:
         q=a[2::4];h=round(len(q)*4*k);a=q[np.minimum((np.arange(h)/(4*k)).astype(int),len(q)-1)]
     return Image.fromarray(a,'RGB')
+def black(a,top=112,red=40,k=.85):
+    c=a[...,:3].astype(float);r,g,b=c[...,0],c[...,1],c[...,2];m=c.max(-1);go=(m<=top)&(m>6)&(r>=g-2)&(r>b-8)&(r-g<=np.minimum(red,m*.56+3))
+    L=c@np.array([.4,.4,.2]);n=np.stack([L*.90,L*.86,L*.95],-1);c[go]=c[go]*(1-k)+n[go]*k;a[...,:3]=c.clip(0,255).astype(np.uint8)
+FUR=('hero-pull','hero-p2','dog-p2','talk-kc');W=dict(top=140,red=60)
+BOX={'arcade':((690,400,215,150,W),),'lose-1':((370,500,300,230),),'lose-2':((110,470,210,150),),'fall-1':((520,520,330,250),),'fall-2':((240,510,300,230,W),),'gate-1':((30,360,320,390),),'core':((820,385,320,365,dict(top=156,red=70)),),
+ 'ocp-after':((390,250,240,160),),'ship-after':((690,320,400,290,W),(500,480,210,200,W)),'truckstop-after':((810,150,360,230),(450,270,350,480)),'saloon-after':((850,330,140,90),)}
+NOTIP={'grid-after':(1105,640,40,48),'cygnus-after':(268,612,44,46)}
+EYE={'loki-3':(1296,514,44,30)}  # KC's eye was blue: hers are dark brown
+def fur(a,n):
+    if n in EYE:
+        x,y,w,h=EYE[n];q=a[y:y+h,x:x+w,:3].astype(float);go=q[...,2]>q[...,0]+45;L=q.mean(-1);q[go]=np.stack([L*.95,L*.5,L*.36],-1)[go];a[y:y+h,x:x+w,:3]=q.astype(np.uint8)
+    for b in BOX.get(n,()):
+        x,y,w,h=b[:4];q=a[y:y+h,x:x+w].copy();black(q,**(b[4] if len(b)>4 else {}));a[y:y+h,x:x+w]=q
+    if n in NOTIP:
+        x,y,w,h=NOTIP[n];q=a[y:y+h,x:x+w,:3].astype(float);L=q.mean(-1);pale=(L>95)&(q.max(-1)-q.min(-1)<75);q[pale]=np.stack([L*.24,L*.22,L*.27],-1)[pale];a[y:y+h,x:x+w,:3]=q.astype(np.uint8)
 FIX={'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
-    if n.startswith('scene-'):im=scene(im,n[6:])
+    if n.startswith('scene-'):
+        im=scene(im,n[6:]);k=n[6:]
+        if k in BOX or k in NOTIP or k in EYE:a=np.array(im);fur(a,k);im=Image.fromarray(a,'RGB')
     elif n in FIX:
         a=np.array(im);FIX[n](a);im=Image.fromarray(a,'RGBA')
     elif im.mode=='RGBA' and im.getextrema()[3][0]==255:im=im.convert('RGB')
+    if n in FUR:a=np.array(im);black(a);im=Image.fromarray(a,im.mode)
     im.save(OUT+n+'.webp',lossless=True,quality=100,method=4)

@@ -1,15 +1,7 @@
-# Mega Mylo: 90 of 100 are in the game, 10 to go (Claude, 2026-12-29, 23:30 UTC)
+# Mega Mylo: all 100 pictures of kits 7 to 12 are in the game, 16 to paint again (Claude, 2026-12-30)
 
-All 87 pictures of kits 7 to 11, the seven repaired sheets and the first three of kit 12 arrived, every SHA256 matched, and all of them are in the game. The repairs are perfect: every muzzle and flash is white again, dash and jump have the right size. `scene-after-2` (Mylo-neck-v2) is exactly Loki. Thank you. Nothing has to be painted again.
+The last ten of kit 12 arrived, every SHA256 matched, all of them are in. Nothing is missing any more.
 
-## STILL TO PAINT: 10 (kit 12, briefs and photos are in `mega-mylo-kit-12-loki-after-bosses-faces.zip`)
-1. **talk-more** (one sheet, ten faces for the talk box): please first, it is seen most often.
-2. scene-ocp-after, scene-mall-after, scene-grid-after, scene-cygnus-after, scene-truckstop-after, scene-saloon-after, scene-ship-after, scene-mill-after, scene-core-after: the pictures after each world's boss.
+**Kit 13, THE DOGS** (`MEGA-MYLO-KIT13.md`, on Drive in "New Kits" as `mega-mylo-kit-13-the-dogs.zip` with Sean's photos, numbered): 16 pictures where one of the dogs does not look like the real one, nearly always KC. First `scene-end-3` and `hero-p2` (show both to Sean), then scene-home-1, -after-1, -after-3, -after-3b, -find-1, -open-4, -core, dog-p2, talk-kc, talk-more (cells 6 and 7), scene-mill-after, -ship-after, -ocp, -cygnus.
 
-Same rules as the three you just delivered (they are right): 1600x900 filled to all four edges, no plain strip at the bottom, nothing squeezed.
-
-## Repaired by Claude, nothing for you to do, only good to know for the next tiles
-- liquid: a light line ran round every tile (the edges had been blurred to make them meet). Tiles that repeat: no blurring at the edge, the pattern itself has to run on.
-- fence: 16 empty rows above and 50 below, so the bolt had gaps where two pieces meet. What repeats must touch the edge of its cell.
-
-Deliver as always: ZIPs into "Mega Mylo: Rise of the Machines — Art" + an UPLOADS-GPT note with SHA256. After these ten Mega Mylo is complete, then Drop Zone Six (32 of 164 so far).
+Deliver as always: ZIPs into "Mega Mylo: Rise of the Machines — Art" + an UPLOADS-GPT note with SHA256.

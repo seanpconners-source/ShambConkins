@@ -1,0 +1,83 @@
+# THE DOGS MUST LOOK LIKE THE DOGS (kit 13, Dec 30)
+
+16 pictures to paint again, the last ones for Mega Mylo. Everything else is finished, in the game and stays as it is: all 100 of kits 7 to 12 are in, thank you.
+
+Sean sent new photos: **"Please be sure the pictures actually look like them, especially coloring."** Every picture was held against the photos. Mylo and Loki are right nearly everywhere. **KC is the one who keeps coming out wrong**: brown instead of black, a beagle's ears, a black neck and chest where hers are white, a clean white muzzle, a white tip on her tail.
+
+**Look at `refs/KC-LABELS.jpg` and `refs/MYLO-LABELS.jpg` before every picture.** The numbers there are this list:
+
+**KC** (red armour): slim, short smooth fur, a little smaller than Mylo
+1. BLACK, never brown. A very THIN white line up the forehead, never a wide blaze.
+2. Muzzle GREY and speckled like salt and pepper, not clean white.
+3. Small ears out to the SIDES, only the tips hang. Not long round hanging ears.
+4. Small dim brown dots over the eyes, a little tan on the cheeks. Dark brown eyes.
+5. **NECK WHITE all round, throat, chest and belly WHITE.** From behind: a broad white collar of fur with one black patch in it.
+6. Back and sides black like a saddle. **Legs WHITE with small black speckles**, a black patch at the elbow, a little tan inside the back legs.
+7. Tail black to the very end, grey hair underneath. NO white tip.
+
+**MYLO** (blue armour): bigger, long shaggy fur
+1. BLACK, never brown. Long shaggy ears, folded over, about as long as his face, not down to the shoulders.
+2. A soft thin grey-white line up the forehead; round TAN dots over the eyes, clear to see; tan cheeks; clean WHITE muzzle with one or two black freckles.
+3. White throat, ruff and chest with long hair. Back, neck and sides black and shaggy. Legs tan, paws white. Long bushy tail, black, pale at the end.
+
+**LOKI** (`refs/LOKI-1.jpg` to `LOKI-4.jpg`): tall BLACK ears straight up, solid black smooth back, white line and speckled muzzle, tan dots and cheeks, white with black speckles as a collar and on the chest, white freckled legs, black tail with a WHITE tip.
+
+`refs/RIGHT.jpg` shows our own pictures where they are right. KC in the Arcade picture is exactly how she has to look everywhere (in the title only her muzzle is too white).
+
+**Rules for all**: the same pixel art as before (same pixel size, dark outlines, colours, light). File name = the name in bold + .png, exactly the size given. No words, letters or numbers. **Change ONLY the dog that is named. Everything else in the picture stays pixel for pixel as it is**: the file to start from is in `now/`. Deliver as a ZIP into "Mega Mylo: Rise of the Machines — Art" with an UPLOADS-GPT note (sizes, SHA256), as always.
+
+## 1. First these two, and show them to Sean before the rest
+
+**`scene-end-3`** (1600 x 900)
+THE VERY LAST PICTURE OF THE GAME. The one we have is from the first round and does not fit any more (another couch, the dogs in armour, funny things in the room). Paint it anew: **exactly our finished `scene-after-4`** (`now/scene-after-4.png`: the same room, couch, blanket, SEAN and AMBER asleep in the same places, MYLO and KC between them, no armour), only later in the night: the lamp is out, blue moonlight. MYLO sleeps now too, his eyes closed, at peace at last, Amber's hand still on his head. KC asleep beside him. And on the RIGHT ARM of the couch, which was empty in `scene-after-4`, lies LOKI (his four photos): no armour, just a dog, his head on his paws, awake, watching over them, with the same fine pale light along his outline as in our finished `scene-gate-2`. He throws no shadow. Nobody in the picture knows he is there. No vacuum cleaner, no lamp with eyes, nothing funny. It means a lot to the family: please take your time. Paint to all four edges, no strip, no frame.
+
+**`hero-p2`** (1152 x 960, transparent, 6 x 5 cells of 192 x 192)
+KC in her red armour, the sheet you play her with. The same 26 poses in the same places and at the same size (`now/hero-p2.png`, `guides/hero-p2-guide.png`), the same armour, hood and white scarf, the cannon's mouth on exactly the same spot: the shots start there. Only KC herself anew after the list above: black head, thin line, grey speckled muzzle, small ears to the sides coming out of the hood, black tail without a white tip. And please keep every flash and every light inside its own cell: in the old sheet they run over into the next one.
+
+## 2. KC without armour
+
+**`scene-home-1`** (1600 x 900)
+The first picture of the whole game. KC lies on her back beside SEAN: throat, chest and belly WHITE, legs white with speckles, black sides, grey speckled muzzle, thin line. Everything else stays.
+
+**`scene-after-1`** (1600 x 900)
+SEAN and AMBER hold KC and cry. She is all dark brown now. Black, with her white neck and chest between their arms, white speckled front legs, grey muzzle, thin line. The dog in the garden, the people and the room stay.
+
+**`scene-after-3`** (1600 x 900)
+Night, the gatepost. KC on the left, standing, from the side: broad white neck and chest, white speckled legs, black saddle, black tail. Mylo and everything else stays.
+
+**`scene-after-3b`** (1600 x 900)
+The same place, KC with her nose up to Mylo: the same coat as in the new `scene-after-3`. And MYLO's back and sides are SOLID black there, without the blue-grey patches.
+
+**`scene-find-1`** (1600 x 900)
+KC looks down into the hole beside Mylo: white throat, chest and front legs, lit blue by the light from below. Everything else stays.
+
+**`scene-open-4`** (1600 x 900)
+KC from behind, sitting: a broad WHITE collar of fur round her neck with one black patch in it, black smooth back, black tail. Everything else stays.
+
+## 3. KC in armour
+
+**`scene-core`** (1600 x 900)
+KC on the right: black instead of brown, small ears to the sides, thin line, grey speckled muzzle. Mylo and the screens stay.
+
+**`dog-p2`** (1152 x 192, transparent, 6 cells of 192 x 192)
+KC in armour as a dog on four legs: same poses, same places (`now/dog-p2.png`). Head as in the new `hero-p2`, tail black to the end.
+
+**`talk-kc`** (1280 x 320, transparent, 4 cells of 320 x 320)
+Her four talking faces: calm, angry, scared, laughing. Same hood, scarf and armour, same places (`now/talk-kc.png`). Black head, thin line, grey speckled muzzle, small ears to the sides, dim dots over the eyes, dark brown eyes. Not pressed flat: the round ear piece is a circle.
+
+**`talk-more`** (1600 x 640, 5 x 2 cells of 320 x 320)
+Only cells 6 and 7 (KC brave, KC listening) anew: WHITE neck and chest, muzzle grey and speckled. The other eight faces are perfect and stay pixel for pixel.
+
+## 4. Mylo
+
+**`scene-mill-after`** (1600 x 900)
+MYLO at the railing, small: he looks like a girl with black hair and a white face. He is a DOG: the head as in our finished `scene-mill` (`refs/RIGHT.jpg`), looking down at the hand. Everything else is great and stays.
+
+**`scene-ship-after`** (1600 x 900)
+MYLO's ears hang down to his shoulders like a spaniel's and the white on his forehead is too wide. Shorter shaggy ears, a thin line. Everything else stays.
+
+**`scene-ocp`** (1600 x 900)
+MYLO has come through the ceiling. He is somebody else there: smooth short fur, hardly any tan. His real head: shaggy ears, clear tan dots and cheeks, white muzzle. The file we had was pressed flat; `now/scene-ocp.png` is how it looks right. Paint the whole picture like that at 1600 x 900, to all four edges, no strip.
+
+**`scene-cygnus`** (1600 x 900)
+MYLO from behind, before the black hole: his head looks like a pirate's hat. The back of a dog's head: two shaggy ears hanging left and right, long black fur down the neck, and his bushy tail. Also pressed flat before: paint the whole picture like `now/scene-cygnus.png` at 1600 x 900, to all four edges, no strip.

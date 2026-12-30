@@ -6,6 +6,8 @@
 - NEW GAME and GAME START go straight into the first level.
 - **Every story picture is shown whole and in its own shape on every screen**, with the words underneath. A few of the older ones had been pressed flat; they're right now.
 - **Faces in the talks fit the moment**: no armour before the dogs have found it, and scared, hurt, shouting, crying or beaten up when that's how it is. Sean and Amber have faces too.
+- **A picture for the quiet moment after every boss**, nine of them, and ten new faces for the talks.
+- Mylo and KC have their real colours: black, not brown.
 - **52 more painted pictures**: prison cages and prisoners, boss gates, trucks, the mine railway, lifts, presses, lasers, electric fences, water jets, molten steel, fire and smoke, every enemy shot and special weapon, and Loki on one knee holding the ground with his sword while Suckulon breathes in.
 - The metal dragon breathes real fire out of its mouth. Prisoners come up to the bars on the side you're coming from.
 - "Mega Mylo!" rings through a stone hall now, with a light echo that walks from side to side.
