@@ -23,8 +23,8 @@ function elite(w,q){const p=w.p;
  // the machines still coming out of the wall while he lives: none (one fight, two of you)
 }
 // an elite between his own moves: a leap at you, and where he lands two sparks run along the floor. true = he is busy with it
-function leap(w,f){const p=w.p,F=f.elite.F;f.et++;if(!f.fall&&f.st==='walk'&&f.et>(f.hp<f.max/2?130:190)){f.fall=1;f.et=0;f.warn=22;f.fr=1;}
+function leap(w,f){const p=w.p,F=f.elite.F;f.et++;if(!f.fall&&!f.dizzy&&f.st==='walk'&&f.et>(f.hp<f.max/2?130:190)){f.fall=1;f.et=0;f.warn=22;f.fr=1;}
  if(!f.fall)return false;if(f.warn>0){f.warn--;if(f.warn===0){f.vy=-6.2;f.vx=clamp((p.x-f.x)/46,-2.7,2.7);f.dir=p.x<f.x?-1:1;ev(w,'jump',f.x,f.y);}return true;}
- f.vy+=.27;f.x+=f.vx||0;f.y+=f.vy;f.fr=2;if(f.y>=F){f.y=F;f.vx=f.vy=0;f.fall=0;f.et=0;f.tt=0;w.shake=12;ev(w,'slam',f.x,F);for(const d of [-1,1])w.bad.push({k:'spark',x:f.x+d*f.w/2,y:F-6,vx:d*2.3,vy:0,g:0,r:5,d:3,t:0,life:86});}return true;}
+ f.vy+=.27;f.x+=f.vx||0;f.y+=f.vy;f.fr=2;if(f.y>=F){f.y=F;f.vx=f.vy=0;f.fall=0;f.et=0;f.tt=0;if(f.k==='shield')f.dizzy=62;/* he has to find his feet: now */w.shake=12;ev(w,'slam',f.x,F);for(const d of [-1,1])w.bad.push({k:'spark',x:f.x+d*f.w/2,y:F-6,vx:d*2.3,vy:0,g:0,r:5,d:3,t:0,life:86});}return true;}
 const step=(w,q)=>{if(q.k==='zap')zap(w,q);else elite(w,q);};
 Object.assign(exports,{ride,step,leap,pos,total});

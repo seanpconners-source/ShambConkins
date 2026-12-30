@@ -46,6 +46,9 @@ function makeFx(G,A,SK){const {x}=G,cache=new Map(),canvas=(w,h)=>{const c=docum
   for(let j=0;j<Math.round(9*k);j++){const v=(t*(1.1+j%3*.25)+j*.137)%1,a=v*11+j*2.3,s=Math.sin(a);if(s>0!==front)continue;const im=A.tinted?.('bits','orb',j%3?'#bfeaff':'#ffffff'),z=2.6+j%3*1.1;if(im){x.globalAlpha=(front?1:.55)*(1-v*.4);x.drawImage(im,ox+Math.cos(a)*(15+j%3*3)*(.6+.4*k)-z/2,by-v*hh-z/2,z,z);}}
   x.globalAlpha=1;x.restore();return true;}
  // holding the fire button: energy flies into him (false = not painted yet)
- function charge(X,Y,full,t){const c=A.cell('charge',(full?'f':'c')+(1+Math.floor(t*14)%4));if(!c)return false;const z=SK*(full?1.08:.92);x.save();x.imageSmoothingEnabled=false;x.translate(X,Y);x.scale(z,z);x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.w/2,-c.h/2,c.w,c.h);x.restore();return true;}
+ // light, not a sticker (owner, Dec 30: "maybe a light transparency to it so it looks more powery"): see-through sparks with their own glow added on top, and every round they come in from other sides
+ function charge(X,Y,full,t){const n=Math.floor(t*14),c=A.cell('charge',(full?'f':'c')+(1+n%4));if(!c)return false;const k=(t*14)%1,z=SK*(full?1.2:1.02)*(1.07-.12*k),r=Math.floor(n/4)%4;x.save();x.globalCompositeOperation='lighter';
+  const R=full?26:18,g=x.createRadialGradient(X,Y,2,X,Y,R);g.addColorStop(0,full?`rgba(255,214,120,${.3+.1*Math.sin(t*40)})`:'rgba(90,180,255,.2)');g.addColorStop(1,'rgba(40,60,160,0)');x.fillStyle=g;x.fillRect(X-R,Y-R,R*2,R*2);
+  x.imageSmoothingEnabled=false;x.translate(X,Y);x.scale(z*(r%2?-1:1),z*(r>1?-1:1));const put=()=>x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.w/2,-c.h/2,c.w,c.h);x.globalAlpha=.5;put();x.globalCompositeOperation='source-over';x.globalAlpha=.42;put();x.restore();return true;}
  return {piece,suit,shot,shock,thump,swirl,charge,SUITS,LIFT};}
 Object.assign(exports,{makeFx,SUITS,LIFT});

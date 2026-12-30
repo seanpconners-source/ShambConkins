@@ -13,7 +13,7 @@ Pictures go in pixel for pixel; these are repaired here:
   fur        Mylo and KC came out brown in some pictures; both are near black (owner's photos, Dec 30): FUR / BOX = where the dark brown is turned to that, tan, white and
              armour stay. NOTIP = KC's tail had a white tip: hers is black to the end (Mylo's ends pale, Loki's is white)
   boss-*     dust, smoke, headlights and a muzzle flash that ended in a straight cut at the cell's edge (EDGE): dust ends in round puffs, light in rays. The bosses stay
-  charge     the full charge (second row) was cut flat along its top: its lower half, which is whole, stands on its head there
+  charge     the full charge (second row) was cut flat along its top: its lower half, which is whole, stands on its head there; the pale blocks round every spark go
   ground-punch  the 200 px left free for Mylo cut the light on the floor off straight on both sides: the same floor, mirrored, closes it under his feet. Its first
              picture (two crumbs) is the burst of white-ring, painted for the same light
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
@@ -142,7 +142,14 @@ def fur(a,n):
     if n in NOTIP:
         x,y,w,h=NOTIP[n];q=a[y:y+h,x:x+w,:3].astype(float);L=q.mean(-1);pale=(L>95)&(q.max(-1)-q.min(-1)<75);q[pale]=np.stack([L*.24,L*.22,L*.27],-1)[pale];a[y:y+h,x:x+w,:3]=q.astype(np.uint8)
 def charge(a):
-    a[320:480]=a[480:640][::-1]
+    # (owner, Dec 30: "weird white all over electric effect when charged. Bad cropping?") GPT's paper was only half rubbed out: grey and dirty green blocks hung on every spark
+    a[320:480]=a[480:640][::-1];z=a[2::4,2::4].astype(int);r,g,b=z[...,0],z[...,1],z[...,2];mx,mn=z[...,:3].max(-1),z[...,:3].min(-1);on=z[...,3]>40
+    blue=np.arange(z.shape[0])[:,None]<80
+    core=mn>232;gold=(r>200)&(r-b>70)&(g>90);mint=(g>150)&(g-r>45)&(b>90);cool=blue&(b>150)&((b-r>40)|core)
+    keep=on&(gold|mint|core|cool);l,n=nd.label(keep,np.ones((3,3)))
+    # white that hangs on nothing coloured was paper too
+    col=on&(gold|mint|cool&~core);near=nd.binary_dilation(col,np.ones((3,3)));keep&=~core|nd.binary_propagation(core&near,mask=core)
+    z[~keep]=0;a[:]=np.kron(z,np.ones((4,4,1),int)).astype(np.uint8)
 def ground_punch(a):
     for f,y in ((1,400),(2,368),(3,376)):
         q=a[f*480+y:f*480+480];q[:,540:640]=q[:,440:540][:,::-1];q[:,640:740]=q[:,440:540] if f==1 else q[:,740:840][:,::-1]

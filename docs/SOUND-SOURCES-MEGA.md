@@ -8,9 +8,9 @@ Which plays where: `OWN`, `moment` and `SCENE` in src/engines/megaShamb.js.
 | # | Song | File | In Mega Mylo |
 |---|---|---|---|
 | 2 | Title | title | title screen and menu |
-| 3 | Password | password | the story scene with Bowlzo |
+| 3 | Password | password | not used since Dec 30 (too cheerful for the talk with Bowlzo) |
 | 4 | Opening Stage | opening | New Bark City |
-| 5 | Vile 1 | vile1 | Lord Suckulon turns up; the scene with the trap |
+| 5 | Vile 1 | vile1 | Lord Suckulon turns up; the scene with the trap; slower and deeper as `fog` the talk with Bowlzo |
 | 6 | Vile 2 | vile2 | the fight against him that can't be won |
 | 7 | Zero | zero | Loki comes down with the lightning |
 | 8 | Demo | demo | the story scenes |

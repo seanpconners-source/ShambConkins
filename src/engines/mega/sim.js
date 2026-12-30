@@ -78,7 +78,7 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  if(q.jumpP)p.buf=8;else if(p.buf>0)p.buf--;
  // charge: hold fire with the buster
  const wk=w.weps[w.wep];if(w.loki){if(!lock)require('src/engines/mega/loki.js').attack(w,q);if(p.st!=='play')return;}else if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){if(q.fireP)shoot(w,0);if(q.fire)p.ch++;else{if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}if(p.ch===27)ev(w,'charge',p.x,p.y,1);if(p.ch===67)ev(w,'charge',p.x,p.y,2);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
- const g=PH.g*(z?.g??1);
+ const g=PH.g*(z?.g??1)*(w.gk??1);
  if(p.ram>0){p.ram--;const m=move(w,p,7,22,p.dir*5.4,0,{});if(m.side){const c=Math.floor((p.x+p.dir*9)/T);let br=false;for(const r of [Math.floor((p.y-4)/T),Math.floor((p.y-18)/T)])if(at(w,c,r)==='%'){w.T[r][c]=' ';br=true;ev(w,'break',(c+.5)*T,(r+.5)*T);}if(!br)p.ram=0;}for(const f of w.foes)if(!f.dead&&Math.abs(f.x-p.x)<f.w/2+16&&f.y>p.y-24&&f.y-f.h<p.y&&w.t%4===0)strike(w,f,2.5,p.dir);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-p.x)<w.boss.w/2+14&&w.boss.y>p.y-24&&w.boss.y-w.boss.h<p.y)require('src/engines/mega/bosses.js').wound(w,w.boss,3,'rig');p.ground=!!m.floor;p.vy=0;p.vx=p.dir*2;return tail(w);}
  // ladders
  const c0=Math.floor(p.x/T),body=()=>{for(const dy of [4,14])if(at(w,c0,Math.floor((p.y-dy)/T))==='H')return true;return false;};

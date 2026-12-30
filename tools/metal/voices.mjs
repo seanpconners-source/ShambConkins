@@ -86,6 +86,16 @@ const FX = {
   natural: 'highpass=f=65',  // Sean and Amber: their own voices, nothing done to them (owner, Dec 29: "Id rather use the originals than voices that don't sound right")
   studio: 'studio:85',  // Sean and Amber (their own voices, recorded on a phone): the quiet lines are repaired, what they scream stays as it is (studio.py)
   bowl: 'rubberband=pitch=0.97,highpass=f=170,equalizer=f=1150:t=q:w=2:g=5,apad=pad_dur=0.35,aecho=0.9:0.5:9|17|31:0.32|0.25|0.18',
+  // the nine bosses and the dog catcher (Dec 30): mild, the words come first
+  pa: 'highpass=f=320,lowpass=f=5200,acompressor=threshold=-22dB:ratio=5,apad=pad_dur=0.9,aecho=0.95:0.6:97|190|310:0.22|0.14|0.08',
+  mcp: '[0]asplit=2[a][b];[a]rubberband=pitch=0.9[a1];[b]rubberband=pitch=0.6,volume=0.3[b1];[a1][b1]amix=2:normalize=0,bass=g=3:f=110,treble=g=2:f=3000,apad=pad_dur=0.8,aecho=0.95:0.6:71|149|233:0.22|0.15|0.09',
+  hollow: 'rubberband=pitch=0.92,highpass=f=70,apad=pad_dur=1.1,aecho=0.95:0.6:83|173|271|389:0.24|0.18|0.12|0.07',
+  cb: 'highpass=f=220,lowpass=f=4600,acompressor=threshold=-22dB:ratio=6,volume=1.3,asoftclip=type=tanh,treble=g=3:f=2600,apad=pad_dur=0.3,aecho=0.9:0.4:23:0.12',
+  gulch: 'highpass=f=70,bass=g=3:f=120,treble=g=2:f=3400,apad=pad_dur=1,aecho=0.95:0.5:240|480:0.13|0.06',
+  redeye: 'highpass=f=80,acompressor=threshold=-24dB:ratio=4,bass=g=2:f=140,treble=g=2:f=5000,apad=pad_dur=0.4,aecho=0.95:0.4:17|41:0.14|0.08',
+  steel: 'rubberband=pitch=0.9,highpass=f=65,bass=g=4:f=110,treble=g=3:f=3000,apad=pad_dur=0.5,aecho=0.9:0.5:13|57:0.2|0.1',
+  legion: '[0]asplit=3[a][b][c];[a]rubberband=pitch=0.94[a1];[b]rubberband=pitch=0.7,adelay=24|24,volume=0.42[b1];[c]rubberband=pitch=1.26,adelay=38|38,volume=0.2[c1];[a1][b1][c1]amix=3:normalize=0,treble=g=2:f=3000,apad=pad_dur=0.9,aecho=0.95:0.5:89|181:0.18|0.11',
+  horn: 'rubberband=pitch=0.92,highpass=f=420,lowpass=f=4200,acompressor=threshold=-22dB:ratio=6,volume=1.4,asoftclip=type=tanh,apad=pad_dur=0.5,aecho=0.9:0.5:61|140:0.2|0.1',
   machine: 'rubberband=pitch=0.8,acrusher=bits=10:mix=0.3,bass=g=4:f=120,apad=pad_dur=0.7,aecho=0.9:0.6:37|83|163:0.25|0.17|0.1',
   orb: '[0]asplit=3[a][b][c];[a]rubberband=pitch=0.84[a1];[b]rubberband=pitch=0.56,volume=0.3[b1];[c]rubberband=pitch=0.81,adelay=22,volume=0.25[c1];[a1][b1][c1]amix=3:normalize=0,apad=pad_dur=1.1,aecho=0.9:0.6:83|151|233|359|521:0.2|0.16|0.12|0.09|0.06,bass=g=2:f=110,treble=g=2:f=3500',
   giant: 'rubberband=pitch=0.77,volume=1.6,asoftclip=type=tanh,bass=g=4:f=130,apad=pad_dur=0.6,aecho=0.9:0.6:70|130|210:0.22|0.15|0.09',

@@ -2,7 +2,6 @@
 // Made by tools/mega/songs.py: don't edit by hand. Which song plays where: src/engines/megaShamb.js.
 const SONGS={logo:[0, 0, 0.82],
  title:[18.89, 10.757, 0.43],
- password:[62.27, 36.905, 0.41],
  opening:[80.77, 43.0, 0.39],
  vile1:[20.52, 16.454, 0.51],
  vile2:[50.52, 27.646, 0.39],
@@ -33,5 +32,6 @@ const SONGS={logo:[0, 0, 0.82],
  light:[26.27, 15.372, 0.44],
  ending:[0, 0, 0.44],
  cast:[101.27, 46.135, 0.41],
- staff:[94.02, 51.252, 0.4]};
+ staff:[94.02, 51.252, 0.4],
+ fog:[25.645, 20.567, 0.53]};
 Object.assign(exports,{SONGS});
