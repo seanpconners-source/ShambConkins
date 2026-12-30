@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mega Mylo: pick the script</title>
+<meta name="claude:search" content="Script picker for the game Mega Mylo: every slide with its picture, the line as it is now and a rewrite side by side. Tap the one you like or type your own words; every choice is saved. A reading view shows the script the way it stands.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Exo+2:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--g:#1b1130;--d:#130b24;--c:#33234f;--ink:#f5efff;--mut:#c9bce6;--lamp:#ffdf94;--dark:#22133a;--pink:#d9579f}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--g);color:var(--ink);font:500 17px/1.5 "Exo 2",system-ui,sans-serif;overflow-x:clip;padding-bottom:92px}
+h1,h2,h3{font-family:"Russo One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.08}
+img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.w{max-width:900px;margin:auto;padding-inline:16px}
+header{background:var(--d)}header img{max-height:46vh;object-fit:cover}
+h1{font-size:clamp(34px,8vw,52px);padding-top:22px}header p{margin:12px 0 0;max-width:36em}
+fieldset{border:0;margin:18px 0 0;padding:0 0 22px}legend{padding:0 0 8px;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:8px 14px;font-weight:700;background:var(--c)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--lamp);color:var(--dark)}
+nav{background:var(--d);padding:0 0 22px}nav h2{font-size:20px;padding:0 0 10px}nav div div{display:flex;flex-wrap:wrap;gap:8px}nav a{color:inherit;text-decoration:none;background:var(--c);border-radius:10px;padding:10px 13px;min-height:44px;font-weight:700;font-size:15px}
+section>h2{font-size:clamp(28px,6vw,40px);padding-top:52px}section>p{margin:8px 0 0;color:var(--mut)}
+h3{font-size:22px;padding-top:34px}h3+p{margin:6px 0 0;color:var(--mut)}
+article{margin-top:18px;background:var(--d);border-radius:16px;overflow:hidden}
+article>div{padding:14px}.all{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--mut)}.all button{min-height:44px;font-size:15px}
+.l{padding:14px 0 4px}.l+.l{margin-top:10px}
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 7px}.who b{font-size:16px}.who small{font-size:14px;color:var(--mut)}
+.o{display:block;width:100%;text-align:left;font-weight:500;font-size:18px;line-height:1.42;padding:10px 14px 12px;border:3px solid transparent;align-self:stretch;vertical-align:top}
+.o small{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:3px}.o span{display:block}
+.o[aria-pressed=true] small{color:#6b4a12}.o.def{border-color:var(--lamp)}
+.why{margin:7px 2px 0;font-size:15px;color:var(--mut)}
+.same{margin:0;font-size:18px;line-height:1.42}
+.mine{margin-top:8px}.mine button{background:none;min-height:44px;padding:4px 2px;color:#f3a9d0;text-decoration:underline;text-underline-offset:4px}
+textarea{display:block;width:100%;background:#fff;color:var(--dark);border:3px solid transparent;border-radius:10px;padding:10px 12px;font-size:18px;line-height:1.42;min-height:76px;resize:vertical}.own textarea{border-color:var(--pink);background:#fff0f8}
+label{display:block;font-size:15px;color:var(--mut);margin-bottom:5px}.note{margin-top:14px}
+.now{display:none;margin:0;font-size:19px;line-height:1.5}
+.read .now{display:block}.read .o,.read .why,.read .same,.read .mine,.read .all,.read .note,.read .pair,.read fieldset{display:none}.read .l{padding:8px 0 0}.read .l+.l{margin-top:4px}.read .who{margin:0}.read .who small{display:none}
+footer{padding:46px 0 30px}footer p{max-width:36em}
+#bar{position:fixed;inset:auto 0 0;background:#0d0719;padding:10px 0;box-shadow:0 -8px 24px #0009;z-index:5}#bar .w{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#bar i{display:block;height:6px;border-radius:3px;background:var(--c);overflow:hidden;margin-top:5px}#bar u{display:block;height:100%;width:0;background:var(--lamp)}#st{font-size:15px;font-weight:700;line-height:1.25}#bar button{font-size:15px;padding-inline:12px}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}#bar button{padding-inline:10px}}
+</style></head><body>
+<header><img src="home-1.webp" alt="Sean and Amber laughing on the couch with KC and Mylo" width="1584" height="768"><div class="w"><h1>Pick the script</h1>
+<p>Same slides, same story. Each line is there twice: as it is now, and a rewrite. Tap the one you like, or write your own. Everything is saved as you go.</p>
+<fieldset><legend>For lines you don’t touch</legend><div class="two"><button type="button" id="ra">Keep the original</button><button type="button" id="rs">Use Claude’s pick&nbsp;★</button></div></fieldset></div></header>
+<nav aria-label="Chapters"><div class="w"><h2>Jump to</h2><div id="toc"></div></div></nav>
+<main class="w" id="m"><p>Loading the script…</p></main>
+<footer class="w"><h2>That’s the whole script</h2><p>When you’re done, go back to the chat and tell Claude. Nothing in the game changes until then, and the original script is kept either way.</p></footer>
+<div id="bar"><div class="w"><div><span id="st" role="status">0 picked</span><i><u></u></i></div><button type="button" id="nx">Next open</button><button type="button" id="rd" aria-pressed="false">Read it</button></div></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const INK={MYLO:'#8fb8ff',KC:'#ff9a8f',LOKI:'#ffd166','LORD SUCKULON':'#ff7b8f',BOWLZO:'#7fe0c0',SEAN:'#9fd3ee',AMBER:'#f3a9d0'};
+const KEY='mega-script-v1';let S={l:{},s:{},rest:'a'},L=[],by={},db=null;try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&q.l)S={l:q.l,s:q.s||{},rest:q.rest||'a'};}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}};
+// one write at a time per document, always the newest
+const Q={};let bad=0;const put=(path,val)=>{keep();if(!db)return;const q=Q[path]||(Q[path]={});q.v=val;if(q.on)return;q.on=1;(async()=>{while(q.v){const v=q.v;q.v=null;try{await db.doc(path).set(v);bad=0;}catch{bad=1;}}q.on=0;count();})();};
+const saveL=n=>put('lines/l'+n,{p:S.l[n]?.p||null,t:S.l[n]?.t||'',at:new Date().toISOString()}),saveS=k=>put('notes/'+k,{t:S.s[k]||'',at:new Date().toISOString()});
+const def=q=>S.rest==='star'&&q.b?q.s:'a',pickOf=q=>S.l[q.n]?.p||def(q),textOf=q=>{const p=pickOf(q);return p==='own'?S.l[q.n].t:p==='b'&&q.b?q.b:q.t;};
+const line=q=>{const c=INK[q.who];return `<div class="l" id="l${q.n}" data-n="${q.n}"><p class="who"><b${c?` style="color:${c}"`:''}>${esc(q.who)}</b>${q.how?`<small>${esc(q.how)}</small>`:''}</p><p class="now"></p>
+${q.b?`<div class="two pair"><button type="button" class="o" data-p="a"><small><span>Now</span>${q.s==='a'?'<span>★ Claude’s pick</span>':''}</small><span>${esc(q.t)}</span></button><button type="button" class="o" data-p="b"><small><span>Rewrite</span>${q.s==='b'?'<span>★ Claude’s pick</span>':''}</small><span>${esc(q.b)}</span></button></div>${q.w?`<p class="why">Why: ${esc(q.w)}</p>`:''}`:`<p class="same">${esc(q.t)}</p>`}
+<div class="mine"><button type="button" data-open>${q.b?'Write my own':'Change this one'}</button><div hidden><label for="t${q.n}">Your own words, or a note. Write CUT to take the line out.</label><textarea id="t${q.n}" rows="2"></textarea></div></div></div>`;};
+const slide=s=>{const ch=s.lines.filter(q=>q.b).length;return `<article data-k="${s.k}">${s.p?`<img src="${s.p}.webp" alt="${esc(s.see||'')}" width="1584" height="${s.h}" loading="lazy">`:''}<div>${ch>1?`<div class="all"><span>All of these:</span><button type="button" data-all="a">Original</button><button type="button" data-all="b">Rewrite</button></div>`:''}${s.lines.map(line).join('')}<div class="mine note"><button type="button" data-open>${s.p?'Note about this slide':'Note about this part'}</button><div hidden><label for="s${s.k}">Your note</label><textarea id="s${s.k}" rows="2" data-s="${s.k}"></textarea></div></div></div></article>`;};
+const draw=q=>{const e=$('l'+q.n);if(!e)return;const p=S.l[q.n]?.p,d=def(q);for(const b of e.querySelectorAll('.o')){b.setAttribute('aria-pressed',p===b.dataset.p);b.classList.toggle('def',!p&&S.rest==='star'&&b.dataset.p===d);}
+ e.classList.toggle('own',p==='own');const t=textOf(q),w=e.querySelector('.now');w.textContent=t;const f=$('t'+q.n);if(S.l[q.n]?.t&&document.activeElement!==f){f.value=S.l[q.n].t;f.parentNode.hidden=false;}};
+const count=()=>{const c=L.filter(q=>q.b),k=c.filter(q=>S.l[q.n]?.p).length,o=L.filter(q=>S.l[q.n]?.p==='own').length;$('st').textContent=bad?'Not saved online. Check your connection.':`${k} of ${c.length} picked${o?`, ${o} your own`:''}`;document.querySelector('#bar u').style.width=100*k/(c.length||1)+'%';$('ra').setAttribute('aria-pressed',S.rest!=='star');$('rs').setAttribute('aria-pressed',S.rest==='star');};
+const all=()=>{L.forEach(draw);for(const f of document.querySelectorAll('[data-s]'))if(S.s[f.dataset.s]&&document.activeElement!==f){f.value=S.s[f.dataset.s];f.parentNode.hidden=false;}count();};
+const set=(q,p)=>{const o=S.l[q.n]||{};S.l[q.n]={...o,p};draw(q);saveL(q.n);};
+const wait={};const later=(k,f)=>{clearTimeout(wait[k]);wait[k]=setTimeout(f,700);};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='ra'||b.id==='rs'){S.rest=b.id==='rs'?'star':'a';all();put('notes/rest',{v:S.rest,at:new Date().toISOString()});return;}
+ if(b.id==='rd'){const vis=[...document.querySelectorAll('.l')].find(x=>x.getBoundingClientRect().bottom>60),on=document.body.classList.toggle('read');b.setAttribute('aria-pressed',on);b.textContent=on?'Pick':'Read it';vis?.scrollIntoView({block:'start'});return;}
+ if(b.id==='nx'){if(document.body.classList.contains('read'))$('rd').click();const top=e=>e.getBoundingClientRect().top,open=L.filter(q=>q.b&&!S.l[q.n]?.p),q=open.find(q=>top($('l'+q.n))>90)||open[0];if(q){const x=$('l'+q.n);(x.parentNode.querySelector('.l')===x?x.closest('article'):x).scrollIntoView({block:'start'});if(x.closest('article').querySelector('img')&&top(x)>innerHeight-200)x.scrollIntoView({block:'start'});}return;}
+ if('open' in b.dataset){const d=b.nextElementSibling;d.hidden=!d.hidden;if(!d.hidden)d.querySelector('textarea').focus();return;}
+ if(b.dataset.all){for(const x of b.closest('article').querySelectorAll('.l')){const q=by[x.dataset.n];if(q.b)set(q,b.dataset.all);}count();return;}
+ if(b.dataset.p){const q=by[b.closest('.l').dataset.n];set(q,S.l[q.n]?.p===b.dataset.p?null:b.dataset.p);count();}});
+document.addEventListener('input',e=>{const f=e.target;if(f.dataset.s){S.s[f.dataset.s]=f.value;keep();later('s'+f.dataset.s,()=>saveS(f.dataset.s));return;}const l=f.closest('.l');if(!l)return;const n=l.dataset.n,v=f.value;S.l[n]={p:v.trim()?'own':S.l[n]?.p==='own'?null:S.l[n]?.p||null,t:v};draw(by[n]);count();keep();later(n,()=>saveL(n));});
+addEventListener('pagehide',keep);
+(async()=>{let D;try{D=await (await fetch('script.json')).json();}catch{$('m').innerHTML='<p>The script did not load. Please reload the page.</p>';return;}
+ $('toc').innerHTML=D.map((c,i)=>`<a href="#c${i}">${esc(c.t)}</a>`).join('');
+ $('m').innerHTML=D.map((c,i)=>`<section id="c${i}"><h2>${esc(c.t)}</h2>${c.note?`<p>${esc(c.note)}</p>`:''}${c.parts.map(p=>`${p.t?`<h3>${esc(p.t)}</h3>`:''}${p.note?`<p>${esc(p.note)}</p>`:''}${p.slides.map(slide).join('')}`).join('')}</section>`).join('');
+ for(const c of D)for(const p of c.parts)for(const s of p.slides)for(const q of s.lines){L.push(q);by[q.n]=q;}all();
+ try{db=await window.claude?.use?.('db');if(!db)return;const [a,b]=await Promise.all([db.collection('lines').limit(1000).get(),db.collection('notes').limit(1000).get()]),seen={};
+  for(const d of a.docs){const n=d.id.slice(1),v=d.data();seen[n]=1;if(by[n]&&document.activeElement!==$('t'+n))S.l[n]={p:v.p||null,t:v.t||''};}
+  for(const d of b.docs){const v=d.data();if(d.id==='rest')S.rest=v.v==='star'?'star':'a';else{seen[d.id]=1;S.s[d.id]=v.t||'';}}
+  if(!a.metadata?.fromCache)for(const n in S.l)if(!seen[n]&&by[n]&&S.l[n].p)saveL(n);keep();all();}catch{}})();
+}</script></body></html>
