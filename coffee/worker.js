@@ -5,6 +5,9 @@
 //   POST /cancel               {id}: undo, only while nobody has started on it
 //   GET  /list, POST /mark, POST /data   key holder only (Authorization: Bearer <key>); only its SHA-256 is in this file
 // Notes are never sent back to visitors, only to the key holder.
+// Packages: a bag with a "track" number is looked up at Ship24 (free plan; the secret SHIP24_KEY lives on this Worker in
+// Cloudflare). An alarm asks every few hours until it is delivered, whatever the number of visitors; asking about the same
+// number again costs nothing. No key = no lookups, and the page just links to USPS.
 import { DurableObject } from "cloudflare:workers";
 
 const KEY_HASH = "8a5076b3643a2623b0a43e7e07fedaf423de805abdc891768f02b50e4e9f35d3";
@@ -20,6 +23,30 @@ export class Book extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS changes (id TEXT PRIMARY KEY, at INTEGER, action TEXT, bag TEXT, detail TEXT, note TEXT, state TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)");
   }
+  ships() {
+    const d = this.sql.exec("SELECT v FROM kv WHERE k = 'data'").toArray()[0];
+    return (d ? JSON.parse(d.v).bags : []).filter((b) => /^\d{20,30}$/.test(b.track || "") && b.step !== 3).map((b) => {
+      const s = this.sql.exec("SELECT v FROM kv WHERE k = ?", "ship:" + b.track).toArray()[0];
+      return { track: b.track, ship: s ? JSON.parse(s.v) : null };
+    });
+  }
+  // packages still worth asking about: not delivered, and first seen less than 45 days ago
+  due() { return this.env.SHIP24_KEY ? this.ships().filter(({ ship }) => !ship || (ship.now !== "delivered" && Date.now() - ship.since < 45 * 864e5)) : []; }
+  async wake() {
+    const due = this.due(); if (!due.length) return false;
+    const late = due.some(({ ship }) => !ship || Date.now() - ship.at > STALE);
+    if (late) { const a = await this.ctx.storage.getAlarm(); if (a === null || a > Date.now() + 5000) await this.ctx.storage.setAlarm(Date.now()); }
+    return late;
+  }
+  async alarm() {
+    for (const { track, ship } of this.due()) {
+      if (ship && Date.now() - ship.at < STALE) continue;
+      let next = { ...(ship || { since: Date.now(), now: "", stops: [], eta: "" }), at: Date.now() };
+      try { next = { ...next, ...(await lookup(this.env, track)) }; } catch (e) { console.log("lookup failed", String(e?.message || e).slice(0, 120)); }
+      this.sql.exec("INSERT OR REPLACE INTO kv VALUES (?, ?)", "ship:" + track, JSON.stringify(next));
+    }
+    if (this.due().length) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+  }
   add(c) {
     const day = this.sql.exec("SELECT COUNT(*) n FROM changes WHERE at > ?", Date.now() - 864e5).one().n;
     if (day >= PER_DAY) return null;
@@ -27,14 +54,40 @@ export class Book extends DurableObject {
     this.sql.exec("INSERT INTO changes VALUES (?,?,?,?,?,?,'new')", id, Date.now(), c.action, c.bag, c.detail, c.note);
     return id;
   }
-  state() {
-    const d = this.sql.exec("SELECT v FROM kv WHERE k = 'data'").toArray()[0];
-    return { data: d ? JSON.parse(d.v) : null, changes: this.sql.exec("SELECT at, action, bag, detail, state FROM changes WHERE state != 'cancelled' ORDER BY at DESC LIMIT 60").toArray() };
+  async state() {
+    const d = this.sql.exec("SELECT v FROM kv WHERE k = 'data'").toArray()[0], data = d ? JSON.parse(d.v) : null, checking = await this.wake();
+    for (const { track, ship } of this.ships()) if (ship?.now) merge(data.bags.find((b) => b.track === track), ship);
+    return { data, checking, changes: this.sql.exec("SELECT at, action, bag, detail, state FROM changes WHERE state != 'cancelled' ORDER BY at DESC LIMIT 60").toArray() };
   }
   cancel(id) { return this.sql.exec("UPDATE changes SET state = 'cancelled' WHERE id = ? AND state = 'new'", id).rowsWritten > 0; }
   data(v) { this.sql.exec("INSERT OR REPLACE INTO kv VALUES ('data', ?)", v); }
   list() { return this.sql.exec("SELECT * FROM changes ORDER BY at DESC LIMIT 100").toArray(); }
   mark(id, state) { return this.sql.exec("UPDATE changes SET state = ? WHERE id = ?", state, id).rowsWritten > 0; }
+}
+
+const STALE = 2 * 36e5, EVERY = 3 * 36e5;
+const MOVING = ["in_transit", "out_for_delivery", "failed_attempt", "available_for_pickup"];
+const day = (v, o) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(v || ""); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { timeZone: "UTC", ...o }) : ""; };
+
+async function lookup(env, track) {
+  const r = await fetch((env.SHIP24_URL || "https://api.ship24.com") + "/public/v1/trackers/track", {
+    method: "POST", headers: { Authorization: "Bearer " + env.SHIP24_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ trackingNumber: track, destinationCountryCode: "US" }), signal: AbortSignal.timeout(90000),
+  });
+  if (!r.ok) throw new Error("Ship24 " + r.status);
+  const t = (await r.json())?.data?.trackings?.[0]; if (!t) return {};
+  const stops = (t.events || []).filter((e) => e?.status).sort((a, b) => String(b.occurrenceDatetime).localeCompare(String(a.occurrenceDatetime))).slice(0, 12)
+    .map((e) => ({ what: clean(e.status, 90), where: clean(String(e.location ?? "").replace(/\s*\b\d{5}(-\d{4})?\b/, ""), 50), when: clean(e.occurrenceDatetime, 19) }));
+  return { now: clean(t.shipment?.statusMilestone, 30), eta: clean(t.shipment?.delivery?.estimatedDeliveryDate, 10), stops };
+}
+
+// what the lookup says about a bag, laid over what was typed in by hand; it only ever moves a bag forward
+function merge(b, s) {
+  b.ship = { now: s.now, stops: s.stops, at: s.at };
+  if (s.now === "delivered") { b.step = 3; b.got = day(s.stops[0]?.when, { month: "long", day: "numeric" }) || b.got; return; }
+  if (MOVING.includes(s.now)) b.step = Math.max(b.step || 0, 2);
+  if (s.now === "out_for_delivery") b.eta = "Arriving today";
+  else if (s.eta) b.eta = "Arriving " + day(s.eta, { weekday: "long", month: "long", day: "numeric" });
 }
 
 async function allowed(req) {
@@ -83,7 +136,7 @@ export default {
         const text = await req.text();
         let d; try { d = JSON.parse(text); } catch { d = null; }
         if (text.length > 40000 || !d || !Array.isArray(d.bags) || !d.bags.length || !d.bags.every((x) => x?.name && Array.isArray(x.at) && Array.isArray(x.taste))) return json({ error: "bad request" }, 400);
-        await book.data(JSON.stringify(d));
+        await book.data(JSON.stringify(d)); await book.wake();
         return json({ ok: true });
       }
       const b = (await req.json().catch(() => null)) || {};
