@@ -5,7 +5,7 @@
 // Usage: node tools/build.mjs && node tests/pwa.mjs
 import {launchBrowser,root,screenshotPath} from './lib.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';
-const dir=path.join(root,'dist/pwa'),single=path.join(root,'dist/ShambConkins.html');
+const dir=(process.env.SHAMB_APP||path.join(root,'dist/pwa')),single=path.join(root,'dist/ShambConkins.html');
 const TYPES={html:'text/html',js:'text/javascript',webmanifest:'application/manifest+json',png:'image/png'};
 let failed=0;const check=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)failed++;};
 function serve(port,files){return new Promise(res=>{const s=http.createServer((q,r)=>{const p=decodeURIComponent(new URL(q.url,'http://x').pathname);const f=files(p);

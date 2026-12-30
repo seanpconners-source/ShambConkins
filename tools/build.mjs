@@ -404,9 +404,18 @@ if (pwaDir) {
   const artScripts = [];
   for (let i = 0; i < art.length;) {let n = 0, j = i;while (j < art.length && (j === i || n + art[j].length < 8e6)) n += art[j++].length;
     artScripts.push(keep(Buffer.from('globalThis.__SC_ART=(globalThis.__SC_ART||[]).concat(' + JSON.stringify(art.slice(i, j)) + ');\n'), 'js'));i = j;}
+  // The big tables (src/data/, src/vendor/: ~9 MB of questions, words, stages) leave the page the same way (Dec 30: it had come to 23.8 of the 24 MB
+  // a page may have): a/<hash>.js files that put their modules into __SC_MODS before the game's own script picks them up. One changed table = one file to fetch again.
+  const modScripts = [], away = new Set();
+  {const list = order.filter(id => /^src\/(data|vendor)\//.test(id) && !/@@/.test(read(id))); let cur = [], n = 0;
+   const close = () => {if (!cur.length) return; modScripts.push(keep(Buffer.from('globalThis.__SC_MODS=Object.assign(globalThis.__SC_MODS||{},{' + cur.map(id => `${JSON.stringify(id)}:(exports,require)=>{'use strict';\n${read(id)}\n}`).join(',\n') + '});\n'), 'js')); cur = []; n = 0;};
+   for (const id of list) {const b = Buffer.byteLength(read(id)); if (n && n + b > 3e6) close(); cur.push(id); n += b; away.add(id);}
+   close();}
+  const slimJs = (`(()=>{'use strict';const modules=Object.assign(globalThis.__SC_MODS||{},{` + order.filter(id => !away.has(id)).map(id => `"${id}":(exports,require)=>{\n${read(id)}`).join('\n},\n') + tail.replace('\n}};', '\n}});'))
+    .replace(/"@@asset:(assets\/(?!pwa\/)[A-Za-z0-9_./-]+\.(?:webp|png|jpg))@@"/g, (_, file) => `(globalThis.__SC_ART||[])[${artAt.get(file)}]`);
   // The page carries its own list of a/ files ([name, bytes], into src/pwa.js APP_FILES) and hands it to the service worker.
   const assets = [...files].map(([name, buf]) => [name, buf.length]).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  const app = page(appPortraits, appJs.replace('/*@@APP_FILES@@*/null', () => JSON.stringify(assets)), `<script>window.__SC_ARTN=${artScripts.length}</script>` + artScripts.map(f => `<script src="${f}"></script>`).join(''));
+  const app = page(appPortraits, slimJs.replace('/*@@APP_FILES@@*/null', () => JSON.stringify(assets)), `<script>window.__SC_ARTN=${artScripts.length + modScripts.length}</script>` + [...artScripts, ...modScripts].map(f => `<script src="${f}"></script>`).join(''));
   // Service worker = the installed app's offline copy. The game page is network-first: every open asks the site with the
   // saved copy's ETag (the release tag). Unchanged: 304 and the saved copy loads at once. New release: it loads straight
   // from the network like a normal web page (what a browser tab does, which always updated at once) and is saved for
@@ -527,5 +536,5 @@ self.addEventListener('message',e=>{const d=e.data||{};
   fs.writeFileSync(path.join(pwaDir, 'sw.js'), sw);
   for (const f of PWA_ICONS) fs.copyFileSync(path.join(root, 'assets/pwa', f), path.join(pwaDir, 'icons', f));
   const mb = n => (n / 1048576).toFixed(1) + ' MB';
-  console.log(`${path.relative(root, pwaDir)}/  installable app folder: index.html ${mb(app.length)}, a/ ${files.size} files ${mb(assets.reduce((s, [, b]) => s + b, 0))} (${packed.size} small sounds in ${packs} packs; built-in art ${artScripts.length} scripts, biggest ${mb(Math.max(...artScripts.map(f => files.get(f.slice(2)).length)))}), sw.js, manifest, icons/  service worker v${SW_VERSION}`);
+  console.log(`${path.relative(root, pwaDir)}/  installable app folder: index.html ${mb(app.length)}, a/ ${files.size} files ${mb(assets.reduce((s, [, b]) => s + b, 0))} (${packed.size} small sounds in ${packs} packs; ${artScripts.length} scripts of built-in art, ${modScripts.length} of tables, biggest ${mb(Math.max(...[...artScripts, ...modScripts].map(f => files.get(f.slice(2)).length)))}), sw.js, manifest, icons/  service worker v${SW_VERSION}`);
 }

@@ -14,7 +14,7 @@
 // Usage: node tools/build.mjs --pwa && node tests/pwa-update.mjs
 import {launchBrowser,root,screenshotPath} from './lib.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
-const dir=path.join(root,'dist/pwa');
+const dir=(process.env.SHAMB_APP||path.join(root,'dist/pwa'));
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),cur=html.match(/VERSION='([^']+)'/)[1],next=cur.replace(/(\d+)$/,n=>+n+1);
 let FILES=JSON.parse(html.match(/const APP_FILES=(\[\[.*?\]\]);/)[1]);
 // the next release: version bumped, plus one new picture in its list of a/ files (like a new portrait)
