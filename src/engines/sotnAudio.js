@@ -2,7 +2,7 @@
 // (sword swishes and metallic rings, wet hits, flame deaths, Warg howls, zombie groans, Mermen splashes, the castle
 // gate, Death's arrival, Dracula's laugh and his demon form), all sent through one generated cathedral reverb.
 // Looping ambience per area (wind, hall drone, dripping caverns, throne-room organ) sits quietly under the soundtrack (SONGS).
-const {audioContext}=require("src/audio.js");
+const {audioContext}=require("src/audio.js");const {decode,soundBytes}=require("src/gameAudio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 
@@ -46,7 +46,7 @@ const R=(a,b2)=>a+Math.random()*(b2-a);
 const CLIPS={};for(const k of Object.keys(USER_PORTRAITS))if(k.startsWith('music:sotn-')){const n=k.slice(11);const base=n.replace(/-\d+$/,'');(CLIPS[base]||(CLIPS[base]=[])).push(n);(CLIPS[n]||(CLIPS[n]=[])).includes(n)||CLIPS[n].push(n);}
 const BUF=new Map();
 function loadClip(n){if(BUF.has(n))return BUF.get(n);const a=audioContext(),url=USER_PORTRAITS['music:sotn-'+n];if(!a||!url)return null;BUF.set(n,null);
- fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>BUF.set(n,buf)).catch(()=>BUF.set(n,false));return null;}
+ soundBytes(url).then(b=>decode(a,b)).then(buf=>BUF.set(n,buf)).catch(()=>BUF.set(n,false));return null;}
 function preloadClips(){for(const n of Object.keys(USER_PORTRAITS))if(n.startsWith('music:sotn-'))loadClip(n.slice(11));}
 const hasClip=base=>!!CLIPS[base];
 function clip(base,{vol=1,verb=.22,rate=1,delay=0}={}){const list=CLIPS[base];if(!list)return null;const b=bus();if(!b||voices>44)return null;
@@ -179,7 +179,7 @@ function ambience(kind){if(kind===ambKind)return;ambKind=kind;stopAmb();if(!sfxO
 // decoded songs are big (about 40 MB each): only the one playing and the next are kept
 function loadSong(n){const a=audioContext(),url=songURL(n);if(!a||!url)return null;let p=bufs.get(n);
  if(p){bufs.delete(n);bufs.set(n,p);return p;}
- p=fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).catch(()=>{bufs.delete(n);return null;});bufs.set(n,p);
+ p=soundBytes(url).then(b=>decode(a,b)).catch(()=>{bufs.delete(n);return null;});bufs.set(n,p);
  for(const k of [...bufs.keys()])if(bufs.size>KEEP&&k!==n&&k!==want&&k!==song?.name)bufs.delete(k);return p;}
 function preloadSongs(){if(musicOn())for(const n of ['title','story','castle'])loadSong(n);}
 // one stretch of a song, on the audio clock; `join` = fades in (a loop join or a resume)

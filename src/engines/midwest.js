@@ -204,7 +204,7 @@ async function midwest(s){
  const soundOn=()=>!!(appStore.profile&&appStore.profile.settings.sound);
  (async()=>{const ac=audioContext();if(!ac)return;sfxOut=ac.createGain();sfxOut.gain.value=.9;sfxOut.connect(ac.destination);
   for(const k of Object.keys(USER_PORTRAITS)){if(!k.startsWith('music:mws-'))continue;try{const b=await assetBytes(USER_PORTRAITS[k]);const ab=b instanceof ArrayBuffer?b:b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
-   const buf=await ac.decodeAudioData(ab);const nm=k.slice(10).replace(/-\d+$/,'');(SMP[nm]=SMP[nm]||[]).push(buf);}catch(e){}}})();
+   const buf=await require("src/gameAudio.js").decode(ac,ab);const nm=k.slice(10).replace(/-\d+$/,'');(SMP[nm]=SMP[nm]||[]).push(buf);}catch(e){}}})();
  function smp(name,vol=1,rate=1){const L=SMP[name],ac=audioContext();if(!L||!L.length||!ac||!sfxOut)return false;if(!soundOn())return true;const sr=ac.createBufferSource();sr.buffer=L[Math.floor(Math.random()*L.length)];
   sr.playbackRate.value=rate*(.95+Math.random()*.1);const g=ac.createGain();g.gain.value=vol;sr.connect(g);g.connect(sfxOut);sr.start();return true;}
  function loop(name,vol,rate){const ac=audioContext();if(!ac||!sfxOut)return false;let L=LOOPS[name];if(!L){const B=SMP[name];if(!B)return false;if(!(vol>0))return true;

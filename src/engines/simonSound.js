@@ -5,7 +5,7 @@
 // so a tone starts the instant the pad lights and stops when it goes dark.
 // Drop-in recordings (optional, e.g. the owner's own toy recorded on a phone): assets/music/simon-<green|red|yellow|blue|razz>.
 // (wav/mp3/...) -> music:simon-<name>; the middle of the recording loops while a pad is held. Missing = synth.
-const {audioContext}=require("src/audio.js");
+const {audioContext}=require("src/audio.js");const {decode,soundBytes}=require("src/gameAudio.js");
 const {store}=require("src/state.js");
 let USER={};try{USER=require("src/data/userPortraits.js").USER_PORTRAITS||{};}catch{}
 const NAMES=['green','red','yellow','blue'];
@@ -25,7 +25,7 @@ function createSimonSound(){
   return a;}
  // recordings: fetched + decoded once, the first time Simon opens
  function want(name){const url=USER['music:simon-'+name];if(!url||bufs[name]||loading[name]||typeof fetch==='undefined')return;const c=ctx();if(!c)return;
-  loading[name]=1;fetch(url).then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(buf=>{bufs[name]=buf;}).catch(()=>{});}
+  loading[name]=1;soundBytes(url).then(b=>decode(c,b)).then(buf=>{bufs[name]=buf;}).catch(()=>{});}
  function preload(){for(const n of [...NAMES,'razz'])want(n);}
  function start(id,pad){stop(id,0);const c=ctx();if(!c)return;const t=c.currentTime,name=pad<0?'razz':NAMES[pad],buf=bufs[name];
   const g=c.createGain();g.gain.setValueAtTime(0,t);

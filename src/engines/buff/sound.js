@@ -1,7 +1,7 @@
 // LITTLE BUFF BOYS sounds, all synthesized: the host's off-key singing voice (sawtooth through two vowel formants with
 // a wobble, pitch slips and the odd voice crack), his babble, a cheesy studio band, the crowd and the effects.
 // The theme song is our own (words in THEME, tune in TUNE).
-const {Audio}=require('src/gameAudio.js');
+const {Audio,decode,soundBytes}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const on=()=>!!store.profile?.settings?.sound;
@@ -83,7 +83,7 @@ const SFX={
 // With the recording in (a real party band, src/data/rhythmSongs.js) that plays instead, sped up and slowed down so that its beat lands on every one of ours.
 const BAND=()=>{try{return require("src/engines/beatSong.js").songsFor('buff')[0]||null;}catch{return null;}};
 let bandBuf=null,bandLoad=null;
-function loadBand(){const q=BAND(),a=q&&ctx();if(!a||bandLoad||store.profile?.settings?.music===false)return;bandLoad=fetch(USERP['music:jb-'+q.slug]).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(b=>{bandBuf=b;},()=>{bandLoad=null;});}
+function loadBand(){const q=BAND(),a=q&&ctx();if(!a||bandLoad||store.profile?.settings?.music===false)return;bandLoad=soundBytes(USERP['music:jb-'+q.slug]).then(b=>decode(a,b)).then(b=>{bandBuf=b;},()=>{bandLoad=null;});}
 function realBand(a,gn,beats,again){const q=BAND();if(!q||!bandBuf||!beats.length)return false;const sb=60/q.bpm,bar=4*sb,len=Math.min(bandBuf.duration,q.bars*bar),t0=a.currentTime;
  if(!again)bandBar=(bandBar+8)%Math.max(1,q.bars-14);
  // so many of the song's beats per interval that the speed stays close to its own; the first call lands on a bar line
@@ -111,7 +111,7 @@ let USERP={};try{USERP=require("src/data/userPortraits.js").USER_PORTRAITS||{};}
 const bufs={},loading={},played=[];let voice=null;
 const clipURL=k=>USERP['music:lbb-'+k];
 function loadClips(){const a=ctx();if(!a||typeof fetch==='undefined')return;loadBand();for(const k of Object.keys(DUR)){const u=clipURL(k);if(!u||bufs[k]||loading[k])continue;loading[k]=1;
- fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{bufs[k]=buf;}).catch(()=>{loading[k]=0;});}}
+ soundBytes(u).then(b=>decode(a,b)).then(buf=>{bufs[k]=buf;}).catch(()=>{loading[k]=0;});}}
 // waits (up to ms) until every clip that exists is decoded
 async function clipsReady(ms=6000){loadClips();const end=Date.now()+ms;while(Date.now()<end){if(!on())return;const miss=Object.keys(DUR).filter(k=>clipURL(k)&&!bufs[k]&&loading[k]);if(!miss.length)return;await new Promise(r=>setTimeout(r,100));}}
 const hasClip=k=>!!(on()&&bufs[k]);

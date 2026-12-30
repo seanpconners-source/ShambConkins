@@ -1038,7 +1038,11 @@
   "src/engines/mega/lokiLook.js",
   "src/engines/mega/pieces.js",
   "src/data/megaFaces.js",
-  "src/engines/mega/fx.js"
+  "src/engines/mega/fx.js",
+  "src/data/mp3Wasm.js",
+  "src/mp3.js",
+  "src/engines/act/clips.js",
+  "src/soundTest.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }

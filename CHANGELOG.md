@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (next: v0.111.1)
+**Voices on every phone**
+- **The voices no longer depend on what kind of phone you have.** Some iPhones could play the music but no voices. The game brings its own sound decoder now: when a phone refuses a sound, or never answers, the game does it itself.
+- **A voice that comes in late is still heard.** On a slow connection it used to be left out.
+- **Older iPhones talk with the ring switch on silent too**, not only the music.
+- **Sound test in Settings**: two notes and a voice, and in plain words what your device did with them. If something can't be heard, a screenshot of it says why.
+
 ## v0.111.0
 **Mega Mylo: after playing it on a real phone**
 - **Bosses have a check point**: whoever falls in a boss fight starts again right at the boss's door, with full health and full weapons.

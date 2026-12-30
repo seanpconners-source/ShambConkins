@@ -6,7 +6,7 @@
 // repetition; the file stops just after it. Repeats aren't sample-exact (the NES's noise channel), so the join is a short
 // crossfade on the audio clock. `head` = the silence before the music; the hurry rips open with the hurry-up jingle and
 // `skip` is where it ends, for when a hurry song starts again later (a new area, the star running out).
-const {audioContext}=require("src/audio.js");
+const {audioContext}=require("src/audio.js");const {decode:decodeAny,soundBytes}=require("src/gameAudio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 
@@ -36,7 +36,7 @@ const curveIn=new Float32Array(16),curveOut=new Float32Array(16);for(let i=0;i<1
 const bufs=new Map(),fx=new Map(),chans=new Map();
 let session=null,want=null,song=null,one=null,jingleNext=false,watch=0,suspended=false,held=false,manual=false,lastTick=0;
 
-function decode(url){const a=audioContext();if(!a||!url)return null;return fetch(url).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).catch(()=>null);}
+function decode(url){const a=audioContext();if(!a||!url)return null;return soundBytes(url).then(b=>decodeAny(a,b)).catch(()=>null);}
 function loadSong(n){let p=bufs.get(n);if(!p&&(p=decode(songURL(n))))bufs.set(n,p);return p||null;}
 function open(s){session=s;if(musicOn())for(const n of Object.keys(SONGS))loadSong(n);
  if(sfxOn())for(const n of Object.keys(SFX))if(!fx.has(n)){fx.set(n,null);decode(sfxURL(n))?.then(b=>{if(b)fx.set(n,b);});}}

@@ -1,6 +1,6 @@
 // The ballpark's sound: a crowd that is always there and swells with the game (recorded loop when the file is in, else noise), the crack of the bat by how well it was
 // hit, the mitt, slides, the organ (our own licks), vendors-and-stomp claps, fireworks. createBallSound(s) -> {...}. Recordings: CC0/CC BY, docs/CREDITS.md.
-const {audioContext}=require('src/audio.js');
+const {audioContext}=require('src/audio.js');const {decode}=require('src/gameAudio.js');
 const {store}=require('src/state.js');
 let U={};try{U=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const n2=m=>440*Math.pow(2,(m-69)/12);
@@ -9,7 +9,7 @@ const LICK={charge:[[60,.14],[65,.14],[69,.14],[72,.3],[69,.14],[72,.6]],up:[[55
 function createBallSound(s){let a=null,out=null,nb=null,bed=null,bg=null,lvl=.2,dead=false;const bufs=new Map(),on=()=>store.profile?.settings?.sound!==false&&!dead;
  const ok=()=>{if(!on())return false;a=audioContext();if(!a)return false;if(!out){out=a.createGain();out.gain.value=.8;const c=a.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=4;out.connect(c).connect(a.destination);}return true;};
  const noise=()=>nb||=(()=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=p*.2+w*.8;d[i]=p;}return b;})();
- const file=async k=>{if(bufs.has(k))return bufs.get(k);bufs.set(k,null);const u=U['music:'+k];if(!u||!ok())return null;try{const b=await a.decodeAudioData(await require('src/data/userPortraits.js').clipBytes(u));bufs.set(k,b);return b;}catch{return null;}};
+ const file=async k=>{if(bufs.has(k))return bufs.get(k);bufs.set(k,null);const u=U['music:'+k];if(!u||!ok())return null;try{const b=await decode(a,await require('src/data/userPortraits.js').clipBytes(u));bufs.set(k,b);return b;}catch{return null;}};
  const N=(ty,f0,f1,d,v,at=0,q=.8)=>{const t=a.currentTime+at,n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=noise();f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(out);n.start(t,Math.random());n.stop(t+d+.05);};
  const O=(ty,f0,f1,d,v,at=0)=>{const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05);};
  const play=(k,v,rate=1,at=0)=>{const b=bufs.get(k);if(!b||!ok())return false;const n=a.createBufferSource(),g=a.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=v;n.connect(g).connect(out);n.start(a.currentTime+at);return true;};

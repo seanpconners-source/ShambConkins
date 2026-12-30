@@ -10,7 +10,7 @@
 // off), one(name, off, dur) = a named clip or a slice of it, grain = a few ms from a random point (spinner), stab = the
 // opening of a random lick. Levels: cfg.sfx[name].vol (clips) and cfg.synthTrim (synth) were set by measuring each sound
 // on the bus (tests: s.debug.audioMeter) so all of them sit at the same loudness under the music.
-const {Audio}=require('src/gameAudio.js');
+const {Audio,decode,soundBytes}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
@@ -123,7 +123,7 @@ async function measure(fn,ms=1600){const b=bus();if(!b)return null;const a=b.a;i
  return +(20*Math.log10(max+1e-9)).toFixed(1);}
 
 const BUFS=new Map();// url → AudioBuffer | null (loading) | false (failed)
-function decoded(a,u){if(!BUFS.has(u)){BUFS.set(u,null);fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>BUFS.set(u,buf)).catch(()=>BUFS.set(u,false));}return BUFS.get(u)||null;}
+function decoded(a,u){if(!BUFS.has(u)){BUFS.set(u,null);soundBytes(u).then(b=>decode(a,b)).then(buf=>BUFS.set(u,buf)).catch(()=>BUFS.set(u,false));}return BUFS.get(u)||null;}
 function createGuitar(cfg,{onLick=null}={}){
  const pre=`music:${cfg.prefix}-`,keys=Object.keys(USER_PORTRAITS).filter(k=>k.startsWith(pre+'gtr-')||k.startsWith(pre+'fx-'));
  const api={has:keys.length>0};if(!api.has)return api;BUS_LEVEL=cfg.sfxLevel??1;

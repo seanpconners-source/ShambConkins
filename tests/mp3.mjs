@@ -1,0 +1,17 @@
+// The game's own MP3 decoder (src/mp3.js): every kind of clip we ship comes out whole, loud and the same as ffmpeg's (when ffmpeg is there).
+import fs from 'node:fs';import {execFileSync} from 'node:child_process';import {req} from './load.mjs';
+const {decodeMp3,isMp3}=req('src/mp3.js');let bad=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++;};
+const peak=f=>{let m=0;for(const v of f)m=Math.max(m,Math.abs(v));return m;};
+for(const [file,pre] of [['src/data/megaVoiceClips.js','mega-vo-'],['src/data/metalVoiceClips.js','metal-vo-']]){let n=0,off=[],quiet=[],t0=performance.now();for(const [v,T] of Object.entries(req(file).CLIPS)){const all=fs.readFileSync(`assets/music/${pre}${v}.mp3`);for(const [k,[at,len,d]] of Object.entries(T)){n++;const b=all.subarray(at,at+len),r=isMp3(b)?await decodeMp3(b):{rate:1,channels:[[]]},s=r.channels[0].length/r.rate;if(Math.abs(s-d)>.06)off.push(`${v}/${k} ${s.toFixed(2)} s, not ${d}`);if(peak(r.channels[0])<.05)quiet.push(v+'/'+k);}}
+ ok(!off.length&&!quiet.length,`${pre}*: ${n} voices decoded whole in ${((performance.now()-t0)/1000).toFixed(1)} s ${[...off,...quiet.map(q=>q+' silent')].slice(0,4).join(', ')}`);}
+// one file of every family in assets/music
+const fam=new Map();for(const f of fs.readdirSync('assets/music').filter(f=>f.endsWith('.mp3')).sort()){const k=f.split('-').slice(0,2).join('-');if(fs.statSync('assets/music/'+f).size<9e5&&!fam.has(k))fam.set(k,f);}
+let ff=true;try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'});}catch{ff=false;}const wrong=[];let cmp=0,worst=1;
+for(const f of fam.values()){const b=fs.readFileSync('assets/music/'+f);if(!isMp3(b)){wrong.push(f+' not seen as an MP3');continue;}let r;try{r=await decodeMp3(b);}catch(e){wrong.push(f+' '+e.message);continue;}if(!(r.rate>=8000)||!r.channels[0].length){wrong.push(f+' empty');continue;}
+ if(ff&&cmp<90){cmp++;const o=execFileSync('ffmpeg',['-v','error','-i','assets/music/'+f,'-map','a:0','-f','f32le','-acodec','pcm_f32le','-'],{maxBuffer:3e8}),q=new Float32Array(o.buffer.slice(o.byteOffset,o.byteOffset+(o.length&~3))),ch=r.channels.length,x=r.channels[0],n=Math.min(x.length,Math.floor(q.length/ch));if(Math.abs(q.length/ch-x.length)>2400)wrong.push(`${f}: ${x.length} samples, ffmpeg ${q.length/ch}`);
+  // the same picture, at the best shift within a frame
+  let best=0;const N=Math.min(n,r.rate*3);let lo=0;for(let i=0;i<n;i+=400)if(Math.abs(x[i])>.05){lo=Math.max(0,i-200);break;}for(const sh of [0,-1105,1105,-529,529,-1,1,-576,576,-1152,1152]){let a=0,c=0,d=0;for(let i=Math.max(lo,1200);i<Math.min(n-1200,lo+N);i++){const u=x[i],w=q[(i+sh)*ch]||0;a+=u*w;c+=u*u;d+=w*w;}if(c&&d)best=Math.max(best,a/Math.sqrt(c*d));}if(n>4000){worst=Math.min(worst,best);if(best<.98)wrong.push(`${f}: differs from ffmpeg (${best.toFixed(3)})`);}}}
+ok(!wrong.length,`${fam.size} other files, one of each family${ff?`, ${cmp} held against ffmpeg (least alike ${worst.toFixed(4)})`:''} ${wrong.slice(0,6).join(' | ')}`);
+{let e=null;try{await decodeMp3(new Uint8Array(5000));}catch(x){e=x;}ok(!!e,'rubbish is refused, not played');}
+{const L=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=d+'/'+f.name;if(f.isDirectory())walk(p);else if(f.name.endsWith('.js')&&p!=='src/gameAudio.js'&&/\.decodeAudioData\(/.test(fs.readFileSync(p,'utf8')))L.push(p);}};walk('src');ok(!L.length,'every sound is decoded by decode() in src/gameAudio.js, which knows what to do when the browser refuses '+L.join(' '));}
+console.log(bad?`MP3: ${bad} FAILED`:'MP3 OK');process.exit(bad?1:0);

@@ -8,7 +8,7 @@
 //   thps-mancala.* or thps-mancala-1.* .. thps-mancala-9.*   in-game playlist (loops, replaces the synth songs)
 //   thps-sfx-<name>.*             one sound effect each (names: the keys of SFX below)
 // Follows the Sound and Music settings.
-const {Audio}=require('src/gameAudio.js');
+const {Audio,decode,soundBytes}=require('src/gameAudio.js');
 const {audioContext}=require("src/audio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
@@ -115,7 +115,7 @@ const DUR_ARG={roll:0,rollby:0,grind:0,'grind-curb':0,'grind-board':0,'grind-pip
 function dropURLs(name){let v=VARIANTS.get(name);if(v)return v;v=[];const base=USER_PORTRAITS['music:thps-sfx-'+name];if(base)v.push(base);
  for(let i=1;i<=20;i++){const u=USER_PORTRAITS['music:thps-sfx-'+name+'-'+i];if(u)v.push(u);}VARIANTS.set(name,v);return v;}
 function decoded(url){if(!A)return null;let d=DROP.get(url);
- if(!d){d={buf:null};DROP.set(url,d);fetch(url).then(r=>r.arrayBuffer()).then(b=>A.decodeAudioData(b)).then(buf=>{d.buf=buf;}).catch(()=>{d.buf=false;});}
+ if(!d){d={buf:null};DROP.set(url,d);soundBytes(url).then(b=>decode(A,b)).then(buf=>{d.buf=buf;}).catch(()=>{d.buf=false;});}
  return d.buf;}
 function pickDrop(name){const urls=dropURLs(name);if(!urls.length)return null;const ready=urls.filter(u=>decoded(u));if(!ready.length)return urls.some(u=>DROP.get(u)?.buf===null)?'wait':null;
  const prev=lastPick.get(name),pool=ready.length>1?ready.filter(u=>u!==prev):ready,u=pool[Math.floor(Math.random()*pool.length)];lastPick.set(name,u);return DROP.get(u).buf;}

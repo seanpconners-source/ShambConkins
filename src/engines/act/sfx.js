@@ -4,7 +4,7 @@
 // A drop-in recording (key music:<prefix>-<name>) wins over the recipe when the game passes `prefix`. Many recordings in ONE file (the app
 // may only have so many files): bank('metal-sfx',TABLE), TABLE = {name:[[byte,length],...takes]} from a tool like tools/metal/sounds.py;
 // ambience(name,v) = one of them round and round, very low. duck(k) = everything k times as loud while somebody talks. has(name) = there is a recording or a recipe.
-const {audioContext}=require('src/audio.js');
+const {audioContext}=require('src/audio.js');const {decode,soundBytes}=require('src/gameAudio.js');
 const {store}=require('src/state.js');
 let USER={};try{USER=require('src/data/userPortraits.js').USER_PORTRAITS||{};}catch{}
 const R={
@@ -38,12 +38,12 @@ function createSfx(s,{prefix='',vol=1}={}){let a=null,out=null,nb=null;const las
  const ready=()=>{a=audioContext();if(!a)return false;if(!out){out=a.createGain();out.gain.value=vol;const c=a.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.002;c.release.value=.12;out.connect(c).connect(a.destination);}return true;};
  const noise=()=>nb||=(()=>{const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;})();
  const file=k=>prefix&&USER[`music:${prefix}-${k}`];
- async function load(k){const u=file(k);if(!u||bufs.has(k)||!ready())return;bufs.set(k,null);try{bufs.set(k,await a.decodeAudioData(await (await fetch(u)).arrayBuffer()));}catch{bufs.delete(k);}}
+ async function load(k){const u=file(k);if(!u||bufs.has(k)||!ready())return;bufs.set(k,null);try{bufs.set(k,await decode(a,await soundBytes(u)));}catch{bufs.delete(k);}}
  // ---- the bank: decoded once at the start; until then (or without the file) the recipes play. An mp3 starts with a breath of silence: t0 skips it
  let raw=null,table={};const takes=new Map(),was=new Map();
  const cutIn=b=>{const d=b.getChannelData(0);let m=0;for(let i=0;i<d.length;i+=3)m=Math.max(m,Math.abs(d[i]));let i=0;while(i<d.length&&Math.abs(d[i])<m*.02)i++;return Math.max(0,i/b.sampleRate-.002);};
- const piece=async([at,n])=>{const buf=await a.decodeAudioData(raw.slice(at,at+n));return {buf,t0:cutIn(buf)};};
- async function bank(key,T){const u=USER['music:'+key];if(!u||raw)return;try{raw=await (await fetch(u)).arrayBuffer();}catch{return;}table=T;if(!ready())return;for(const n in T)if(!n.startsWith('amb-')){if(!s.alive)return;const L=[];for(const q of T[n])try{L.push(await piece(q));}catch{}if(L.length)takes.set(n,L);}}
+ const piece=async([at,n])=>{const buf=await decode(a,raw.slice(at,at+n));return {buf,t0:cutIn(buf)};};
+ async function bank(key,T){const u=USER['music:'+key];if(!u||raw)return;try{raw=await soundBytes(u);}catch{return;}table=T;if(!ready())return;for(const n in T)if(!n.startsWith('amb-')){if(!s.alive)return;const L=[];for(const q of T[n])try{L.push(await piece(q));}catch{}if(L.length)takes.set(n,L);}}
  const has=n=>takes.has(n)||!!R[n]||!!file(n);
  function take(n){const L=takes.get(n);let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===was.get(n))i=(i+1)%L.length;was.set(n,i);return L[i];}
  // the end of a loop is laid over its beginning, so it has no seam

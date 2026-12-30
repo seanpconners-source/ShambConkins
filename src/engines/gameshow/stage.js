@@ -4,7 +4,7 @@
 // pegs, wheel clicker), with the show's own sound cues from assets/music/tpir-* over it when they're in. No real show's
 // logos or people.
 const SS=require("src/data/showSprites.js");
-const {audioContext}=require("src/audio.js");
+const {audioContext}=require("src/audio.js");const {decode}=require("src/gameAudio.js");
 const {store}=require("src/state.js");
 const TAU=Math.PI*2;
 // ---- pictures
@@ -197,7 +197,7 @@ const TPIR_GAIN={'wheel-dollar':1.16,'showcase-win':.64,'range-game-full':.28,'d
 const HC=require('src/engines/gameshow/houseCrowd.js').HOUSE,HOUSE_AS={applause:HC.applause,'crowd-aww':HC.aww,'crowd-cheer':HC.cheer};// the crowd recordings every show shares
 const clipBufs={},clipLoading={},clipWait={};
 function loadClip(a,n){const url=USERP['music:'+(n.startsWith('deal-')?'':'tpir-')+n];if(clipBufs[n]&&said.has(n)){const v=said.get(n);said.delete(n);said.set(n,v);}if(!url||clipBufs[n]||clipLoading[n]||typeof fetch==='undefined')return;clipLoading[n]=1;
- return clipWait[n]=require('src/data/userPortraits.js').clipBytes(url).then(b=>a.decodeAudioData(b)).then(buf=>{clipBufs[n]=buf;if(n.startsWith('v-'))spoken(n,buf);}).catch(()=>{clipLoading[n]=0;});}
+ return clipWait[n]=require('src/data/userPortraits.js').clipBytes(url).then(b=>decode(a,b)).then(buf=>{clipBufs[n]=buf;if(n.startsWith('v-'))spoken(n,buf);}).catch(()=>{clipLoading[n]=0;});}
 // the voice lines: unpacked when they're about to be said, only the last VOICE_MB of them kept (all 1,500 at once were 930 MB of memory:
 // an iPad drops the sound or closes the page)
 const VOICE_MB=48,said=new Map();function spoken(n,buf){said.set(n,buf.length*buf.numberOfChannels*4/1e6);let mb=0;for(const v of said.values())mb+=v;for(const [k,v] of said){if(mb<=VOICE_MB||k===n)break;mb-=v;said.delete(k);delete clipBufs[k];clipLoading[k]=0;}}

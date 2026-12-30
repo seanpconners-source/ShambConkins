@@ -3,7 +3,7 @@
 const {TALK}=require('src/data/megaStory.js');
 const NAME={mylo:['MYLO','#7fd4ff',1.25],kc:['KC','#ff8a7a',.95],loki:['LOKI','#ffd23f',.55],suck:['LORD SUCKULON','#ff4a3a',.45],bowlzo:['BOWLZO','#7ae0b8',.75],sean:['SEAN','#8ac8ff',.8],amber:['AMBER','#ff9ad0',1.15],tell:['','#cfd6e6',1]};
 // a line with a voice (engines/mega/voice.js, G.vo) types itself in step with it and goes on by itself when it has been said
-function makeTalk(G,pad,head){let ID='',age=0,L=null,i=0,n=0,t=0,done=null,H=null,rest=0,late=null;const voice=()=>{const q=L?.[i];rest=0;late=null;H=q?G.vo?.speak(q[0],q[2])||null:null;};
+function makeTalk(G,pad,head){let ID='',age=0,L=null,i=0,n=0,t=0,done=null,H=null,rest=0,late=null;const voice=()=>{const q=L?.[i];rest=0;late=null;H=q?G.vo?.speak(q[0],q[2])||null:null;const m=L?.[i+1];if(m)G.vo?.ready?.(m[0],m[2]);};
  // SKIP stands beside the box where there's room, else over its corner
  const skip=(R,Y,h,W)=>R+94<W?G.btn({id:'talkskip',X:R+8,Y:Y+h-36,w:80,h:34,label:'SKIP ▸',tone:'dark'}):G.btn({id:'talkskip',X:R-84,Y:Y-40,w:84,h:34,label:'SKIP ▸',tone:'dark'});
  const TK={cap:0/* no more than so many letters until free() is called: the word before a scream (scene.js hit) */,free(){this.cap=0;late=[n,t];},get on(){return !!L;},get line(){return L?.[i];},get id(){return ID;},get i(){return i;},get age(){return age;},

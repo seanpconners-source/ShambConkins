@@ -67,7 +67,7 @@ async function hiddenTemple(s){
  G.book={pick:()=>'',songs:realOf,next:f=>realOf(f)[0]||null,file:async q=>q};
  const gameSongs=[1,2,3,4,5].filter(n=>realOf('game-'+n).length).sort(()=>Math.random()-.5);let gameNo=0;const gameSong=()=>{const n=gameSongs[gameNo++%gameSongs.length];G.music({...SONGS.game,id:'lohtGame-'+gameNo,tune:'lohtGame',folder:'game-'+n},1);};
  const packs=new Map(),have=new Set();
- async function voices(keys){const need=[...new Set(keys)].filter(k=>CLIPS.has(k)&&!have.has(k));await Promise.all(need.map(async k=>{have.add(k);const [p,at,n]=CLIPS.get(k),u=U['music:loht-vp-'+p];if(!u)return;if(!packs.has(p))packs.set(p,fetch(u).then(r=>r.arrayBuffer()).catch(()=>null));const b=await packs.get(p);if(b&&s.alive)SH.add(k,b.slice(at,at+n));}));}
+ async function voices(keys){const need=[...new Set(keys)].filter(k=>CLIPS.has(k)&&!have.has(k));await Promise.all(need.map(async k=>{have.add(k);const [p,at,n]=CLIPS.get(k),u=U['music:loht-vp-'+p];if(!u)return;if(!packs.has(p))packs.set(p,require('src/gameAudio.js').soundBytes(u).catch(()=>{packs.delete(p);return null;}));const b=await packs.get(p);if(b&&s.alive)SH.add(k,b.slice(at,at+n));else have.delete(k);}));}
  const speak=(k,who,text)=>{S.talk=who;S.talkT=G.T;return SH.clip(k,text,Math.max(1100,text.length*56));};
  const pickTake=k=>{const L=takes(k);return L.length?L[Math.floor(Math.random()*L.length)]:k;};
  const NAME={o:'Olmec',k:'Kirk'},lenOf=(k,tx)=>secsOf(k)||Math.max(1.1,tx.length*.056);

@@ -10,7 +10,7 @@
 // saved as FLAC (no further loss). The rest of the album (bosses, other zones, Sonic 1/2/CD) is still in Claude Share.
 // One area song at a time (music(name), safe every frame); jingles on top: '1up' pauses the song and fades it back in
 // where it was, like the Mega Drive driver; 'act-clear' and 'game-over' play into the silence the game leaves for them.
-const {audioContext}=require("src/audio.js");
+const {audioContext}=require("src/audio.js");const {decode:decodeAny,soundBytes}=require("src/gameAudio.js");
 const {store}=require("src/state.js");
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 
@@ -32,7 +32,7 @@ const url=n=>USER_PORTRAITS['music:s3k-sfx-'+n]||null;
 const fx=new Map(),slots=new Map();
 let ringSide=0;
 
-function decode(u){const a=audioContext();if(!a||!u)return null;return fetch(u).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).catch(()=>null);}
+function decode(u){const a=audioContext();if(!a||!u)return null;return soundBytes(u).then(b=>decodeAny(a,b)).catch(()=>null);}
 // start decoding every sound and song (call when the game opens; s = the session, for its pause)
 function open(s){if(s)session=s;if(musicOn())for(const n of Object.keys(SONGS))loadSong(n);
  if(!sfxOn())return;for(const n of Object.keys(SFX))if(!fx.has(n)){fx.set(n,null);decode(url(n))?.then(b=>{if(b)fx.set(n,b);});}}

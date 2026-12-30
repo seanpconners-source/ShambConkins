@@ -2,7 +2,7 @@
 // createSunsetMusic: the music director (songs picked by what is going on, crossfaded, played out); `sting` plays a short jingle.
 // The pick uses Math.random on purpose: it must not touch s.random, which both phones share in an online game.
 // sunsetVoice: one voice clip through WebAudio; returns false when it can't play yet, so a caller can fall back on a synth sound.
-const {Audio}=require('src/gameAudio.js');
+const {Audio,decode,soundBytes}=require('src/gameAudio.js');
 const {USER_PORTRAITS}=require("src/data/userPortraits.js");
 const {SUNSET_GAIN}=require("src/data/sunsetSounds.js");
 const {store}=require("src/state.js");
@@ -85,7 +85,7 @@ function createSunsetMusic(paused=()=>false){
 }
 const VOICE=new Map();
 function loadVoice(name){const a=audioContext();if(!a||VOICE.has(name)||!url('voice-'+name))return;VOICE.set(name,null);
- fetch(url('voice-'+name)).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>VOICE.set(name,buf)).catch(()=>VOICE.delete(name));}
+ soundBytes(url('voice-'+name)).then(b=>decode(a,b)).then(buf=>VOICE.set(name,buf)).catch(()=>VOICE.delete(name));}
 function preloadSunsetVoices(){for(const k of Object.keys(USER_PORTRAITS))if(k.startsWith('music:sunset-voice-'))loadVoice(k.slice(19));}
 function sunsetVoice(name,{vol=1,delay=0,pan=0}={}){if(!on('sound'))return true;const a=audioContext(),buf=VOICE.get(name);if(!a||!buf){loadVoice(name);return false;}
  const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;g.gain.value=gain('voice-'+name)*vol;s.connect(g);

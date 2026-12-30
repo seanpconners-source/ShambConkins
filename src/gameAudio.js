@@ -13,13 +13,36 @@ const BIG=1e6,LOAD_MS=9000,CACHE_MB=()=>APPLE?40:90;
 const NAV=globalThis.navigator||{},APPLE=/iPad|iPhone|iPod/.test(NAV.userAgent||'')||NAV.platform==='MacIntel'&&NAV.maxTouchPoints>1||!!globalThis.__scApple;
 const nowMs=()=>performance.now();
 let context=null;
-// older Safari only knows the callback form of decodeAudioData
-function decode(a,bytes){return new Promise((ok,no)=>{try{const p=a.decodeAudioData(bytes,ok,no);p?.then?.(ok,no);}catch(e){no(e);}});}
+// EVERY SOUND FILE IS DECODED HERE (owner, Dec 30: "No voices are heard on my friends iphone... be sure this works on all devices"): decode(ctx,
+// ArrayBuffer) -> AudioBuffer. The browser goes first (older Safari only knows the callback form). When it refuses an MP3, never answers or hands
+// back silence, our own decoder (src/mp3.js) does it; a browser that let us down twice isn't asked again. `health` = who did what (Settings > Sound test).
+// `bytes` is kept whole: Safari empties the buffer it gets.
+const {isMp3,decodeMp3}=require("src/mp3.js");
+const health={browser:0,own:0,failed:0,last:'',refused:0,done:0},SMALL=8e6;
+const native=(a,bytes)=>new Promise((ok,no)=>{let over=false;const end=f=>v=>{if(!over)health.done++;over=true;f(v);},y=end(ok),n=end(no);try{const p=a.decodeAudioData(bytes,y,n);p?.then?.(y,n);}catch(e){n(e);}});
+// no answer = nothing at all came out of the browser's decoder for that long (many clips wait in one line, and a busy page doesn't count)
+const silentFor=ms=>new Promise((_,no)=>{let left=ms/100,seen=health.done;const go=()=>{if(health.done!==seen){seen=health.done;left=ms/100;}else if(--left<=0)return no(new Error('no answer'));setTimeout(go,100);};go();});
+function heard(b){if(!(b?.length>0))return false;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c),st=b.length>4e5?37:3;for(let i=0;i<d.length;i+=st)if(d[i]>1e-4||d[i]<-1e-4)return true;}return false;}
+async function own(a,bytes){let {rate,channels:L}=await decodeMp3(bytes);const make=()=>a.createBuffer(L.length,L[0].length,rate);let b;
+ try{b=make();}catch{/* an old one only takes 22 kHz and more */while(rate<22050){L=L.map(d=>{const o=new Float32Array(d.length*2);for(let i=0;i<d.length;i++){o[i*2]=d[i];o[i*2+1]=(d[i]+(d[i+1]??d[i]))/2;}return o;});rate*=2;}b=make();}
+ L.forEach((d,c)=>{if(b.copyToChannel)b.copyToChannel(d,c);else b.getChannelData(c).set(d);});return b;}
+async function decode(a,bytes){const mp3=isMp3(new Uint8Array(bytes,0,Math.min(32,bytes.byteLength))),ask=health.refused<2||!mp3;let why=null;
+ if(ask)try{const job=native(a,mp3?bytes.slice(0):bytes);/* a long song may take its time */const b=await(mp3&&bytes.byteLength<SMALL?Promise.race([job,silentFor(1500+bytes.byteLength/400)]):job);if(!mp3||heard(b)){health.browser++;return b;}why=new Error('silence');}catch(e){why=e||new Error('refused');}
+ if(why)health.last=String(why.message||why);
+ try{if(!mp3)throw why;const b=await own(a,bytes);health.own++;if(ask&&heard(b))health.refused++;return b;}catch(e){health.failed++;health.last=String(e?.message||e);console.warn('sound:',health.last);throw e;}}
 function audioContext(){const st=store.profile?.settings;if(!st?.sound&&!st?.music)return null;
  try{if(!context||context.state==='closed'){context=new (globalThis.AudioContext||globalThis.webkitAudioContext)();
-   // play with the ring switch on silent too, like any game or video app (iOS 16.4+)
-   try{if(NAV.audioSession)NAV.audioSession.type='playback';}catch{}}
+   outLoud();}
   if(context.state!=='running')void wakeAudio();return context;}catch{return null;}}
+// An iPhone with its ring switch on silent mutes everything but <audio> elements: voices and effects are gone while a song still plays. Newer ones
+// (16.4+) let us say that this is a game; on the older ones a silent <audio> on a loop, started inside a tap, has the same effect.
+let hush=null;
+function outLoud(){try{if(NAV.audioSession&&NAV.audioSession.type!=='playback')NAV.audioSession.type='playback';}catch{}}
+function keepLoud(){if(!APPLE||NAV.audioSession)return;if(!hush){hush=new globalThis.Audio();hush.loop=true;hush.preload='auto';try{hush.disableRemotePlayback=true;}catch{}hush.setAttribute?.('x-webkit-airplay','deny');const n=8000,u=new Uint8Array(44+n).fill(128),d=new DataView(u.buffer);
+  for(const [at,w] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<4;i++)u[at+i]=w.charCodeAt(i);d.setUint32(4,36+n,true);d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,n,true);d.setUint32(28,n,true);d.setUint16(32,1,true);d.setUint16(34,8,true);d.setUint32(40,n,true);
+  let b='';for(const v of u)b+=String.fromCharCode(v);hush.src='data:audio/wav;base64,'+btoa(b);document.addEventListener('visibilitychange',()=>{if(document.hidden)hush.pause();else hush.play()?.catch?.(()=>{});});}
+ if(hush.paused)hush.play()?.catch?.(()=>{});}
+const loudness=()=>NAV.audioSession?.type||(hush?hush.paused?'off':'loop':'as it is');
 // 'suspended' = nobody tapped yet; 'interrupted' (iOS) = a call, Siri or another app took the sound. The second kind sometimes
 // needs a suspend() before it listens to resume().
 let waking=0;
@@ -32,11 +55,9 @@ async function wakeAudio(){const a=context;if(!a||a.state==='running')return tru
 const BUF=new Map();let bufBytes=0;
 const sizeOf=b=>b.length*b.numberOfChannels*4;
 function keep(url,p){BUF.set(url,p);p.then(b=>{bufBytes+=sizeOf(b);for(const [u,q] of BUF){if(bufBytes<=CACHE_MB()*1048576||u===url)break;if(q.buf){bufBytes-=sizeOf(q.buf);BUF.delete(u);}}p.buf=b;},()=>BUF.delete(url));return p;}
-async function bytesOf(url){let err=null;for(let k=0;k<3;k++){if(k)await new Promise(r=>setTimeout(r,250*k*k));
-  try{return await clipBytes(url);}catch(e){err=e;if(url.startsWith('blob:'))break;}}throw err;}
 function bufferOf(url){const have=BUF.get(url);if(have){BUF.delete(url);BUF.set(url,have);return have;}
  const a=audioContext();if(!a)return Promise.reject(new Error('sound is off'));
- return keep(url,bytesOf(url).then(b=>decode(a,b)));}
+ return keep(url,clipBytes(url).then(b=>decode(a,b)));}
 // a clip fetched and decoded ahead of time (nothing happens for a long song); never throws
 function preloadAudio(url){return !url||isBig(url)||typeof fetch==='undefined'?Promise.resolve(false):bufferOf(url).then(()=>true,()=>false);}
 function isBig(url){if(packOf(url))return false;if(url.startsWith('blob:'))return false;if(url.startsWith('data:'))return url.length*.75>BIG;try{return require("src/pwa.js").fileBytes(url)>BIG;}catch{return false;}}
@@ -55,7 +76,7 @@ function setElVolume(p,v){if(VOLUME_OK){p.el.volume=v;return;}
  p.gain.gain.value=v;}
 const waitingForTap=new Set();
 // inside a tap: wake the context, start everything iOS held back, and bless the pool's idle elements
-function unlockAudio(){const a=audioContext();if(!a)return;
+function unlockAudio(){const a=audioContext();if(!a)return;outLoud();keepLoud();
  if(a.state!=='running'){void wakeAudio();try{const b=a.createBufferSource();b.buffer=a.createBuffer(1,1,22050);b.connect(a.destination);b.start(0);}catch{}}
  for(const g of [...waitingForTap]){waitingForTap.delete(g);if(!g.paused)g._elPlay(true);}
  if(!APPLE)return;while(POOL.length<3)newEl();
@@ -107,4 +128,4 @@ class GameAudio{
 }
 // under Node (the rule tests) there is no sound at all, as before
 const Player=typeof globalThis.Audio==='undefined'?undefined:GameAudio;
-Object.assign(exports,{Audio:Player,audioContext,wakeAudio,unlockAudio,preloadAudio,decode,APPLE_AUDIO:APPLE});
+Object.assign(exports,{Audio:Player,audioContext,wakeAudio,unlockAudio,preloadAudio,decode,soundBytes:clipBytes,health,loudness,APPLE_AUDIO:APPLE});

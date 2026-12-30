@@ -413,3 +413,6 @@ From Freesound.org, all CC0 1.0 (public domain); cut, layered, pitched and packe
 
 ## Mega Mylo: voices
 Made with fish.audio text-to-speech in its own library voices (no real person, no known character is imitated).
+
+## MP3 decoder
+- **minimp3** by lieff (github.com/lieff/minimp3, CC0 1.0), as WebAssembly: src/mp3.js, tools/mp3.
