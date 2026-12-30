@@ -60,7 +60,7 @@ const FX = {
   clean: 'highpass=f=85,treble=g=2:f=3600', abyss: 'highpass=f=60,bass=g=3:f=110,apad=pad_dur=0.3,aecho=0.9:0.5:43|91:0.14|0.08', saga: 'highpass=f=80,apad=pad_dur=0.2,aecho=0.95:0.5:61:0.06',
   coolest: 'highpass=f=60,bass=g=2:f=120,treble=g=2:f=3600,acompressor=threshold=-20dB:ratio=3,apad=pad_dur=0.4,aecho=0.95:0.5:67|131:0.08|0.05',
   zip: 'rubberband=pitch=1.16:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
-  epic: 'highpass=f=85,treble=g=2:f=3600>epic:140',  // the title call: Mylo as always, then the hall and the walking echo (epic.py, stereo)
+  epic: 'highpass=f=85,treble=g=2:f=3600>epic:80',  // the title call: Mylo as always, then the hall and the walking echo (epic.py, stereo)
   rocket: 'rubberband=pitch=1.2:tempo=1.12:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
   scooter: 'rubberband=pitch=1.18:tempo=1.18:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
   button: 'rubberband=pitch=1.1:tempo=1.08:formant=shifted,highpass=f=150,treble=g=3:f=3800,acompressor=threshold=-20dB:ratio=3,aecho=0.9:0.3:14:0.12',
@@ -97,7 +97,7 @@ const CUT = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0
 // a line can have its own effect (CAST.<voice>.by = {'<text>': 'epic'}), a screamed one the voice's `loud`
 const fxOf = q => {const c = CAST[q.voice]; return c.by?.[q.text] || (c.loud && /scream|shout/.test(q.spoken) ? c.loud : c.fx);};
 const PYFX = /^(throat|hoover|studio|epic):/;
-async function finish(q, p) {const out = `${DONE}/${q.voice}/${q.key}.mp3`, name = fxOf(q), fine = CAST[q.voice].own || name === 'epic' /* these keep every bit: 44.1 kHz, 160-192 kbit instead of 32 kHz, 64 */, stamp = (CAST[q.voice].own ? 'v4|' : fine ? 'v3|' : 'v2|') + p + '|' + (FX[name] || ''), sf = out + '.txt'; if (fs.existsSync(sf) && fs.readFileSync(sf, 'utf8') === stamp) return out; fs.mkdirSync(path.dirname(out), {recursive: true}); const w1 = out + '.1.wav', w2 = out + '.2.wav', fx = FX[name];
+async function finish(q, p) {const out = `${DONE}/${q.voice}/${q.key}.mp3`, name = fxOf(q), fine = CAST[q.voice].own || name === 'epic' /* these keep every bit: 44.1 kHz, 160-192 kbit instead of 32 kHz, 64 */, stamp = (CAST[q.voice].own ? 'v4|' : fine ? 'v3|' : 'v2|') + p + '|' + (FX[name] || ''), sf = out + '.txt'; if (fs.existsSync(sf) && fs.readFileSync(sf, 'utf8') === stamp && fs.statSync(p).mtimeMs < fs.statSync(sf).mtimeMs /* a new speaker's take can have the old one's name */) return out; fs.mkdirSync(path.dirname(out), {recursive: true}); const w1 = out + '.1.wav', w2 = out + '.2.wav', fx = FX[name];
   // own voices speak softly: up to full height first, or the cut at -46 dB takes the end off their last word
   const up = CAST[q.voice].own ? `volume=${(-1.9 - +(await run('ffmpeg', ['-hide_banner', '-nostats', '-i', p, '-af', 'volumedetect', '-f', 'null', '-'])).stderr.match(/max_volume:\s*(-?[\d.]+)/)[1]).toFixed(2)}dB,` : '';
   await run('ffmpeg', ['-v', 'error', '-y', '-i', p, '-af', up + CUT, '-ac', '1', '-ar', '44100', w1]);

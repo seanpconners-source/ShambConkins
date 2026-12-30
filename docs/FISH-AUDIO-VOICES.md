@@ -9,6 +9,9 @@ How every generated voice line in The Price Is Right games was made (Nov 25, 202
 > checked by a speech recogniser and a sound-quality judge, effects, one loudness, packed into one file per voice. Copy that one for the next
 > game. Good stock voices nobody has to be asked for: fish.audio's own library, author id `d8b0991f96b44e489422ca2ddf0bd31d`.
 
+> **Dec 30, 2026:** fish.audio's own page says `s3-pro-free` is free **until December 31, 2026**: look at the price page before making lines after that. `s2.1-pro-free` still answers,
+> but its free time ended on August 31: don't send it anything without the owner's yes.
+
 They cost nothing because they use fish.audio's **free model**, `s2.1-pro-free`. This page has everything a new Claude account,
 session or person needs to make more.
 

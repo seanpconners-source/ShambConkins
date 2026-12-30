@@ -8,8 +8,9 @@
 - **Faces in the talks fit the moment**: no armour before the dogs have found it, and scared, hurt, shouting, crying or beaten up when that's how it is. Sean and Amber have faces too.
 - **52 more painted pictures**: prison cages and prisoners, boss gates, trucks, the mine railway, lifts, presses, lasers, electric fences, water jets, molten steel, fire and smoke, every enemy shot and special weapon, and Loki on one knee holding the ground with his sword while Suckulon breathes in.
 - The metal dragon breathes real fire out of its mouth. Prisoners come up to the bars on the side you're coming from.
-- "Mega Mylo!" rings through a big stone hall now, with an echo that walks from side to side.
-- Sean's and Amber's lines come from new recordings of their real voices: clearer, and much more like them. Both are kept at full quality.
+- "Mega Mylo!" rings through a stone hall now, with a light echo that walks from side to side.
+- **A new narrator tells the story**: a quiet, warm British voice.
+- Sean's and Amber's lines come from new recordings of their real voices: clearer, and much more like them. Amber's follow the way she really talks, and one word is really her.
 - The big pictures in the last fight fit the Fold held sideways and upright phones.
 
 ## v0.110.2
