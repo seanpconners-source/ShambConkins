@@ -9,7 +9,7 @@
 - **52 more painted pictures**: prison cages and prisoners, boss gates, trucks, the mine railway, lifts, presses, lasers, electric fences, water jets, molten steel, fire and smoke, every enemy shot and special weapon, and Loki on one knee holding the ground with his sword while Suckulon breathes in.
 - The metal dragon breathes real fire out of its mouth. Prisoners come up to the bars on the side you're coming from.
 - "Mega Mylo!" rings through a big stone hall now, with an echo that walks from side to side.
-- Sean's lines come from a new recording of his real voice: clearer, and much more like him. Amber sounds like Amber. Both are kept at full quality.
+- Sean's and Amber's lines come from new recordings of their real voices: clearer, and much more like them. Both are kept at full quality.
 - The big pictures in the last fight fit the Fold held sideways and upright phones.
 
 ## v0.110.2
