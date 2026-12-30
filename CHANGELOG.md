@@ -2,6 +2,7 @@
 
 ## Unreleased (next: v0.110.4)
 **Mega Mylo: after playing it on a real phone**
+- Mega Mylo: whoever dies in a boss fight starts again right at the boss's door, with full health and full weapons, not back at the last flag.
 - **The last level is bigger**: everything comes at you from both sides and from above until it buries you. Then you punch the ground, and then Lord Suckulon gets the beating he has coming. You can dash all the way through.
 - **You see and hear every hit**: bosses, mini-bosses and small enemies blink when they are hit, and Suckulon feels every blow.
 - **Health bars as big as on the old cartridge**: yours, your weapon's and the boss's grow with the screen now. On a big phone they are more than twice the size.

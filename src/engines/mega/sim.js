@@ -13,6 +13,9 @@ function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,seed=1,check=null,pa
  const w={L,W,H,parts,T:rows.map(r=>r.padEnd(W,' ').split('')),t:0,ev:[],rand:rng(seed),foes:[],shots:[],bad:[],drops:[],fire:[],things:[],over:null,hard,boss:null,bossOn:false,weps,wep,en:{},check:check||L.start,score:0,freed:0,crumb:new Map(),dead:0,shake:0};
  for(const k of WEPS)w.en[k]=en?.[k]??28;w.p={x:(w.check[0]+.5)*T,y:(w.check[1]+1)*T,vx:0,vy:0,dir:1,hp,max:hp,ground:true,lad:false,sl:0,inv:0,hurt:0,ch:0,shootT:0,coy:0,buf:0,pose:'idle',wall:0,ws:0,wc:0,kt:0,kq:0,dj:false,ads:0,ad:false,st:'in',stT:0,ram:0,on:null,cut:false,anim:0};
  for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;if(loki)require('src/engines/mega/loki.js').init(w);if(L.white)require('src/engines/mega/white.js').init(w);return w;}
+// a new try from w.check: what was found stays found, what lies behind you is over. door = you died in a boss's room and stand at its door again: nobody comes after you there
+// (and the weapons are full, megaShamb retry: there is no way to the door any more on which to find something)
+function again(w,gone,door){w.door=door||null;for(const q of w.things){if(gone.includes(q.x0+','+q.y0))q.got=true,q.t=99;if('flag talk capsule swarm chase ambush elite eater gloom forget hush'.split(' ').includes(q.k)&&Math.floor(q.x/T)<=w.check[0]){q.got=true;q.done=1;}if(door&&q.k==='foe'&&q.x<w.p.x+T){q.gone=1;if(q.once)q.done=true;}}}
 const ev=(w,n,x,y,a,b)=>{w.ev.push([n,x,y,a,b]);};
 const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?w.T[0][c]:r>=w.H?' ':w.T[r][c];
 const SOL='#<>C%X';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
@@ -141,4 +144,4 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
  for(const [k,t] of w.crumb){const n=t+1;w.crumb.set(k,n);const [c,r]=k.split(',').map(Number);if(n===44){w.T[r][c]=' ';ev(w,'break',(c+.5)*T,(r+.5)*T);}else if(n>240){if(Math.abs(p.x-(c+.5)*T)>14||Math.abs(p.y-(r+.5)*T)>26){w.T[r][c]='C';w.crumb.delete(k);}}}
  for(let i=w.drops.length-1;i>=0;i--){const d=w.drops[i];d.t++;d.vy=Math.min(4,d.vy+.2);const ny=d.y+d.vy,f=hitWall(w,d.x-4,ny,d.x+4,ny+7);if(f&&d.vy>0)d.vy=0;else d.y=ny;if(Math.abs(d.x-p.x)<14&&Math.abs(d.y-(p.y-10))<18&&p.st==='play'){take(w,d.k,d.x,d.y);w.drops.splice(i,1);}else if(d.t>420||d.y>w.H*T+40)w.drops.splice(i,1);}}
 function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;if(w.L.white){require('src/engines/mega/white.js').step(w,q);return;}const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');if(w.frz>0){/* a finisher of Loki's: only he moves */w.frz--;stepHero(w,{x:0,y:0});return;}stepThings(w);stepHero(w,q);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
-Object.assign(exports,{isMarked,muzzle,T,PH,WEPS,COST,make,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
+Object.assign(exports,{isMarked,muzzle,T,PH,WEPS,COST,make,again,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
