@@ -1,3 +1,5 @@
+(DONE, Dec 30: all nine are in the game.)
+
 # NINE SMALL REPAIRS, THE VERY LAST ONES FOR MEGA MYLO (kit 14, Dec 30)
 
 **GO: please paint all nine now, don't wait for anybody.** All 20 pictures of kit 13 are in the game and Sean loves them, thank you. After these nine the game goes out.
