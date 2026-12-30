@@ -6,6 +6,7 @@
 - **You see and hear every hit**: bosses, mini-bosses and small enemies blink when they are hit, and Suckulon feels every blow.
 - **Health bars as big as on the old cartridge**: yours, your weapon's and the boss's grow with the screen now. On a big phone they are more than twice the size.
 - **Bigger, brighter shots**: everything a boss throws is as easy to see as it should be. The shock waves of a landing are big and golden now, and the water that lifts you swirls.
+- **Every last effect is painted now**: the energy pulled in while you charge, the golden waves and dust of a landing, water winding round the fountains, nine weapon icons, the warning on the floor, the boss cards, and the biggest punch of the game.
 - **Each weapon has its own suit color**, and the weapon button shows which one is on. It stays away until you have a weapon to change to.
 - **Winning a weapon** shows you the weapon and Mylo in its color, and what it's good for.
 - **The title comes the way it should**: music, menu, Mylo beams down, then the name. The boss card plays its whole tune.

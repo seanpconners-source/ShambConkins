@@ -12,6 +12,10 @@ Pictures go in pixel for pixel; these are repaired here:
              squeezed to make room for that strip (wide dogs, flat eyes): as tall again as they were painted (owner, Dec 29: "make sure all images arent stretched")
   fur        Mylo and KC came out brown in some pictures; both are near black (owner's photos, Dec 30): FUR / BOX = where the dark brown is turned to that, tan, white and
              armour stay. NOTIP = KC's tail had a white tip: hers is black to the end (Mylo's ends pale, Loki's is white)
+  boss-*     dust, smoke, headlights and a muzzle flash that ended in a straight cut at the cell's edge (EDGE): dust ends in round puffs, light in rays. The bosses stay
+  charge     the full charge (second row) was cut flat along its top: its lower half, which is whole, stands on its head there
+  ground-punch  the 200 px left free for Mylo cut the light on the floor off straight on both sides: the same floor, mirrored, closes it under his feet. Its first
+             picture (two crumbs) is the burst of white-ring, painted for the same light
   hero-p1/2  some poses stood up to 16 px over the ground line: every pose that stands is set down on it
 python3 -I tools/mega/tidy-art.py [slot ...] (needs Pillow, numpy, scipy)"""
 import sys,os,glob
@@ -137,7 +141,34 @@ def fur(a,n):
         x,y,w,h=b[:4];q=a[y:y+h,x:x+w].copy();black(q,**(b[4] if len(b)>4 else {}));a[y:y+h,x:x+w]=q
     if n in NOTIP:
         x,y,w,h=NOTIP[n];q=a[y:y+h,x:x+w,:3].astype(float);L=q.mean(-1);pale=(L>95)&(q.max(-1)-q.min(-1)<75);q[pale]=np.stack([L*.24,L*.22,L*.27],-1)[pale];a[y:y+h,x:x+w,:3]=q.astype(np.uint8)
-FIX={'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+def charge(a):
+    a[320:480]=a[480:640][::-1]
+def ground_punch(a):
+    for f,y in ((1,400),(2,368),(3,376)):
+        q=a[f*480+y:f*480+480];q[:,540:640]=q[:,440:540][:,::-1];q[:,640:740]=q[:,440:540] if f==1 else q[:,740:840][:,::-1]
+    q=a[480:960];e=q[392:404,740:744];e[e[...,3]>0]=(0,24,112,255);q[386:392,740:748]=0  # the stone cut in two gets an end
+    r=np.array(Image.open(SRC+'white-ring.png').convert('RGBA'))[:256,:1024];q=a[:480];q[:]=0;q[440-236:440+20,128:1152]=r
+EDGE={'boss-truckstop':[(512,384,7,'Rdust Llight')],'boss-mill':[(320,320,3,'Lflash'),(320,320,7,'Lsmoke Rsmoke')],'boss-core':[(512,384,7,'Lsmoke Rsmoke')],'boss-mall':[(320,320,7,'Lsmoke Rsmoke')],'boss-ship':[(320,320,7,'Lsmoke Rsmoke')]}
+def edge(a,n):
+  for w,h,i,what in EDGE[n]:
+    c=a.shape[1]//w;q=a[i//c*h:i//c*h+h,i%c*w:i%c*w+w]
+    for e in what.split():
+        z=q[2::4,2::4].copy();z=z if e[0]=='L' else z[:,::-1];on=z[...,3]>40;x0=np.where(on.any(0))[0][0];ys=np.where(on[:,x0:x0+3].any(1))[0];y0,y1=ys[0],ys[-1];m=(y0+y1)/2;t=(y1-y0)/2+.6
+        for y in range(y0,y1+1):
+            u=min(1,abs(y-m)/t);r=1-(1-u*u)**.5
+            if e[1:]=='dust':
+                k=(y-y0)%11;k0=(y-y0)//11;d=round(3+[2,0,4,1,3][k0%5]+11*r**1.5+5.5*(1-(1-((k-5)/5.6)**2)**.5))
+            elif e[1:]=='smoke':
+                k=(y-y0)%9;d=round([0,2,1,0,2][(y-y0)//9%5]+4*r**2+4*(1-(1-((k-4)/4.7)**2)**.5))
+            else:d=round((5 if e[1:]=='light' else 4)*r**.8)
+            X=x0+d;z[y,:X,3]=0
+            if e[1:]=='flash':
+                for g,col in ((0,(228,84,20)),(1,(255,168,48))):
+                    if z[y,X+g,3]>0 and (g==0 or u<.8):z[y,X+g,:3]=col
+        if e[1:]=='dust':z[y1+1:,:x0+13,3]=0
+        if e[1:]=='smoke':z[y1+1:,:x0+4,3]=0
+        z=z if e[0]=='L' else z[:,::-1];q[:]=np.kron(z,np.ones((4,4,1),np.uint8))
+FIX={'charge':charge,'ground-punch':ground_punch,'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
@@ -148,5 +179,6 @@ for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png
         a=np.array(im);FIX[n](a);im=Image.fromarray(a,'RGBA')
     elif im.mode=='RGBA' and im.getextrema()[3][0]==255:im=im.convert('RGB')
     if n in ('hero-p2','talk-kc','dog-p2'):a=np.array(im);nogreen(a);im=Image.fromarray(a,im.mode)
+    if n in EDGE:a=np.array(im);edge(a,n);im=Image.fromarray(a,im.mode)
     if n in FUR:a=np.array(im);black(a);im=Image.fromarray(a,im.mode)
     im.save(OUT+n+'.webp',lossless=True,quality=100,method=4)

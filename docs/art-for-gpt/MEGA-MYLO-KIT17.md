@@ -1,5 +1,7 @@
 # Mega Mylo: the last drawn effects (kit 17, Dec 30)
 
+**DONE: all 13 are in the game (Dec 30). Nothing left to paint here.**
+
 13 pictures. Sean played the game on his phone and loves it ("I love it so far and don't want to mess anything up"). These are the very last things the game still draws with plain shapes or puts together out of other pictures. **No finished picture may change.** Only one of them is painted once more, at his wish: `suck2-rage`, and there only its outer edge.
 
 **Style:** exactly the pixel art of the finished stages (see `refs/`): crisp big square pixels (4 x 4 per art pixel in the sheets), dark outlines, bright limited colours, two-tone shading, light from the upper left. Serious, powerful, epic, like the best moments of a 16-bit action game. Our own designs: never copy Mega Man or any film.
