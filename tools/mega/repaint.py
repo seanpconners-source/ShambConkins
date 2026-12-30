@@ -14,7 +14,7 @@ from PIL import Image
 from scipy import ndimage as ND
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));SRC=ROOT+'/assets/originals/mega/';ART=ROOT+'/assets/art/mega/'
 C=320  # a cell of talk-more
-WHERE={'talk-kc':[(c*320+144,168,132,72) for c in range(4)]}  # kit 16. Kits 13 and 14 are in (their boxes: git log). scene-cygnus and scene-end-1 were cleaned afterwards (Sean, Dec 30): never bring GPT's files in over them
+WHERE={}  # kits 13 to 16 are in (their boxes: git log). scene-cygnus and scene-end-1 were cleaned afterwards (Sean, Dec 30): never bring GPT's files in over them
 # no patching by hand, ever (owner, Dec 30): "we can regenerate anything we need... this game cant have any compromises": something is wrong in a painting = GPT paints it again.
 # scene-core keeps the old Sean, the old Amber and their WHITE eyes (owner: "the white eyes were cool")
 PRESSED=('scene-ocp','scene-cygnus')  # their first files had been pressed flat: the picture in the game is the right one to start from
