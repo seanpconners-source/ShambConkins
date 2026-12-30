@@ -99,13 +99,22 @@ def blower(a):
     X=np.arange(q.shape[1])[None];Y=np.arange(q.shape[0])[:,None];go=fire&(Y>54)&(Y<112)&(X<54)&(r>=np.clip((X-37)/15,0,1));go|=(Y>57)&(Y<112)&(X<36);q=q.copy();q[go]=0
     a[640:1280,:896]=np.kron(q,np.ones((4,4,1),int)).astype(np.uint8)
 END={'after-1':776,'after-2':732,'after-2b':732,'after-3':800,'after-3b':800,'after-4':728,'arcade':766,'bag-2':766,'bag-3':804,'bowl-1':808,'bowls':732,'core':788,'cygnus':800,'end-1':772,'fall-1':772,'fall-2':796,'fall-3':860,'fall-4':796,'find-1':786,'find-2':720,'gate-1':752,'gate-2':764,'gate-3':760,'gate-4':780,'gate-5':808,'grid':800,'home-1':776,'home-2':816,'last-1':776,'last-2':772,'lose-1':808,'lose-2':804,'lose-3':816,'mall':800,'mid-1':800,'mill':748,'ocp':800,'open-1':728,'open-2':724,'open-3':724,'open-4':724,'open-5':804,'pup-1':724,'pup-2':732,'saloon':812,'ship':808,'truckstop':844}
-FLAT={'ocp':1.25,'mall':1.25,'mid-1':1.25,'grid':1.25,'cygnus':1.25,'open-2':1.35,'open-3':1.35,'open-4':1.35}
+FLAT={'ocp':2,'mall':2,'mid-1':2,'grid':2,'cygnus':2,'open-2':1.35,'open-3':1.35,'open-4':1.35}  # the five at 2 were painted as squares (owner, Dec 30: "is the campfire picture stretched?"): the wheel and
+# the lamps in the mall are round at 2, all the other pictures' moons, eyes and wheels are round as they are
+def double(q):
+    # every row twice; a slanted edge gets a step in between, so the pixels don't turn into tall bricks
+    c=q.astype(int);H,W=c.shape[:2];o=np.zeros((H*2,W,3),int);up=np.vstack([c[:1],c[:-1]]);dn=np.vstack([c[1:],c[-1:]]);D=lambda a,b:np.abs(a-b).sum(-1);T=40
+    L=np.pad(c,((0,0),(1,0),(0,0)),'edge')[:,:-1];R=np.pad(c,((0,0),(0,1),(0,0)),'edge')[:,1:]
+    for k,n,m in ((0,up,dn),(1,dn,up)):
+        go=(D(c,n)>=T)&(((D(L,n)<T)&(D(L,m)>=T)&(D(n,R)>=T))|((D(R,n)<T)&(D(R,m)>=T)&(D(n,L)>=T)));e=c.copy();e[go]=n[go];o[k::2]=e
+    return o.astype(np.uint8).repeat(4,0).repeat(4,1)
 def scene(im,n):
     if im.height>900:return im.convert('RGB')  # repaint.py's ocp + cygnus: already whole and unpressed
     a=np.array(im.convert('RGB'));e=END.get(n,900);k=FLAT.get(n,1);b=a[e+14:890:4,16:-16:4].astype(float).mean(-1)
     if e<880 and (len(b)<4 or np.abs(np.diff(b[:,:b.shape[1]//8*8].reshape(len(b),-1,8).mean(2),axis=1)).mean()>7.5):e=900;k=1  # repainted: no strip any more, nothing squeezed
     a=a[8:min(e,892),8:-8]
-    if k!=1:
+    if k==2:a=double(a[2::4,2::4])
+    elif k!=1:
         q=a[2::4];h=round(len(q)*4*k);a=q[np.minimum((np.arange(h)/(4*k)).astype(int),len(q)-1)]
     return Image.fromarray(a,'RGB')
 def black(a,top=112,red=40,k=.85):

@@ -1,6 +1,8 @@
-# THE DOGS AND AMBER MUST LOOK LIKE THEMSELVES (kit 13, Dec 30, second version: this one counts)
+# THE DOGS AND AMBER MUST LOOK LIKE THEMSELVES (kit 13, Dec 30, THIRD version: this one counts)
 
-20 pictures to paint again, the last ones for Mega Mylo. Everything else is finished, in the game and stays as it is: all 100 of kits 7 to 12 are in, thank you.
+**GO: please paint the other 18 now, all of them, and don't wait for anybody.** Your first two (`scene-end-3`, `hero-p2`) are here and beautiful, thank you. New in this version: `scene-ocp` and `scene-cygnus` have new starting files (they are square now: the old ones were pressed flat), Sean's eyes in `scene-core` and `scene-core-after`, the EMPTY glass in `scene-open-4`, and new boxes in `refs/WHERE.jpg` for these five.
+
+20 pictures in all, the last ones for Mega Mylo. Everything else is finished, in the game and stays as it is: all 100 of kits 7 to 12 are in, thank you.
 
 Sean sent new photos: **"Please be sure the pictures actually look like them, especially coloring."** And: **"Can you also make sure Amber is consistent and looks like she really does. Also make sure all the other images aren't really changed except for the necessary changes because I really like how everything is looking!!"** Every picture was held against the photos. Sean, Mylo and Loki are right nearly everywhere. **KC is the one who keeps coming out wrong**: brown instead of black, a beagle's ears, a black neck and chest where hers are white, a clean white muzzle, a white tip on her tail.
 
@@ -36,7 +38,7 @@ Clothes: the purple round-neck sweater from `scene-home-1`, and the same sweater
 
 **Rules for all**: the same pixel art as before (same pixel size, dark outlines, colours, light). File name = the name in bold + .png, exactly the size given. No words, letters or numbers. **Change ONLY the dog or the person that is named. Everything else in the picture stays pixel for pixel as it is**, Sean loves these pictures: edit the file in `now/`, same size, nothing moved, nothing cropped, the same pose, place and size of the figure. `refs/WHERE.jpg` shows a green box in every picture: only inside it may anything be new. (We take over only what is inside the boxes, so please let nothing new reach over their edge.) Deliver as a ZIP into "Mega Mylo: Rise of the Machines — Art" with an UPLOADS-GPT note (sizes, SHA256), as always.
 
-## 1. First these two, and show them to Sean before the rest
+## 1. These two are DONE (they stay here only so that the list is complete)
 
 **`scene-end-3`** (1600 x 900)
 THE VERY LAST PICTURE OF THE GAME, the only one that is new as a whole (the old one stays in the game until Sean says yes to this one). The one we have is from the first round and does not fit any more (another couch, the dogs in armour, funny things in the room). Paint it anew: **exactly our finished `scene-after-4`** (`now/scene-after-4.png`: the same room, couch, blanket, SEAN and AMBER asleep in the same places, MYLO and KC between them, no armour), only later in the night: the lamp is out, blue moonlight. MYLO sleeps now too, his eyes closed, at peace at last, Amber's hand still on his head. KC asleep beside him. And on the RIGHT ARM of the couch, which was empty in `scene-after-4`, lies LOKI (his four photos): no armour, just a dog, his head on his paws, awake, watching over them, with the same fine pale light along his outline as in our finished `scene-gate-2`. He throws no shadow. Nobody in the picture knows he is there. No vacuum cleaner, no lamp with eyes, nothing funny. It means a lot to the family: please take your time. Paint to all four edges, no strip, no frame.
@@ -62,12 +64,12 @@ The same place, KC with her nose up to Mylo: the same coat as in the new `scene-
 KC looks down into the hole beside Mylo: white throat, chest and front legs, lit blue by the light from below. Everything else stays.
 
 **`scene-open-4`** (1600 x 900)
-KC from behind, sitting: a broad WHITE collar of fur round her neck with one black patch in it, black smooth back, black tail. Everything else stays.
+Two things. KC from behind, sitting: a broad WHITE collar of fur round her neck with one black patch in it, black smooth back, black tail. And the glass on the left is EMPTY now: Loki's armour stood in it and is gone (Sean's idea, Mylo says "This pod is empty"). The same glass, the same machine round it, the same blue light, only the armour taken out: you see the bright back wall of the glass, a little mist at the bottom and, on the floor inside, the small round stand where the armour stood. Everything else stays.
 
 ## 3. KC in armour
 
 **`scene-core`** (1600 x 900)
-Two things. KC on the right: black instead of brown, small ears to the sides, thin line, grey speckled muzzle. And AMBER on the big screen: she looks like a young man with short hair. Her own face, hair tied back, the round-neck sweater, the same empty white eyes and the same light. SEAN beside her, Mylo and all the other screens stay.
+Three things. KC on the right: black instead of brown, small ears to the sides, thin line, grey speckled muzzle. And AMBER on the big screen: she looks like a young man with short hair. Her own face, hair tied back, the round-neck sweater, the same light. And THE EYES of both, SEAN and AMBER: the round blank white eyes look silly. They are people who are forgetting: heavy, half closed lids, dull grey irises, looking at nothing, a little sad. Of SEAN only the eyes, his face, hair and beard stay. Mylo and all the other screens stay.
 
 **`dog-p2`** (1152 x 192, transparent, 6 cells of 192 x 192)
 KC in armour as a dog on four legs: same poses, same places (`now/dog-p2.png`). Head as in the new `hero-p2`, tail black to the end.
@@ -86,10 +88,10 @@ MYLO at the railing, small: he looks like a girl with black hair and a white fac
 **`scene-ship-after`** (1600 x 900)
 MYLO's ears hang down to his shoulders like a spaniel's and the white on his forehead is too wide. Shorter shaggy ears, a thin line. Everything else stays.
 
-**`scene-ocp`** (1584 x 990, exactly like `now/scene-ocp.png`)
+**`scene-ocp`** (1584 x 1584, SQUARE, exactly like the new `now/scene-ocp.png`)
 MYLO has come through the ceiling. He is somebody else there: smooth short fur, hardly any tan. Only his head anew: shaggy ears, clear tan dots and cheeks, white muzzle. The armour, the pose and everything else stays.
 
-**`scene-cygnus`** (1584 x 990, exactly like `now/scene-cygnus.png`)
+**`scene-cygnus`** (1584 x 1584, SQUARE, exactly like the new `now/scene-cygnus.png`)
 MYLO from behind, before the black hole: his head looks like a pirate's hat. The back of a dog's head: two shaggy ears hanging left and right, long black fur down the neck, and his bushy tail. The armour, the pose and everything else stays.
 
 ## 5. Amber
@@ -101,7 +103,7 @@ Suckulon breaks through the wall. AMBER on the right looks like a small girl. A 
 AMBER standing in the grey crowd, half turned: she looks like a boy with short hair in a hoodie. Her hair tied back like in our `scene-bag-3`, the grey round-neck sweater, no hood; the same pose, size and empty look. MYLO, the crowd and the ground stay.
 
 **`scene-core-after`** (1600 x 900)
-The one screen that still shows something. AMBER: hair tied back with a few loose strands instead of open curls, her long narrow face. The sweater, her hand on her sleeve, the look, SEAN and everything else stays.
+The one screen that still shows something. AMBER: hair tied back with a few loose strands instead of open curls, her long narrow face. The sweater, her hand on her sleeve and the look stay. And SEAN's eyes: he squints upwards and it looks silly. Heavy, half closed lids, dull grey irises, looking at nothing, lost and a little sad; the rest of him and everything else stays.
 
 **`scene-mall-after`** (1600 x 900)
 AMBER on the big television: hair tied back like in `scene-bag-3` instead of short and blown about, the round-neck sweater instead of the hood; the same pose, the same grey picture. The small televisions, MYLO and everything else stays.
