@@ -69,15 +69,15 @@ function makePad(s,c,G,{np=1,buttons=[],stick='on',owner=null,spots=null,size=nu
   let x=0,y=0;const kd=Object.values(q.keys);if(kd.length){x=(kd.includes('r')?1:0)-(kd.includes('l')?1:0);y=(kd.includes('dn')?1:0)-(kd.includes('u')?1:0);}
   if(q.stick&&!x&&!y){const dx=(q.stick.x-q.stick.ox)/R,dy=(q.stick.y-q.stick.oy)/R,d=Math.hypot(dx,dy);if(d>.22){const f=Math.min(1,(d-.22)/.6)/d;x=dx*f;y=dy*f;}}
   const held={},pressed=q.latch;q.latch={};for(const b of buttons)if(q.held[b.id]||pressed[b.id])held[b.id]=true;
-  try{const g=[...(navigator.getGamepads?.()||[])].filter(Boolean)[i];if(g){const ax=g.axes[0]||0,ay=g.axes[1]||0;if(Math.hypot(ax,ay)>.3){x=ax;y=ay;}if(g.buttons[14]?.pressed)x=-1;if(g.buttons[15]?.pressed)x=1;if(g.buttons[12]?.pressed)y=-1;if(g.buttons[13]?.pressed)y=1;buttons.forEach((b,m)=>{const n=b.gp??m;if(g.buttons[n]?.pressed){if(!q['g'+n])pressed[b.id]=true;q['g'+n]=true;held[b.id]=true;}else q['g'+n]=false;});}}catch{}
+  /* a real gamepad (act/gamepad.js): b.gp = its button, or a list of them */const g=G.gp?.read(i);if(g){if(Math.hypot(g.x,g.y)>.3){x=g.x;y=g.y;}buttons.forEach((b,m)=>{for(const n of [].concat(b.gp??m)){if(g.b[n]){if(!q['g'+n])pressed[b.id]=true;q['g'+n]=true;held[b.id]=true;}else q['g'+n]=false;}});}
   return {x,y,held,pressed};}
- function draw(x,{alpha=1}={}){if(!H_.on||!(touched||coarse))return;layout();x.save();x.globalAlpha=alpha;
+ function draw(x,{alpha=1}={}){if(!H_.on||!(touched||coarse)||G.gp?.on)return;layout();x.save();x.globalAlpha=alpha;
   P.forEach((q,i)=>{const z=Z[i],col=np>1||G.net?(PCOL[G.net?G.net.me:i]):'#ffffff';if(stick){const k=q.stick,cx=k?k.ox:z.rest.x,cy=k?k.oy:z.rest.y;if(!G.skin?.pad?.('stick',cx,cy,R,!!k,alpha)){x.lineWidth=2.5;x.strokeStyle=col;x.globalAlpha=alpha*(k?.6:.32);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.stroke();}
     let kx=cx,ky=cy;if(k){const dx=k.x-k.ox,dy=k.y-k.oy,d=Math.hypot(dx,dy)||1,m=Math.min(d,R);kx+=dx/d*m;ky+=dy/d*m;}if(!G.skin?.pad?.('knob',kx,ky,R*.46,!!k,alpha)){x.fillStyle=col;x.globalAlpha=alpha*(k?.75:.38);x.beginPath();x.arc(kx,ky,R*.42,0,7);x.fill();}}
    for(const b of z.btns){const on=!!q.held[b.id],bc=b.col||'#ffffff';if(G.skin?.pad?.(b.id,b.x,b.y,b.r,on,alpha))continue;x.globalAlpha=alpha*(on?.95:.62);x.fillStyle=on?bc:'rgba(10,10,16,.5)';x.strokeStyle=bc;x.lineWidth=on?4:2.5;x.beginPath();x.arc(b.x,b.y,b.r*(on?.94:1),0,7);x.fill();x.stroke();const lab=b.icon||b.label||'';x.fillStyle=on?'#111':'#fff';x.font=`900 ${b.icon?b.r*.95:Math.min(b.r*.5,b.r*1.75/Math.max(3,lab.length)*1.28)}px ${BODY}`;x.textAlign='center';x.textBaseline='middle';x.fillText(lab,b.x,b.y+1);}});x.restore();}
- const pad={P,H:H_,read,draw,layout,get zones(){layout();return Z;},get touched(){return touched||coarse;},on(v=true){H_.on=v;if(!v)pad.reset();return pad;},bot(i,fn){if(P[i])P[i].bot=fn;},reset(){for(const q of P){q.stick=null;q.held={};q.latch={};q.keys={};}own.clear();},
+ const pad={P,H:H_,read,draw,layout,get zones(){layout();return Z;},get touched(){return touched||coarse;},/* are the buttons on the screen? */get shown(){return (touched||coarse)&&!G.gp?.on;},on(v=true){H_.on=v;if(!v)pad.reset();return pad;},bot(i,fn){if(P[i])P[i].bot=fn;},reset(){for(const q of P){q.stick=null;q.held={};q.latch={};q.keys={};}own.clear();},
   // height of the strip the buttons cover at the bottom, so a game can keep the action above it
-  get cover(){layout();return coarse||touched?Math.max(...Z.map(z=>Math.max(R*2.7,...z.btns.map(b=>H-b.y+b.r)))):0;},set buttons(v){buttons=v;W=0;}};
+  get cover(){layout();return (coarse||touched)&&!G.gp?.on?Math.max(...Z.map(z=>Math.max(R*2.7,...z.btns.map(b=>H-b.y+b.r)))):0;},set buttons(v){buttons=v;W=0;}};
  return pad;}
 
 function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
@@ -97,7 +97,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
  // ---- time
  let hitT=0,slowK=1,slowT=0,shakeA=0,flashC='',flashT=0,flashD=1,acc=0;
  G.stop=ms=>{if(!calm)hitT=Math.max(hitT,ms/1000);};G.slow=(k,secs)=>{slowK=k;slowT=secs;};G.shake=(a=6)=>{if(!calm)shakeA=Math.min(26,Math.max(shakeA,a));};G.flash=(col='#fff',secs=.12)=>{if(calm)return;flashC=col;flashT=flashD=secs;};
- G.shakeXY=()=>shakeA>.2?[(Math.random()-.5)*shakeA*2,(Math.random()-.5)*shakeA*2]:[0,0];G.vib=ms=>vibrate(ms);
+ G.shakeXY=()=>shakeA>.2?[(Math.random()-.5)*shakeA*2,(Math.random()-.5)*shakeA*2]:[0,0];G.vib=ms=>{vibrate(ms);G.gp?.rumble(ms*2.2,Math.min(1,.25+ms/110));};
  G.wait=async ms=>{if(!await s.wait(st.fast?ms*.12:ms))throw STOP;};
  // ---- drawing
  G.text=(t,X,Y,size,{col='#fff',al='center',f=FONT,w=400,edge=null,lw=.17,max=0,alpha=1,rot=0}={})=>{t=String(t);x.save();x.globalAlpha*=alpha;x.font=`${w} ${size}px ${f}`;if(max){const m=x.measureText(t).width;if(m>max){size*=max/m;x.font=`${w} ${size}px ${f}`;}}x.textAlign=al;x.textBaseline='middle';if(rot){x.translate(X,Y);x.rotate(rot);X=Y=0;}if(edge){x.lineJoin='round';x.lineWidth=size*lw;x.strokeStyle=edge;x.strokeText(t,X,Y);}x.fillStyle=col;x.fillText(t,X,Y);x.restore();return size;};
@@ -124,7 +124,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
  G.musicLevel=v=>tune?.level(v);G.songPos=()=>tune?.pos?.()??null;if(song)G.music(song);
  // ---- input
  const ptr=new Map();G.ptr=ptr;let pad=null;G.pad=o=>{pad=makePad(s,c,G,{np:G.np,...o});return pad.on(true);};G.padOff=()=>{pad?.on(false);};
- const at=ev=>{const p=s.pointer(ev);return {x:p.x,y:p.y,id:ev.pointerId};},when=ev=>{const n=performance.now(),q=ev.timeStamp;return q>0&&Math.abs(n-q)<4000?q:n;};// the finger's own clock: a slow frame must not make a flick slow
+ G.gp=require('src/engines/act/gamepad.js').makeGamepad(s,G);const at=ev=>{const p=s.pointer(ev);return {x:p.x,y:p.y,id:ev.pointerId};},when=ev=>{const n=performance.now(),q=ev.timeStamp;return q>0&&Math.abs(n-q)<4000?q:n;};// the finger's own clock: a slow frame must not make a flick slow
  s.on(c,'pointerdown',ev=>{if(s.paused||!s.alive)return;ev.preventDefault();const p=at(ev),sc=G.scene;s.capture?.(ev);
   for(let i=G.hits.length-1;i>=0;i--){const h=G.hits[i];if(h.on!==false&&p.x>=h.X-4&&p.x<=h.X+h.w+4&&p.y>=h.Y-4&&p.y<=h.Y+h.h+4){G.pressId=h.id;G.pressT=G.T;ptr.set(p.id,{ui:h.id});sc?.act?.(h.id,p,h);return;}}
   if(pad?.H.down(p,p.id)){ptr.set(p.id,{pad:1});sc?.any?.(p);return;}
@@ -143,7 +143,8 @@ function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
   if(sc){sc.t+=d;if(sc.step){const h=1/(sc.hz||120);acc=Math.min(acc+d,h*(st.speed?80:14));while(acc>=h&&G.scene===sc){acc-=h;sc.step(h);}G.alpha=acc/h;}sc.frame?.(d,dt);}
   G.fx.step(d);if(!s.alive)return;G.hits=[];if(hd)x.setTransform(s.c.width/s.W,0,0,s.c.height/s.H,0,0);else x.setTransform(...(G.base||(G.base=[x.getTransform().a,0,0,x.getTransform().d,0,0])));
   const q=G.scene;q?.draw?.(x,s.W,s.H);if(flashT>0){x.save();x.globalAlpha=Math.min(1,flashT/flashD)*.85;x.fillStyle=flashC;x.fillRect(0,0,s.W,s.H);x.restore();}
-  if(q&&q.pad!==false)pad?.draw(x);q?.over?.(x,s.W,s.H);});
+  if(q&&q.pad!==false)pad?.draw(x);q?.over?.(x,s.W,s.H);
+  /* where the gamepad stands on a menu */const f=G.gp.focus,h=f&&q&&(q.pad===false||q.ui?.())&&G.hits.find(h=>h.id===f.id&&h.on!==false);if(h){x.save();x.strokeStyle=Math.sin(G.T*9)>0?'#fff':'#ffd23f';x.lineWidth=3;G.rr(h.X-4,h.Y-4,h.w+8,h.h+8,14);x.stroke();x.restore();}});
  s.on(window,'resize',()=>{G.base=null;});
  G.run=async fn=>{try{try{s.fitCanvas?.();}catch{}await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));try{s.fitCanvas?.();}catch{}G.base=null;await fn();}catch(e){if(e!==STOP&&s.alive)throw e;}};
  // ---- screens

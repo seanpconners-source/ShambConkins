@@ -77,7 +77,7 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  // ladders
  const c0=Math.floor(p.x/T),body=()=>{for(const dy of [4,14])if(at(w,c0,Math.floor((p.y-dy)/T))==='H')return true;return false;};
  if(!p.lad&&p.hurt<=0&&!lock){if(q.y<-.5&&body()&&!p.sl){p.lad=true;p.x=(c0+.5)*T;p.vx=p.vy=0;}else if(q.y>.5&&p.ground&&at(w,c0,Math.floor((p.y+2)/T))==='H'){p.lad=true;p.x=(c0+.5)*T;p.y+=6;p.vx=p.vy=0;}}
- if(p.lad){p.sl=p.ads=p.wall=p.kt=0;p.dj=p.ad=false;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb';p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
+ if(p.lad){p.sl=p.ads=p.wall=p.kt=0;p.dj=p.ad=false;if(q.x&&p.shootT>0)p.dir=q.x>0?1:-1;const v=p.shootT>0?0:q.y*PH.climb*(Math.abs(q.y)>.4?1:0);p.y+=v;p.anim+=Math.abs(v);p.pose=p.shootT>0?'climbs':'climb'+(1+Math.floor(p.anim/8)%2)/* hand over hand (owner, Dec 30: "looks weird that he's just standing there"): there is no pose 'climb', the sheet has climb1 and climb2 */;p.ground=false;const up=at(w,c0,Math.floor((p.y-1)/T));
   if(v<0&&up!=='H'&&at(w,c0,Math.floor((p.y+3)/T))==='H'){p.y=Math.floor((p.y+3)/T)*T;p.lad=false;p.ground=true;p.vy=0;}else if(v>0&&solidT(w,c0,Math.floor((p.y)/T))){p.lad=false;p.y=Math.floor(p.y/T)*T;p.ground=true;}else if(!body()&&at(w,c0,Math.floor((p.y-1)/T))!=='H')p.lad=false;
   if(q.jumpP){p.lad=false;p.buf=0;p.vy=q.y>.3?0:-PH.jump*.62;if(q.x)p.vx=Math.sign(q.x)*PH.run;ev(w,'jump',p.x,p.y);}return tail(w);}
  // dash: the button, or down + jump
