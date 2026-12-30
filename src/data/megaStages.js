@@ -87,5 +87,5 @@ const STAGES=[
  ['flat',6,{bare:1}],['hush','sigma4'],['crowd',15,9],['crowd',15,9,9],['crowd',15,8,18],['finish',-6]]},
 {k:'king',last:1,art:'bag',name:'The Bottom of the Bag',boss:'Lord Suckulon',who:'He never misses a spot',say:'',song:12,W:80,H:90,f:44,p:[
  ['flat',8,{bare:1,items:[['hp-big',6]]}],['flag'],['boss','king',{n:24,h:12,pre:[],plats:[[3,3,3],[18,3,3]]}]]},
-{k:'white',last:1,art:'bag',white:1,quiet:1,name:'What Is Left',boss:'The Storm',who:'',say:'',song:13,W:120,H:100,f:54,rh:26,n:84,F:0,x0:0,x1:0,p:[['flat',84,{bare:1}]]}];
+{k:'white',last:1,art:'bag',white:1,quiet:1,name:'What Is Left',boss:'The Storm',who:'',say:'',song:13,W:150,H:100,f:54,rh:26,n:108,F:0,x0:0,x1:0,p:[['flat',108,{bare:1}]]}];
 Object.assign(exports,{STAGES});

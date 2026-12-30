@@ -24,7 +24,7 @@ function attack(w,q){const p=w.p;if(p.hurt>0)p.hurt--;if(w.cutT>0&&--w.cutT===0)
  // the ray: hold and let go
  if(q.fire)p.ch++;else{if(p.ch>34&&!w.beamT){w.beamT=30;p.sw=null;p.dir0=p.dir;ev(w,'ray',p.x,p.y);}p.ch=0;}if(p.ch===34)ev(w,'charge',p.x,p.y,2);
  if(w.beamT>0){w.beamT--;p.dir=p.dir0;p.shootT=8;if(p.ground)p.vx*=.6;w.shake=Math.max(w.shake,4);if(w.beamT%6===0)cut(w,[10,360,-40,2],3,new Set(),'ray');}}
-function wound(w,b,d){if(b.inv>0||!w.bossOn||'stagger cut'.includes(b.st))return;b.hp-=d;b.inv=6;b.flash=5;if(b.hp<=0){b.hp=0;b.st='stagger';b.tt=0;b.beam=0;w.bad.length=w.foes.length=0;w.shake=14;ev(w,'stagger',b.x,b.y-b.h/2);}}
+function wound(w,b,d){if(b.inv>0||!w.bossOn||'stagger cut'.includes(b.st))return;b.hp-=d;b.inv=6;b.flash=11;if(b.hp<=0){b.hp=0;b.st='stagger';b.tt=0;b.beam=0;w.bad.length=w.foes.length=0;w.shake=14;ev(w,'stagger',b.x,b.y-b.h/2);}}
 // ---- the giants
 const wave=(w,b,sp)=>{for(const d of [-1,1])bad(w,'wave',b.x+d*b.w/2,b.F-6,d*sp,0,{r:8,d:4,ghost:true,life:110});};
 const pick=(w,b,L)=>{b.bag=b.bag?.length?b.bag:L.slice().sort(()=>w.rand()-.5);b.st=b.bag.pop();b.tt=0;b.n=0;};

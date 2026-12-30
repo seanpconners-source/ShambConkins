@@ -115,7 +115,7 @@ function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
  G.neck=(id,X,Y,w,g=x)=>HF.drawNeck(g,id,X,Y,w);
  // G.skin = a game's own look for the shared pieces, each returning false when its picture isn't there: btn(o,hot), panel(X,Y,w,h),
  // pad(id,X,Y,r,on,alpha) for the touch buttons by id and 'stick' / 'knob'
- G.skin=null;G.btn=o=>{const hot=G.pressId===o.id&&G.T-G.pressT<.16;const own=G.skin?.btn?.(o,hot);G.hits.push(V.button(x,{...o,hot,bare:!!own,pad:own>1?own:0}));};G.hit=(id,X,Y,w,h,on=true)=>{G.hits.push({id,X,Y,w,h,on});};
+ G.skin=null;G.btn=o=>{const hot=G.pressId===o.id&&G.T-G.pressT<.16;const own=G.skin?.btn?.(o,hot);G.hits.push(V.button(x,{...o,hot,bare:!!own,pad:own>1?own:0,ink:own?G.skin.ink?.(o):null}));};G.hit=(id,X,Y,w,h,on=true)=>{G.hits.push({id,X,Y,w,h,on});};
  G.dim=(a=.6)=>{x.fillStyle=`rgba(5,4,8,${a})`;x.fillRect(0,0,s.W,s.H);};
  // ---- song: a name in table/tunes.js, a song object (songs.js) or null. G.book = a song book (src/songFiles.js): a song object with
  //      folder:'slot' (or a list to try in order) plays the owner's recording from that folder, and itself when there is none

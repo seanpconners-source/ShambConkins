@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (next: v0.110.4)
+**Mega Mylo: after playing it on a real phone**
+- **The last level is bigger**: everything comes at you from both sides and from above until it buries you. Then you punch the ground, and then Lord Suckulon gets the beating he has coming. You can dash all the way through.
+- **You see and hear every hit**: bosses, mini-bosses and small enemies blink when they are hit, and Suckulon feels every blow.
+- **Bigger, brighter shots**: everything a boss throws is as easy to see as it should be. The shock waves of a landing are big and golden now, and the water that lifts you swirls.
+- **Each weapon has its own suit color**, and the weapon button shows which one is on. It stays away until you have a weapon to change to.
+- **The title comes the way it should**: music, menu, Mylo beams down, then the name. The boss card plays its whole tune.
+- Words on the golden buttons and in the bosses' speech boxes can be read again, the giants in Loki's level look right from the first moment, and Mylo screams for Amber when he falls.
+
 ## v0.110.3
 **Mega Mylo: the whole story written new**
 - **Every scene has been gone over, and most of it is new**: why Lord Suckulon does all this, where you are the whole time, why the nine machines matter, and what the armor's last power really costs.

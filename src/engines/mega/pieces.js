@@ -16,6 +16,6 @@ function makePieces(G,A){const x=G.x,cache=new Map();
  const drop=(X,Y,p)=>{const c=A.cell('beamdrop',p?'red':'blue');if(!c)return false;x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,X-9,Y-66,18,72);return true;};
  A.tinted=tinted;
  // everything the shared kit paints for this game
- const old=G.box;G.box=(X,Y,w,h,o={})=>{if(!box(o.bubble?'talk':'panel',X,Y,w,h,o.line&&/^#[0-9a-f]{6}$/i.test(o.line)?o.line:null))old(X,Y,w,h,o);};G.skin={btn:(o,hot)=>box(hot?'btn-hot':o.tone==='gold'?'btn-gold':'btn',o.X,o.Y+(hot?2:0),o.w,o.h,null,o.on===false?.45:1)?1:0,panel:(X,Y,w,h)=>box('panel',X,Y,w,h)};
+ const old=G.box;G.box=(X,Y,w,h,o={})=>{if(!box(o.bubble?'talk':'panel',X,Y,w,h,o.line&&/^#[0-9a-f]{6}$/i.test(o.line)?o.line:null))old(X,Y,w,h,o);};G.skin={btn:(o,hot)=>box(hot?'btn-hot':o.tone==='gold'?'btn-gold':'btn',o.X,o.Y+(hot?2:0),o.w,o.h,null,o.on===false?.45:1)?1:0,panel:(X,Y,w,h)=>box('panel',X,Y,w,h),ink:o=>o.tone==='gold'?'#ffe07a':'#fff'};
  return {tinted,box,rope,bar,streak,spark,drop};}
 Object.assign(exports,{makePieces});
