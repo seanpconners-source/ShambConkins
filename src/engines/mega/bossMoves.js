@@ -34,13 +34,15 @@ const MOVES={
   // up the wall, along the ceiling over your head, sparks down, then he lets go
   climb(w,b,p){const V0=half(b)?2.9:2.3,top=b.F-CEIL;b.pose=b.tt%8<4?'move1':'move2';if(b.n===0){if(b.tt===1){b.dir=sgn(b.x-(b.L+b.R)/2)||1;ev(w,'rev',b.x,b.y);}b.x+=b.dir*V0*1.2;if(b.dir>0?b.x>b.R-20:b.x<b.L+20){b.n=1;b.wall=b.dir;b.x=b.dir>0?b.R:b.L;b.y=b.F-20;}}
    else if(b.n===1){b.rot=-b.wall*PI/2;b.y-=V0;if(b.y<top+22){b.n=2;b.y=top;b.x-=b.wall*24;b.rot=PI;b.dir=-b.wall;b.wall=2;b.k0=b.tt;}}
-   else if(b.n===2){const k=b.tt-b.k0,d=p.x-b.x;b.dir=Math.abs(d)>6?Math.sign(d):b.dir;if(Math.abs(d)>4)b.x=clamp(b.x+Math.sign(d)*V0*.75,b.L+24,b.R-24);if(k%42===30&&k<150){bad(w,'zig',b.x,top+44,sgn(d)*1.1,3,{r:4,d:4,bounce:half(b)?3:1,life:150});ev(w,'zapp',b.x,top+40);}if(k>150&&Math.abs(d)<16||k>210){b.n=3;b.k0=b.tt;ev(w,'spin',b.x,top);}}
+   else if(b.n===2){const k=b.tt-b.k0,d=p.x-b.x;b.dir=Math.abs(d)>6?Math.sign(d):b.dir;if(Math.abs(d)>4)b.x=clamp(b.x+Math.sign(d)*V0*.75,b.L+24,b.R-24);if(k%42===30&&k<150){bad(w,'zig',b.x,top+44,sgn(d)*1.1,3,{r:4,d:4,bounce:half(b)?3:1,life:150});ev(w,'zapp',b.x,top+40);}if(k>100&&Math.abs(d)<16||k>160){b.n=3;b.k0=b.tt;ev(w,'spin',b.x,top);}}
    else if(b.n===3){b.pose='jump';if(b.tt-b.k0>16){b.rot=0;b.wall=0;b.n=4;b.y=top+46;b.vy=1;b.vx=0;}else b.x+=(w.t%2?.8:-.8);}
-   else if(fall(w,b)){wave(w,b,half(b)?3.2:2.5);idle(b);}},
+   else if(fall(w,b)){wave(w,b,half(b)?3.1:2.4);set(b,'daze');}},
+  // the tracks have to find the floor again
+  daze(w,b){b.pose=b.tt%12<6?'hurt':'idle';if(b.tt%9===0)ev(w,'smoke',b.x,b.y-30);if(b.tt>56)idle(b);},
   // the lights go out. His eye is all you see, and it comes at you twice
   dark(w,b,p){w.dim=b.tt<250;if(b.tt===1){ev(w,'dark',b.x,b.y);speak(w,b,'THE MALL IS NOW CLOSED');}b.pose=b.tt%8<4?'move1':'move2';if(b.tt<70){b.pose='idle';b.alpha=Math.max(0,1-b.tt/20);b.ghost=b.tt>12;if(b.tt===40){b.x=w.rand()<.5?b.L+26:b.R-26;b.dir=sgn(p.x-b.x);}}
    else if(b.tt<250){b.alpha=0;b.ghost=false;const k=(b.tt-70)%90;if(k===6){b.dir=sgn(p.x-b.x);ev(w,'rev',b.x,b.y);}if(k>34){b.x=clamp(b.x+b.dir*(half(b)?4.6:3.9),b.L+24,b.R-24);if(b.tt%5===0)ev(w,'tink',b.x-b.dir*18,b.F-3,1);}}
-   else{fade(b,1,16);b.pose='hurt';if(b.tt>320)idle(b);}}},
+   else{fade(b,1,16);b.pose='hurt';if(b.tt>330)idle(b);}}},
  grid:{
   // deleted here, back there, and at once a ring along the floor or a hand above it
   swap(w,b,p){b.pose='move1';if(b.tt<24)fade(b,0);else if(b.tt===24){const L=[b.L+44,(b.L+b.R)/2,b.R-44].filter(x=>Math.abs(x-p.x)>52&&Math.abs(x-b.x)>30);b.x=b.tx=L[w.rand()*L.length|0]??other(b,p.x)+(p.x<(b.L+b.R)/2?-44:44);ev(w,'zapp',b.x,b.y);}else if(b.tt<50)fade(b,1);else if(b.tt===62){const hi=w.rand()<.5;for(const d of [-1,1])bad(w,'line',b.x+d*24,b.F-(hi?22:6),d*3.7,0,{r:5,d:4,ghost:true,life:110});ev(w,'zap',b.x,b.y);}else if(b.tt>84){b.n=(b.sw=(b.sw||0)+1);if(b.sw%(half(b)?3:2))set(b,'swap');else idle(b);}},

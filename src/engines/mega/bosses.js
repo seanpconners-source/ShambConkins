@@ -41,7 +41,7 @@ const B={
    else if(b.st==='jump'){if(b.tt===1){b.vy=-5.4;b.vx=(b.x<(b.L+b.R)/2?1:-1)*2.5;}const f=gravity(w,b);b.pose='jump';if(b.tt===16||b.tt===24||b.tt===32&&half(b)){const [vx,vy]=aim(w,b.x,b.y-22,4.2);bad(w,'bullet',b.x,b.y-22,vx,vy,{r:3,d:3});ev(w,'bang',b.x,b.y);}if(f&&b.tt>10){b.vx=0;set(b,'idle');}}
    else if(b.st==='fan'){b.pose=b.tt%8<4?'attack1':'attack2';if(b.tt>14&&b.tt%8===0&&b.tt<64){bad(w,'bullet',b.x+b.dir*16,b.F-22,b.dir*4.2,-1.2+(b.tt-16)/48*2.1,{r:3,d:3});ev(w,'bang',b.x,b.y);}if(b.tt>86)set(b,'load');}}},
  // thank you, have a nice day
- mall:{w:42,h:46,hp:28,step(w,b){const p=w.p;if(b.st==='idle'){b.pose='idle';face(w,b);if(b.tt>(half(b)?26:46))next(w,b,['roll','zig','claw','roll','zig']);}
+ mall:{w:42,h:46,hp:26,step(w,b){const p=w.p;if(b.st==='idle'){b.pose='idle';face(w,b);if(b.tt>(half(b)?26:46))next(w,b,['roll','zig','claw','roll','zig']);}
    else if(b.st==='roll'){b.pose=b.tt%8<4?'move1':'move2';if(b.tt<20){if(b.tt===2)ev(w,'spin',b.x,b.y);}else{b.x+=b.dir*(half(b)?4.4:3.4);if(b.x<b.L+22||b.x>b.R-22){b.x=clamp(b.x,b.L+22,b.R-22);b.dir*=-1;w.shake=5;ev(w,'clang',b.x,b.y);if(++b.n>=2)set(b,'idle');}}}
    else if(b.st==='zig'){b.pose='attack1';if(b.tt===24||b.tt===44||b.tt===64&&half(b)){for(const s of half(b)?[-1,1]:[1])bad(w,'zig',b.x+b.dir*12,b.y-38,b.dir*3.1,s*2.7,{r:4,d:4,bounce:6,life:200});ev(w,'zapp',b.x,b.y);}if(b.tt>96)set(b,'idle');}
    else if(b.st==='claw'){b.pose='attack2';const k=b.tt%46;if(k===16){bad(w,'claw',b.x+b.dir*22,b.F-(Math.floor(b.tt/46)%2?20:7),b.dir*5,0,{r:7,d:4,life:60,ghost:true,fn:(w,q)=>{if(q.t===30)q.vx*=-1;}});ev(w,'launch',b.x,b.y);}if(b.tt>(half(b)?138:92))set(b,'idle');}}},
