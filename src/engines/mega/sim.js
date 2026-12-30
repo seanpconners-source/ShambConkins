@@ -6,6 +6,7 @@
 // 'X' = solid too, but a thing draws it (wrecked cars). Script: p.st 'script' = the story moves him (w.boss 'suck', end), p.force = the pose, w.hero = Loki.
 // Things (stage.things): jets (burst hydrants that lift you), talk + hint (lines at a place), capsule (Loki, gives a part), foes, movers, vanishing blocks, beams, pick-ups, cage, flags. Foes: mega/foes.js, bosses: mega/bosses.js.
 const T=16,clamp=(v,a,b)=>v<a?a:v>b?b:v,PH={run:1.45,acc:.32,jump:5.32,g:.262,fall:7,climb:1.35,slide:3.3,slideT:23,wall:1.15,kick:1.3,kickT:6,adT:15};
+const AM=()=>require('src/engines/mega/armour.js');
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const WEPS=['buster','auto','molten','pod','blades','draw','eye','rig','ring'];
 const COST={buster:0,auto:.45,molten:1.6,pod:3,blades:1.5,draw:1.2,eye:1.2,rig:3.4,ring:1.4};
@@ -15,7 +16,7 @@ function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,diff=null,seed=1,che
  for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;if(loki)require('src/engines/mega/loki.js').init(w);if(L.white)require('src/engines/mega/white.js').init(w);return w;}
 // a new try from w.check: what was found stays found, what lies behind you is over. door = you died in a boss's room and stand at its door again: nobody comes after you there
 // (and the weapons are full, megaShamb retry: there is no way to the door any more on which to find something)
-function again(w,gone,door){w.door=door||null;for(const q of w.things){if(gone.includes(q.x0+','+q.y0))q.got=true,q.t=99;if('flag talk capsule swarm chase ambush elite eater gloom forget hush'.split(' ').includes(q.k)&&Math.floor(q.x/T)<=w.check[0]){q.got=true;q.done=1;}if(door&&q.k==='foe'&&q.x<w.p.x+T){q.gone=1;if(q.once)q.done=true;}}}
+function again(w,gone,door){w.door=door||null;for(const q of w.things){if(gone.includes(q.x0+','+q.y0))q.got=true,q.t=99;if(!(q.k==='capsule'&&q.hid)&&'flag talk capsule swarm chase ambush elite eater gloom forget hush'.split(' ').includes(q.k)&&Math.floor(q.x/T)<=w.check[0]){q.got=true;q.done=1;}if(door&&q.k==='foe'&&q.x<w.p.x+T){q.gone=1;if(q.once)q.done=true;}}}
 const ev=(w,n,x,y,a,b)=>{w.ev.push([n,x,y,a,b]);};
 const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?w.T[0][c]:r>=w.H?' ':w.T[r][c];
 const SOL='#<>C%X';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
@@ -30,7 +31,7 @@ function move(w,b,hw,h,vx,vy,o={}){const out={side:0,floor:null,ceil:false};let 
   if(best<1e9){ny=best;out.floor=on;}}
  b.y=ny;return out;}
 const dmgAt=(w,x0,y0,x1,y1,s)=>{let r=null;for(let c=Math.floor(x0/T);c<=Math.floor(x1/T);c++)for(let q=Math.floor(y0/T);q<=Math.floor(y1/T);q++){const k=at(w,c,q);if(s.includes(k))r=k;}return r;};
-function hurt(w,n,x,kind=''){const p=w.p;if(p.inv>0||w.over||p.st!=='play'||p.ram>0||w.god)return false;w.hitT=w.t;p.hp-=Math.max(1,Math.round(n*w.hard));if(w.boss?.lose)p.hp=Math.max(1,p.hp);if(w.loki&&p.hp>0){p.hp+=Math.round(n*w.hard)*.65;p.inv=44;w.shake=5;ev(w,'hurt',p.x,p.y-12,kind);return true;}p.inv=78;p.hurt=20;p.lad=false;p.sl=0;p.ch=0;p.vx=(x==null?-p.dir:Math.sign(p.x-x)||-p.dir)*1.1;p.vy=-1.8;w.shake=6;ev(w,'hurt',p.x,p.y-12,kind);if(p.hp<=0){p.hp=0;die(w,kind);}return true;}
+function hurt(w,n,x,kind=''){const p=w.p;if(p.inv>0||w.over||p.st!=='play'||p.ram>0||w.god)return false;w.hitT=w.t;n=AM().soften(w,n);if(!n){p.inv=54;w.shake=5;ev(w,'shield',p.x,p.y-12);return true;}p.hp-=Math.max(1,Math.round(n*w.hard));if(w.boss?.lose)p.hp=Math.max(1,p.hp);if(w.loki&&p.hp>0){p.hp+=Math.round(n*w.hard)*.65;p.inv=44;w.shake=5;ev(w,'hurt',p.x,p.y-12,kind);return true;}p.inv=78;p.hurt=20;p.lad=false;p.sl=0;p.ch=0;p.vx=(x==null?-p.dir:Math.sign(p.x-x)||-p.dir)*1.1;p.vy=-1.8;w.shake=6;ev(w,'hurt',p.x,p.y-12,kind);if(p.hp<=0){p.hp=0;die(w,kind);}return true;}
 // story and easy: a fall (or the steel) costs a little and he stands where he last stood safely. false = this one is the end
 function saved(w,why){const p=w.p,D=w.D;if(!D.pit||why!=='pit'&&why!=='burnt'||w.L.white||w.loki||p.st!=='play'||p.hp<=D.pit)return false;p.hp-=D.pit;w.hitT=w.t;p.inv=120;p.hurt=p.sl=p.ads=p.kt=0;p.lad=p.ad=false;p.vx=0;
  const lv=w.things.find(q=>q.k==='lava'&&q.act&&p.x>q.x&&p.x<q.x+q.w);if(lv){/* what rises behind him sinks back and throws him up */lv.y=Math.min(lv.y0,lv.y+5*T);p.vy=-6.8;p.y=Math.min(p.y,lv.y-4);p.ground=false;ev(w,'rescued',p.x,p.y);return true;}
@@ -45,7 +46,7 @@ const floorAt=(w,x,y)=>{for(let r=Math.floor(y/T);r<w.H;r++)if(solidT(w,Math.flo
 const muzzle=p=>p.sl||p.ads?[13,8]:p.lad?[12,19]:p.wall?[10,19.5]:!p.ground?[13,22.5]:Math.abs(p.vx)>.4?[13,17.8]:[11,18.3];
 function shoot(w,lv){const p=w.p,k=w.weps[w.wep],mine=w.shots.filter(s=>s.k===k).length,[gx,gy]=muzzle(p),y=p.y-gy,x=p.x+p.dir*gx;if(k!=='buster'&&w.en[k]<COST[k]){ev(w,'empty',x,y);return;}
  const add=o=>w.shots.push({k,x:hitWall(w,x-1,y-1,x+1,y+1)?p.x:x,y,vx:p.dir*5.4,vy:0,w:8,h:7,d:1,t:0,life:70,dir:p.dir,...o});
- if(k==='buster'){if(lv>=2)add({lv:2,d:5,w:15,h:17,vx:p.dir*6,pierce:1});else if(lv===1)add({lv:1,d:2,w:10,h:11});else{if(mine>=3)return;add({lv:0});}}
+ if(k==='buster'){if(lv===3){/* Loki's arms: goes through whatever is in the way, two small ones wind round it */add({lv:3,d:8,w:26,h:26,vx:p.dir*6.6,pierce:9,life:90});for(const s of [-1,1])add({lv:1,side:s,d:1.4,w:9,h:9,vx:p.dir*6.6,y0:y,life:80,pierce:3});}else if(lv>=2)add({lv:2,d:5,w:15,h:17,vx:p.dir*6,pierce:1});else if(lv===1)add({lv:1,d:2,w:10,h:11});else{if(mine>=(w.parts.arm?4:3))return;add({lv:0});}}
  else if(k==='auto'){if(mine>=8)return;add({y:y+(w.t%8<4?-3:3),vx:p.dir*7.4,d:.8,w:5,h:2});}
  else if(k==='molten'){if(mine>=2)return;add({vx:p.dir*2.6,vy:-3.4,g:.2,d:2,w:6,h:6,life:140});}
  else if(k==='pod'){const o=w.shots.filter(s=>s.k==='pod'&&s.orb);if(o.length){for(const s of o){s.orb=false;s.vx=p.dir*4.2;s.vy=0;s.life=s.t+90;}ev(w,'shot',x,y,k,1);return;}for(let i=0;i<4;i++)add({orb:true,a:i*Math.PI/2,d:2,w:6,h:8,life:420,pierce:3});}
@@ -59,6 +60,7 @@ function boom(w,x,y,s=1){ev(w,'boom',x,y,s);}
 function stepShots(w){const p=w.p,B=require('src/engines/mega/bosses.js');for(let i=w.shots.length-1;i>=0;i--){const s=w.shots[i];s.t++;if(s.orb){s.a+=.11;s.x=p.x+Math.cos(s.a)*24;s.y=p.y-11+Math.sin(s.a)*20;if(p.st!=='play')s.t=1e9;}
   else{if(s.g)s.vy+=s.g;if(s.back){if(s.t===12)s.vy*=-1;if(s.t>s.back){const dx=p.x-s.x,dy=p.y-12-s.y,d=Math.hypot(dx,dy)||1;s.vx+=(dx/d*5.4-s.vx)*.14;s.vy+=(dy/d*5.4-s.vy)*.14;if(d<12){w.shots.splice(i,1);continue;}}}
    if(s.home){let best=null,bd=130;for(const f of w.foes.concat(w.boss&&w.bossOn?[w.boss]:[])){if(f.dead||f.hidden)continue;const d=Math.hypot(f.x-s.x,f.y-(f.h||20)/2-s.y);if(d<bd){bd=d;best=f;}}if(best){const dx=best.x-s.x,dy=best.y-(best.h||20)/2-s.y,d=Math.hypot(dx,dy)||1;s.vx+=(dx/d*5-s.vx)*.13;s.vy+=(dy/d*5-s.vy)*.13;}}
+   if(s.side)s.y=s.y0+Math.sin(s.t*.3)*15*s.side;else AM().steer(w,s);
    s.x+=s.vx;s.y+=s.vy;const wall=hitWall(w,s.x-s.w/2,s.y-s.h/2,s.x+s.w/2,s.y+s.h/2);
    if(wall&&!s.back){if(wall.c!=null&&at(w,wall.c,wall.r)==='%'&&(s.lv>=1||s.d>=2)){w.T[wall.r][wall.c]=' ';ev(w,'break',(wall.c+.5)*T,(wall.r+.5)*T);}
     if(s.k==='molten'){w.fire.push({x:s.x,y:Math.min(floorAt(w,s.x-Math.sign(s.vx)*4,s.y-8),s.y+24),t:0,life:110});ev(w,'splash',s.x,s.y);w.shots.splice(i,1);continue;}
@@ -66,7 +68,7 @@ function stepShots(w){const p=w.p,B=require('src/engines/mega/bosses.js');for(le
     else if(!s.home||s.t>10){ev(w,'tink',s.x,s.y);w.shots.splice(i,1);continue;}}}
   if(s.t>s.life){w.shots.splice(i,1);continue;}let gone=false;
   for(const f of w.foes){if(f.dead||f.hidden||Math.abs(f.x-s.x)>(f.w+s.w)/2||s.y+s.h/2+3<f.y-f.h||s.y-s.h/2-3>f.y||s.seen?.has(f))continue;if(f.block&&f.block(w,f,s)){ev(w,'tink',s.x,s.y,1);if(!s.orb&&!s.back){s.vx*=-.8;s.vy=-3;s.life=s.t+14;s.seen=new Set(w.foes);}continue;}
-   strike(w,f,s.d,s.dir);if(s.pierce){(s.seen=s.seen||new Set()).add(f);if(--s.pierce<=0&&!(s.lv===2&&f.dead))gone=true;}else gone=true;if(gone)break;}
+   strike(w,f,s.d,s.dir);if(s.pierce){(s.seen=s.seen||new Set()).add(f);if(--s.pierce<=0&&!(s.lv>=2&&f.dead))gone=true;}else gone=true;if(gone)break;}
   if(!gone&&w.boss&&w.bossOn&&!w.boss.dead&&B.touch(w,w.boss,s))gone=true;if(gone&&!s.back)w.shots.splice(i,1);else if(gone)s.t=Math.max(s.t,s.back+1);}
  for(let i=w.fire.length-1;i>=0;i--){const f=w.fire[i];f.t++;if(f.t>f.life){w.fire.splice(i,1);continue;}if(f.t%14===1){for(const q of w.foes)if(!q.dead&&Math.abs(q.x-f.x)<q.w/2+10&&Math.abs(q.y-f.y)<18)strike(w,q,1.2,1);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-f.x)<w.boss.w/2+8&&w.boss.y>f.y-14)B.wound(w,w.boss,1,'molten');}}}
 function strike(w,f,d,dir=1){if(f.st==='fall')return;f.hp-=d;f.flash=f.elite?11:6;if(f.k==='hornet'&&f.hp<=0){f.st='fall';f.tt=0;f.vy=-1.6;f.soft=1;f.fly=1;w.bad.length=0;w.score+=f.pts;boom(w,f.x,f.y-16,1.8);ev(w,'shotdown',f.x,f.y);return;}if(f.hp<=0){f.dead=true;w.score+=f.pts||100;boom(w,f.x,f.y-f.h/2,f.big?1.5:1);const r=w.rand()/(w.loki?1:w.D.drops);if(w.loki)require('src/engines/mega/loki.js').killed(w);else if(f.drop)drop(w,f.drop,f.x,f.y-8);else if(r<.34)drop(w,r<.05?'hp-big':r<.17?'hp-small':r<.2?'en-big':r<.27?'en-small':'bolt',f.x,f.y-8);}else ev(w,'hit',f.x,f.y-f.h/2);void dir;}
@@ -77,7 +79,7 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  const z=zoneAt(w,p.x,p.y),lock=w.lock>0;if(lock){w.lock--;q={x:w.walk||0,y:0};}
  if(q.jumpP)p.buf=8;else if(p.buf>0)p.buf--;
  // charge: hold fire with the buster
- const wk=w.weps[w.wep];if(w.loki){if(!lock)require('src/engines/mega/loki.js').attack(w,q);if(p.st!=='play')return;}else if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){if(q.fireP)shoot(w,0);if(q.fire)p.ch++;else{if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}if(p.ch===27)ev(w,'charge',p.x,p.y,1);if(p.ch===67)ev(w,'charge',p.x,p.y,2);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
+ const wk=w.weps[w.wep];if(w.loki){if(!lock)require('src/engines/mega/loki.js').attack(w,q);if(p.st!=='play')return;}else if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){const c0=p.ch,A2=w.parts.arm;if(q.fireP)shoot(w,0);if(q.fire)p.ch=Math.min(A2?150:999,p.ch+(A2&&w.t%2?2:1));else{if(A2&&p.ch>132)shoot(w,3);else if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}for(const [at,n] of [[26,1],[66,2],[132,3]])if(c0<=at&&p.ch>at&&(n<3||A2))ev(w,'charge',p.x,p.y,n);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
  const g=PH.g*(z?.g??1)*(w.gk??1);
  if(p.ram>0){p.ram--;const m=move(w,p,7,22,p.dir*5.4,0,{});if(m.side){const c=Math.floor((p.x+p.dir*9)/T);let br=false;for(const r of [Math.floor((p.y-4)/T),Math.floor((p.y-18)/T)])if(at(w,c,r)==='%'){w.T[r][c]=' ';br=true;ev(w,'break',(c+.5)*T,(r+.5)*T);}if(!br)p.ram=0;}for(const f of w.foes)if(!f.dead&&Math.abs(f.x-p.x)<f.w/2+16&&f.y>p.y-24&&f.y-f.h<p.y&&w.t%4===0)strike(w,f,2.5,p.dir);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-p.x)<w.boss.w/2+14&&w.boss.y>p.y-24&&w.boss.y-w.boss.h<p.y)require('src/engines/mega/bosses.js').wound(w,w.boss,3,'rig');p.ground=!!m.floor;p.vy=0;p.vx=p.dir*2;return tail(w);}
  // ladders
@@ -128,7 +130,7 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
   else if(q.k==='item'){if(!q.got&&Math.abs(q.x-p.x)<13&&Math.abs(q.y-8-(p.y-11))<18){q.got=true;take(w,q.i,q.x,q.y);}}
   else if(q.k==='jet'){const k=(tt+(q.ph||0))%q.per;q.on=k<q.len;q.warn=!q.on&&k>q.per-30;if(k===0&&Math.abs(q.x-p.x)<230)ev(w,'jet',q.x,q.y);if(q.on&&p.st==='play'&&Math.abs(p.x-q.x)<13&&p.y<=q.y+3&&p.y>q.y-q.h){p.lad=false;p.sl=p.ads=0;p.ad=false;p.cut=false;p.coy=0;p.ground=false;p.vy=Math.max(-4.3,Math.min(p.vy,1)-.62);if(tt%6===0)ev(w,'wet',p.x,p.y);}}
   else if(q.k==='talk'){if(!q.got&&p.x>q.x&&p.st==='play'&&(p.ground||q.air)){q.got=true;ev(w,'talk',p.x,p.y,q.id);}}
-  else if(q.k==='capsule'){if(!q.got&&Math.abs(q.x-p.x)<9&&Math.abs(q.y-p.y)<20&&p.ground&&p.st==='play'){q.got=true;q.t=0;p.x=q.x;p.vx=0;p.dir=1;p.inv=190;w.lock=150;w.walk=0;p.hp=p.max;w.parts={...w.parts,[q.part]:1};ev(w,'part',q.x,q.y,q.part);}}
+  else if(q.k==='capsule'){if(!q.got&&Math.abs(q.x-p.x)<9&&Math.abs(q.y-p.y)<20&&p.ground&&p.st==='play')AM().enter(w,q);else if(q.done)q.t++;}
   // the road shuts and THE HORNET comes down; shot down, it falls through the road, and so do you: wall kicks bring you out
   else if(q.k==='ambush'){if(!q.st){if(!q.got&&p.x>q.x&&p.x<q.R&&p.ground&&p.st==='play'){q.st=1;q.t=0;w.hold={L:q.L,R:q.R,F:q.F,x:q.R-60};w.foes.length=w.bad.length=0;ev(w,'ambush',q.R-60,q.F-90);}}
    else if(q.st===1){if(q.t===50){const f=require('src/engines/mega/foes.js').spawn(w,'hornet',q.R-54,q.F-250,{now:1,high:1});f.A=q;f.y=f.y0=q.F-250;q.f=f;w.foes.push(f);}if(q.f){w.hold.x=q.f.x;if(q.f.st==='fall'){q.st=2;q.t=0;}}}
@@ -151,5 +153,5 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
   else if(q.k==='foe'){if(!q.live&&(q.once?!q.done:true)){const d=Math.abs(q.x-p.x);if(d<(w.seeW||230)&&d>(q.near||60)&&Math.abs(q.y-p.y)<(w.seeH||170)&&(!q.gone||w.t-q.gone>400&&d>200)){q.live=true;q.done=true;const F=require('src/engines/mega/foes.js');const f=F.spawn(w,q.f,q.x,q.y,q);f.src=q;w.foes.push(f);if(w.D.twin&&!w.loki)F.twin(w,f);}}}}
  for(const [k,t] of w.crumb){const n=t+1;w.crumb.set(k,n);const [c,r]=k.split(',').map(Number);if(n===44){w.T[r][c]=' ';ev(w,'break',(c+.5)*T,(r+.5)*T);}else if(n>240){if(Math.abs(p.x-(c+.5)*T)>14||Math.abs(p.y-(r+.5)*T)>26){w.T[r][c]='C';w.crumb.delete(k);}}}
  for(let i=w.drops.length-1;i>=0;i--){const d=w.drops[i];d.t++;d.vy=Math.min(4,d.vy+.2);const ny=d.y+d.vy,f=hitWall(w,d.x-4,ny,d.x+4,ny+7);if(f&&d.vy>0)d.vy=0;else d.y=ny;if(Math.abs(d.x-p.x)<14&&Math.abs(d.y-(p.y-10))<18&&p.st==='play'){take(w,d.k,d.x,d.y);w.drops.splice(i,1);}else if(d.t>420||d.y>w.H*T+40)w.drops.splice(i,1);}}
-function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;if(w.L.white){require('src/engines/mega/white.js').step(w,q);return;}const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');if(w.frz>0){/* a finisher of Loki's: only he moves */w.frz--;stepHero(w,{x:0,y:0});return;}stepThings(w);stepHero(w,q);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
+function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;if(w.cap){AM().scene(w,q);return;}if(w.L.white){require('src/engines/mega/white.js').step(w,q);return;}const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');if(w.frz>0){/* a finisher of Loki's: only he moves */w.frz--;stepHero(w,{x:0,y:0});return;}stepThings(w);if(w.cap)return;stepHero(w,q);AM().wear(w);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
 Object.assign(exports,{isMarked,muzzle,T,PH,WEPS,COST,make,again,saved,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
