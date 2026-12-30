@@ -104,7 +104,15 @@ def double(q):
 def nogreen(a):
     # what the green paper left at KC's edges (kit 13): nothing about her is green
     c=a[...,:3].astype(int);go=(c[...,1]>c[...,0]+12)&(c[...,1]>c[...,2]+12);a[...,1][go]=np.maximum(c[...,0],c[...,2])[go]
+def snap(im):
+    # GPT's scenes stand on a grid of 4 px in 96 colours; one that came soft (hundreds of thousands of colours) is put on the same grid.
+    # Colours are picked from the colours there are, not from how much of each: or a small bright spot loses its own
+    im=im.convert('RGB')
+    if len(im.getcolors(1<<24) or [])<5000:return im
+    q=im.resize((im.width//4,im.height//4),Image.BOX);u=np.unique(np.array(q).reshape(-1,3)//6*6+3,axis=0).astype(np.uint8);pal=Image.fromarray(u[None],'RGB').quantize(192,method=Image.MEDIANCUT,kmeans=4)
+    return q.quantize(palette=pal,dither=Image.NONE).convert('RGB').resize(im.size,Image.NEAREST)
 def scene(im,n):
+    im=snap(im)
     if im.height>900:return im.convert('RGB')  # repaint.py's ocp + cygnus: already whole and unpressed
     a=np.array(im.convert('RGB'));e=END.get(n,900);k=FLAT.get(n,1);b=a[e+14:890:4,16:-16:4].astype(float).mean(-1)
     if e<880 and (len(b)<4 or np.abs(np.diff(b[:,:b.shape[1]//8*8].reshape(len(b),-1,8).mean(2),axis=1)).mean()>7.5):e=900;k=1  # repainted: no strip any more, nothing squeezed

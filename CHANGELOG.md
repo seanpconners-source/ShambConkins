@@ -2,11 +2,13 @@
 
 ## Unreleased (next: v0.110.3)
 **Mega Mylo: the whole story written new**
-- **Every scene has been gone over, and most of it is new**: why Lord Suckulon does all this, where you are the whole time, why the nine machines matter, and what the last gate really costs.
+- **Every scene has been gone over, and most of it is new**: why Lord Suckulon does all this, where you are the whole time, why the nine machines matter, and what the armor's last power really costs.
 - **Everything at the end is there from the beginning**: the couch, the bark, the ball. And he should have looked behind the couch.
 - KC jumps in after him. Loki makes an entrance. Bowlzo has had enough one day.
 - At the end of the first level Suckulon and Bowlzo beam themselves out, and Loki stands there alone.
-- 195 new lines, all of them spoken.
+- About 200 new lines, all of them spoken.
+- **The big moment takes its time now**: the photograph stays until everything is dark, then one word in the silence, and the lightning strikes with the scream.
+- When it's all over, there is one more line, and one more of them on the couch.
 - Five story pictures were still pressed flat (the campfire, the mall, the office, the ghost ship, the grid). They're square now, the way they were painted.
 
 **Mega Mylo: the opening, the pictures, the faces**
@@ -15,12 +17,12 @@
 - **Every story picture is shown whole and in its own shape on every screen**, with the words underneath. A few of the older ones had been pressed flat; they're right now.
 - **Faces in the talks fit the moment**: no armour before the dogs have found it, and scared, hurt, shouting, crying or beaten up when that's how it is. Sean and Amber have faces too.
 - **A picture for the quiet moment after every boss**, nine of them, and ten new faces for the talks.
-- Mylo and KC have their real colours: black, not brown.
+- Mylo and KC have their real colours: black, not brown. Twenty pictures were painted again for them and for Amber.
 - **52 more painted pictures**: prison cages and prisoners, boss gates, trucks, the mine railway, lifts, presses, lasers, electric fences, water jets, molten steel, fire and smoke, every enemy shot and special weapon, and Loki on one knee holding the ground with his sword while Suckulon breathes in.
 - The metal dragon breathes real fire out of its mouth. Prisoners come up to the bars on the side you're coming from.
 - "Mega Mylo!" rings through a stone hall now, with a light echo that walks from side to side.
 - **A new narrator tells the story**: a quiet, warm British voice.
-- Sean's and Amber's lines come from new recordings of their real voices: clearer, and much more like them. Amber's follow the way she really talks, and one word is really her.
+- Sean's and Amber's lines come from new recordings of their real voices: clearer, and much more like them. Amber's follow the way she really talks.
 - The big pictures in the last fight fit the Fold held sideways and upright phones.
 
 ## v0.110.2
