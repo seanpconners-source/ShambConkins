@@ -191,3 +191,18 @@ dialog::backdrop{background:#0a0403cc}#pot path[stroke-width="18"]{stroke:#8b645
 button.trk{width:100%;font:inherit;border:0;cursor:pointer}.trk small{overflow:hidden;text-overflow:ellipsis}
 .stops{list-style:none;margin:16px 0 4px;padding:0;text-align:left}.stops li{position:relative;padding:0 0 16px 28px;line-height:1.35}.stops li::before{content:"";position:absolute;left:3px;top:5px;width:11px;height:11px;border-radius:50%;background:#d9c3be}.stops li::after{content:"";position:absolute;left:8px;top:20px;bottom:-1px;width:1.5px;background:#d9c3be}.stops li:last-child::after{display:none}.stops li:first-child::before{background:#a5152c;box-shadow:0 0 0 4px #a5152c33}.stops b{display:block;font-size:17px}.stops span{font-size:15.5px;color:#6b4a4a}#db .tip a{color:#8c1226;font-weight:600;text-underline-offset:3px}
 @media(prefers-color-scheme:dark){.stops li::before,.stops li::after{background:#5b443e}.stops li:first-child::before{background:#e0475c}.stops span{color:var(--mute)}#db .tip a{color:var(--rose)}}
+
+/* a bag just landed: the truck, their door and the bag, over the dashboard */
+#came{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;overflow:auto;overscroll-behavior:contain;animation:camein .5s both}#came[hidden]{display:none}#came.bye{opacity:0;transition:opacity .35s}@keyframes camein{from{opacity:0}}
+.came{overflow:hidden}.came #fx{z-index:21}
+.cw{min-height:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);text-align:center;padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+#cameh{font-size:clamp(34px,7.4vw,64px);line-height:1.05;margin:0}
+.cr{width:100%}#came #road{display:block;opacity:1;transform:none;width:100%;height:auto;aspect-ratio:618/330;margin:0;border-radius:22px;max-height:46vh}
+.cb{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;opacity:0;transform:translateY(24px) scale(.94)}#came.in .cb{opacity:1;transform:none;transition:opacity .5s 5.6s,transform .9s 5.6s var(--spring)}
+.cbag{display:flex;align-items:center;gap:18px;text-align:left}.cbag img,.cbag svg{height:clamp(96px,20vh,168px);width:auto;filter:drop-shadow(0 14px 18px #0007)}.cbag b{display:block;font:400 clamp(25px,4.6vw,38px)/1.1 var(--head)}.cbag span{display:block;font-size:17px;line-height:1.4;margin-top:4px;color:#f1dcd6}
+#came[data-n="2"] .cbag img,#came[data-n="3"] .cbag img{height:clamp(72px,13vh,120px)}
+.cg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.cg .line{background:none;color:#fff;border-color:#ffffff66}
+@media(max-width:560px){.cg{width:100%}.cg button{flex:1 1 auto;padding:0 16px;min-height:54px}#came #road{aspect-ratio:618/380}}
+@media(min-width:901px){#came #road{aspect-ratio:1000/400}}
+@media(max-height:480px) and (orientation:landscape){.cw{display:grid;grid-template-columns:1.15fr 1fr;gap:10px 28px;align-content:center;max-width:none}.cr{grid-row:1/4;align-self:center}#came #road{max-height:none;aspect-ratio:618/420}#cameh{font-size:31px;text-align:left;align-self:end}.cb{justify-content:flex-start;gap:8px 24px}.cbag img,.cbag svg{height:88px}.cg{justify-content:flex-start}.cg button{min-height:46px;padding:0 18px;font-size:16px}}
+#cameh:focus{outline:none}@media(min-width:901px){#came[data-n="3"] .cw{max-width:1180px}#came[data-n="3"] #road{max-height:38vh}#came[data-n="3"] .cb{gap:12px 28px}#came[data-n="3"] .cbag{gap:12px}#came[data-n="3"] .cbag b{font-size:28px}#came[data-n="3"] .cbag span{font-size:15.5px}}
