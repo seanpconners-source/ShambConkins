@@ -6,6 +6,7 @@
 - **You see and hear every hit**: bosses, mini-bosses and small enemies blink when they are hit, and Suckulon feels every blow.
 - **Bigger, brighter shots**: everything a boss throws is as easy to see as it should be. The shock waves of a landing are big and golden now, and the water that lifts you swirls.
 - **Each weapon has its own suit color**, and the weapon button shows which one is on. It stays away until you have a weapon to change to.
+- **Winning a weapon** shows you the weapon and Mylo in its color, and what it's good for.
 - **The title comes the way it should**: music, menu, Mylo beams down, then the name. The boss card plays its whole tune.
 - Words on the golden buttons and in the bosses' speech boxes can be read again, the giants in Loki's level look right from the first moment, and Mylo screams for Amber when he falls.
 

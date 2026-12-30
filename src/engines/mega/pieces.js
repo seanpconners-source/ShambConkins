@@ -16,6 +16,8 @@ function makePieces(G,A){const x=G.x,cache=new Map();
  const drop=(X,Y,p)=>{const c=A.cell('beamdrop',p?'red':'blue');if(!c)return false;x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,X-9,Y-66,18,72);return true;};
  A.tinted=tinted;
  // everything the shared kit paints for this game
- const old=G.box;G.box=(X,Y,w,h,o={})=>{if(!box(o.bubble?'talk':'panel',X,Y,w,h,o.line&&/^#[0-9a-f]{6}$/i.test(o.line)?o.line:null))old(X,Y,w,h,o);};G.skin={btn:(o,hot)=>box(hot?'btn-hot':o.tone==='gold'?'btn-gold':'btn',o.X,o.Y+(hot?2:0),o.w,o.h,null,o.on===false?.45:1)?1:0,panel:(X,Y,w,h)=>box('panel',X,Y,w,h),ink:o=>o.tone==='gold'?'#ffe07a':'#fff'};
+ const old=G.box;G.box=(X,Y,w,h,o={})=>{if(!box(o.bubble?'talk':'panel',X,Y,w,h,o.line&&/^#[0-9a-f]{6}$/i.test(o.line)?o.line:null))old(X,Y,w,h,o);};G.skin={btn:(o,hot)=>box(hot?'btn-hot':o.tone==='gold'?'btn-gold':'btn',o.X,o.Y+(hot?2:0),o.w,o.h,null,o.on===false?.45:1)?1:0,panel:(X,Y,w,h)=>box('panel',X,Y,w,h),ink:o=>o.tone==='gold'?'#ffe07a':'#fff',face};
+ // the steel frame round the face of who's talking: its white strip of light takes his colour
+ const rims=new Map();function face(X,Y,z,col){const im=A.pic('face-frame');if(!im)return false;let q=rims.get(col);if(!q){q=document.createElement('canvas');q.width=im.naturalWidth;q.height=im.naturalHeight;const g=q.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const D=g.getImageData(0,0,q.width,q.height),d=D.data,n=parseInt(String(col).slice(1),16),C=[n>>16,n>>8&255,n&255];for(let i=0;i<d.length;i+=4){const hi=Math.max(d[i],d[i+1],d[i+2]),lo=Math.min(d[i],d[i+1],d[i+2]);if(lo>205&&hi-lo<32)for(let j=0;j<3;j++)d[i+j]=C[j]*d[i+j]/255;}g.putImageData(D,0,0);rims.set(col,q);}const k=(z+8)/256;x.save();x.globalAlpha=1;x.imageSmoothingEnabled=false;x.drawImage(q,X-4,Y-4,z+8,z+8);x.restore();return true;}
  return {tinted,box,rope,bar,streak,spark,drop};}
 Object.assign(exports,{makePieces});

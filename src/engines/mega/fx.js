@@ -34,7 +34,7 @@ function makeFx(G,A,SK){const {x}=G,cache=new Map(),canvas=(w,h)=>{const c=docum
   for(let j=0;j<6;j++){const u=(t*2.6+j/6)%1,im=A.tinted?.('bits',j%2?'shard1':'shard2',j%3?'#ffe9a8':'#c8a070');if(im){x.globalAlpha=al*(1-u);const z=5+j%3*2;x.drawImage(im,b.x-d*(u*30+4)+Math.sin(j*7)*5-z/2,F-u*(16+j*3)-3-z/2,z,z);}}
   x.globalAlpha=1;x.restore();return true;}
  // where he comes down: the floor lights up from his feet to both sides
- function thump(X,F,u,k=1){const a=piece('foe-shots','wave',GOLD);if(!a)return;x.save();x.imageSmoothingEnabled=false;put(a,X,F-6*k*(1-u*.6),(30+130*Math.sqrt(u))*k,(18*(1-u)+4)*k,1-u);x.restore();}
+ function thump(X,F,u,k=1){const c=A.cell('thump','t'+(1+Math.min(3,Math.floor(u*4))));if(c){const z=SK*k;x.save();x.imageSmoothingEnabled=false;x.globalAlpha=clamp((1-u)*3,0,1);x.translate(X,F+1);x.scale(z,z);x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.foot[0],-c.foot[1],c.w,c.h);x.restore();return;}const a=piece('foe-shots','wave',GOLD);if(!a)return;x.save();x.imageSmoothingEnabled=false;put(a,X,F-6*k*(1-u*.6),(30+130*Math.sqrt(u))*k,(18*(1-u)+4)*k,1-u);x.restore();}
  // two bands of the painted water winding upward round the jet. The half behind it first (front=false), then the half before it. k .3 = only bubbling, 1 = full
  function swirl(ox,by,hh,t,front,k=1){const c=A.cell('jet-swirl','w'+(1+Math.floor(t*12)%3));x.save();x.imageSmoothingEnabled=false;
   if(c){/* the painted one: back half and front half are the left and the right cell row */const q=front?c:A.cell('jet-swirl','b'+(1+Math.floor(t*12)%3)),wd=44*(.6+.4*k),ch=wd*q.h/q.w;x.globalAlpha=k<1?.7:1;x.beginPath();x.rect(ox-40,by-hh,80,hh);x.clip();for(let Y=by+((-t*150)%ch);Y>by-hh-ch;Y-=ch)x.drawImage(q.im,q.sx,q.sy,q.sw,q.sh,ox-wd/2,Y-ch,wd,ch+.4);x.restore();return true;}
@@ -43,5 +43,7 @@ function makeFx(G,A,SK){const {x}=G,cache=new Map(),canvas=(w,h)=>{const c=docum
   // drops that fly up with it
   for(let j=0;j<Math.round(9*k);j++){const v=(t*(1.1+j%3*.25)+j*.137)%1,a=v*11+j*2.3,s=Math.sin(a);if(s>0!==front)continue;const im=A.tinted?.('bits','orb',j%3?'#bfeaff':'#ffffff'),z=2.6+j%3*1.1;if(im){x.globalAlpha=(front?1:.55)*(1-v*.4);x.drawImage(im,ox+Math.cos(a)*(15+j%3*3)*(.6+.4*k)-z/2,by-v*hh-z/2,z,z);}}
   x.globalAlpha=1;x.restore();return true;}
- return {piece,suit,shot,shock,thump,swirl,SUITS,LIFT};}
+ // holding the fire button: energy flies into him (false = not painted yet)
+ function charge(X,Y,full,t){const c=A.cell('charge',(full?'f':'c')+(1+Math.floor(t*14)%4));if(!c)return false;const z=SK*(full?1.08:.92);x.save();x.imageSmoothingEnabled=false;x.translate(X,Y);x.scale(z,z);x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.w/2,-c.h/2,c.w,c.h);x.restore();return true;}
+ return {piece,suit,shot,shock,thump,swirl,charge,SUITS,LIFT};}
 Object.assign(exports,{makeFx,SUITS,LIFT});
