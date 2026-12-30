@@ -2,7 +2,7 @@
 // frames a1 a2 a3 shoot (f.fr picks one). A block(w,f,shot) that returns true turns a shot away.
 const S=require('src/engines/mega/sim.js');const {T,ev,move,hitWall,floorAt,hurt}=S;
 const PI=Math.PI,clamp=S.clamp,sgn=v=>v<0?-1:1;
-const bad=(w,k,x,y,vx,vy,o={})=>{w.bad.push({k,x,y,vx,vy,g:0,r:3,d:3,t:0,life:180,...o});};
+const bad=(w,k,x,y,vx,vy,o={})=>{const m=w.D.shot;w.bad.push({k,x,y,vx:o.g?vx:vx*m,vy:o.g?vy:vy*m,g:0,r:3,d:3,t:0,life:180,...o});};
 const aim=(w,x,y,sp)=>{const p=w.p,a=Math.atan2(p.y-11-y,p.x-x);return [Math.cos(a)*sp,Math.sin(a)*sp,a];};
 const set=(f,s)=>{f.st=s;f.tt=0;};
 // what flies stays where a shot from the ground or a jump reaches it, and it leaves: over you once or twice, then gone for good (owner, Dec 28: "egg chicken
@@ -43,8 +43,10 @@ const K={
     else if(f.st==='guns'){f.x+=(far-f.x)*.04;if(f.tt===20)ev(w,'spin',f.x,f.y);if(f.tt===44||f.tt===62||f.tt===80){bad(w,'pellet',f.x+f.dir*30,f.y-8,f.dir*2.1,(p.y-11-(f.y-8))/Math.max(60,Math.abs(p.x-f.x))*2.1,{r:3.4});ev(w,'pew',f.x,f.y);}if(f.tt>104){f.n=(f.n||0)+1;set(f,'hover');}}
     else{const to=f.side>0?A.L+50:A.R-50;f.x+=clamp(to-f.x,-1.5,1.5);if(f.tt===24||f.tt===74||f.tt===124&&w.hard>1){bad(w,'parcel',f.x,f.y,0,.4,{g:.09,r:7,d:4,blast:24,life:300,shoot:2});ev(w,'drop',f.x,f.y);}if(Math.abs(to-f.x)<3&&f.tt>90){f.side*=-1;f.n=(f.n||0)+1;set(f,'hover');}}}}},
  disc:{w:18,h:30,hp:3,d:4,pts:220,step(w,f){fall(w,f);f.dir=sgn(w.p.x-f.x);if(f.st==='walk'){f.fr=Math.floor(f.t/12)%2;if(f.tt>46&&near(w,f,190)){set(f,'throw');}}else if(f.tt===16){f.fr=3;bad(w,'disc',f.x+f.dir*12,f.y-17,f.dir*3.6,0,{r:5,home:f,life:220});ev(w,'zapp',f.x,f.y);}else if(f.tt<16)f.fr=1;else{f.fr=2;if(f.tt>150)set(f,'walk');}}}};
-function spawn(w,k,x,y,o={}){const D=K[k];if(D.fly&&k!=='mine'&&!w.loki&&!o.high){const F=floorAt(w,x,y);if(F-y>62&&F-y<200&&F<w.H*T)y=F-62;}return {k,x,y,y0:y,w:D.w,h:D.h,hp:D.hp*(w.hard>1?1.25:1),d:D.d,pts:D.pts,dir:x>w.p.x?-1:1,t:Math.floor(w.rand()*30),tt:o.now?60:0,st:'walk',fr:0,fly:D.fly,block:D.block,drop:o.drop||null,vx:0,vy:0,flash:0};}
-function stepFoes(w){const p=w.p;for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];if(f.flash>0)f.flash--;if(!f.dead){f.t++;f.tt++;if(!f.elite||!require('src/engines/mega/worlds.js').leap(w,f))K[f.k].step(w,f);if(f.y>w.H*T+60)f.dead=true;
+function spawn(w,k,x,y,o={}){const D=K[k];if(D.fly&&k!=='mine'&&!w.loki&&!o.high){const F=floorAt(w,x,y);if(F-y>62&&F-y<200&&F<w.H*T)y=F-62;}return {k,x,y,y0:y,w:D.w,h:D.h,hp:D.hp*(w.loki?1:w.D.foe),d:D.d,pts:D.pts,dir:x>w.p.x?-1:1,t:Math.floor(w.rand()*30),tt:o.now?60:0,st:'walk',fr:0,fly:D.fly,block:D.block,drop:o.drop||null,vx:0,vy:0,flash:0};}
+// extreme: another one of the same, right behind it (on the side away from you), a little out of step. Where there is no ground for it behind, it stands in front
+function twin(w,f){const p=w.p,s=f.x>=p.x?1:-1,fly=f.fly||f.k==='turret';for(const d of [s*(f.w+9),s*(f.w+22),-s*(f.w+9),s*6]){const x=f.x+d,c=Math.floor(x/T),r=Math.round(f.y/T);if(S.hitWall(w,x-f.w/2+1,f.y-f.h+2,x+f.w/2-1,f.y-3))continue;if(!fly&&!S.solidT(w,c,r)&&S.at(w,c,r)!=='=')continue;const g=spawn(w,f.k,x,f.fly?f.y-(Math.abs(d)<8?20:0):f.y,{drop:null,high:1});g.y0=f.fly?g.y:f.y0;g.src={};g.tt=-26;g.twin=1;w.foes.push(g);return g;}return null;}
+function stepFoes(w){const p=w.p;for(let i=w.foes.length-1;i>=0;i--){const f=w.foes[i];if(f.flash>0)f.flash--;if(!f.dead){const DF=w.D,n=w.loki||f.k==='hornet'&&!DF.fast?1:DF.slow&&w.t%DF.slow===0&&f.k!=='van'?0:DF.fast&&w.t%DF.fast===0?2:1;for(let j=0;j<n&&!f.dead;j++){f.t++;f.tt++;if(!f.elite||!require('src/engines/mega/worlds.js').leap(w,f))K[f.k].step(w,f);}if(f.y>w.H*T+60)f.dead=true;
    if(!f.dead&&!f.soft&&Math.abs(f.x-p.x)<f.w/2+5&&p.y>f.y-f.h+2&&p.y-(p.sl?11:20)<f.y-2){if(hurt(w,f.d,f.x,f.k)||p.inv>0)K[f.k].touch?.(w,f);}}
   const far=Math.abs(f.x-p.x)>330||Math.abs(f.y-p.y)>300;if(f.dead||far&&f.src){if(f.src){f.src.live=false;f.src.gone=w.t;if(!f.dead)f.src.gone-=300;}w.foes.splice(i,1);}}}
 // their shots and bombs
@@ -57,4 +59,4 @@ function stepBad(w){const p=w.p;for(let i=w.bad.length-1;i>=0;i--){const b=w.bad
   if(!gone||b.blast){const hit=Math.hypot(b.x-nx,b.y-ny)<b.r;if(hit&&(p.ram>0||w.shots.some(s=>s.orb)&&!b.big)){gone=true;ev(w,'tink',b.x,b.y,1);for(const s of w.shots)if(s.orb&&p.ram<=0){s.pierce--;if(s.pierce<=0)s.life=0;break;}}else if(hit&&hurt(w,b.d,b.x-b.vx*4,b.k)){if(!b.stay)gone=true;}
    if(b.shoot){for(const s of w.shots)if(!s.back&&Math.hypot(s.x-b.x,s.y-b.y)<b.r+4){s.life=0;b.shoot-=s.d;if(b.shoot<=0){gone=true;ev(w,'boom',b.x,b.y,.6);break;}}}}
   if(gone){if(b.blast){S.boom(w,b.x,b.y,b.blast/20);if(Math.hypot(b.x-p.x,b.y-(p.y-11))<b.blast)hurt(w,b.d,b.x,b.k);}if(b.end)b.end(w,b);w.bad.splice(i,1);}}}
-Object.assign(exports,{K,spawn,stepFoes,stepBad,bad,aim,floorAt,fall,walk,set,sgn});
+Object.assign(exports,{K,spawn,twin,stepFoes,stepBad,bad,aim,floorAt,fall,walk,set,sgn});

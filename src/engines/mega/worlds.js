@@ -18,8 +18,8 @@ function zap(w,q){const p=w.p,k=(w.t+(q.ph||0))%q.per,n=q.x1-q.x,s=k*q.v;q.on=s<
 function elite(w,q){const p=w.p;
  if(!q.st){if(!q.got&&p.x>q.x&&p.x<q.R-20&&Math.abs(p.y-q.F)<4&&p.ground&&p.st==='play'){q.st=1;q.t=0;w.hold={L:q.L,R:q.R,F:q.F,x:q.R-60};w.foes.length=w.bad.length=0;ev(w,'elite',q.R-60,q.F-60,q.f);}return;}
  if(q.st===1){
-  if(q.t===46){const f=require('src/engines/mega/foes.js').spawn(w,q.f,q.R-48,q.F-150,{now:1,high:1});f.K=1.75;f.w=Math.round(f.w*1.6);f.h=Math.round(f.h*1.65);f.hp=f.max=(q.hp||16)*(w.hard>1?1.25:1);f.d=4;f.pts=1500;f.big=1;f.elite=q;f.fall=1;f.vy=0;f.et=0;q.foe=f;w.foes.push(f);}
-  const f=q.foe;if(f){w.hold.x=f.x;f.x=clamp(f.x,q.L+f.w/2+2,q.R-f.w/2-2);if(f.dead){q.st=2;q.t=0;q.got=1;w.hold=null;w.bad.length=0;p.inv=Math.max(p.inv,60);S.boom(w,f.x,q.F-20,2.6);w.shake=18;for(const [k,d] of [['hp-big',-14],['en-big',14],['bolt',0]])S.drop(w,k,clamp(f.x+d,q.L+20,q.R-20),q.F-40);ev(w,'eliteDown',f.x,q.F-20);}}}
+  /* extreme: there are two of him */if(q.t===46||w.D.twin&&q.t===190){const f=require('src/engines/mega/foes.js').spawn(w,q.f,q.R-48,q.F-150,{now:1,high:1});f.K=1.75;f.w=Math.round(f.w*1.6);f.h=Math.round(f.h*1.65);f.hp=f.max=(q.hp||16)*w.D.elite;f.d=4;f.pts=1500;f.big=1;f.elite=q;f.fall=1;f.vy=0;f.et=0;if(q.t===46)q.foe=f;else{q.foe2=f;f.x=q.L+46;}w.foes.push(f);}
+  const f=q.foe;if(f){const g=q.foe2;w.hold.x=f.dead&&g?g.x:f.x;for(const h of [f,g])if(h&&!h.dead)h.x=clamp(h.x,q.L+h.w/2+2,q.R-h.w/2-2);if(f.dead&&(!w.D.twin||g?.dead)){q.st=2;q.t=0;q.got=1;w.hold=null;w.bad.length=0;p.inv=Math.max(p.inv,60);S.boom(w,f.x,q.F-20,2.6);w.shake=18;for(const [k,d] of [['hp-big',-14],['en-big',14],['bolt',0]])S.drop(w,k,clamp(f.x+d,q.L+20,q.R-20),q.F-40);ev(w,'eliteDown',f.x,q.F-20);}}}
  // the machines still coming out of the wall while he lives: none (one fight, two of you)
 }
 // an elite between his own moves: a leap at you, and where he lands two sparks run along the floor. true = he is busy with it

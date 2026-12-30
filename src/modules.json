@@ -1043,7 +1043,8 @@
   "src/mp3.js",
   "src/engines/act/clips.js",
   "src/soundTest.js",
-  "src/engines/act/gamepad.js"
+  "src/engines/act/gamepad.js",
+  "src/engines/mega/levels.js"
  ],
  "tail": "\n}};const cache={};function require(id){if(cache[id])return cache[id];const exports=cache[id]={};modules[id](exports,require);return exports;}require.src=id=>modules[id]?String(modules[id]):'';require('src/app.js');})();"
 }
