@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next: v0.110.3)
+## v0.110.3
 **Mega Mylo: the whole story written new**
 - **Every scene has been gone over, and most of it is new**: why Lord Suckulon does all this, where you are the whole time, why the nine machines matter, and what the armor's last power really costs.
 - **Everything at the end is there from the beginning**: the couch, the bark, the ball. And he should have looked behind the couch.
