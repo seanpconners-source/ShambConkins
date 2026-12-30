@@ -7,7 +7,7 @@ const FACES={
  kc:{dark:['find-1',.545,.46,.12],side:['after-3',.325,.40,.16],nose:['after-3b',.42,.46,.16],hug:['after-1',.455,.52,.17],shout:['loki-3',.84,.62,.26,1],cage:['loki-1',.625,.42,.13],no:['trap',.27,.51,.16],blank:['fall-4',.66,.40,.22],sit:['truckstop-after',.462,.48,.18],brave:['cell','kc-brave','dark'],soft:['cell','kc-soft','dark']},
  loki:{true:['gate-2',.60,.38,.31],home:['pup-1',.71,.43,.24],soft:['cell','loki-soft','true']},
  sean:{laugh:['home-1',.375,.38,.20],warm:['home-2',.415,.18,.18],scared:['open-2',.16,.47,.17],sleep:['open-1',.16,.58,.19],lost:['core',.435,.24,.18],cry:['after-1',.445,.24,.19],puzzled:['cell','sean-puzzled','warm']},
- amber:{laugh:['home-1',.66,.38,.19],warm:['home-2',.665,.36,.17],scared:['open-2',.815,.53,.17,1],sleep:['end-3',.485,.43,.21],lost:['core',.585,.28,.17],grey:['bag-3',.585,.26,.26,1],cry:['after-1',.58,.32,.18],puzzled:['cell','amber-puzzled','warm'],door:['cell','amber-door','warm']},
+ amber:{laugh:['home-1',.66,.38,.19],warm:['home-2',.665,.36,.17],scared:['open-2',.815,.53,.17,1],sleep:['end-3',.615,.485,.17],lost:['core',.585,.28,.17],grey:['bag-3',.585,.26,.26,1],cry:['after-1',.58,.32,.18],puzzled:['cell','amber-puzzled','warm'],door:['cell','amber-door','warm']},
  bowlzo:{cracked:['cell','bowlzo-cracked']},
  suck:{broken:['cell','suck-broken']}};
 // the picture a line needs: its scene, or the sheet and what stands in for it

@@ -3,7 +3,6 @@ Pictures go in pixel for pixel; these are repaired here:
   talk-suck  the white paper left round Lord Suckulon goes
   chaser     the same, and the painted floor and runner go too (the game draws its own)
   eater      a stray line down the edge of the cells goes
-  talk-kc    was painted squashed: a third taller
   family     loose specks beside the people go
   maw-wind   its wide end was a white wall: thins out, see-through
   liquid     GPT had blurred the tiles' edges to make them meet: a light line round every tile. They meet by themselves now, and the filling is no longer lighter at its top
@@ -50,12 +49,6 @@ def eater(a):
         q[636:,:60]=0;biggest(q,.0012)
 def family(a):
     for c in range(4):biggest(a[:,c*320:c*320+320],.05)
-def talk_kc(a):
-    # she was painted squashed (her round ear piece is a flat oval): made as tall as she's meant to be, one art pixel = 4
-    s=a[2::4,2::4].copy();rows=np.where((s[...,3]>40).any(1))[0];y0,y1=rows[0],rows[-1]+1;h=round((y1-y0)*1.36);o=np.zeros_like(s);bot=y1;top=bot-h
-    pick=y0+np.minimum(((np.arange(h)+.5)/1.36).astype(int),y1-y0-1);dy=0
-    if top<1:dy=1-top
-    dy=73-(top+h);n=min(h,80-top-dy);o[top+dy:top+dy+n]=s[pick[:n]];a[:]=np.kron(o,np.ones((4,4,1),int)).astype(np.uint8)
 def suck(a):
     # the wind (cell 6) and the light (cell 9) in front of his mouth ended in a straight cut at the cell's edge (owner, Dec 29): they thin out to nothing now
     z=a.shape[1]//2048
@@ -108,6 +101,9 @@ def double(q):
     for k,n,m in ((0,up,dn),(1,dn,up)):
         go=(D(c,n)>=T)&(((D(L,n)<T)&(D(L,m)>=T)&(D(n,R)>=T))|((D(R,n)<T)&(D(R,m)>=T)&(D(n,L)>=T)));e=c.copy();e[go]=n[go];o[k::2]=e
     return o.astype(np.uint8).repeat(4,0).repeat(4,1)
+def nogreen(a):
+    # what the green paper left at KC's edges (kit 13): nothing about her is green
+    c=a[...,:3].astype(int);go=(c[...,1]>c[...,0]+12)&(c[...,1]>c[...,2]+12);a[...,1][go]=np.maximum(c[...,0],c[...,2])[go]
 def scene(im,n):
     if im.height>900:return im.convert('RGB')  # repaint.py's ocp + cygnus: already whole and unpressed
     a=np.array(im.convert('RGB'));e=END.get(n,900);k=FLAT.get(n,1);b=a[e+14:890:4,16:-16:4].astype(float).mean(-1)
@@ -120,9 +116,10 @@ def scene(im,n):
 def black(a,top=112,red=40,k=.85):
     c=a[...,:3].astype(float);r,g,b=c[...,0],c[...,1],c[...,2];m=c.max(-1);go=(m<=top)&(m>6)&(r>=g-2)&(r>b-8)&(r-g<=np.minimum(red,m*.56+3))
     L=c@np.array([.4,.4,.2]);n=np.stack([L*.90,L*.86,L*.95],-1);c[go]=c[go]*(1-k)+n[go]*k;a[...,:3]=c.clip(0,255).astype(np.uint8)
-FUR=('hero-pull','hero-p2','dog-p2','talk-kc');W=dict(top=140,red=60)
-BOX={'arcade':((690,400,215,150,W),),'lose-1':((370,500,150,230),(520,546,140,184)),'lose-2':((110,470,210,150),),'fall-1':((520,520,330,250),),'fall-2':((240,510,300,230,W),),'gate-1':((30,360,320,260),(30,620,160,130)),'core':((820,385,320,365,dict(top=156,red=70)),),
- 'ocp-after':((390,250,240,160),),'ship-after':((690,320,400,290,W),(500,480,210,200,W)),'truckstop-after':((810,150,360,230),(450,270,350,480)),'saloon-after':((850,330,140,90),)}
+FUR=('hero-pull',)  # hero-p2, dog-p2, talk-kc, core and ship-after were painted anew by GPT (kit 13, Dec 30): nothing to recolour
+W=dict(top=140,red=60)
+BOX={'arcade':((690,400,215,150,W),),'lose-1':((370,500,150,230),(520,546,140,184)),'lose-2':((110,470,210,150),),'fall-1':((520,520,330,250),),'fall-2':((240,510,300,230,W),),'gate-1':((30,360,320,260),(30,620,160,130)),
+ 'ocp-after':((390,250,240,160),),'truckstop-after':((810,150,360,230),(450,270,350,480)),'saloon-after':((850,330,140,90),)}
 NOTIP={'grid-after':(1105,640,40,48),'cygnus-after':(268,612,44,46)}
 EYE={'loki-3':(1296,514,44,30)}  # KC's eye was blue: hers are dark brown
 def fur(a,n):
@@ -132,7 +129,7 @@ def fur(a,n):
         x,y,w,h=b[:4];q=a[y:y+h,x:x+w].copy();black(q,**(b[4] if len(b)>4 else {}));a[y:y+h,x:x+w]=q
     if n in NOTIP:
         x,y,w,h=NOTIP[n];q=a[y:y+h,x:x+w,:3].astype(float);L=q.mean(-1);pale=(L>95)&(q.max(-1)-q.min(-1)<75);q[pale]=np.stack([L*.24,L*.22,L*.27],-1)[pale];a[y:y+h,x:x+w,:3]=q.astype(np.uint8)
-FIX={'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'talk-kc':talk_kc,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+FIX={'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
@@ -142,5 +139,6 @@ for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png
     elif n in FIX:
         a=np.array(im);FIX[n](a);im=Image.fromarray(a,'RGBA')
     elif im.mode=='RGBA' and im.getextrema()[3][0]==255:im=im.convert('RGB')
+    if n in ('hero-p2','talk-kc','dog-p2'):a=np.array(im);nogreen(a);im=Image.fromarray(a,im.mode)
     if n in FUR:a=np.array(im);black(a);im=Image.fromarray(a,im.mode)
     im.save(OUT+n+'.webp',lossless=True,quality=100,method=4)

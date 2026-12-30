@@ -14,13 +14,10 @@ from PIL import Image
 from scipy import ndimage as ND
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));SRC=ROOT+'/assets/originals/mega/';ART=ROOT+'/assets/art/mega/'
 C=320  # a cell of talk-more
-WHERE={'scene-home-1':[(80,440,700,340)],'scene-after-1':[(575,300,285,470)],'scene-after-3':[(110,250,520,500)],'scene-after-3b':[(230,290,590,470),(860,190,540,560)],
- 'scene-find-1':[(750,230,260,260)],'scene-open-4':[(940,550,320,340),(300,250,380,410)],'scene-core':[(820,370,340,400)],
- 'scene-mill-after':[(290,130,220,220)],'scene-ship-after':[(670,300,430,310)],'scene-ocp':[(470,704,440,496)],'scene-cygnus':[(610,864,300,640)],
- 'scene-open-2':[(1215,335,385,170)],'scene-bag-2':[(1000,100,220,530)],'scene-core-after':[(790,80,450,510),(645,100,130,85)],'scene-mall-after':[(640,210,340,300)],
- 'talk-more':[(C,0,2*C,C),(0,C,2*C,C)]}
-# scene-core: ONLY KC (owner, Dec 30: "i like the old sean and amber on the old image... the white eyes were cool... i dont like the new amber at all"). And no patching by hand, ever:
-# "we can regenerate anything we need... this game cant have any compromises": something is wrong in a painting = GPT paints it again
+WHERE={'scene-pup-2':[(500,365,330,340)],'scene-gate-5':[(560,0,620,770)],'scene-bag-3':[(765,140,145,110)],'scene-lose-3':[(500,130,235,195)],'scene-gate-3':[(530,320,150,90)],
+ 'scene-core-after':[(835,585,190,115)],'scene-open-1':[(690,470,320,195)],'scene-end-1':[(0,480,255,250),(920,60,560,440)],'hero-p2':[(0,384,576,192),(0,768,192,192)]}  # kit 14 (kit 13's boxes: git log)
+# no patching by hand, ever (owner, Dec 30): "we can regenerate anything we need... this game cant have any compromises": something is wrong in a painting = GPT paints it again.
+# scene-core keeps the old Sean, the old Amber and their WHITE eyes (owner: "the white eyes were cool")
 PRESSED=('scene-ocp','scene-cygnus')  # their first files had been pressed flat: the picture in the game is the right one to start from
 def base(n):return Image.open(ART+n+'.webp' if n in PRESSED else SRC+n+'.png')
 def take(old,new,boxes,T=30,grow=5):
