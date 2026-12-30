@@ -1,6 +1,6 @@
 # THE DOGS AND AMBER MUST LOOK LIKE THEMSELVES (kit 13, Dec 30, THIRD version: this one counts)
 
-**GO: please paint the other 18 now, all of them, and don't wait for anybody.** Your first two (`scene-end-3`, `hero-p2`) are here and beautiful, thank you. New in this version: `scene-ocp` and `scene-cygnus` have new starting files (they are square now: the old ones were pressed flat), Sean's eyes in `scene-core` and `scene-core-after`, the EMPTY glass in `scene-open-4`, and new boxes in `refs/WHERE.jpg` for these five.
+**GO: please paint the other 18 now, all of them, and don't wait for anybody.** Your first two (`scene-end-3`, `hero-p2`) are here and beautiful, thank you. New in this version: `scene-ocp` and `scene-cygnus` have new starting files (they are square now: the old ones were pressed flat), Sean's eyes in `scene-core-after`, the EMPTY glass in `scene-open-4`, and new boxes in `refs/WHERE.jpg` for these five.
 
 20 pictures in all, the last ones for Mega Mylo. Everything else is finished, in the game and stays as it is: all 100 of kits 7 to 12 are in, thank you.
 
@@ -69,7 +69,7 @@ Two things. KC from behind, sitting: a broad WHITE collar of fur round her neck 
 ## 3. KC in armour
 
 **`scene-core`** (1600 x 900)
-Three things. KC on the right: black instead of brown, small ears to the sides, thin line, grey speckled muzzle. And AMBER on the big screen: she looks like a young man with short hair. Her own face, hair tied back, the round-neck sweater, the same light. And THE EYES of both, SEAN and AMBER: the round blank white eyes look silly. They are people who are forgetting: heavy, half closed lids, dull grey irises, looking at nothing, a little sad. Of SEAN only the eyes, his face, hair and beard stay. Mylo and all the other screens stay.
+ONLY KC is new, everything else is our old picture (`now/scene-core.png`), dot for dot: SEAN and AMBER on the big screen with their blank WHITE eyes, her hair, her clothes, Mylo, all the screens, the floor. Sean likes it the way it is. KC on the right: black instead of brown, thin line, grey speckled muzzle (her face as in GPT's first try, Dec 30: it's right). Her helmet = the round red hood of `hero-p2`: close to the head, down behind her cheek, the round ear piece; ONE small BLACK ear on each side comes OUT of it. (GPT's first try had made her old ear a red flap: "looks like shes wearing a beanie", owner.)
 
 **`dog-p2`** (1152 x 192, transparent, 6 cells of 192 x 192)
 KC in armour as a dog on four legs: same poses, same places (`now/dog-p2.png`). Head as in the new `hero-p2`, tail black to the end.

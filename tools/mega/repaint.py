@@ -15,10 +15,12 @@ from scipy import ndimage as ND
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));SRC=ROOT+'/assets/originals/mega/';ART=ROOT+'/assets/art/mega/'
 C=320  # a cell of talk-more
 WHERE={'scene-home-1':[(80,440,700,340)],'scene-after-1':[(575,300,285,470)],'scene-after-3':[(110,250,520,500)],'scene-after-3b':[(230,290,590,470),(860,190,540,560)],
- 'scene-find-1':[(750,230,260,260)],'scene-open-4':[(940,550,320,340),(300,250,380,410)],'scene-core':[(820,370,340,400),(800,60,280,330),(635,105,140,80)],
+ 'scene-find-1':[(750,230,260,260)],'scene-open-4':[(940,550,320,340),(300,250,380,410)],'scene-core':[(820,370,340,400)],
  'scene-mill-after':[(290,130,220,220)],'scene-ship-after':[(670,300,430,310)],'scene-ocp':[(470,704,440,496)],'scene-cygnus':[(610,864,300,640)],
  'scene-open-2':[(1215,335,385,170)],'scene-bag-2':[(1000,100,220,530)],'scene-core-after':[(790,80,450,510),(645,100,130,85)],'scene-mall-after':[(640,210,340,300)],
  'talk-more':[(C,0,2*C,C),(0,C,2*C,C)]}
+# scene-core: ONLY KC (owner, Dec 30: "i like the old sean and amber on the old image... the white eyes were cool... i dont like the new amber at all"). And no patching by hand, ever:
+# "we can regenerate anything we need... this game cant have any compromises": something is wrong in a painting = GPT paints it again
 PRESSED=('scene-ocp','scene-cygnus')  # their first files had been pressed flat: the picture in the game is the right one to start from
 def base(n):return Image.open(ART+n+'.webp' if n in PRESSED else SRC+n+'.png')
 def take(old,new,boxes,T=30,grow=5):

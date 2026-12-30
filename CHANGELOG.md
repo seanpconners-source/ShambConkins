@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased (next: v0.110.3)
+**Mega Mylo: the whole story written new**
+- **Every scene has been gone over, and most of it is new**: why Lord Suckulon does all this, where you are the whole time, why the nine machines matter, and what the last gate really costs.
+- **Everything at the end is there from the beginning**: the couch, the bark, the ball. And he should have looked behind the couch.
+- KC jumps in after him. Loki makes an entrance. Bowlzo has had enough one day.
+- At the end of the first level Suckulon and Bowlzo beam themselves out, and Loki stands there alone.
+- 195 new lines, all of them spoken.
+- Five story pictures were still pressed flat (the campfire, the mall, the office, the ghost ship, the grid). They're square now, the way they were painted.
+
 **Mega Mylo: the opening, the pictures, the faces**
 - **The story opens the game**: SEANCON, then the evening at home, with a small SKIP. After the last line it sinks into the dark and the title comes up, and Mylo says it himself. Behind the title you can just make out the place you play next.
 - NEW GAME and GAME START go straight into the first level.
