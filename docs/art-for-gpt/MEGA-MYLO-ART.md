@@ -12,7 +12,7 @@ I will give you one line at a time: a file name, an exact size in pixels and wha
 
 ## In which order
 
-- **THE DOGS (Dec 30, kit 13), the only pictures still to paint:** see MEGA-MYLO-KIT13.md. It says exactly how Mylo, KC and Loki look: read that list before every picture with one of them.
+- **THE DOGS AND AMBER (Dec 30, kit 13), the only pictures still to paint:** see MEGA-MYLO-KIT13.md. It says exactly how Mylo, KC, Loki and Amber look: read that list before every picture with one of them. Everything else in a picture stays exactly as it is.
 - Attach photos of MYLO, KC and LOKI every time one of them is in the picture (and Sean and Amber for the story pictures with them).
 - **Round 1, the look:** `hero-p1`, `suck`, `bowlzo`, `bg-bark`, `tiles-bark`. Show these to Sean first: everything after has to match them.
 - **Round 2, stage 1:** `hero-p2`, `hero-loki`, `props-bark`, `boss-pound`, the `foe-...` sheets, `boom`, `pickups`, `title`, `logo`.

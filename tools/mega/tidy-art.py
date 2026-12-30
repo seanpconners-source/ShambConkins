@@ -101,6 +101,7 @@ def blower(a):
 END={'after-1':776,'after-2':732,'after-2b':732,'after-3':800,'after-3b':800,'after-4':728,'arcade':766,'bag-2':766,'bag-3':804,'bowl-1':808,'bowls':732,'core':788,'cygnus':800,'end-1':772,'fall-1':772,'fall-2':796,'fall-3':860,'fall-4':796,'find-1':786,'find-2':720,'gate-1':752,'gate-2':764,'gate-3':760,'gate-4':780,'gate-5':808,'grid':800,'home-1':776,'home-2':816,'last-1':776,'last-2':772,'lose-1':808,'lose-2':804,'lose-3':816,'mall':800,'mid-1':800,'mill':748,'ocp':800,'open-1':728,'open-2':724,'open-3':724,'open-4':724,'open-5':804,'pup-1':724,'pup-2':732,'saloon':812,'ship':808,'truckstop':844}
 FLAT={'ocp':1.25,'mall':1.25,'mid-1':1.25,'grid':1.25,'cygnus':1.25,'open-2':1.35,'open-3':1.35,'open-4':1.35}
 def scene(im,n):
+    if im.height>900:return im.convert('RGB')  # repaint.py's ocp + cygnus: already whole and unpressed
     a=np.array(im.convert('RGB'));e=END.get(n,900);k=FLAT.get(n,1);b=a[e+14:890:4,16:-16:4].astype(float).mean(-1)
     if e<880 and (len(b)<4 or np.abs(np.diff(b[:,:b.shape[1]//8*8].reshape(len(b),-1,8).mean(2),axis=1)).mean()>7.5):e=900;k=1  # repainted: no strip any more, nothing squeezed
     a=a[8:min(e,892),8:-8]
@@ -111,7 +112,7 @@ def black(a,top=112,red=40,k=.85):
     c=a[...,:3].astype(float);r,g,b=c[...,0],c[...,1],c[...,2];m=c.max(-1);go=(m<=top)&(m>6)&(r>=g-2)&(r>b-8)&(r-g<=np.minimum(red,m*.56+3))
     L=c@np.array([.4,.4,.2]);n=np.stack([L*.90,L*.86,L*.95],-1);c[go]=c[go]*(1-k)+n[go]*k;a[...,:3]=c.clip(0,255).astype(np.uint8)
 FUR=('hero-pull','hero-p2','dog-p2','talk-kc');W=dict(top=140,red=60)
-BOX={'arcade':((690,400,215,150,W),),'lose-1':((370,500,300,230),),'lose-2':((110,470,210,150),),'fall-1':((520,520,330,250),),'fall-2':((240,510,300,230,W),),'gate-1':((30,360,320,390),),'core':((820,385,320,365,dict(top=156,red=70)),),
+BOX={'arcade':((690,400,215,150,W),),'lose-1':((370,500,150,230),(520,546,140,184)),'lose-2':((110,470,210,150),),'fall-1':((520,520,330,250),),'fall-2':((240,510,300,230,W),),'gate-1':((30,360,320,260),(30,620,160,130)),'core':((820,385,320,365,dict(top=156,red=70)),),
  'ocp-after':((390,250,240,160),),'ship-after':((690,320,400,290,W),(500,480,210,200,W)),'truckstop-after':((810,150,360,230),(450,270,350,480)),'saloon-after':((850,330,140,90),)}
 NOTIP={'grid-after':(1105,640,40,48),'cygnus-after':(268,612,44,46)}
 EYE={'loki-3':(1296,514,44,30)}  # KC's eye was blue: hers are dark brown
