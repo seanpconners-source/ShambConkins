@@ -13,7 +13,7 @@ function makeArmourLook(G,A,{SK,sheet,drawLoki,pawMark,AR}){const {x}=G,cuts=new
  // light that winds up round him: the half behind him first
  function spiral(X,F,t,al,front){for(let j=0;j<18;j++){const u=(t*.55+j/18)%1,a=u*9+j*2.2,z=Math.sin(a);if(z>0!==front)continue;const im=A.tinted?.('bits',j%3?'orb':'spark1',j%2?'#ffe9a8':'#fff');if(!im)return;const s=(j%3?4:6.5)*(.7+.3*z)*Math.sin(u*Math.PI);x.globalAlpha=al*(.5+.5*Math.sin(u*Math.PI));x.drawImage(im,X+Math.cos(a)*(15+5*Math.sin(j))-s/2,F-18-u*46-s/2,s,s);}x.globalAlpha=1;}
  // the pod itself. side = where he stands beside it (hidden ones: into the room)
- function pod(q,w,t){const c=w.cap?.q===q?w.cap:null,ox=q.x,oy=q.y,old=q.got&&!c&&!q.done,away=q.done?clamp(q.t/50,0,1):0,st=!q.got?'shut':c&&c.t<AT.down?'open':'empty',side=q.side||(q.side=q.hid&&w.T[Math.floor(oy/16)-1]?.[Math.floor(ox/16)+4]==='#'?-1:1);
+ function pod(q,w,t){if(w.T[Math.floor(q.y/16)-1]?.[Math.floor(q.x/16)]==='#')return;/* its room is still shut */const c=w.cap?.q===q?w.cap:null,ox=q.x,oy=q.y,old=q.got&&!c&&!q.done,away=q.done?clamp(q.t/50,0,1):0,st=!q.got?'shut':c&&c.t<AT.down?'open':'empty',side=q.side||(q.side=q.hid&&w.T[Math.floor(oy/16)-1]?.[Math.floor(ox/16)+4]==='#'?-1:1);
   if(st==='shut'){glow(ox,oy-34,46,'rgba(110,220,255,.55)',.55+.25*Math.sin(t*2.6));}
   sheet('capsule',st,ox,oy,1,{k:POD});if(st==='empty'&&c){const u=1-clamp((c.t-AT.down)/20,0,1);if(u>0)sheet('capsule','open',ox,oy,1,{k:POD,alpha:u});}if(st==='open'&&c.t<14)sheet('capsule','shut',ox,oy,1,{k:POD,alpha:1-c.t/14});
   if(!old&&away<1)drawLoki(ox+side*54,oy,q.got?'proud':'point',t,1-away);

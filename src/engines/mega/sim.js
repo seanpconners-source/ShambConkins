@@ -130,6 +130,7 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
   else if(q.k==='item'){if(!q.got&&Math.abs(q.x-p.x)<13&&Math.abs(q.y-8-(p.y-11))<18){q.got=true;take(w,q.i,q.x,q.y);}}
   else if(q.k==='jet'){const k=(tt+(q.ph||0))%q.per;q.on=k<q.len;q.warn=!q.on&&k>q.per-30;if(k===0&&Math.abs(q.x-p.x)<230)ev(w,'jet',q.x,q.y);if(q.on&&p.st==='play'&&Math.abs(p.x-q.x)<13&&p.y<=q.y+3&&p.y>q.y-q.h){p.lad=false;p.sl=p.ads=0;p.ad=false;p.cut=false;p.coy=0;p.ground=false;p.vy=Math.max(-4.3,Math.min(p.vy,1)-.62);if(tt%6===0)ev(w,'wet',p.x,p.y);}}
   else if(q.k==='talk'){if(!q.got&&p.x>q.x&&p.st==='play'&&(p.ground||q.air)){q.got=true;ev(w,'talk',p.x,p.y,q.id);}}
+  else if(q.k==='vault'){if(!q.open&&w.T[Math.round(q.y/T)+4][q.wx]!=='%'||!q.open&&w.T[Math.round(q.y/T)+5][q.wx]!=='%'){q.open=1;const r0=Math.round(q.y/T),c0=Math.round(q.x/T);for(let r=0;r<q.h;r++)for(let c=0;c<q.w;c++)w.T[r0+r][c0+c]=' ';ev(w,'vault',q.x,q.y,q.w,q.h);}}
   else if(q.k==='capsule'){if(!q.got&&Math.abs(q.x-p.x)<9&&Math.abs(q.y-p.y)<20&&p.ground&&p.st==='play')AM().enter(w,q);else if(q.done)q.t++;}
   // the road shuts and THE HORNET comes down; shot down, it falls through the road, and so do you: wall kicks bring you out
   else if(q.k==='ambush'){if(!q.st){if(!q.got&&p.x>q.x&&p.x<q.R&&p.ground&&p.st==='play'){q.st=1;q.t=0;w.hold={L:q.L,R:q.R,F:q.F,x:q.R-60};w.foes.length=w.bad.length=0;ev(w,'ambush',q.R-60,q.F-90);}}
