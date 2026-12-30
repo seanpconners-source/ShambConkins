@@ -1,15 +1,15 @@
 # Changelog
 
-## Unreleased (next: v0.110.4)
+## v0.111.0
 **Mega Mylo: after playing it on a real phone**
-- Mega Mylo: whoever dies in a boss fight starts again right at the boss's door, with full health and full weapons, not back at the last flag.
+- **Bosses have a check point**: whoever falls in a boss fight starts again right at the boss's door, with full health and full weapons.
 - **The last level is bigger**: everything comes at you from both sides and from above until it buries you. Then you punch the ground, and then Lord Suckulon gets the beating he has coming. You can dash all the way through.
 - **You see and hear every hit**: bosses, mini-bosses and small enemies blink when they are hit, and Suckulon feels every blow.
 - **Health bars as big as on the old cartridge**: yours, your weapon's and the boss's grow with the screen now. On a big phone they are more than twice the size.
 - **Bigger, brighter shots**: everything a boss throws is as easy to see as it should be. The shock waves of a landing are big and golden now, and the water that lifts you swirls.
 - **Every last effect is painted now**: the energy pulled in while you charge, the golden waves and dust of a landing, water winding round the fountains, nine weapon icons, the warning on the floor, the boss cards, and the biggest punch of the game.
 - **Each weapon has its own suit color**, and the weapon button shows which one is on. It stays away until you have a weapon to change to.
-- **Winning a weapon** shows you the weapon and Mylo in its color, and what it's good for.
+- **Winning a weapon** shows you the weapon and Mylo in its color, and what it does.
 - **The title comes the way it should**: music, menu, Mylo beams down, then the name. The boss card plays its whole tune.
 - Words on the golden buttons and in the bosses' speech boxes can be read again, the giants in Loki's level look right from the first moment, and Mylo screams for Amber when he falls.
 
