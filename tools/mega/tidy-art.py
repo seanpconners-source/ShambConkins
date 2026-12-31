@@ -175,7 +175,7 @@ def edge(a,n):
         if e[1:]=='dust':z[y1+1:,:x0+13,3]=0
         if e[1:]=='smoke':z[y1+1:,:x0+4,3]=0
         z=z if e[0]=='L' else z[:,::-1];q[:]=np.kron(z,np.ones((4,4,1),np.uint8))
-FIX={'charge':charge,'ground-punch':ground_punch,'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'family':family,'eater':eater,'hero-p1':hero,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
+FIX={'charge':charge,'ground-punch':ground_punch,'giant-blower':blower,'liquid':liquid,'fence':fence,'maw-wind':maw_wind,'suck':suck,'family':family,'eater':eater,'hero-p2':hero,'talk-suck':talk_suck,'chaser':chaser}
 for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(SRC+'*.png') if 'squashed' not in f]:
     im=Image.open(SRC+n+'.png')
     if im.mode!='RGB':im=im.convert('RGBA')
