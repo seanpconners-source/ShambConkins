@@ -24,5 +24,6 @@ function makeVoice(G,isOn){const s=G.s,sfx=G.sfx,C=clipStore('mega-vo-'),last=ne
  function caption(x,W,H){if(!cap)return;const tall=H>W,fs=Math.min(17,W*.04),L=G.wrap(cap.t,Math.min(W*.9,620)-30,fs),y=tall&&W<600?H*.665/* under the ground he stands on, over the stick */:H-16-L.length*fs*1.25,al=Math.min(1,capT*4);x.save();x.globalAlpha=al;const w=Math.max(...L.map(l=>{x.font=`800 ${fs}px sans-serif`;return x.measureText(l).width;}))+30;G.box(W/2-w/2,y-fs*.95,w,L.length*fs*1.25+fs*.6,{r:9,fill:'rgba(6,8,20,.74)',line:COL[cap.who]||'#fff'});L.forEach((l,j)=>G.small(l,W/2,y+j*fs*1.25,fs,{col:'#fff'}));x.restore();}
  const warm=(...who)=>{if(on())for(const w of who)void C.file(w);};
  s.cleanup(()=>{hush();clearInterval(timer);});
- return api={speak,ready,hush,shout,step,caption,warm,log,has:(w,t)=>!!CLIPS[w]?.[keyOf(t)],clear(){cap=null;hush();},get talking(){return !!cur&&!cur.over;},CAST};}
+ /* how much of it has been said, 0..1 */const progress=H=>H.over?1:H.src?Math.min(.999,(H.at+a.currentTime-H.t0)/H.d):0;
+ return api={speak,progress,ready,hush,shout,step,caption,warm,log,has:(w,t)=>!!CLIPS[w]?.[keyOf(t)],clear(){cap=null;hush();},get talking(){return !!cur&&!cur.over;},CAST};}
 Object.assign(exports,{makeVoice});

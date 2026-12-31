@@ -1,0 +1,35 @@
+// Mega Mylo: Bowlzo breaks (owner, Dec 31: "he runs over bowlzo breaking him into several pieces. We see this"). PARTS = the painted Bowlzo (sheet `bowlzo`, pose `hurt`, 320 x 320) cut along the lines the
+// cracks run: [name, outline]. spawn / step = where the pieces fly, pure rules, seeded; makePieces(A,x) draws them: a painted piece from the sheet `bowlzo-bits` when it is there, else cut out of the painted Bowlzo.
+const PARTS=[['hat',[[98,71],[198,71],[200,122],[98,122]]],['tube',[[214,122],[234,84],[288,84],[286,128],[252,160],[232,162],[222,142]]],['hand1',[[30,192],[91,192],[93,248],[30,248]]],['hand2',[[212,196],[288,196],[288,250],[222,250]]],
+ ['shoe1',[[64,241],[134,241],[134,302],[64,302]]],['shoe2',[[158,241],[222,241],[222,302],[158,302]]],
+ ['eye1',[[74,150],[100,122],[128,122],[126,150],[126,180],[88,188],[74,180]]],['eye2',[[128,122],[172,122],[180,150],[174,178],[126,180],[126,150]]],['mouth',[[80,190],[126,180],[166,178],[164,212],[118,214],[98,218]]],
+ ['g1',[[172,122],[202,110],[222,142],[232,162],[206,164],[180,150]]],['g2',[[232,162],[240,180],[222,206],[206,164]]],['g3',[[206,164],[222,206],[200,240],[170,241],[164,212],[166,178],[174,178]]],['g4',[[98,218],[118,214],[164,212],[170,241],[128,241]]],['g5',[[180,150],[206,164],[174,178]]]];
+// the cracks, in the order they come (three jolts)
+const CRACKS=[[[206,164],[180,150],[206,164],[174,178],[166,178]],[[206,164],[222,206],[206,164],[232,162],[206,164],[222,142]],[[180,150],[172,122],[180,150],[174,178],[126,180],[126,150],[128,122]],[[126,180],[88,188],[126,180],[118,214],[164,212],[166,178]],[[164,212],[170,241],[164,212],[118,214],[98,218]]];
+const K=.195*.75,CX=160,FOOT=308;// units per pixel of the cell; where he stands in it
+const mid=P=>{let x=0,y=0;for(const [a,b] of P){x+=a;y+=b;}return [x/P.length,y/P.length];};
+// dir = which way the painted cell looks (1 = as painted, to the left)
+function spawn(w,X,F,dir=1){const r=w.rand;w.glass={t:0,f:0,F,L:PARTS.map(([n,P],i)=>{const [a,b]=mid(P),dx=(a-CX)*K*dir,dy=(b-FOOT)*K,hat=n==='hat',g=n[0]==='g'||n==='mouth'||n[0]==='e';
+ return {n,i,x:X+dx,y:F+dy,x0:X+dx,y0:F+dy,dir,rot:0,vx:dx*.13+(r()-.5)*1.5,vy:-1.6-r()*2.1-(g?.5:0),vr:(r()-.5)*.34,h:Math.max(2.4,(Math.max(...P.map(q=>q[1]))-Math.min(...P.map(q=>q[1])))*K*.36),still:false,hat};})};return w.glass;}
+// the ember bowl flies in two bounces and rolls until it lies before the pup
+function hat(q,t,F){const x1=q.to??q.x0-34;if(t<36){const u=t/36;q.x=q.x0+(x1+14-q.x0)*u;q.y=q.y0+(F-3.6-q.y0)*u-Math.sin(u*Math.PI)*24;q.rot=-u*7;}else if(t<56){const u=(t-36)/20;q.x=x1+14-6*u;q.y=F-3.6-Math.sin(u*Math.PI)*8;q.rot=-7-u*2.5;}else{const u=Math.min(1,(t-56)/40),e=1-(1-u)*(1-u);q.x=x1+8-8*e;q.y=F-3.6;q.rot=-9.5-3.07*e;q.still=u>=1;}}
+function tick(g,ev){const F=g.F;g.f++;for(const q of g.L){if(q.hat){const b=q.still;hat(q,g.f,F);if(g.f===36||g.f===56)ev?.('chink',q.x,F,.8);if(q.still&&!b)ev?.('chink',q.x,F,.3);continue;}if(q.still)continue;q.vy+=.15;q.x+=q.vx;q.y+=q.vy;q.rot+=q.vr;if(q.y>F-q.h&&q.vy>0){q.y=F-q.h;if(q.vy>.7){ev?.('chink',q.x,F,Math.min(1,q.vy/3));q.vy*=-.34;q.vx*=.62;q.vr*=.6;}else{q.vy=0;q.vx*=.82;q.vr*=.7;if(Math.abs(q.vx)<.03)q.still=true;}}}}
+function step(w,d,ev){const g=w.glass;if(!g)return;g.t+=d;while(g.f<Math.floor(g.t))tick(g,ev);}
+// something heavy rolls over them: the ones under it jump
+function hop(w,x0,x1,r){for(const q of w.glass?.L||[])if(!q.hat&&q.x>x0&&q.x<x1){q.still=false;q.vy=-.7-r()*1.1;q.vx+=(r()-.5)*1.4;q.vr=(r()-.5)*.4;}}
+// how they lie when it is over (a shot that is played without the one before)
+function rest(w,X,F,to){spawn(w,X,F,1);w.glass.L.find(q=>q.hat).to=to;step(w,400);return w.glass;}
+const inside=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[e,f]=P[j];if(b>y!==f>y&&x<(e-a)*(y-b)/(f-b)+a)c=!c;}return c;};
+const clamp01=v=>v<0?0:v>1?1:v;
+function makePieces(A,x){let CUT=null,LINES=[];const Z=4,N=80;/* the painting's own big pixels: 80 x 80 of them */
+ // his own pixels, cut out along the outline; the broken edge catches the light on one side and is dark on the other, as glass does
+ function cut(){if(CUT)return CUT;const c=A.cell('bowlzo','hurt');if(!c)return null;const s=document.createElement('canvas');s.width=s.height=N;const g=s.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,0,0,N,N);const D=g.getImageData(0,0,N,N).data;
+  return CUT=PARTS.map(([n,P])=>{const o=document.createElement('canvas');o.width=o.height=N;const q=o.getContext('2d'),I=q.createImageData(N,N),on=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&D[(j*N+i)*4+3]>90&&inside(P,i*Z+2,j*Z+2),has=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&D[(j*N+i)*4+3]>90,glass=/^(g|e|m|t)/.test(n);for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(on(i,j)){const k=(j*N+i)*4;let r=D[k],g2=D[k+1],b=D[k+2];
+    if(glass){const a=!on(i-1,j)&&has(i-1,j)||!on(i,j-1)&&has(i,j-1),z=!on(i+1,j)&&has(i+1,j)||!on(i,j+1)&&has(i,j+1);if(a){r=236;g2=250;b=255;}else if(z){r=24;g2=26;b=58;}}I.data[k]=r;I.data[k+1]=g2;I.data[k+2]=b;I.data[k+3]=255;}q.putImageData(I,0,0);return {im:o,at:mid(P)};});}
+ function draw(w){const g=w.glass;if(!g)return;const own=A.pic('bowlzo-bits');const C=own?null:cut();if(!own&&!C)return;x.imageSmoothingEnabled=false;for(const q of g.L){x.save();x.translate(q.x,q.y);x.rotate(q.rot);x.scale(q.dir*K,K);if(own){const c=A.cell('bowlzo-bits',q.n);if(c)x.drawImage(c.im,c.sx,c.sy,c.sw,c.sh,-c.foot[0],-c.foot[1],c.w,c.h);}else{const c=C[q.i];x.drawImage(c.im,0,0,N,N,-c.at[0],-c.at[1],320,320);}x.restore();}}
+ // the cracks run over him, u = 0..1 of them: thin, crooked, brightest where they are youngest; light comes out
+ function lines(){if(LINES.length)return LINES;let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647-.5;for(const [c,P] of CRACKS.entries())for(let i=0;i<P.length-1;i++){const [a,b]=P[i],[a2,b2]=P[i+1],L=Math.hypot(a2-a,b2-b),k=Math.max(2,Math.round(L/9)),Q=[];for(let j=0;j<=k;j++){const e=j===0||j===k?0:7;Q.push([a+(a2-a)*j/k+rnd()*e,b+(b2-b)*j/k+rnd()*e]);}LINES.push({c,u0:i/(P.length-1),u1:(i+1)/(P.length-1),Q});}return LINES;}
+ function cracks(X,Y,dir,u,t){if(!(u>0))return;const n=u*CRACKS.length;x.save();x.translate(X,Y);x.scale(dir*K,K);x.translate(-CX,-FOOT);const seg=(f)=>{for(const l of lines()){const v=clamp01((n-l.c-l.u0)/(l.u1-l.u0));if(v<=0)continue;for(let i=0;i<l.Q.length-1;i++){const e=clamp01(v*(l.Q.length-1)-i);if(e<=0)break;const [a,b]=l.Q[i],[a2,b2]=l.Q[i+1],k=Math.max(1,Math.ceil(Math.max(Math.abs(a2-a),Math.abs(b2-b))/2));for(let j=0;j<=k*e;j++)f(Math.round((a+(a2-a)*j/k)/2)*2,Math.round((b+(b2-b)*j/k)/2)*2);}}};
+  x.globalCompositeOperation='lighter';x.fillStyle=`rgba(255,214,130,${(.035+.03*Math.sin(t*23))*u})`;seg((a,b)=>x.fillRect(a-7,b-7,16,16));x.globalCompositeOperation='source-over';x.fillStyle='rgba(20,20,51,.7)';seg((a,b)=>x.fillRect(a+2,b+2,2,2));x.fillStyle='#fffdf0';seg((a,b)=>x.fillRect(a,b,2,2));x.restore();}
+ return {draw,cracks};}
+Object.assign(exports,{PARTS,CRACKS,spawn,step,hop,rest,makePieces});
