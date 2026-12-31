@@ -108,3 +108,10 @@ Check by hand: s.debug.story('open'), s.debug.sceneTalk.
 tests/mega-fair.mjs: a plain shot from the ground hits every ground enemy; nothing waits where you land; flyers give up; vanishing blocks blink before they go and come in a rhythm; parked things leave half the platform free.
 Set pieces (sim.js `ambush`, `eater`, `gloom`; pieces in build.js): fight in a closed stretch, floor breaks, wall kicks out, run from the hose. Batch 6 can use the same three for the other worlds.
 Buttons: act/kit.js makePad size + chord (a thumb between two buttons presses both). Voices + sounds: see docs/AI_STATE.md. Boss rooms: camera keeps them left of the buttons.
+
+**THE BIG ROUND (Dec 30-31, not released).** What the nine moments ask of you (mega/moments.js, one function each; q.st 0 waiting, 1.. running, q.got = done; a new try starts it again):
+plunge = the cable snaps, the lift falls 108 tiles, lasers from one side at a time, stand on the other · wheel = run from the giant wheel, last gap: lie low, it rolls over you · cycle = light bike, JUMP / DOWN,
+bars and karts, the bridge is out at the end · breach = the hull tears, gusts pull you back, hide behind blocks · convoy = four trucks, the monster truck rams the one you stand on: next one · duel = wait for the bell, FIRE (too early or
+too late costs, never kills), then the bell tower falls · airlock = no weight, no air: the AIR bar, green light = hatch · tanker = a tanker bursts, the molten steel freezes for a while, run · hunter = a war machine's searchlight,
+roofs hide you, then a locked room: only hurt it while its engine stands open. Camera helpers: w.lead (look back), w.lookY, w.lookUp (flat screens look up), w.stick (falls with him), w.cine {x,y,k,span,bars,pad:'fire'|'all'}.
+A new moment = one function in M, one in momentsLook B, a row in momentEv, SHOUT <id> 1-3, a piece in build.js, a bot in tests/mega-moments.mjs.

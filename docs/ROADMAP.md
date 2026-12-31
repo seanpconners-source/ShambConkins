@@ -19,8 +19,12 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
   layouts, art and sounds, not a copy of the original's levels/mazes/music.
 
 ## Inbox (unsorted new notes)
+### Owner, Dec 30-31 2026: Mega Mylo, the big round (all on the branch, not released)
+- **R147** `[verify]` difficulty at NEW GAME. **R148** `[verify]` a big scripted moment in each of the nine worlds, more action, varied layouts (four moments wait for GPT's kit 19). **R149** `[waiting for GPT]` suit upgrades, hidden and
+  missable: rules, pods and powers are in; the LOOK = 16 sprite sheets, kit 18, `mylo-looks` first and only on his yes. **R150** `[verify]` bosses fight and talk differently, ladder climbing, weapon colour while sniffing, charge light, boss cards, darker villain music, see-through buttons.
+- **R151** `[waiting for GPT]` "I noticed mylo doesnt have a helmet on but he does in his speaking images": kit 18, sheet 1 = hero-p1 with the blue helmet.
 ### Owner, Dec 29 2026: Mega Mylo, "nice to haves... just something to think about"
-- **R144** `[later]` "Any possibility of gamepad support" in Mega Mylo. The stages and the story already read a gamepad (stick, jump, fire, dash, weapon: the act kit's `gp` numbers); missing: title,
+- **R144** `[verify]` (Dec 30, done: everything in Mega Mylo, touch buttons go away while the pad is used) "Any possibility of gamepad support" in Mega Mylo. The stages and the story already read a gamepad (stick, jump, fire, dash, weapon: the act kit's `gp` numbers); missing: title,
   stage select and options, Start = pause, pictures of the pad's buttons in the hints, a test with a real one on phone and PC. Small job; every act-kit game gains from it.
 - **R145** `[later]` "Then maybe a standalone version of this game... once we get a bit further i would want an individual standalone as well." Mega Mylo as its own installable app: own icon, name, address and
   save (taking over the progress from ShambConkins), only its own files (pictures, songs and voices together ~70 MB), no board game round it. The build already packs per game (`src/pwa.js` LATER), so: a second

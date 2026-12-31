@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased (next: v0.111.1)
+**Mega Mylo: nine worlds with more in them**
+- **A big moment in every world**: the lift whose cable snaps, the hull that tears open, a road full of trucks with a monster behind you, a duel at sundown, a walk through space without air. (Four more come as soon as their pictures are painted.)
+- **More action**: nine new enemies, rooms that lock until the last machine is down, and stretches on two floors with something on both.
+- **Loki's armor**: the boots are only the beginning. Four more pieces are hidden in the worlds, and they can be missed. The stage select shows where something is still waiting.
+- **Pick how hard it is** when you start a new game: Story, Easy, Medium (as it was) or Hard, which opens once Medium is beaten.
+- **Play with a gamepad**: everything works with one, menus too. The buttons on the screen go away while you use it and come back when you put it down.
+- **Bosses fight differently from each other now**, with moves of their own, and they no longer say the same sentence over and over.
+- Mylo climbs ladders paw over paw, keeps his weapon's color while he sniffs around, and the energy round him while he charges is light you can see through.
+- Every boss stands in the middle of his name card, at the right size. Darker music when Suckulon and Bowlzo talk. The buttons on the screen let the picture shine through.
+
 **Voices on every phone**
 - **The voices no longer depend on what kind of phone you have.** Some iPhones could play the music but no voices. The game brings its own sound decoder now: when a phone refuses a sound, or never answers, the game does it itself.
 - **A voice that comes in late is still heard.** On a slow connection it used to be left out.
