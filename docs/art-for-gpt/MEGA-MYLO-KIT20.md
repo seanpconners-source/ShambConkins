@@ -6,6 +6,8 @@ Kits 18 and 19 are in the game and look great: the suits, the lift in the capsul
 
 `refs/mylo-looks.png` (Sean said yes to it) is the law for the suit. `refs/hero-p1-FINISHED-BEFORE.png` and `refs/hero-pull-FINISHED.png` are the sheets from before the helmet: same poses, whole light, whole stars, bared teeth.
 
+**For step 1 (the barking mouth) read `MEGA-MYLO-MOUTH.md` / the newest note on Drive first: Mylo's own mouth out of the finished `scene-loki-3`, canines one can see, four versions to pick from.**
+
 ## STEP 1: the barking head, then stop and show Sean
 Paint cell 26 (bark) of **`hero-p1`** and of **`hero-p1-a5`**, show Sean both big, next to each other. Go on when he says yes.
 

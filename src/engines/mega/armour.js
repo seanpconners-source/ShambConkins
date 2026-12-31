@@ -41,4 +41,11 @@ function scene(w,i){const c=w.cap,p=w.p,q=c.q,F=q.y,ev=require('src/engines/mega
  if(t===AT.name)ev(w,'podname',q.x,F,c.n);const g=ease((t-6)/50)*(1-ease((t-AT.end+34)/34));w.cine={x:q.x,y:F-30,k:1+.95*g,span:130,bars:g};
  if(t>=AT.end){p.st='play';p.y=F;p.ground=true;p.force=null;p.inv=60;w.cap=null;w.cine=null;q.done=1;q.t=0;ev(w,'podend',q.x,F,c.n);}}
 function give(w,c){if(c.given)return;c.given=1;w.parts={...w.parts,[PIECES[c.n-1].id]:1};const p=w.p;if(PIECES[c.n-1].id==='back')p.max=Math.round(p.max*1.25);p.hp=p.max;w.shake=12;require('src/engines/mega/sim.js').ev(w,'part',c.q.x,p.y-12,PIECES[c.n-1].id,c.n);}
-Object.assign(exports,{PIECES,AT,SHIELD,partsOf,count,wear,steer,soften,enter,scene});void T;
+// ---- THE LAST FIGHT TAKES IT AWAY (owner, Dec 31: "maybe like in getting beat up mylo loses all his suit upgrades": white Mylo stands in the plain blue suit in every picture). Suckulon gets up again and slams down on
+// him: the armour stops that one blow ("it will always stop the first one", TALK body) and breaks; every piece he has found flies off, falls and goes dark. bosses.js fake() plays it; sv.v.arm stays: the worlds can be played again in it
+const BITS=[['boots',4.6,-4],['arms',7,-12.5],['chest',3.4,-14.5],['helmet',3.6,-22],['back',4.5,-15]];
+function shatter(w){const p=w.p,n=count(w.parts);if(!n)return 0;const bits=[];BITS.slice(0,n).forEach(([nm,ax,ay],i)=>{for(const d of [-1,1])bits.push({pose:nm+(d<0?1:2),x:p.x+d*ax,y:p.y+ay,vx:d*(.7+.42*i+w.rand()*1.2),vy:-(2.1+.36*i+w.rand()*1.4),r:0,vr:d*(.1+w.rand()*.17),n:0});});
+ w.parts={};p.sh=0;w.aim=w.nose=null;p.hp=Math.min(p.hp,Math.max(2,Math.round(p.max*.12)));w.brk={t:0,n,F:p.y,bits};require('src/engines/mega/sim.js').ev(w,'armour',p.x,p.y-14,n);return n;}
+function fallBits(w,L,R){const q=w.brk;if(!q)return;q.t++;for(const b of q.bits){if(b.lies)continue;b.vy+=.15;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;if(b.x<L+8||b.x>R-8){b.x=Math.max(L+8,Math.min(R-8,b.x));b.vx*=-.5;}
+  if(b.y>q.F-4&&b.vy>0){b.y=q.F-4;if(b.n++<2)require('src/engines/mega/sim.js').ev(w,'bit',b.x,b.y,b.n);b.vy*=-.42;b.vx*=.62;b.vr*=.55;if(Math.abs(b.vy)<.55)b.lies=1;}}}
+Object.assign(exports,{shatter,fallBits,PIECES,AT,SHIELD,partsOf,count,wear,steer,soften,enter,scene});void T;

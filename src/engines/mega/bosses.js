@@ -1,6 +1,6 @@
 // Mega Mylo: the nine big machines. A boss = {k,x,y,w,h,dir,hp,st,tt,pose}; the room is b.L..b.R (units), floor b.F. Poses: idle move1 move2 attack1
 // attack2 jump hurt intro. WEAK: the weapon that hurts most (the winner's order goes round in a ring).
-const S=require('src/engines/mega/sim.js');const {T,ev,clamp,hurt}=S;const Fo=require('src/engines/mega/foes.js');const {bad,aim,sgn}=Fo;const MV=require('src/engines/mega/bossMoves.js');const PI=Math.PI;
+const S=require('src/engines/mega/sim.js');const {T,ev,clamp,hurt}=S;const Fo=require('src/engines/mega/foes.js');const {bad,aim,sgn}=Fo;const MV=require('src/engines/mega/bossMoves.js');const AM=require('src/engines/mega/armour.js'),PI=Math.PI;
 const WEAK={ocp:'molten',mill:'pod',ship:'draw',cygnus:'ring',saloon:'rig',mall:'auto',truckstop:'blades',grid:'eye',core:'draw'};
 const GIVES={ocp:'auto',mill:'molten',ship:'pod',cygnus:'blades',saloon:'draw',mall:'eye',truckstop:'rig',grid:'ring',core:null};
 const set=(b,s)=>{b.st=s;b.tt=0;b.n=0;};
@@ -132,7 +132,11 @@ B.king={...B.suck,lose:0,hp:40};
 function fake(w,b){const p=w.p,t=b.tt;if(t===1){p.st='script';p.vx=p.vy=0;p.sl=p.ads=p.hurt=p.ch=0;p.lad=false;p.force='idle';w.bad.length=w.foes.length=w.shots.length=w.fire.length=0;b.pull=0;b.beam=0;}
  p.y=Math.min(b.F,p.y+4);p.dir=sgn(b.x-p.x);b.y=Math.min(b.F,b.y+5);if(t<96){b.pose='broken';if(t%9===0)ev(w,'boom',b.x+(w.rand()-.5)*b.w*1.1,b.y-w.rand()*b.h,.9);}
  if(t===130){b.pose='laugh';ev(w,'say',b.x,b.y-80,'DID YOU THINK I COULD BREAK');ev(w,'rebirth',b.x,b.y);}if(t>170&&b.hp<b.max){b.hp=Math.min(b.max,b.hp+b.max/60);if(t%3===0)ev(w,'fill',b.x,b.y);}if(t===200)p.force='scared';
- if(t>=262){b.pose='move1';b.dir=sgn(p.x-b.x);}if(t===292){b.pose='slam';ev(w,'inhale',b.x,b.y);}if(t>292)b.x+=(p.x-b.x)*.16;if(t===312){w.shake=26;ev(w,'crushed',p.x,p.y);}if(t>322)w.over={won:true,warp:true};}
+ const slam=u=>{if(u===0){b.pose='slam';ev(w,'inhale',b.x,b.y);}else if(u>0)b.x+=(p.x-b.x)*.16;if(u===20){p.force='hurt';w.shake=26;ev(w,'crushed',p.x,p.y);}if(u>30)w.over={won:true,warp:true};};
+ // Loki's armour stops the first blow and breaks (armour.js shatter), the second one hits him in nothing but his blue suit: the pictures of `fall` go on from there
+ if(t<312||!w.brk&&!AM.count(w.parts)){if(t>=262&&t<292){b.pose='move1';b.dir=sgn(p.x-b.x);}if(!AM.count(w.parts))return slam(t-292);if(t===292){b.pose='slam';ev(w,'inhale',b.x,b.y);}if(t>292)b.x+=(p.x-b.dir*30-b.x)*.2;return;}
+ if(t===312){w.shake=24;b.x0=b.x;p.x0=p.x;AM.shatter(w);p.force='hurt';}const u=t-312,k=Math.min(1,u/34),e=1-(1-k)*(1-k);AM.fallBits(w,b.L,b.R);if(u<=34){b.pose='idle';b.x=b.x0-b.dir*62*e;b.x=Math.max(b.L+30,Math.min(b.R-30,b.x));p.x=Math.max(b.L+14,Math.min(b.R-14,p.x0+b.dir*22*e));p.y=b.F-10*Math.sin(Math.PI*Math.min(1,u/26));}
+ if(u===58)p.force='scared';if(u===92){b.pose='laugh';ev(w,'swell',b.x,b.y);}if(u>=142&&u<172)b.pose='move1';if(u>=172)slam(u-172);}
 Object.assign(B,require('src/engines/mega/loki.js').giants);
 // the gate has shut behind you: the machine comes in, its bar fills, then it starts
 // (owner, Dec 30: whoever dies in here starts again right at the door, not at the last flag)
