@@ -80,7 +80,7 @@ const M={
    if(p.x>q.x1+40&&p.ground){q.st=2;q.t=0;w.hold={L:q.x1,R:q.x2,F:q.F,x:q.x2-70};const f=spawn(w,'hunter',q.hx,q.hy);f.H=q;q.f=f;w.bad.length=0;say(w,q,'fight',p.x,p.y);}return;}
   if(q.st===2){const f=q.f;q.hx=f.x;q.hy=f.y-20;w.hold.x=f.x;if(f.st==='open'&&!q.told){q.told=1;say(w,q,'engine',f.x,f.y);}if(f.hp<=0||f.dead){f.dead=true;q.st=3;q.t=0;q.got=1;q.vy=-1;w.hold=null;w.bad.length=0;say(w,q,'hit',q.hx,q.hy);}return;}
   if(q.st===3){q.vy+=.1;q.hy+=q.vy;q.hx+=.7;if(q.t%5===0)boom(w,q.hx+(w.rand()-.5)*70,q.hy+(w.rand()-.5)*30,1);if(q.hy>=q.F-20){q.st=4;w.shake=30;for(const d of [-50,-18,18,50])boom(w,q.hx+d,q.F-12,2.6);say(w,q,'done',q.hx,q.F);for(const d of [-24,0,24])S.drop(w,d?'en-big':'hp-big',clamp(q.hx+d,q.x1+20,q.x2-20),q.F-40);}}}};
-const step=(w,q)=>{M[q.m](w,q);if(q.st>0&&!q.got)w.busy=w.t;/* no sniffing about now (sim.js dogs) */};
+const step=(w,q)=>{M[q.m](w,q);if(q.m==='hunter'&&q.st)w.lookUp=q.st===1?Math.max(-46,(w.lookUp||0)-1.5):Math.min(0,(w.lookUp||0)+2);if(q.st>0&&!q.got)w.busy=w.t;/* no sniffing about now (sim.js dogs) */};
 // ---- how he moves while something carries him. true = this step was his (sim.js stepHero)
 function hero(w,q,g){const p=w.p;
  if(p.mode==='duel'){const d=w.things.find(t=>t.m==='duel'&&(t.st===1||t.st===2));if(q.fireP&&d)d.pull=1;p.vx=0;p.vy=Math.min(6,p.vy+g);const m=S.move(w,p,7,22,0,p.vy,{});if(m.floor){p.ground=true;p.vy=0;}p.pose=p.shootT>0?'shoot':p.hurt>0?'hurt':'idle';return true;}
