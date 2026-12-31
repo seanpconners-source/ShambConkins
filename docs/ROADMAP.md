@@ -22,7 +22,8 @@ Goal: a fun, semi-finished game. Fewer bad minigames, a clear New Game menu, a r
 ### Owner, Dec 30-31 2026: Mega Mylo, the big round (all on the branch, not released)
 - **R147** `[verify]` difficulty at NEW GAME. **R148** `[verify]` a big scripted moment in each of the nine worlds, more action, varied layouts. **R149** `[verify]` suit upgrades, hidden and
   missable: rules, pods and powers are in; the LOOK is in too (kit 18, Dec 31); small fixes = kit 20 (barking mouth, noses, second cannon, bent amp), waits for GPT. **R150** `[verify]` bosses fight and talk differently, ladder climbing, weapon colour while sniffing, charge light, boss cards, darker villain music, see-through buttons.
-- **R151** `[waiting for GPT]` "I noticed mylo doesnt have a helmet on but he does in his speaking images": kit 18, sheet 1 = hero-p1 with the blue helmet.
+- **R152** `[verify]` (Dec 31, his notes on the ending) Loki zaps down, fades when Mylo yells, Suckulon charges, KC jumps in, the color is sucked out of her, Loki as a fading memory with an echo, new lines: in, waits for his look at the review page. Open: kit 22 (two paintings without Loki, the ship's window).
+- **R151** `[verify]` "I noticed mylo doesnt have a helmet on but he does in his speaking images": kit 18, sheet 1 = hero-p1 with the blue helmet.
 ### Owner, Dec 29 2026: Mega Mylo, "nice to haves... just something to think about"
 - **R144** `[verify]` (Dec 30, done: everything in Mega Mylo, touch buttons go away while the pad is used) "Any possibility of gamepad support" in Mega Mylo. The stages and the story already read a gamepad (stick, jump, fire, dash, weapon: the act kit's `gp` numbers); missing: title,
   stage select and options, Start = pause, pictures of the pad's buttons in the hints, a test with a real one on phone and PC. Small job; every act-kit game gains from it.
