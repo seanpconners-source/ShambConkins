@@ -30,6 +30,7 @@ const MOOD={mylo:{cold:'emptied, very low, calm, terrifying',calm:'quiet, heavy,
 const SHOUT={
  mine:[['mylo','calm','Mine.'],['mylo','calm','Mine now.'],['mylo','happy','There.']],
  ambush:[['kc','worried','Mylo! Above you!'],['mylo','brave','Come on, then.']],
+ shut:[['mylo','brave','Come on, then.'],['mylo','brave','Out of my way!']], // a room locks behind him, wave after wave
  collapse:[['mylo','scared','The road’s going!'],['mylo','scared','No, no, no!']],
  wreck:[['kc','worried','Kick off the walls! Climb!'],['kc','angry','You’re not done! Climb!']],
  out:[['mylo','brave','I’m still here.']],
