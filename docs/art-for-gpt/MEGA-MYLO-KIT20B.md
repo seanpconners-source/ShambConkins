@@ -1,6 +1,6 @@
 # Mega Mylo: five backgrounds with a mistake at the seam (kit 20 b, Dec 31)
 
-**WAIT: start only when Sean has said yes to this list. Kit 20 comes first.**
+**Sean said yes to all five (Dec 31: "Yes, fix all five backgrounds too"). Do kit 20 first, its barking head above all; then these.**
 
 The backgrounds of the game repeat sideways. At the seam, where the picture meets its own beginning, five of them have a small mistake like the bent amplifier of the steel mill (that one is in kit 20). `NOW/bg-…-shifted.png` = the finished background moved sideways by exactly half, so the seam is in the MIDDLE and you can paint over it. `marked/` shows where.
 
