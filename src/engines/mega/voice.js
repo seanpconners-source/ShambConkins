@@ -6,6 +6,7 @@ const {audioContext}=require('src/audio.js'),{store}=require('src/state.js');
 const {keyOf,SHOUT,CAST}=require('src/data/megaVoice.js'),{CLIPS}=require('src/data/megaVoiceClips.js');
 const {clipStore}=require('src/engines/act/clips.js');
 const COL={mylo:'#7fd4ff',kc:'#ff8a7a',loki:'#ffd23f'};
+const ECHO={memory:1.5,fading:1.1}; // seconds of tail (tools/metal/memory.py)
 function makeVoice(G,isOn){const s=G.s,sfx=G.sfx,C=clipStore('mega-vo-'),last=new Map(),log=[];let a=null,air=null,cur=null,timer=0,shaped=false,cap=null,capT=0,quiet=0;
  const on=()=>isOn()&&store.profile?.settings?.sound!==false&&!G.st.auto;
  const wire=()=>{a=audioContext();if(!a)return false;if(!air){air=a.createDynamicsCompressor();air.threshold.value=-10;air.ratio.value=3;air.attack.value=.004;air.release.value=.16;air.connect(a.destination);}return true;};
@@ -15,7 +16,7 @@ function makeVoice(G,isOn){const s=G.s,sfx=G.sfx,C=clipStore('mega-vo-'),last=ne
  const tick=()=>{const H=cur;/* the voice isn't coming, or the phone took the sound away (a call): nobody waits for it */if(H&&!H.over&&!s.paused&&(H.wait?performance.now()-H.asked>H.late*1000:H.src&&a.state!=='running'&&(H.stuck+=.06)>H.d+1))H.over=true;if(!s.alive||!H||H.over){clearInterval(timer);timer=0;cur=null;if(s.alive)shape(false);return;}if(s.paused){if(H.src){H.at+=a.currentTime-H.t0;halt(H,.02);}return;}if(H.buf&&!H.src&&!H.over)start(H);if(H.back&&H.src&&H.at+a.currentTime-H.t0>H.back)shape(false);/* the word is out: the music comes back under its echo */if(!on())hush();};
  function hush(){const H=cur;cur=null;if(H){H.dead=H.over=true;halt(H);}}
  const ready=(who,text)=>{const c=CLIPS[who]?.[keyOf(text)];if(c&&on()&&C.has(who)&&wire())void C.get(a,who,c);};
- function speak(who,text,{v=1,late=8}={}){hush();if(!on())return null;const c=CLIPS[who]?.[keyOf(text)];if(!c||!C.has(who)||!wire())return null;const H=cur={d:c[2],back:CAST[who]?.by?.[text]==='epic'?1.7:0,who,v,at:0,src:null,buf:null,dead:false,over:false,wait:true,late,asked:performance.now(),stuck:0};
+ function speak(who,text,{v=1,late=8}={}){hush();if(!on())return null;const c=CLIPS[who]?.[keyOf(text)];if(!c||!C.has(who)||!wire())return null;const fx=CAST[who]?.by?.[text],d=c[2]-(ECHO[fx]||0)/* the words are out here, the rest is their echo */,H=cur={d,back:fx==='epic'?1.7:ECHO[fx]?d:0,who,v,at:0,src:null,buf:null,dead:false,over:false,wait:true,late,asked:performance.now(),stuck:0};
   void C.get(a,who,c).then(b=>{H.wait=false;if(H.dead||H.over)return;if(!b){H.over=true;return;}H.buf=b;if(!s.paused)start(H);});shape(true);if(!timer)timer=setInterval(tick,60);log.push([who,text]);if(log.length>80)log.shift();return H;}
  // p = how likely, gap = seconds since the last shout, now = over whatever is being said
  let api=null;function shout(id,{p=1,gap=3.5,now=false}={}){const L=SHOUT[id];if(!L||api.mute||G.st.auto||Math.random()>p||!now&&(quiet>0||cur&&!cur.over))return;let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===last.get(id))i=(i+1)%L.length;last.set(id,i);const [who,,t]=L[i],H=speak(who,t,{late:1.2});cap={who,t};capT=H?H.d+.5:Math.min(2.6,1+t.length*.035);quiet=capT+gap;}
