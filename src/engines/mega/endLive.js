@@ -18,7 +18,7 @@ const PUP=m=>m-62,EMBER=m=>m-49;
 const STAND={growl:'idle',kneel:'scared',empty:'shoot'};
 const SHOT={
  crush:{len:366,hold:[[140,.8],[198,1],[352,1.25]],rate:t=>t>=150&&t<198?.25:1,at(w,t,{b,p,m,F,n,on,say}){const [bz]=w.pals,X=PUP(m),j=n%4<2?1:-1,push=4*(E(t,22,32)+E(t,54,64)+E(t,86,96)),B=m-8-push;
-  p.x=X;p.dir=1;p.force=t<150?'scared':t<206?'bark':'scared';w.dark=.35+.2*E(t,100,140);
+  p.x=X;p.dir=1;p.force=t<150?'scared':t<164?'hurt':t<206?'bark':'scared';w.dark=.35+.2*E(t,100,140);
   if(on(1)){ev(w,'inhale',m+40,F);w.shake=8;}
   // three jolts, a longer crack each time
   for(const [i,a] of [[0,22],[1,54],[2,86]])if(on(a)){ev(w,'crack',B,F-20,i);w.shake=9+i*4;}
@@ -26,7 +26,7 @@ const SHOT={
   if(t<149){bz.x=B-.7*j*(t>100?1:.6);bz.dir=t<102?1:-1;bz.pose='hurt';b.pose=t<106?'slam':t<142?'laugh':'slam';b.x=B+50+.8*j+7*E(t,108,136)-24*IN(t,140,149);b.rot=.24*E(t,108,136)*(1-IN(t,140,149));b.y=F-7*E(t,108,136)*(1-IN(t,140,149));}
   if(on(104))say(0);if(on(112))ev(w,'rear',b.x,F);
   if(on(149)){bz.a=0;b.rot=0;b.y=F;ev(w,'shatter',B,F-16);w.shake=30;GL.spawn(w,B,F,1);w.glass.L.find(q=>q.hat).to=EMBER(m);for(const q of w.glass.L)if(!q.hat&&q.x<B)q.vx-=.35;}
-  if(on(158))say(1);
+  if(on(166))say(1);
   // it rolls on over what is left of him
   if(t>=149){b.x=B+26+8*OUT(t,149,160)-(26+8+B-m-10)*E(t,204,250);b.pose=t<200?'slam':t<250?'move1':'idle';if(on(204))ev(w,'rev',b.x,F);for(const a of [214,226,238])if(on(a)){GL.hop(w,b.x-34,b.x+30,w.rand);ev(w,'crunch',b.x-10,F);w.shake=6;}if(on(250))ev(w,'thud2',b.x,F);}
   // the ember lies before Mylo and goes out
@@ -58,7 +58,7 @@ const SHOT={
   if(on(160)){ev(w,'gone',LX,F);for(let k=0;k<26;k++)ev(w,'mote',LX+(w.rand()-.5)*26,F-3-w.rand()*36,.6);}if(t>=160&&t<232&&n%5===0)ev(w,'mote',p.x+(w.rand()-.5)*30,F-2-w.rand()*10,.5);if(on(186)||on(208))ev(w,'beat',p.x,F);
   if(on(228)){say(1);ev(w,'scream',p.x,F);w.shake=22;}if(t>228&&n%5===0)w.shake=Math.max(w.shake,5);
   w.cine=t<41?{x:m+6,y:F-42,k:2,span:104,bars:1,cut:t<2}:t<98?{x:LX+4,y:F-32,k:2.2,span:92,bars:1,cut:on(41)}:t<184?{x:(X0+LX)/2+8,y:F-30,k:1.75,span:122,bars:1}:t<228?{x:p.x,y:F-24,k:2.5,span:84,bars:1}:{x:p.x+6,y:F-70,k:1.05,span:240,bars:1,low:.8,cut:on(228)};}},
- charge:{len:246,hold:[[32,1.2]],rate:t=>t>=164&&t<200?.34:t>=200&&t<214?.42:1,at(w,t,{b,p,m,F,n,on,say}){const X=m-14,[kc]=w.pals,j=n%4<2?1:-1,B0=m+98;w.hero=null;w.ember={a:0};p.x=X;p.y=F;p.dir=1;
+ charge:{len:246,hold:[[32,1.2]],rate:t=>t<34?1:t<88?.55:t<164?.62:t<200?.3:t<214?.36:1,at(w,t,{b,p,m,F,n,on,say}){const X=m-14,[kc]=w.pals,j=n%4<2?1:-1,B0=m+98;w.hero=null;w.ember={a:0};p.x=X;p.y=F;p.dir=1;
   w.dark=.65+.35*E(t,90,190);if(on(5))say(0);
   // the run-up
   if(on(36)){ev(w,'rev',B0,F);}if(on(58))ev(w,'rev',B0,F);if(t>=36&&t<88){if(n%6===0){w.shake=Math.max(w.shake,4);ev(w,'smoke',B0+44,F-4);}}
@@ -76,7 +76,7 @@ const SHOT={
   // he steps between them
   if(t<204){p.x=X-14+14*E(t,58,78);p.dir=1;p.force=t<58?'idle':t<78?run(t):t<112?'idle':'growl';}if(on(80))say(1);if(on(108))say(2);if(on(150)||on(172)||on(190))ev(w,'beat',X,F);if(t>150&&t<204){p.x+=.35*j*E(t,150,200);if(n%3===0)ev(w,'lift',X+(w.rand()-.5)*50,F);if(n%9===0)w.shake=Math.max(w.shake,3);}
   // everything he has
-  if(on(204)){say(3);ev(w,'snap2',X,F-18);w.shake=24;}const HIT=262;if(t>=204&&t<HIT){p.force=t<214?'bark':run(t)+'s';p.x=X+(m+22-X)*IN(t,210,HIT-6);if(t<248&&t>214&&on(214+8*Math.floor((t-214)/8)))ev(w,'pew',p.x+17,F-15);if(on(250)||on(256))ev(w,'dry',p.x+18,F-15);}
+  if(on(204)){say(3);ev(w,'snap2',X,F-18);w.shake=24;}if(on(214))ev(w,'storm',X,F);const HIT=262;if(t>=204&&t<HIT){p.force=t<214?'bark':run(t)+'s';p.x=X+(m+22-X)*IN(t,210,HIT-6);if(t<248&&t>214&&on(214+8*Math.floor((t-214)/8)))ev(w,'pew',p.x+17,F-15);if(on(250)||on(256))ev(w,'dry',p.x+18,F-15);}
   if(on(HIT)){ev(w,'swat',p.x+8,F-18);w.shake=26;}if(t>=HIT){const u=clamp((t-HIT)/28,0,1),x1=m-46;p.x=u<1?m+22+(x1+10-m-22)*u:x1+10-10*OUT(t,HIT+28,HIT+42);p.y=F-26*Math.sin(Math.PI*u);p.rot=u<1?-u*Math.PI*2:0;p.force=t<HIT+42?'hurt':t<424?'kneel':'idle';p.dir=1;if(on(HIT+28)){ev(w,'thump',x1+10,F);w.shake=12;}}
   if(on(312))say(4);if(on(346))say(5);if(on(350))ev(w,'beat',p.x,F);
   // he stops shaking, and gets up

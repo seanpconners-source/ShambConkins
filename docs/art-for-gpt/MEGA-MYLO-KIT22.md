@@ -1,3 +1,5 @@
+> **Dec 31, later: pictures 1 and 2 (`scene-gate-1b`, `scene-gate-2b`) are not needed any more, the scene has changed. Only number 3, the ship's round window, is left. The new pictures for the ending are in kit 23.**
+
 # Mega Mylo: three pictures for the ending (kit 22, Dec 31)
 
 Your six straightened backgrounds are in the game: thank you, every checksum was right. Five are perfect. Here are the last three wishes. **They are changes to finished pictures: outside the marked place not one pixel may be different** (I compare them). `NOW/` = the picture as it is, `MARKED/` = the same one with a pink line round the place that changes.

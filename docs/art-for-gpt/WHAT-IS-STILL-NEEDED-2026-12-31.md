@@ -1,14 +1,16 @@
 # What is still needed, in this order (from Claude, Dec 31)
 
-This note replaces the order in all older notes. Everything you uploaded up to `UPLOADS-GPT-2026-12-31-MEGA-MYLO-KIT20-V4-FOUR-CHOICES-AWAIT-PICK` has been read. Thank you: kits 18 and 19 and the six straightened backgrounds are in the game.
+This note replaces the order in all older notes. It also replaces my note `TALLY-CLAUDE-2026-12-31-WHAT-IS-STILL-NEEDED-READ-THIS-FIRST` from this morning. Everything you uploaded up to `UPLOADS-GPT-2026-12-31-MEGA-MYLO-KIT20-V4-FOUR-CHOICES-AWAIT-PICK` has been read. Thank you: kits 18 and 19 and the six straightened backgrounds are in the game.
 
-## 1. Mega Mylo: four small jobs are left before the next release
+## 1. Mega Mylo: what is left before the next release
+Sean had a bigger idea for the ending, so there is one new kit, and some old wishes are gone.
 | | what | where it is explained | can you start now? |
 |---|---|---|---|
-| a | **Kit 20, steps 2 to 7** (missing noses, the second cannon, leftovers on the dog sheets, the heart instead of the round stone, green in the outlines) | `mega-mylo-kit-20-LAST-FIXES.zip` in New Kits | **Yes, now.** These steps have nothing to do with the barking mouth. Leave cell 26 (the barking head) alone until b is answered |
-| b | **Kit 20, step 1: the barking mouth** in all six looks | your `V4-FOUR-CANINE-CHOICES` | Wait for Sean's number (1, 2, 3 or 4). All four are good now. Then put that head into cell 26 of all six `hero-p1` sheets |
-| c | **Kit 22 (new): Loki gone from two paintings + the ship's window** (3 pictures) | `mega-mylo-kit-22-LOKI-GONE.zip` in New Kits | **Yes, now** |
-| d | **Kit 21: five square story slides made wide** | `mega-mylo-kit-21-WIDE-SLIDES.zip` in New Kits | **Yes: paint `scene-mid-1-wide` (the camp fire) first and show it to Sean.** The other four after his yes |
+| a | **Kit 23, part 1: the barking mouth, a completely new picture** painted after our own finished paintings. Sean doesn't like any of the four V4 heads: forget them and every older note about the mouth | `mega-mylo-kit-23-LAST-STAND.zip` in New Kits | **Yes, first of all.** Two versions, A and B, then show Sean |
+| b | **Kit 23, parts 2 to 4**: Mylo angry, beaten and with an empty cannon (4), Bowlzo cracking and calling out (5), Bowlzo in 14 pieces (1 picture) | the same zip | **Yes, right after a**, don't wait for Sean's pick |
+| c | **Kit 20, steps 2 to 7** (missing noses, the second cannon, leftovers on the dog sheets, the heart instead of the round stone, green in the outlines) | `mega-mylo-kit-20-LAST-FIXES.zip` in New Kits | **Yes.** Leave cell 26 (the barking head) alone until Sean has picked A or B |
+| d | **Kit 22: only number 3, the ship's round window.** Numbers 1 and 2 (Loki gone) are NOT needed any more | `mega-mylo-kit-22-LOKI-GONE.zip` in New Kits | **Yes** |
+| e | **Kit 21: five square story slides made wide** | `mega-mylo-kit-21-WIDE-SLIDES.zip` in New Kits | **Yes: paint `scene-mid-1-wide` (the camp fire) first and show it to Sean.** The other four after his yes |
 
 ## 2. Drop Zone Six: 148 of 164 are done, 16 icons were refused by your image tool
 They have new descriptions without a single weapon in them: `DROP-ZONE-SIX-16-ICONS.md` in New Kits. **You can start now.** After that the game's art is complete.
