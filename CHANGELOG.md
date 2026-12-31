@@ -5,7 +5,7 @@
 - **A big moment in every world**: the lift whose cable snaps, the hull that tears open, a road full of trucks with a monster behind you, a duel at sundown, a walk through space without air, a prize wheel as big as a house that rolls after you, a ride on a bike of light, a tanker that freezes the molten steel, and a flying machine that hunts you with its searchlight.
 - **More action**: nine new enemies, rooms that lock until the last machine is down, and stretches on two floors with something on both.
 - **Loki's armor**: the boots are only the beginning. Four more pieces are hidden in the worlds, and they can be missed. The stage select shows where something is still waiting. Mylo wears a helmet now, and with every piece he looks different, white and gold on blue.
-- **The ending makes more sense**: you see what happens to Loki's armor, why KC does what she does, and why Loki can't win this one for you.
+- **The ending is stronger**: parts of it move now. Loki comes down as a bolt of lightning, and you see what a memory is worth in there. You see what happens to his armor, what KC gives up, and what it costs her. New lines for almost everybody.
 - **Pick how hard it is** when you start a new game: Story, Easy, Medium (as it was) or Hard, which opens once Medium is beaten.
 - **Play with a gamepad**: everything works with one, menus too. The buttons on the screen go away while you use it and come back when you put it down.
 - **Bosses fight differently from each other now**, with moves of their own, and they no longer say the same sentence over and over.
