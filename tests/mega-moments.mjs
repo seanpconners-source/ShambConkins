@@ -29,16 +29,16 @@ for(const m of Object.keys(PLACE)){if(only.length&&!only.includes(m))continue;fo
  const st=STAGES.find(q=>q.k===PLACE[m]);say(st.p.filter(q=>q[0]==='moment').length===1&&st.p.some(q=>q[1]===m),`${' '.repeat(m.length)} it is in its world, once`);if(NEEDS[m])say(build(st,[],n=>n!==NEEDS[m]).things.every(t=>t.k!=='moment')&&build(st,[],()=>true).things.some(t=>t.m===m),`${' '.repeat(m.length)} left out as long as '${NEEDS[m]}' isn't painted`);}
 // ---- the rooms that lock: somebody who sees everything 14 steps late (.23 s), faces what is nearest, shoots, jumps over what
 // comes along the floor and steps out of the way of the rest. Three tries, the middle one counts
-if(!only.length||only.includes('rush'))for(const R of STAGES){const L=build(R);for(const q0 of L.things.filter(t=>t.k==='rush')){const res=[1,2,3].map(seed=>{const w=S.make(L,{seed});w.p.st='play';w.things=w.things.filter(t=>t.k==='rush'&&Math.abs(t.x-q0.x)<2);const q=w.things[0];w.p.x=q.x+10;w.p.y=q.F;let n=0,hold=0,hp=28,lost=0,go=0,was=false;const seen=[],why={};
+if(!only.length||only.includes('rush'))for(const diff of ['medium','story'])for(const R of STAGES){const L=build(R);for(const q0 of L.things.filter(t=>t.k==='rush')){const res=[1,2,3].map(seed=>{const w=S.make(L,{seed,diff});w.p.st='play';w.things=w.things.filter(t=>t.k==='rush'&&Math.abs(t.x-q0.x)<2);const q=w.things[0];w.p.x=q.x+10;w.p.y=q.F;let n=0,hold=0,hp=28,lost=0,go=0,was=false;const seen=[],why={};
   for(;n<60*70&&!q.got&&w.p.st==='play';n++){const p=w.p;seen.push({f:w.foes.filter(f=>!f.dead).map(f=>({x:f.x,y:f.y,h:f.h,w:f.w,id:f})),b:w.bad.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy}))});
    // where everything will be now, as far as he can tell from what he saw
    const v=seen[Math.max(0,n-14)],v0=seen[Math.max(0,n-20)],F=v.f.map(f=>{const o0=v0.f.find(a=>a.id===f.id)||f,k=14/6;return {x:f.x+(f.x-o0.x)*k,y:f.y+(f.y-o0.y)*k,vx:(f.x-o0.x)/6,vy:(f.y-o0.y)/6,w:f.w,h:f.h};}),B=v.b.map(b=>({x:b.x+b.vx*14,y:b.y+(b.vy||0)*14,vx:b.vx,vy:b.vy||0}));
    const i=o({fireP:n%9===0,fire:n%9<4}),f=F.slice().sort((a,b)=>Math.abs(a.x-p.x)+Math.abs(a.y-p.y)*.5-Math.abs(b.x-p.x)-Math.abs(b.y-p.y)*.5)[0];
    if(f){const d=f.x-p.x,s=Math.sign(d)||1,room=s>0?q.R-p.x:p.x-q.L,gap=a=>Math.abs(a.x-p.x)-a.w/2-8,low=a=>a.y>p.y-20&&a.y-a.h<p.y+4,
      hit=F.some(a=>low(a)&&gap(a)<4+Math.max(0,-a.vx*Math.sign(a.x-p.x))*9),shot=B.some(b=>Math.abs(b.x-p.x)<14+Math.abs(b.vx)*10&&(p.x-b.x)*b.vx>=0&&b.y>p.y-26&&b.y<p.y+4),high=f.y<p.y-24;
-    if(p.ground&&!hold){go=0;if(p.dir!==s)i.x=s*.5;else if(Math.abs(d)>120&&!shot)i.x=s;else if(f.y>p.y+20)i.x=s;
+    if(p.ground&&!hold){go=0;if(p.dir!==s)i.x=s*.5;else if(Math.abs(d)>(high?90:120)&&!shot)i.x=s;else if(f.y>p.y+20)i.x=s;
      if(hit){hold=26;go=room>90?s:-s;}else if(shot){hold=20;go=0;}else if(high&&Math.abs(d)<100&&Math.abs(d)>20&&n%30<2)hold=f.y<p.y-50?24:12;else if(high&&Math.abs(d)<=20&&f.vy>0)i.x=p.x-q.L<40?1:q.R-p.x<40?-1:-s;}
     else i.x=go;}
    if(hold>0){i.jump=true;i.jumpP=p.ground&&!was;hold--;}was=hold>0;S.step(w,i);for(const e of w.ev)if(e[0]==='hurt')why[e[3]]=(why[e[3]]||0)+1;if(w.p.hp<hp)lost+=hp-w.p.hp;hp=w.p.hp;}
-  return {won:!!q.got,secs:n/60,lost,why,n:q.n};}).sort((a,b)=>(a.won?a.lost:99-a.n)-(b.won?b.lost:99-b.n)),m=res[1];say(m.won&&m.secs>6&&m.secs<60&&m.lost<=16,`${R.k}: the locked room`,`${m.secs.toFixed(0)} s, costs ${res.map(r=>r.won?r.lost:'dead in '+r.n).join(' / ')} of 28 ${JSON.stringify(m.why)}`);}}
+  return {won:!!q.got,secs:n/60,lost,why,n:q.n};}).sort((a,b)=>(a.won?a.lost:99-a.n)-(b.won?b.lost:99-b.n)),m=res[1];say(m.won&&m.secs>(diff==='story'?4:6)&&m.secs<60&&m.lost<=(diff==='story'?6:16),`${R.k}: the locked room, ${diff}`,`${m.secs.toFixed(0)} s, costs ${res.map(r=>r.won?r.lost:'dead in '+r.n).join(' / ')} of 28 ${JSON.stringify(m.why)}`);}}
 console.log(ok?'MOMENTS OK':'MOMENTS FAILED');process.exit(ok?0:1);
