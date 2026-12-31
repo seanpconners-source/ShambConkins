@@ -16,12 +16,12 @@ function make(L,{hp=28,weps=['buster'],wep=0,en=null,hard=1,diff=null,seed=1,che
  for(const q of L.things)w.things.push({...q,t:0,on:q.k!=='vanish',hp:q.hp,x0:q.x,y0:q.y});w.zone=null;if(loki)require('src/engines/mega/loki.js').init(w);if(L.white)require('src/engines/mega/white.js').init(w);return w;}
 // a new try from w.check: what was found stays found, what lies behind you is over. door = you died in a boss's room and stand at its door again: nobody comes after you there
 // (and the weapons are full, megaShamb retry: there is no way to the door any more on which to find something)
-function again(w,gone,door){w.door=door||null;for(const q of w.things){if(gone.includes(q.x0+','+q.y0))q.got=true,q.t=99;if(!(q.k==='capsule'&&q.hid)&&'flag talk capsule swarm chase ambush elite eater gloom forget hush'.split(' ').includes(q.k)&&Math.floor(q.x/T)<=w.check[0]){q.got=true;q.done=1;}if(door&&q.k==='foe'&&q.x<w.p.x+T){q.gone=1;if(q.once)q.done=true;}}}
+function again(w,gone,door){w.door=door||null;for(const q of w.things){if(gone.includes(q.x0+','+q.y0))q.got=true,q.t=99;if(!(q.k==='capsule'&&q.hid)&&'flag talk capsule swarm chase ambush elite eater gloom forget hush rush moment'.split(' ').includes(q.k)&&Math.floor(q.x/T)<=w.check[0]){q.got=true;q.done=1;}if(door&&q.k==='foe'&&q.x<w.p.x+T){q.gone=1;if(q.once)q.done=true;}}}
 const ev=(w,n,x,y,a,b)=>{w.ev.push([n,x,y,a,b]);};
 const at=(w,c,r)=>c<0||c>=w.W?'#':r<0?w.T[0][c]:r>=w.H?' ':w.T[r][c];
-const SOL='#<>C%X';const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
+const SOL='#<>C%XI'/* I = steel under frost, moments.js tanker */;const solidT=(w,c,r)=>SOL.includes(at(w,c,r));
 // blocks that come and go, doors: solid boxes in units [x0,y0,x1,y1]
-const boxes=w=>{if(w.bx&&w.bxT===w.t)return w.bx;w.bxT=w.t;return w.bx=w.things.filter(q=>q.k==='vanish'&&q.on||q.k==='mover'||q.k==='gate'&&!q.open).map(q=>({q,x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h,thin:q.k==='mover'&&q.thin!==false}));};
+const boxes=w=>{if(w.bx&&w.bxT===w.t)return w.bx;w.bxT=w.t;return w.bx=w.things.filter(q=>q.k==='vanish'&&q.on||q.k==='mover'&&!q.gone||q.k==='gate'&&!q.open).map(q=>({q,x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h,thin:q.k==='mover'&&q.thin!==false}));};
 const hitWall=(w,x0,y0,x1,y1)=>{for(let c=Math.floor(x0/T);c<=Math.floor((x1-.01)/T);c++)for(let r=Math.floor(y0/T);r<=Math.floor((y1-.01)/T);r++)if(solidT(w,c,r))return {c,r};for(const b of boxes(w))if(!b.thin&&x1>b.x0&&x0<b.x1&&y1>b.y0&&y0<b.y1)return b;return null;};
 // moves a body (x = middle, y = feet) by vx, vy; returns {l,r,floor,ceil}. o.thin=false falls through thin platforms
 function move(w,b,hw,h,vx,vy,o={}){const out={side:0,floor:null,ceil:false};let nx=b.x+vx;const e=hitWall(w,nx-hw,b.y-h+1,nx+hw,b.y-.02);if(e&&vx){out.side=Math.sign(vx);nx=vx>0?(e.q?e.x0:e.c*T)-hw:(e.q?e.x1:(e.c+1)*T)+hw;if(Math.abs(nx-b.x)>Math.abs(vx)+4)nx=b.x;}b.x=nx;
@@ -38,7 +38,7 @@ function saved(w,why){const p=w.p,D=w.D;if(!D.pit||why!=='pit'&&why!=='burnt'||w
  const ex=w.eat?.st===1?w.eat.ex+86:-1e9,ok=(c,r)=>{const k=at(w,c,r);return (k==='#'||k==='='||k==='X')&&!solidT(w,c,r-1)&&!solidT(w,c,r-2)&&at(w,c,r-1)!=='^';};let to=null;for(let i=w.safe.length-1;i>=0&&!to;i--){const [x,y]=w.safe[i];if(x>ex&&ok(Math.floor(x/T),Math.round(y/T)))to=[x,y];}
  if(!to){const r0=Math.round((w.safe.at(-1)?.[1]??p.y)/T);for(let c=Math.floor(Math.max(ex,p.x)/T)+1;c<w.W&&!to;c++)for(const d of [0,-1,1,-2,2,-3,3,-4,4])if(ok(c,r0+d)&&ok(c+1,r0+d)){to=[(c+.5)*T,(r0+d)*T];break;}}if(!to)return false;
  [p.x,p.y]=to;p.vy=0;p.ground=true;p.coy=5;p.stand=null;p.carry=0;ev(w,'rescued',p.x,p.y);return true;}
-function die(w,why){const p=w.p;if(p.st==='dead'||saved(w,why))return;p.hp=0;p.st='dead';p.stT=0;w.shake=10;ev(w,'dead',p.x,p.y-12,why);}
+function die(w,why){const p=w.p;if(p.st==='dead'||saved(w,why))return;p.hp=0;p.st='dead';p.stT=0;p.mode=0;w.wind=0;w.cine=null;w.shake=10;ev(w,'dead',p.x,p.y-12,why);}
 const floorAt=(w,x,y)=>{for(let r=Math.floor(y/T);r<w.H;r++)if(solidT(w,Math.floor(x/T),r)||at(w,Math.floor(x/T),r)==='=')return r*T;return w.H*T;};
 // ---------------------------------------------------------------- shots of ours
 // where the barrel ends in every pose [in front of him, over his feet]: measured on the painted sheet (kit hero-p1, .195 units a pixel). Things that can be shot
@@ -80,7 +80,7 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
  if(q.jumpP)p.buf=8;else if(p.buf>0)p.buf--;
  // charge: hold fire with the buster
  const wk=w.weps[w.wep];if(w.loki){if(!lock)require('src/engines/mega/loki.js').attack(w,q);if(p.st!=='play')return;}else if(p.hurt>0){p.hurt--;p.ch=0;}else if(!lock){if(wk==='buster'){const c0=p.ch,A2=w.parts.arm;if(q.fireP)shoot(w,0);if(q.fire)p.ch=Math.min(A2?150:999,p.ch+(A2&&w.t%2?2:1));else{if(A2&&p.ch>132)shoot(w,3);else if(p.ch>66)shoot(w,2);else if(p.ch>26)shoot(w,1);p.ch=0;}for(const [at,n] of [[26,1],[66,2],[132,3]])if(c0<=at&&p.ch>at&&(n<3||A2))ev(w,'charge',p.x,p.y,n);}else{p.ch=0;if(q.fireP)shoot(w,0);else if(wk==='auto'&&q.fire&&w.t%5===0)shoot(w,0);}}
- const g=PH.g*(z?.g??1)*(w.gk??1);
+ const g=PH.g*(z?.g??1)*(w.gk??1);if(p.mode&&require('src/engines/mega/moments.js').hero(w,q,g)){if(p.y>w.H*T+30)die(w,'pit');return;}/* a bike, the air outside, a duel */
  if(p.ram>0){p.ram--;const m=move(w,p,7,22,p.dir*5.4,0,{});if(m.side){const c=Math.floor((p.x+p.dir*9)/T);let br=false;for(const r of [Math.floor((p.y-4)/T),Math.floor((p.y-18)/T)])if(at(w,c,r)==='%'){w.T[r][c]=' ';br=true;ev(w,'break',(c+.5)*T,(r+.5)*T);}if(!br)p.ram=0;}for(const f of w.foes)if(!f.dead&&Math.abs(f.x-p.x)<f.w/2+16&&f.y>p.y-24&&f.y-f.h<p.y&&w.t%4===0)strike(w,f,2.5,p.dir);if(w.boss&&w.bossOn&&Math.abs(w.boss.x-p.x)<w.boss.w/2+14&&w.boss.y>p.y-24&&w.boss.y-w.boss.h<p.y)require('src/engines/mega/bosses.js').wound(w,w.boss,3,'rig');p.ground=!!m.floor;p.vy=0;p.vx=p.dir*2;return tail(w);}
  // ladders
  const c0=Math.floor(p.x/T),body=()=>{for(const dy of [4,14])if(at(w,c0,Math.floor((p.y-dy)/T))==='H')return true;return false;};
@@ -98,18 +98,18 @@ function stepHero(w,q){const p=w.p;p.stT++;if(p.inv>0)p.inv--;if(p.shootT>0)p.sh
   if(p.buf>0&&p.coy<=0){const d=p.wc>0&&side(p.ws)?p.ws:dirIn&&side(dirIn)?dirIn:side(1)?1:side(-1)?-1:p.wc>0?p.ws:0;if(d){const far=!!q.dash;p.wall=0;p.wc=0;p.buf=0;p.vy=-PH.jump*.95;p.vx=-d*(far?PH.slide*.95:PH.kick);p.kt=far?10:PH.kickT;p.kq=26;p.dj=far;p.ad=false;p.dir=d;p.cut=true;ev(w,'kick',p.x+d*7,p.y-4,d);}}}
  if(p.sl>0){p.sl--;if(dirIn&&dirIn!==p.dir&&!head()){p.dir=dirIn;p.sl=0;}p.vx=p.dir*PH.slide;if(q.dash===false&&!p.free&&p.sl<PH.slideT-7)p.sl=0;if(p.sl===0&&head())p.sl=1;if(p.buf>0&&!head()&&q.y<=.5){p.sl=0;p.dj=true;}}
  else if(p.ads>0){p.ads--;p.vx=p.dir*PH.slide;p.vy=-g;if(dirIn&&dirIn!==p.dir||q.dash===false&&p.ads<PH.adT-6)p.ads=0;}
- else if(p.hurt>0||p.kt>0){}else{const v=p.dj&&!p.ground?PH.slide*.92:PH.run*(w.loki?1.4:1),want=dirIn*v;if(p.ground)p.dj=false;if(want)p.dir=dirIn;const ac=p.ground?PH.acc*(z?.ice?.18:1):PH.acc*(p.kq>0?1.35:.8);p.vx+=clamp(want-p.vx,-ac,ac);}
+ else if(p.hurt>0||p.kt>0){}else{const v=p.dj&&!p.ground?PH.slide*.92:PH.run*(w.loki?1.4:1),want=dirIn*v;if(p.ground)p.dj=false;if(want)p.dir=dirIn;const ac=p.ground?PH.acc*(z?.ice?.18:p.stand?.c!=null&&at(w,p.stand.c,p.stand.r)==='I'?.3:1):PH.acc*(p.kq>0?1.35:.8);p.vx+=clamp(want-p.vx,-ac,ac);}
  if(p.buf>0&&(p.ground||p.coy>0)&&!p.sl&&p.hurt<=0&&!(q.y>.5)){p.vy=-PH.jump*(z?.g?.9:1);p.ground=false;p.coy=0;p.buf=0;p.cut=true;ev(w,'jump',p.x,p.y);}
  if(p.cut&&!q.jump&&p.vy<0){if(p.vy<-1.4)p.vy=-1.4;p.cut=false;}
  if(p.wall)p.vy=Math.min(p.vy,PH.wall-g);
- p.vy=Math.min(PH.fall,p.vy+g);const h=p.sl?12:22,was=p.ground,m0=p.stand;let push=z?.wind||0;if(p.ground||p.wall)p.carry=0;if(m0?.q){push+=m0.q.dx||0;if(m0.q.route)p.carry=m0.q.dx||0;}else if(!p.ground&&p.carry){push+=p.carry;}else if(m0&&m0.q===undefined&&(at(w,m0.c,m0.r)==='<'||at(w,m0.c,m0.r)==='>'))push+=at(w,m0.c,m0.r)==='<'?-.85:.85;
+ p.vy=Math.min(PH.fall,p.vy+g);const h=p.sl?12:22,was=p.ground,m0=p.stand;let push=(z?.wind||0)+(w.wind||0);if(p.ground||p.wall)p.carry=0;if(m0?.q){push+=m0.q.dx||0;if(m0.q.route||m0.q.own)p.carry=m0.q.dx||0;}else if(!p.ground&&p.carry){push+=p.carry;}else if(m0&&m0.q===undefined&&(at(w,m0.c,m0.r)==='<'||at(w,m0.c,m0.r)==='>'))push+=at(w,m0.c,m0.r)==='<'?-.85:.85;
  const m=move(w,p,7,h,p.vx+push,p.vy,{});if(w.hold){const x1=clamp(p.x,w.hold.L+10,w.hold.R-10);if(x1!==p.x){p.x=x1;p.vx=0;}}if(m.side){if(p.sl&&!head())p.sl=0;p.ads=0;}if(m.ceil)p.vy=Math.max(0,p.vy);
  if(m.floor){if(!was&&p.vy>2)ev(w,'land',p.x,p.y);p.ground=true;p.vy=0;p.coy=5;p.ads=p.wall=p.wc=p.kt=0;p.ad=false;p.cut=false;p.stand=m.floor;const f=m.floor;if(f.q==='C'||f.c!=null&&at(w,f.c,f.r)==='C'){const k=f.c+','+f.r;if(!w.crumb.has(k)){w.crumb.set(k,0);ev(w,'crack',(f.c+.5)*T,f.r*T);}}if(f.q&&f.q.k==='mover')f.q.rode=true;}
  else{p.ground=false;p.stand=null;if(p.coy>0)p.coy--;if(p.sl&&!was){p.sl=0;p.dj=true;}if(p.wall&&w.t%7===0)ev(w,'scrape',p.x+p.wall*7,p.y-2,p.wall);}
  if(p.wall)p.dir=-p.wall;
  return tail(w);}
 // dogs are dogs: stand still for a moment and he sniffs; next to something KC has marked (every third prop, q.kc) he pees over it, so that it's his: event 'mine', a little health
-function dogs(w){const p=w.p;if(p.pose!=='idle'||p.hurt>0||p.ch>0||w.loki||w.bossOn||w.hold||w.eat||w.lock>0||p.st!=='play'&&p.st){p.sit=p.wee=p.dog=p.shk=0;return;}if(p.shk>0){p.shk--;p.dog=p.shk?'shake':0;return;}p.sit=(p.sit||0)+1;if(p.sit<70){p.dog=0;return;}
+function dogs(w){const p=w.p;if(p.pose!=='idle'||w.busy>w.t-30||p.hurt>0||p.ch>0||w.loki||w.bossOn||w.hold||w.eat||w.lock>0||p.st!=='play'&&p.st){p.sit=p.wee=p.dog=p.shk=0;return;}if(p.shk>0){p.shk--;p.dog=p.shk?'shake':0;return;}p.sit=(p.sit||0)+1;if(p.sit<70){p.dog=0;return;}
  const q=w.things.find(q=>q.k==='prop'&&!q.car&&q.i!=='0'&&!q.mine&&isMarked(q)&&Math.abs(q.x-p.x)<30&&Math.abs(q.y-p.y)<14);
  if(!q){p.wee=0;p.dog=p.sit<220?'sniff':p.sit>520?'sit':0;return;}p.wee=(p.wee||0)+1;if(p.wee<60){p.dog='sniff';return;}p.dog='pee';p.dir=q.x>=p.x?-1:1;/* the painted leg goes up behind him */if(p.wee>=145){q.mine=1;p.sit=p.wee=p.dog=0;p.shk=42;p.hp=Math.min(p.max,p.hp+2);ev(w,'mine',q.x,q.y);}}
 const isMarked=q=>q.i!=='0'&&Math.floor(q.x/8)%3===0;
@@ -120,8 +120,9 @@ function tail(w){const p=w.p;p.anim+=Math.abs(p.vx)*(p.lad?0:1);p.pose=p.hurt>0?
 const zoneAt=(w,x,y)=>(w.L.zones||[]).find(z=>x>=z.x0*T&&x<z.x1*T&&(z.y0==null||y>=z.y0*T&&y<z.y1*T))||null;
 // ---------------------------------------------------------------- the stage's own machinery
 function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
+  if(q.k==='moment'){require('src/engines/mega/moments.js').step(w,q);continue;}if(q.own)continue;
   if(q.k==='mover'&&q.route)require('src/engines/mega/worlds.js').ride(w,q);
-  else if(q.k==='zap'||q.k==='elite')require('src/engines/mega/worlds.js').step(w,q);
+  else if(q.k==='zap'||q.k==='elite'||q.k==='rush')require('src/engines/mega/worlds.js').step(w,q);
   else if(q.k==='mover'){const ox=q.x,oy=q.y;if(q.loop){const L=q.loop,k=((tt*q.v+q.ph)%L+L)%L;q.x=q.x0+(q.v<0?-1:1)*0+k-(q.off||0);if(Math.abs(q.x-ox)>40){q.dx=0;q.dy=0;continue;}}else{const a=(tt/60*q.sp+(q.ph||0))*Math.PI*2,k=(1-Math.cos(a))/2;q.x=q.x0+(q.rx||0)*k;q.y=q.y0+(q.ry||0)*k;}q.dx=q.x-ox;q.dy=q.y-oy;if(p.stand?.q===q&&p.ground&&q.dy)p.y+=q.dy;}
   else if(q.k==='vanish'){const k=(tt+q.ph)%q.per,on=k<q.len;if(on&&!q.on&&Math.abs(q.x+8-p.x)<200)ev(w,'appear',q.x+8,q.y+8);q.on=on;q.warn=on&&k>q.len-30;q.soon=on?0:clamp(1-(q.per-k)/50,0,1);}
   else if(q.k==='beam'){const k=(tt+(q.ph||0))%q.per;q.on=k<q.len;q.warn=!q.on&&k>q.per-34;if(k===0&&Math.abs(q.x-p.x)<220)ev(w,'zap',q.x,q.y);if(q.on&&(q.hz?p.y>q.y-3&&p.y-(p.sl?12:21)<q.y+3&&p.x>q.x-5&&p.x<q.x+q.len2+5:Math.abs(p.x-q.x)<9&&p.y>q.y&&p.y-21<q.y+q.h))hurt(w,6,q.hz?null:q.x,'laser');}
@@ -155,4 +156,4 @@ function stepThings(w){const p=w.p;for(const q of w.things){q.t++;const tt=w.t;
  for(const [k,t] of w.crumb){const n=t+1;w.crumb.set(k,n);const [c,r]=k.split(',').map(Number);if(n===44){w.T[r][c]=' ';ev(w,'break',(c+.5)*T,(r+.5)*T);}else if(n>240){if(Math.abs(p.x-(c+.5)*T)>14||Math.abs(p.y-(r+.5)*T)>26){w.T[r][c]='C';w.crumb.delete(k);}}}
  for(let i=w.drops.length-1;i>=0;i--){const d=w.drops[i];d.t++;d.vy=Math.min(4,d.vy+.2);const ny=d.y+d.vy,f=hitWall(w,d.x-4,ny,d.x+4,ny+7);if(f&&d.vy>0)d.vy=0;else d.y=ny;if(Math.abs(d.x-p.x)<14&&Math.abs(d.y-(p.y-10))<18&&p.st==='play'){take(w,d.k,d.x,d.y);w.drops.splice(i,1);}else if(d.t>420||d.y>w.H*T+40)w.drops.splice(i,1);}}
 function step(w,q){w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.over)return;if(w.cap){AM().scene(w,q);return;}if(w.L.white){require('src/engines/mega/white.js').step(w,q);return;}const F=require('src/engines/mega/foes.js'),B=require('src/engines/mega/bosses.js');if(w.frz>0){/* a finisher of Loki's: only he moves */w.frz--;stepHero(w,{x:0,y:0});return;}stepThings(w);if(w.cap)return;stepHero(w,q);AM().wear(w);if(w.loki)require('src/engines/mega/loki.js').step(w);if(w.p.st!=='in'){F.stepFoes(w);stepShots(w);F.stepBad(w);if(w.boss)B.stepBoss(w);}}
-Object.assign(exports,{isMarked,muzzle,T,PH,WEPS,COST,make,again,saved,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
+Object.assign(exports,{die,isMarked,muzzle,T,PH,WEPS,COST,make,again,saved,step,move,hitWall,hurt,strike,boom,ev,at,solidT,floorAt,zoneAt,drop,rng,clamp});
