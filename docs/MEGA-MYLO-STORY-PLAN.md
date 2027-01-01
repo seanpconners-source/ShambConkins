@@ -27,5 +27,6 @@ Amber needs NO new recording (cut from what is there). New picture: one (scene-b
 Loki gets four new lines: only with Sean's yes.
 
 ## White Mylo's voice
-Three deeper versions of his four quiet lines (WORLD vocoder from his own calm takes: middle pitch 106 Hz today -> 76, 70, 67). The new lines need takes from fish.audio
-(free model still $0 on Jan 1, 2027; 4 requests at a time).
+Three deeper versions of his four quiet lines (WORLD vocoder from his own calm takes: middle pitch 106 Hz today -> 76, 70, 67). Made by tools/mega/white_voice.py <take> <out.wav> <1 closer | 2 bigger | 3 storm> (needs numpy, scipy, pyworld). Takes used: 1pbea7j-203, 1prwlo7-203, 22whpa-206, 1qwlgrk-205.
+The two new lines are spoken already (free model, still $0 on Jan 1, 2027, 4 requests at a time): local-test-reports/mega-voices/white-2027/ (gitignored), used: forget-10, wont-10;
+direction that worked: [deep, slow, completely calm, cold certainty].
