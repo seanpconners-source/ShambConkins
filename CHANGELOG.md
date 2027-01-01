@@ -6,7 +6,7 @@
 - **It is clear now who takes what.** Only Suckulon makes people forget. What Mylo turns into at the end comes out of himself.
 - **More than twenty new lines**, for Mylo, Loki, Suckulon and Amber. White Mylo has his own voice, only calm.
 - **Mylo's new bark**, with teeth, on every suit.
-- The pictures of the office, the mall and the ship fill the whole width of the screen.
+- The pictures of the office, the mall, the computer world and the ship fill the whole width of the screen.
 - Suckulon, Bowlzo and the bosses stand on the floor. They had been hovering a little above it.
 - **On a PC** the first stage shows which button does what, for the keyboard and by the names on your gamepad.
 
