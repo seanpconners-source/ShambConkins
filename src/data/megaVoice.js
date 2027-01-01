@@ -102,7 +102,6 @@ const SPOKEN={
  'Stop! Everything she ever knew about you is inside me! Destroy me, and it’s gone!':'[afraid for the first time, begging, panicking] Stop! [pause] Everything she ever knew about you is inside me! [pause] Destroy me, and it\'s gone!',
  // the ending, version two (owner, Dec 31, evening)
  'Then I don’t need you anymore. You were filthy with resin, anyway.':'[very calm, gentle, bored, cruel] Then I don\'t need you anymore. [long pause] You were filthy with resin, anyway.',
- 'It’s cool, little dude. I’m old, I’m cracked, and nobody’s cleaned me in, like, years. I had a good run.':'[stoned teenage skater, hoarse, gentle, brave, smiling through the pain] It\'s cool, little dude. I\'m old, I\'m cracked, and nobody\'s cleaned me in, like, years. [pause] I had a good run.',
  'You got this, little dude! Go save them!':'[stoned teenage skater, screaming with his last strength, being crushed, voice cracking] You got this, little dude! [strained] Go save them!!',
  'BOWLZO!':'[screaming in horror, voice breaking] Bowlzo!!!','Now. Where were we?':'[very calm, gentle, slow, chilling] Now. [long pause] Where were we?',
  'Your memory of me is fading, Mylo. I don’t have enough power left to stop him. I can only hold him off.':'[deep, weakening, urgent, straining, holding someone back with all his strength] Your memory of me is fading, Mylo. [pause] I don\'t have enough power left to stop him. [pause] I can only hold him off.',
