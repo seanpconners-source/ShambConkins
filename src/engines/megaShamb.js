@@ -132,6 +132,7 @@ const LATE={face:null,foot:[0,0],late:1};/* a painting that is still on its way:
    // something is stuck in his throat; he coughs it up, all of it at last, and breathes
    if(n==='gag'){pl('rev',{p:1.5,v:.7});pl('clang',{p:.7,v:.7});pl('growl',{p:1.6,v:.6});if(a)pl('crash',{v:.5});spark(X+(w.boss?.dir||-1)*28,Y-26,7,['#ffe27a','#fff','#8a8a92'],1.7,.08,1.8);}if(n==='heave'){pl('growl',{p:.7});pl('rev',{p:.6});}if(n==='cough'){pl('nade',{v:.8});pl('shatter',{v:.4,p:1.5});spark(X,Y,8,GLASS,2.2,.09,1.7);}
    if(n==='spew'){pl('bigboom');pl('shatter');pl('shatter',{p:.8});pl('nade');G.flash('#fff6d8',.2);G.stop(110);G.vib(120);spark(X,Y,54,GLASS,4,.09,2.2);}
+   if(n==='round'){/* his own fight song while he chokes; in Mylo's rage the one of the first fight, the one that couldn't be won */if(a==='jam')bed();else moment('vile2',suckSong);}if(n==='spew'||n==='spent')G.music(null);
    if(n==='round')note=a==='jam'?{t:0,a:'HE CAN’T BREATHE IN',b:'now, with everything you have',secs:2.4}:{t:0,a:'GIVE THEM BACK',b:'hold FIRE',secs:1.8};
    // it breaks out of him
    if(n==='low')pl('growl',{p:1.15,v:a});if(n==='ring'){if(a>=0)pl('thunder',{v:.35+.3*a});pl('thud');G.vib(50);}if(n==='shove'){pl('clang');pl('rev',{p:.7});}if(n==='hum'){pl('saber-hum',{v:.4,p:.5});if(a)pl('wind',{v:.5});}if(n==='tread'){pl('tread');pl('thud',{v:.9});}
