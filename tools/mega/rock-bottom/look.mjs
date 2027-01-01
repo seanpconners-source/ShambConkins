@@ -1,0 +1,10 @@
+// look.mjs <id,id> WxH everyMs outdir max [from]
+import fs from 'node:fs';import {LINES} from './lines.mjs';
+const {chromium,browserLaunchOptions,appURL}=await import('/home/user/ShambConkins/tests/lib.mjs');const [,,ids,size,ms,out,max,from='0']=process.argv,[W,H]=size.split('x').map(Number);fs.mkdirSync(out,{recursive:true});
+await Promise.all(ids.split(',').map(async id=>{const b=await chromium.launch(browserLaunchOptions()),c=await b.newContext({viewport:{width:W,height:H},hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.clock.install();await p.goto(await appURL());await p.waitForSelector('.title-screen');
+await p.addScriptTag({path:new URL('./inject.js',import.meta.url).pathname});await p.evaluate(L=>{window.__film=1;__inject(L);},LINES);
+await p.evaluate(()=>{ShambConkins.store.profile.settings.music=false;ShambConkins.store.profile.settings.sound=false;void ShambConkins.requestGame({id:'mega-shamb',origin:'arcade',solo:true,alone:true,quick:true});});await p.waitForFunction(()=>ShambConkins.store.session?.debug?.level,null,{timeout:30000});
+await p.evaluate(id=>{const D=ShambConkins.store.session.debug;window.__done=0;D.level('king',{weps:['buster'],live:id,lines:ShambConkins.mod('src/data/megaStory.js').SCENES.rb.find(q=>q.live===id).lines}).then(r=>{window.__done=1;});},id);await p.waitForFunction(()=>ShambConkins.store.session.debug.w?.()?.live?.t>0||window.__done,null,{timeout:25000});
+await p.evaluate(f=>{window.__w=ShambConkins.store.session.debug.w();if(f)__w.live.t=f;},+from);
+await p.clock.pauseAt(new Date(Date.now()+900));const t0=Date.now();let n=0,o;for(;n<+max;n++){await p.screenshot({path:`${out}/${id}-${String(n).padStart(3,'0')}.jpg`,type:'jpeg',quality:86});await p.clock.runFor(+ms);o=await p.evaluate(()=>[Math.round(__w.live.t),window.__done]);if(o[1]||Date.now()-t0>50000)break;}
+console.log(id,n,o,Date.now()-t0,await p.evaluate(()=>JSON.stringify([...ShambConkins.store.session.debug.miss||[]])));const er=await p.evaluate(()=>localStorage.getItem('sc-errors'));if(er)console.log('ERRORS',er.slice(0,900));await b.close();}));
