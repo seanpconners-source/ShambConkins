@@ -36,3 +36,7 @@ Which plays where: `OWN`, `moment` and `SCENE` in src/engines/megaShamb.js.
 The last world (all in since Dec 29): 26 Sigma Stage 3 `sigma3` = inside the bag, 27 Sigma Stage 4 `sigma4` = the quiet is behind you, 28 Sigma 1 `sigb1` = Suckulon, 29 Sigma Rebirth `rebirth` =
 his bar fills again, 30 Sigma 2 `sigb2` = white Mylo (starts with his first blow), 32 `ending`, 33 `cast`, 34 `staff`.
 Song 1, the logo jingle (`logo`), plays under the SEANCON logo before the title (src/engines/mega/seancon.js: it fades in over the notes and shimmers on the last chime).
+
+The ending, song by song (Jan 1, 2027; `song` in data/megaStory.js, `round` in megaShamb.js, finale.js): Vile 1 (Mylo is down, Bowlzo) · nothing (Bowlzo breaks) · Sigma 1 (he can't breathe in) · Vile 1 (KC's ball) ·
+Dr. Light (she doesn't know him anymore) · Vile 2 (Give them back) · nothing (he is swatted away) · Zero (Loki) · nothing (Loki fades) · Vile 1 (nobody left) · nothing, only wind, his heart and thunder, from the first
+memory until his first blow as white Mylo · Sigma 2 · nothing (You missed a spot, the bark) · Ending · Cast Roll · Staff Roll.
