@@ -5,7 +5,8 @@
 - **The last hour is told anew, and you play it.** Suckulon can't breathe in for a moment: hit him with everything you have. Later Mylo loses his temper: hold FIRE. And when Suckulon takes everything from him, even the buttons on your screen, you have to hold on.
 - **It is clear now who takes what.** Only Suckulon makes people forget. What Mylo turns into at the end comes out of himself.
 - **More than twenty new lines**, for Mylo, Loki, Suckulon and Amber. White Mylo has his own voice, only calm.
-- Mylo's new angry face.
+- **Mylo's new bark**, with teeth, on every suit.
+- The pictures of the office, the mall and the ship fill the whole width of the screen.
 - Suckulon, Bowlzo and the bosses stand on the floor. They had been hovering a little above it.
 
 ## v0.111.1
