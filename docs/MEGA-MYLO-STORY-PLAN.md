@@ -27,5 +27,5 @@ Amber needs NO new recording (cut from what is there). New picture: one (scene-b
 Loki gets four new lines: only with Sean's yes.
 
 ## White Mylo's voice
-Three deeper versions of his four quiet lines (WORLD vocoder from his own calm takes: middle pitch 106 Hz today -> 76, 70, 67). The new lines need takes from fish.audio:
-check first that the free model is still free in 2027.
+Three deeper versions of his four quiet lines (WORLD vocoder from his own calm takes: middle pitch 106 Hz today -> 76, 70, 67). The new lines need takes from fish.audio
+(free model still $0 on Jan 1, 2027; 4 requests at a time).
