@@ -6,6 +6,7 @@
 - **It is clear now who takes what.** Only Suckulon makes people forget. What Mylo turns into at the end comes out of himself.
 - **More than twenty new lines**, for Mylo, Loki, Suckulon and Amber. White Mylo has his own voice, only calm.
 - Mylo's new angry face.
+- Suckulon, Bowlzo and the bosses stand on the floor. They had been hovering a little above it.
 
 ## v0.111.1
 **Mega Mylo: nine worlds with more in them**
