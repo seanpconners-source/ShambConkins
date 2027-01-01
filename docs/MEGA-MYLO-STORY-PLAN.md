@@ -1,4 +1,30 @@
-# Mega Mylo: the ending, version three, "You get up" (plan, Jan 1, 2027, second round)
+# Mega Mylo: the ending, version four, "Nobody's dog" (plan, Jan 1, 2027, third round): THIS ONE COUNTS
+
+NOTHING of this is in the game yet. His words about version three: "Pretty good! Only thing? I want suckulon to ask 'what are you?' Because he's so powerful and he's like 'omg what are you?'. Maybe amber calls mylo a
+good boy early on, add to that I got you line? Also I want mylo to not be white because he doesn't remember but because he's so enraged, so many strong feelings, that his power gets out of control which transforms him into
+this white mega mylo... Also mylo shouldn't have a new voice entirely when he transforms, it should be the same voice just more calm and intense like goku ss3... Right now it sounds like a different guy... it's confusing".
+He decides on the same page (slug 3debf00f-d6cd-4b83-a424-282cc18e2bb1, db `picks`, docs `rc-film rc-voice (A | B | none) rc-amber (yes | no) rc-loki (yes | no) rc-build (yes | almost) rc-0 .. rc-12`, v:'no' + t = a note).
+
+WHAT STAYS FROM VERSION THREE (below): only Suckulon takes memories, no power in the armour; the promise ("Whatever he takes, kid, you get up"); Bowlzo's glass jams the machine; the last scream is GIVE THEM BACK!; Loki's goodbye.
+WHAT IS NEW
+1. MYLO NEVER FORGETS, not for a second (KC: "you still remember us. Somebody has to."). Suckulon takes MYLO OUT OF THE OTHERS and swallows that himself: "Everything they ever knew about you. I will swallow it myself. And you will
+   watch." Mylo counts who still knows him: "Sean. KC. Amber." / "KC. Amber." / "Please. Not her." (each = its picture, its old recording, the colour runs out; Loki is not in it, he is gone already).
+2. ROCK BOTTOM: the photograph with the empty spot (gate-3, it stays where it is now): "There. Now nobody in the world knows you. As if you had never been born." Amber, gray: "Whose is he?" (her line out of bag-2, once more) "Nobody's. He is
+   nobody's dog." "They all stood in front of you. And now they are gone. Because you were too afraid."
+3. WHITE = RAGE: everybody he loves flashes by, faster and faster, with his heart; he says what he had screamed before, quietly: "Give them back." Stones rise, lightning, white and blue flicker, he can't control it; the suction turns round and pushes the
+   machine away: "All that power... Where is it coming from?" last-2 with the narrator: "Everything he ever felt comes up at once. The fear. The love. The rage. And he can't hold it back anymore." gate-4 (no scream, thunder). Quiet.
+4. AMBER'S WORDS COME BACK: home-2 "Hey. It's only the closet. I've got you." + "You're a good boy." (her own recording to the dogs, recording-amber.m4a 40.02 - 41.01 s, only with his yes). At the end white Mylo to her: "I've got you." Suckulon, afraid: "What...
+   What are you?" "A good boy." (gate-5). The narrator's "And Amber tells him he's a good boy anyway." in home-2 goes, she says it herself (cut the clip, don't record it again).
+5. WHITE MYLO'S VOICE = MYLO'S OWN. Measured with two speaker models against his ordinary lines (they score .71 / .71 among themselves): the white lines in the game now .20 / .31 = another person. New takes .79 / .79 (A, wb-1, 120 Hz, in the film) and
+   .85 / .86 (B, wd-0). NO pitch shift, NO throat change, no "deep" in the direction. What worked: all his white lines in ONE take, "[calm, controlled, quiet fury held back, every word certain]" (A) or a first sentence "I'm not shaking anymore." (B), then cut apart; only
+   close to the microphone + one soft echo (WHITE in tools/mega/rock-bottom/proc.mjs). tools/mega/white_voice.py and the effect `white` in tools/metal/voices.mjs go when this is built; the five lines in CAST.mylo.by get the new one.
+OUT, besides the lines of version three: "Morning. Now nobody remembers. Not even you.", "Move. You don't even know her name.", the narrator's lines about the forgotten promise, gate-3's three lines, "What is that? What are you?" (new take, afraid).
+THE PRICE (last-1): "Stop! Everything she ever knew about you is inside me! Destroy me, and it's gone!" "I know." (without the photograph, that one is used up at the bottom).
+THE ROUGH CUT: tools/mega/rock-bottom/ (inject.js = the shots rbstep, rb1..rb3, rbbot, rbsnap, rbstand + their look + the order; lines.mjs, rec.mjs, proc.mjs = draft voices; spk.py = how alike two voices are; film.mjs, look.mjs, page.mjs).
+
+---- version three, "You get up" (the second round; what version four doesn't change is still true) ----
+
+## The ending, version three, "You get up" (plan, Jan 1, 2027, second round)
 
 NOTHING of this is in the game yet. His words: "I like the fixes you've made. The power isn't sitting right with me. So the bag makes everyone forget but also the power makes everyone forget. Can we just
 tie it all into something suckulon is doing... Then before he transforms needs to be absolute rock bottom end of the line... help me nail this down". He decides on the same page as before (docs `rb-film rb-1 .. rb-11
