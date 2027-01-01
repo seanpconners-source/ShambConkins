@@ -35,8 +35,8 @@ function grip(w,q,i){const g=w.grip||(w.grip={x:3,v:0}),n=w.live.n,wind=.05+.008
 const held=(i,len,at1)=>({len,play:1,gone:i,hold:[[at1,i>1?1.2:1.05]],rate:(t,w)=>w.grip&&!w.grip.ok?.35:1,at(w,t,{b,p,m,F,n,on,say,q}){crowd(w,m,F);const j=n%4<2?1:-1,X=PX(m)+i*3.2,u=t/len,g=grip(w,q,i);w.dark=.5+.08*i;b.x=BX(m)-i*2;b.pose='inhale';b.big=1.3+.05*i;w.sc.pull=1;
   p.dir=1;p.x=X+g.x+.55*j;p.force=i>1?'kneel':g.ok?'growl':'hurt';p.y=F;
   if(on(3)){ev(w,'inhale',b.x,F);w.shake=8;}if(on(20))say(0);if(n%(g.ok?8:3)===0){ev(w,'scrape',p.x+4,F);w.shake=Math.max(w.shake,(g.ok?2:5)+i*.8);}for(let k=36;k<len;k+=Math.round(34-i*3))if(on(k))ev(w,'beat',X,F);if(on(at1+6)){ev(w,'taken',p.x,F,i);ev(w,'maw',b.x,F);w.shake=16;}
-  w.gone=i;w.going=clamp((t-at1-4)/22,0,1);w.white=IN(t,len-9,len);
-  w.cine={...(i===0?{x:m-2,y:F-34,k:1.4,span:184}:{x:X+(i%2?4:8),y:F-25,k:1.8+.2*i+.2*u,span:124-12*i-10*u}),bars:1,pad:true,cut:t<2};}});
+  w.gone=i;w.going=clamp((t-at1-5)/32,0,1);p.hp=Math.max(1,Math.round(p.max*([.43,.29,.15][i]-.14*w.going)));w.white=IN(t,len-9,len);
+  w.cine={...(i===0?{x:m-2,y:F-34,k:1.4,span:184}:{x:X+(i%2?2:-5),y:F-25,k:1.8+.2*i+.2*u,span:126-10*i-8*u}),bars:1,pad:true,cut:t<2};}});
 const SHOT={
  crush:{len:366,hold:[[140,.8],[198,1],[352,1.1]],rate:t=>t>=150&&t<198?.25:1,at(w,t,{b,p,m,F,n,on,say}){const [bz]=w.pals,X=PUP(m),j=n%4<2?1:-1,push=4*(E(t,22,32)+E(t,54,64)+E(t,86,96)),B=m-8-push;
   p.x=X;p.dir=1;p.force=t<150?'scared':t<164?'hurt':t<206?'bark':'scared';w.dark=.35+.2*E(t,100,140);
@@ -52,7 +52,7 @@ const SHOT={
   if(t>=149){b.x=B+26+8*OUT(t,149,160)-(26+8+B-m-10)*E(t,204,250);b.pose=t<200?'slam':t<250?'move1':'idle';if(on(204))ev(w,'rev',b.x,F);for(const a of [214,226,238])if(on(a)){GL.hop(w,b.x-34,b.x+30,w.rand);ev(w,'crunch',b.x-10,F);w.shake=6;}if(on(250))ev(w,'thud2',b.x,F);}
   // the ember lies before Mylo and goes out
   w.ember=t>=149?{a:(1-E(t,268,322))*(t>262?.75+.25*Math.sin(n*.7):1)}:null;if(on(268)||on(300))ev(w,'beat',X,F);if(on(322))ev(w,'out',EMBER(m),F-5);
-  /* something sticks in its throat */if(on(334)){say(2);ev(w,'choke',b.x,F,1);w.shake=10;}if(t>=334){b.pose=n%22<9?'inhale':'hurt';b.x+=(n%4<2?.7:-.7);b.rot=.05*Math.sin(n*.5);if(n%46===0){ev(w,'choke',b.x,F);w.shake=6;}if(n%5===0)ev(w,'smoke',b.x-26,F-34);}
+  /* something sticks in its throat */if(on(334)){say(2);ev(w,'gag',b.x,F,1);w.shake=10;}if(t>=334){b.pose=n%22<9?'inhale':'hurt';b.x+=(n%4<2?.7:-.7);b.rot=.05*Math.sin(n*.5);if(n%46===0){ev(w,'gag',b.x,F);w.shake=6;}if(n%5===0)ev(w,'smoke',b.x-26,F-34);}
   const c1=E(t,98,112);w.cine=t<150?{x:(B+14)*(1-c1)+(B+4)*c1,y:F-34+8*c1,k:1.4+.7*c1,span:176-72*c1,bars:1,cut:t<2}:t<204?{x:B-13,y:F-30,k:2,span:120,bars:1}:t<256?{x:m-22,y:F-34,k:1.35,span:180,bars:1}:t<330?{x:X+12,y:F-22,k:2.5,span:84,bars:1}:{x:m-2,y:F-46,k:1.9,span:112,bars:1,cut:on(330)};}},
  zap:{len:166,hold:[],rate:t=>t>=58&&t<70?.33:1,at(w,t,{b,p,m,F,n,on}){const X=PUP(m),x0=m+10;p.x=X+(t<72?7*IN(t,14,70):7);p.dir=1;p.force=t<72?'scared':t<112?'hurt':'idle';w.ember={a:0};
   if(t<72){b.x=x0+(t>30?(n%4<2?.6:-.6):0);b.pose=t<8?'idle':'inhale';b.big=1+.2*E(t,8,56);}if(on(8)){ev(w,'swell',b.x,F);w.shake=10;}w.dark=.4+.55*E(t,14,60);if(on(36))ev(w,'omen',X,F);if(on(20)||on(48))w.shake=7;
@@ -111,7 +111,7 @@ const SHOT={
   if(S(134))say(2);if(S(180)||S(204))ev(w,'beat',X,F);if(S(196))say(3);if(S(262))say(4);
   if(t>=344){b.pose=t<430?'idle':'inhale';b.big=1+.3*E(t,430,500);w.sc.pull=E(t,436,500);if(S(352))say(5);if(S(431)){ev(w,'maw',b.x,F);w.shake=14;}if(S(470))ev(w,'inhale',b.x,F);if(t>430&&n%5===0)w.shake=Math.max(w.shake,4);}
   w.cine=t<2?{x:b.x-14,y:F-43,k:2,span:104,bars:1,cut:t0<2}:t<66?{x:m-22,y:F-38,k:1.02,span:268,bars:1,cut:S(2)}:t<134?{x:m-30,y:F-30,k:1.5,span:170,bars:1,cut:S(66)}:t<190?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:S(134)}:t<340?{x:X-4-6*E(t,262,330),y:F-25,k:2.5-.35*E(t,262,330),span:82+22*E(t,262,330),bars:1,cut:S(190)}:t<428?{x:b.x-14,y:F-42,k:1.9,span:110,bars:1,cut:S(340)}:{x:m-4,y:F-38,k:1.2,span:214,bars:1,cut:S(428)};}},
- hold1:held(0,240,210),hold2:held(1,220,190),hold3:held(2,240,208),
+ hold1:held(0,256,206),hold2:held(1,236,186),hold3:held(2,256,206),
  // the bottom: the wind stops. Nobody in the world knows him any more
  bottom:{len:322,hold:[[112,1.5],[196,1.45],[312,1.5]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4;w.dark=.66;b.x=BX(m)+26-8*E(t,120,170);b.pose=t<206?'idle':n%40<20?'laugh':'idle';
   p.x=X;p.y=F;p.force='kneel';p.dir=t<38?1:t<208?-1:1;if(on(20))ev(w,'silence',X,F);for(const q of [52,84,150,230,262,294])if(on(q))ev(w,'beat',X,F);if(on(62))say(0);if(on(130)){say(1);ev(w,'back',b.x,F);}if(on(212))say(2);
