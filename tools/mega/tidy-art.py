@@ -96,7 +96,7 @@ def blower(a):
     X=np.arange(q.shape[1])[None];Y=np.arange(q.shape[0])[:,None];go=fire&(Y>54)&(Y<112)&(X<54)&(r>=np.clip((X-37)/15,0,1));go|=(Y>57)&(Y<112)&(X<36);q=q.copy();q[go]=0
     a[640:1280,:896]=np.kron(q,np.ones((4,4,1),int)).astype(np.uint8)
 END={'after-1':776,'after-2':732,'after-2b':732,'after-3':800,'after-3b':800,'after-4':728,'arcade':766,'bag-2':766,'bag-3':804,'bowl-1':808,'bowls':732,'core':788,'cygnus':800,'end-1':772,'fall-1':772,'fall-2':796,'fall-3':860,'fall-4':796,'find-1':786,'find-2':720,'gate-1':752,'gate-2':764,'gate-3':760,'gate-4':780,'gate-5':808,'grid':800,'home-1':776,'home-2':816,'last-1':776,'last-2':772,'lose-1':808,'lose-2':804,'lose-3':816,'mall':800,'mid-1':800,'mill':748,'ocp':800,'open-1':728,'open-2':724,'open-3':724,'open-4':724,'open-5':804,'pup-1':724,'saloon':812,'ship':808,'truckstop':844}
-FLAT={'ocp':2,'mall':2,'mid-1':2,'grid':2,'cygnus':2,'open-2':1.35,'open-3':1.35,'open-4':1.35}  # the five at 2 were painted as squares (owner, Dec 30: "is the campfire picture stretched?"): the wheel and
+FLAT={'grid':2,'open-2':1.35,'open-3':1.35,'open-4':1.35}  # the five at 2 were painted as squares (owner, Dec 30: "is the campfire picture stretched?"): the wheel and
 # the lamps in the mall are round at 2, all the other pictures' moons, eyes and wheels are round as they are
 def double(q):
     # every row twice; a slanted edge gets a step in between, so the pixels don't turn into tall bricks
