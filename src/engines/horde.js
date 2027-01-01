@@ -50,7 +50,7 @@ async function horde(s){
  else s.hint(alone?'SURVIVE THE NIGHT. Drag anywhere: your head walks the way you drag (or WASD / arrow keys). Weapons fire by themselves. Pick up gems to level up and choose upgrades. Smash lamps and barrels for pickups. Open chests (from elites and bosses) to evolve a maxed weapon that has its matching passive. Survive until dawn, or kill the final boss.':'SURVIVE THE NIGHT TOGETHER. Each player touches their own half and drags: the head walks the way you drag (or P1 WASD / P2 arrow keys). Weapons fire by themselves. Pick up gems to level up and choose upgrades. Smash lamps and barrels for pickups. Open chests (from elites and bosses) to evolve a maxed weapon that has its matching passive. Stand next to a fallen partner for 2.5 s to revive. Survive until dawn, or kill the final boss.');
 
  // ---------- art ----------
- await HS.loadHorde();   // the owner's drop-in pictures (assets/horde), if any, before the art is baked
+ await HS.loadHorde(space?8000:4000,space);   // the owner's drop-in pictures (assets/horde), if any, before the art is baked
  let enemyArt=space?null:HD.bakeEnemies(theme),propArt=space?null:HD.bakeProps(theme),building=space?null:HD.bakeBuilding(theme);
  const SPA=space?require("src/engines/horde/spaceProps.js"):null,bakeIcon=(id,size,bg,acc)=>SPA?SPA.bakeIcon(id,size,bg,acc,HS):HD.bakeIcon(id,size,bg,acc,theme);
  const iconUI={},iconG={};

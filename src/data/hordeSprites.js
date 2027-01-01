@@ -152,9 +152,12 @@ function shrink(name,img){
 }
 // Free a picture once it has been baked into the game's own canvases (enemy sheets).
 function release(name){imgs.delete(name);}
-// Load every horde picture that is in the build (waits at most `ms`); the engine bakes its art after this.
-function loadHorde(ms=4000){
- const names=Object.keys(USER).filter(k=>k.startsWith('horde:')).map(k=>k.slice(6));
+// The two levels share this folder: what only Drop Zone Six draws (true), what only the zombie levels draw (false), what both use (null)
+const SHARED=/^(fx-|pool-|aura-|gem-|proj-|shot-|icon-)/;
+function spaceOnly(name){const d=SHEETS[name]||PICTURES[name];if(d?.space)return true;return SHARED.test(name)?null:false;}
+// Load this level's pictures (waits at most `ms`); the engine bakes its art after this.
+function loadHorde(ms=4000,space=false){
+ const names=Object.keys(USER).filter(k=>k.startsWith('horde:')).map(k=>k.slice(6)).filter(n=>{const o=spaceOnly(n);return o===null||o===!!space;});
  if(!names.length||typeof Image==='undefined')return Promise.resolve();
  const all=names.map(n=>{picture(n);const e=imgs.get(n);return e.ok?null:new Promise(res=>{e.img.addEventListener('load',()=>setTimeout(res,0),{once:true});e.img.addEventListener('error',res,{once:true});});}).filter(Boolean);
  return Promise.race([Promise.all(all),new Promise(res=>setTimeout(res,ms))]);
@@ -171,4 +174,4 @@ function frameRect(sh,row,f){
 }
 // Neck spot [x,y] (template px) of frame f of a row, or null when the sheet has none.
 function neckAt(def,row,f){const r=def.neckRows&&def.neckRows[row];if(!r||!r.length)return null;return r[((f%r.length)+r.length)%r.length];}
-Object.assign(exports,{SPACE_ENEMIES,MARINES,SPACE_PROPS,SPACE_ICONS,PX,SHEETS,PICTURES,ENEMY_SIZES,ENEMY_ART_K,ICON_IDS,SURVIVOR_K,has,picture,loadHorde,sheet,frameRect,neckAt,release});
+Object.assign(exports,{SPACE_ENEMIES,MARINES,SPACE_PROPS,SPACE_ICONS,PX,SHEETS,PICTURES,ENEMY_SIZES,ENEMY_ART_K,ICON_IDS,SURVIVOR_K,spaceOnly,has,picture,loadHorde,sheet,frameRect,neckAt,release});

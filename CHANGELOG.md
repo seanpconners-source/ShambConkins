@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (next: v0.111.1)
+## v0.111.1
 **Mega Mylo: nine worlds with more in them**
 - **A big moment in every world**: the lift whose cable snaps, the hull that tears open, a road full of trucks with a monster behind you, a duel at sundown, a walk through space without air, a prize wheel as big as a house that rolls after you, a ride on a bike of light, a tanker that freezes the molten steel, and a flying machine that hunts you with its searchlight.
 - **More action**: nine new enemies, rooms that lock until the last machine is down, and stretches on two floors with something on both.
@@ -11,6 +11,14 @@
 - **Bosses fight differently from each other now**, with moves of their own, and they no longer say the same sentence over and over.
 - Mylo climbs ladders paw over paw, keeps his weapon's color while he sniffs around, and the energy round him while he charges is light you can see through.
 - Every boss stands in the middle of his name card, at the right size. Darker music when Suckulon and Bowlzo talk. The buttons on the screen let the picture shine through.
+
+**Mega Mylo: new pictures**
+- Mylo's bark is painted new, and he can look really angry now. Bowlzo's last moment has its own pictures.
+- Mylo's whole armor has been gone over: two clean arms in every pose, real dog legs when he sniffs around, and every nose where it belongs.
+- The camp fire fills the whole width of the screen.
+
+**Drop Zone Six: painted from top to bottom**
+- **148 new pictures**: forty monsters and bosses, eight marines, six worlds with their own ground, rocks, machines and crystals, and the dropship.
 
 **Voices on every phone**
 - **The voices no longer depend on what kind of phone you have.** Some iPhones could play the music but no voices. The game brings its own sound decoder now: when a phone refuses a sound, or never answers, the game does it itself.

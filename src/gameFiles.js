@@ -21,6 +21,7 @@ const ALL_SHARE=/^(curtain|host|model|model-2|nametag|cr-body-\d)$/,WORLDS=['jun
 function elsewhere(id,k){if(k.startsWith('show:')&&PART[id]){const n=k.slice(5),own=PART[id];if(!own.length)return true;if(id!=='game-show-guide'&&ALL_SHARE.test(n))return false;
   return !own.some(p=>p==='*-logo'?/-logo$/.test(n):n===p||n.startsWith(p+'-')||n.startsWith('stage-'+p));}
  if(id==='game-show-guide')return !/^(show|art:newly:promo|music:nly)/.test(k);// the promos' own pictures come in behind it
+ if(k.startsWith('horde:')){const o=require("src/data/hordeSprites.js").spaceOnly(k.slice(6));return o!==null&&o!==(id==='drop-zone-six');}// the two levels of the horde share a folder
  if(k.startsWith('bf:'))return /^bf:(foe|dead|boss)-/.test(k)&&k!=='bf:dead-bro'||WORLDS.some(w=>k.endsWith('-'+w)&&id!=='broforce-'+w);
  return false;}
 const {forShape}=require("src/bgShape.js");

@@ -7,7 +7,7 @@ const {mk,rr,ell,poly,seg}=HD;
 // ---------- shaded shapes ----------
 const hex=c=>{const m=/^#(\w\w)(\w\w)(\w\w)/.exec(c);return m?[parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)]:[128,128,128];};
 const memo=new Map();
-function sh(col,k){const key=col+k;let v=memo.get(key);if(v)return v;const [r,g,b]=hex(col),f=k<0?0:255,a=abs(k);v=`rgb(${Math.round(r+(f-r)*a)},${Math.round(g+(f-g)*a)},${Math.round(b+(f-b)*a)})`;memo.set(key,v);return v;}
+function sh(col,k){const key=col+k;let v=memo.get(key);if(v)return v;const [r,g,b]=hex(col),f=k<0?0:255,a=abs(k);v='#'+[r,g,b].map(q=>Math.round(q+(f-q)*a).toString(16).padStart(2,'0')).join('');memo.set(key,v);return v;}
 function ball(c,x,y,rx,ry,col,rot=0,ol=1.5){const g=c.createRadialGradient(x-rx*.35,y-ry*.45,rx*.1,x,y,Math.max(rx,ry)*1.15);g.addColorStop(0,sh(col,.38));g.addColorStop(.5,col);g.addColorStop(1,sh(col,-.5));c.beginPath();c.ellipse(x,y,rx,ry,rot,0,TAU);c.fillStyle=g;c.fill();if(ol){c.lineWidth=ol;c.strokeStyle=OL;c.stroke();}}
 function tube(c,pts,w,col,w2){c.lineCap='round';c.lineJoin='round';const n=pts.length/2;
  const path=()=>{c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=1;i<n;i++)c.lineTo(pts[i*2],pts[i*2+1]);};
