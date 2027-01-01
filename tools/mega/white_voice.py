@@ -1,4 +1,5 @@
 # White Mylo deeper and calmer (Jan 1, 2027, his pick is open, see docs/MEGA-MYLO-STORY-PLAN.md): takes a calm take apart (WORLD vocoder) and rebuilds it. white_voice.py <take> <out.wav> <kind>: 1 closer, 2 bigger, 3 storm
+import sys,subprocess,numpy as np,pyworld as W
 from scipy.signal import butter,sosfilt,fftconvolve
 from scipy.ndimage import gaussian_filter1d
 from scipy.io import wavfile
