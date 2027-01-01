@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+**Mega Mylo: a new ending**
+- **The last hour is told anew, and you play it.** Suckulon can't breathe in for a moment: hit him with everything you have. Later Mylo loses his temper: hold FIRE. And when Suckulon takes everything from him, even the buttons on your screen, you have to hold on.
+- **It is clear now who takes what.** Only Suckulon makes people forget. What Mylo turns into at the end comes out of himself.
+- **More than twenty new lines**, for Mylo, Loki, Suckulon and Amber. White Mylo has his own voice, only calm.
+- Mylo's new angry face.
+
 ## v0.111.1
 **Mega Mylo: nine worlds with more in them**
 - **A big moment in every world**: the lift whose cable snaps, the hull that tears open, a road full of trucks with a monster behind you, a duel at sundown, a walk through space without air, a prize wheel as big as a house that rolls after you, a ride on a bike of light, a tanker that freezes the molten steel, and a flying machine that hunts you with its searchlight.

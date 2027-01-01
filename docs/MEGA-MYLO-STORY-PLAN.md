@@ -1,6 +1,7 @@
-# Mega Mylo: the ending, version four, "Nobody's dog" (plan, Jan 1, 2027, third round): THIS ONE COUNTS
+# Mega Mylo: the ending, version four, "Nobody's dog" (Jan 1, 2027, third round): THIS ONE COUNTS
 
-NOTHING of this is in the game yet. His words about version three: "Pretty good! Only thing? I want suckulon to ask 'what are you?' Because he's so powerful and he's like 'omg what are you?'. Maybe amber calls mylo a
+BUILT (Jan 1, 2027, on his "Done. Let's do it... This seems perfect!!"): it is in the game on branch claude/sharp-pascal-6n72hm, released only on his yes. His picks: voice A, Loki's three lines yes, Amber's "You're a good boy." spoken new with
+her own fish.audio voice (NOT the real recording: "sounds off with the others"). How it is built: docs/AI_STATE.md, first paragraph. His words about version three: "Pretty good! Only thing? I want suckulon to ask 'what are you?' Because he's so powerful and he's like 'omg what are you?'. Maybe amber calls mylo a
 good boy early on, add to that I got you line? Also I want mylo to not be white because he doesn't remember but because he's so enraged, so many strong feelings, that his power gets out of control which transforms him into
 this white mega mylo... Also mylo shouldn't have a new voice entirely when he transforms, it should be the same voice just more calm and intense like goku ss3... Right now it sounds like a different guy... it's confusing".
 He decides on the same page (slug 3debf00f-d6cd-4b83-a424-282cc18e2bb1, db `picks`, docs `rc-film rc-voice (A | B | none) rc-amber (yes | no) rc-loki (yes | no) rc-build (yes | almost) rc-0 .. rc-12`, v:'no' + t = a note).
@@ -17,10 +18,10 @@ WHAT IS NEW
    What are you?" "A good boy." (gate-5). The narrator's "And Amber tells him he's a good boy anyway." in home-2 goes, she says it herself (cut the clip, don't record it again).
 5. WHITE MYLO'S VOICE = MYLO'S OWN. Measured with two speaker models against his ordinary lines (they score .71 / .71 among themselves): the white lines in the game now .20 / .31 = another person. New takes .79 / .79 (A, wb-1, 120 Hz, in the film) and
    .85 / .86 (B, wd-0). NO pitch shift, NO throat change, no "deep" in the direction. What worked: all his white lines in ONE take, "[calm, controlled, quiet fury held back, every word certain]" (A) or a first sentence "I'm not shaking anymore." (B), then cut apart; only
-   close to the microphone + one soft echo (WHITE in tools/mega/rock-bottom/proc.mjs). tools/mega/white_voice.py and the effect `white` in tools/metal/voices.mjs go when this is built; the five lines in CAST.mylo.by get the new one.
+   close to the microphone + one soft echo (WHITE in tools/mega/rock-bottom/proc.mjs). tools/mega/white_voice.py and the effect `white` are gone; the lines in CAST.mylo.by have the effect `calm`.
 OUT, besides the lines of version three: "Morning. Now nobody remembers. Not even you.", "Move. You don't even know her name.", the narrator's lines about the forgotten promise, gate-3's three lines, "What is that? What are you?" (new take, afraid).
 THE PRICE (last-1): "Stop! Everything she ever knew about you is inside me! Destroy me, and it's gone!" "I know." (without the photograph, that one is used up at the bottom).
-THE ROUGH CUT: tools/mega/rock-bottom/ (inject.js = the shots rbstep, rb1..rb3, rbbot, rbsnap, rbstand + their look + the order; lines.mjs, rec.mjs, proc.mjs = draft voices; spk.py = how alike two voices are; film.mjs, look.mjs, page.mjs).
+THE ROUGH CUT (gone now, it is in the history: commit 0fbb98d3): tools/mega/rock-bottom/ (inject.js = the shots rbstep, rb1..rb3, rbbot, rbsnap, rbstand + their look + the order; lines.mjs, rec.mjs, proc.mjs = draft voices; spk.py = how alike two voices are; film.mjs, look.mjs, page.mjs).
 
 ---- version three, "You get up" (the second round; what version four doesn't change is still true) ----
 
@@ -41,7 +42,7 @@ colour runs out) -> himself -> morning, Suckulon has won -> "But he gets up." ->
 (her and Sean's faces in his eye: it all comes back) -> white level as it is -> the price (last-1, then the burning photograph gate-3), "I know." -> the bark -> home as it is.
 OUT: "That armor has one last power", "But it costs more than I could ever pay", gate-3's first two lines, "NO. They can forget me! But I will NEVER FORGET THEM!".
 NEW PICTURES: none. New lines: about 24, three of them Loki's (only with his yes). PLAYED LATER: in "he holds" the player keeps him in place while the screen loses things: weapons, colour, music, the name next to the health bar.
-THE ROUGH CUT he sees: tools/mega/rock-bottom/ (inject.js = the shots as extra EL.SHOT entries + their look, film.mjs films them out of a normal build, look.mjs = single pictures, rec.mjs / proc.mjs = the draft voices,
+THE ROUGH CUT he saw (history): tools/mega/rock-bottom/ (inject.js = the shots as extra EL.SHOT entries + their look, film.mjs films them out of a normal build, look.mjs = single pictures, rec.mjs / proc.mjs = the draft voices,
 free model). If he says yes, the shots move into engines/mega/endLive.js + endLook.js.
 
 ---- the first round (older, still true: the world, the voice) ----
