@@ -120,8 +120,8 @@ function createAct(s,{bg='#000',song=null,prefix='',hint='',hd=false}={}){
  // ---- song: a name in table/tunes.js, a song object (songs.js) or null. G.book = a song book (src/songFiles.js): a song object with
  //      folder:'slot' (or a list to try in order) plays the owner's recording from that folder, and itself when there is none
  G.book=null;Object.defineProperty(G,'tune',{get:()=>tune});
- G.music=(t,level=1)=>{const n=typeof t==='string'?t:t?.id||'';if(tune&&n===tuneName){tune.level(level);return;}tune?.stop();tune=null;tuneName=n;if(!t)return;tune=t.folder&&G.book?require('src/engines/act/songTune.js').songTune(s,G.book,t.folder,t.voices||require('src/realMusic.js').hasReal(t.tune||n)?()=>createTune(s,t.tune?{...t,id:t.tune}:t):null):createTune(s,t);tune.level(level);tune.start();};
- G.musicLevel=v=>tune?.level(v);G.songPos=()=>tune?.pos?.()??null;if(song)G.music(song);
+ G.music=(t,level=1)=>{G.musicV=level;const n=typeof t==='string'?t:t?.id||'';if(tune&&n===tuneName){tune.level(level);return;}tune?.stop();tune=null;tuneName=n;if(!t)return;tune=t.folder&&G.book?require('src/engines/act/songTune.js').songTune(s,G.book,t.folder,t.voices||require('src/realMusic.js').hasReal(t.tune||n)?()=>createTune(s,t.tune?{...t,id:t.tune}:t):null):createTune(s,t);tune.level(level);tune.start();};
+ G.musicLevel=v=>{G.musicV=v;tune?.level(v);};/* musicV = how loud it was asked to be last */G.songPos=()=>tune?.pos?.()??null;if(song)G.music(song);
  // ---- input
  const ptr=new Map();G.ptr=ptr;let pad=null;G.pad=o=>{pad=makePad(s,c,G,{np:G.np,...o});return pad.on(true);};G.padOff=()=>{pad?.on(false);};
  G.gp=require('src/engines/act/gamepad.js').makeGamepad(s,G);const at=ev=>{const p=s.pointer(ev);return {x:p.x,y:p.y,id:ev.pointerId};},when=ev=>{const n=performance.now(),q=ev.timeStamp;return q>0&&Math.abs(n-q)<4000?q:n;};// the finger's own clock: a slow frame must not make a flick slow

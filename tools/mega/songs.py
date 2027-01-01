@@ -13,16 +13,19 @@ ROWS = {
     'eagle': (1070.04, 1140.03, 66.25, 31.022, 1), 'armadillo': (1143.02, 1254.52, 107.0, 55.293, 1), 'boss1': (1257.20, 1273.51, 10.91, 8.333, 1), 'boss2': (1276.55, 1336.56, 47.25, 28.151, 1),
     'clear': (1339.36, 1346.80, 0, 0, 1), 'weapon': (1349.94, 1372.64, 16.24, 8.635, 1), 'select2': (1376.18, 1413.18, 25.0, 16.382, 1), 'sigma1': (1416.20, 1527.43, 102.25, 49.168, 1),
     'sigma2': (1530.05, 1656.13, 114.0, 61.489, 1), 'sigma3': (1658.82, 1760.34, 94.5, 46.155, 1), 'sigma4': (1762.77, 1805.18, 29.75, 18.46, 1), 'sigb1': (1808.20, 1846.56, 32.0, 17.691, 1),
-    'rebirth': (1849.79, 1860.19, 0, 0, 1), 'sigb2': (1863.04, 1915.53, 39.5, 14.62, 1), 'light': (1918.83, 1952.35, 26.25, 15.372, 1), 'ending': (1954.77, 2061.49, 0, 0, 1),
+    'rebirth': (1849.79, 1860.19, 0, 0, 1), 'sigb2': (1863.04, 1915.53, 39.5, 14.62, 0), 'light': (1918.83, 1952.35, 26.25, 15.372, 1), 'ending': (1954.77, 2061.49, 0, 0, 1),
     'cast': (2064.20, 2175.02, 101.25, 46.135, 1), 'staff': (2177.27, 2305.40, 94.0, 51.252, 1),
     # the talk with Bowlzo in the fog (owner, Dec 30: "This page needs more ominous music. He is talking with the villain's sidekick", it had the bright 'password'): the villain's own theme, slower and deeper
-    'fog': (203.90, 237.93, 20.50, 16.454, 1, .8)}
+    'fog': (203.90, 237.93, 20.50, 16.454, 1, .8),
+    # Loki's memory (owner, Jan 1, 2027: "sentimental memory type music"; he picked the soft beginning of the ending): the same song, its quiet first minute brought up so it can be heard under the talk
+    'memory': (1954.77, 2061.49, 0, 0, 1)}
+AF = {'memory': 'acompressor=threshold=-26dB:ratio=3:attack=30:release=600:makeup=7dB,alimiter=limit=0.9'}
 only, T = sys.argv[1:], {}
 for n, (a, b, jump, back, used, *slow) in ROWS.items():
     if not used:            # the last world (batch 8 of docs/MEGA-MYLO-PLAN.md) gets these: set used to 1 then
         continue
     f, L = f'assets/music/mm-{n}.mp3', (jump + 1.2 if jump else b - a + .1)
-    fx = ['-af', f'aresample=44100,asetrate={round(44100 * slow[0])},aresample=44100,bass=g=4:f=90,lowpass=f=5200,aecho=0.9:0.7:97|211|353:0.2|0.15|0.1'] if slow else []
+    fx = ['-af', f'aresample=44100,asetrate={round(44100 * slow[0])},aresample=44100,bass=g=4:f=90,lowpass=f=5200,aecho=0.9:0.7:97|211|353:0.2|0.15|0.1'] if slow else ['-af', AF[n]] if n in AF else []
     if not only or n in only:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, '-ss', f'{a - .02:.3f}', '-t', f'{(L + .02) / (slow[0] if slow else 1):.3f}', '-map', '0:a', '-map_metadata', '-1', '-id3v2_version', '0', *fx, '-c:a', 'libmp3lame', '-b:a', '224k', f], check=True)
     o = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr

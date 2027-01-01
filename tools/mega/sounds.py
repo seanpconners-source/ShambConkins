@@ -3,8 +3,8 @@
 sounds as possible"). Nothing is taken from that game: our own 16-bit style sounds made here from scratch (synth) and laid over public-domain (CC0) recordings from
 Freesound, all brought down to what a 16-bit sound chip could play (32 kHz, 12 bits, a short echo). Out: assets/music/mega-sfx.mp3 (every clip one after the other)
 + src/data/megaSounds.js {name:[[byte,length],...takes]}, played by engines/act/sfx.js bank().
-  python3 tools/mega/sounds.py [--wav DIR]      (numpy + ffmpeg; the mixing itself is tools/metal/sounds.py, sources assets/originals/music/mega-freesound)"""
-import importlib.util,json,os,subprocess,sys,numpy as np
+  python3 tools/mega/sounds.py [--wav DIR] [names...]   names = only these are made again, every other clip stays byte for byte      (numpy + ffmpeg; the mixing itself is tools/metal/sounds.py, sources assets/originals/music/mega-freesound)"""
+import importlib.util,json,os,re,subprocess,sys,numpy as np
 sp=importlib.util.spec_from_file_location('metal','tools/metal/sounds.py');M=importlib.util.module_from_spec(sp);sp.loader.exec_module(M);R=M.R;L=M.L
 OUT='assets/music/mega-sfx.mp3';TAB='src/data/megaSounds.js';OWN='assets/originals/music/mega-freesound/';TAU=2*np.pi
 sq=lambda w,d=.5:np.where((w/TAU)%1<d,1.,-1.);tri=lambda w:2*np.abs(2*((w/TAU)%1)-1)-1;saw=lambda w:2*((w/TAU)%1)-1
@@ -87,6 +87,8 @@ def synth(n,d):
         if q=='sabhit':# the blade goes through steel: a flash of noise, a scream that falls, sizzling after it
             f=(880*k)*np.exp(-t/.09)+190*k;return 1.1*band(N,900,9500,v)*np.exp(-t/.03)+.8*soft(saw(ph(f))+saw(ph(f*1.49)),5200)*np.exp(-t/.075)+.5*hum(135*k,2)*np.exp(-t/.13)+.55*band(N,3000,11000,v+5)*np.exp(-t/.16)*(.35+.65*(rg.random(N//120+1).repeat(120)[:N]>.45))+.8*np.sin(ph(60+120*np.exp(-t/.02)))*np.exp(-t/.06)
         f=62*(1+.5*np.exp(-t/.08));return (hum(f*2,2)+.8*saw(ph(f))+.7*band(N,400,5200,v))*(.75+.25*np.sin(TAU*33*t))*a(.01)*np.minimum(1,(d-t)/.25)+1.2*np.sin(ph(45+150*np.exp(-t/.05)))*np.exp(-t/.2)+.6*crk(12)
+    if q=='air':# a fist goes past: only air, no tone in it ('sword' sings up and down, and white Mylo swings three times a second: it sounded like somebody whistling)
+        u=t/d;return band(N,260,1500,v)*np.sin(np.pi*u**.7)**2+.55*band(N,1300,5200,v+5)*np.exp(-((u-.42)/.16)**2)
     if q=='sword':return band(N,1800,9000,v)*np.sin(np.pi*np.minimum(1,t/d)**.6)**2+.35*saw(ph(300+1500*np.sin(np.pi*t/d)))*np.sin(np.pi*t/d)**2
     if q=='thunder':return M.avg(np.pad(band(N,40,900,v),(0,30)),31)[:N]*np.exp(-t/(.35*d))*(.7+.3*np.sin(TAU*5*t))+band(N,900,7000,v+1)*e(.05)
     raise KeyError(n)
@@ -100,6 +102,7 @@ def load(s):
 def make(n):return M.make(n)
 LOAD=M.load;M.load=load;M.synth=lambda n,d:chip(synth(n,d))
 Y=lambda n,d,g=0,at=0,sp=1:L('synth:'+n,0,d,g,at,sp)
+BOOM=.82 # 522572 whistles like a falling bomb for its first .8 s: only the explosion after it (owner, Jan 1, 2027: "one whistle like sound effect keeps playing over and over", it was every giant's footstep)
 M.ROWS={
  # him: cannon, legs, armour
  'pulse':([[Y('pellet1',.2),L('414885',g=-9)],[Y('pellet2',.2),L('414888',g=-9)],[Y('pellet3',.2),L('414886',g=-9)],[Y('pellet4',.2),L('414885',g=-10,sp=1.1)]],-19,.05),
@@ -111,14 +114,14 @@ M.ROWS={
  # them: a dent, a clank, the weak spot, a small, a big and a very big end
  'metal':([[Y('hit1',.12),L('878322',g=-6)],[Y('hit2',.12),L('363151',d=.14,g=-8)]],-20,.03),'clink':([[Y('tink',.22)]],-22,.1),'heavy':([[Y('weak',.5),L('387862',g=-5)]],-13,.2),
  'boom':([[Y('boom1',.5),L('630060',g=-2)],[Y('boom2',.5),L('404760',d=.55,g=-2)],[Y('boom3',.5),L('456169',g=-2)]],-15,.2),
- 'bigboom':([[Y('boom4',1.7),L('522572',d=2.2,g=-1),L('814052',d=2.2,g=-5)],[Y('boom5',1.7),L('441497',d=2.4,g=-1),L('814052',d=2.2,g=-6,sp=.85)]],-10.5,1),
+ 'bigboom':([[Y('boom4',1.7),L('522572',BOOM,d=2.2,g=-1),L('814052',d=2.2,g=-5)],[Y('boom5',1.7),L('441497',d=2.4,g=-1),L('814052',d=2.2,g=-6,sp=.85)]],-10.5,1),
  # picked up, opened, saved
  'coin':([[Y('coin',.3)]],-21,.1),'gem':([[Y('gemy',.42)]],-20,.2),'power':([[Y('heal',.65)]],-17.5,.25),'fill':([[Y('fill',.09)]],-22,.02),'ding':([[Y('coin',.3),Y('heal',.6,-3,.16)]],-18,.25),'win':([[Y('won',1.1)]],-15,.4),
  'door':([[Y('ratchet',.85),L('835550',g=-8,at=.5)]],-15,.12),'crate':([[L('404760',d=.5,sp=1.2),Y('boom6',.3,-5)]],-19,.12),'stick':([[L('530075',d=.3,sp=1.3),Y('land',.1,-6)]],-22,.1),'teleport':([[Y('block',.26)]],-20,.1),
  'warp':([[Y('down',.75),Y('land',.14,-2,.62)]],-16,.2),'beamout':([[Y('up',.8),L('220165',d=.9,g=-9)]],-16,.2),'ready':([[Y('ready',.5)]],-21,.03),
  # their weapons and noises
  'laser':([[Y('mid3',.4),L('453063',d=.5,g=-5)]],-16,.12),'zap':([[L('136542',d=.45),Y('hit1',.12,-4)]],-19,.15),'shot':([[L('363698',d=.5),Y('kick',.14,-4)]],-17,.15),'shotgun':([[L('519005'),L('363698',d=.6,g=-4,sp=.8)]],-14.5,.2),'mg':([[L('519005',d=.14,sp=1.7),Y('kick',.1,-6)],[L('519005',d=.14,sp=1.9),Y('kick',.1,-6)]],-20,.04),
- 'rocket':([[Y('dash1',.6),L('585803',d=.6,g=-6)]],-16,.25),'nade':([[Y('boing',.24,-2),Y('kick',.14)]],-20,.06),'dbl':([[Y('boing',.34)]],-20,.12),'swish':([[Y('sword1',.24)]],-20,.06),'whoosh':([[Y('sword2',.42,0,0,.8)]],-18,.15),'slash':([[Y('sword1',.26),L('580307',d=.4,g=-4)],[Y('sword2',.26),L('580307',d=.4,g=-5,sp=1.12)]],-16,.1),
+ 'rocket':([[Y('dash1',.6),L('585803',d=.6,g=-6)]],-16,.25),'nade':([[Y('boing',.24,-2),Y('kick',.14)]],-20,.06),'dbl':([[Y('boing',.34)]],-20,.12),'swish':([[Y('sword1',.24)]],-20,.06),'whoosh':([[Y('sword2',.42,0,0,.8)]],-18,.15),'air':([[Y('air1',.36)],[Y('air2',.36)],[Y('air3',.38)]],-18,.15),'slash':([[Y('sword1',.26),L('580307',d=.4,g=-4)],[Y('sword2',.26),L('580307',d=.4,g=-5,sp=1.12)]],-16,.1),
  'saber':([[Y('sab1',0.34),L('580307',d=.4,g=-9,sp=0.9)],[Y('sab2',0.3),L('580307',d=.4,g=-9,sp=1.1)],[Y('sab3',0.38),L('580307',d=.4,g=-9,sp=0.8)],[Y('sab4',0.28),L('580307',d=.4,g=-9,sp=1.2)],[Y('sab5',0.4),L('580307',d=.4,g=-9,sp=0.75)],[Y('sab6',0.32),L('580307',d=.4,g=-9,sp=1)]],-15.5,.09),'saber-spin':([[Y('sabspin1',0.5)],[Y('sabspin2',0.44)],[Y('sabspin3',0.54)],[Y('sabspin4',0.42)]],-15,.1),'saber-stab':([[Y('sabstab1',.3)],[Y('sabstab2',.26)],[Y('sabstab3',.32)]],-15,.08),
  'saber-hit':([[Y('sabhit1',.34),L('363151',d=.14,g=-9)],[Y('sabhit2',.3),L('878322',g=-9)],[Y('sabhit3',.38),L('363151',d=.14,g=-9,sp=.8)],[Y('sabhit4',.3),L('878322',g=-9,sp=1.2)]],-14,.12),'saber-big':([[Y('sabhit5',.5),Y('boom4',1.1,-3),Y('sabray1',.35,-4)],[Y('sabhit3',.5),Y('boom5',1.1,-3),Y('sabray2',.35,-4)]],-11,.6),
  'saber-shot':([[Y('mid1',.4,-2),Y('sabhit1',.2,-6),L('136542',d=.3,g=-8)],[Y('mid2',.4,-2,0,.9),Y('sabhit2',.2,-6),L('136542',d=.3,g=-8,sp=1.2)],[Y('mid3',.4,-2,0,1.1),Y('sabhit4',.2,-6),L('136542',d=.3,g=-9,sp=.85)]],-14.5,.15),'saber-burn':([[L('136542',d=.35),Y('sabhit2',.3,-3)],[L('136542',d=.35,sp=1.25),Y('sabhit4',.3,-3)]],-18,.2),
@@ -126,25 +129,30 @@ M.ROWS={
  'thud':([[Y('land',.2,0,0,.7),Y('boom1',.3,-3)]],-14.5,.12),'clang':([[L('315826',d=.8,sp=1.1),Y('tink',.3,-6)]],-15,.3),'crash':([[Y('boom2',.8),L('552024',d=.9),L('403298',d=1.2,g=-3)]],-12,.4),'reload':([[L('835550',d=.5,sp=1.4)]],-19,.12),
  'flame':([[Y('dash2',.7,-2,0,.6),L('859026',d=.9,g=-5)]],-17,.35),'splash':([[Y('dash1',.5,0,0,.55),L('703887',g=-4)]],-20,.2),'squish':([[L('703887',sp=.7),L('404738',g=-4,sp=.8)]],-17,.08),'horn':([[L('mws-horn-2',d=.32),L('mws-horn-2',d=.6,at=.42)]],-15,.1),
  'alarm':([[Y('alarm',1.48)]],-15,.05),'rev':([[Y('rev',.6)]],-18.5,.05),'growl':([[Y('vac',1.7)]],-15.5,.3),'buzz':([[Y('nope',.24)]],-20,.02),'hornet':([[Y('buzz',.7)]],-24,.05),'roar':([[Y('roar',1.3),L('687315',d=1.4,g=-4,sp=1.1)]],-12.5,.4),'eat':([[L('404760',d=.4,sp=.8),Y('land',.12)],[L('630060',d=.4,sp=.8),Y('land',.12)]],-20,.12),
- 'thunder':([[Y('thunder1',2.2),L('522572',d=2,g=-5,sp=.6)]],-12,1),'wind':([[L('synth:sword1',0,.9,0,0,.3)]],-24,.4),'gong':([[L('synth:slam',0,1.6,0,0,.6)]],-14,.8),
+ 'thunder':([[Y('thunder1',2.2),L('522572',BOOM,d=2,g=-5,sp=.6)]],-12,1),'wind':([[L('synth:sword1',0,.9,0,0,.3)]],-24,.4),'gong':([[L('synth:slam',0,1.6,0,0,.6)]],-14,.8),
  # the last world: his own voice (a real dog), the bark that brings every sound back, a step that weighs a ton, a heart, the wind in the bag, dust that breaks on him
  'bark':([[L('719810',g=0,sp=.86)],[L('535457',g=0,sp=.8)]],-12,.05),
  'bark-big':([[L('719810',g=0,sp=.6),L('535457',g=-3,sp=.56,at=.02),Y('big1',1.05,-9,0,.6),Y('thunder1',2.2,-6,.12)]+[L('719810',g=-7-4.5*j,sp=.6,at=.42*(j+1)) for j in range(6)]],-8.5,1.2),
- 'tread':([[Y('land',.4,0,0,.42),L('522572',d=.7,g=-7,sp=.7)],[Y('land',.4,0,0,.46),L('522572',d=.7,g=-8,sp=.64)]],-17,.3),
+ 'tread':([[Y('land',.4,0,0,.42),L('522572',BOOM,d=.7,g=-7,sp=.7)],[Y('land',.4,0,0,.46),L('522572',BOOM,d=.7,g=-8,sp=.64)]],-17,.3),
  'heart':([[L('877805',0,1.7)]],-17,.1),'howl':([[L('478805',.4,4.2,sp=.8)]],-20,1.2),'shatter':([[L('859026',d=.9,g=-3,sp=.8),Y('dash2',.7,-2,0,.5),Y('land',.3,-2,0,.5)],[L('859026',d=.9,g=-4,sp=.7),Y('dash1',.7,-2,0,.45),Y('land',.3,-2,0,.45)]],-13,.35),
  # the screen
  'tick':([[Y('tick',.12)]],-22,.03),'flip':([[Y('tick',.1,0,0,1.25),Y('kick',.08,-6)]],-21,.02),'select':([[Y('choose',.4)]],-18,.12),'type':([[Y('type',.05)]],-28,.01),'shot0':([[Y('pellet1',.2),L('414885',g=-9)]],-17,.05),'ui-pick':([[Y('choose',.42),Y('boom6',.4,-6)]],-15,.15),'ui-slam':([[Y('slam',1.5),L('403298',d=1.2,g=-8)]],-12,.8)}
 if __name__=='__main__':
     from multiprocessing import Pool
-    wav=sys.argv[sys.argv.index('--wav')+1] if '--wav' in sys.argv else None
-    with Pool(4) as p:A=p.map(make,list(M.ROWS),2)
+    V=sys.argv[1:];wav=V[V.index('--wav')+1] if '--wav' in V else None;only=[v for i,v in enumerate(V) if v!='--wav' and (not i or V[i-1]!='--wav')]
+    with Pool(4) as p:A=dict(p.map(make,only or list(M.ROWS),2))
+    old,was=open(OUT,'rb').read() if only else b'',json.loads(re.sub(r"'([\w-]+)':",r'"\1":',re.search(r'SOUNDS=(\{.*?\});',open(TAB).read(),re.S)[1])) if only else {}
     pack=b'';T={}
-    for n,o in A:
+    for n in M.ROWS:
         T[n]=[]
+        if n not in A:
+            for at,l in was[n]:T[n].append([len(pack),l]);pack+=old[at:at+l]
+            continue
+        o=A[n]
         for j,(r,d,lv,pk) in enumerate(o):
             T[n].append([len(pack),len(r)]);pack+=r
             if wav:os.makedirs(wav,exist_ok=True);open(f'{wav}/{n}-{j}.mp3','wb').write(r)
         print(f"{n:9} "+'  '.join(f'{d:.2f}s {lv:.1f} pk{pk:.2f}' for r,d,lv,pk in o))
     open(OUT,'wb').write(pack);lines=',\n '.join(f"'{k}':{json.dumps(v,separators=(',',':'))}" for k,v in T.items())
     open(TAB,'w').write('// Mega Mylo: where each sound sits in assets/music/mega-sfx.mp3, [byte, length] per take.\n// Made by tools/mega/sounds.py: don\'t edit by hand.\nconst SOUNDS={\n '+lines+'};\nObject.assign(exports,{SOUNDS});\n')
-    print(sum(len(o) for n,o in A),'clips',len(pack)//1024,'KB')
+    print(sum(len(o) for o in T.values()),'clips',len(pack)//1024,'KB')
