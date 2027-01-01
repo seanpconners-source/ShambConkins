@@ -111,7 +111,7 @@ function makeEnd(G,A,env){const {x,sfx,s}=G,{sheet,drawBoss,drawFoe,drawBowlzo,d
    // HE is hit: a burst of light on the spot, his own voice, metal, and pieces of him. a = the how-manyth of the five (white.js GREAT): every one sounds deeper, stands still longer and throws more light than the last
    if(n==='wdraw'){pl('power',{p:.95-a*.07,v:.45+a*.09});spark(X,Y,8+a*6,LIGHT,1.6+a*.3,-.02,3);}
    if(n==='blow'){const z=a;pl('heavy',{p:.82-.07*z});pl('clang',{v:.6+.06*z,p:.58-.05*z});pl('crash',{p:.7-.06*z});pl('bigboom',{v:.55+.1*z,p:1.05-.1*z});pl('shatter',{v:.35+.1*z,p:.76-.06*z});if(z>2)pl('thunder',{v:.2*z-.3});if(z>4)pl('tread',{p:.45});G.stop(160+72*z);G.flash('#fff',.06+.05*z);G.shake(20+6*z);G.vib(70+36*z);
-     anim('white-ring',z>2?RG:['r1','r2'],X-6,Y,.8+.3*z,.24+.06*z,1,PI/2+(Math.random()-.5)*.4);if(z>1)anim('white-ring',RG,X,L.F+4,.8+.42*z,.42+.1*z,1,0,.4);if(z>3)anim('dust-break',['d1','d2','d3','d4'],X+70,L.F+2,.75+.15*z,.7);spark(X,Y,b>20?110:16,LIGHT.concat(DUST,'#ff6a4a'),b>20?9:3.4,.12,4);
+     anim('white-ring',z>2?RG:['r1','r2'],X-6,Y,.8+.3*z,.24+.06*z,1,PI/2+(Math.random()-.5)*.4);if(z>1)anim('white-ring',RG,X,L.F+4,.8+.42*z,.42+.1*z,1,0,.4);if(z>3)anim('dust-break',['d3','d4']/* not the first two: their light is painted cut off at the left, for a blow that comes from there */,X+86,L.F+2,.7+.12*z,.6);spark(X,Y,b>20?110:16,LIGHT.concat(DUST,'#ff6a4a'),b>20?9:3.4,.12,4);
      env.VO?.speak?.('suck',b>20?'AAARGH':['HRRGH','GAAAH','NNGAAAH','AAARGH','AAARGH'][z-1]);}
    if(n==='blowfly')spark(X,Y,40+34*a,LIGHT.concat(DUST,'#ff6a4a'),6.2+1.1*a,.12,4+.5*a);
    if(n==='crash'){pl('crash',{p:.6});pl('bigboom');G.shake(18);spark(X,Y,40,DUST,6,.12,6);}
