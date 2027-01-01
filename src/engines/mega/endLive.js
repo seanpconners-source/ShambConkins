@@ -11,7 +11,7 @@
 //   fade    "You are only a memory": the wall goes out, he looks round at the pup once; Mylo runs to him and through him. Nobody is left. He screams
 //   stand   he gets up once more and steps in front of Amber
 //   hold1..3  (`play`: the stick is yours) the wind pulls at him, what Sean, KC and Amber know about him flies past him into the machine, and with each of them something goes from the screen (w.gone = how much is gone, w.going 0..1 = it goes just now)
-//   bottom  "Whose is he?" Nobody's dog     snap  it breaks out of him, white and blue, and turns the wind round     found  quiet; white Mylo stands in front of her. "What are you?"
+//   bottom  "What a beautiful dog. Whose is he?" Nobody's dog     snap  it breaks out of him, white and blue, and turns the wind round     found  quiet; white Mylo stands in front of her. "What are you?"
 // A shot = {len, hold: [[tick, how much of the line has to be said: 1 = all, 1.25 = and a quarter of a second more]], rate(t) = slow motion, at(w,t,C)}; every place is a function of t, whatever happens once stands
 // behind on(tick). w.live {id,t,line,said}, w.pals = KC and Bowlzo, w.hero = Loki, w.bolt = the lightning, w.wall = the wall he holds, w.glass = the pieces (bowlBreak.js), w.ember, w.grey, w.black, w.lamp, w.aura, w.cine.
 const {ev,clamp}=require('src/engines/mega/sim.js');const GL=require('src/engines/mega/bowlBreak.js');
@@ -112,10 +112,10 @@ const SHOT={
   if(t>=344){b.pose=t<430?'idle':'inhale';b.big=1+.3*E(t,430,500);w.sc.pull=E(t,436,500);if(S(352))say(5);if(S(431)){ev(w,'maw',b.x,F);w.shake=14;}if(S(470))ev(w,'inhale',b.x,F);if(t>430&&n%5===0)w.shake=Math.max(w.shake,4);}
   w.cine=t<2?{x:b.x-14,y:F-43,k:2,span:104,bars:1,cut:t0<2}:t<66?{x:m-22,y:F-38,k:1.02,span:268,bars:1,cut:S(2)}:t<134?{x:m-30,y:F-30,k:1.5,span:170,bars:1,cut:S(66)}:t<190?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:S(134)}:t<340?{x:X-4-6*E(t,262,330),y:F-25,k:2.5-.35*E(t,262,330),span:82+22*E(t,262,330),bars:1,cut:S(190)}:t<428?{x:b.x-14,y:F-42,k:1.9,span:110,bars:1,cut:S(340)}:{x:m-4,y:F-38,k:1.2,span:214,bars:1,cut:S(428)};}},
  hold1:held(0,256,206),hold2:held(1,236,186),hold3:held(2,256,206),
- // the bottom: the wind stops. Nobody in the world knows him any more
- bottom:{len:322,hold:[[112,1.5],[196,1.45],[312,1.5]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4;w.dark=.66;b.x=BX(m)+26-8*E(t,120,170);b.pose=t<206?'idle':n%40<20?'laugh':'idle';
-  p.x=X;p.y=F;p.force='kneel';p.dir=t<38?1:t<208?-1:1;if(on(20))ev(w,'silence',X,F);for(const q of [52,84,150,230,262,294])if(on(q))ev(w,'beat',X,F);if(on(62))say(0);if(on(130)){say(1);ev(w,'back',b.x,F);}if(on(212))say(2);
-  w.cine=t<126?{x:m-40,y:F-27,k:2.15,span:96,bars:1,cut:t<2}:t<206?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:on(126)}:{x:X+2,y:F-21-3*E(t,212,310),k:2.5+.8*E(t,212,316),span:84-22*E(t,212,316),bars:1,cut:on(206)};}},
+ // the bottom: the wind stops. Nobody in the world knows him any more. Amber says both lines from the day he found her in here (bag-2) once more (owner, Jan 1: "so it is clear")
+ bottom:{len:372,hold:[[108,1.2],[162,1.5],[246,1.45],[362,1.5]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4;w.dark=.66;b.x=BX(m)+26-8*E(t,170,220);b.pose=t<256?'idle':n%40<20?'laugh':'idle';
+  p.x=X;p.y=F;p.force='kneel';p.dir=t<38?1:t<258?-1:1;if(on(20))ev(w,'silence',X,F);for(const q of [52,84,134,200,280,312,344])if(on(q))ev(w,'beat',X,F);if(on(62))say(0);if(on(112))say(1);if(on(180)){say(2);ev(w,'back',b.x,F);}if(on(262))say(3);
+  w.cine=t<176?{x:m-40,y:F-27,k:2.15,span:96,bars:1,cut:t<2}:t<256?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:on(176)}:{x:X+2,y:F-21-3*E(t,262,360),k:2.5+.8*E(t,262,366),span:84-22*E(t,262,366),bars:1,cut:on(256)};}},
  // and it breaks out of him: stones rise, lightning, and it gets away from him: white, blue, white
  snap:{len:470,hold:[[150,1.25],[346,1.25]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4,j=n%4<2?1:-1,pw=E(t,40,420);w.dark=.66+.1*E(t,0,200);p.y=F;p.dir=1;p.x=X+.5*j*E(t,20,120);
   p.force=t<128?'kneel':'growl';if(on(4)||on(60))ev(w,'low',X,F,t>30?.6:.4);if(on(128)){ev(w,'rise',X,F);w.shake=12;}

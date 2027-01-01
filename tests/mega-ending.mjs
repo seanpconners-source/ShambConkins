@@ -2,7 +2,7 @@
 // painting that wasn't there yet). The page's clock runs SPEED times as fast. Nobody touches the stick in the parts you play: they must end by themselves.   Three parts side by side, each in its own page: the fall, the gate until Loki is gone, the rest.   node tests/mega-ending.mjs [WxH] [tap|read]
 import {chromium,browserLaunchOptions,appURL} from './lib.mjs';
 const SPEED=6,size=process.argv.find(a=>/^\d+x\d+$/.test(a))||'390x780',[W,H]=size.split('x').map(Number),only=['tap','read'].find(m=>process.argv.includes(m)),b=await chromium.launch(browserLaunchOptions());let bad=0;
-const LINES={fall:['You got this','breathe in','I want you to'],gate:['Who’s KC','Your memory','embrace','losing them'],stand:['running from','KC. Amber','nobody’s dog','Give them back.','hold it back','What are you']};
+const LINES={fall:['You got this','breathe in','I want you to'],gate:['Who’s KC','Your memory','embrace','losing them'],stand:['running from','KC. Amber','beautiful dog','nobody’s dog','Give them back.','hold it back','What are you']};
 const one=async(mode,part)=>{const want=LINES[part];const c=await b.newContext({viewport:{width:W,height:H},hasTouch:true}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
  await p.goto(await appURL());await p.waitForSelector('.title-screen');await p.evaluate(()=>{const s=ShambConkins.store.profile.settings;s.music=s.sound=false;void ShambConkins.requestGame({id:'mega-shamb',origin:'arcade',solo:true,alone:true,quick:true});});await p.waitForFunction(()=>ShambConkins.store.session?.debug?.story,null,{timeout:30000});
  // played in place of the opening: the same player, the same way out into the title screen. Nobody looks: only the words count

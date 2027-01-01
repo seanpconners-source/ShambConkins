@@ -129,7 +129,7 @@ const SCENES={
   {live:'hold3',lines:[['mylo','scared','Please. Not her.']]},
   {p:'home-2',bg:'room',mem:1,cut:1,flash:'#fff',s:'wind',drain:{n:0,from:[.66,.45],to:[1.03,.45]},lines:[['amber','calm','Hey. It’s only the closet. I’ve got you.','warm'],['amber','calm','You’re a good boy.','warm']]},
   {p:'gate-3',bg:'bag',s:['flame','wind'],rise:1.4,hold:{wait:.7,fade:1.3,dark:.4},a:[M('idle',.5,2)],lines:[['suck','evil','There. Now nobody in the world knows you. As if you had never been born.']]},
-  {live:'bottom',lines:[['amber','calm','Whose is he?','grey'],['suck','evil','Nobody’s. He is nobody’s dog.'],['suck','evil','They all stood in front of you. And now they are gone. Because you were too afraid.']]},
+  {live:'bottom',lines:[['amber','calm','Oh. What a beautiful dog.','grey'],['amber','calm','Whose is he?','grey'],['suck','evil','Nobody’s. He is nobody’s dog.'],['suck','evil','They all stood in front of you. And now they are gone. Because you were too afraid.']]},
   // everyone he loves, faster and faster, with his heart
   ...[['fall-2',1],['fall-3',.9],['gate-1',.8],['pup-2',.62],['truckstop-after',.5],['home-1',.4],['home-2',.34]].map(([p,rise])=>({p,bg:'bag',cut:1,flash:'#fff',s:'heart',rise})),
   {live:'snap',lines:[['mylo','cold','Give them back.'],['suck','shocked','All that power... Where is it coming from?']]},
