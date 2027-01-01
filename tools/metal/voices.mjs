@@ -82,7 +82,7 @@ const FX = {
   legend: 'rubberband=pitch=0.92,bass=g=3:f=120,apad=pad_dur=0.9,treble=g=2:f=3200,aecho=0.95:0.5:61|113|179:0.12|0.08|0.05',
   vacuum: '[0]asplit=2[a][b];[a]rubberband=pitch=0.88,tremolo=f=27:d=0.13[a1];[b]rubberband=pitch=0.62,volume=0.24[b1];[a1][b1]amix=2:normalize=0,volume=1.25,asoftclip=type=tanh,bass=g=3:f=110,treble=g=3:f=3000,apad=pad_dur=0.5,aecho=0.95:0.5:11|67|127:0.18|0.1|0.06',
   hoover: 'hoover:2',  // Lord Suckulon since Dec 29: an octave below himself, and a vacuum cleaner that speaks his words (hoover.py)
-  white: 'rubberband=pitch=0.88:tempo=0.96:formant=preserved,highpass=f=55,bass=g=4:f=115,treble=g=2:f=3800,acompressor=threshold=-22dB:ratio=3.5,apad=pad_dur=0.8,aecho=0.95:0.55:73|149|263:0.13|0.08|0.05',  // white Mylo (Mega Mylo): lower, closer, a big dark room
+calm: 'highpass=f=70,bass=g=2:f=130,treble=g=2:f=3600,acompressor=threshold=-24dB:ratio=3:attack=4:release=120:makeup=2,apad=pad_dur=0.9,aecho=0.97:0.6:97:0.06',  // white Mylo: his own voice, untouched in pitch and throat (owner, Jan 1, 2027), only close and in a big quiet room
   natural: 'highpass=f=65',  // Sean and Amber: their own voices, nothing done to them (owner, Dec 29: "Id rather use the originals than voices that don't sound right")
   studio: 'studio:85',  // Sean and Amber (their own voices, recorded on a phone): the quiet lines are repaired, what they scream stays as it is (studio.py)
   bowl: 'rubberband=pitch=0.97,highpass=f=170,equalizer=f=1150:t=q:w=2:g=5,apad=pad_dur=0.35,aecho=0.9:0.5:9|17|31:0.32|0.25|0.18',

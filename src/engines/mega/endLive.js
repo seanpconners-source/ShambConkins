@@ -1,12 +1,17 @@
 // Mega Mylo: the shots of the ending that MOVE, played in the arena at the bottom of the bag with the finished sheets, no controls. Pure rules, no drawing (engines/mega/endLook.js) and no words
 // (data/megaStory.js {live:id,lines}): megaShamb.js stage('king',0,{live:id,lines}) runs step(w) instead of the game. Owner, Dec 31: "Dont make it happen too fast. We should see that breaks and he cries out
 // something to mylo as he breaks... Mylo screams!! Then suckulon starts going to charge at mylo. It looks like it's all over... he's coming.... mylo is done for.... and... suddenly.... kc blasts in front".
-//   crush   Bowlzo holds the machine up, three jolts, the cracks run over him; he turns round to the pup and calls to him; it rolls over him and he breaks. His ember rolls up to Mylo and goes out
+//   crush   Bowlzo holds the machine up, three jolts, the cracks run over him; he turns round to the pup and calls to him; it rolls over him and he breaks. His ember rolls up to Mylo and goes out. Then it can't breathe in: his glass is stuck in its throat
+//   (jam: you play, endPlay.js)
+//   charge  the machine has coughed him up and takes its run-up; Mylo's cannon is empty; it comes, slower and slower, black; then something red
+//   rage    all is grey, KC doesn't know her own name. He snaps and runs at the machine            (rage: you play, endPlay.js)
+//   swat    it isn't enough
 //   zap     the mouth opens over Mylo; the lightning: Loki
 //   hold    the machine comes back, Loki drives his blade into the ground and holds it off
 //   fade    "You are only a memory": the wall goes out, he looks round at the pup once; Mylo runs to him and through him. Nobody is left. He screams
-//   charge  the machine takes its run-up; Mylo's cannon is empty; it comes, slower and slower, black; then something red
-//   rage    all is grey, KC doesn't know her own name. He snaps, throws everything he has at the machine, and it isn't enough. Then he stops running from his fear
+//   stand   he gets up once more and steps in front of Amber
+//   hold1..3  (`play`: the stick is yours) the wind pulls at him, what Sean, KC and Amber know about him flies past him into the machine, and with each of them something goes from the screen (w.gone = how much is gone, w.going 0..1 = it goes just now)
+//   bottom  "Whose is he?" Nobody's dog     snap  it breaks out of him, white and blue, and turns the wind round     found  quiet; white Mylo stands in front of her. "What are you?"
 // A shot = {len, hold: [[tick, how much of the line has to be said: 1 = all, 1.25 = and a quarter of a second more]], rate(t) = slow motion, at(w,t,C)}; every place is a function of t, whatever happens once stands
 // behind on(tick). w.live {id,t,line,said}, w.pals = KC and Bowlzo, w.hero = Loki, w.bolt = the lightning, w.wall = the wall he holds, w.glass = the pieces (bowlBreak.js), w.ember, w.grey, w.black, w.lamp, w.aura, w.cine.
 const {ev,clamp}=require('src/engines/mega/sim.js');const GL=require('src/engines/mega/bowlBreak.js');
@@ -16,8 +21,24 @@ const run=t=>'run'+(1+Math.floor(t/4)%4);
 const PUP=m=>m-62,EMBER=m=>m-49;
 // a pose that is only in `hero-end` once GPT has painted it, and what stands in for it until then
 const STAND={growl:'idle',kneel:'scared',empty:'shoot'};
+// KC without her colour, behind him
+const grayKC=(w,m)=>{const [kc]=w.pals,X=m-88;Object.assign(kc,{a:1,x:X,y:w.live.F,dir:1,pose:'idle',grey:1});return X;};
+// the bottom of the bag with everybody in it: the gray people, Amber and KC behind him, the machine in front. w.sc = what endLook.js needs for it: pull = the wind into its mouth, blow = away from him, white = white Mylo {pose,x,y,dir}, sparks, light, rings
+const AX=m=>m-58,PX=m=>m-20,BX=m=>m+66;
+const crowd=(w,m,F)=>{w.sc={m,F,amber:{x:AX(m),y:F},white:null,pull:0,light:0,rings:[]};grayKC(w,m);w.pals[0].x=m-84;w.hero=null;w.ember={a:0};w.grey=1;w.boss.big=1;delete w.p.k;};
+const ring=(w,t,at,X,k=1)=>{const u=(t-at)/26;if(u>=0&&u<1)w.sc.rings.push([X,u,k]);};
+// HOLDING ON, with your own thumb: the wind pulls him towards the mouth, push away from it and he stays. w.grip {x: how far it has dragged him, v}. Dragged too far the clock nearly stands still (nobody can lose this, but nobody gets
+// through it by looking on either); what is left of the buttons helps: every press is a step back
+const GRIP=11,FAR=27;
+function grip(w,q,i){const g=w.grip||(w.grip={x:3,v:0}),n=w.live.n,wind=.05+.008*i+.035*Math.max(0,Math.sin(n*.06));let a=wind;if((q?.x||0)<-.25)a-=.125;if((q?.x||0)>.25)a+=.05;if(i<1&&q?.fireP||i<2&&(q?.jumpP||q?.slideP))g.v-=.95;g.v=(g.v+a)*.9;g.x=clamp(g.x+g.v,-9,FAR);if(g.x<=-9||g.x>=FAR)g.v=0;g.ok=g.x<GRIP;return g;}
+// he stands in front of them; what they know about him goes past him, into the machine
+const held=(i,len,at1)=>({len,play:1,gone:i,hold:[[at1,i>1?1.2:1.05]],rate:(t,w)=>w.grip&&!w.grip.ok?.35:1,at(w,t,{b,p,m,F,n,on,say,q}){crowd(w,m,F);const j=n%4<2?1:-1,X=PX(m)+i*3.2,u=t/len,g=grip(w,q,i);w.dark=.5+.08*i;b.x=BX(m)-i*2;b.pose='inhale';b.big=1.3+.05*i;w.sc.pull=1;
+  p.dir=1;p.x=X+g.x+.55*j;p.force=i>1?'kneel':g.ok?'growl':'hurt';p.y=F;
+  if(on(3)){ev(w,'inhale',b.x,F);w.shake=8;}if(on(20))say(0);if(n%(g.ok?8:3)===0){ev(w,'scrape',p.x+4,F);w.shake=Math.max(w.shake,(g.ok?2:5)+i*.8);}for(let k=36;k<len;k+=Math.round(34-i*3))if(on(k))ev(w,'beat',X,F);if(on(at1+6)){ev(w,'taken',p.x,F,i);ev(w,'maw',b.x,F);w.shake=16;}
+  w.gone=i;w.going=clamp((t-at1-4)/22,0,1);w.white=IN(t,len-9,len);
+  w.cine={...(i===0?{x:m-2,y:F-34,k:1.4,span:184}:{x:X+(i%2?4:8),y:F-25,k:1.8+.2*i+.2*u,span:124-12*i-10*u}),bars:1,pad:true,cut:t<2};}});
 const SHOT={
- crush:{len:366,hold:[[140,.8],[198,1],[352,1.25]],rate:t=>t>=150&&t<198?.25:1,at(w,t,{b,p,m,F,n,on,say}){const [bz]=w.pals,X=PUP(m),j=n%4<2?1:-1,push=4*(E(t,22,32)+E(t,54,64)+E(t,86,96)),B=m-8-push;
+ crush:{len:366,hold:[[140,.8],[198,1],[352,1.1]],rate:t=>t>=150&&t<198?.25:1,at(w,t,{b,p,m,F,n,on,say}){const [bz]=w.pals,X=PUP(m),j=n%4<2?1:-1,push=4*(E(t,22,32)+E(t,54,64)+E(t,86,96)),B=m-8-push;
   p.x=X;p.dir=1;p.force=t<150?'scared':t<164?'hurt':t<206?'bark':'scared';w.dark=.35+.2*E(t,100,140);
   if(on(1)){ev(w,'inhale',m+40,F);w.shake=8;}
   // three jolts, a longer crack each time
@@ -31,7 +52,7 @@ const SHOT={
   if(t>=149){b.x=B+26+8*OUT(t,149,160)-(26+8+B-m-10)*E(t,204,250);b.pose=t<200?'slam':t<250?'move1':'idle';if(on(204))ev(w,'rev',b.x,F);for(const a of [214,226,238])if(on(a)){GL.hop(w,b.x-34,b.x+30,w.rand);ev(w,'crunch',b.x-10,F);w.shake=6;}if(on(250))ev(w,'thud2',b.x,F);}
   // the ember lies before Mylo and goes out
   w.ember=t>=149?{a:(1-E(t,268,322))*(t>262?.75+.25*Math.sin(n*.7):1)}:null;if(on(268)||on(300))ev(w,'beat',X,F);if(on(322))ev(w,'out',EMBER(m),F-5);
-  if(on(334))say(2);if(t>=334)b.pose=t%40<20?'laugh':'idle';
+  /* something sticks in its throat */if(on(334)){say(2);ev(w,'choke',b.x,F,1);w.shake=10;}if(t>=334){b.pose=n%22<9?'inhale':'hurt';b.x+=(n%4<2?.7:-.7);b.rot=.05*Math.sin(n*.5);if(n%46===0){ev(w,'choke',b.x,F);w.shake=6;}if(n%5===0)ev(w,'smoke',b.x-26,F-34);}
   const c1=E(t,98,112);w.cine=t<150?{x:(B+14)*(1-c1)+(B+4)*c1,y:F-34+8*c1,k:1.4+.7*c1,span:176-72*c1,bars:1,cut:t<2}:t<204?{x:B-13,y:F-30,k:2,span:120,bars:1}:t<256?{x:m-22,y:F-34,k:1.35,span:180,bars:1}:t<330?{x:X+12,y:F-22,k:2.5,span:84,bars:1}:{x:m-2,y:F-46,k:1.9,span:112,bars:1,cut:on(330)};}},
  zap:{len:166,hold:[],rate:t=>t>=58&&t<70?.33:1,at(w,t,{b,p,m,F,n,on}){const X=PUP(m),x0=m+10;p.x=X+(t<72?7*IN(t,14,70):7);p.dir=1;p.force=t<72?'scared':t<112?'hurt':'idle';w.ember={a:0};
   if(t<72){b.x=x0+(t>30?(n%4<2?.6:-.6):0);b.pose=t<8?'idle':'inhale';b.big=1+.2*E(t,8,56);}if(on(8)){ev(w,'swell',b.x,F);w.shake=10;}w.dark=.4+.55*E(t,14,60);if(on(36))ev(w,'omen',X,F);if(on(20)||on(48))w.shake=7;
@@ -70,30 +91,61 @@ const SHOT={
   // black. And then
   w.black=t<196?0:t<214?E(t,196,201):0;if(kc){kc.pose='dash';kc.dir=1;kc.a=t>=214?1:0;kc.x=X-120+(120+17)*OUT(t,214,222);kc.y=F-1;}if(on(214)){ev(w,'streak',X,F);w.shake=16;}w.white=IN(t,236,246);
   w.cine=t<34?{x:b.x-14,y:F-44,k:2.1,span:100,bars:1,cut:t<2}:t<112?{x:m+38,y:F-34,k:1.2,span:206,bars:1,cut:on(34)}:t<134?{x:X+3,y:F-22,k:2.9,span:70,bars:1,cut:on(112)}:t<158?{x:b.x-30,y:F-38,k:2.3,span:88,bars:1,cut:on(134)}:{x:X+17,y:F-34,k:1.9,span:112,bars:1,cut:on(158)};}},
- rage:{len:500,hold:[[52,1.15],[96,1.15],[142,1.5],[212,.7],[336,1.15],[372,1.4],[414,1.3]],at(w,t,{b,p,m,F,n,on,say}){const [kc]=w.pals,KX=m-88,X=m-50,j=n%4<2?1:-1;w.hero=null;w.ember={a:0};w.dark=.5;kc.a=1;kc.x=KX;kc.y=F;kc.dir=1;kc.pose='idle';kc.grey=1;
+ rage:{len:252,hold:[[52,1.15],[96,1.15],[142,1.5],[212,.7]],at(w,t,{b,p,m,F,n,on,say}){const KX=grayKC(w,m),X=m-50,j=n%4<2?1:-1;w.hero=null;w.ember={a:0};w.dark=.5;
   w.grey=t<204?1:1-E(t,204,212);
-  if(on(5))say(0);b.x=m+88-16*E(t,10,60)-(t>=300?10*E(t,300,340):0);b.pose=t<54?(t%34<17?'laugh':'idle'):t>=258&&t<290?'hose':t>=304&&t<340?(t%34<17?'laugh':'idle'):'idle';
+  if(on(5))say(0);b.x=m+88-16*E(t,10,60);b.pose=t<54?(n%34<17?'laugh':'idle'):'idle';
   // he steps between them
   if(t<204){p.x=X-14+14*E(t,58,78);p.dir=1;p.force=t<58?'idle':t<78?run(t):t<112?'idle':'growl';}if(on(80))say(1);if(on(108))say(2);if(on(150)||on(172)||on(190))ev(w,'beat',X,F);if(t>150&&t<204){p.x+=.35*j*E(t,150,200);if(n%3===0)ev(w,'lift',X+(w.rand()-.5)*50,F);if(n%9===0)w.shake=Math.max(w.shake,3);}
-  // everything he has
-  if(on(204)){say(3);ev(w,'snap2',X,F-18);w.shake=24;}if(on(214))ev(w,'storm',X,F);const HIT=262;if(t>=204&&t<HIT){p.force=t<214?'bark':run(t)+'s';p.x=X+(m+22-X)*IN(t,210,HIT-6);if(t<248&&t>214&&on(214+8*Math.floor((t-214)/8)))ev(w,'pew',p.x+17,F-15);if(on(250)||on(256))ev(w,'dry',p.x+18,F-15);}
-  if(on(HIT)){ev(w,'swat',p.x+8,F-18);w.shake=26;}if(t>=HIT){const u=clamp((t-HIT)/28,0,1),x1=m-46;p.x=u<1?m+22+(x1+10-m-22)*u:x1+10-10*OUT(t,HIT+28,HIT+42);p.y=F-26*Math.sin(Math.PI*u);p.rot=u<1?-u*Math.PI*2:0;p.force=t<HIT+42?'hurt':t<424?'kneel':'idle';p.dir=1;if(on(HIT+28)){ev(w,'thump',x1+10,F);w.shake=12;}}
-  if(on(312))say(4);if(on(346))say(5);if(on(350))ev(w,'beat',p.x,F);
-  // he stops shaking, and gets up
-  if(on(384))say(6);w.aura=E(t,400,470);if(t>400&&n%2===0)ev(w,'lift',p.x+(w.rand()-.5)*120,F);if(on(424))ev(w,'rise',p.x,F);if(t>424&&n%7===0)w.shake=Math.max(w.shake,4+5*E(t,424,480));if(t>=430)b.pose='hurt';w.black=E(t,470,496);
-  w.cine=t<54?{x:m+18,y:F-36,k:1.35,span:190,bars:1,cut:t<2}:t<146?{x:(KX+X)/2+4,y:F-26,k:2.1,span:96,bars:1,cut:on(54)}:t<204?{x:X+3,y:F-24-2*E(t,146,200),k:2.3+.6*E(t,146,200),span:86-18*E(t,146,200),bars:1}:t<306?{x:m-4,y:F-34,k:1.25,span:200,bars:1,cut:on(204)}:t<342?{x:b.x-14,y:F-44,k:2,span:104,bars:1,cut:on(306)}:{x:p.x+3,y:F-24-8*E(t,424,480),k:2.7-1.1*E(t,424,480),span:74+60*E(t,424,480),bars:1,cut:on(342)};}}};
+  // everything he has: from here on it is your finger (endPlay.js)
+  if(on(204)){say(3);ev(w,'snap2',X,F-18);w.shake=24;}if(on(214))ev(w,'storm',X,F);if(t>=204){p.force=t<214?'bark':run(t)+'s';p.x=X+(m-8-X)*IN(t,210,250);if(t>214&&on(214+8*Math.floor((t-214)/8)))ev(w,'pew',p.x+17,F-15);}w.white=IN(t,240,252);
+  w.cine=t<54?{x:m+18,y:F-36,k:1.35,span:190,bars:1,cut:t<2}:t<146?{x:(KX+X)/2+4,y:F-26,k:2.1,span:96,bars:1,cut:on(54)}:t<204?{x:X+3,y:F-24-2*E(t,146,200),k:2.3+.6*E(t,146,200),span:86-18*E(t,146,200),bars:1}:{x:m-4,y:F-34,k:1.25,span:200,bars:1,cut:on(204)};}},
+ // it isn't enough: the cannon is empty, the machine has not even felt it
+ swat:{len:196,hold:[],at(w,t,{b,p,m,F,n,on}){grayKC(w,m);const HIT=36,X0=m+12,x1=PUP(m);w.hero=null;w.ember={a:0};w.dark=.5;if(on(3)||on(10)||on(17))ev(w,'dry',X0+18,F-15);if(on(20))ev(w,'rev',b.x,F);
+  b.x=m+72-26*IN(t,22,HIT)+12*E(t,HIT+20,HIT+60);b.pose=t<22?(n%20<10?'laugh':'idle'):t<HIT?'move1':t<HIT+16?'slam':t<HIT+60?'idle':n%40<20?'laugh':'idle';
+  if(t<HIT){p.x=X0;p.force='empty';}else{if(on(HIT)){ev(w,'swat',p.x+8,F-18);w.shake=26;}const u=clamp((t-HIT)/28,0,1);p.x=u<1?X0+(x1+10-X0)*u:x1+10-10*OUT(t,HIT+28,HIT+42);p.y=F-26*Math.sin(Math.PI*u);p.rot=u<1?-u*Math.PI*2:0;p.force=t<HIT+52?'hurt':t<HIT+112?'kneel':'scared';if(on(HIT+28)){ev(w,'thump',x1+10,F);w.shake=12;}if(on(HIT+66)||on(HIT+92)||on(HIT+118))ev(w,'beat',p.x,F);}p.dir=1;
+  w.cine=t<HIT+46?{x:m-6,y:F-34,k:1.25,span:204,bars:1,cut:t<2}:{x:p.x+3,y:F-23,k:2.5,span:80,bars:1,cut:on(HIT+46)};}},
+ // he gets up once more and steps between them. Amber and KC stand behind him, the machine in front
+ stand:{len:590,hold:[[62,1.1],[130,1.15],[240,1.2],[296,1.5],[400,1.7],[570,1.15]],at(w,t0,C){const {b,p,m,F,n,on,say}=C,t=t0-70,S=a=>on(a+70);crowd(w,m,F);const j=n%4<2?1:-1,X=PX(m);w.dark=.5;if(on(6))say(0);if(S(8))say(1);
+  b.x=BX(m)+44-20*E(t,20,60);b.pose=t<60?(n%34<17?'laugh':'idle'):t<118?'move1':'idle';if(S(66))ev(w,'rev',b.x,F);
+  p.dir=1;const X0=m-112;p.x=t<84?X0:X0+(X-X0)*E(t,84,122);p.force=t<66?'kneel':t<84?'idle':t<122?run(t):'growl';if(S(122)){ev(w,'thump',X,F);w.shake=8;}if(t>122)p.x+=.3*j;
+  if(S(134))say(2);if(S(180)||S(204))ev(w,'beat',X,F);if(S(196))say(3);if(S(262))say(4);
+  if(t>=344){b.pose=t<430?'idle':'inhale';b.big=1+.3*E(t,430,500);w.sc.pull=E(t,436,500);if(S(352))say(5);if(S(431)){ev(w,'maw',b.x,F);w.shake=14;}if(S(470))ev(w,'inhale',b.x,F);if(t>430&&n%5===0)w.shake=Math.max(w.shake,4);}
+  w.cine=t<2?{x:b.x-14,y:F-43,k:2,span:104,bars:1,cut:t0<2}:t<66?{x:m-22,y:F-38,k:1.02,span:268,bars:1,cut:S(2)}:t<134?{x:m-30,y:F-30,k:1.5,span:170,bars:1,cut:S(66)}:t<190?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:S(134)}:t<340?{x:X-4-6*E(t,262,330),y:F-25,k:2.5-.35*E(t,262,330),span:82+22*E(t,262,330),bars:1,cut:S(190)}:t<428?{x:b.x-14,y:F-42,k:1.9,span:110,bars:1,cut:S(340)}:{x:m-4,y:F-38,k:1.2,span:214,bars:1,cut:S(428)};}},
+ hold1:held(0,240,210),hold2:held(1,220,190),hold3:held(2,240,208),
+ // the bottom: the wind stops. Nobody in the world knows him any more
+ bottom:{len:322,hold:[[112,1.5],[196,1.45],[312,1.5]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4;w.dark=.66;b.x=BX(m)+26-8*E(t,120,170);b.pose=t<206?'idle':n%40<20?'laugh':'idle';
+  p.x=X;p.y=F;p.force='kneel';p.dir=t<38?1:t<208?-1:1;if(on(20))ev(w,'silence',X,F);for(const q of [52,84,150,230,262,294])if(on(q))ev(w,'beat',X,F);if(on(62))say(0);if(on(130)){say(1);ev(w,'back',b.x,F);}if(on(212))say(2);
+  w.cine=t<126?{x:m-40,y:F-27,k:2.15,span:96,bars:1,cut:t<2}:t<206?{x:b.x-16,y:F-44,k:2,span:104,bars:1,cut:on(126)}:{x:X+2,y:F-21-3*E(t,212,310),k:2.5+.8*E(t,212,316),span:84-22*E(t,212,316),bars:1,cut:on(206)};}},
+ // and it breaks out of him: stones rise, lightning, and it gets away from him: white, blue, white
+ snap:{len:470,hold:[[150,1.25],[346,1.25]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const X=PX(m)-4,j=n%4<2?1:-1,pw=E(t,40,420);w.dark=.66+.1*E(t,0,200);p.y=F;p.dir=1;p.x=X+.5*j*E(t,20,120);
+  p.force=t<128?'kneel':'growl';if(on(4)||on(60))ev(w,'low',X,F,t>30?.6:.4);if(on(128)){ev(w,'rise',X,F);w.shake=12;}
+  if(t>20&&n%Math.max(1,Math.round(5-4*pw))===0)ev(w,'lift',X+(w.rand()-.5)*(60+220*pw),F);if(n%5===0)w.shake=Math.max(w.shake,1+9*pw);w.aura=.12*E(t,24,100)+.35*E(t,128,200)+.75*E(t,352,440)+.08*Math.sin(n*.9)*pw;
+  if(on(84))say(0);
+  const fl=t<176?0:t<352?(Math.sin(t*.16)+Math.sin(t*.43)>1.15?1:0):(n%(t<400?9:5)<(t<400?4:3)?1:0);if(fl){p.k=.001;p.force='idle';w.sc.white={pose:t<400?'idle1':'barkin',x:X+.6*j,y:F,dir:1};}w.sc.sparks=.62*E(t,150,420);
+  for(const [a,k] of [[128,.7],[178,.9],[236,1.1],[290,1.2],[352,1.5],[392,1.7],[424,2]]){ring(w,t,a,X,k);if(on(a)){ev(w,'ring',X,F,a!==290&&a!==236?pw:-1);w.shake=Math.max(w.shake,10+10*pw);}}
+  // the machine tries to hold on to him and can't: it is pushed away
+  b.x=BX(m)+18-16*E(t,186,214)+52*OUT(t,226,330)+1.2*j*E(t,226,250);b.pose=t<186?'idle':t<226?'inhale':'hurt';b.big=1+.25*E(t,186,212)-.25*E(t,226,244);w.sc.pull=.8*E(t,186,206)*(1-E(t,222,232));w.sc.blow=E(t,224,240);if(on(187))ev(w,'inhale',b.x,F);if(on(227))ev(w,'shove',b.x,F);if(t>230&&t<340&&n%6===0)ev(w,'scrape',b.x-26,F);if(on(270))say(1);
+  w.white=IN(t,444,470);
+  w.cine=t<126?{x:X+2,y:F-22,k:3-.3*E(t,60,124),span:68+8*E(t,60,124),bars:1,cut:t<2}:t<184?{x:X+2,y:F-30,k:1.9,span:112,bars:1,cut:on(126)}:t<256?{x:m+4,y:F-38,k:1.2,span:214,bars:1,cut:on(184)}:t<350?{x:b.x-14,y:F-42,k:1.9,span:110,bars:1,cut:on(256)}:{x:X+2,y:F-32-6*E(t,350,460),k:2.5-.9*E(t,350,460),span:84+52*E(t,350,460),bars:1,cut:on(350)};}},
+ // quiet. He stands in front of her, and says what she said to him when he hid
+ found:{len:430,hold:[[170,1.9],[388,1.6]],at(w,t,{b,p,m,F,n,on,say}){crowd(w,m,F);const a=AX(m),X=m-32+E(t,206,222)*9+E(t,238,254)*9+E(t,270,286)*9;w.dark=.6;p.k=.001;p.x=X;p.y=F;p.force='idle';
+  b.x=m+104+(X-m+32)*.9;b.pose=t<206?'idle':'hurt';
+  w.aura=.42+.06*Math.sin(n*.13);w.sc.sparks=.28;w.sc.light=E(t,0,40)*.7;if(n%4===0)ev(w,'lift',X+(w.rand()-.5)*130,F);if(on(2)||n%64===0)ev(w,'hum',X,F,t<4);
+  const mv=t>204&&t<288;w.sc.white={pose:mv?'walk'+(1+Math.floor(t/9)%4):'idle'+(1+Math.floor(n/26)%2),x:X,y:F,dir:t>70&&t<190?-1:1};for(const q of [220,252,284]){ring(w,t,q,X+4,.5);if(on(q)){ev(w,'tread',X,F);w.shake=9;}}
+  if(on(96))say(0);if(on(306))say(1);if(t>300&&t<400)b.x+=.7*(n%4<2?1:-1);
+  w.cine=t<62?{x:m+6,y:F-40,k:1.15,span:226,bars:1,cut:t<2}:t<196?{x:a+12,y:F-28,k:2.15,span:96,bars:1,cut:on(62)}:t<296?{x:X+30,y:F-36,k:1.35,span:190,bars:1,cut:on(196)}:{x:b.x-12,y:F-43,k:2.05+.25*E(t,300,420),span:102-10*E(t,300,420),bars:1,cut:on(296)};w.black=E(t,408,429);}}};
 function begin(w,id,lines=[]){const g=w.things.find(q=>q.k==='gate'&&q.boss),b=require('src/engines/mega/bosses.js').begin(w,g),F=g.F,m=(g.L+g.R)/2,p=w.p;w.ev.length=0;w.foes.length=w.bad.length=0;
  Object.assign(b,{st:'live',hp:0,x:m+60,y:F,dir:-1,pose:'idle',big:1,pull:0,rot:0});Object.assign(p,{st:'script',x:m-60,y:F,vx:0,vy:0,dir:1,force:'idle',ground:true,inv:9999});w.god=true;
- w.pals=[id==='crush'?{who:'bowlzo',pose:'hurt',x:m-16,y:F,dir:1,rot:0,a:1,crack:0}:{who:'kc',pose:'idle',x:m-150,y:F,dir:1,a:0}];w.hero=id==='hold'||id==='fade'?{x:m-20,y:F,dir:1,pose:'guard',a:1}:null;w.glass=w.wall=w.ember=null;w.grey=w.black=w.white=w.lamp=w.aura=0;if(id!=='crush')GL.rest(w,m-20,F,EMBER(m));
+ w.pals=[id==='crush'?{who:'bowlzo',pose:'hurt',x:m-16,y:F,dir:1,rot:0,a:1,crack:0}:{who:'kc',pose:'idle',x:m-150,y:F,dir:1,a:0}];w.hero=id==='hold'||id==='fade'?{x:m-20,y:F,dir:1,pose:'guard',a:1}:null;w.glass=w.wall=w.ember=w.sc=w.grip=null;w.grey=w.black=w.white=w.lamp=w.aura=0;w.gone=w.going=0;if('zap hold fade'.includes(id))Object.assign(w.pals[0],{a:1,x:m-92,grey:1});if(id!=='crush')GL.rest(w,m-20,F,EMBER(m));
  w.live={id,lines,t:0,n:0,m,F,line:-1,said:9,fast:false};return w;}
 // one tick. The line that is being said: live.line, live.said = 0..1 of it, then the seconds since (megaShamb.js fills it from the voice; without a voice it is the time it takes to read)
-function step(w){const v=w.live,S=SHOT[v.id],b=w.boss;w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.bolt&&++w.bolt.t>20)w.bolt=null;if(w.over)return;v.n++;b.t++;b.tt++;
+function step(w,q){const v=w.live,S=SHOT[v.id],b=w.boss;w.ev.length=0;w.t++;if(w.shake>0)w.shake--;if(w.bolt&&++w.bolt.t>20)w.bolt=null;if(w.over)return;v.n++;b.t++;b.tt++;
  const L=v.lines[v.line];if(L&&!v.voice)v.said+=v.said<1?1/(60*(.9+L[2].length*.055)):1/60;else if(L&&v.said>=1)v.said+=1/60;
- const t0=v.t;let d=v.fast?5:S.rate?S.rate(t0):1;if(!v.fast)for(const [at,k] of S.hold)if(t0<=at&&t0+d>at&&v.said<k)d=Math.max(0,at-t0);
+ const t0=v.t;let d=v.fast?5:S.rate?S.rate(t0,w):1;if(!v.fast)for(const [at,k] of S.hold)if(t0<=at&&t0+d>at&&v.said<k)d=Math.max(0,at-t0);
  v.t=t0+d;const on=X=>t0<X&&v.t>=X,say=i=>{if(!v.lines[i])return;v.line=i;v.said=0;v.voice=null;v.fast=false;ev(w,'say',0,0,i);};
  // what he fires bounces off
  w.shots=w.shots.filter(q=>{q.t++;q.x+=q.vx*d;if(q.x<b.x-38)return true;ev(w,'ping',q.x,q.y);return false;});
- S.at(w,v.t,{b,p:w.p,m:v.m,F:v.F,n:v.n,on,say});if(w.cine?.cut)v.cut=true;GL.step(w,d,(n,x,y,a)=>ev(w,n,x,y,a));if(v.t>=S.len)w.over={won:true,warp:true};}
+ S.at(w,v.t,{b,p:w.p,m:v.m,F:v.F,n:v.n,on,say,q});if(w.cine?.cut)v.cut=true;GL.step(w,d,(n,x,y,a)=>ev(w,n,x,y,a));if(v.t>=S.len)w.over={won:true,warp:true};}
 // a tap: the line is over, on to the next one (or to the end of the shot), quickly but nothing is left out
 const hurry=w=>{const v=w.live;if(v.n<14)return;v.said=9;v.voice=null;v.fast=true;};
-Object.assign(exports,{begin,step,hurry,SHOT,STAND});
+Object.assign(exports,{begin,step,hurry,SHOT,STAND,GRIP,FAR});
